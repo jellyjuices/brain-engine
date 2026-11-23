@@ -128,7 +128,6 @@ The server today offers tools only. It needs two more MCP parts: `prompts` and `
 
 ## Gaps this spec closes
 
-- Stage 6 points to `resources/values-list.md`. `starter/resources/` holds only `.gitkeep`, so the file does not exist. Write it, or change stage 6 to say how to pick values without a list. This is an owner call: see the handoff.
 - The skill's "fix a mistake" text names `undo_id` for intake saves only. After this spec every write returns one.
 - The intent's outcome 3 (resume a cut-off intake): `intake_next` with `status: open` plus `intake_status` already do it. No new tool. The `intake` prompt says to start there.
 - Outcome 5 (each lens line shows the date and a link to the raw talk): already true for `full` privacy lines. `headline` lines have no raw talk, so no link.

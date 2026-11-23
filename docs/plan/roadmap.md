@@ -44,8 +44,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 | # | Task | Notes |
 | --- | --- | --- |
 | A | Make `~/.config/brain/privacy-words.txt` | Template: `ops/config/privacy-words.example.txt`. Without it the privacy scan checks nothing |
-| F | When the server refuses a write, where does the owner's text go? | Pick: keep it in Unsorted with a "Didn't save" mark, so nothing is lost. Or keep it on the device with "Try again" and "Copy" |
-| D | Stage 6 of the intake points to `resources/values-list.md`, which does not exist | Write the list, or drop the file and let stage 6 ask without it |
+| G | The split job files its lines at once with `· check`, from the jobs spec. The new rule says nothing files itself | Keep split filing at once, since the owner asked for the split. Or send split lines to Unsorted, each with its guess |
 
 ## Track P: Polish and UX safety
 
@@ -67,7 +66,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| P4b | A write the server refuses is dropped from the outbox (`outbox.ts:140`), and the owner's text is lost | Small | F |
+| P4b | A write the server refuses is dropped from the outbox (`outbox.ts:140`), and the owner's text is lost. Build [to-dos.md](../intent/to-dos.md) aim 11: keep it on the device, an "Unable to sync notes" banner with the count, a list, and a sheet with Delete, Try again and Force push. Force push needs a server route that writes the device's version, replacing the note or adding it again | Medium | nothing |
 | P4c | Ticking a goal target edits the note body (`goal-flow.ts:20`), so it has no Undo. Use the cross-off route from E1 | Small | E1 |
 | P5 | Visual sweep: the owner lists what looks off on a small screen, and agents fix it with `build-ui` | Small each | owner list |
 
