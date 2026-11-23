@@ -43,8 +43,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 | # | Task | Notes |
 | --- | --- | --- |
-| A | Make `~/.config/brain/privacy-words.txt` | Template: `ops/config/privacy-words.example.txt`. Without it the privacy scan checks nothing |
-| G | The split job files its lines at once with `· check`, from the jobs spec. The new rule says nothing files itself | Keep split filing at once, since the owner asked for the split. Or send split lines to Unsorted, each with its guess |
+| — | Nothing waits on the owner right now | |
 
 ## Track P: Polish and UX safety
 
@@ -117,7 +116,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 - With no model set up, every screen works and none shows a control that cannot run.
 - The add-on turns on and off by config only. No model name or address in code.
 - Away from home, the owner starts an intake on a device, answers questions, and sees the notes and to-dos it made. No Claude.
-- With the add-on on, the owner adds a file with "split" on a device and later sees the parts, each marked `generated`.
+- With the add-on on, a journal entry shows in Unsorted with a loading state while it is split. A tap on the done row opens a check screen. Only the bits the owner keeps are filed, each marked `· by <model>`. Nothing from a split files itself.
 - The app shows each job's state. A failed job says why and offers to try again.
 - A job never runs twice at once, and it survives a restart of `brain serve`.
 - The tunnel check passes: the token works from outside, the rate limit answers 429, a revoked token stops at once.
@@ -125,14 +124,15 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 **Limits:** no paid AI. No background Claude runs. Privacy rules enforced in the server. A helper never speaks first.
 
-**Now:** 27 MCP tools at `/mcp`, tools only, agent token, rate limit. The intake runs as `brain intake` and `brain thread` in a Claude chat. The design is in [jobs-spec.md](../design/jobs-spec.md), with the owner's picks: file at once with `· check` and Undo, no follow-up questions in v1, jobs run at once, goal ideas at the end. Spec steps 1 and 2 are built in `engine/src/helper/`: config (off unless `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL` are set, loopback only), the runner (OpenAI-compatible `/v1`, which honours `keep_alive` and `think: false`), the job store, one worker, and the job routes. The `split` kind works. A kind returns a plan, and the worker writes it in one change only if the job was not stopped. Each helper line carries `· by <model>`, and an owner's note is never marked whole as `generated`. `setup.sh` asks about the home helper once, `docs/phone-setup.md` has its section, and `brain check` says why a non-loopback address keeps it off.
+**Now:** 27 MCP tools at `/mcp`, tools only, agent token, rate limit. The intake runs as `brain intake` and `brain thread` in a Claude chat. The design is in [jobs-spec.md](../design/jobs-spec.md), with the owner's picks: a split waits on a check screen (R2b), no follow-up questions in v1, jobs run at once, goal ideas at the end. Spec steps 1 and 2 are built in `engine/src/helper/`: config (off unless `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL` are set, loopback only), the runner (OpenAI-compatible `/v1`, which honours `keep_alive` and `think: false`), the job store, one worker, and the job routes. The `split` kind works. A kind returns a plan, and the worker writes it in one change only if the job was not stopped. Each helper line carries `· by <model>`, and an owner's note is never marked whole as `generated`. `setup.sh` asks about the home helper once, `docs/phone-setup.md` has its section, and `brain check` says why a non-loopback address keeps it off.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | R1 | Tunnel check from outside | Small | owner says go |
+| R2b | Split waits for a check ([helpers.md](../intent/helpers.md) aim 2). Engine: a journal save queues a `split` job; the worker stores the plan on the job and writes nothing; a new route files only the kept bits, in one change with Undo. App: the journal's Unsorted row with a loading state, and the check screen to keep or remove each bit. Today the worker files the plan at once (`helper/worker.ts`) | Medium | none |
 | R3 | Home helper job kinds `enrich` and `questions`, as plans in `KINDS` in `helper/worker.ts`. Reuse `keepQuoted` and the per-line `· by` mark from `split`. Spec step 4 | Medium | none |
 | R3c | A model per job: a small model kept loaded for quick jobs, the large one loaded on demand for split and enrich. Config lines, not code | Small | owner yes |
-| R4 | Intake in the app, on server steps, plus file page job states. Steps 6 to 8 of [jobs-spec.md](../design/jobs-spec.md) | Large | R3, D |
+| R4 | Intake in the app, on server steps, plus file page job states. Steps 6 to 8 of [jobs-spec.md](../design/jobs-spec.md) | Large | R3 |
 | R5 | Remove `brain intake` and `brain thread`. Update `AGENTS.md`, `brain-cli.md`, CLI help; run `brain migrate` | Small | R4 |
 | R6 | Start the server on demand (optional) | Medium | owner wants it |
 

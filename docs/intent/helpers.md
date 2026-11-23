@@ -11,7 +11,7 @@
 ## Outcomes
 
 1. While the owner types a to-do, the brain suggests subjects, with no AI: rules first, then fuzzy matching, then embeddings. A tap on a suggestion files it there. A guess never files itself, however sure it is. An add with no tap waits in Unsorted, with its best guess shown, until the owner taps.
-2. A journal entry or rant is split into bits in a Claude chat the owner starts. Each bit goes to the right place: a to-do, a fact, a feeling, or a decision bucket. A feeling keeps what it is about as `· about <their words>`.
+2. A journal entry or rant is saved in `journal/` at once. It also shows as a row in Unsorted. With the helper on, the row shows a loading state while the entry is split. The helper splits it into bits: a to-do, a fact, a feeling, or a decision bucket, each with its subject. A feeling keeps what it is about as `· about <their words>`. Nothing is filed yet. When the split is done, a tap on the row opens a check screen with every bit. The owner keeps or removes each bit, then confirms. Only the kept bits are filed. A file the owner asks to split uses the same check screen. With the helper off, the row waits for a Claude chat the owner starts, with no loading state.
 3. Adds that wait show as an "Unsorted entries" banner, never a pile. Each row shows its guess, and one tap files it.
 4. After a sort, the owner sees which subject each line went to, with Move and Undo.
 5. There is no Sort screen. To fix a line, the owner moves it or changes its tag where it lives.

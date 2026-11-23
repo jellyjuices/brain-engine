@@ -40,7 +40,7 @@ Every write marks `generated: { by: <model tag>, at }`. A job's writes, and taki
 
 | Kind | Reads | Writes | `max_tokens`, temperature |
 | --- | --- | --- | --- |
-| `split` | The file body. Up to 300 subjects (path, type, title, aliases) that rules-first matching finds in the text, plus General | Each to-do or fact into its subject, linking back to the file. No match or unsure: best guess plus `· check` | 4000, 0.2 |
+| `split` | The file body. Up to 300 subjects (path, type, title, aliases) that rules-first matching finds in the text, plus General | A plan of bits, each with its subject and a link back to the source. No match or unsure: best guess plus `· check`. Nothing is filed until the owner confirms on the check screen | 4000, 0.2 |
 | `enrich` | The file body. Up to 10 notes the text names, each body cut to 2 KB | Facts under each named note, linking back to the file | 3000, 0.2 |
 | `questions` (the `intake` ask) | The file body and the lens list | A `# Intake` list on the file note, at most 12 questions | 1500, 0.5 |
 | `intake_summary` | One saved answer: the raw answer for a `full` lens, the line only for `headline` | To-dos via the `intake_todo` path, subject facts via `intake_save` `facts`. Goal ideas are kept on the record as offers and write nothing | 1500, 0.3 |
@@ -108,7 +108,7 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 | Helper off | "You can leave. It waits for a helper." (today) | none |
 | `waiting` | "Next up. You can leave." No spinner | Stop |
 | `working` | "Working on it. You can leave." Spinner | Stop |
-| `done` | The section fills in, as C3 in [sort-flow-spec.md](sort-flow-spec.md). "Marked as written by a helper." | Undo |
+| `done` | For a split: "Ready to check." A tap opens the check screen. Other kinds: the section fills in, as C3 in [sort-flow-spec.md](sort-flow-spec.md). "Marked as written by a helper." | Check, or Undo |
 | `failed` | "Could not finish. <reason>" | Try again |
 | Not answering | "The helper on your home server is not answering. It waits." No spinner | Try again |
 
@@ -159,7 +159,7 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 
 ## Open questions
 
-1. Should `split` and `enrich` file straight away, or show a list to check first? My pick: file straight away with `· check` and Undo, like the sort.
+1. Should `split` and `enrich` file straight away, or show a list to check first? Owner, 2026-11-22: show a check screen first. The owner keeps or removes each bit, and only kept bits are filed. See [helpers.md](../intent/helpers.md) aim 2.
 2. Should the helper also write follow-up questions during an intake? My pick: not in v1. Follow-ups come from saved threads.
 3. Should background jobs run at once, or only at night? My pick: at once. One at a time and the unload after keep the cost short.
 4. Should a goal idea from an intake ask "Make a goal?" on the spot, or wait in the summary at the end? My pick: at the end, so the talk is not broken up.
