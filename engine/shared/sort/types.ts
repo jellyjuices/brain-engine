@@ -7,7 +7,7 @@ export interface SortSubject {
   aliases: readonly string[];
 }
 
-export type SortHow = "named" | "near" | "none";
+export type SortHow = "named" | "near" | "learned" | "none";
 
 export interface SortGuess {
   into: string | null;

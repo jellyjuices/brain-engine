@@ -2,6 +2,7 @@ import { guessHome, type SortGuess, type SortSubject } from "../../shared/sort/i
 import { DIRS, folderOf, type Note, str, titleOf, typeOf } from "../core/notes.ts";
 import type { Embedder } from "../core/embed.ts";
 import { sortHits } from "./hits.ts";
+import { readLearned } from "./learned.ts";
 
 const ENDED = ["done", "cancelled"];
 
@@ -20,5 +21,5 @@ export function sortSubjects(notes: readonly Note[]): SortSubject[] {
 }
 
 export async function guessFor(root: string, notes: readonly Note[], text: string, embedder: Embedder | null = null): Promise<SortGuess> {
-  return guessHome(text, sortSubjects(notes), await sortHits(root, text, embedder));
+  return guessHome(text, sortSubjects(notes), await sortHits(root, text, embedder), readLearned(root));
 }

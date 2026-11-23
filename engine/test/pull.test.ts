@@ -93,25 +93,17 @@ function brainWithOmar(): string {
 const read = (root: string, rel: string) => readFileSync(join(root, rel), "utf8");
 const into = (id: string, text: string, path: string) => ({ ...item(id, text), into: path });
 
-test("pull files text in the note the phone named, with its When prefix, and skips the inbox", async (t) => {
+test("pull holds an item that names a note in Unsorted and leaves the note alone", async (t) => {
   const root = brainWithOmar();
+  const before = read(root, "people/omar.md");
   const fake = await fakeRelay(t, [into("n1", "tomorrow: call him back", "people/omar.md")]);
   const r = await pull(root, { url: fake.url, token: TOKEN });
-  assert.equal(r.pulled, 1);
-  assert.equal(r.filed, 1);
-  assert.equal(readdirSync(join(root, "inbox")).length, 0);
-  assert.match(read(root, "people/omar.md"), new RegExp(`- \\[ \\] call him back · due ${addDays(today(), 1)}`));
+  assert.deepEqual({ pulled: r.pulled, filed: r.filed, inbox: readdirSync(join(root, "inbox")).length }, { pulled: 1, filed: 0, inbox: 1 });
+  assert.equal(read(root, "people/omar.md"), before);
   assert.deepEqual(fake.acks, [["n1"]]);
 });
 
-test("pull makes a dated note line when the phone names a note and gives no When", async (t) => {
-  const root = brainWithOmar();
-  const fake = await fakeRelay(t, [into("n2", "Moved to Vancouver", "people/omar.md")]);
-  await pull(root, { url: fake.url, token: TOKEN });
-  assert.match(read(root, "people/omar.md"), /- 2026-11-05 · Moved to Vancouver/);
-});
-
-test("pull falls back to the inbox when the named note is missing, in the inbox or outside the folder", async (t) => {
+test("pull holds an item that names a bad note, an inbox note or one outside the folder", async (t) => {
   const root = brainWithOmar();
   const fake = await fakeRelay(t, [into("m1", "today: gone", "people/nobody.md"), into("m2", "to inbox", "../outside.md"), into("m3", "not filed", "inbox/x.md")]);
   const r = await pull(root, { url: fake.url, token: TOKEN });
@@ -120,14 +112,11 @@ test("pull falls back to the inbox when the named note is missing, in the inbox 
   assert.deepEqual(fake.acks, [["m1", "m2", "m3"]]);
 });
 
-test("pull does not file an item twice when the ack was lost", async (t) => {
+test("pull holds an item with tags in Unsorted", async (t) => {
   const root = brainWithOmar();
-  const fake = await fakeRelay(t, [into("n3", "today: once only", "people/omar.md")]);
-  await pull(root, { url: fake.url, token: TOKEN });
-  const again = await pull(root, { url: fake.url, token: TOKEN });
-  assert.equal(again.pulled, 0);
-  assert.equal(again.skipped, 1);
-  assert.equal(read(root, "people/omar.md").match(/once only/g)?.length, 1);
+  const fake = await fakeRelay(t, [{ ...item("t1", "tomorrow: renew the passport"), tags: ["general"] }]);
+  const r = await pull(root, { url: fake.url, token: TOKEN });
+  assert.deepEqual({ filed: r.filed, inbox: readdirSync(join(root, "inbox")).length }, { filed: 0, inbox: 1 });
 });
 
 const routed: [string, string, string][] = [
@@ -159,4 +148,34 @@ test("saveItem leaves a capture in the inbox when the sorter has no guess", () =
   const root = brainWithOmar();
   const none = { into: null, how: "none" as const, sure: false, people: [], re: [] };
   assert.equal(saveItem(root, { ...item("r4", "buy oat milk"), kind: "todo" as const }, none).saved, "inbox");
+});
+
+const SURE = "tomorrow: pump the tyre on Cycling";
+
+function brainWithCycling(): string {
+  const root = makeBrain();
+  writeFileSync(join(root, "topics/cycling.md"), "---\ntype: Topic\ntitle: Cycling\ndescription: Rides.\n---\n\n# To-dos\n\n# Notes\n");
+  return root;
+}
+
+test("S9: pull holds an add in Unsorted even when the guess is sure, and keeps its text for the row guess", async (t) => {
+  const root = brainWithCycling();
+  const fake = await fakeRelay(t, [item("h1", SURE), { ...item("h2", "note: Cycling is fun"), kind: "fact" }]);
+  const r = await pull(root, { url: fake.url, token: TOKEN });
+  assert.equal(r.filed, 0);
+  assert.equal(readdirSync(join(root, "inbox")).length, 2);
+  assert.doesNotMatch(read(root, "topics/cycling.md"), /pump|fun/);
+  const held = loadAll(root).find((n) => n.meta.client_id === "h1");
+  assert.equal(held?.body.trim(), SURE);
+  assert.deepEqual(fake.acks, [["h1", "h2"]]);
+});
+
+test("S9: a held add is not added twice on retry", async (t) => {
+  const root = brainWithCycling();
+  const fake = await fakeRelay(t, [item("h3", SURE)]);
+  await pull(root, { url: fake.url, token: TOKEN });
+  const again = await pull(root, { url: fake.url, token: TOKEN });
+  assert.equal(again.pulled, 0);
+  assert.equal(again.skipped, 1);
+  assert.equal(readdirSync(join(root, "inbox")).length, 1);
 });

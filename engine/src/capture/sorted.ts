@@ -14,6 +14,7 @@ import {
 import { loadAll, readNote, writeNote } from "../core/files.ts";
 import { changeFiles, readLog } from "../core/log.ts";
 import { folderOf, LOG_FILE, type Note, titleOf, typeOf } from "../core/notes.ts";
+import { LEARNED_FILE, learnMove } from "../sort/learned.ts";
 import type { SortedLine, SortedSubject } from "../interface/api-types-sorted.ts";
 
 type Filed = { path: string; line: string };
@@ -111,9 +112,10 @@ export function moveLine(root: string, from: string, line: string, into: string)
   const body = removeLine(source, line);
   const moved = rebased(checked(line), from, into);
   const heading = info.kind === "to-do" ? LOOPS_HEADING : NOTES_HEADING;
-  changeFiles(root, [from, into], `moved to ${into}: ${info.text}`, () => {
+  changeFiles(root, [from, into, LEARNED_FILE], `moved to ${into}: ${info.text}`, () => {
     writeNote(root, from, source.meta, body);
     writeNote(root, into, target.meta, appendToSection(target.body, heading, moved));
+    learnMove(root, info.text, into);
   });
   return { line: moved, into };
 }

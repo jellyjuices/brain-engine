@@ -1,3 +1,4 @@
+import { learnedHome, type Learned } from "./learned.ts";
 import { subjectsNamed } from "./names.ts";
 import { nearSubjects, sureOf } from "./near.ts";
 import type { SortGuess, SortHits, SortSubject } from "./types.ts";
@@ -18,8 +19,10 @@ function fromNames(named: SortSubject[]): SortGuess {
   };
 }
 
-export function guessHome(text: string, subjects: readonly SortSubject[], hits: SortHits): SortGuess {
+export function guessHome(text: string, subjects: readonly SortSubject[], hits: SortHits, learned: Learned = new Map()): SortGuess {
   if (!text.trim()) return NONE;
+  const taught = learnedHome(text, learned);
+  if (taught && subjects.some((subject) => subject.path === taught)) return { into: taught, how: "learned", sure: true, people: [], re: [] };
   const named = subjectsNamed(subjects, text);
   if (named.length) return fromNames(named);
   const [top, next] = nearSubjects(hits, new Set(subjects.map((subject) => subject.path)));

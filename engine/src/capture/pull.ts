@@ -84,10 +84,6 @@ export async function guessItem(root: string, item: PendingItem, embedder: Embed
   return needsGuess(item) ? guessFor(root, loadAll(root), sortText(item), embedder) : undefined;
 }
 
-export async function saveSorted(root: string, item: PendingItem, embedder: Embedder | null = null) {
-  return saveItem(root, item, await guessItem(root, item, embedder));
-}
-
 export const phoneMark = (id: string) => `(phone ${id})`;
 
 function whenOfItem(item: PendingItem): { w: When; text: string } {
@@ -140,7 +136,7 @@ export async function pull(root: string, cfg: RelayConfig): Promise<PullResult> 
   let pulled = 0;
   let filed = 0;
   for (const item of items) {
-    const { saved } = await saveSorted(root, item);
+    const { saved } = saveItem(root, item, undefined, true);
     safe.push(item.client_id);
     if (saved !== "skipped") pulled += 1;
     if (saved === "filed") filed += 1;
