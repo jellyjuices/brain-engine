@@ -2,6 +2,8 @@ export const inbox = {
   tag: "Inbox",
   capture: "Capture",
   empty: "Inbox is empty",
+  sending: "Sending",
+  waiting: "Waiting for a signal",
   sortTitle: "Sort",
   sort: "Sort",
   getDetails: "Get details",

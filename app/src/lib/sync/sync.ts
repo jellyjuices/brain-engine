@@ -1,5 +1,6 @@
 import { api } from "./api.ts";
 import { ARCHIVE, toStored, type StoredNote } from "@/lib/notes/model.ts";
+import { beginPull, endPull, resetLanding } from "./landing.ts";
 import { flush } from "./outbox.ts";
 import { allNotes, getMeta, putNotes, replaceAll, setMeta } from "@/lib/storage/store.ts";
 import { META } from "@/lib/storage/keys.ts";
@@ -78,14 +79,31 @@ async function pull(full: boolean): Promise<SyncResult> {
   return "ok";
 }
 
+let queued: Promise<SyncResult> | null = null;
+let queuedFull = false;
+
 export function syncNow(opts: { full?: boolean } = {}): Promise<SyncResult> {
+  if (!running) return start(opts);
+  queuedFull ||= !!opts.full;
+  queued ??= running.then(() => {
+    const full = queuedFull;
+    queued = null;
+    queuedFull = false;
+    return start({ full });
+  });
+  return queued;
+}
+
+function start(opts: { full?: boolean }): Promise<SyncResult> {
   running ??= (async () => {
     state.syncing = true;
     emit();
     try {
       await loadSyncState();
       await flush().catch(() => undefined);
+      const began = beginPull();
       const result = await pull(!!opts.full);
+      if (result === "ok") endPull(began);
       state.failed = result === "error";
       return result;
     } catch {
@@ -129,4 +147,7 @@ export function resetSyncState() {
   state.failed = false;
   loaded = false;
   running = null;
+  queued = null;
+  queuedFull = false;
+  resetLanding();
 }

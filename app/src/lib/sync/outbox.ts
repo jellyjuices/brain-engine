@@ -2,6 +2,7 @@ import type { ApiResult } from "./api.ts";
 import { openDb } from "@/lib/storage/db.ts";
 import { hasKey, LockedError, open, seal, type Sealed } from "@/lib/lock/vault.ts";
 import { STORE } from "@/lib/storage/keys.ts";
+import { startLanding } from "./landing.ts";
 import { rememberUndoId } from "./undo-ids.ts";
 
 export interface OutboxItem<P = unknown> {
@@ -122,9 +123,20 @@ export function isSending(id: string): boolean {
   return sendingId === id;
 }
 
+let followUp: Promise<FlushResult> | null = null;
+
 export function flush(): Promise<FlushResult> {
-  flushing ??= doFlush().finally(() => (flushing = null));
-  return flushing;
+  if (!flushing) {
+    flushing = doFlush().finally(() => (flushing = null));
+    return flushing;
+  }
+  followUp ??= flushing
+    .catch(() => undefined)
+    .then(() => {
+      followUp = null;
+      return flush();
+    });
+  return followUp;
 }
 
 async function doFlush(): Promise<FlushResult> {
@@ -137,6 +149,7 @@ async function doFlush(): Promise<FlushResult> {
     const res = await handler(item).finally(() => (sendingId = null));
     if (res.ok) {
       rememberUndoId(item.id, res.data);
+      if (item.kind === "inbox") startLanding(item);
       await remove(item.id);
       result.sent.push(item.id);
     } else if (!res.offline && isPermanent(res.status)) {

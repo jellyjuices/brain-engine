@@ -67,7 +67,7 @@ describe("outbox", () => {
     registerHandler("t", async () => (calls++, ok));
     await enqueue("t", 1);
     const [a, b] = await Promise.all([flush(), flush()]);
-    expect(a).toBe(b);
+    expect([a.sent.length, b.sent.length]).toEqual([1, 0]);
     expect(calls).toBe(1);
   });
 

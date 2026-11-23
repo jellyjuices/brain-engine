@@ -1,9 +1,9 @@
 import { useNotes } from "@/hooks/use-notes.ts";
-import { useOutboxItems } from "@/hooks/use-outbox-items.ts";
+import { useSendingAdds } from "@/hooks/use-sending-adds.ts";
 import { inboxItems } from "@/lib/notes/capture.ts";
 
 export function useUnsortedCount(): number {
   const notes = useNotes();
-  const sending = useOutboxItems().filter((item) => item.kind === "inbox");
-  return (notes ? inboxItems(notes).length : 0) + sending.length;
+  const sending = useSendingAdds(notes);
+  return (notes ? inboxItems(notes).length : 0) + sending.waiting.length + sending.landed.length;
 }

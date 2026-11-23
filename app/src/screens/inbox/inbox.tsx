@@ -10,7 +10,8 @@ import { SyncStatus } from "@/components/sync-status/sync-status.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
 import { NotesEmptyState } from "@/components/empty-state/notes-empty-state.tsx";
-import { useOutboxItems } from "@/hooks/use-outbox-items.ts";
+import { useSendingAdds } from "@/hooks/use-sending-adds.ts";
+import { useSyncState } from "@/hooks/use-sync-state.ts";
 import { inboxItems, inboxText } from "@/lib/notes/capture.ts";
 import { noteHref } from "@/lib/notes/model.ts";
 import { back } from "@/lib/platform/router.ts";
@@ -25,19 +26,29 @@ export function InboxScreen() {
     void syncNow({ full: true });
   }, []);
   const items = notes ? inboxItems(notes) : [];
-  const sending = useOutboxItems().filter((item) => item.kind === "inbox");
+  const sending = useSendingAdds(notes);
+  const offline = useSyncState().offline;
+  const sendingCount = sending.waiting.length + sending.landed.length;
   return (
     <>
       <PageHeader title={copy.nav.inbox} onBack={() => back()} />
       <SyncStatus />
-      {state !== "ready" && !sending.length ? (
+      {state !== "ready" && !sendingCount ? (
         <NotesEmptyState state={state} onRetry={retry} />
-      ) : notes && !items.length && !sending.length ? (
+      ) : notes && !items.length && !sendingCount ? (
         <EmptyState title={copy.inbox.empty} />
       ) : (
         <List>
-          {sending.map((item) => (
-            <ListRow key={item.id} title={pendingText(item)} busy />
+          {sending.waiting.map((item) => (
+            <ListRow
+              key={item.id}
+              title={pendingText(item)}
+              sub={offline ? copy.inbox.waiting : copy.inbox.sending}
+              busy
+            />
+          ))}
+          {sending.landed.map((item) => (
+            <ListRow key={item.id} title={pendingText(item)} />
           ))}
           {items.map((n) => (
             <SwipeActions
