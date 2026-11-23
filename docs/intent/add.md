@@ -26,7 +26,7 @@ The owner, on a small screen between tasks, or on a large one mid-work. Often ti
 - The + sits in the middle of the tab bar on every screen. It opens over the current screen. It is never the first screen.
 - + asks "What do you want to add?".
 - Quick choices: **To-do** (default), **Journal**, **Note**, **Intake**.
-- A **Note** always belongs to one person or subject. The owner picks it first, in a sheet, and cannot write a note with none. The Note box says who it is for. A save files the note at once on that person's or subject's timeline, and keeps it whole as its own journal note that is already sorted. It never waits in Unsorted, because the owner named the place. The toast says "Added to <name>" and Undo takes it all back in one step. On the wire this is a journal add with `about` and `file_now: true`. `file_now` needs `about`, and only a new note is filed.
+- A **Note** always belongs to one person or subject. The owner picks it first, in a sheet, and cannot write a note with none. The Note box says who it is for. A save writes the note into that person's or subject's own note, under its `# Notes` heading, with the date. It makes no journal entry. It never waits in Unsorted, because the owner named the place. The toast says "Added to <name>" and Undo takes it back in one step.
 - Step-by-step builders: **Goal**, **Decision**, **Event**, **Person**, **Project**, **Place or thing**, **File**.
 - About what? and When? are optional. About what? comes first.
 - The owner can still link a subject by hand. A suggestion never replaces their pick.

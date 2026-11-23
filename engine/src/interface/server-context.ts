@@ -8,7 +8,7 @@ import { DIRS, type Note, NOTE_DIRS, summary } from "../core/notes.ts";
 import { readNote } from "../core/files.ts";
 import { backlinks } from "../reports/find.ts";
 import { updateIndex } from "../core/search.ts";
-import { HttpError, MAX_BODY } from "./server-auth.ts";
+import { HttpError, MAX_BODY, MAX_FILE } from "./server-auth.ts";
 import type { Caller } from "./api-types.ts";
 
 export const hash = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -65,6 +65,17 @@ export const text = (v: unknown, name: string, required = true): string | undefi
   if (typeof v !== "string") throw new HttpError(400, `"${name}" must be text.`);
   return v;
 };
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+export function dayAndText(body: Record<string, unknown>, what: string): { date: string; text: string } {
+  const date = text(body.date, "date")!.trim();
+  if (!DAY.test(date) || Number.isNaN(Date.parse(date))) throw new HttpError(400, `"date" must look like 2026-11-05.`);
+  const entry = text(body.text, "text")!;
+  if (!entry.trim()) throw new HttpError(400, `Missing "text".`);
+  if (Buffer.byteLength(entry) > MAX_FILE) throw new HttpError(413, `${what} can be 60 KB at most.`);
+  return { date, text: entry };
+}
 
 export function asUserError<T>(fn: () => T): T {
   try {

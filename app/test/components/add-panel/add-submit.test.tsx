@@ -14,6 +14,7 @@ const queued = {
 };
 const queueInbox = vi.fn(async (..._args: unknown[]) => queued);
 const queueJournal = vi.fn(async (..._args: unknown[]) => queued);
+const queueNoteEntry = vi.fn(async (..._args: unknown[]) => queued);
 const pickNote = vi.hoisted(() => vi.fn());
 vi.mock("@/components/picker-sheet/picker-sheet.tsx", async (original) => ({
   ...(await original<object>()),
@@ -29,6 +30,7 @@ vi.mock("@/flows/save-flow.ts", () => ({
 vi.mock("@/lib/sync/writes.ts", () => ({
   queueInbox: (...args: unknown[]) => queueInbox(...args),
   queueJournal: (...args: unknown[]) => queueJournal(...args),
+  queueNoteEntry: (...args: unknown[]) => queueNoteEntry(...args),
 }));
 
 const { AddPanel } = await import("@/components/add-panel/add-panel.tsx");
@@ -83,10 +85,10 @@ describe("saving a note", () => {
     fireEvent.input(box);
     await user.click(screen.getByRole("button", { name: "Save" }));
     await vi.waitFor(() =>
-      expect(queueJournal.mock.calls[0]?.[0]).toMatchObject({
+      expect(queueNoteEntry.mock.calls[0]?.[0]).toMatchObject({
         text: "Likes tea, not coffee.",
-        about: alex.path,
-        file_now: true,
+        path: alex.path,
+        date: expect.any(String),
       }),
     );
   });

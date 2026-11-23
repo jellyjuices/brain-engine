@@ -16,6 +16,7 @@ import type {
   EditPayload,
   PersonPayload,
   JournalPayload,
+  NoteEntryPayload,
   SubjectPayload,
   SortPayload,
   InboxDropPayload,
@@ -76,6 +77,9 @@ export function registerWrites() {
   registerHandler("person", (item) => api("/api/people", { body: item.payload as PersonPayload }));
   registerHandler("journal", (item) =>
     api("/api/journal", { body: item.payload as JournalPayload }),
+  );
+  registerHandler("note-entry", (item) =>
+    api("/api/note-entry", { body: { ...(item.payload as NoteEntryPayload), client_id: item.id } }),
   );
   registerHandler("subject", (item) =>
     api("/api/subjects", { body: item.payload as SubjectPayload }),
@@ -140,6 +144,10 @@ export function queuePerson(name: string, birthday?: string) {
 
 export function queueJournal(p: JournalPayload) {
   return enqueue<JournalPayload>("journal", p);
+}
+
+export function queueNoteEntry(p: NoteEntryPayload) {
+  return enqueue<NoteEntryPayload>("note-entry", p);
 }
 
 export function queueSubject(type: SubjectPayload["type"], name: string) {

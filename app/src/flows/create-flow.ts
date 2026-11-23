@@ -5,7 +5,7 @@ import { niceDate, noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { isSubject } from "@/lib/notes/subject-card.ts";
 import { toast } from "@/components/toast/toast-store.ts";
 import { pickNote } from "@/components/picker-sheet/picker-sheet.tsx";
-import { queueFile, queueJournal } from "@/lib/sync/writes.ts";
+import { queueFile, queueJournal, queueNoteEntry } from "@/lib/sync/writes.ts";
 import type { JournalPayload } from "@/lib/sync/write-payloads.ts";
 import { saveFlow } from "./save-flow.ts";
 import { copy } from "@/content/index.ts";
@@ -67,7 +67,7 @@ export function pickSubject(): Promise<StoredNote | null> {
 
 export function saveNote(text: string, about: StoredNote, date: string): Promise<boolean> {
   return saveFlow(
-    () => queueJournal({ title: "", text, date, about: about.path, file_now: true }),
+    () => queueNoteEntry({ path: about.path, text, date }),
     copy.sort.addedTo(about.title),
   );
 }

@@ -71,11 +71,39 @@ function listItem(m: RegExpMatchArray, section: string): ListItem {
   };
 }
 
+const CONTINUATION = /^\s{2,}\S/;
+const RULE = /^([-*_])(\s*\1){2,}$/;
+
+function continuationEnd(lines: string[], from: number): number {
+  let at = from;
+  while (at < lines.length && !lines[at]!.trim()) at++;
+  const line = lines[at];
+  if (line === undefined || !CONTINUATION.test(line) || ITEM.test(line)) return -1;
+  const word = line.trim();
+  const startsBlock =
+    word.startsWith(FENCE) || word.startsWith(">") || word.startsWith("#") || RULE.test(word);
+  return startsBlock ? -1 : at;
+}
+
 function readList(lines: string[], i: number, section: string): Read | null {
-  const end = takeWhile(lines, i, (l) => ITEM.test(l));
-  if (end === i) return null;
-  const items = lines.slice(i, end).map((l) => listItem(l.match(ITEM)!, section));
-  return { block: { t: "list", items }, next: end };
+  if (!ITEM.test(lines[i]!)) return null;
+  const items: ListItem[] = [];
+  let at = i;
+  while (at < lines.length) {
+    const line = lines[at]!;
+    const m = line.match(ITEM);
+    if (m) {
+      items.push(listItem(m, section));
+      at++;
+      continue;
+    }
+    const more = continuationEnd(lines, at);
+    if (more < 0) break;
+    const last = items[items.length - 1]!;
+    last.text = `${last.text} ${lines[more]!.trim()}`;
+    at = more + 1;
+  }
+  return { block: { t: "list", items }, next: at };
 }
 
 const READERS: Reader[] = [readCode, readBlank, readHeading, readRule, readQuote, readList];

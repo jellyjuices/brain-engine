@@ -41,7 +41,11 @@ export interface JournalPayload {
   text: string;
   date: string;
   about?: string;
-  file_now?: boolean;
+}
+export interface NoteEntryPayload {
+  path: string;
+  text: string;
+  date: string;
 }
 export interface SubjectPayload {
   type: "Place" | "Thing";

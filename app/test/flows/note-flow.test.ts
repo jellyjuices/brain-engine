@@ -2,10 +2,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { saveNote } from "@/flows/create-flow.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 
+import { rememberUndoId } from "@/lib/sync/undo-ids.ts";
+import { copy } from "@/content/index.ts";
+
+const queueNoteEntry = vi.hoisted(() => vi.fn());
 const queueJournal = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/sync/writes.ts", async (original) => ({
   ...(await original<object>()),
+  queueNoteEntry,
   queueJournal,
 }));
 vi.mock("@/lib/sync/outbox.ts", () => ({
@@ -35,25 +40,38 @@ const alex: StoredNote = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  queueJournal.mockResolvedValue({ id: "n1", kind: "journal", payload: {}, created_at: "now" });
+  queueNoteEntry.mockResolvedValue({
+    id: "n1",
+    kind: "note-entry",
+    payload: {},
+    created_at: "now",
+  });
 });
 
 describe("saveNote", () => {
-  it("queues a note about the person, to be filed at once", async () => {
+  it("queues an entry for the person's own note, not a journal note", async () => {
     await saveNote("Likes tea, not coffee.", alex, "2026-11-19");
 
-    expect(queueJournal).toHaveBeenCalledWith({
-      title: "",
+    expect(queueNoteEntry).toHaveBeenCalledWith({
+      path: "people/alex-sample.md",
       text: "Likes tea, not coffee.",
       date: "2026-11-19",
-      about: "people/alex-sample.md",
-      file_now: true,
     });
   });
 
-  it("the toast names the person the note joined", async () => {
+  it("makes no journal note", async () => {
     await saveNote("Likes tea, not coffee.", alex, "2026-11-19");
 
-    expect(toast).toHaveBeenCalledWith("Added to Alex Sample", {});
+    expect(queueJournal).not.toHaveBeenCalled();
+  });
+
+  it("the toast names the person the note joined and offers Undo", async () => {
+    rememberUndoId("n1", { undo_id: "u1" });
+
+    await saveNote("Likes tea, not coffee.", alex, "2026-11-19");
+
+    expect(toast).toHaveBeenCalledWith(copy.sort.addedTo("Alex Sample"), {
+      actions: [{ label: copy.common.undo, onClick: expect.any(Function) }],
+    });
   });
 });

@@ -4,10 +4,7 @@ import { alreadyFiled, phoneMark } from "../../capture/pull.ts";
 import { loadAll } from "../../core/files.ts";
 import { str, titleOf, type Note } from "../../core/notes.ts";
 import type { UnsortedItem } from "../api-types.ts";
-import { HttpError, MAX_FILE } from "../server-auth.ts";
-import { afterWrite, asUserError, type Ctx, existingNote, safeNotePath, text } from "../server-context.ts";
-
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
+import { afterWrite, asUserError, type Ctx, dayAndText, existingNote, safeNotePath, text } from "../server-context.ts";
 
 export const isJournalPath = (raw: unknown): raw is string => typeof raw === "string" && raw.startsWith("journal/");
 
@@ -25,19 +22,12 @@ function aboutOf(c: Ctx): { title: string; path: string } | undefined {
 }
 
 export function addJournal(c: Ctx) {
-  const date = text(c.body.date, "date")!.trim();
-  if (!DAY.test(date) || Number.isNaN(Date.parse(date))) throw new HttpError(400, `"date" must look like 2026-11-05.`);
-  const body = text(c.body.text, "text")!;
-  if (!body.trim()) throw new HttpError(400, `Missing "text".`);
-  if (Buffer.byteLength(body) > MAX_FILE) throw new HttpError(413, "A journal entry can be 60 KB at most.");
+  const { date, text: body } = dayAndText(c.body, "A journal entry");
   const clientId = text(c.body.client_id, "client_id", false);
   const prior = clientId && alreadyFiled(c.root, clientId) ? journalFor(c.root, phoneMark(clientId)) : undefined;
   if (prior) return { ...prior, created: false };
   const input = { text: body, day: date, at: text(c.body.created_at, "created_at", false), title: text(c.body.title, "title", false), about: aboutOf(c), ...(clientId && { tag: phoneMark(clientId) }) };
-  if (c.body.file_now !== undefined && typeof c.body.file_now !== "boolean") throw new HttpError(400, `"file_now" must be true or false.`);
-  const fileNow = c.body.file_now === true;
-  if (fileNow && !input.about) throw new HttpError(400, `"file_now" needs "about".`);
-  return afterWrite(c.root, () => addJournalNote(c.root, loadAll(c.root), { ...input, fileNow }));
+  return afterWrite(c.root, () => addJournalNote(c.root, loadAll(c.root), input));
 }
 
 export function sortJournalRoute(c: Ctx, raw: string, bits: SortBit[]) {

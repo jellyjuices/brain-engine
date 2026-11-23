@@ -75,9 +75,15 @@ export function addLoop(root: string, rel: string, l: TodoPatch & { text: string
   return writeNote(root, rel, note.meta, appendToSection(note.body, LOOPS_HEADING, newTodoLine(patch)));
 }
 
-export function addNoteLine(root: string, rel: string, text: string, date = today()): Note {
+function noteLine(date: string, text: string, whole: boolean): string {
+  if (!whole) return `- ${date}${SEP}${text.replace(/\s*\n\s*/g, " ").trim()}`;
+  const [first = "", ...rest] = text.replace(/\r\n?/g, "\n").trim().split("\n");
+  return [`- ${date}${SEP}${first.trim()}`, ...rest.map((l) => (l.trim() ? `  ${l.trimEnd()}` : ""))].join("\n");
+}
+
+export function addNoteLine(root: string, rel: string, text: string, date = today(), whole = false): Note {
   const note = readNote(root, rel);
-  const line = `- ${date}${SEP}${text.replace(/\s*\n\s*/g, " ").trim()}`;
+  const line = noteLine(date, text, whole);
   return writeNote(root, rel, note.meta, appendToSection(note.body, NOTES_HEADING, line));
 }
 

@@ -8,6 +8,7 @@ import { newAgentToken, revokeAgent } from "./agent.ts";
 import { addRoute, appAddRoute, sortRoute, unsortedRoute } from "./capture.ts";
 import { decisionRoute, goalRoute, goalsRoute } from "./goals.ts";
 import { addJournal } from "./journal.ts";
+import { addNoteEntryRoute } from "./note-entry.ts";
 import { dropDraft, listDrafts, oneDraft, saveDraft } from "./drafts.ts";
 import { addRelation, deleteNote, makeNote, relationsRoute } from "./notes.ts";
 import { moveLineRoute, retagRoute, sortedRoute } from "./sorted.ts";
@@ -75,6 +76,7 @@ export const ROUTES: Route[] = [
   r("POST", "/api/inbox", "inbox", "The app's add. A to-do always waits in the inbox to be sorted.", "Prefer add.", appAddRoute, HIDDEN),
   r("POST", "/api/people", "add_person", "Make a Person note.", "Use when someone new comes up.", addPerson, HIDDEN),
   r("POST", "/api/journal", "add_journal", "Add a journal entry, whole, as its own note. It waits to be sorted.", "Use for a dated journal entry.", addJournal, HIDDEN),
+  r("POST", "/api/note-entry", "add_note_entry", "Add a dated entry under the # Notes heading of one note.", "Use to add a note to a person or subject.", addNoteEntryRoute, HIDDEN),
   r("POST", "/api/subjects", "add_subject", "Make a Place or Thing note.", "Use for a new place or thing.", addSubject, HIDDEN),
   r("POST", "/api/inbox-drop", "drop_capture", "Take a capture out of the inbox into the archive.", "Use for a capture not worth keeping.", inboxDrop, HIDDEN),
   r("POST", "/api/files", "add_file", "A text file becomes a note.", "Use to keep pasted text whole.", addFile, HIDDEN),
