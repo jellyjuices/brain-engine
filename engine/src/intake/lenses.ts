@@ -107,7 +107,7 @@ export function setLensPrivacy(root: string, slug: string, level: string, by = "
   if (!(PRIVACY as readonly string[]).includes(level)) throw new Error(`privacy must be one of: ${PRIVACY.join(", ")}`);
   const rel = ensureLens(root, slug, by);
   const n = readNote(root, rel);
-  const note = writeNote(root, rel, { ...n.meta, privacy: level, generated: { by, at: nowStamp() } }, n.body);
+  const note = writeNote(root, rel, { ...n.meta, privacy: level }, n.body);
   log(root, `lens ${slug} privacy set to ${level}`);
   return note;
 }

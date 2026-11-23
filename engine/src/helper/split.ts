@@ -7,6 +7,7 @@ import { dump, type Note, titleOf, today } from "../core/notes.ts";
 import { sortSubjects } from "../sort/guess.ts";
 import type { Job } from "../interface/api-types-jobs.ts";
 import { keepQuoted } from "./guard.ts";
+import { byToken, oneLine } from "./mark.ts";
 import type { Plan, PlanFile } from "./plan.ts";
 import { ask } from "./runner.ts";
 import { SPLIT_SCHEMA, SPLIT_SYSTEM, type SplitItem, type SplitReply, splitUser } from "./split-ask.ts";
@@ -22,8 +23,6 @@ function splitSubjects(notes: readonly Note[], file: Note): SortSubject[] {
   const general = open.find((s) => s.path === GENERAL);
   return general && !named.includes(general) ? [...named, general] : named;
 }
-
-const oneLine = (text: string) => text.replace(/\s+/g, " ").trim().split(SEP).join(", ");
 
 function whenPatch(word: string | undefined): TodoPatch {
   const when = word ? whenFrom(word) : undefined;
@@ -43,7 +42,7 @@ function todoLine(item: SplitItem, m: Mark): string {
 }
 
 function factLine(item: SplitItem, m: Mark): string {
-  return `- ${today()}${SEP}${[m.text, item.check && "check", `by ${m.by}`, `from ${m.from}`].filter(Boolean).join(SEP)}`;
+  return `- ${today()}${SEP}${[m.text, item.check && "check", byToken(m.by), `from ${m.from}`].filter(Boolean).join(SEP)}`;
 }
 
 function linkBack(into: string, file: Note): string {

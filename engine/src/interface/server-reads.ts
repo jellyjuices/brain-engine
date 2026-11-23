@@ -98,7 +98,7 @@ export function intakeSkip(c: Ctx) {
   const question = text(c.body.question, "question")!.trim();
   try {
     const lenses = LENSES.map((l) => lensPath(l.slug));
-    afterWrite(c.root, () => changeFiles(c.root, lenses, `intake: later: ${question}`, () => updateThread(c.root, question, { status: "parked", by: OWNER_BY })));
+    afterWrite(c.root, () => changeFiles(c.root, lenses, `intake: later: ${question}`, () => updateThread(c.root, question, { status: "parked" })));
     return { ok: true };
   } catch (e) {
     throw new HttpError(400, (e as Error).message);

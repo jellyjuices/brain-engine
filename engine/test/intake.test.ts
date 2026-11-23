@@ -9,6 +9,8 @@ import { redact, saveLensAnswer } from "../src/intake/lens-answers.ts";
 import { addThread, listThreads, nextThread, updateThread } from "../src/intake/threads.ts";
 import { intakeStatus } from "../src/intake/intake-status.ts";
 import { check } from "../src/reports/reports.ts";
+import { readNote, writeNote } from "../src/core/files.ts";
+import { withBy } from "../src/helper/mark.ts";
 import { BIN, makeBrain } from "./fixture.ts";
 
 afterEach(() => delete process.env.BRAIN_TODAY);
@@ -60,7 +62,7 @@ test("thread add saves a line in the lens note, made on first use", () => {
   assert.equal(t.status, "open");
   assert.equal(t.depth, 1);
   const body = readFileSync(join(root, "me", "wellbeing.md"), "utf8");
-  assert.match(body, /# Open threads\n\n- \[ \] What made weeks feel lighter in the past\? · 2026-11-04\n/);
+  assert.match(body, /# Open threads\n\n- \[ \] What made weeks feel lighter in the past\? · 2026-11-04 · by claude\n/);
   assert.equal(addThread(root, { question: "What made weeks feel lighter in the past?", lens: "wellbeing" }).question, t.question, "a repeat question is not added twice");
   assert.equal(listThreads(root).length, 1);
   assert.equal(existsSync(join(root, "threads")), false, "no thread files");
@@ -103,7 +105,7 @@ test("intake save adds answers under one dated heading per session", () => {
   delete process.env.BRAIN_TODAY;
   const body = readFileSync(join(root, "me", "now.md"), "utf8");
   assert.equal(body.match(/^## 2026-11-04 session 1$/gm)?.length, 1);
-  assert.match(body, /session 1\n\n- Client work takes the most room\.\n- Money is a 6\./);
+  assert.match(body, /session 1\n\n- Client work takes the most room\. · by claude\n- Money is a 6\./);
   assert.match(body, /## 2026-11-04 session 2\n\n- Home is a 4\./);
   assert.deepEqual(check(root), []);
 });
@@ -281,4 +283,44 @@ test("linkKnownNames leaves existing links and areas alone", () => {
   const notes = loadAll(root);
   assert.equal(linkKnownNames(notes, "[Omar](../people/omar.md) and Omar", "me/people.md"), "[Omar](../people/omar.md) and Omar");
   assert.equal(linkKnownNames(notes, "Money is tight.", "me/now.md"), "Money is tight.");
+});
+
+const ownerLens = (root: string, body: string) =>
+  writeNote(root, "me/now.md", { type: "Lens", title: "Now", description: "How things are right now.", lens: "now", stage: 2, privacy: "full", tags: ["intake"] }, body);
+
+test("a line added to an existing lens note carries a by mark and never sets generated", () => {
+  const root = fixture();
+  ownerLens(root, "# What we know\n\n# Open threads\n\n- [ ] Old question · 2026-10-01\n\n# Intake log\n");
+  saveLensAnswer(root, "now", "Second line.", { by: "sample-model:7b" });
+  addThread(root, { question: "What is next?", lens: "now", by: "sample-model:7b" });
+  updateThread(root, "What is next?", { star: true });
+  updateThread(root, "Old question", { star: true });
+  const note = readNote(root, "me/now.md");
+  assert.equal(note.meta.generated, undefined);
+  assert.match(note.body, /^- Second line\. · by sample-model:7b$/m);
+  assert.match(note.body, /^- \[ \] What is next\? · ★ · \d{4}-\d{2}-\d{2} · by sample-model:7b$/m);
+  assert.match(note.body, /^- \[ \] Old question · ★ · 2026-10-01$/m);
+  redact(root, "Second line");
+  assert.equal(readNote(root, "me/now.md").meta.generated, undefined);
+});
+
+test("setting privacy on an existing lens note leaves generated off, and on a new one keeps it", () => {
+  const root = fixture();
+  ownerLens(root, "# What we know\n");
+  setLensPrivacy(root, "now", "headline", "sample-model:7b");
+  assert.equal(readNote(root, "me/now.md").meta.generated, undefined);
+  setLensPrivacy(root, "story", "headline", "sample-model:7b");
+  assert.equal((readNote(root, "me/story.md").meta.generated as { by: string }).by, "sample-model:7b");
+});
+
+test("the by mark is the same token split writes", () => {
+  assert.equal(withBy("- 2026-11-05 · Mend the fence", "sample-model:7b"), "- 2026-11-05 · Mend the fence · by sample-model:7b");
+});
+
+test("a brand-new lens note keeps generated and its first line is marked", () => {
+  const root = fixture();
+  saveLensAnswer(root, "now", "Fresh line.", { by: "sample-model:7b" });
+  const note = readNote(root, "me/now.md");
+  assert.equal((note.meta.generated as { by: string }).by, "sample-model:7b");
+  assert.match(note.body, /^- Fresh line\. · by sample-model:7b$/m);
 });

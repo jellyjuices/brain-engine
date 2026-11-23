@@ -1,8 +1,9 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { type Note, nowStamp, type Summary, today } from "../core/notes.ts";
+import { type Note, type Summary, today } from "../core/notes.ts";
 import { readNote, writeNote } from "../core/files.ts";
 import { log } from "../core/log.ts";
+import { byToken } from "../helper/mark.ts";
 import { ensureLens, LENSES, lensPath, lensPrivacy, needLens, PRIVACY, THREAD_STATUS, THREADS_HEADING } from "./lenses.ts";
 
 const TSEP = " · ";
@@ -50,17 +51,24 @@ function parseThreadLine(line: string, lens: string): Omit<ThreadSummary, "path"
   return { question: question.trim(), lens, depth, starred, created, status };
 }
 
-function formatThread(t: { question: string; status?: string; starred?: boolean; depth?: number; created?: string }): string {
+interface ThreadFields {
+  question: string;
+  status?: string;
+  starred?: boolean;
+  depth?: number;
+  created?: string;
+  by?: string;
+}
+
+function threadTokens(t: ThreadFields, status: string): string[] {
+  const stateToken = status === "open" ? undefined : status;
+  return [t.starred && "★", stateToken, (t.depth ?? 1) > 1 && `depth ${t.depth}`, t.created, t.by && byToken(t.by)].filter((x): x is string => Boolean(x));
+}
+
+function formatThread(t: ThreadFields): string {
   const oneLine = t.question.replace(/\s*\n\s*/g, " ").replaceAll(TSEP, " - ").trim();
   const status = t.status ?? "open";
-  const tokens = [
-    t.starred && "★",
-    status !== "open" && status !== "closed" && status,
-    status === "closed" && "closed",
-    (t.depth ?? 1) > 1 && `depth ${t.depth}`,
-    t.created,
-  ].filter(Boolean);
-  return `- [${status === "open" || status === "parked" ? " " : "x"}] ${[oneLine, ...tokens].join(TSEP)}`;
+  return `- [${status === "open" || status === "parked" ? " " : "x"}] ${[oneLine, ...threadTokens(t, status)].join(TSEP)}`;
 }
 
 function threadsInLens(root: string, slug: string): { note?: Note; items: (ThreadSummary & { line: number })[] } {
@@ -90,7 +98,7 @@ export function addThread(root: string, t: ThreadInput): ThreadSummary {
   const note = readNote(root, rel);
   const existing = threadsInLens(root, t.lens).items.find((x) => x.question.toLowerCase() === question.toLowerCase());
   if (existing) return existing;
-  const line = formatThread({ question, starred: t.star, depth: t.depth ?? 1, created: today() });
+  const line = formatThread({ question, starred: t.star, depth: t.depth ?? 1, created: today(), by: t.by ?? "claude" });
   const lines = note.body.replace(/\s+$/, "").split("\n");
   let range = threadRange(lines);
   if (!range) {
@@ -101,7 +109,7 @@ export function addThread(root: string, t: ThreadInput): ThreadSummary {
   let at = range[1];
   while (at > range[0] && lines[at - 1].trim() === "") at--;
   lines.splice(at, 0, ...(at === range[0] ? ["", line] : [line]));
-  writeNote(root, rel, { ...note.meta, generated: { by: t.by ?? "claude", at: nowStamp() } }, lines.join("\n"));
+  writeNote(root, rel, note.meta, lines.join("\n"));
   log(root, `thread added to ${rel}: ${question}`);
   return threadsInLens(root, t.lens).items.find((x) => x.question === question)!;
 }
@@ -122,7 +130,7 @@ export function nextThread(root: string, f: { lens?: string } = {}): ThreadSumma
   return listThreads(root, { status: "open", lens: f.lens })[0];
 }
 
-export function updateThread(root: string, query: string, ch: { status?: string; star?: boolean; by?: string }): ThreadSummary {
+export function updateThread(root: string, query: string, ch: { status?: string; star?: boolean }): ThreadSummary {
   if (ch.status && !(THREAD_STATUS as readonly string[]).includes(ch.status)) throw new Error(`status must be one of: ${THREAD_STATUS.join(", ")}`);
   const needle = query.toLowerCase().trim();
   const all = LENSES.flatMap((l) => threadsInLens(root, l.slug).items);
@@ -132,8 +140,9 @@ export function updateThread(root: string, query: string, ch: { status?: string;
   const note = readNote(root, hit.path);
   const lines = note.body.split("\n");
   const next = { ...hit, status: ch.status ?? hit.status, starred: ch.star ?? hit.starred };
-  lines[hit.line] = formatThread(next);
-  writeNote(root, hit.path, { ...note.meta, generated: { by: ch.by ?? "claude", at: nowStamp() } }, lines.join("\n"));
+  const kept = lines[hit.line].split(TSEP).find((x) => /^by /.test(x.trim()))?.trim().slice(3);
+  lines[hit.line] = formatThread({ ...next, by: kept });
+  writeNote(root, hit.path, note.meta, lines.join("\n"));
   log(root, `thread "${hit.question}"${ch.status ? ` is ${ch.status}` : ""}${ch.star === true ? " starred" : ch.star === false ? " unstarred" : ""}`);
   const { line: _l, ...rest } = next;
   return rest;

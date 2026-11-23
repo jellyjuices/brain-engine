@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { addSubjectFact } from "./subjects.ts";
 import { linkKnownNames } from "./intake-end.ts";
+import { withBy } from "../helper/mark.ts";
 import { type Note, nowStamp, today } from "../core/notes.ts";
 import { loadAll, readNote, writeAtomic, writeNote } from "../core/files.ts";
 import { changeFiles, log } from "../core/log.ts";
@@ -49,11 +50,15 @@ export function saveLensAnswer(root: string, slug: string, text: string, opts: S
   const msg = `intake: answer saved to ${lensPath(slug)}${rawRel ? ` (raw in ${rawRel})` : ""}`;
   const note = changeFiles(root, paths, msg, () => {
     const saved = writeLensLine(root, slug, text, quote, opts);
-    if (opts.thread) updateThread(root, opts.thread, { status: "talked", by: opts.by });
+    if (opts.thread) updateThread(root, opts.thread, { status: "talked" });
     return saved;
   });
   for (const f of opts.facts ?? []) addSubjectFact(root, f.into, f.text);
   return note;
+}
+
+function markedLine(text: string, raw: string | undefined, by = "claude"): string {
+  return withBy(`- ${text}${raw ? ` ([raw](../${raw}))` : ""}`, by);
 }
 
 function writeLensLine(root: string, slug: string, text: string, quote: string | undefined, opts: SaveOptions): Note {
@@ -65,11 +70,11 @@ function writeLensLine(root: string, slug: string, text: string, quote: string |
   if (!/^# Intake log\s*$/m.test(body)) body += "\n\n# Intake log";
   const lastH2 = [...body.matchAll(/^## .*$/gm)].at(-1)?.[0];
   const flat = text.trim().replace(/\s*\n\s*/g, " ");
-  let line = `- ${opts.link === false ? flat : linkKnownNames(loadAll(root), flat, rel)}`;
-  if (raw) line += ` ([raw](../${raw}))`;
+  const linked = opts.link === false ? flat : linkKnownNames(loadAll(root), flat, rel);
+  let line = markedLine(linked, raw, opts.by);
   if (quote) line += `\n  - In their words: "${quote}"`;
   body = lastH2 === heading ? `${body}\n${line}` : `${body}\n\n${heading}\n\n${line}`;
-  return writeNote(root, rel, { ...n.meta, generated: { by: opts.by ?? "claude", at: nowStamp() } }, body);
+  return writeNote(root, rel, n.meta, body);
 }
 
 export interface RedactResult {
@@ -79,12 +84,12 @@ export interface RedactResult {
   files: string[];
 }
 
-export function redact(root: string, words: string, by = "claude"): RedactResult {
+export function redact(root: string, words: string): RedactResult {
   const needle = words.trim().toLowerCase();
   if (needle.length < 3) throw new Error("Give at least 3 characters to redact.");
   const has = (t: string) => t.toLowerCase().includes(needle);
   const out: RedactResult = { lensLines: 0, rawAnswers: 0, threads: 0, files: [] };
-  for (const lens of LENSES) redactLens(root, lensPath(lens.slug), has, by, out);
+  for (const lens of LENSES) redactLens(root, lensPath(lens.slug), has, out);
   redactRaw(root, has, out);
   log(root, `redacted at the owner's request: ${out.lensLines} lens lines, ${out.rawAnswers} raw answers, ${out.threads} threads`);
   return out;
@@ -114,13 +119,13 @@ function keptLines(lines: string[], has: Has, out: RedactResult): string[] {
   return keep;
 }
 
-function redactLens(root: string, rel: string, has: Has, by: string, out: RedactResult) {
+function redactLens(root: string, rel: string, has: Has, out: RedactResult) {
   if (!existsSync(join(root, rel))) return;
   const note = readNote(root, rel);
   const lines = note.body.split("\n");
   const keep = keptLines(lines, has, out);
   if (keep.length === lines.length) return;
-  writeNote(root, rel, { ...note.meta, generated: { by, at: nowStamp() } }, keep.join("\n"));
+  writeNote(root, rel, note.meta, keep.join("\n"));
   out.files.push(rel);
 }
 
