@@ -36,6 +36,8 @@ The owner, when they have the energy to reflect. Never on a schedule.
 - A subject gets its note when the owner answers, because it then has its own facts. A skipped question writes nothing.
 - Every edit to an existing note goes through one logged change, so `brain undo` reverses it. A new note is not undone by `brain undo`: the summary says to move it to `.archive/`.
 - Taking something back is the one place intake removes text. It removes every intake line, quote and thread that holds the words, and blanks the matching raw answers in `sources/intake/`.
+- In the app, an answer saves when the owner taps Next. There is no step to check or fix its short line.
+- With the home helper on, each saved answer is turned into a group of what it holds: to-dos, facts, notes and goal ideas, each with its subject. The group shows in the intake with a loading state while the helper works. A tap opens it. The owner keeps or removes each item, then confirms. Only kept items are filed, each marked `· by <model>`. Nothing from an answer files itself. Answers saved before the helper was on can be turned into groups in one tap. With the helper off, answers wait for a Claude chat, as now.
 - No daily prompts or nags.
 - Feelings about the owner themselves go in a lens.
 - A feeling that names a subject goes in that subject only, in the owner's phrases, grouped by what it is about (see [brain.md](brain.md)).

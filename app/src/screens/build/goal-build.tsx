@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TextField } from "@/components/field/text-field.tsx";
 import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
 import { saveGoal } from "@/flows/goal-build-flow.ts";
+import { useGuarded } from "@/hooks/use-guarded.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { areaChoices, pickedTitles } from "@/lib/notes/goal-draft.ts";
 import { openTodoPicks, type TodoPick } from "@/lib/notes/goal-link.ts";
@@ -20,19 +21,21 @@ export function GoalBuild() {
   const [why, setWhy] = useState("");
   const [todos, setTodos] = useState<TodoPick[]>([]);
   const [areas, setAreas] = useState<Set<string>>(new Set());
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useGuarded();
   if (!notes) return null;
   const choices = areaChoices(notes);
   const name = title.trim();
 
-  async function add() {
-    setBusy(true);
+  function add() {
     const targets = todos.filter((t) => !t.path).map((t) => t.text);
-    const ok = await saveGoal(
-      { title: name, why, targets, areas: [...areas] },
-      todos.filter((t) => t.path),
+    void run(
+      () =>
+        saveGoal(
+          { title: name, why, targets, areas: [...areas] },
+          todos.filter((t) => t.path),
+        ),
+      { stayBusy: Boolean },
     );
-    if (!ok) setBusy(false);
   }
 
   const shared = {
@@ -43,7 +46,7 @@ export function GoalBuild() {
     backLabel: copy.common.back,
     nextLabel: words.next,
     onClose: step > 0 ? () => setStep(step - 1) : back,
-    onNext: () => (step < COUNT - 1 ? setStep(step + 1) : void add()),
+    onNext: () => (step < COUNT - 1 ? setStep(step + 1) : add()),
   };
   const skip = { skipLabel: copy.sort.skip, onSkip: () => setStep(step + 1) };
 
@@ -81,7 +84,8 @@ export function GoalBuild() {
       {...shared}
       question={words.areasQuestion(name)}
       hint={copy.sort.pickAny}
-      nextDisabled={busy || areas.size === 0}
+      nextBusy={busy}
+      nextDisabled={areas.size === 0}
       nextLabel={areas.size ? words.addTo(name, pickedTitles(choices, areas)) : copy.goals.addGoal}
     >
       <GoalAreas areas={choices} picked={areas} onChange={setAreas} />

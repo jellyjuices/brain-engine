@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { GoalTodos } from "@/components/goal-todos/goal-todos.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { addTodosToGoal } from "@/flows/goal-link-flow.ts";
+import { useGuarded } from "@/hooks/use-guarded.ts";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
 import { useRoute } from "@/hooks/use-route.ts";
 import { openTodoPicks, type TodoPick } from "@/lib/notes/goal-link.ts";
@@ -15,7 +16,7 @@ export function GoalTodosScreen() {
   const { rest } = useRoute();
   const { notes, state } = useNotesState();
   const [items, setItems] = useState<TodoPick[]>([]);
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useGuarded();
   if (!notes)
     return (
       <>
@@ -25,10 +26,8 @@ export function GoalTodosScreen() {
     );
   const goal = notes.find((n) => n.path === rest && n.type === "Goal");
 
-  async function add() {
-    if (!goal) return;
-    setBusy(true);
-    if (!(await addTodosToGoal(goal, items))) setBusy(false);
+  function add() {
+    if (goal) void run(() => addTodosToGoal(goal, items), { stayBusy: Boolean });
   }
 
   if (!goal)
@@ -52,7 +51,7 @@ export function GoalTodosScreen() {
       <div className={styles.body}>
         <p className={styles.hint}>{copy.goals.addTodosHint}</p>
         <GoalTodos choices={openTodoPicks(notes, goal.path)} items={items} onChange={setItems} />
-        <Button size="lg" block disabled={busy || items.length === 0} onClick={() => void add()}>
+        <Button size="lg" block busy={busy} disabled={items.length === 0} onClick={add}>
           {copy.goals.addTodosTo(items.length, goal.title)}
         </Button>
       </div>

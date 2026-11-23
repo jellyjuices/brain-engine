@@ -32,17 +32,18 @@ export async function addFile(file: File): Promise<void> {
   go("/file");
 }
 
-export async function saveFile(held: PendingFile, asks: string[]): Promise<void> {
+export async function saveFile(held: PendingFile, asks: string[]): Promise<boolean> {
   const ok = await saveFlow(
     () => queueFile(held.title, held.text, asks),
     copy.sort.fileAddedTo(held.title),
   );
-  if (!ok) return;
+  if (!ok) return false;
   dropHeldFile();
   const made = await noteAfterSync(
     (n) => n.path.startsWith("resources/") && n.title === held.title,
   );
   go(made ? noteHref(made.path) : "/add", true);
+  return true;
 }
 
 export function pickAbout(): Promise<StoredNote | null> {

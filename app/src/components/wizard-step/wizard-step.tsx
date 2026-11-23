@@ -18,6 +18,7 @@ export type WizardStepProps = {
   nextLabel: string;
   skipLabel?: string;
   nextDisabled?: boolean;
+  nextBusy?: boolean;
   onBack?: () => void;
   onNext: () => void;
   onSkip?: () => void;
@@ -27,7 +28,7 @@ export type WizardStepProps = {
 export const WizardStep = (props: WizardStepProps) => {
   const { step, count, stepLabel, question, hint, children, backLabel, nextLabel, skipLabel } =
     props;
-  const { nextDisabled, onBack, onNext, onSkip, onClose } = props;
+  const { nextDisabled, nextBusy, onBack, onNext, onSkip, onClose } = props;
   const headingId = useId();
   const hintId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -40,7 +41,7 @@ export const WizardStep = (props: WizardStepProps) => {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (!nextDisabled) onNext();
+    if (!nextDisabled && !nextBusy) onNext();
   };
 
   return (
@@ -85,7 +86,7 @@ export const WizardStep = (props: WizardStepProps) => {
               {backLabel}
             </Button>
           )}
-          <Button type="submit" size="lg" block disabled={nextDisabled}>
+          <Button type="submit" size="lg" block disabled={nextDisabled} busy={nextBusy}>
             {nextLabel}
           </Button>
         </div>

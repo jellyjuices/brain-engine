@@ -16,8 +16,3 @@
 .intakeActions {
   margin-top: auto;
 }
-
-.intakeHint {
-  color: var(--text-secondary);
-  font-size: var(--font-size-body-md);
-}

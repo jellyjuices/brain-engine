@@ -6,13 +6,13 @@ import { copy } from "@/content/index.ts";
 
 export function IntakeAnswer({
   answer,
-  busy,
+  doing,
   onChange,
   onLater,
   onNext,
 }: {
   answer: string;
-  busy: boolean;
+  doing: "later" | "next" | null;
   onChange: (answer: string) => void;
   onLater: () => void;
   onNext: () => void;
@@ -28,11 +28,20 @@ export function IntakeAnswer({
       />
       <div className={styles.intakeActions}>
         <SheetActions>
-          <Button variant="outlined" disabled={busy} onClick={onLater}>
+          <Button
+            variant="outlined"
+            busy={doing === "later"}
+            disabled={doing !== null}
+            onClick={onLater}
+          >
             {copy.intake.later}
           </Button>
-          <Button busy={busy} disabled={!answer.trim()} onClick={onNext}>
-            {busy ? copy.intake.shortening : copy.intake.next}
+          <Button
+            busy={doing === "next"}
+            disabled={!answer.trim() || doing !== null}
+            onClick={onNext}
+          >
+            {doing === "next" ? copy.intake.shortening : copy.intake.next}
           </Button>
         </SheetActions>
       </div>

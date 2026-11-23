@@ -60,8 +60,7 @@ async function answerQuestion() {
 describe("intake screen", () => {
   it("offers the phone's short line and saves it as written by Gemini Nano", async () => {
     stubSummarizer("Long walks with Elena help.");
-    const user = await answerQuestion();
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await answerQuestion();
     await screen.findByText("No questions waiting");
     expect(savedBody()).toEqual({
       lens: "wellbeing",
@@ -70,15 +69,6 @@ describe("intake screen", () => {
       raw: ANSWER,
       by: "gemini-nano",
     });
-  });
-
-  it("saves an edited line as written by the owner", async () => {
-    stubSummarizer("Long walks with Elena help.");
-    const user = await answerQuestion();
-    await user.type(screen.getByLabelText("Line to save"), " Sundays.");
-    await user.click(screen.getByRole("button", { name: "Save" }));
-    await screen.findByText("No questions waiting");
-    expect(savedBody().by).toBe("owner");
   });
 
   it("moves a question to later and shows the next state", async () => {
@@ -94,8 +84,9 @@ describe("intake screen", () => {
     expect(await screen.findByText("Can't reach your home server")).toBeInTheDocument();
   });
 
-  it("keeps the full answer as the line when the phone can't summarize", async () => {
+  it("saves the full answer as the line, written by the owner, when the device can't summarize", async () => {
     await answerQuestion();
-    expect(screen.getByLabelText("Line to save")).toHaveValue(ANSWER);
+    await screen.findByText("No questions waiting");
+    expect(savedBody()).toMatchObject({ line: ANSWER, raw: ANSWER, by: "owner" });
   });
 });

@@ -4,8 +4,6 @@ export const intake = {
   next: "Next",
   later: "Skip",
   laterDone: "Skipped",
-  line: "Line to save",
-  lineHint: "Fix it so it sounds like you.",
   shortening: "Making it short on this device",
   what: "your questions",
   noneTitle: "No questions waiting",

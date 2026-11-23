@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
 import { findSubject, linkKnown, linkNotes, saveSubject } from "@/flows/build-flow.ts";
+import { useGuarded } from "@/hooks/use-guarded.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import type { BuildKind } from "@/lib/notes/build-kinds.ts";
 import { noteHref } from "@/lib/notes/model.ts";
@@ -22,7 +23,7 @@ export function SubjectBuild({ kind }: { kind: BuildKind }) {
   const [subjects, setSubjects] = useState<Set<string>>(new Set());
   const [linked, setLinked] = useState<Set<string>>(new Set());
   const [saved, setSaved] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useGuarded();
   if (!notes) return null;
   const built = notes.find((n) => n.path === path);
   const title = built?.title ?? name.trim();
@@ -33,12 +34,16 @@ export function SubjectBuild({ kind }: { kind: BuildKind }) {
     else back();
   }
 
-  async function next() {
-    setBusy(true);
-    const ok = await advance();
-    setBusy(false);
-    if (ok && step < COUNT - 1) setStep(step + 1);
-    else if (ok) leave();
+  function next() {
+    void run(
+      async () => {
+        const ok = await advance();
+        if (ok && step < COUNT - 1) setStep(step + 1);
+        else if (ok) leave();
+        return ok && step === COUNT - 1;
+      },
+      { stayBusy: Boolean },
+    );
   }
 
   async function advance(): Promise<boolean> {
@@ -59,9 +64,10 @@ export function SubjectBuild({ kind }: { kind: BuildKind }) {
     count: COUNT,
     stepLabel: copy.sort.stepOf(step + 1, COUNT),
     backLabel: copy.common.back,
-    nextDisabled: busy || (step === 0 ? !name.trim() : !built),
+    nextBusy: busy,
+    nextDisabled: step === 0 ? !name.trim() : !built,
     onClose: leave,
-    onNext: () => void next(),
+    onNext: next,
   };
   const skip = {
     skipLabel: copy.sort.skip,
@@ -87,7 +93,7 @@ export function SubjectBuild({ kind }: { kind: BuildKind }) {
         {...skip}
         question={kind === "person" ? copy.sort.howKnow(title) : copy.sort.belongsWith(title)}
         hint={copy.sort.pickAny}
-        nextDisabled={busy || chosen.length === 0}
+        nextDisabled={chosen.length === 0}
         nextLabel={copy.sort.addKnown(
           title,
           chosen.map((n) => n.title),
@@ -102,7 +108,7 @@ export function SubjectBuild({ kind }: { kind: BuildKind }) {
       {...skip}
       question={copy.sort.addNotesTo(title)}
       hint={copy.sort.alreadyName(title)}
-      nextDisabled={busy || linked.size === 0}
+      nextDisabled={linked.size === 0}
       nextLabel={copy.sort.addCount(linked.size, title)}
     >
       <BuildNotes notes={notes} built={built} picked={linked} onChange={setLinked} />

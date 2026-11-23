@@ -3,38 +3,27 @@ import { useState } from "react";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { Panel } from "@/components/panel/panel.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
-import {
-  laterIntakeQuestion,
-  saveIntakeAnswer,
-  shortenAnswer,
-  type IntakeDraft,
-} from "@/flows/intake-flow.ts";
+import { laterIntakeQuestion, saveIntakeAnswer, shortenAnswer } from "@/flows/intake-flow.ts";
+import { useGuarded } from "@/hooks/use-guarded.ts";
 import { useIntakeQuestions } from "@/hooks/use-intake-questions.ts";
 import { copy } from "@/content/index.ts";
 import { IntakeAnswer } from "./intake-answer.tsx";
-import { IntakeCheck } from "./intake-check.tsx";
 
 export function IntakeScreen() {
   const { result, current, finish, retry } = useIntakeQuestions();
   const [answer, setAnswer] = useState("");
-  const [draft, setDraft] = useState<IntakeDraft | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { doing, run } = useGuarded<"later" | "next">();
 
-  async function run(work: () => Promise<boolean>) {
+  function answerThen(key: "later" | "next", write: () => Promise<boolean>) {
     if (!current) return;
-    setBusy(true);
-    const ok = await work();
-    setBusy(false);
-    if (!ok) return;
-    finish(current.question);
-    setAnswer("");
-    setDraft(null);
-  }
-
-  async function next() {
-    setBusy(true);
-    setDraft(await shortenAnswer(answer));
-    setBusy(false);
+    void run(
+      async () => {
+        if (!(await write())) return;
+        finish(current.question);
+        setAnswer("");
+      },
+      { key },
+    );
   }
 
   return (
@@ -59,23 +48,15 @@ export function IntakeScreen() {
           <Panel>
             <p className={styles.intakeQuestion}>{current.question}</p>
           </Panel>
-          {draft ? (
-            <IntakeCheck
-              line={draft.line}
-              busy={busy}
-              onChange={(line) => setDraft({ ...draft, line })}
-              onBack={() => setDraft(null)}
-              onSave={() => void run(() => saveIntakeAnswer(current, draft))}
-            />
-          ) : (
-            <IntakeAnswer
-              answer={answer}
-              busy={busy}
-              onChange={setAnswer}
-              onLater={() => void run(() => laterIntakeQuestion(current.question))}
-              onNext={() => void next()}
-            />
-          )}
+          <IntakeAnswer
+            answer={answer}
+            doing={doing}
+            onChange={setAnswer}
+            onLater={() => answerThen("later", () => laterIntakeQuestion(current.question))}
+            onNext={() =>
+              answerThen("next", async () => saveIntakeAnswer(current, await shortenAnswer(answer)))
+            }
+          />
         </>
       )}
     </>

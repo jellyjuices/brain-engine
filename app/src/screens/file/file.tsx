@@ -1,6 +1,7 @@
 import styles from "./file.module.css";
 import { useEffect, useState } from "react";
 import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
+import { useGuarded } from "@/hooks/use-guarded.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { saveFile } from "@/flows/create-flow.ts";
@@ -13,7 +14,7 @@ import { copy } from "@/content/index.ts";
 export function FileScreen() {
   const [held] = useState(heldFile);
   const [asks, setAsks] = useState<Set<string>>(() => new Set(["split"]));
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useGuarded();
 
   useEffect(() => {
     if (!held) go("/add", true);
@@ -21,14 +22,16 @@ export function FileScreen() {
 
   if (!held) return null;
 
-  async function add() {
+  function add() {
     if (!held) return;
-    setBusy(true);
-    await saveFile(
-      held,
-      FILE_ASKS.filter((a) => asks.has(a)),
+    void run(
+      () =>
+        saveFile(
+          held,
+          FILE_ASKS.filter((a) => asks.has(a)),
+        ),
+      { stayBusy: Boolean },
     );
-    setBusy(false);
   }
 
   return (
@@ -41,7 +44,7 @@ export function FileScreen() {
       hint={copy.sort.fileHint}
       backLabel={copy.common.back}
       nextLabel={copy.sort.addFile(held.title)}
-      nextDisabled={busy}
+      nextBusy={busy}
       onClose={() => {
         dropHeldFile();
         back();

@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import type { ButtonHTMLAttributes } from "react";
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { CircleNotchIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { Icon } from "@/components/icon/icon.tsx";
 import styles from "./button.module.css";
 
@@ -40,8 +40,10 @@ export function Button({
         className,
       )}
       {...rest}
+      disabled={rest.disabled || busy}
+      aria-busy={busy || undefined}
     >
-      {icon && <Icon icon={icon} />}
+      {(busy || icon) && <Icon icon={busy || !icon ? CircleNotchIcon : icon} />}
       {children}
     </button>
   );
