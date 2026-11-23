@@ -23,12 +23,25 @@ function openIn(n: StoredNote) {
   return loopsIn(n).filter((l) => !l.done).length;
 }
 
+function addedAt(n: StoredNote) {
+  return typeof n.meta.date === "string" ? n.meta.date : n.modified;
+}
+
+function byTitle(a: StoredNote, b: StoredNote) {
+  return a.title.localeCompare(b.title);
+}
+
+function newestAdded(a: StoredNote, b: StoredNote) {
+  return addedAt(b).localeCompare(addedAt(a)) || byTitle(a, b);
+}
+
 export function folderRows(notes: StoredNote[], folder: string): FolderRow[] {
   const live = liveNotes(notes);
   return live
     .filter(
       (n) => n.path.startsWith(`${folder}/`) && !n.path.slice(folder.length + 1).includes("/"),
     )
+    .sort(folder === "journal" ? newestAdded : byTitle)
     .map((n) => {
       const slug = slugOf(n.path);
       const open =
@@ -44,8 +57,7 @@ export function folderRows(notes: StoredNote[], folder: string): FolderRow[] {
         ...(n.type && { type: n.type }),
         open,
       };
-    })
-    .sort((a, b) => a.title.localeCompare(b.title));
+    });
 }
 
 export function folderSummaries(notes: StoredNote[], folders: readonly string[]): FolderSummary[] {
