@@ -1,4 +1,10 @@
-import { ArrowRightIcon, InfoIcon, SparkleIcon, TrashIcon } from "@phosphor-icons/react";
+import {
+  ArrowRightIcon,
+  ArrowElbowDownRightIcon,
+  InfoIcon,
+  SparkleIcon,
+  TrashIcon,
+} from "@phosphor-icons/react";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
 import { openSheet } from "@/components/sheet/open-sheet.tsx";
 import { SheetHead } from "@/components/sheet/sheet-head.tsx";
@@ -33,7 +39,7 @@ export function sortSheet(text: string, guess: StoredNote | undefined): Promise<
             },
             !!guess && {
               id: "else",
-              icon: ArrowRightIcon,
+              icon: ArrowElbowDownRightIcon,
               title: copy.sort.somewhereElse,
               chevron: true,
               onClick: () => finish("else"),
