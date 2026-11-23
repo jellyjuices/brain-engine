@@ -43,8 +43,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 | # | Task | Notes |
 | --- | --- | --- |
-| A | Delete `app/src/screens/note/edit-origin.ts`. Nothing imports it now | Agents may not run `rm` |
-| B | Try the one goal page, a Note on a person, a sent to-do in Unsorted, and a refused change on a device. List what looks off for P5 | |
+| A | Try the one goal page, a Note on a person, a sent to-do in Unsorted, and a refused change on a device. List what looks off for P5 | |
 
 ## Track P: Polish and UX safety
 
