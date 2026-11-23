@@ -13,6 +13,7 @@ export interface PlaceLinkProps {
 export function PlaceLink({ place, variant }: PlaceLinkProps) {
   const { name } = useRoute();
   const iconOnly = variant === "icon";
+  const current = place.screens.includes(name);
   return (
     <a
       className={clsx(styles.placeLink, styles[variant])}
@@ -21,10 +22,10 @@ export function PlaceLink({ place, variant }: PlaceLinkProps) {
         e.preventDefault();
         goTab(place.href);
       }}
-      aria-current={place.screens.includes(name) ? "page" : undefined}
+      aria-current={current ? "page" : undefined}
       aria-label={iconOnly ? place.label : undefined}
     >
-      <Icon icon={place.icon} />
+      <Icon icon={place.icon} weight={current ? (place.currentWeight ?? "fill") : undefined} />
       {!iconOnly && <span>{place.label}</span>}
     </a>
   );

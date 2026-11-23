@@ -66,6 +66,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | P5 | Visual sweep: the owner lists what looks off on a small screen, and agents fix it with `build-ui` | Small each | owner list |
+| P6 | Stacking toasts: when several show at once, they stack as one pile, newest in front, and open out on a tap. Each keeps its own Undo until it times out | Medium | `design-mock` first |
 
 ## Track S: Sorting
 

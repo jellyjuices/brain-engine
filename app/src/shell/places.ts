@@ -4,6 +4,7 @@ import {
   GearIcon,
   MagnifyingGlassIcon,
   TargetIcon,
+  type IconWeight,
   type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
 import { HOME, type ScreenName } from "@/lib/platform/router.ts";
@@ -14,6 +15,7 @@ export interface Place {
   icon: PhosphorIcon;
   href: string;
   screens: readonly ScreenName[];
+  currentWeight?: IconWeight;
 }
 
 export const TODOS: Place = {
@@ -35,6 +37,7 @@ export const FIND: Place = {
   icon: MagnifyingGlassIcon,
   href: "/find",
   screens: ["find"],
+  currentWeight: "bold",
 };
 
 export const BRAIN: Place = {
