@@ -6,7 +6,7 @@ import { addFile, addPerson, addSubject, doneRoute, dropRoute, editNote, editTod
 import { cardRoute, intakeNext, intakeSave, intakeSkip, listRoute, notesSince, oneNote, report, todayRoute } from "../server-reads.ts";
 import { newAgentToken, revokeAgent } from "./agent.ts";
 import { addRoute, appAddRoute, sortRoute, unsortedRoute } from "./capture.ts";
-import { decisionRoute, goalRoute, goalsRoute } from "./goals.ts";
+import { addTargetsRoute, crossOffRoute, decisionRoute, goalRoute, goalsRoute } from "./goals.ts";
 import { addJournal } from "./journal.ts";
 import { addNoteEntryRoute } from "./note-entry.ts";
 import { dropDraft, listDrafts, oneDraft, saveDraft } from "./drafts.ts";
@@ -51,6 +51,8 @@ export const ROUTES: Route[] = [
   r("GET", "/api/notes/", "read_note", "Read one note with its backlinks and card.", "Use after find, with the note path.", oneNote, { prefix: true }),
   r("GET", "/api/goals", "goals", "Every goal with its percent. A subgoal counts toward its parent.", "Use to see goal progress.", goalsRoute),
   r("GET", "/api/goals/", "goal", "One goal: percent, targets, to-dos toward it, wins, subgoals and decisions.", "Use with a goal slug or path from goals.", goalRoute, { prefix: true }),
+  r("POST", "/api/cross-off", "cross_off", "Cross off a goal target, dated today.", "Use when the owner hits a target.", crossOffRoute, HIDDEN),
+  r("POST", "/api/targets", "add_targets", "Add targets to the end of a goal's # Targets.", "Use for a new rung on a goal's ladder.", addTargetsRoute, HIDDEN),
   r("GET", "/api/decisions/", "decision", "One decision: status, decide-by to-do, goals and what was decided.", "Use with a decision slug or path.", decisionRoute, { prefix: true }),
   r("POST", "/api/sort", "sort", "Sort a capture or journal note into subjects. A capture is deleted; a journal stays whole.", "Use on an item from unsorted.", sortRoute),
   r("GET", "/api/unsorted", "unsorted", "How many captures and journal notes wait, and which.", "Use before you sort.", unsortedRoute),

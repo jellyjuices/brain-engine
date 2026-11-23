@@ -25,7 +25,7 @@ beforeEach(async () => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("linkTodos", () => {
-  it("points a picked to-do at the new goal and queues the edit", async () => {
+  it("queues one toward edit for the picked to-do and leaves the note body to the home server", async () => {
     await linkTodos(goal, [
       {
         key: "areas/fitness.md::Buy a sample item",
@@ -34,11 +34,13 @@ describe("linkTodos", () => {
         noteTitle: "Fitness",
       },
     ]);
-    const saved = await getNote("areas/fitness.md");
-    expect(saved?.body).toContain(
-      "- [ ] Buy a sample item · toward [Sample goal](../goals/sample-goal.md) · due 2026-11-09",
-    );
-    expect((await list()).map((item) => item.kind)).toEqual(["edit"]);
+    expect([
+      (await list()).map((item) => [item.kind, item.payload]),
+      (await getNote("areas/fitness.md"))?.body,
+    ]).toEqual([
+      [["toward", { ref: "areas/fitness.md::Buy a sample item", toward: "goals/sample-goal.md" }]],
+      fixture().find((n) => n.path === "areas/fitness.md")?.body,
+    ]);
   });
 
   it("shows one toast naming the goal and how many to-dos were linked", async () => {

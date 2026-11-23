@@ -93,8 +93,20 @@ export function extractLinks(path: string, body: string): string[] {
   return out;
 }
 
+export function isGoalPath(path: string) {
+  return path.startsWith("goals/");
+}
+
+function segments(path: string) {
+  return path.split("/").map(encodeURIComponent).join("/");
+}
+
 export function noteHref(path: string) {
-  return `/note/${path.split("/").map(encodeURIComponent).join("/")}`;
+  return `/${isGoalPath(path) ? "goal" : "note"}/${segments(path)}`;
+}
+
+export function noteEditHref(path: string) {
+  return `/note/${segments(path)}?edit=1`;
 }
 
 export function todayIso() {

@@ -1,10 +1,11 @@
 import { addDays, areasOf, descOf, extractLinks, folderOf, slugOf, str, titleOf, today, typeOf, DIRS, type Note } from "../core/notes.ts";
 import { parentSlug } from "../core/schema-kinds.ts";
 import { decisionsUnder } from "./decisions.ts";
-import { fieldsOf, parseTodoLine, sectionRange } from "../../shared/line/index.ts";
-import { byDue, TARGETS_HEADING, type GoalRef, type GoalStep, type GoalView, type GoalWin } from "../../shared/todos/index.ts";
+import { goalLinks, sectionText } from "./goal-links.ts";
+import { fieldsOf, NOTES_HEADING, parseTodoLine, sectionRange } from "../../shared/line/index.ts";
+import { byDue, TARGETS_HEADING, type GoalRef, type GoalStep, type GoalSummary, type GoalView, type GoalWin } from "../../shared/todos/index.ts";
 import { relationsIn } from "../core/relations.ts";
-import { allLoops } from "../todos/todos.ts";
+import { allLoops, type Loop } from "../todos/todos.ts";
 import { ref } from "../todos/day-list.ts";
 
 const RECENT_DAYS = 30;
@@ -12,6 +13,7 @@ const RECENT_DAYS = 30;
 const percentOf = (done: number, total: number) => (total ? Math.round((100 * done) / total) : 0);
 const isGoal = (n: Note) => typeOf(n) === "Goal" && n.path.startsWith("goals/");
 const live = (n: Note) => folderOf(n) !== DIRS.archive;
+const byTitle = (a: Note, b: Note) => titleOf(a).localeCompare(titleOf(b));
 
 function targetsOf(n: Note): GoalStep[] {
   const lines = n.body.split("\n");
@@ -43,10 +45,29 @@ function projectLinks(notes: Note[]): ProjectLinks {
   return out;
 }
 
-function stepsOf(notes: Note[], links: ProjectLinks, goal: string): GoalStep[] {
-  const projects = links.get(goal);
+interface Scope {
+  notes: Note[];
+  links: ProjectLinks;
+  loops: Loop[];
+  subs: Map<string, Note[]>;
+}
+
+function subgoalMap(notes: Note[]): Map<string, Note[]> {
+  const out = new Map<string, Note[]>();
+  for (const n of notes) {
+    const parent = isGoal(n) && live(n) ? parentSlug(n) : undefined;
+    if (parent) out.set(parent, [...(out.get(parent) ?? []), n]);
+  }
+  for (const list of out.values()) list.sort(byTitle);
+  return out;
+}
+
+const scopeOf = (notes: Note[]): Scope => ({ notes, links: projectLinks(notes), loops: allLoops(notes), subs: subgoalMap(notes) });
+
+function stepsOf(s: Scope, goal: string): GoalStep[] {
+  const projects = s.links.get(goal);
   const out: GoalStep[] = [];
-  for (const l of allLoops(notes)) {
+  for (const l of s.loops) {
     const mine = l.path === goal || projects?.has(l.path) || l.toward?.some((v) => extractLinks(l.path, v).includes(goal));
     if (l.dropped || !mine) continue;
     out.push({ text: l.text, done: l.done, ...(l.doneAt && { doneAt: l.doneAt }), ...(l.due && { due: l.due }), ...(l.every && { every: l.every }), path: l.path, goal, ref: ref(l.path, l.text) });
@@ -77,7 +98,15 @@ interface Own {
   toward: GoalStep[];
 }
 
-const ownOf = (notes: Note[], links: ProjectLinks, n: Note): Own => ({ note: n, targets: targetsOf(n), toward: stepsOf(notes, links, n.path) });
+interface Progress {
+  own: Own;
+  parts: Own[];
+  targets: GoalStep[];
+  toward: GoalStep[];
+  wins: GoalWin[];
+}
+
+const ownOf = (s: Scope, n: Note): Own => ({ note: n, targets: targetsOf(n), toward: stepsOf(s, n.path) });
 const tally = (parts: Own[]) => {
   const steps = [...uniq(parts.flatMap((p) => p.targets)), ...uniq(parts.flatMap((p) => p.toward))];
   const done = steps.filter((s) => s.done).length;
@@ -85,46 +114,54 @@ const tally = (parts: Own[]) => {
 };
 
 function goalRef(n: Note, parts: Own[]): GoalRef {
-  return { path: n.path, title: titleOf(n), status: str(n.meta.status) ?? "active", ...tally(parts) };
+  return { path: n.path, title: titleOf(n), status: str(n.meta.status) ?? "active", areas: areasOf(n), ...tally(parts) };
 }
 
-function subgoalsOf(notes: Note[], n: Note): Note[] {
-  return notes.filter((x) => isGoal(x) && live(x) && parentSlug(x) === slugOf(n)).sort((a, b) => titleOf(a).localeCompare(titleOf(b)));
+function progressOf(s: Scope, n: Note): Progress {
+  const own = ownOf(s, n);
+  const parts = [own, ...(s.subs.get(slugOf(n)) ?? []).map((sub) => ownOf(s, sub))];
+  const targets = uniq(parts.flatMap((p) => p.targets));
+  const toward = uniq(parts.flatMap((p) => p.toward));
+  return { own, parts, targets, toward, wins: winsOf(targets, toward) };
+}
+
+function summaryOf(s: Scope, n: Note, p: Progress): GoalSummary {
+  const since = addDays(today(), -RECENT_DAYS);
+  const next = nextOf(p.own.targets, p.own.toward) ?? nextOf(p.targets, p.toward);
+  return {
+    ...goalRef(n, p.parts),
+    recent: p.wins.filter((w) => w.date && w.date >= since).length,
+    ...(next && { next }),
+    subgoals: p.parts.slice(1).map((sub) => goalRef(sub.note, [sub])),
+    decisions: decisionsUnder(s.notes, n.path),
+  };
 }
 
 export function goalView(notes: Note[], path: string): GoalView | undefined {
   const n = notes.find((x) => x.path === path && isGoal(x));
   if (!n) return undefined;
-  const links = projectLinks(notes);
-  const own = ownOf(notes, links, n);
-  const subs = subgoalsOf(notes, n).map((s) => ownOf(notes, links, s));
-  const parts = [own, ...subs];
-  const targets = uniq(parts.flatMap((p) => p.targets));
-  const toward = uniq(parts.flatMap((p) => p.toward));
-  const wins = winsOf(targets, toward);
-  const since = addDays(today(), -RECENT_DAYS);
+  const s = scopeOf(notes);
+  const p = progressOf(s, n);
+  const summary = summaryOf(s, n, p);
   const parent = parentSlug(n);
-  const next = nextOf(own.targets, own.toward) ?? nextOf(targets, toward);
+  const shown = new Set([n.path, ...summary.subgoals.map((sub) => sub.path), ...summary.decisions.map((d) => d.path)]);
   return {
-    ...goalRef(n, parts),
+    ...summary,
     description: descOf(n),
-    why: str(n.meta.why) ?? "",
-    areas: areasOf(n),
+    why: str(n.meta.why) ?? sectionText(n, "# Why"),
     ...(parent && { parent: `goals/${parent}.md` }),
-    recent: wins.filter((w) => w.date && w.date >= since).length,
-    ...(next && { next }),
-    targets,
-    toward,
-    wins,
-    subgoals: subs.map((s) => goalRef(s.note, [s])),
-    decisions: decisionsUnder(notes, n.path),
+    targets: p.targets,
+    toward: p.toward,
+    wins: p.wins,
+    ...goalLinks(notes, n, shown),
+    notes: sectionText(n, NOTES_HEADING),
   };
 }
 
-export function goalList(notes: Note[]): GoalRef[] {
-  const links = projectLinks(notes);
+export function goalList(notes: Note[]): GoalSummary[] {
+  const s = scopeOf(notes);
   return notes
     .filter((n) => isGoal(n) && live(n) && !parentSlug(n))
-    .map((n) => goalRef(n, [ownOf(notes, links, n), ...subgoalsOf(notes, n).map((s) => ownOf(notes, links, s))]))
+    .map((n) => summaryOf(s, n, progressOf(s, n)))
     .sort((a, b) => a.title.localeCompare(b.title));
 }

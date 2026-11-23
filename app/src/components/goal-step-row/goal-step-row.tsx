@@ -1,7 +1,9 @@
 import { Checkbox } from "@/components/checkbox/checkbox.tsx";
 import { TodoRow, type TodoRowSurface } from "@/components/todo-row/todo-row.tsx";
 import { doneStep } from "@/flows/goal-flow.ts";
+import { openTodo } from "@/flows/todo-flow.ts";
 import type { GoalStep as Step } from "@shared/todos/index.ts";
+import { stepTodo } from "@/lib/notes/goals.ts";
 import { niceDate, noteHref, todayIso } from "@/lib/notes/model.ts";
 import { whenLabel } from "@/lib/notes/when-label.ts";
 import { plainText } from "@/lib/notes/search.ts";
@@ -24,6 +26,8 @@ export function GoalStepRow({
 }: GoalStepRowProps) {
   const date = step.done ? step.doneAt : step.due;
   const title = plainText(step.text);
+  const todo = step.done ? undefined : stepTodo(step, subject);
+  const menu = todo && (() => void openTodo(todo, "menu"));
   return (
     <TodoRow
       title={title}
@@ -46,7 +50,8 @@ export function GoalStepRow({
       }
       checked={step.done}
       disabled={step.done}
-      onOpen={() => go(noteHref(step.path))}
+      onOpen={showSubject ? () => go(noteHref(step.path)) : menu}
+      onMenu={menu}
     />
   );
 }

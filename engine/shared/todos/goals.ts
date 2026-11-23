@@ -24,6 +24,7 @@ export interface GoalRef {
   percent: number;
   done: number;
   total: number;
+  areas: string[];
 }
 
 export interface DecisionRef {
@@ -33,18 +34,36 @@ export interface DecisionRef {
   decide_by?: string;
 }
 
-export interface GoalView extends GoalRef {
-  description: string;
-  why: string;
-  areas: string[];
-  parent?: string;
+export interface GoalLink {
+  path: string;
+  title: string;
+  type?: string;
+  role?: string;
+}
+
+export interface GoalSummary extends GoalRef {
   recent: number;
   next?: GoalStep;
+  subgoals: GoalRef[];
+  decisions: DecisionRef[];
+}
+
+export interface GoalLinks {
+  projects: GoalLink[];
+  people: GoalLink[];
+  groups: GoalLink[];
+  topics: GoalLink[];
+  related: GoalLink[];
+}
+
+export interface GoalView extends GoalSummary, GoalLinks {
+  description: string;
+  why: string;
+  parent?: string;
   targets: GoalStep[];
   toward: GoalStep[];
   wins: GoalWin[];
-  subgoals: GoalRef[];
-  decisions: DecisionRef[];
+  notes: string;
 }
 
 export const TARGETS_HEADING = "# Targets";

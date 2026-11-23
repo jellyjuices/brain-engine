@@ -4,15 +4,14 @@ import { GoalStepRow } from "@/components/goal-step-row/goal-step-row.tsx";
 import { SubgoalLink } from "@/components/subgoal-link/subgoal-link.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
-import type { GoalView } from "@shared/todos/index.ts";
-import { goalHref, titleAt } from "@/lib/notes/goals.ts";
-import type { StoredNote } from "@/lib/notes/model.ts";
-import { noteHref } from "@/lib/notes/model.ts";
+import type { GoalSummary } from "@shared/todos/index.ts";
+import { titleAt } from "@/lib/notes/goals.ts";
+import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import styles from "./goals.module.css";
 import { copy } from "@/content/index.ts";
 
 export interface GoalCardProps {
-  goal: GoalView;
+  goal: GoalSummary;
   notes: StoredNote[] | null;
 }
 
@@ -21,7 +20,7 @@ export function GoalCard({ goal, notes }: GoalCardProps) {
   return (
     <article className={styles.card} aria-label={goal.title}>
       <h2 className={styles.title}>
-        <a href={goalHref(goal.path)}>{goal.title}</a>
+        <a href={noteHref(goal.path)}>{goal.title}</a>
       </h2>
       <GoalProgress goal={goal} />
       {next && (
@@ -32,6 +31,7 @@ export function GoalCard({ goal, notes }: GoalCardProps) {
               step={next}
               goal={goal.title}
               subject={titleAt(notes, next.path)}
+              showSubject={next.path !== goal.path}
               surface="secondary"
             />
           </List>

@@ -1,6 +1,7 @@
 import { Markdown } from "@/components/markdown/markdown.tsx";
 import { TodoRefRow } from "@/components/todo-row/todo-ref-row.tsx";
 import { fieldsOf, LOOPS_HEADING, parseTodoLine } from "@shared/line/index.ts";
+import { withoutGoalSection } from "@/lib/notes/goals.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
 import type { ListItem } from "@/lib/notes/markdown.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
@@ -32,7 +33,7 @@ export function NoteBody({ note }: { note: StoredNote }) {
       />
     );
   }
-  const shown = note.body
+  const shown = withoutGoalSection(note.body)
     .split("\n")
     .filter((line) => !isDropped(line))
     .join("\n");

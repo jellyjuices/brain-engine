@@ -1,8 +1,8 @@
 import { ProgressBar } from "@/components/progress-bar/progress-bar.tsx";
-import type { GoalView } from "@shared/todos/index.ts";
+import type { GoalSummary } from "@shared/todos/index.ts";
 import { copy } from "@/content/index.ts";
 
-export function GoalProgress({ goal }: { goal: GoalView }) {
+export function GoalProgress({ goal }: { goal: GoalSummary }) {
   return (
     <ProgressBar
       label={goal.title}

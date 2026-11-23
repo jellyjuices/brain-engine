@@ -1,5 +1,5 @@
-import { goalHref } from "@/lib/notes/goals.ts";
 import { goalRequest, type GoalDraft } from "@/lib/notes/goal-draft.ts";
+import { noteHref } from "@/lib/notes/model.ts";
 import { go } from "@/lib/platform/router.ts";
 import { queueGoal } from "@/lib/sync/goal-writes.ts";
 import { has } from "@/lib/sync/outbox.ts";
@@ -33,6 +33,6 @@ export async function saveGoal(draft: GoalDraft, linked: TodoPick[] = []): Promi
   const lower = request.title.toLowerCase();
   const made = await noteAfterSync((n) => n.type === "Goal" && n.title.toLowerCase() === lower);
   if (made) await linkTodos(made, linked);
-  go(made ? goalHref(made.path) : "/goals", true);
+  go(made ? noteHref(made.path) : "/goals", true);
   return true;
 }

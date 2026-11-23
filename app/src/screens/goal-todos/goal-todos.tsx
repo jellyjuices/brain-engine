@@ -7,7 +7,7 @@ import { addTodosToGoal } from "@/flows/goal-link-flow.ts";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
 import { useRoute } from "@/hooks/use-route.ts";
 import { openTodoPicks, type TodoPick } from "@/lib/notes/goal-link.ts";
-import { goalHref } from "@/lib/notes/goals.ts";
+import { noteHref } from "@/lib/notes/model.ts";
 import styles from "./goal-todos.module.css";
 import { copy } from "@/content/index.ts";
 
@@ -47,7 +47,7 @@ export function GoalTodosScreen() {
       <PageHeader
         title={copy.goals.addTodosTitle}
         kicker={goal.title}
-        fallback={goalHref(goal.path)}
+        fallback={noteHref(goal.path)}
       />
       <div className={styles.body}>
         <p className={styles.hint}>{copy.goals.addTodosHint}</p>

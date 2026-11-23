@@ -1,11 +1,10 @@
-import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { List } from "@/components/list/list.tsx";
-import { AddTodoButton } from "./add-todo-button.tsx";
 import { GoalProgress } from "@/components/goal-progress/goal-progress.tsx";
 import { GoalStepRow } from "@/components/goal-step-row/goal-step-row.tsx";
-import type { GoalView } from "@shared/todos/index.ts";
+import type { GoalStep, GoalView } from "@shared/todos/index.ts";
 import { openSteps, titleAt } from "@/lib/notes/goals.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
+import { AddTodoButton } from "./add-todo-button.tsx";
 import { GoalLinks } from "./goal-links.tsx";
 import { GoalSection } from "./goal-section.tsx";
 import styles from "./goal.module.css";
@@ -18,62 +17,54 @@ export interface GoalBodyProps {
 
 export function GoalBody({ goal, notes }: GoalBodyProps) {
   const steps = openSteps(goal);
+  function rows(list: GoalStep[]) {
+    return (
+      <List variant="plain">
+        {list.map((step) => (
+          <GoalStepRow
+            surface="primary"
+            key={`${step.path}::${step.text}`}
+            step={step}
+            goal={goal.title}
+            subject={titleAt(notes, step.path)}
+            showSubject={step.path !== goal.path}
+          />
+        ))}
+      </List>
+    );
+  }
   return (
     <div className={styles.body}>
-      {goal.why && <p className={styles.why}>{goal.why}</p>}
-      <GoalProgress goal={goal} />
-      {goal.next && (
-        <GoalSection title={copy.goals.nextStep}>
-          <List variant="plain">
-            <GoalStepRow
-              surface="primary"
-              step={goal.next}
-              goal={goal.title}
-              subject={titleAt(notes, goal.next.path)}
-              showSubject={goal.next.path !== goal.path}
-            />
-          </List>
+      {goal.total > 0 && (
+        <div className={styles.progress}>
+          <GoalProgress goal={goal} />
+        </div>
+      )}
+      {goal.next && <GoalSection title={copy.goals.nextStep}>{rows([goal.next])}</GoalSection>}
+      {goal.description.trim() && (
+        <GoalSection title={copy.goals.about}>
+          <p className={styles.text}>{goal.description}</p>
         </GoalSection>
+      )}
+      {goal.why.trim() && (
+        <GoalSection title={copy.goals.why}>
+          <p className={styles.text}>{goal.why}</p>
+        </GoalSection>
+      )}
+      {steps.length > 0 ? (
+        <GoalSection title={copy.goals.todos} count={steps.length}>
+          {rows(steps)}
+          <AddTodoButton path={goal.path} />
+        </GoalSection>
+      ) : (
+        <AddTodoButton path={goal.path} />
       )}
       {goal.targets.length > 0 && (
         <GoalSection title={copy.goals.targets} count={goal.targets.length}>
-          <List variant="plain">
-            {goal.targets.map((step) => (
-              <GoalStepRow
-                surface="primary"
-                key={`${step.path}::${step.text}`}
-                step={step}
-                goal={goal.title}
-                subject={titleAt(notes, step.path)}
-              />
-            ))}
-          </List>
+          {rows(goal.targets)}
         </GoalSection>
       )}
-      {steps.length > 0 && (
-        <GoalSection title={copy.goals.todos} count={steps.length}>
-          <List variant="plain">
-            {steps.map((step) => (
-              <GoalStepRow
-                surface="primary"
-                key={`${step.path}::${step.text}`}
-                step={step}
-                goal={goal.title}
-                subject={titleAt(notes, step.path)}
-                showSubject={step.path !== goal.path}
-              />
-            ))}
-          </List>
-        </GoalSection>
-      )}
-      {goal.targets.length === 0 && steps.length === 0 && (
-        <EmptyState
-          title={copy.goals.noTodosTitle}
-          body={copy.goals.noTodosBody}
-          action={<AddTodoButton path={goal.path} />}
-        />
-      )}
-      <GoalLinks goal={goal} notes={notes} />
+      <GoalLinks goal={goal} />
     </div>
   );
 }

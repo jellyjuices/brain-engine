@@ -1,9 +1,10 @@
 import { loadAll } from "../../core/files.ts";
 import { decisionView } from "../../reports/decisions.ts";
 import { goalList, goalView } from "../../reports/goals.ts";
+import { addTargets, crossOff } from "../../todos/goal-targets.ts";
 import type { DecisionResponse, GoalResponse, GoalsResponse } from "../api-types.ts";
 import { HttpError } from "../server-auth.ts";
-import type { Ctx } from "../server-context.ts";
+import { afterWrite, asUserError, existingNote, safeNotePath, text, textList, type Ctx } from "../server-context.ts";
 
 function pathOf(rest: string, dir: string): string {
   let raw: string;
@@ -24,6 +25,25 @@ export function goalRoute(c: Ctx, rest: string): GoalResponse {
   const view = goalView(loadAll(c.root), pathOf(rest, "goals"));
   if (!view) throw new HttpError(404, `No goal at ${rest}.`);
   return view;
+}
+
+export function goalPath(root: string, raw: unknown, name: string): string {
+  const path = safeNotePath(text(raw, name)!, true);
+  existingNote(root, path);
+  return path;
+}
+
+export function crossOffRoute(c: Ctx) {
+  const path = goalPath(c.root, c.body.path, "path");
+  const target = text(c.body.text, "text")!;
+  return afterWrite(c.root, () => asUserError(() => crossOff(c.root, path, target)));
+}
+
+export function addTargetsRoute(c: Ctx) {
+  const path = goalPath(c.root, c.body.path, "path");
+  const texts = textList(c.body.texts, "texts");
+  if (!texts?.length) throw new HttpError(400, `Missing "texts".`);
+  return afterWrite(c.root, () => asUserError(() => addTargets(c.root, path, texts)));
 }
 
 export function decisionRoute(c: Ctx, rest: string): DecisionResponse {

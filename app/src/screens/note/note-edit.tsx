@@ -18,7 +18,7 @@ import { getNote, putNotes } from "@/lib/storage/store.ts";
 import { getConflict } from "@/lib/sync/conflict.ts";
 import { queueEdit } from "@/lib/sync/writes.ts";
 import { saveFlow } from "@/flows/save-flow.ts";
-import { editOrigin } from "./edit-origin.ts";
+import { editOrigin } from "@/flows/edit-flow.ts";
 import { pickDate, pickReference } from "./insert-sheet.tsx";
 import { copy } from "@/content/index.ts";
 

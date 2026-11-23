@@ -4,6 +4,10 @@
   font-size: var(--font-size-body-md);
 }
 
+.goals {
+  margin-bottom: var(--space-md);
+}
+
 .addHere {
   margin: var(--space-xl) 0;
 }

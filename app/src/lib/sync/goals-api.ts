@@ -1,5 +1,5 @@
-import type { GoalView } from "@shared/todos/index.ts";
-import { goalRefsOf, isGoalView } from "@/lib/notes/goals.ts";
+import type { GoalSummary, GoalView } from "@shared/todos/index.ts";
+import { goalSummariesOf, isGoalView } from "@/lib/notes/goals.ts";
 import { api } from "./api.ts";
 import { failed, type Loaded } from "./loaded.ts";
 
@@ -13,15 +13,9 @@ export async function fetchGoal(path: string): Promise<Loaded<GoalView>> {
   return failed(res);
 }
 
-export async function fetchGoals(): Promise<Loaded<GoalView[]>> {
+export async function fetchGoals(): Promise<Loaded<GoalSummary[]>> {
   const res = await api("/api/goals");
   if (!res.ok) return failed(res);
-  const refs = goalRefsOf(res.data) ?? [];
-  const views = await Promise.all(refs.map((ref) => fetchGoal(ref.path)));
-  if (views.some((v) => v.kind === "offline")) return { kind: "offline" };
-  if (views.some((v) => v.kind === "error")) return { kind: "error" };
-  return {
-    kind: "ready",
-    data: views.flatMap((v) => (v.kind === "ready" ? [v.data] : [])),
-  };
+  const goals = goalSummariesOf(res.data);
+  return goals ? { kind: "ready", data: goals } : { kind: "error" };
 }

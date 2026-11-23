@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { go } from "@/lib/platform/router.ts";
-import { clearStore, getNote, putNotes } from "@/lib/storage/store.ts";
+import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { list, remove } from "@/lib/sync/outbox.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { GoalTodosScreen } from "@/screens/goal-todos/goal-todos.tsx";
@@ -55,9 +55,9 @@ describe("Add to-dos page", () => {
     await user.click(screen.getByRole("option", { name: /Buy a sample item/ }));
     await user.click(screen.getByRole("button", { name: copy.goals.addTodosTo(1, "Sample goal") }));
     await vi.waitFor(() => expect(location.pathname).toBe("/goal/goals/sample-goal.md"));
-    expect((await getNote("areas/fitness.md"))?.body).toContain(
-      "toward [Sample goal](../goals/sample-goal.md)",
-    );
+    expect((await list()).map((item) => [item.kind, item.payload])).toEqual([
+      ["toward", { ref: "areas/fitness.md::Buy a sample item", toward: "goals/sample-goal.md" }],
+    ]);
   });
 
   it("adds a typed new to-do as a target on the goal", async () => {
@@ -66,7 +66,9 @@ describe("Add to-dos page", () => {
     await user.click(screen.getByRole("button", { name: copy.goals.addTodo }));
     await user.click(screen.getByRole("button", { name: copy.goals.addTodosTo(1, "Sample goal") }));
     await vi.waitFor(() => expect(location.pathname).toBe("/goal/goals/sample-goal.md"));
-    expect((await getNote("goals/sample-goal.md"))?.body).toContain("- [ ] Run a sample route");
+    expect((await list()).map((item) => [item.kind, item.payload])).toEqual([
+      ["targets", { path: "goals/sample-goal.md", texts: ["Run a sample route"] }],
+    ]);
   });
 
   it("says the goal is missing when the route names no goal", async () => {

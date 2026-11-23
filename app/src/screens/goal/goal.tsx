@@ -1,13 +1,17 @@
+import { PencilSimpleIcon } from "@phosphor-icons/react";
+import { Chip } from "@/components/chip/chip.tsx";
+import { Chips } from "@/components/chip/chips.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
+import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
+import { openEditor } from "@/flows/edit-flow.ts";
 import { useLoaded } from "@/hooks/use-loaded.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { useRoute } from "@/hooks/use-route.ts";
-import { fetchGoal } from "@/lib/sync/goals-api.ts";
-import { Chip } from "@/components/chip/chip.tsx";
-import { Chips } from "@/components/chip/chips.tsx";
 import { areaLabel } from "@/lib/design/area-mix.ts";
-import { AddTodoButton } from "./add-todo-button.tsx";
+import { noteHref } from "@/lib/notes/model.ts";
+import { go } from "@/lib/platform/router.ts";
+import { fetchGoal } from "@/lib/sync/goals-api.ts";
 import { GoalBody } from "./goal-body.tsx";
 import styles from "./goal.module.css";
 import { copy } from "@/content/index.ts";
@@ -16,20 +20,34 @@ export function GoalScreen() {
   const { rest } = useRoute();
   const { loaded: goal, retry } = useLoaded(() => fetchGoal(rest), rest);
   const notes = useNotes();
+  const ready = goal.kind === "ready" ? goal.data : undefined;
   return (
     <>
       <PageHeader
-        title={goal.kind === "ready" ? goal.data.title : copy.goals.kicker}
+        title={ready?.title}
         kicker={copy.goals.kicker}
         fallback="/goals"
-        areas={goal.kind === "ready" ? goal.data.areas : undefined}
-        action={goal.kind === "ready" ? <AddTodoButton path={goal.data.path} /> : undefined}
+        areas={ready?.areas}
+        action={
+          ready && (
+            <IconButton
+              icon={PencilSimpleIcon}
+              label={copy.goals.edit(ready.title)}
+              onClick={() => openEditor(ready.path)}
+            />
+          )
+        }
       >
-        {goal.kind === "ready" && goal.data.areas.length > 0 && (
+        {ready && ready.areas.length > 0 && (
           <div className={styles.areas}>
             <Chips>
-              {goal.data.areas.map((a) => (
-                <Chip key={a} label={areaLabel(a)} areas={[a]} />
+              {ready.areas.map((a) => (
+                <Chip
+                  key={a}
+                  label={areaLabel(a)}
+                  areas={[a]}
+                  onClick={() => go(noteHref(`areas/${a}.md`))}
+                />
               ))}
             </Chips>
           </div>
@@ -45,7 +63,7 @@ export function GoalScreen() {
       {goal.kind === "missing" && (
         <EmptyState title={copy.goals.missingTitle} body={copy.goals.missingBody} />
       )}
-      {goal.kind === "ready" && <GoalBody goal={goal.data} notes={notes} />}
+      {ready && <GoalBody goal={ready} notes={notes} />}
     </>
   );
 }

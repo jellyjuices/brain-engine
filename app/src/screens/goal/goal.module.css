@@ -1,20 +1,32 @@
 .body {
   display: grid;
-  gap: var(--space-xl);
-  padding: var(--space-md) var(--space-md) var(--space-3xl);
+  gap: var(--space-md);
+  padding-block: var(--space-sm) var(--space-3xl);
 }
 
 .areas {
   padding: 0 var(--layout-gutter) var(--space-md);
 }
 
-.why {
+.progress,
+.notes {
+  padding-inline: var(--space-lg);
+}
+
+.text {
   margin: 0;
-  color: var(--text-secondary);
+  padding-inline: var(--space-lg);
+  color: var(--text-primary);
   font-size: var(--font-size-body-lg);
+  line-height: var(--font-leading-relaxed);
+}
+
+.add {
+  padding: var(--space-sm) var(--space-lg) 0;
 }
 
 .subs {
   display: grid;
   gap: var(--space-md);
+  padding-inline: var(--space-lg);
 }
