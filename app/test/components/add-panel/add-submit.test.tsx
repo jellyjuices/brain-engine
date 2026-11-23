@@ -56,11 +56,20 @@ async function typeTodo(text: string) {
   return box;
 }
 
-describe("shift and enter in the add panel", () => {
-  it("saves the to-do", async () => {
+describe("command and enter in the add panel", () => {
+  it.each([
+    ["Cmd+Enter", { metaKey: true }],
+    ["Ctrl+Enter", { ctrlKey: true }],
+  ])("saves the to-do on %s", async (_name, modifier) => {
     const box = await typeTodo("Call mom");
-    fireEvent.keyDown(box, { key: "Enter", shiftKey: true });
+    fireEvent.keyDown(box, { key: "Enter", ...modifier });
     await vi.waitFor(() => expect(queueInbox.mock.calls[0]?.[0]).toBe("Call mom"));
+  });
+
+  it("leaves Shift+Enter to the editor as a line break, and does not save", async () => {
+    const box = await typeTodo("Call mom");
+    expect(fireEvent.keyDown(box, { key: "Enter", shiftKey: true })).toBe(true);
+    expect(queueInbox).not.toHaveBeenCalled();
   });
 
   it("does not save on Enter alone", async () => {

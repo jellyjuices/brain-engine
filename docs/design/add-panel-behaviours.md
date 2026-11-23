@@ -49,6 +49,7 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 
 - Scrim click closes. `add-panel/add-panel.tsx`
 - Escape closes, while open or editing. `add-panel/add-panel.tsx`
+- Cmd+Enter (Ctrl+Enter off a Mac) saves. Shift+Enter is a line break. Enter alone never saves. `add-panel/add-editor.tsx`
 - Closing blurs the text box, then waits for `add-deflate` to end. `add-panel/add-panel.tsx`
 - Tap on button: closed opens kinds, open closes, editing saves (empty text closes). `add-panel/add-panel.tsx`
 - Saving disables the button (`aria-busy`). `add-panel/add-panel.tsx`

@@ -41,7 +41,7 @@ export function AddEditor({
   const words = useAddText(box, kind, initial);
 
   function onKeyDown(e: KeyboardEvent) {
-    if (e.key === "Enter" && e.shiftKey && !e.nativeEvent.isComposing) {
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.nativeEvent.isComposing) {
       e.preventDefault();
       onSubmit();
       return;
