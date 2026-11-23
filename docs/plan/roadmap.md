@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-11-21. This lists what is left to build, and how we know each part is done. The intent for every part is in [docs/intent/](../intent/README.md). When this file and the intent disagree, the intent wins.
+Updated 2026-11-23. This lists what is left to build, and how we know each part is done. The intent for every part is in [docs/intent/](../intent/README.md). When this file and the intent disagree, the intent wins.
 
 ## How this file works
 
@@ -43,7 +43,8 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 | # | Task | Notes |
 | --- | --- | --- |
-| — | Nothing waits on the owner right now | |
+| A | Delete `app/src/screens/note/edit-origin.ts`. Nothing imports it now | Agents may not run `rm` |
+| B | Try the one goal page, a Note on a person, a sent to-do in Unsorted, and a refused change on a device. List what looks off for P5 | |
 
 ## Track P: Polish and UX safety
 
@@ -61,11 +62,10 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 **Limits:** design tokens only. Shared parts from `app/src/components/`. Owner words only.
 
-**Now:** the first three "Done when" lines are true in code. To-do rows take `surface` from every caller. Subject chips need a whole name of 3+ letters or a sure guess, and skip the word still being typed. Format buttons are ghost at rest and pressed while on. The owner has not yet checked them on a small screen. Data loss fixes are in: keeping the server's version of a note asks first; inbox delete and note edit have Undo that also restores the device's copy; an offline write keeps Undo. `saveFlow` shows Undo only when the server returns an undo id, or while the write is queued. Every toast names where the change went. Every screen that reads data has loading, empty, error and offline states through one `EmptyState` part.
+**Now:** the first three "Done when" lines are true in code. To-do rows take `surface` from every caller. Subject chips need a whole name of 3+ letters or a sure guess, and skip the word still being typed. Format buttons are ghost at rest and pressed while on. The owner has not yet checked them on a small screen. Data loss fixes are in: keeping the server's version of a note asks first; inbox delete and note edit have Undo that also restores the device's copy; an offline write keeps Undo. `saveFlow` shows Undo only when the server returns an undo id, or while the write is queued. Every toast names where the change went. Every screen that reads data has loading, empty, error and offline states through one `EmptyState` part. A sent to-do shows in Unsorted at once, with "Sending" or "Waiting for a signal" until the server has it. A refused change stays on the device under "Unable to sync notes", with Delete, Try again and Force push (`/api/force-push`). Ticking a goal target uses `/api/cross-off`, with Undo.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| P4c | Ticking a goal target edits the note body (`goal-flow.ts:20`), so it has no Undo. Use the cross-off route from E1 | Small | E1 |
 | P5 | Visual sweep: the owner lists what looks off on a small screen, and agents fix it with `build-ui` | Small each | owner list |
 
 ## Track S: Sorting
@@ -83,15 +83,13 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 **Limits:** no AI needed to sort. A sort writes one log entry. An unsure filing carries `· check`.
 
-**Now:** the shared core is in `engine/shared/sort/`: named subjects first, then the nearest subject by words. `brain pull` files with it. The app sends every add with `hold`, so it waits in Unsorted. The Unsorted banner opens the `inbox` screen, one sheet per row. The engine has `GET /api/sorted`, `POST /api/move-line` and `POST /api/retag`, logged and undoable; the app does not use them yet. The sorter does not learn. `moveLine` in `engine/src/capture/sorted.ts` is the place to hook learning.
+**Now:** the shared core is in `engine/shared/sort/`: named subjects first, then the nearest subject by words. The app sends every add with `hold`, and `brain pull` holds every relay add too, so all device adds wait in Unsorted. The Unsorted banner opens the `inbox` screen, one sheet per row. The engine has `GET /api/sorted`, `POST /api/move-line` and `POST /api/retag`, logged and undoable; the app does not use them yet. A move teaches the sorter: `moveLine` writes a lesson to `.sort-learned` in the brain folder, in the same logged change, and `guessFor` in `engine/src/sort/guess.ts` returns it as `how: "learned"`. The app still guesses on the device and does not read the lessons, so the "next add" line is not yet true on screen.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | S2 | Unsorted screen: guess per row, one-tap accept, pick another, clear all in one go, resume where left | Medium | `design-mock` first |
-| S3 | Learned moves: a move teaches the sorter | Medium | none |
 | S8 | App: Move and change tag on a filed line, from a note page and from the toast after a sort | Medium | S2 design |
-| S4 | Re-guess captures already in Unsorted, so each row shows a fresh guess | Small | none |
-| S9 | `brain pull` still files adds from the relay by the guess (`saveItem` in `engine/src/capture/pull.ts`). Make them wait in Unsorted like app adds | Small | none |
+| S4 | Re-guess captures already in Unsorted on the server with `guessFor`, so each row shows a fresh guess, learned moves included. Add `"learned"` to `homeGuesses` in `app/src/lib/notes/home-guess.ts` | Small | none |
 | S5 | Hit-rate check on the real brain | Small | owner runs it |
 | S6 | Meaning search on a device, once `embedQuery` is real | Medium | none |
 | S7 | Shared core: raise `MIN_NAME` in `engine/shared/sort/names.ts` from 2 to 3, to match the app chips | Small | owner yes |
@@ -163,9 +161,9 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| E1 | Goal API gaps: linked projects in `GoalView`, subgoals and decisions in `/api/goals`, a route to cross off a target | Small | none |
 | E2 | Old repeat copies on note pages: check they read well | Small | none |
 | E3 | Repeat history line for a to-do in another note: link it to the subject | Small | none |
 | E4 | Dead code: 11 unused exports in `engine/` | Small | none |
-| E8 | Intake marks a whole existing note as `generated` when it adds a line (`intake/threads.ts:104,136`, `lens-answers.ts:72,123`), so the weekly review lists the owner's own notes as unverified. Use the per-line `· by` mark that split adds | Small | none |
+| E9 | fallow flags complexity in `inline` and `continuationEnd` in `app/src/lib/notes/markdown.ts`. Split them up | Small | none |
+| E10 | The note page finds a note's goals by parsing every goal body on the device (`goalsOf` in `app/src/lib/notes/goals.ts`). Serve a note's related goals from the server instead | Small | none |
 | E5 | Test cleanup. Skipped: `app/test/shell/shell-frame/shell-frame.test.tsx` (tab bar rows; Settings now sits in the To-dos header) and `app/test/shell/unsorted-banner/unsorted-banner.test.tsx` (the banner now sits in To-dos). Brittle: Add panel tests find the blob by part of a class name; `mention.test.tsx` no longer checks the look | Small | after the UI settles |

@@ -43,7 +43,7 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 - Button label becomes Save when editing, Close when open. `add-panel/add-panel.tsx`
 - Blob shapes: add (cookie), todo (scallop), journal (house). `add-panel/add-panel.module.css`
 - Journal blob is 120vw; full screen makes it fill the height. `add-panel/add-panel.module.css`
-- Note uses the journal blob and box. Tap Note: a sheet asks "Add a note to which subject?" first. Close the sheet and the menu stays. A pick opens the box with the placeholder "Write a note for <name>". Save files it on that subject at once and the toast says "Added to <name>". `add-panel/use-add-panel.ts`, `flows/create-flow.ts`
+- Note uses the journal blob and box. Tap Note: a sheet asks "Add a note to which subject?" first. Close the sheet and the menu stays. A pick opens the box with the placeholder "Write a note for <name>". Save writes it into that subject's own note, under `# Notes`, with the date, through `POST /api/note-entry`. No journal entry. The toast says "Added to <name>" with Undo. `add-panel/use-add-panel.ts`, `flows/create-flow.ts`
 
 ## Click-away and keyboard
 
