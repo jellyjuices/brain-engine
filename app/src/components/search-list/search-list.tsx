@@ -19,6 +19,7 @@ export interface SearchListProps<T> {
   items: SearchItem<T>[];
   onPick: (value: T) => void;
   onAdd?: (name: string) => void;
+  newRow?: { title: (name: string) => string; onPick: (name: string) => void };
   chevron?: boolean;
   limit?: number;
 }
@@ -28,6 +29,7 @@ export function SearchList<T>({
   items,
   onPick,
   onAdd,
+  newRow,
   chevron,
   limit = 30,
 }: SearchListProps<T>) {
@@ -40,6 +42,7 @@ export function SearchList<T>({
   function pickFirst() {
     if (hits[0]) onPick(hits[0].value);
     else if (showAdd) onAdd?.(name);
+    else if (newRow && name) newRow.onPick(name);
   }
 
   return (
@@ -51,7 +54,7 @@ export function SearchList<T>({
         onEnter={pickFirst}
       />
       <div className={styles.searchResults}>
-        {hits.length || showAdd ? (
+        {hits.length || showAdd || newRow ? (
           <List variant="ghost">
             {hits.map((x) => (
               <ListRow key={x.key} chevron={chevron} {...x.row} onClick={() => onPick(x.value)} />
@@ -62,6 +65,15 @@ export function SearchList<T>({
                 variant="primary"
                 title={copy.common.addItem(name)}
                 onClick={() => onAdd?.(name)}
+              />
+            )}
+            {newRow && (
+              <ListRow
+                icon={PlusIcon}
+                variant="primary"
+                chevron
+                title={newRow.title(name)}
+                onClick={() => newRow.onPick(name)}
               />
             )}
           </List>

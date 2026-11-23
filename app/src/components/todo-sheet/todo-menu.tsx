@@ -1,11 +1,11 @@
 import {
-  ArchiveIcon,
   InfoIcon,
   CalendarDotsIcon,
   CheckIcon,
   HourglassIcon,
   MoonStarsIcon,
   PencilSimpleIcon,
+  TrashIcon,
 } from "@phosphor-icons/react";
 import type { Finish } from "@/components/sheet/open-sheet.tsx";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
@@ -79,7 +79,7 @@ export function TodoMenu({ todo, now, finish, show }: TodoStepProps) {
           [
             {
               id: "drop",
-              icon: ArchiveIcon,
+              icon: TrashIcon,
               title: isTodo ? copy.todo.archive : copy.todo.cancelEvent,
               variant: "danger",
               chevron: true,

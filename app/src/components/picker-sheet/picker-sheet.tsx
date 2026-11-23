@@ -17,11 +17,10 @@ function pickSheet<T>(title: string, placeholder: string, items: SearchItem<T>[]
   ));
 }
 
-export async function pickNote(
-  title: string,
+export async function noteItems(
   keep: (n: StoredNote) => boolean = () => true,
-): Promise<StoredNote | null> {
-  const items = (await allNotes())
+): Promise<SearchItem<StoredNote>[]> {
+  return (await allNotes())
     .filter((n) => isFiled(n) && keep(n))
     .sort((a, b) => a.title.localeCompare(b.title))
     .map((n) => ({
@@ -30,7 +29,13 @@ export async function pickNote(
       match: n.title,
       row: { ...typeLook(n.type), title: n.title, sub: n.type ?? copy.common.note },
     }));
-  return pickSheet(title, copy.add.searchNotes, items);
+}
+
+export async function pickNote(
+  title: string,
+  keep: (n: StoredNote) => boolean = () => true,
+): Promise<StoredNote | null> {
+  return pickSheet(title, copy.add.searchNotes, await noteItems(keep));
 }
 
 export async function pickTag(taken: string[]): Promise<string | null> {

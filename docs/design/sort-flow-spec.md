@@ -89,3 +89,18 @@ New screen `/build/<person|place|thing>`. It replaces the name sheet and the old
 - Close (×) on step 1 goes back. On steps 2 and 3 it goes to the note's page.
 - The file screen is one step, so it shows no step count or bar.
 - The New screen and the Brain folders' add buttons open the builder.
+
+## E. Add a new subject while sorting
+
+Where: the sort sheet on Unsorted. "Somewhere else" and "Pick a subject" open the subject picker. Only this flow shows the new row. The Note subject pick and the About what pick do not.
+
+- The list ends with an "Add new" row with a plus. When the owner has typed in the search box it reads `Add new “Sam Lee”`. Enter with no match also opens the step.
+- Tap it: the sheet turns into one step, never a second sheet. Back (top left) returns to the list with the search text kept out of the way.
+  - Title: "Add a new subject".
+  - Name: filled from the search text, editable.
+  - "What is it?": one row per subject kind, with its `KindIcon` from `typeLook()`, a tick on the picked one. Person is picked first.
+  - Button: "Add Sam Lee and sort here". It is off while the name is empty or only spaces.
+- Save: if a note of the same kind already has that name (not case sensitive), the capture is sorted into it and no copy is made. Otherwise the app sends `POST /api/sort` with `{ path, new: { type, name }, when: "someday" }` instead of `into`.
+- The server makes the note and files the capture in one logged change. One Undo takes back both. A name that matches on the server is handled the same way. The `new` field is for the app only: the MCP `sort` tool does not list it.
+- Toast: "Added to Sam Lee", with Undo. The capture leaves Unsorted.
+- Icons: sorting is `ArrowRightIcon` in the sort sheet, the Unsorted row swipe and the capture menu. Delete is `TrashIcon` in every sheet. `ArchiveIcon` stays only on the Archive folder row in the Brain tab.

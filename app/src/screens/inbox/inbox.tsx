@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { ArrowElbowDownRightIcon, TrashIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, TrashIcon } from "@phosphor-icons/react";
 import styles from "./inbox.module.css";
 import { archiveInboxItem, openInboxItem, sortCapture } from "@/flows/inbox-flow.ts";
 import { bestHome } from "@/lib/notes/home-guess.ts";
@@ -55,7 +55,7 @@ export function InboxScreen() {
               key={n.path}
               right={{
                 label: copy.inbox.sort,
-                icon: ArrowElbowDownRightIcon,
+                icon: ArrowRightIcon,
                 onSwipe: () => openInboxItem(n, "about"),
               }}
               left={{

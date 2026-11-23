@@ -11,6 +11,7 @@ import { addJournalEntry, isJournalPath, sortJournalRoute, waitingItems } from "
 import { HttpError, MAX_CAPTURE } from "../server-auth.ts";
 import { afterWrite, asUserError, type Ctx, existingNote, safeNotePath, text, textList } from "../server-context.ts";
 import { clearDraft } from "./drafts.ts";
+import { newSubjectOf } from "./sort-new.ts";
 
 const AGENT_BY = "agent";
 const ADD_KINDS = ["todo", "journal", "fact", "feeling"];
@@ -101,15 +102,17 @@ function kindOf(raw: unknown): SortBit["kind"] {
 
 export function sortRoute(c: Ctx): SortResponse {
   if (isJournalPath(c.body.path)) {
+    if (c.body.new !== undefined) throw new HttpError(400, `A new subject works for a capture only.`);
     const r = sortJournalRoute(c, c.body.path, bitsOf(c));
     clearDraft(c.root, c.body.draft_id);
     return r;
   }
   const path = inboxPath(c.body.path, "path");
-  const bits = bitsOf(c);
+  const fresh = newSubjectOf(c);
+  const bits = fresh ? [{ into: fresh.into, when: whenOf(c.body.when, "when") }] : bitsOf(c);
   existingNote(c.root, path);
-  for (const b of bits) existingNote(c.root, b.into);
-  const r = afterWrite(c.root, () => asUserError(() => sortBits(c.root, loadAll(c.root), path, bits)));
+  for (const b of bits) if (b.into !== fresh?.draft?.rel) existingNote(c.root, b.into);
+  const r = afterWrite(c.root, () => asUserError(() => sortBits(c.root, loadAll(c.root), path, bits, fresh?.draft)));
   clearDraft(c.root, c.body.draft_id);
   return { into: r.into[0], filed: r.into, deleted: r.deleted };
 }

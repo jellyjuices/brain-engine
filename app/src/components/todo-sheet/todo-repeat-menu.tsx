@@ -1,9 +1,9 @@
 import {
-  ArchiveIcon,
   CheckIcon,
   PencilSimpleIcon,
   RepeatOnceIcon,
   SkipForwardIcon,
+  TrashIcon,
 } from "@phosphor-icons/react";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
 import type { TodoStepProps } from "./todo-menu.tsx";
@@ -49,7 +49,7 @@ export function TodoRepeatMenu({ todo, now, finish, show }: TodoStepProps) {
           [
             {
               id: "drop",
-              icon: ArchiveIcon,
+              icon: TrashIcon,
               title: copy.todo.archive,
               variant: "danger",
               chevron: true,

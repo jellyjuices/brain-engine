@@ -1,12 +1,13 @@
-import { pickNote } from "@/components/picker-sheet/picker-sheet.tsx";
+import { fold } from "@shared/search/index.ts";
+import { pickSortSubject } from "@/components/picker-sheet/subject-picker-sheet.tsx";
 import { sortSheet } from "@/components/sort-sheet/sort-sheet.tsx";
 import { clip, inboxText } from "@/lib/notes/capture.ts";
 import { bestHome } from "@/lib/notes/home-guess.ts";
-import { SUBJECT_TYPES } from "@/lib/notes/types.ts";
 import { inboxSheet, type InboxStep } from "@/components/inbox-sheet/inbox-sheet.tsx";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { getNote, putNotes } from "@/lib/storage/store.ts";
 import { go } from "@/lib/platform/router.ts";
+import { queueSortNew } from "@/lib/sync/sort-writes.ts";
 import { queueInboxDrop, queueSort } from "@/lib/sync/writes.ts";
 import { saveFlow } from "./save-flow.ts";
 import { copy } from "@/content/index.ts";
@@ -68,14 +69,34 @@ export async function sortCapture(item: StoredNote, notes: StoredNote[]): Promis
     await saveFlow(() => queueInboxDrop(item.path), deletedText(item), true, bringBack(item));
     return;
   }
-  const into =
-    choice === "guess" && guess
-      ? guess
-      : await pickNote(copy.sort.pickSubject, (n) => SUBJECT_TYPES.includes(n.type ?? ""));
-  if (!into) return;
+  const pick =
+    choice === "guess" && guess ? { note: guess } : await pickSortSubject(copy.sort.pickSubject);
+  if (!pick) return;
+  if ("note" in pick) {
+    await sortedInto(item, pick.note);
+    return;
+  }
+  const same = sameSubject(notes, pick.type, pick.name);
+  if (same) {
+    await sortedInto(item, same);
+    return;
+  }
   await saveFlow(
+    () => queueSortNew(item.path, pick.type, pick.name, "someday"),
+    copy.sort.addedTo(pick.name),
+    true,
+  );
+}
+
+function sortedInto(item: StoredNote, into: StoredNote): Promise<boolean> {
+  return saveFlow(
     () => queueSort(item.path, into.path, "someday"),
     copy.sort.addedTo(into.title),
     true,
   );
+}
+
+function sameSubject(notes: StoredNote[], type: string, name: string): StoredNote | undefined {
+  const title = fold(name);
+  return notes.find((n) => n.type === type && fold(n.title) === title);
 }

@@ -1,4 +1,4 @@
-import { ArchiveIcon, ArrowElbowDownRightIcon, InfoIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, InfoIcon, TrashIcon } from "@phosphor-icons/react";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
 import { InboxSheetHeader } from "./inbox-sheet-header.tsx";
 import type { InboxStepProps } from "./inbox-sheet.tsx";
@@ -13,7 +13,7 @@ export function InboxMenu({ item, finish, show }: InboxStepProps) {
           [
             {
               id: "sort",
-              icon: ArrowElbowDownRightIcon,
+              icon: ArrowRightIcon,
               title: copy.inbox.sort,
               variant: "primary",
               chevron: true,
@@ -32,7 +32,7 @@ export function InboxMenu({ item, finish, show }: InboxStepProps) {
           [
             {
               id: "archive",
-              icon: ArchiveIcon,
+              icon: TrashIcon,
               title: copy.inbox.archive,
               variant: "danger",
               onClick: () => finish({ kind: "archive" }),

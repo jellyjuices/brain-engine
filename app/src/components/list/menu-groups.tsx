@@ -4,7 +4,10 @@ import { ListDivider } from "./list-divider.tsx";
 import { List } from "./list.tsx";
 import { ListRow, type ListRowProps } from "./list-row.tsx";
 
-export type MenuItem = Pick<ListRowProps, "icon" | "title" | "sub" | "variant" | "chevron"> & {
+export type MenuItem = Pick<
+  ListRowProps,
+  "icon" | "shape" | "title" | "sub" | "variant" | "chevron"
+> & {
   id: string;
   selected?: boolean;
   onClick: () => void;
@@ -12,9 +15,10 @@ export type MenuItem = Pick<ListRowProps, "icon" | "title" | "sub" | "variant" |
 
 export interface MenuGroupsProps {
   groups: (MenuItem | false)[][];
+  focusFirst?: boolean;
 }
 
-export function MenuGroups({ groups }: MenuGroupsProps) {
+export function MenuGroups({ groups, focusFirst = true }: MenuGroupsProps) {
   const shown = groups
     .map((group) => group.filter((item): item is MenuItem => Boolean(item)))
     .filter((group) => group.length > 0);
@@ -26,7 +30,7 @@ export function MenuGroups({ groups }: MenuGroupsProps) {
         key={item.id}
         {...item}
         end={selected && <Icon icon={CheckIcon} />}
-        autoFocus={item.id === first}
+        autoFocus={focusFirst && item.id === first}
       />
     )),
   ]);

@@ -1,4 +1,4 @@
-import { ArchiveIcon, ArrowElbowDownRightIcon, InfoIcon, SparkleIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, InfoIcon, SparkleIcon, TrashIcon } from "@phosphor-icons/react";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
 import { openSheet } from "@/components/sheet/open-sheet.tsx";
 import { SheetHead } from "@/components/sheet/sheet-head.tsx";
@@ -25,7 +25,7 @@ export function sortSheet(text: string, guess: StoredNote | undefined): Promise<
           [
             {
               id: "guess",
-              icon: ArrowElbowDownRightIcon,
+              icon: ArrowRightIcon,
               title: guess ? copy.sort.sortTo(guess.title) : copy.sort.pickSubject,
               variant: "primary",
               chevron: !guess,
@@ -33,7 +33,7 @@ export function sortSheet(text: string, guess: StoredNote | undefined): Promise<
             },
             !!guess && {
               id: "else",
-              icon: ArrowElbowDownRightIcon,
+              icon: ArrowRightIcon,
               title: copy.sort.somewhereElse,
               chevron: true,
               onClick: () => finish("else"),
@@ -51,7 +51,7 @@ export function sortSheet(text: string, guess: StoredNote | undefined): Promise<
           [
             {
               id: "archive",
-              icon: ArchiveIcon,
+              icon: TrashIcon,
               title: copy.inbox.archive,
               variant: "danger",
               onClick: () => finish("archive"),

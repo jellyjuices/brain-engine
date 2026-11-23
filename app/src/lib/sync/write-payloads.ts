@@ -53,8 +53,9 @@ export interface SubjectPayload {
 }
 export interface SortPayload {
   path: string;
-  into: string;
   when: string;
+  into?: string;
+  new?: { type: string; name: string };
 }
 export interface InboxDropPayload {
   path: string;

@@ -1,9 +1,10 @@
 import { unlinkSync } from "node:fs";
 import { join, posix } from "node:path";
-import { type Note, titleOf, today, typeOf } from "../core/notes.ts";
+import { dump, type Note, titleOf, today, typeOf } from "../core/notes.ts";
+import type { Draft } from "./actions.ts";
 import { namesOf as sharedNamesOf, subjectsNamed as sharedSubjectsNamed } from "../../shared/sort/index.ts";
 import { sortSubjects, toSortSubject } from "../sort/guess.ts";
-import { readNote } from "../core/files.ts";
+import { readNote, writeAtomic } from "../core/files.ts";
 import { changeFiles } from "../core/log.ts";
 import { addLoop, addNoteLine } from "../todos/todos.ts";
 import { SEP } from "../../shared/line/index.ts";
@@ -87,13 +88,14 @@ export interface SortBit {
   about?: string;
 }
 
-export function sortBits(root: string, notes: Note[], capturePath: string, bits: SortBit[]): { into: string[]; deleted: string } {
+export function sortBits(root: string, notes: Note[], capturePath: string, bits: SortBit[], made?: Draft): { into: string[]; deleted: string } {
   const cap = readNote(root, capturePath);
   if (typeOf(cap) !== "Capture") throw new Error(`${capturePath} is not a capture.`);
   if (!bits.length) throw new Error("Say where the capture goes.");
   const date = String(cap.meta.created ?? today()).slice(0, 10);
   const into = [...new Set(bits.map((b) => b.into))];
   changeFiles(root, [...into, capturePath], `sorted ${capturePath} into ${into.join(", ")}`, () => {
+    if (made) writeAtomic(join(root, made.rel), dump(made.meta, made.body));
     for (const b of bits) fileInto(root, notes, b.into, b.text?.trim() || captureText(cap), b.when, { with: b.with, re: b.re, date, about: b.about, feeling: b.kind === "feeling" });
     unlinkSync(join(root, capturePath));
   });
