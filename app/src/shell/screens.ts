@@ -16,6 +16,7 @@ import { TodayScreen } from "@/screens/today/today.tsx";
 import { TodosScreen } from "@/screens/todos/todos.tsx";
 import { BuildScreen } from "@/screens/build/build.tsx";
 import { FileScreen } from "@/screens/file/file.tsx";
+import { UnsyncedScreen } from "@/screens/unsynced/unsynced.tsx";
 import { copy } from "@/content/index.ts";
 
 export const SCREENS: Record<ScreenName, { title: string; Component: ComponentType }> = {
@@ -35,4 +36,5 @@ export const SCREENS: Record<ScreenName, { title: string; Component: ComponentTy
   report: { title: copy.nav.report, Component: ReportScreen },
   build: { title: copy.sort.build, Component: BuildScreen },
   file: { title: copy.sort.file, Component: FileScreen },
+  unsynced: { title: copy.sync.unableTitle, Component: UnsyncedScreen },
 };

@@ -12,6 +12,7 @@ import { addNoteEntryRoute } from "./note-entry.ts";
 import { dropDraft, listDrafts, oneDraft, saveDraft } from "./drafts.ts";
 import { addRelation, deleteNote, makeNote, relationsRoute } from "./notes.ts";
 import { moveLineRoute, retagRoute, sortedRoute } from "./sorted.ts";
+import { forcePushRoute } from "./force-push.ts";
 import { findRoute, logRoute, todosRoute } from "./reads.ts";
 import { jobsRoute, retryJobRoute, startJob, stopJobRoute, warmHelper } from "./jobs.ts";
 
@@ -59,6 +60,7 @@ export const ROUTES: Route[] = [
   r("POST", "/api/notes", "make_note", "Make a note from a type and a title.", "Use for a new goal, decision or project.", makeNote),
   r("DELETE", "/api/notes/", "delete_note", "Delete a note. It moves to the archive.", "Use only when asked.", deleteNote, { prefix: true, ...HIDDEN }),
   r("PUT", "/api/notes/", "edit_note", "Save an edited note body. Needs the hash it was read at.", "Read the note first.", editNote, { prefix: true }),
+  r("POST", "/api/force-push", "force_push", "Write a device's version of a note in. It replaces the note, or adds it again if it is gone.", "Use for a change the server refused.", forcePushRoute, HIDDEN),
   r("GET", "/api/relations", "relations", "The relations of one note, both ways.", "Use to see who or what a note links to.", relationsRoute),
   r("POST", "/api/relations", "add_relation", "Link two notes, with an optional role and time.", "Use when the owner names a tie between two notes.", addRelation),
   r("GET", "/api/log", "log", "The last changes, newest first, and which can be undone.", "Use before undo.", logRoute),

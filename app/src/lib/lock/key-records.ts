@@ -1,4 +1,4 @@
-import { openDb } from "@/lib/storage/db.ts";
+import { runStore } from "@/lib/storage/db.ts";
 import { STORE } from "@/lib/storage/keys.ts";
 
 export interface PasswordRecord {
@@ -28,18 +28,7 @@ export async function withKeys<T>(
   mode: IDBTransactionMode,
   fn: (s: IDBObjectStore) => IDBRequest<T>,
 ): Promise<T> {
-  const db = await openDb();
-  try {
-    return await new Promise<T>((resolve, reject) => {
-      const tx = db.transaction(STORE.keys, mode);
-      const req = fn(tx.objectStore(STORE.keys));
-      tx.oncomplete = () => resolve(req.result);
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error);
-    });
-  } finally {
-    db.close();
-  }
+  return (await runStore(STORE.keys, mode, fn)) as T;
 }
 
 export function readRecord<T>(id: "password" | "fingerprint" | "mac") {

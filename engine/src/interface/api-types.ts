@@ -139,6 +139,8 @@ export type DecisionResponse = DecisionView;
 
 export type NoteResponse = ReturnType<typeof fullNoteJson>;
 
+export type ForcePushResponse = NoteResponse & { replaced: boolean };
+
 export interface MadeResponse extends WriteResult {
   path: string;
   created: boolean;

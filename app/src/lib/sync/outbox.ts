@@ -1,29 +1,26 @@
 import type { ApiResult } from "./api.ts";
-import { openDb } from "@/lib/storage/db.ts";
-import { hasKey, LockedError, open, seal, type Sealed } from "@/lib/lock/vault.ts";
+import { hasKey, LockedError, open, seal } from "@/lib/lock/vault.ts";
 import { STORE } from "@/lib/storage/keys.ts";
 import { startLanding } from "./landing.ts";
+import { changed, onOutboxChange, run, type Row } from "./outbox-db.ts";
+import { markRefused } from "./outbox-refused.ts";
 import { rememberUndoId } from "./undo-ids.ts";
+
+export { onOutboxChange };
 
 export interface OutboxItem<P = unknown> {
   id: string;
   kind: string;
   payload: P;
   created_at: string;
+  refused?: number;
 }
 
 export type Handler = (item: OutboxItem) => Promise<ApiResult>;
 
-interface Row {
-  id: string;
-  created_at: string;
-  sealed: Sealed;
-}
-
 const SYNC_TAG = "outbox";
 
 const handlers = new Map<string, Handler>();
-const listeners = new Set<() => void>();
 let flushing: Promise<FlushResult> | null = null;
 
 export interface FlushResult {
@@ -34,33 +31,6 @@ export interface FlushResult {
 
 export function registerHandler(kind: string, handler: Handler) {
   handlers.set(kind, handler);
-}
-export function onOutboxChange(fn: () => void) {
-  listeners.add(fn);
-  return () => {
-    listeners.delete(fn);
-  };
-}
-function changed() {
-  return listeners.forEach((fn) => fn());
-}
-
-async function run<T>(
-  mode: IDBTransactionMode,
-  fn: (store: IDBObjectStore) => IDBRequest<T>,
-): Promise<T> {
-  const db = await openDb();
-  try {
-    return await new Promise<T>((resolve, reject) => {
-      const tx = db.transaction(STORE.outbox, mode);
-      const req = fn(tx.objectStore(STORE.outbox));
-      tx.oncomplete = () => resolve(req.result);
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error);
-    });
-  } finally {
-    db.close();
-  }
 }
 
 let lastStamp = 0;
@@ -95,13 +65,24 @@ export async function list(): Promise<OutboxItem[]> {
         r.sealed,
         `${STORE.outbox}/${r.id}`,
       );
-      return { id: r.id, kind, payload, created_at: r.created_at };
+      return {
+        id: r.id,
+        kind,
+        payload,
+        created_at: r.created_at,
+        ...(r.refused !== undefined && { refused: r.refused }),
+      };
     }),
   );
 }
 
 export function count() {
   return run("readonly", (s) => s.count());
+}
+
+export async function countWaiting() {
+  const rows = await run("readonly", (s) => s.getAll() as IDBRequest<Row[]>);
+  return rows.filter((r) => r.refused === undefined).length;
 }
 
 export async function has(id: string): Promise<boolean> {
@@ -115,6 +96,11 @@ export async function remove(id: string) {
 
 function isPermanent(status: number) {
   return status >= 400 && status < 500 && ![401, 408, 429].includes(status);
+}
+
+function keepRefused(item: OutboxItem, status: number) {
+  if (item.kind === "edit" && status === 409) return remove(item.id);
+  return markRefused(item.id, status);
 }
 
 let sendingId: string | null = null;
@@ -143,6 +129,7 @@ async function doFlush(): Promise<FlushResult> {
   const result: FlushResult = { sent: [], dropped: [], left: 0 };
   const items = await list();
   for (const item of items) {
+    if (item.refused !== undefined) continue;
     const handler = handlers.get(item.kind);
     if (!handler) break;
     sendingId = item.id;
@@ -153,7 +140,7 @@ async function doFlush(): Promise<FlushResult> {
       await remove(item.id);
       result.sent.push(item.id);
     } else if (!res.offline && isPermanent(res.status)) {
-      await remove(item.id);
+      await keepRefused(item, res.status);
       result.dropped.push(item.id);
     } else break;
   }

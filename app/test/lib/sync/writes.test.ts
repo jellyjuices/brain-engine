@@ -113,7 +113,7 @@ describe("outbox kinds", () => {
     expect(bodyOf(2)).toEqual({ id: "ab12cd34" });
   });
 
-  it("a locked 401 keeps the write; a refused 400 drops it so the queue never jams", async () => {
+  it("a locked 401 keeps the write; a refused 400 keeps it marked so the queue never jams", async () => {
     const locked = vi.fn();
     window.addEventListener("brain:locked", locked);
     vi.stubGlobal(
@@ -127,7 +127,8 @@ describe("outbox kinds", () => {
       "fetch",
       vi.fn().mockImplementation(async () => reply(400, { error: "That to-do is gone" })),
     );
-    expect(await flush()).toMatchObject({ left: 0, dropped: [expect.any(String)] });
+    expect(await flush()).toMatchObject({ dropped: [expect.any(String)] });
+    expect((await list()).map((i) => i.refused)).toEqual([400]);
     window.removeEventListener("brain:locked", locked);
   });
 });

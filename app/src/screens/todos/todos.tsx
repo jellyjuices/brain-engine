@@ -11,6 +11,7 @@ import { isTodoView, type TodoView } from "@shared/todos/index.ts";
 import { TODO_VIEW_TABS } from "@/lib/notes/todo-views.ts";
 import { SETTINGS } from "@/shell/places.ts";
 import { PlaceLink } from "@/shell/place-link/place-link.tsx";
+import { RefusedBanner } from "@/shell/unsorted-banner/refused-banner.tsx";
 import { UnsortedBanner } from "@/shell/unsorted-banner/unsorted-banner.tsx";
 import { useShellLayout } from "@/shell/use-shell-layout.ts";
 import { TodosList } from "./todos-list.tsx";
@@ -51,6 +52,7 @@ export function TodosScreen() {
           label={copy.todos.views}
         />
       </PageHeader>
+      <RefusedBanner />
       <UnsortedBanner />
       <SyncStatus />
       <div className={styles.body}>

@@ -5,7 +5,7 @@ export const toast = {
   savedOffline: "Saved offline",
   savedRetry: "Saved. Will sync later",
   failed: "Not saved. Try again",
-  rejected: "Your home server refused it. Try again",
+  rejected: "Your home server refused it. It stays on this device",
   skipped: "1 change didn't sync",
   undone: "Undone",
   nothingToUndo: "Nothing to undo",

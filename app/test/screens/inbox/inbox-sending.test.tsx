@@ -145,14 +145,14 @@ describe("a sent to-do in Unsorted", () => {
     expect(screen.getByRole("status")).toHaveTextContent(copy.nav.toSort(1));
   });
 
-  it("a refused add leaves Unsorted and no sending label stays", async () => {
+  it("a refused add leaves Unsorted, stays on the device and no sending label stays", async () => {
     server({ inbox: "refused", notes: "ok" });
     draw();
     await send();
     await waitFor(() => expect(screen.queryByText(copy.inbox.sending)).toBeNull());
     expect(screen.queryByText(text)).toBeNull();
     expect(screen.queryByRole("status")).toBeNull();
-    expect(await list()).toHaveLength(0);
+    expect((await list()).map((i) => i.refused)).toEqual([400]);
   });
 
   it("an add made while another is sending still gets sent", async () => {

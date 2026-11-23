@@ -6,6 +6,7 @@ import { enqueue, list, registerHandler, remove } from "./outbox.ts";
 import { putNotes } from "@/lib/storage/store.ts";
 import { registerRelationWrites } from "./relation-writes.ts";
 import { registerGoalWrites } from "./goal-writes.ts";
+import { registerForceWrites } from "./force-writes.ts";
 import type {
   InboxPayload,
   DonePayload,
@@ -51,6 +52,7 @@ export async function sendEdit(p: EditPayload): Promise<ApiResult> {
 export function registerWrites() {
   registerRelationWrites();
   registerGoalWrites();
+  registerForceWrites();
   registerHandler("inbox", (item) => {
     const { text, into, tags } = item.payload as InboxPayload;
     return api("/api/inbox", {
@@ -184,7 +186,7 @@ export function queueUndo(id: string) {
 
 export async function queueEdit(path: string, body: string, base: string, tags?: string[]) {
   const waiting = (await list()).filter(
-    (i) => i.kind === "edit" && (i.payload as EditPayload).path === path,
+    (i) => i.kind === "edit" && i.refused === undefined && (i.payload as EditPayload).path === path,
   );
   const oldest = waiting[0] ? (waiting[0].payload as EditPayload).base : base;
   for (const w of waiting) await remove(w.id);
@@ -192,5 +194,7 @@ export async function queueEdit(path: string, body: string, base: string, tags?:
 }
 
 export async function hasPendingEdit(path: string): Promise<boolean> {
-  return (await list()).some((i) => i.kind === "edit" && (i.payload as EditPayload).path === path);
+  return (await list()).some(
+    (i) => i.kind === "edit" && i.refused === undefined && (i.payload as EditPayload).path === path,
+  );
 }

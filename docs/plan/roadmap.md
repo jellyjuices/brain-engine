@@ -65,7 +65,6 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| P4b | A write the server refuses is dropped from the outbox (`outbox.ts:140`), and the owner's text is lost. Build [to-dos.md](../intent/to-dos.md) aim 11: keep it on the device, an "Unable to sync notes" banner with the count, a list, and a sheet with Delete, Try again and Force push. Force push needs a server route that writes the device's version, replacing the note or adding it again | Medium | nothing |
 | P4c | Ticking a goal target edits the note body (`goal-flow.ts:20`), so it has no Undo. Use the cross-off route from E1 | Small | E1 |
 | P5 | Visual sweep: the owner lists what looks off on a small screen, and agents fix it with `build-ui` | Small each | owner list |
 
