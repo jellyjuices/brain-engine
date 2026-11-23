@@ -1,4 +1,9 @@
 .addPanel {
+  --background-accent-soft: color-mix(
+    in srgb,
+    var(--background-accent) 14%,
+    var(--background-secondary)
+  );
   position: relative;
   display: flex;
   justify-content: center;
@@ -98,7 +103,8 @@
   background: var(--background-accent);
   clip-path: var(--shape-cookie);
   animation: add-spin 40s linear infinite;
-  transition: clip-path var(--motion-slow) var(--motion-easing);
+  transition: var(--motion-slow) var(--motion-easing);
+  transition-property: clip-path, inset;
 }
 
 @keyframes add-spin {
@@ -120,6 +126,10 @@
 
 .addSurfaceTodo::before {
   clip-path: var(--shape-scallop);
+}
+
+.addSurfaceTodo:has([role="group"])::before {
+  inset: calc(var(--size-control) * -1) calc(var(--size-control) / -2) 0;
 }
 
 .addSurfaceJournal {

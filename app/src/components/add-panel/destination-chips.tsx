@@ -2,6 +2,7 @@ import styles from "./destination-chips.module.css";
 import { AtIcon, CheckIcon, HashIcon } from "@phosphor-icons/react";
 import { Chip } from "@/components/chip/chip.tsx";
 import type { Suggestion } from "@/lib/notes/mention.ts";
+import { keepFocus } from "./keep-focus.ts";
 import { copy } from "@/content/index.ts";
 
 export function DestinationChips({
@@ -22,6 +23,8 @@ export function DestinationChips({
             key={s.key}
             className={styles.chip}
             style={{ animationDelay: `calc(${i} * var(--motion-fast) / 2)` }}
+            onPointerDown={keepFocus}
+            onMouseDown={keepFocus}
           >
             <Chip
               label={s.title}

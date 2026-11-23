@@ -2,11 +2,16 @@
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: var(--space-xs);
-  padding-block: var(--space-xs);
+  column-gap: var(--space-xs);
+  min-width: 0;
+  height: var(--size-control);
+  overflow: hidden;
 }
 
 .chip {
+  display: flex;
+  align-items: center;
+  height: var(--size-control);
   animation: chip-rise var(--motion-slow) var(--motion-easing) both;
 }
 

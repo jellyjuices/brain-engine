@@ -13,6 +13,8 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 - Kind shapes spin: `add-arc-spin`, 40s linear. `add-menu/add-menu.module.css`
 - Journal text edges fade while scrolling: `add-edges` plus `@property --add-fade-top/bottom`. `add-input/add-input.module.css`
 - Blob moves and resizes on full-screen toggle: transition on top, width, height, margin-left, slow. `add-panel/add-panel.module.css`
+- To-do blob grows when its chip row shows, and shrinks back when the row goes: transition on the outline's inset, slow. `add-panel/add-panel.module.css`
+- Suggested home chips fade up in turn: `chip-rise`, slow. `add-panel/destination-chips.module.css`
 
 ## Tool bar (to-do and journal)
 
@@ -28,6 +30,24 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 - Tool taps never close the panel: the bar sits above the scrim.
 - Escape with suggestions open closes only the suggestions. Escape again closes the panel.
 - The bar has no animation of its own, so reduced motion needs nothing more.
+
+## Chip row (to-do only)
+
+- The picked date and the suggested homes (`DestinationChips`) share one row inside the blob, right above the text box (`AddChips`, a group named "Details"). No chip covers typed text. `add-panel/add-chips.tsx`, `add-panel/add-chips.module.css`
+- While the row holds a chip of either kind, the scallop grows by one row (`--size-control`) and its top moves up by the same amount. Its bottom, the text box and the tool bar stay put. With no chips, the blob keeps its size. `add-panel/add-panel.module.css`
+- The grow also widens each side by half a row, so the scallop stays round while it spins. A taller-only blob would turn into a wobbling oval.
+- The grow honours reduced motion: the global rule in `styles/global.css` sets every transition to 0ms, and `--motion-slow` is 0ms too.
+- The row is one line and never wraps. Suggested homes that do not fit are left out. `add-panel/destination-chips.module.css`
+- Chip taps keep the keyboard up: each chip cancels `pointerdown` and `mousedown` (`add-panel/keep-focus.ts`).
+- The journal has no chip row. Its picked date stays in the drawer above the tool bar. `add-panel/add-drawer.tsx`
+
+## Toasts
+
+- Toasts sit under the tab bar and the rail. With the Add panel open or editing, its scrim, blob and tool bar cover the toast. On a plain screen a toast still shows above the screen. `toast/toast.module.css`
+- An error toast (`tone: "error"`) draws above the tab bar and the open Add panel, so a failed save is always seen. `toast/toast.module.css`
+- A normal toast showing next to an error toast is lifted with it.
+- Sheets draw above every toast, an error toast too. Sheets mount outside `#app`, and `#app` is its own layer, so no toast layer inside it can rise above a sheet. Flow toasts show after their sheet closes.
+- A normal toast and the `Select` dropdown use the same layer value. The dropdown mounts outside `#app`, so it draws above every toast. `select/select.module.css`
 
 ## Rotations and scale
 

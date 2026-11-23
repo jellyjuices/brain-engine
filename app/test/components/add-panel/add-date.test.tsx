@@ -82,6 +82,16 @@ describe("date button in the add tool bar", () => {
     expect(screen.queryByRole("list", { name: "Dates" })).toBeNull();
   });
 
+  it("shows the picked date in its own row right above three lines of to-do text", async () => {
+    const { user, box } = await openAdd("To-do", "Call mom\nabout the cottage\nand the boat");
+    await pickTomorrow(user);
+    const row = screen.getByRole("group", { name: "Details" });
+    expect([row.contains(screen.getByText(longDate(tomorrow))), row.nextElementSibling]).toEqual([
+      true,
+      box,
+    ]);
+  });
+
   it("saves a to-do with the date as its When word", async () => {
     const { user } = await openAdd("To-do", "Call mom");
     await pickTomorrow(user);

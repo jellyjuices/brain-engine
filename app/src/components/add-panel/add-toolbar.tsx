@@ -7,8 +7,9 @@ import {
   TextBIcon,
   TextItalicIcon,
 } from "@phosphor-icons/react";
-import type { ReactNode, SyntheticEvent } from "react";
+import type { ReactNode } from "react";
 import { AddToolbarButton } from "./add-toolbar-button.tsx";
+import { keepFocus } from "./keep-focus.ts";
 import { copy } from "@/content/index.ts";
 
 export interface AddToolbarActions {
@@ -18,10 +19,6 @@ export interface AddToolbarActions {
   tag: () => void;
   date: () => void;
   link: () => void;
-}
-
-function keepFocus(e: SyntheticEvent) {
-  e.preventDefault();
 }
 
 export type AddToolbarPressed = Record<

@@ -1,14 +1,13 @@
 import { useImperativeHandle, useState, type KeyboardEvent, type Ref, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { AddInput } from "@/components/add-input/add-input.tsx";
-import { MentionSuggestions } from "@/components/mention-suggestions/mention-suggestions.tsx";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { homeGuesses } from "@/lib/notes/home-guess.ts";
 import type { Suggestion } from "@/lib/notes/mention.ts";
 import { AddToolbar } from "./add-toolbar.tsx";
 import { AddExpandButton } from "./add-expand-button.tsx";
-import { DateChip } from "./date-chip.tsx";
-import { DestinationChips } from "./destination-chips.tsx";
+import { AddChips } from "./add-chips.tsx";
+import { AddDrawer } from "./add-drawer.tsx";
 import { useAddText, type AddKind, type Saved } from "./use-add-text.ts";
 
 export interface EditorSaved extends Saved {
@@ -57,28 +56,6 @@ export function AddEditor({
   useImperativeHandle(reader, () => () => ({ ...words.saved(), home }));
 
   const { when } = words;
-  const drawer =
-    mentions.kind && mentions.suggestions.length > 0 ? (
-      <MentionSuggestions
-        kind={mentions.kind}
-        suggestions={mentions.suggestions}
-        onPick={mentions.pick}
-      />
-    ) : when.open ? (
-      <MentionSuggestions
-        kind="date"
-        suggestions={when.suggestions}
-        onPick={(s) => when.set(s.value)}
-      />
-    ) : (
-      <>
-        {when.date && <DateChip date={when.date} onRemove={when.clear} />}
-        {shown.length > 0 && (
-          <DestinationChips suggestions={shown} picked={home?.key ?? null} onPick={setHome} />
-        )}
-      </>
-    );
-
   const pickerOpen = mentions.suggestions.length > 0;
   const bar = (
     <AddToolbar
@@ -90,13 +67,22 @@ export function AddEditor({
         date: when.open,
         mention: pickerOpen && mentions.kind === "mention",
       }}
-      drawer={drawer}
+      drawer={<AddDrawer mentions={mentions} when={when} journal={kind === "journal"} />}
       end={kind === "journal" && <AddExpandButton full={full} onToggle={onToggleFull} />}
     />
   );
 
   return (
     <>
+      {kind === "todo" && (
+        <AddChips
+          date={when.date}
+          onClearDate={when.clear}
+          homes={shown}
+          picked={home?.key ?? null}
+          onPick={setHome}
+        />
+      )}
       <AddInput
         ref={box}
         kind={kind}

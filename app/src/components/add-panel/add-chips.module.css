@@ -1,0 +1,10 @@
+.addChips {
+  position: absolute;
+  bottom: calc(100% - 13%);
+  inset-inline: max(calc((var(--add-blob-w) - 100vw) / 2 + var(--space-lg)), 15%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  height: var(--size-control);
+}

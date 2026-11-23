@@ -3,7 +3,7 @@
   right: 0;
   bottom: calc(var(--layout-tabbar) + env(safe-area-inset-bottom) + var(--space-lg));
   left: 0;
-  z-index: 40;
+  z-index: 20;
   display: grid;
   gap: var(--space-sm);
   width: min(100%, var(--layout-max-width));
@@ -11,6 +11,10 @@
   padding: 0 var(--space-lg);
   list-style: none;
   outline: none;
+}
+
+.viewport:has(.error) {
+  z-index: 40;
 }
 
 .toast {
