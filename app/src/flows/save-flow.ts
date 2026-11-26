@@ -1,6 +1,7 @@
 import { toast, type ToastOptions } from "@/components/toast/toast-store.ts";
 import { flush, has, type OutboxItem } from "@/lib/sync/outbox.ts";
 import { queuedText } from "@/lib/sync/queued-text.ts";
+import { holdRefusal, takeRefusal } from "@/lib/sync/refusal-words.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
 import { hasUndoId } from "@/lib/sync/undo-ids.ts";
 import { undoSaved } from "./undo-flow.ts";
@@ -8,6 +9,7 @@ import { copy } from "@/content/index.ts";
 
 export interface DoneToast extends ToastOptions {
   message: string;
+  undo?: boolean;
 }
 
 type Done = string | DoneToast | (() => Promise<string>);
@@ -30,6 +32,16 @@ function withUndo(opts: ToastOptions, itemId: string, restore?: () => Promise<vo
   return { ...rest, actions: [...actions, ...(action ? [action] : []), undo] };
 }
 
+async function flushHolding(itemId: string) {
+  holdRefusal(itemId);
+  try {
+    const { dropped } = await flush();
+    return { dropped: dropped.includes(itemId), refusal: takeRefusal(itemId) };
+  } finally {
+    takeRefusal(itemId);
+  }
+}
+
 export async function saveFlow(
   write: () => Promise<OutboxItem>,
   done: Done,
@@ -38,14 +50,14 @@ export async function saveFlow(
 ): Promise<boolean> {
   try {
     const item = await write();
-    const result = await flush();
+    const { dropped, refusal } = await flushHolding(item.id);
     void syncNow({ full });
-    if (result.dropped.includes(item.id)) toast(copy.toast.rejected, { tone: "error" });
+    if (dropped || refusal) toast(refusal ?? copy.toast.rejected, { tone: "error" });
     else if (await has(item.id))
       toast(queuedText(), withUndo({ tone: "offline", ms: 5000 }, item.id, restore));
     else {
-      const { message, ...opts } = await doneToast(done);
-      toast(message, hasUndoId(item.id) ? withUndo(opts, item.id, restore) : opts);
+      const { message, undo = true, ...opts } = await doneToast(done);
+      toast(message, undo && hasUndoId(item.id) ? withUndo(opts, item.id, restore) : opts);
     }
     return true;
   } catch {

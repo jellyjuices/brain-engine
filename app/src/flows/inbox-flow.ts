@@ -96,7 +96,11 @@ function sortedInto(item: StoredNote, into: StoredNote): Promise<boolean> {
   );
 }
 
-function sameSubject(notes: StoredNote[], type: string, name: string): StoredNote | undefined {
+export function sameSubject(
+  notes: StoredNote[],
+  type: string,
+  name: string,
+): StoredNote | undefined {
   const title = fold(name);
   return notes.find((n) => n.type === type && fold(n.title) === title);
 }

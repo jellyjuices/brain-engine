@@ -78,6 +78,13 @@
   height: 1.5rem;
 }
 
+.mark {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background: var(--background-accent);
+}
+
 .primary .icon {
   background: var(--background-accent);
   color: var(--text-on-accent);

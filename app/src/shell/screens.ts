@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { ScreenName } from "@/lib/platform/router.ts";
 import { CareScreen } from "@/screens/care/care.tsx";
+import { CheckScreen } from "@/screens/check/check.tsx";
 import { BrainScreen } from "@/screens/brain/brain.tsx";
 import { FindScreen } from "@/screens/find/find.tsx";
 import { GoalScreen } from "@/screens/goal/goal.tsx";
@@ -39,4 +40,5 @@ export const SCREENS: Record<ScreenName, { title: string; Component: ComponentTy
   file: { title: copy.sort.file, Component: FileScreen },
   unsynced: { title: copy.sync.unableTitle, Component: UnsyncedScreen },
   care: { title: copy.care.title, Component: CareScreen },
+  check: { title: copy.inbox.sortTitle, Component: CheckScreen },
 };

@@ -1,0 +1,6 @@
+.carePanel {
+  margin: 0;
+  font-size: var(--font-size-body-lg);
+  font-weight: 600;
+  line-height: var(--font-leading-snug);
+}

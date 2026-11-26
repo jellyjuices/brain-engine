@@ -4,6 +4,7 @@ import { clearToasts, toast } from "@/components/toast/toast-store.ts";
 import { Toasts } from "@/components/toast/toasts.tsx";
 import { startRouter, stopRouter } from "@/lib/platform/router.ts";
 import { autoFlush } from "@/lib/sync/outbox.ts";
+import { onRefusal, wasTold } from "@/lib/sync/refusal-words.ts";
 import { startSync, syncNow } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { ScreenHost } from "./screen-host.tsx";
@@ -15,14 +16,17 @@ registerWrites();
 function App() {
   useEffect(() => {
     startRouter();
+    const stopRefusals = onRefusal((text) => toast(text, { tone: "error" }));
     const stopFlush = autoFlush((r) => {
-      if (r.dropped.length) toast(copy.toast.skipped, { tone: "error" });
+      const untold = r.dropped.filter((id) => !wasTold(id));
+      if (untold.length) toast(copy.toast.skipped, { tone: "error" });
       void syncNow({ full: r.dropped.length > 0 });
     });
     const stopSync = startSync();
     return () => {
       stopSync();
       stopFlush();
+      stopRefusals();
       stopRouter();
       clearToasts();
     };

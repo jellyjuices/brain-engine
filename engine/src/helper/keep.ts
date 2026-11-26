@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import type { Draft } from "../capture/actions.ts";
 import { loadAll, readNote } from "../core/files.ts";
 import { type Note, nowStamp } from "../core/notes.ts";
 import type { GroupItem, Job } from "../interface/api-types-jobs.ts";
@@ -35,8 +36,10 @@ const countsOf = (items: readonly GroupItem[]) => ({ todos: countOf(items, "todo
 
 const sourceOf = (root: string, job: Job) => (existsSync(join(root, job.note)) ? readNote(root, job.note) : undefined);
 
-function planFor(root: string, job: Job, items: readonly GroupItem[]): Plan | undefined {
-  const notes = loadAll(root);
+const draftAsNote = (d: Draft): Note => ({ path: d.rel, meta: d.meta, body: d.body, mtime: 0, links: [] });
+
+function planFor(root: string, job: Job, items: readonly GroupItem[], drafts: readonly Draft[]): Plan | undefined {
+  const notes = [...loadAll(root), ...drafts.map(draftAsNote)];
   checkInto(notes, items, job.note);
   checkStill(root, job, items);
   const source = sourceOf(root, job);
@@ -61,13 +64,13 @@ function writeOrRestore(root: string, job: Job, plan: Plan): ReturnType<typeof w
   }
 }
 
-export function keepItems(root: string, job: Job, ids: readonly string[], moves: Moves = {}): Kept {
+export function keepItems(root: string, job: Job, ids: readonly string[], moves: Moves = {}, drafts: readonly Draft[] = []): Kept {
   const now = findJob(root, job.id);
   if (!now || isClosed(now, undoneIds(root))) throw new Error("This group is done already.");
   const keep = new Set(ids);
   const kept = (now.items ?? []).filter((i) => keep.has(i.id)).map((i) => moved(i, moves[i.id]));
   const goal_ideas = kept.filter((i) => i.kind === "goal_idea").map((i) => i.text);
-  const plan = planFor(root, now, kept.filter((i) => i.kind !== "goal_idea" && i.into));
+  const plan = planFor(root, now, kept.filter((i) => i.kind !== "goal_idea" && i.into), drafts);
   const closing = saveJob(root, { ...now, closed: nowStamp(), undo_id: undefined, goal_ideas: goal_ideas.length ? goal_ideas : undefined });
   const out = plan && writeOrRestore(root, now, plan);
   saveJob(root, { ...closing, ...(out && { result: out.result }), ...(out?.undo_id && { undo_id: out.undo_id }) });

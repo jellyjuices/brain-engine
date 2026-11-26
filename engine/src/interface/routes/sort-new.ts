@@ -14,20 +14,24 @@ export interface NewSubject {
   draft?: Draft;
 }
 
+export function subjectFor(root: string, raw: unknown, field: string): NewSubject {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) throw new HttpError(400, `"${field}" must be an object with a type and a name.`);
+  const fields = raw as Record<string, unknown>;
+  const type = text(fields.type, `${field}.type`)!;
+  if (!NEW_KINDS.includes(type)) throw new HttpError(400, `"${field}.type" must be one of: ${NEW_KINDS.join(", ")}.`);
+  const name = text(fields.name, `${field}.name`)!.trim().replace(/\s+/g, " ");
+  if (!name) throw new HttpError(400, `Missing "${field}.name".`);
+  if (name.length > MAX_NAME) throw new HttpError(400, `A name can be ${MAX_NAME} characters at most.`);
+  const same = loadAll(root).find((n) => typeOf(n) === type && fold(titleOf(n)) === fold(name));
+  if (same) return { into: same.path };
+  const draft = asUserError(() => draftNote(root, type, name, { description: "Added from your device." }));
+  return { into: draft.rel, draft };
+}
+
 export function newSubjectOf(c: Ctx): NewSubject | undefined {
   const raw = c.body.new;
   if (raw === undefined || raw === null) return undefined;
   if (c.caller === "agent") throw new HttpError(400, `A helper cannot use "new". Make the note first, then sort into it.`);
-  if (typeof raw !== "object" || Array.isArray(raw)) throw new HttpError(400, `"new" must be an object with a type and a name.`);
   if (c.body.into !== undefined || c.body.bits !== undefined) throw new HttpError(400, `Pass "new", or "into" or "bits", not both.`);
-  const fields = raw as Record<string, unknown>;
-  const type = text(fields.type, "new.type")!;
-  if (!NEW_KINDS.includes(type)) throw new HttpError(400, `"new.type" must be one of: ${NEW_KINDS.join(", ")}.`);
-  const name = text(fields.name, "new.name")!.trim().replace(/\s+/g, " ");
-  if (!name) throw new HttpError(400, `Missing "new.name".`);
-  if (name.length > MAX_NAME) throw new HttpError(400, `A name can be ${MAX_NAME} characters at most.`);
-  const same = loadAll(c.root).find((n) => typeOf(n) === type && fold(titleOf(n)) === fold(name));
-  if (same) return { into: same.path };
-  const draft = asUserError(() => draftNote(c.root, type, name, { description: "Added from your device." }));
-  return { into: draft.rel, draft };
+  return subjectFor(c.root, raw, "new");
 }

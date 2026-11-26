@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { splitsByNote } from "../../shared/groups/index.ts";
 import { readNote } from "../core/files.ts";
 import { titleOf } from "../core/notes.ts";
 import type { UnsortedItem } from "../interface/api-types.ts";
@@ -52,7 +53,7 @@ function answerRow(group: Group): UnsortedItem {
 
 export function withGroups(root: string, rows: readonly UnsortedItem[], helperOn: boolean): UnsortedItem[] {
   const groups = openGroups(root, helperOn);
-  const splits = new Map(groups.filter((g) => g.kind === "split").reverse().map((g) => [g.source.note, g]));
+  const splits = splitsByNote(groups);
   const answers = groups.filter((g) => g.kind === "intake_summary" && g.source.line !== undefined).map(answerRow);
   return [...rows.map((row) => (splits.has(row.path) ? { ...row, group: splits.get(row.path) } : row)), ...answers];
 }

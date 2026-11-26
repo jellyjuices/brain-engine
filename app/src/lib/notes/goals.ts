@@ -68,7 +68,7 @@ export interface GoalChip {
   areas: string[];
 }
 
-function areasOf(n: StoredNote): string[] {
+export function areasOf(n: StoredNote): string[] {
   const areas = n.meta.areas;
   if (Array.isArray(areas)) return areas.filter((a): a is string => typeof a === "string" && !!a);
   return n.area ? [n.area] : [];

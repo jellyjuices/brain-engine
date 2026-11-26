@@ -1,24 +1,22 @@
-import { CaretRightIcon, CircleNotchIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import type { MouseEvent, ReactNode } from "react";
 import clsx from "clsx";
 import { Checkbox } from "@/components/checkbox/checkbox.tsx";
 import { Icon } from "@/components/icon/icon.tsx";
 import styles from "./list-row.module.css";
 import { KindIcon, type KindIconName } from "@/components/kind-icon/kind-icon.tsx";
+import { ListRowEnd, type ListRowEndProps } from "./list-row-end.tsx";
 
-export interface ListRowProps {
+export interface ListRowProps extends ListRowEndProps {
   title: ReactNode;
   sub?: ReactNode;
   icon?: PhosphorIcon;
   shape?: Exclude<KindIconName, "add">;
-  end?: ReactNode;
   variant?: "default" | "primary" | "danger";
-  chevron?: boolean;
   href?: string;
   label?: string;
   autoFocus?: boolean;
   hidden?: boolean;
-  busy?: boolean;
   checked?: boolean;
   onClick?: (event: MouseEvent<HTMLElement>) => void;
 }
@@ -29,6 +27,7 @@ export function ListRow({
   icon,
   shape,
   end,
+  mark,
   variant = "default",
   chevron,
   href,
@@ -58,13 +57,7 @@ export function ListRow({
         <span className={styles.title}>{title}</span>
         {sub && <span className={styles.sub}>{sub}</span>}
       </span>
-      {(end || chevron || busy) && (
-        <span className={styles.end}>
-          {end}
-          {busy && <Icon icon={CircleNotchIcon} />}
-          {chevron && <Icon icon={CaretRightIcon} />}
-        </span>
-      )}
+      <ListRowEnd end={end} mark={mark} busy={busy} chevron={chevron} />
     </>
   );
   if (href)

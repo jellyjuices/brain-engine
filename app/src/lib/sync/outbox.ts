@@ -30,8 +30,15 @@ export interface FlushResult {
   left: number;
 }
 
-export function registerHandler(kind: string, handler: Handler) {
+const dropOnConflict = new Set(["edit"]);
+
+export function registerHandler(
+  kind: string,
+  handler: Handler,
+  opts: { dropOnConflict?: boolean } = {},
+) {
   handlers.set(kind, handler);
+  if (opts.dropOnConflict) dropOnConflict.add(kind);
 }
 
 let lastStamp = 0;
@@ -100,7 +107,7 @@ function isPermanent(status: number) {
 }
 
 function keepRefused(item: OutboxItem, status: number) {
-  if (item.kind === "edit" && status === 409) return remove(item.id);
+  if (dropOnConflict.has(item.kind) && status === 409) return remove(item.id);
   return markRefused(item.id, status);
 }
 

@@ -4,6 +4,7 @@ import { type Meta, type Note, nowStamp, str, titleOf, today, typeOf } from "../
 import { readNote, slugify, uniquePath, writeNote } from "../core/files.ts";
 import { changeFiles, readLog } from "../core/log.ts";
 import { isOwnerWriter } from "../core/owner.ts";
+import { waitsForSort } from "../../shared/groups/index.ts";
 import { fileInto, type SortBit } from "./file.ts";
 
 const JOURNAL = "Journal";
@@ -19,7 +20,7 @@ export function titleFrom(text: string): string {
 }
 
 const isJournal = (n: Note) => typeOf(n) === JOURNAL && n.path.startsWith("journal/");
-const isWaiting = (n: Note) => isJournal(n) && n.meta.sorted === false;
+const isWaiting = (n: Note) => waitsForSort({ path: n.path, type: typeOf(n), sorted: n.meta.sorted });
 
 export function waitingJournals(notes: Note[]): Note[] {
   return notes.filter(isWaiting).sort((a, b) => str(a.meta.date)!.localeCompare(str(b.meta.date)!));

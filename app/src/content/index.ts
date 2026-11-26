@@ -1,6 +1,7 @@
 import { add } from "./add.ts";
 import { care } from "./care.ts";
 import { common } from "./common.ts";
+import { found } from "./found.ts";
 import { goals } from "./goals.ts";
 import { inbox } from "./inbox.ts";
 import { intake } from "./intake.ts";
@@ -21,6 +22,7 @@ export const copy = {
   add,
   care,
   common,
+  found,
   goals,
   inbox,
   intake,

@@ -1,0 +1,36 @@
+import { ListRow } from "@/components/list/list-row.tsx";
+import { TimelineEntry } from "@/components/timeline-entry/timeline-entry.tsx";
+import { TodoRow } from "@/components/todo-row/todo-row.tsx";
+import { whenOfWord, type CheckItem } from "@/lib/notes/found-check.ts";
+import { kindLook } from "@/lib/notes/kinds.ts";
+import { niceDate, todayIso } from "@/lib/notes/model.ts";
+import { copy } from "@/content/index.ts";
+
+export function FoundItem({ item, onMove }: { item: CheckItem; onMove: () => void }) {
+  const today = todayIso();
+  if (item.kind === "goal_idea")
+    return <ListRow {...kindLook("goal")} title={item.text} sub={copy.found.goals} />;
+  if (item.kind === "todo")
+    return (
+      <TodoRow
+        title={item.text}
+        tag={item.place}
+        areas={item.areas}
+        when={whenOfWord(item.when, today)}
+        check={item.check}
+        onOpen={onMove}
+      />
+    );
+  return (
+    <TimelineEntry
+      date={today}
+      dateLabel={niceDate(today)}
+      kind={copy.found.noteKind}
+      text={item.text}
+      about={item.place}
+      areas={item.areas}
+      quote={item.kind === "note"}
+      onOpen={onMove}
+    />
+  );
+}

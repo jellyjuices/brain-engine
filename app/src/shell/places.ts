@@ -22,7 +22,7 @@ export const TODOS: Place = {
   label: copy.nav.todos,
   icon: CheckSquareIcon,
   href: HOME,
-  screens: ["todos", "today", "inbox", "unsynced"],
+  screens: ["todos", "today", "inbox", "unsynced", "check"],
 };
 
 export const GOALS: Place = {

@@ -4,7 +4,7 @@ import { back } from "@/lib/platform/router.ts";
 import { putNotes } from "@/lib/storage/store.ts";
 import { api } from "@/lib/sync/api.ts";
 import { failed } from "@/lib/sync/loaded.ts";
-import { notePath } from "@/lib/sync/writes.ts";
+import { notePath } from "@/lib/sync/edit-send.ts";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { copy } from "@/content/index.ts";

@@ -1,0 +1,52 @@
+import type { Group } from "@shared/groups/index.ts";
+import { CarePanel } from "@/components/care-panel/care-panel.tsx";
+import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
+import { keepFound, pickFoundSubject } from "@/flows/found-flow.ts";
+import { useGuarded } from "@/hooks/use-guarded.ts";
+import { checkItems, movedTo, onePlace, sourceLine, toggled } from "@/lib/notes/found-check.ts";
+import { SECTIONS, sectionCounts, sectionOf } from "@/lib/notes/found-rows.ts";
+import type { StoredNote } from "@/lib/notes/model.ts";
+import { careOn } from "@/lib/platform/care.ts";
+import { back } from "@/lib/platform/router.ts";
+import { copy } from "@/content/index.ts";
+import { CheckSection } from "./check-section.tsx";
+import { useCheckDraft } from "./use-check-draft.ts";
+
+export function CheckForm({ group, notes }: { group: Group; notes: StoredNote[] }) {
+  const [draft, setDraft] = useCheckDraft(group.id, group.run);
+  const { busy, run } = useGuarded();
+  const items = checkItems(group, draft, notes);
+  const kept = items.filter((i) => i.kept);
+
+  async function move(id: string) {
+    const pick = await pickFoundSubject(notes);
+    if (pick) setDraft(movedTo(draft, id, pick));
+  }
+
+  return (
+    <WizardStep
+      title={copy.inbox.sortTitle}
+      step={0}
+      count={1}
+      stepLabel=""
+      question={copy.found.title(sectionCounts(items))}
+      hint={sourceLine(group, notes)}
+      backLabel={copy.common.back}
+      nextLabel={copy.found.button(kept.length, onePlace(items))}
+      nextBusy={busy}
+      onClose={() => back()}
+      onNext={() => void run(() => keepFound(group, draft, items))}
+    >
+      {group.care && careOn() && <CarePanel title={copy.care.title} />}
+      {SECTIONS.map((section) => (
+        <CheckSection
+          key={section}
+          title={copy.found.sections[section]}
+          items={items.filter((i) => sectionOf(i.kind) === section)}
+          onToggle={(id) => setDraft(toggled(draft, id))}
+          onMove={(id) => void move(id)}
+        />
+      ))}
+    </WizardStep>
+  );
+}

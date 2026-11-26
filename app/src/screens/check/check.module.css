@@ -1,9 +1,3 @@
-.frame {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-}
-
 .keepRow {
   display: flex;
   align-items: center;
@@ -17,5 +11,5 @@
 }
 
 .isRemoved .keepItem {
-  opacity: 0.4;
+  opacity: 0.45;
 }

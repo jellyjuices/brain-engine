@@ -1,12 +1,13 @@
 import { helperConfig } from "../../helper/config.ts";
 import { isGroupJob, openGroups } from "../../helper/groups.ts";
 import { keepItems, type Moves } from "../../helper/keep.ts";
-import { queueAnswers } from "../../helper/queue.ts";
+import { queueAnswers, unqueuedAnswers } from "../../helper/queue.ts";
 import { helperAnswering } from "../../helper/runner.ts";
 import { findJob, isClosed, undoneIds } from "../../helper/store.ts";
 import type { GroupsResponse, HelperState, Job, KeepResponse, QueueGroupsResponse } from "../api-types-jobs.ts";
 import { HttpError } from "../server-auth.ts";
 import { asUserError, type Ctx, safeNotePath, text, textList } from "../server-context.ts";
+import { type Fresh, newSubjects } from "./keep-new.ts";
 
 const helperState = (on: boolean): HelperState => (!on ? "off" : helperAnswering() ? "on" : "not answering");
 
@@ -15,7 +16,8 @@ export function groupsRoute(c: Ctx): GroupsResponse {
   const kind = c.url.searchParams.get("kind");
   const note = c.url.searchParams.get("note");
   const groups = openGroups(c.root, on).filter((g) => (!kind || g.kind === kind) && (!note || g.source.note === note));
-  return { helper: helperState(on), groups };
+  const older = on ? unqueuedAnswers(c.root).length : 0;
+  return { helper: helperState(on), groups, ...(older > 0 && { older }) };
 }
 
 function readyGroup(c: Ctx): Job {
@@ -42,15 +44,23 @@ function keptIds(c: Ctx, job: Job): string[] {
   return keep;
 }
 
+function keptMap(raw: unknown, keep: readonly string[], what: string): [string, unknown][] {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) throw new HttpError(400, `"${what}" must map item ids to subjects.`);
+  const pairs = Object.entries(raw);
+  const odd = pairs.find(([id]) => !keep.includes(id));
+  if (odd) throw new HttpError(400, `Item ${odd[0]} is not kept.`);
+  return pairs;
+}
+
 function movesOf(c: Ctx, keep: readonly string[]): Moves {
-  const raw = c.body.into ?? {};
-  if (typeof raw !== "object" || Array.isArray(raw)) throw new HttpError(400, `"into" must map item ids to subject paths.`);
-  return Object.fromEntries(
-    Object.entries(raw).map(([id, path]) => {
-      if (!keep.includes(id)) throw new HttpError(400, `Item ${id} is not kept.`);
-      return [id, safeNotePath(text(path, `into.${id}`)!, true)];
-    }),
-  );
+  return Object.fromEntries(keptMap(c.body.into ?? {}, keep, "into").map(([id, path]) => [id, safeNotePath(text(path, `into.${id}`)!, true)]));
+}
+
+function freshOf(c: Ctx, keep: readonly string[], moves: Moves): Fresh {
+  const pairs = keptMap(c.body.new ?? {}, keep, "new");
+  const both = pairs.find(([id]) => Object.hasOwn(moves, id));
+  if (both) throw new HttpError(400, `Pass "into" or "new" for item ${both[0]}, not both.`);
+  return newSubjects(c.root, pairs);
 }
 
 export function keepGroupRoute(c: Ctx): KeepResponse {
@@ -58,7 +68,8 @@ export function keepGroupRoute(c: Ctx): KeepResponse {
   checkRun(c, job);
   const keep = keptIds(c, job);
   const moves = movesOf(c, keep);
-  return { group: job.id, ...asUserError(() => keepItems(c.root, job, keep, moves)) };
+  const fresh = freshOf(c, keep, moves);
+  return { group: job.id, ...asUserError(() => keepItems(c.root, job, keep, { ...moves, ...fresh.moves }, fresh.drafts)) };
 }
 
 export function queueGroupsRoute(c: Ctx): QueueGroupsResponse {

@@ -21,9 +21,13 @@ export function jobForAnswer(root: string, lens: string, care = false): string |
   return answer && queued(root, queueJob(root, lensPath(lens), "intake_summary", answer.id), care);
 }
 
-export function queueAnswers(root: string): number {
+export function unqueuedAnswers(root: string) {
   const had = new Set(listJobs(root).flatMap((j) => (j.answer ? [j.answer] : [])));
-  const fresh = savedAnswers(root).filter((a) => !had.has(a.id));
+  return savedAnswers(root).filter((a) => !had.has(a.id));
+}
+
+export function queueAnswers(root: string): number {
+  const fresh = unqueuedAnswers(root);
   for (const a of fresh) {
     const job = queueJob(root, lensPath(a.lens), "intake_summary", a.id);
     if (needsCare(a.line, a.raw)) saveJob(root, { ...job, care: true });

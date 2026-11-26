@@ -13,6 +13,8 @@ export const META = {
   recentSearches: "recent",
   conflicts: "conflicts",
   draft: "draft:",
+  groups: "groups",
+  checkDraft: "check:",
 } as const;
 
 export const VECTORS = {

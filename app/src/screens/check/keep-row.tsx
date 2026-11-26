@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
 import { Checkbox } from "@/components/checkbox/checkbox.tsx";
-import styles from "./found-check.module.css";
+import styles from "./check.module.css";
 
 export function KeepRow({
   label,

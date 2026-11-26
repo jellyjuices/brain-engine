@@ -16,6 +16,8 @@ import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
 import { go } from "@/lib/platform/router.ts";
 import { FileSection } from "./file-section.tsx";
+import { FileSplitRow } from "./file-split-row.tsx";
+import { useReadySplit } from "./use-ready-split.ts";
 import { copy } from "@/content/index.ts";
 
 export function FileResults({ note, notes }: { note: StoredNote; notes: StoredNote[] }) {
@@ -23,16 +25,19 @@ export function FileResults({ note, notes }: { note: StoredNote; notes: StoredNo
   const todos = fileTodos(notes, note);
   const added = fileNotes(notes, note);
   const questions = intakeQuestions(note);
+  const split = useReadySplit(note.path);
   const none = <p className={styles.pending}>{copy.sort.noneFound}</p>;
   return (
     <>
       {(asks.has("split") || todos.length > 0) && (
         <FileSection
           title={copy.sort.todosFound}
-          count={todos.length}
-          busy={asks.has("split") && copy.sort.findingTodos}
+          count={split ? undefined : todos.length}
+          busy={asks.has("split") && !split && copy.sort.findingTodos}
         >
-          {todos.length === 0 ? (
+          {split ? (
+            <FileSplitRow group={split} />
+          ) : todos.length === 0 ? (
             none
           ) : (
             <List variant="plain">
