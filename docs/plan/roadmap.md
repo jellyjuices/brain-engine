@@ -152,7 +152,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 | U2 | Find with the answer card, Brain tab, Settings | Medium | none |
 | U3 | Saved own views and the Edit view sheet | Medium | an API for saved views |
 | U4 | Drafts kept on the device, synced with `save_draft` | Small | none |
-| U5 | Delete old screens: `inbox`, `today`, `report`, `write`, `new`. The owner runs any `rm` | Small | U1, U2, S2 |
+| U5 | Delete old screens: `today`, `report`, `write`, `new`. `inbox` stays: it is the live Inbox | Small | U1, U2, S2 |
 
 ## Track E: Engine upkeep
 
