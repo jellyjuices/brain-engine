@@ -8,6 +8,8 @@ export const REASONS = {
   unreadable: "The helper's answer could not be read.",
   refused: "The helper could not answer.",
   stopped: "Stopped.",
+  gone: "The answer is gone.",
+  skipped: "You set this lens to skip.",
 } as const;
 
 export type Reason = keyof typeof REASONS;

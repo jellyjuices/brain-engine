@@ -1,8 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
-import { writeAtomic } from "../core/files.ts";
-import { nowStamp } from "../core/notes.ts";
+import { readNote, writeAtomic } from "../core/files.ts";
+import { readLog } from "../core/log.ts";
+import { type Note, nowStamp } from "../core/notes.ts";
 import type { Job, JobKind } from "../interface/api-types-jobs.ts";
 
 export const ASK_KIND: Record<string, JobKind> = { split: "split", enrich: "enrich", intake: "questions" };
@@ -11,6 +12,23 @@ const KEEP_DAYS = 30;
 
 export function askOf(kind: JobKind): string | undefined {
   return Object.keys(ASK_KIND).find((a) => ASK_KIND[a] === kind);
+}
+
+export function undoneIds(root: string): Set<string> {
+  return new Set(readLog(root).flatMap((e) => (e.undoes ? [e.undoes] : [])));
+}
+
+export const isClosed = (job: Job, undone: ReadonlySet<string>) => !!job.closed && !(job.undo_id && undone.has(job.undo_id));
+
+export const isWaitingJournal =(n: Note) => n.path.startsWith("journal/") && n.meta.sorted === false;
+
+export function noteAsks(note: Note): string[] {
+  if (isWaitingJournal(note)) return ["split"];
+  return Array.isArray(note.meta.asks) ? note.meta.asks.map(String) : [];
+}
+
+export function asksAt(root: string, path: string): string[] {
+  return existsSync(join(root, path)) ? noteAsks(readNote(root, path)) : [];
 }
 
 function jobsDir(root: string): string {
@@ -46,19 +64,19 @@ export function saveJob(root: string, job: Job): Job {
   return job;
 }
 
-export function pairJob(root: string, note: string, kind: JobKind): Job | undefined {
-  return listJobs(root).find((j) => j.note === note && j.kind === kind);
+export function pairJob(root: string, note: string, kind: JobKind, answer?: string): Job | undefined {
+  return listJobs(root).find((j) => j.note === note && j.kind === kind && j.answer === answer);
 }
 
 function fresh(job: Job): Job {
-  return { id: job.id, kind: job.kind, note: job.note, state: "waiting", tries: job.tries, made: job.made, ...(job.session && { session: job.session }) };
+  return { id: job.id, kind: job.kind, note: job.note, state: "waiting", tries: job.tries, made: job.made, ...(job.session && { session: job.session }), ...(job.answer && { answer: job.answer }), ...(job.care && { care: true }) };
 }
 
-export function queueJob(root: string, note: string, kind: JobKind): Job {
-  const had = pairJob(root, note, kind);
+export function queueJob(root: string, note: string, kind: JobKind, answer?: string): Job {
+  const had = pairJob(root, note, kind, answer);
   if (had && (had.state === "waiting" || had.state === "working")) return had;
   if (had) return saveJob(root, fresh(had));
-  const job: Job = { id: randomBytes(4).toString("hex"), kind, note, state: "waiting", tries: 0, made: nowStamp() };
+  const job: Job = { id: randomBytes(4).toString("hex"), kind, note, state: "waiting", tries: 0, made: nowStamp(), ...(answer && { answer }) };
   return saveJob(root, job);
 }
 
@@ -83,7 +101,19 @@ export function pruneJobs(root: string, asksOf: (note: string) => string[]): voi
     if (job.state !== "done" && job.state !== "failed") continue;
     if (Date.parse(job.finished ?? job.made) >= cutoff) continue;
     const ask = askOf(job.kind);
-    if (ask && asksOf(job.note).includes(ask)) continue;
+    if (!ask || asksOf(job.note).includes(ask)) continue;
     unlinkSync(jobFile(root, job.id));
   }
+}
+
+export function redactJobs(root: string, has: (text: string) => boolean): number {
+  let count = 0;
+  for (const job of listJobs(root)) {
+    const items = job.items?.filter((i) => ![i.text, i.from, i.about ?? ""].some(has));
+    if (!items || items.length === job.items!.length) continue;
+    count += job.items!.length - items.length;
+    const goal_ideas = job.goal_ideas?.filter((g) => !has(g));
+    saveJob(root, { ...job, items, goal_ideas: goal_ideas?.length ? goal_ideas : undefined, ...(!items.length && !job.closed && { closed: nowStamp() }) });
+  }
+  return count;
 }

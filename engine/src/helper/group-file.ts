@@ -1,0 +1,56 @@
+import { posix } from "node:path";
+import { appendToSection, LOOPS_HEADING, newTodoLine, NOTES_HEADING, SEP, type TodoPatch } from "../../shared/line/index.ts";
+import { whenFrom } from "../capture/file.ts";
+import { dump, type Note, titleOf, today } from "../core/notes.ts";
+import type { GroupItem } from "../interface/api-types-jobs.ts";
+import { byToken, oneLine } from "./mark.ts";
+import type { PlanFile } from "./plan.ts";
+import { isWaitingJournal, noteAsks } from "./store.ts";
+import { isPrivate } from "./subjects.ts";
+
+const ASK = "split";
+
+function whenPatch(word: string | undefined): TodoPatch {
+  const when = word ? whenFrom(word) : undefined;
+  if (!when || when.kind === "note") return {};
+  if (when.kind === "someday" || when.kind === "waiting") return { outcome: when.kind };
+  return { due: when.due ?? today() };
+}
+
+function linkBack(into: string, source: Note): string {
+  return `[${oneLine(titleOf(source)).replace(/[[\]]/g, "")}](${posix.relative(posix.dirname(into), source.path)})`;
+}
+
+function todoLine(item: GroupItem, by: string, from?: string): string {
+  return newTodoLine({ text: item.text, by, ...(from && { from }), ...whenPatch(item.when), ...(item.check && { check: true }) });
+}
+
+function noteLine(item: GroupItem, by: string, from?: string): string {
+  const head = item.kind === "note" ? ["feeling", item.text, item.about && `about ${oneLine(item.about)}`] : [item.text];
+  const parts = [...head, item.check && "check", byToken(by), from && `from ${from}`];
+  return `- ${today()}${SEP}${parts.filter(Boolean).join(SEP)}`;
+}
+
+export function filedItems(notes: readonly Note[], items: readonly GroupItem[], by: string, source: Note | undefined): PlanFile[] {
+  const byPath = new Map(notes.map((n) => [n.path, n]));
+  const bodies = new Map<string, string>();
+  for (const item of items) {
+    const into = item.into!;
+    const from = source && !isPrivate(source.path) ? linkBack(into, source) : undefined;
+    const body = bodies.get(into) ?? byPath.get(into)!.body;
+    const added = item.kind === "todo" ? appendToSection(body, LOOPS_HEADING, todoLine(item, oneLine(by), from)) : appendToSection(body, NOTES_HEADING, noteLine(item, by, from));
+    bodies.set(into, added);
+  }
+  return [...bodies].map(([path, body]) => ({ path, text: dump(byPath.get(path)!.meta, body) }));
+}
+
+function fileAskOff(source: Note): PlanFile | undefined {
+  if (!noteAsks(source).includes(ASK)) return undefined;
+  const asks = noteAsks(source).filter((a) => a !== ASK);
+  const meta = Object.fromEntries(Object.entries(source.meta).filter(([k]) => k !== "asks"));
+  return { path: source.path, text: dump(asks.length ? { ...meta, asks } : meta, source.body) };
+}
+
+export function splitDone(source: Note): PlanFile | undefined {
+  return isWaitingJournal(source) ? { path: source.path, text: dump({ ...source.meta, sorted: today() }, source.body) } : fileAskOff(source);
+}

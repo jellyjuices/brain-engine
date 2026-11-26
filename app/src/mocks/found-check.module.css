@@ -1,0 +1,21 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.keepRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.keepItem {
+  flex: 1;
+  min-width: 0;
+  transition: opacity var(--motion-fast) var(--motion-easing);
+}
+
+.isRemoved .keepItem {
+  opacity: 0.4;
+}

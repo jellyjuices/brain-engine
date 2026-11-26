@@ -24,9 +24,9 @@ function fitsString(v: unknown, s: Schema): boolean {
 }
 
 const MAX_QUOTE = 120;
-const flat = (s: string) => s.replace(/\s+/g, " ").trim();
+export const flat = (s: string) => s.replace(/\s+/g, " ").trim();
 
-function quoted(source: string, from: string): boolean {
+export function quoted(source: string, from: string): boolean {
   const quote = flat(from);
   return quote.length > 0 && quote.length <= MAX_QUOTE && flat(source).includes(quote);
 }

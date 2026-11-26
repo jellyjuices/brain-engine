@@ -37,7 +37,7 @@ The owner, on a small screen between tasks, or on a large one mid-work. Often ti
 - A helper's add (the `add` tool) still files at once when it names a subject, tag or person.
 - "Move" on the toast opens Unsorted. It never deletes the add. "Undo" is the only way to take an add back.
 - Each journal entry is its own journal note, kept whole and dated. A day can have many. Its title comes from its first words, and the owner can change it. Each sorted bit links back to it.
-- Journal entries wait for a Claude chat to be split into bits. See [helpers.md](helpers.md).
+- Each journal entry also shows as a row in Unsorted. With the home helper on, the helper reads it, and the owner checks what it found before anything is added. With the helper off, it waits for a Claude chat to be split into bits. See [helpers.md](helpers.md) aim 2 and [found-check-spec.md](../design/found-check-spec.md).
 - An add that is cut off can be picked up where it stopped.
 
 ## Open questions

@@ -4,6 +4,8 @@ import { GENERAL } from "../../capture/picked.ts";
 import { guessItem, saveItem } from "../../capture/pull.ts";
 import { routeEmbedder } from "../../core/search.ts";
 import { loadAll } from "../../core/files.ts";
+import { helperConfig } from "../../helper/config.ts";
+import { withGroups } from "../../helper/groups.ts";
 import { folderOf, str } from "../../core/notes.ts";
 import { isOwnerWriter } from "../../core/owner.ts";
 import type { AddResponse, SortResponse, UnsortedItem, UnsortedResponse } from "../api-types.ts";
@@ -122,6 +124,8 @@ export function unsortedRoute(c: Ctx): UnsortedResponse {
   const captures: UnsortedItem[] = notes
     .filter((n) => folderOf(n) === "inbox")
     .map((n) => ({ path: n.path, created: str(n.meta.created), text: captureText(n), kind: "capture" }));
-  const items = [...captures, ...waitingItems(notes)].sort((a, b) => (a.created ?? "").localeCompare(b.created ?? ""));
+  const rows = [...captures, ...waitingItems(notes)];
+  const shown = c.caller === "agent" ? rows : withGroups(c.root, rows, !!helperConfig());
+  const items = shown.sort((a, b) => (a.created ?? "").localeCompare(b.created ?? ""));
   return { count: items.length, items };
 }

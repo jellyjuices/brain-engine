@@ -1,6 +1,6 @@
 import { helperConfig } from "../../helper/config.ts";
 import { helperAnswering, REASONS, warm } from "../../helper/runner.ts";
-import { ASK_KIND, askOf, findJob, listJobs, queueJob } from "../../helper/store.ts";
+import { ASK_KIND, askOf, findJob, listJobs, noteAsks, queueJob } from "../../helper/store.ts";
 import { kickJobs, retryJob, stopJob } from "../../helper/worker.ts";
 import type { Job, JobKind, JobResponse, JobsResponse, WarmResponse } from "../api-types-jobs.ts";
 import { HttpError } from "../server-auth.ts";
@@ -24,7 +24,8 @@ export function jobsRoute(c: Ctx): JobsResponse {
   const note = c.url.searchParams.get("note");
   const jobs = listJobs(c.root)
     .filter((j) => !note || j.note === note)
-    .sort((a, b) => b.made.localeCompare(a.made));
+    .sort((a, b) => b.made.localeCompare(a.made))
+    .map((j) => ({ ...j, items: undefined, goal_ideas: undefined }));
   return { helper: helperAnswering() ? "on" : "not answering", jobs };
 }
 
@@ -33,8 +34,7 @@ export function startJob(c: Ctx): JobResponse {
   const kind = text(c.body.kind, "kind") as JobKind;
   if (!STARTABLE.includes(kind)) throw new HttpError(400, `"kind" must be one of: ${STARTABLE.join(", ")}.`);
   const note = safeNotePath(text(c.body.note, "note")!, true);
-  const asks = existingNote(c.root, note).meta.asks;
-  if (!Array.isArray(asks) || !asks.includes(askOf(kind))) throw new HttpError(400, "This note does not ask for that.");
+  if (!noteAsks(existingNote(c.root, note)).includes(askOf(kind)!)) throw new HttpError(400, "This note does not ask for that.");
   const job = queueJob(c.root, note, kind);
   kickJobs(c.root);
   return { job };

@@ -4,6 +4,7 @@ import type { Relation } from "../core/relations.ts";
 import type { Card } from "../reports/card.ts";
 import type { DecisionView } from "../reports/decisions.ts";
 import type { GoalSummary, GoalView, TodoView } from "../../shared/todos/index.ts";
+import type { Group } from "./api-types-jobs.ts";
 import type { Loop } from "../todos/todos.ts";
 import type { fullNoteJson, noteJson } from "./server-context.ts";
 
@@ -39,6 +40,8 @@ export interface AddResponse extends WriteResult {
   path?: string;
   title?: string;
   client_id: string;
+  job?: string;
+  care?: true;
 }
 
 export interface DoneRequest {
@@ -97,8 +100,9 @@ export interface UnsortedItem {
   path: string;
   created?: string;
   text: string;
-  kind: "capture" | "journal";
+  kind: "capture" | "journal" | "answer";
   title?: string;
+  group?: Group;
 }
 
 export interface UnsortedResponse {

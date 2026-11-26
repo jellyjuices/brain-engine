@@ -1,21 +1,24 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { loadAll, readNote } from "../core/files.ts";
+import { loadAll } from "../core/files.ts";
 import { nowStamp } from "../core/notes.ts";
 import { JOB_KINDS, type Job, type JobKind } from "../interface/api-types-jobs.ts";
 import { helperConfig } from "./config.ts";
+import type { Proposal } from "./group.ts";
+import { closeEmpty } from "./keep.ts";
 import { type Plan, writePlan } from "./plan.ts";
 import { HelperError, REASONS, unload } from "./runner.ts";
 import { runSplit } from "./split.ts";
-import { ASK_KIND, askOf, findJob, nextJob, pairJob, pruneJobs, queueJob, recoverJobs, requeueJob, saveJob } from "./store.ts";
+import { ASK_KIND, askOf, asksAt, findJob, nextJob, noteAsks, pairJob, pruneJobs, queueJob, recoverJobs, requeueJob, saveJob } from "./store.ts";
+import { runSummary } from "./summary.ts";
 
-export type KindRun = (root: string, job: Job, signal: AbortSignal) => Promise<Plan>;
+export type KindRun = (root: string, job: Job, signal: AbortSignal) => Promise<Plan | Proposal>;
 
 const NOT_BUILT = "This kind is not built yet.";
 
 const notBuilt: KindRun = () => Promise.reject(new Error(NOT_BUILT));
 
-export const KINDS = { ...Object.fromEntries(JOB_KINDS.map((k) => [k, notBuilt])), split: runSplit } as Record<JobKind, KindRun>;
+export const KINDS = { ...Object.fromEntries(JOB_KINDS.map((k) => [k, notBuilt])), split: runSplit, intake_summary: runSummary } as Record<JobKind, KindRun>;
 
 interface Worker {
   started: boolean;
@@ -34,12 +37,6 @@ function workerFor(root: string): Worker {
   return w;
 }
 
-function asksOf(root: string, note: string): string[] {
-  if (!existsSync(join(root, note))) return [];
-  const asks = readNote(root, note).meta.asks;
-  return Array.isArray(asks) ? asks.map(String) : [];
-}
-
 function finish(root: string, job: Job, extra: Partial<Job>): Job {
   return saveJob(root, { ...job, ...extra, finished: nowStamp() });
 }
@@ -51,7 +48,7 @@ function stillAsked(root: string, job: Job): boolean {
     finish(root, job, { state: "failed", reason: "The note is gone." });
     return false;
   }
-  if (asksOf(root, job.note).includes(ask)) return true;
+  if (asksAt(root, job.note).includes(ask)) return true;
   finish(root, job, { state: "done", reason: "Done by another helper." });
   return false;
 }
@@ -61,15 +58,21 @@ function reasonOf(e: unknown): string {
   return e instanceof Error && e.message === NOT_BUILT ? NOT_BUILT : "Something went wrong.";
 }
 
+function held(root: string, job: Job, p: Proposal): Partial<Job> {
+  const care = p.care || job.care;
+  const plan = { items: p.items, result: { counts: p.counts, paths: [] }, ...(care && { care: true }) };
+  return p.items.length || care ? plan : { ...plan, ...closeEmpty(root, job) };
+}
+
 async function runOne(root: string, w: Worker, waiting: Job, model: string): Promise<"ran" | "skipped" | "down"> {
   if (!stillAsked(root, waiting)) return "skipped";
   const job = saveJob(root, { ...waiting, state: "working", tries: waiting.tries + 1, started: nowStamp(), by: model });
   const ctl = new AbortController();
   w.current = { id: job.id, ctl };
   try {
-    const plan = await KINDS[job.kind](root, job, ctl.signal);
+    const out = await KINDS[job.kind](root, job, ctl.signal);
     if (ctl.signal.aborted || !stillAsked(root, job)) return "ran";
-    finish(root, job, { state: "done", ...writePlan(root, plan) });
+    finish(root, job, { state: "done", ...("items" in out ? held(root, job, out) : writePlan(root, out)) });
     return "ran";
   } catch (e) {
     if (ctl.signal.aborted) return "ran";
@@ -124,8 +127,7 @@ export function jobsForAsks(root: string, note: string, asks: string[]): string[
 
 function queueOpenAsks(root: string): void {
   for (const note of loadAll(root)) {
-    const asks = Array.isArray(note.meta.asks) ? note.meta.asks.map(String) : [];
-    for (const kind of asks.map((a) => ASK_KIND[a]).filter(Boolean)) if (!pairJob(root, note.path, kind)) queueJob(root, note.path, kind);
+    for (const kind of noteAsks(note).map((a) => ASK_KIND[a]).filter(Boolean)) if (!pairJob(root, note.path, kind)) queueJob(root, note.path, kind);
   }
 }
 
@@ -133,7 +135,7 @@ export function startJobs(root: string): void {
   workerFor(root).started = true;
   recoverJobs(root);
   if (!helperConfig()) return;
-  pruneJobs(root, (note) => asksOf(root, note));
+  pruneJobs(root, (note) => asksAt(root, note));
   queueOpenAsks(root);
   kickJobs(root);
 }

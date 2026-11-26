@@ -1,0 +1,82 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { loadAll, readNote } from "../core/files.ts";
+import { type Note, nowStamp } from "../core/notes.ts";
+import type { GroupItem, Job } from "../interface/api-types-jobs.ts";
+import { countOf } from "./group.ts";
+import { filedItems, splitDone } from "./group-file.ts";
+import { type Plan, writePlan } from "./plan.ts";
+import { asksAt, findJob, isClosed, saveJob, undoneIds } from "./store.ts";
+import { isPrivate, subjectPaths } from "./subjects.ts";
+
+export interface Kept {
+  kept: number;
+  goal_ideas: string[];
+  undo_id?: string;
+}
+
+export type Moves = Readonly<Record<string, string>>;
+
+function checkInto(notes: readonly Note[], items: readonly GroupItem[], source: string): void {
+  const shut = items.find((i) => isPrivate(i.into!));
+  if (shut) throw new Error(`A helper never files into ${shut.into}. Nothing was filed.`);
+  const gone = items.find((i) => !notes.some((n) => n.path === i.into));
+  if (gone) throw new Error(`${gone.into} is gone. Nothing was filed.`);
+  const subjects = new Set(subjectPaths(notes));
+  const odd = items.find((i) => !subjects.has(i.into!) || i.into === source);
+  if (odd) throw new Error(`${odd.into} is not a subject. Nothing was filed.`);
+}
+
+function checkStill(root: string, job: Job, items: readonly GroupItem[]): void {
+  if (items.length && job.kind === "split" && !asksAt(root, job.note).includes("split")) throw new Error("This was sorted already. Nothing was filed.");
+}
+
+const countsOf = (items: readonly GroupItem[]) => ({ todos: countOf(items, "todo"), facts: countOf(items, "fact"), notes: countOf(items, "note"), check: items.filter((i) => i.check).length });
+
+const sourceOf = (root: string, job: Job) => (existsSync(join(root, job.note)) ? readNote(root, job.note) : undefined);
+
+function planFor(root: string, job: Job, items: readonly GroupItem[]): Plan | undefined {
+  const notes = loadAll(root);
+  checkInto(notes, items, job.note);
+  checkStill(root, job, items);
+  const source = sourceOf(root, job);
+  const files = filedItems(notes, items, job.by ?? "helper", source);
+  const done = job.kind === "split" && source ? splitDone(source) : undefined;
+  const all = done ? [...files, done] : files;
+  return all.length ? { msg: `${job.kind} ${job.id}: kept ${items.length} from ${job.note}`, files: all, counts: countsOf(items) } : undefined;
+}
+
+function moved(item: GroupItem, into: string | undefined): GroupItem {
+  if (!into) return item;
+  if (item.kind === "goal_idea") throw new Error("A goal idea has no subject to change.");
+  return { ...item, into, check: false, subject: undefined };
+}
+
+function writeOrRestore(root: string, job: Job, plan: Plan): ReturnType<typeof writePlan> {
+  try {
+    return writePlan(root, plan);
+  } catch (e) {
+    saveJob(root, job);
+    throw e;
+  }
+}
+
+export function keepItems(root: string, job: Job, ids: readonly string[], moves: Moves = {}): Kept {
+  const now = findJob(root, job.id);
+  if (!now || isClosed(now, undoneIds(root))) throw new Error("This group is done already.");
+  const keep = new Set(ids);
+  const kept = (now.items ?? []).filter((i) => keep.has(i.id)).map((i) => moved(i, moves[i.id]));
+  const goal_ideas = kept.filter((i) => i.kind === "goal_idea").map((i) => i.text);
+  const plan = planFor(root, now, kept.filter((i) => i.kind !== "goal_idea" && i.into));
+  const closing = saveJob(root, { ...now, closed: nowStamp(), undo_id: undefined, goal_ideas: goal_ideas.length ? goal_ideas : undefined });
+  const out = plan && writeOrRestore(root, now, plan);
+  saveJob(root, { ...closing, ...(out && { result: out.result }), ...(out?.undo_id && { undo_id: out.undo_id }) });
+  return { kept: kept.length, goal_ideas, ...(out?.undo_id && { undo_id: out.undo_id }) };
+}
+
+export function closeEmpty(root: string, job: Job): Partial<Job> {
+  const source = job.kind === "split" ? sourceOf(root, job) : undefined;
+  const done = source && splitDone(source);
+  const out = done ? writePlan(root, { msg: `split ${job.id}: nothing found in ${job.note}`, files: [done], counts: {} }) : undefined;
+  return { closed: nowStamp(), ...(out?.undo_id && { undo_id: out.undo_id }) };
+}

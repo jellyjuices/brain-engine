@@ -36,6 +36,7 @@ This spec says how each flow works in the real app.
   - No guess: the title "Where does this go?" and the button "Pick a subject".
   - "Somewhere else" and "Pick a subject" open the subject picker. The pick sorts the capture.
 - Sorting sends `sort` with the capture path and the subject path.
+- A journal entry or an intake answer is one row, never a capture row. Its states and its check screen: [found-check-spec.md](found-check-spec.md).
 
 ## B. Building out a person
 
@@ -74,6 +75,7 @@ This spec says how each flow works in the real app.
 
 ### C3. Done
 
+- With the home helper on, a split is not filed when it is done. Its row opens the check screen first: [found-check-spec.md](found-check-spec.md).
 - When a way is out of `asks`, its section fills in:
   - "To-dos it found": open to-dos in notes that link to the file.
   - "Notes it added to": notes that link to the file.

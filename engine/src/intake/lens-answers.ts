@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { addSubjectFact } from "./subjects.ts";
 import { linkKnownNames } from "./intake-end.ts";
 import { withBy } from "../helper/mark.ts";
+import { redactJobs } from "../helper/store.ts";
 import { type Note, nowStamp, today } from "../core/notes.ts";
 import { loadAll, readNote, writeAtomic, writeNote } from "../core/files.ts";
 import { changeFiles, log } from "../core/log.ts";
@@ -81,6 +82,7 @@ export interface RedactResult {
   lensLines: number;
   rawAnswers: number;
   threads: number;
+  groupItems: number;
   files: string[];
 }
 
@@ -88,10 +90,11 @@ export function redact(root: string, words: string): RedactResult {
   const needle = words.trim().toLowerCase();
   if (needle.length < 3) throw new Error("Give at least 3 characters to redact.");
   const has = (t: string) => t.toLowerCase().includes(needle);
-  const out: RedactResult = { lensLines: 0, rawAnswers: 0, threads: 0, files: [] };
+  const out: RedactResult = { lensLines: 0, rawAnswers: 0, threads: 0, groupItems: 0, files: [] };
   for (const lens of LENSES) redactLens(root, lensPath(lens.slug), has, out);
   redactRaw(root, has, out);
-  log(root, `redacted at the owner's request: ${out.lensLines} lens lines, ${out.rawAnswers} raw answers, ${out.threads} threads`);
+  out.groupItems = redactJobs(root, has);
+  log(root, `redacted at the owner's request: ${out.lensLines} lens lines, ${out.rawAnswers} raw answers, ${out.threads} threads, ${out.groupItems} group items`);
   return out;
 }
 

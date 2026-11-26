@@ -13,7 +13,9 @@ import { changeFiles } from "../core/log.ts";
 import { saveLensAnswer } from "../intake/lens-answers.ts";
 import { listThreads, updateThread } from "../intake/threads.ts";
 import { HttpError } from "./server-auth.ts";
-import { afterWrite, type Ctx, existingNote, fullNoteJson, noteJson, safeNotePath, text } from "./server-context.ts";
+import { afterWrite, asUserError, type Ctx, existingNote, fullNoteJson, noteJson, safeNotePath, text } from "./server-context.ts";
+import { jobForAnswer } from "../helper/queue.ts";
+import { needsCare } from "../intake/care.ts";
 import { OWNER_BY, ownerWriters } from "../core/owner.ts";
 
 export function health(root: string) {
@@ -85,13 +87,11 @@ export function intakeSave(c: Ctx) {
   const by = text(c.body.by, "by", false) ?? OWNER_BY;
   if (!intakeWriters().includes(by)) throw new HttpError(400, `"by" must be one of: ${intakeWriters().join(", ")}.`);
   const raw = text(c.body.raw, "raw", false)?.trim();
-  try {
-    const keepRaw = lensPrivacy(c.root, lens) === "full";
-    const note = afterWrite(c.root, () => saveLensAnswer(c.root, lens, line, { question, raw: keepRaw ? raw : undefined, by, thread: question }));
-    return { path: note.path };
-  } catch (e) {
-    throw new HttpError(400, (e as Error).message);
-  }
+  const keepRaw = asUserError(() => lensPrivacy(c.root, lens) === "full");
+  const note = asUserError(() => afterWrite(c.root, () => saveLensAnswer(c.root, lens, line, { question, raw: keepRaw ? raw : undefined, by, thread: question })));
+  const care = needsCare(line, raw);
+  const job = c.caller === "agent" ? undefined : jobForAnswer(c.root, lens, care);
+  return { path: note.path, ...(job && { job }), ...(care && { care: true }) };
 }
 
 export function intakeSkip(c: Ctx) {
