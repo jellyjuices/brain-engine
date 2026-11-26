@@ -1,6 +1,6 @@
 # Intent: Helpers
 
-**Intent:** sorting takes one tap. The brain suggests where each add goes, nothing files itself, and the owner can always see what moved and fix it.
+**Intent:** sorting is quick. The brain suggests where each add goes, nothing files itself, and the owner can always see what moved and fix it.
 
 ## Problem
 
@@ -11,8 +11,8 @@
 ## Outcomes
 
 1. While the owner types a to-do, the brain suggests subjects, with no AI: rules first, then fuzzy matching, then embeddings. A tap on a suggestion files it there. A guess never files itself, however sure it is. An add with no tap waits in Inbox, with its best guess shown, until the owner taps.
-2. A journal entry or rant is saved in `journal/` at once. It also shows as a row in Inbox. With the helper on, the row shows a loading state while the entry is split. The helper splits it into bits: a to-do, a fact, a feeling, or a decision bucket, each with its subject. A feeling keeps what it is about as `· about <their words>`. Nothing is filed yet. When the split is done, a tap on the row opens a check screen with every bit. The owner keeps or removes each bit, then confirms. Only the kept bits are filed. A file the owner asks to split uses the same check screen. With the helper off, the row waits for a Claude chat the owner starts, with no loading state. Screens: [found-check-spec.md](../design/found-check-spec.md).
-3. Adds that wait show as a count in the "N to sort" banner, never a pile. The banner opens Inbox. Each row there shows its guess, and one tap files it.
+2. A journal entry or rant is saved in `journal/` at once. It also shows as a row in Inbox. With the helper on, the row shows a loading state while the entry is split. The helper splits it into bits: a to-do, a fact or a feeling, each with its subject. Bits about a choice going to that decision's note is V2. A feeling keeps what it is about as `· about <their words>`. Nothing is filed yet. When the split is done, a tap on the row opens a check screen with every bit. The owner keeps or removes each bit, then confirms. Only the kept bits are filed. A file the owner asks to split uses the same check screen. With the helper off, the row waits for a Claude chat the owner starts, with no loading state. Screens: [found-check-spec.md](../design/found-check-spec.md).
+3. Adds that wait show as a count in the "N to sort" banner, never a pile. The banner opens Inbox. Each row there shows when it has a guess. A tap on the row opens the sort sheet with the guess first, and a tap on the guess files it.
 4. After a sort, the owner sees which subject each line went to, with Move and Undo.
 5. There is no Sort screen. To fix a line, the owner moves it or changes its tag where it lives.
 6. A line the sort was unsure of carries `· check` on the line.

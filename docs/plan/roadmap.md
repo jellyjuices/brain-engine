@@ -43,12 +43,19 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 | # | Task | Notes |
 | --- | --- | --- |
-| B | Should the home helper also add the bits of a journal entry about a choice to that decision's note? [helpers.md](../intent/helpers.md) aim 2 names a decision bucket, and the check screen has no Decisions group | Answer before R3 |
-| D | In Inbox, does one tap on a row's guess file it at once, with Undo, or does the tap open the sort sheet first? | Answer before S2 |
+| | Nothing waits on the owner | |
 
 ## Next, in order
 
-1. S4. 2. P7, one editor. 3. P8, goal page fixes. 4. S2. 5. R3. 6. R2c. 7. P6. 8. R4. 9. U1 to U4, then E, then R1 when the owner says go. 10. U6, goals rethought, last.
+1. S4. 2. P7, one editor. 3. P8, goal page fixes. 4. S2. 5. R3. 6. R2c. 7. P6. 8. R4. 9. U1 to U4, then E, then R1 when the owner says go. 10. U6, goals rethought, last. 11. V2.
+
+## V2
+
+Features the brain does not need yet. Start them only after every step above.
+
+| # | Feature | Notes |
+| --- | --- | --- |
+| V1 | The home helper adds the bits of a journal entry about a choice to that decision's note, as a Decisions group on the check screen ([helpers.md](../intent/helpers.md) aim 2) | Needs the decision page (U1) |
 
 ## Track P: Polish and UX safety
 
@@ -82,8 +89,8 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 **Done when:**
 
 - No add files itself, however sure the guess. It files only when the owner taps a suggested subject.
-- An add with no tap waits in Inbox. Its row shows the guess, and one tap files it there.
-- The owner can clear all of Inbox in one go: one tap accepts a guess, a second tap picks another subject.
+- An add with no tap waits in Inbox. Its row shows when it has a guess. A tap on the row opens the sort sheet with the guess first, and a tap on the guess files it.
+- The owner can clear all of Inbox in one go, row after row, with no trip back to the list between rows.
 - A filed line can be moved to another subject or re-tagged from the app. The move is logged and can be undone.
 - After the owner moves a line, the next add with the same words goes to the new subject.
 - A hand-run check on the real brain gives a hit rate, and the number is written here.
@@ -94,7 +101,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| S2 | Inbox screen: guess per row, one-tap accept, pick another, clear all in one go, resume where left | Medium | `design-mock` first |
+| S2 | Inbox: clear all in one go and resume where left. Keep the tap on the row, then the tap on the guess | Medium | `design-mock` first |
 | S8 | App: Move and change tag on a filed line, from a note page and from the toast after a sort | Medium | S2 design |
 | S4 | Re-guess captures already in Inbox on the server with `guessFor`, so each row shows a fresh guess, learned moves included. Add `"learned"` to `homeGuesses` in `app/src/lib/notes/home-guess.ts` | Small | none |
 | S5 | Hit-rate check on the real brain | Small | owner runs it |

@@ -54,7 +54,7 @@ The tab bar is **To-dos · Goals · + · Find · Brain**.
 
 1. **Simple beats clever.** One way to do each thing. If it gets convoluted, the owner stops using it.
 2. **Show where it went.** After any add or sort, name the subject and offer a fix.
-3. **Sorting is one tap, never automatic.** The brain suggests a subject. Nothing files itself. An add with no tap waits in Inbox, with its guess ready to tap. The "N to sort" banner on To-dos says how many wait, and a tap on it opens Inbox.
+3. **Sorting is quick, never automatic.** The brain suggests a subject. Nothing files itself. An add with no tap waits in Inbox. A tap on its row opens the sort sheet with the guess first, and a tap on the guess files it. This small step is on purpose. The "N to sort" banner on To-dos says how many wait, and a tap on it opens Inbox.
 4. **Interrupted flows resume.** The owner can pick up any add, sort or builder where they left it.
 5. **Only real dates on Today.** A to-do with no date never shows as due.
 6. **Only the words are required.** Date, subject, people and goal are optional on a to-do.
