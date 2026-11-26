@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-11-23. This lists what is left to build, and how we know each part is done. The intent for every part is in [docs/intent/](../intent/README.md). When this file and the intent disagree, the intent wins.
+Updated 2026-11-26. This lists what is left to build, and how we know each part is done. The intent for every part is in [docs/intent/](../intent/README.md). When this file and the intent disagree, the intent wins.
 
 ## How this file works
 
@@ -44,6 +44,9 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 | # | Task | Notes |
 | --- | --- | --- |
 | A | Try the one goal page, a Note on a person, a sent to-do in Unsorted, and a refused change on a device. List what looks off for P5 | |
+| B | Should the helper also find decisions in a journal entry or answer? [helpers.md](../intent/helpers.md) aim 2 names a decision bucket, and the check screen has no Decisions group | Answer before R3 |
+| C | The banner says "N to sort" and the screen says "Inbox". Keep both words, or use one? | Answer before S2 |
+| D | In S2, does one tap on a guess file the line, or does it take a second tap to confirm? | Answer before S2 |
 
 ## Track P: Polish and UX safety
 
@@ -121,15 +124,16 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 **Limits:** no paid AI. No background Claude runs. Privacy rules enforced in the server. A helper never speaks first.
 
-**Now:** 27 MCP tools at `/mcp`, tools only, agent token, rate limit. The intake runs as `brain intake` and `brain thread` in a Claude chat. The design is in [jobs-spec.md](../design/jobs-spec.md), with the owner's picks: a split waits on a check screen (R2b), no follow-up questions in v1, jobs run at once, goal ideas at the end. Spec steps 1 and 2 are built in `engine/src/helper/`: config (off unless `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL` are set, loopback only), the runner (OpenAI-compatible `/v1`, which honours `keep_alive` and `think: false`), the job store, one worker, and the job routes. The `split` kind works. A kind returns a plan, and the worker writes it in one change only if the job was not stopped. Each helper line carries `· by <model>`, and an owner's note is never marked whole as `generated`. `setup.sh` asks about the home helper once, `docs/phone-setup.md` has its section, and `brain check` says why a non-loopback address keeps it off.
+**Now:** 27 MCP tools at `/mcp`, tools only, agent token, rate limit. The intake runs as `brain intake` and `brain thread` in a Claude chat. The design is in [jobs-spec.md](../design/jobs-spec.md), with the owner's picks: a split waits on a check screen (R2b), no follow-up questions in v1, jobs run at once, goal ideas at the end. Spec steps 1 and 2 are built in `engine/src/helper/`: config (off unless `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL` are set, loopback only), the runner (OpenAI-compatible `/v1`, which honours `keep_alive` and `think: false`), the job store, one worker, and the job routes. The `split` kind works. A kind returns a plan, and the worker writes it in one change only if the job was not stopped. Each helper line carries `· by <model>`, and an owner's note is never marked whole as `generated`. `setup.sh` asks about the home helper once, `docs/phone-setup.md` has its section, and `brain check` says why a non-loopback address keeps it off. A split and a saved intake answer wait as a group until the owner checks it: `GET /api/groups`, `POST /api/groups/keep` (one change, with Undo) and `POST /api/groups/queue` for older answers. A kept goal idea is stored as `goal_ideas` on the closed job.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | R1 | Tunnel check from outside | Small | owner says go |
-| R2b | Split waits for a check ([helpers.md](../intent/helpers.md) aim 2). Engine: a journal save queues a `split` job; the worker stores the plan on the job and writes nothing; a new route files only the kept bits, in one change with Undo. App: the journal's Unsorted row with a loading state, and the check screen to keep or remove each bit. Today the worker files the plan at once (`helper/worker.ts`) | Medium | none |
+| R2b | App: Inbox rows for journal entries and intake answers in every state, and the check screen to keep or remove each item. Spec: [found-check-spec.md](../design/found-check-spec.md). The engine part is built | Large | none |
+| R2c | Goals tab: a kept goal idea waits there for the owner's yes, then becomes a goal. Today it is only stored on the closed job | Medium | `design-mock` first |
 | R3 | Home helper job kinds `enrich` and `questions`, as plans in `KINDS` in `helper/worker.ts`. Reuse `keepQuoted` and the per-line `· by` mark from `split`. Spec step 4 | Medium | none |
 | R3c | A model per job: a small model kept loaded for quick jobs, the large one loaded on demand for split and enrich. Config lines, not code | Small | owner yes |
-| R4 | Intake in the app, on server steps, plus file page job states. Steps 6 to 8 of [jobs-spec.md](../design/jobs-spec.md) | Large | R3 |
+| R4 | Intake in the app, on server steps, plus file page job states. Steps 6 to 8 of [jobs-spec.md](../design/jobs-spec.md). A file page uses the same reading words as its Inbox row | Large | R3 |
 | R5 | Remove `brain intake` and `brain thread`. Update `AGENTS.md`, `brain-cli.md`, CLI help; run `brain migrate` | Small | R4 |
 | R6 | Start the server on demand (optional) | Medium | owner wants it |
 
