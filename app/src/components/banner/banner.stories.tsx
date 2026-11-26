@@ -18,7 +18,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Unsorted: Story = {};
+export const ToSort: Story = {};
 export const One: Story = { args: { count: 1 } };
 export const NoCount: Story = {
   args: { count: undefined, message: "Journal entries wait to sort" },

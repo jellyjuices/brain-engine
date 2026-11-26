@@ -41,7 +41,7 @@ Each helper line carries `· by <model tag>`. Each item the model returns must c
 
 `split` and `intake_summary` write nothing when they run. The worker stores the plan on the job as `items`, and the job is `done`: its group is ready to check. The owner keeps some items and confirms with `POST /api/groups/keep`. Only kept items are filed. The kept lines, and taking the `split` ask off a file (or setting a journal entry's `sorted` to today, its words unchanged), are one `changeFiles` entry, so one undo puts all of it back. Kept goal ideas write nothing: they come back in the answer and wait on the job record as `goal_ideas`, for the Goals tab to offer later.
 
-- Keeping none closes the group. For a split it takes the `split` ask off the file, or sets the journal entry's `sorted` to today so its row leaves Unsorted, as one change with an undo id. For an answer it writes nothing.
+- Keeping none closes the group. For a split it takes the `split` ask off the file, or sets the journal entry's `sorted` to today so its row leaves Inbox, as one change with an undo id. For an answer it writes nothing.
 - A plan with no items and no `care` closes at once, with the same write for a split: nothing found means no row.
 - The owner can change an item's subject on the check screen. The keep takes `into: { <item id>: <path> }` for kept items. The new subject is checked as the model's is, and the line gets no `· check`.
 - A keep refuses an `into` in `me/`, outside the note folders, a note that is gone, a note that is not a subject (Area, Project, Person, Group, Place, Thing, Topic, Event, Note), or the source itself. Nothing is filed then.
@@ -113,10 +113,10 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 | Save an answer | `intake_save` with the line and raw answer. Privacy per lens holds here | `intake_summary` job for this answer |
 | A new name | `intake_ask` on the answer, then `intake_subject` with the reply | None |
 | Later | `intake_thread_set` with `status: parked`. The owner sees "later" | None |
-| Stop, or finish | `intake_end`. It waits up to 30 s for summary jobs. Nothing is made here: the answers wait in Unsorted | Unloads |
+| Stop, or finish | `intake_end`. It waits up to 30 s for summary jobs. Nothing is made here: the answers wait in Inbox | Unloads |
 
-- The model only adds the summary step. With the helper off, every step above still runs, and only answers whose groups are already ready show in Unsorted.
-- A saved answer works like a journal entry: one row in Unsorted, loading while its job waits or works, and a tap on a ready row opens the check screen. The intake screen shows no groups.
+- The model only adds the summary step. With the helper off, every step above still runs, and only answers whose groups are already ready show in Inbox.
+- A saved answer works like a journal entry: one row in Inbox, loading while its job waits or works, and a tap on a ready row opens the check screen. The intake screen shows no groups.
 - The stop word ends the intake at once, before any save.
 - `intake_save` checks the line and the raw answer against a short self-harm word list (`engine/shared/care/index.ts`, which the app runs on the device too), with the helper on or off. A journal save checks its text the same way. A hit returns `care: true`, and the job it queues carries `care: true`. The one-tap queue checks each answer too. The model can also set `care` on a `split` or `intake_summary` plan. Either way the group carries `care: true` and stays open even with no items, and the app stops the intake and shows 9-8-8.
 - A kept goal idea comes back in `goal_ideas` from the keep. It waits in Goals, where the app shows "Make a goal?" with Yes and Not now. Nothing is made without a yes. The Goals part is not built yet.
@@ -132,8 +132,8 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 | `failed` | "Could not finish. <reason>" | Try again |
 | Not answering | "The helper on your home server is not answering. It waits." No spinner | Try again |
 
-- Unsorted, with the helper on: a journal or answer row whose group is `waiting` or `working` shows a loading state. A `ready` row opens the check screen. A `failed` row reads "Could not read. Tap to try again." After a keep, the row leaves Unsorted and a toast names the places, with Undo. Rows and the check screen: [found-check-spec.md](found-check-spec.md).
-- The app polls `jobs` or `unsorted` every 5 s only while a file page or Unsorted shows a `waiting` or `working` job. Otherwise it does not poll.
+- Inbox, with the helper on: a journal or answer row whose group is `waiting` or `working` shows a loading state. A `ready` row opens the check screen. A `failed` row reads "Could not read. Tap to try again." After a keep, the row leaves Inbox and a toast names the places, with Undo. Rows and the check screen: [found-check-spec.md](found-check-spec.md).
+- The app polls `jobs` or `unsorted` every 5 s only while a file page or Inbox shows a `waiting` or `working` job. Otherwise it does not poll.
 
 ## Privacy
 
@@ -154,7 +154,7 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 - [ ] A helper URL that is not loopback keeps the helper off, and `brain check` says why.
 - [ ] `setup.sh` asks about the home helper once and writes the lines only on a yes.
 - [ ] Adding a file with "split", or saving a journal entry, makes a job. Its plan waits on the job and nothing is written. Only the parts the owner keeps are filed, each with `· by <model>`, and one undo takes them all back with the ask (or the journal's `sorted`).
-- [ ] With the helper on, each intake answer the owner saves makes one `intake_summary` job. Its row shows in Unsorted, and only kept items are filed. With the helper off, no new answer shows in Unsorted, and a ready one stays.
+- [ ] With the helper on, each intake answer the owner saves makes one `intake_summary` job. Its row shows in Inbox, and only kept items are filed. With the helper off, no new answer shows in Inbox, and a ready one stays.
 - [ ] One tap queues a job for every saved answer that has none, and never twice.
 - [ ] Two jobs never run at once. A `working` job is `waiting` again after a restart.
 - [ ] A reply that ends on `length` or fails the guard is retried once, then the job fails with an owner-words reason and offers Try again.
@@ -176,7 +176,7 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 | 5 | `setup.sh` question and the "Home helper (optional)" section in `docs/phone-setup.md` | Small | R3 |
 | 6 | File page states, Try again, Stop, and polling | Medium | R4 |
 | 7 | App intake on server steps (needs intake-mcp-spec step 1), stop word and care check | Large | R4 |
-| 8 | `intake_summary` kind and the group routes (engine built). App: answer rows in Unsorted, the check screen, goal offers, warm on open | Medium | R4 |
+| 8 | `intake_summary` kind and the group routes (engine built). App: answer rows in Inbox, the check screen, goal offers, warm on open | Medium | R4 |
 | 9 | Live check on the home server: memory, unload, timings | Small | owner runs it |
 
 ## Open questions

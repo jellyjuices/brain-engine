@@ -3,7 +3,6 @@ export const sort = {
   sortTo: (name: string) => `Sort to ${name}`,
   picked: (name: string) => `${name}, picked`,
   addedTo: (name: string) => `Added to ${name}`,
-  unsorted: "Unsorted",
   move: "Move",
   hasGuess: "Has a guess",
   suggested: "Suggested sort",

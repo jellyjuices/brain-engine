@@ -72,13 +72,13 @@ describe("AddPanel suggested home", () => {
     expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "To-do" }));
   });
 
-  it("sends the picked home with the to-do and the toast says it waits in Unsorted", async () => {
+  it("sends the picked home with the to-do and the toast says it waits in Inbox", async () => {
     const user = await typeTodo("pay the depot fee fri");
     await user.click(await screen.findByRole("button", { name: "Sort to Depot" }));
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect([queueInbox.mock.calls[0], sent[0]?.done]).toMatchObject([
       ["pay the depot fee fri", "places/depot.md", []],
-      { message: "Added to Unsorted", detail: "Fri Nov 20" },
+      { message: "Added to Inbox", detail: "Fri Nov 20" },
     ]);
   });
 });

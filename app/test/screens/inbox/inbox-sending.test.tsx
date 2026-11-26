@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { InboxScreen } from "@/screens/inbox/inbox.tsx";
-import { UnsortedBanner } from "@/shell/unsorted-banner/unsorted-banner.tsx";
+import { InboxBanner } from "@/shell/inbox-banner/inbox-banner.tsx";
 import { addTodo } from "@/flows/add-flow.ts";
 import { list, remove } from "@/lib/sync/outbox.ts";
 import { resetSyncState, syncNow } from "@/lib/sync/sync.ts";
@@ -59,7 +59,7 @@ function server(opts: { inbox: InboxMode; notes: "ok" | "hang" }) {
 function draw() {
   return render(
     <>
-      <UnsortedBanner />
+      <InboxBanner />
       <InboxScreen />
     </>,
   );
@@ -87,7 +87,7 @@ async function send(body = text) {
   });
 }
 
-describe("a sent to-do in Unsorted", () => {
+describe("a sent to-do in Inbox", () => {
   it("shows at once as sending and counts in the banner while the server has not answered", async () => {
     const { release } = server({ inbox: "slow", notes: "hang" });
     draw();
@@ -145,7 +145,7 @@ describe("a sent to-do in Unsorted", () => {
     expect(screen.getByRole("status")).toHaveTextContent(copy.nav.toSort(1));
   });
 
-  it("a refused add leaves Unsorted, stays on the device and no sending label stays", async () => {
+  it("a refused add leaves Inbox, stays on the device and no sending label stays", async () => {
     server({ inbox: "refused", notes: "ok" });
     draw();
     await send();

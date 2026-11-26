@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { UnsortedBanner } from "@/shell/unsorted-banner/unsorted-banner.tsx";
+import { InboxBanner } from "@/shell/inbox-banner/inbox-banner.tsx";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { resetGroups } from "@/lib/sync/groups.ts";
 import { copy } from "@/content/index.ts";
@@ -40,7 +40,7 @@ describe("the to sort banner with helper rows", () => {
       capture("inbox/2026-11-25-card.md", "Pick up a birthday card", "2026-11-25T09:00:00Z"),
     ]);
 
-    render(<UnsortedBanner />);
+    render(<InboxBanner />);
 
     expect(await screen.findByText(copy.nav.toSort(2))).toBeVisible();
   });
@@ -52,7 +52,7 @@ describe("the to sort banner with helper rows", () => {
       capture("inbox/2026-11-25-card.md", "Pick up a birthday card", "2026-11-25T09:00:00Z"),
     ]);
 
-    render(<UnsortedBanner />);
+    render(<InboxBanner />);
 
     expect(await screen.findByText(copy.nav.toSort(2))).toBeVisible();
   });

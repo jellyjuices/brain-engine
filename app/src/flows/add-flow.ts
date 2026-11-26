@@ -21,7 +21,7 @@ export async function addTodo(add: TodoAdd): Promise<boolean> {
       : add.tags;
   const day = dayInText(add.text, todayIso());
   const done: DoneToast = {
-    message: copy.sort.addedTo(copy.sort.unsorted),
+    message: copy.sort.addedTo(copy.nav.inbox),
     ...(day && { detail: longDate(day) }),
     actions: [{ label: copy.sort.move, onClick: () => navigate("inbox") }],
   };

@@ -1,6 +1,6 @@
 # Spec: check what the helper found
 
-A journal entry or a saved intake answer shows as one row in Unsorted. With the home helper on, the helper reads it for new to-dos and notes. A tap on the row opens the check screen. Only what the owner keeps is added. Intent: [helpers.md](../intent/helpers.md) aim 2, [me-and-intake.md](../intent/me-and-intake.md). Engine: [jobs-spec.md](jobs-spec.md).
+A journal entry or a saved intake answer shows as one row in Inbox. With the home helper on, the helper reads it for new to-dos and notes. A tap on the row opens the check screen. Only what the owner keeps is added. Intent: [helpers.md](../intent/helpers.md) aim 2, [me-and-intake.md](../intent/me-and-intake.md). Engine: [jobs-spec.md](jobs-spec.md).
 
 ## Rules
 
@@ -10,7 +10,7 @@ A journal entry or a saved intake answer shows as one row in Unsorted. With the 
 - A ready row stays ready if the helper is turned off later. Checking needs no helper.
 - A file the owner asks to split opens the same check screen from its page.
 
-## Unsorted rows
+## Inbox rows
 
 Rows keep today's order, newest first. A row never jumps when its state changes.
 
@@ -24,7 +24,7 @@ Rows keep today's order, newest first. A row never jumps when its state changes.
 | Helper off, journal entry | The icon and title, "Waits for a helper". No spinner, no dot | Opens the entry | Nothing |
 | Helper off, intake answer | No row | None | Nothing |
 | Older answers, once the helper is on | One row at the top: "Find to-dos and notes in 4 older answers" | Each answer becomes a reading row | `POST /api/groups/queue` |
-| "N to sort" banner | Counts captures, adds still sending, and ready rows. Reading and waiting rows are not counted | Opens Unsorted | Nothing |
+| "N to sort" banner | Counts captures, adds still sending, and ready rows. Reading and waiting rows are not counted | Opens Inbox | Nothing |
 
 ## Check screen
 
@@ -32,7 +32,7 @@ A full screen, like a builder step, with no step count.
 
 | Where | What the owner sees | Taps | Sent |
 | --- | --- | --- | --- |
-| Top bar | Back arrow, "Sort" | Back to Unsorted. Nothing is added. The row stays ready, with the owner's keeps and subject changes saved on this device | Nothing |
+| Top bar | Back arrow, "Sort" | Back to Inbox. Nothing is added. The row stays ready, with the owner's keeps and subject changes saved on this device | Nothing |
 | Title | Says the kinds found: "Add new to-dos and notes?", "Add a new to-do?", "Add new notes and a goal idea?" | None | Nothing |
 | Under the title | The source: "Found in your journal entry “<title>”, <day>. Each goes to the subject shown." For an answer: "Found in your answer to “<question>”, <day>. …" | None | Nothing |
 | Groups | "To-dos", "Notes", "Goal ideas", each with its count of kept items. Facts and notes share Notes, because both land in a subject's Notes | None | Nothing |
@@ -50,7 +50,7 @@ Why the owner can change a subject here: a wrong guess is fixed where it is seen
 
 | Where | What the owner sees | Taps | Sent |
 | --- | --- | --- | --- |
-| Unsorted | The row is gone | None | Nothing |
+| Inbox | The row is gone | None | Nothing |
 | Toast | "Added to Money, Maya and Home", three names at most ("Added to Money, Maya and 2 more"), with Undo. A kept goal idea names Goals | Undo takes back every added line in one step, and the row comes back ready | `POST /api/undo` |
 | None kept | The row is gone. Toast "Nothing added", no Undo. The entry or answer is unchanged | None | `POST /api/groups/keep` with no ids |
 | Goals | A kept goal idea waits there for a yes. No goal is made on the check screen | Not built yet | Not built yet |

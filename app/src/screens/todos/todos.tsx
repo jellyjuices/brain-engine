@@ -11,8 +11,8 @@ import { isTodoView, type TodoView } from "@shared/todos/index.ts";
 import { TODO_VIEW_TABS } from "@/lib/notes/todo-views.ts";
 import { SETTINGS } from "@/shell/places.ts";
 import { PlaceLink } from "@/shell/place-link/place-link.tsx";
-import { RefusedBanner } from "@/shell/unsorted-banner/refused-banner.tsx";
-import { UnsortedBanner } from "@/shell/unsorted-banner/unsorted-banner.tsx";
+import { InboxBanner } from "@/shell/inbox-banner/inbox-banner.tsx";
+import { RefusedBanner } from "@/shell/inbox-banner/refused-banner.tsx";
 import { useShellLayout } from "@/shell/use-shell-layout.ts";
 import { TodosList } from "./todos-list.tsx";
 import { useTodoView } from "./use-todo-view.ts";
@@ -53,7 +53,7 @@ export function TodosScreen() {
         />
       </PageHeader>
       <RefusedBanner />
-      <UnsortedBanner />
+      <InboxBanner />
       <SyncStatus />
       <div className={styles.body}>
         {items && shown === "ready" ? (

@@ -68,13 +68,13 @@ describe("addTodo toast", () => {
     return { message, actions };
   }
 
-  it("says the to-do waits in Unsorted, even with a home picked", async () => {
+  it("says the to-do waits in Inbox, even with a home picked", async () => {
     const { message } = await savedToast();
 
-    expect(message).toBe("Added to Unsorted");
+    expect(message).toBe("Added to Inbox");
   });
 
-  it("Move opens the Unsorted screen", async () => {
+  it("Move opens the Inbox screen", async () => {
     const { actions } = await savedToast();
 
     actions.find((a: { label: string }) => a.label === "Move")?.onClick();

@@ -76,7 +76,7 @@ describe("a change the server refuses", () => {
     expect(await count()).toBe(1);
   });
 
-  it("shows on To-dos as Unable to sync notes with the count, before Unsorted", async () => {
+  it("shows on To-dos as Unable to sync notes with the count, before the to sort banner", async () => {
     await putNotes([note("inbox/2026-11-05-ask.md", "Ask Chantal about the dates")]);
     await refusedAdd();
     render(<TodosScreen />);

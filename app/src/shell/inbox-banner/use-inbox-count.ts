@@ -3,7 +3,7 @@ import { useNotes } from "@/hooks/use-notes.ts";
 import { useSendingAdds } from "@/hooks/use-sending-adds.ts";
 import { inboxItems } from "@/lib/notes/capture.ts";
 
-export function useUnsortedCount(): number {
+export function useInboxCount(): number {
   const notes = useNotes();
   const sending = useSendingAdds(notes);
   const ready = useFoundRows(notes).rows.filter((r) => r.state === "ready").length;

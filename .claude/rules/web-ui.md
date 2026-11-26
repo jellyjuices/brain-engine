@@ -27,7 +27,8 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Kind of thing (to-do, journal, person, place): `KindIcon` or `ListRow shape`. Get the shape and icon from `typeLook()`, `folderLook()` or `kindLook()` in `lib/notes/kinds.ts` and spread it into the part. Add a new kind there, and give it a shape in `KIND_SHAPE` in `kind-icon.tsx`. One shape per kind. Two kinds never share a shape. The `add` shape is only for the add button.
 - Add button and its quick add: `AddPanel` in `TabBar`.
 - Tappable line: `ListRow`. Its one state mark, the accent dot: `ListRow mark` with the mark's label.
-- A journal entry or intake answer the helper reads, in Unsorted: `FoundRow`. Checking what it found: the check screen at `/check/<group id>`.
+- The "N to sort" banner on To-dos: `InboxBanner` in `shell/inbox-banner/`. It opens the Inbox screen. Words on screen say Inbox, never Unsorted. The engine route keeps the name `/api/unsorted`.
+- A journal entry or intake answer the helper reads, in Inbox: `FoundRow`. Checking what it found: the check screen at `/check/<group id>`.
 - Group of rows: `List` (`outlined` on a screen, `plain` for to-do lines, `ghost` in a sheet, `menu` for a sheet menu). It wraps each child in an `<li>`. Rows never draw `<li>`.
 - Line between menu groups: `ListDivider` inside `List variant="menu"`.
 - Menu of actions in a sheet, with steps or a tick (`selected`): `MenuGroups`. It draws the `List`, the rows and the dividers, and focuses the first row.

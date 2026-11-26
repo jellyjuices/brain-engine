@@ -26,18 +26,18 @@ The owner, on a small screen between tasks, or on a large one mid-work. Often ti
 - The + sits in the middle of the tab bar on every screen. It opens over the current screen. It is never the first screen.
 - + asks "What do you want to add?".
 - Quick choices: **To-do** (default), **Journal**, **Note**, **Intake**.
-- A **Note** always belongs to one person or subject. The owner picks it first, in a sheet, and cannot write a note with none. The Note box says who it is for. A save writes the note into that person's or subject's own note, under its `# Notes` heading, with the date. It makes no journal entry. It never waits in Unsorted, because the owner named the place. The toast says "Added to <name>" and Undo takes it back in one step.
+- A **Note** always belongs to one person or subject. The owner picks it first, in a sheet, and cannot write a note with none. The Note box says who it is for. A save writes the note into that person's or subject's own note, under its `# Notes` heading, with the date. It makes no journal entry. It never waits in Inbox, because the owner named the place. The toast says "Added to <name>" and Undo takes it back in one step.
 - Step-by-step builders: **Goal**, **Decision**, **Event**, **Person**, **Project**, **Place or thing**, **File**.
 - About what? and When? are optional. About what? comes first.
 - The owner can still link a subject by hand. A suggestion never replaces their pick.
 - No title field. The first line is the title.
 - No blank note editor with no subject. A note starts only from a person or subject. The owner edits entries; they do not start loose notes from scratch.
 - No voice feature in the app. The OS provides it.
-- Every to-do and journal entry added in the app waits in Unsorted first, even with a subject, tag or person picked. A Note is the one exception. The owner sorts it there. Nothing is filed out of sight. See [helpers.md](helpers.md).
+- Every to-do and journal entry added in the app waits in Inbox first, even with a subject, tag or person picked. A Note is the one exception. The owner sorts it there. Nothing is filed out of sight. See [helpers.md](helpers.md).
 - A helper's add (the `add` tool) still files at once when it names a subject, tag or person.
-- "Move" on the toast opens Unsorted. It never deletes the add. "Undo" is the only way to take an add back.
+- "Move" on the toast opens Inbox. It never deletes the add. "Undo" is the only way to take an add back.
 - Each journal entry is its own journal note, kept whole and dated. A day can have many. Its title comes from its first words, and the owner can change it. Each sorted bit links back to it.
-- Each journal entry also shows as a row in Unsorted. With the home helper on, the helper reads it, and the owner checks what it found before anything is added. With the helper off, it waits for a Claude chat to be split into bits. See [helpers.md](helpers.md) aim 2 and [found-check-spec.md](../design/found-check-spec.md).
+- Each journal entry also shows as a row in Inbox. With the home helper on, the helper reads it, and the owner checks what it found before anything is added. With the helper off, it waits for a Claude chat to be split into bits. See [helpers.md](helpers.md) aim 2 and [found-check-spec.md](../design/found-check-spec.md).
 - An add that is cut off can be picked up where it stopped.
 
 ## Open questions

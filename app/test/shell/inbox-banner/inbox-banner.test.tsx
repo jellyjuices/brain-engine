@@ -9,7 +9,7 @@ afterEach(() => {
   resetShell();
 });
 
-describe.skip("UnsortedBanner", () => {
+describe.skip("InboxBanner", () => {
   it("shows the count from /api/unsorted on To-dos", async () => {
     stubUnsorted(3);
     renderShell("phone");

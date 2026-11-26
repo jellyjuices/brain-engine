@@ -43,10 +43,12 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 | # | Task | Notes |
 | --- | --- | --- |
-| A | Try the one goal page, a Note on a person, a sent to-do in Unsorted, and a refused change on a device. List what looks off for P5 | |
-| B | Should the helper also find decisions in a journal entry or answer? [helpers.md](../intent/helpers.md) aim 2 names a decision bucket, and the check screen has no Decisions group | Answer before R3 |
-| C | The banner says "N to sort" and the screen says "Inbox". Keep both words, or use one? | Answer before S2 |
-| D | In S2, does one tap on a guess file the line, or does it take a second tap to confirm? | Answer before S2 |
+| B | Should the home helper also add the bits of a journal entry about a choice to that decision's note? [helpers.md](../intent/helpers.md) aim 2 names a decision bucket, and the check screen has no Decisions group | Answer before R3 |
+| D | In Inbox, does one tap on a row's guess file it at once, with Undo, or does the tap open the sort sheet first? | Answer before S2 |
+
+## Next, in order
+
+1. S4. 2. P7, one editor. 3. P8, goal page fixes. 4. S2. 5. R3. 6. R2c. 7. P6. 8. R4. 9. U1 to U4, then E, then R1 when the owner says go. 10. U6, goals rethought, last.
 
 ## Track P: Polish and UX safety
 
@@ -64,11 +66,13 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 **Limits:** design tokens only. Shared parts from `app/src/components/`. Owner words only.
 
-**Now:** the first three "Done when" lines are true in code. To-do rows take `surface` from every caller. Subject chips need a whole name of 3+ letters or a sure guess, and skip the word still being typed. Format buttons are ghost at rest and pressed while on. The owner has not yet checked them on a small screen. Data loss fixes are in: keeping the server's version of a note asks first; inbox delete and note edit have Undo that also restores the device's copy; an offline write keeps Undo. `saveFlow` shows Undo only when the server returns an undo id, or while the write is queued. Every toast names where the change went. Every screen that reads data has loading, empty, error and offline states through one `EmptyState` part. A sent to-do shows in Unsorted at once, with "Sending" or "Waiting for a signal" until the server has it. A refused change stays on the device under "Unable to sync notes", with Delete, Try again and Force push (`/api/force-push`). Ticking a goal target uses `/api/cross-off`, with Undo.
+**Now:** the first three "Done when" lines are true in code. To-do rows take `surface` from every caller. Subject chips need a whole name of 3+ letters or a sure guess, and skip the word still being typed. Format buttons are ghost at rest and pressed while on. The owner has not yet checked them on a small screen. Data loss fixes are in: keeping the server's version of a note asks first; inbox delete and note edit have Undo that also restores the device's copy; an offline write keeps Undo. `saveFlow` shows Undo only when the server returns an undo id, or while the write is queued. Every toast names where the change went. Every screen that reads data has loading, empty, error and offline states through one `EmptyState` part. A sent to-do shows in Inbox at once, with "Sending" or "Waiting for a signal" until the server has it. A refused change stays on the device under "Unable to sync notes", with Delete, Try again and Force push (`/api/force-push`). Ticking a goal target uses `/api/cross-off`, with Undo.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | P5 | Visual sweep: the owner lists what looks off on a small screen, and agents fix it with `build-ui` | Small each | owner list |
+| P7 | One editor: the note page editor gets the tools the Add panel boxes have, such as Bold, Italic, List and Cmd+Enter, from shared parts. Each keeps only the differences its job needs. List the gaps in a spec first | Medium | `design-mock` first |
+| P8 | Goal page: remove the "Soon" line, make every field editable, add details, and tick off a goal's to-dos from its page | Medium | none |
 | P6 | Stacking toasts: when several show at once, they stack as one pile, newest in front, and open out on a tap. Each keeps its own Undo until it times out | Medium | `design-mock` first |
 
 ## Track S: Sorting
@@ -78,21 +82,21 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 **Done when:**
 
 - No add files itself, however sure the guess. It files only when the owner taps a suggested subject.
-- An add with no tap waits in Unsorted. Its row shows the guess, and one tap files it there.
-- The owner can clear all of Unsorted in one go: one tap accepts a guess, a second tap picks another subject.
+- An add with no tap waits in Inbox. Its row shows the guess, and one tap files it there.
+- The owner can clear all of Inbox in one go: one tap accepts a guess, a second tap picks another subject.
 - A filed line can be moved to another subject or re-tagged from the app. The move is logged and can be undone.
 - After the owner moves a line, the next add with the same words goes to the new subject.
 - A hand-run check on the real brain gives a hit rate, and the number is written here.
 
 **Limits:** no AI needed to sort. A sort writes one log entry. An unsure filing carries `· check`.
 
-**Now:** the shared core is in `engine/shared/sort/`: named subjects first, then the nearest subject by words. The app sends every add with `hold`, and `brain pull` holds every relay add too, so all device adds wait in Unsorted. The Unsorted banner opens the `inbox` screen, one sheet per row. The engine has `GET /api/sorted`, `POST /api/move-line` and `POST /api/retag`, logged and undoable; the app does not use them yet. A move teaches the sorter: `moveLine` writes a lesson to `.sort-learned` in the brain folder, in the same logged change, and `guessFor` in `engine/src/sort/guess.ts` returns it as `how: "learned"`. The app still guesses on the device and does not read the lessons, so the "next add" line is not yet true on screen.
+**Now:** the shared core is in `engine/shared/sort/`: named subjects first, then the nearest subject by words. The app sends every add with `hold`, and `brain pull` holds every relay add too, so all device adds wait in Inbox. The Inbox banner opens the `inbox` screen, one sheet per row. The engine has `GET /api/sorted`, `POST /api/move-line` and `POST /api/retag`, logged and undoable; the app does not use them yet. A move teaches the sorter: `moveLine` writes a lesson to `.sort-learned` in the brain folder, in the same logged change, and `guessFor` in `engine/src/sort/guess.ts` returns it as `how: "learned"`. The app still guesses on the device and does not read the lessons, so the "next add" line is not yet true on screen.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| S2 | Unsorted screen: guess per row, one-tap accept, pick another, clear all in one go, resume where left | Medium | `design-mock` first |
+| S2 | Inbox screen: guess per row, one-tap accept, pick another, clear all in one go, resume where left | Medium | `design-mock` first |
 | S8 | App: Move and change tag on a filed line, from a note page and from the toast after a sort | Medium | S2 design |
-| S4 | Re-guess captures already in Unsorted on the server with `guessFor`, so each row shows a fresh guess, learned moves included. Add `"learned"` to `homeGuesses` in `app/src/lib/notes/home-guess.ts` | Small | none |
+| S4 | Re-guess captures already in Inbox on the server with `guessFor`, so each row shows a fresh guess, learned moves included. Add `"learned"` to `homeGuesses` in `app/src/lib/notes/home-guess.ts` | Small | none |
 | S5 | Hit-rate check on the real brain | Small | owner runs it |
 | S6 | Meaning search on a device, once `embedQuery` is real | Medium | none |
 | S7 | Shared core: raise `MIN_NAME` in `engine/shared/sort/names.ts` from 2 to 3, to match the app chips | Small | owner yes |
@@ -116,7 +120,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 - With no model set up, every screen works and none shows a control that cannot run.
 - The add-on turns on and off by config only. No model name or address in code.
 - Away from home, the owner starts an intake on a device, answers questions, and sees the notes and to-dos it made. No Claude.
-- With the add-on on, a journal entry shows in Unsorted with a loading state while it is split. A tap on the done row opens a check screen. Only the bits the owner keeps are filed, each marked `· by <model>`. Nothing from a split files itself.
+- With the add-on on, a journal entry shows in Inbox with a loading state while it is split. A tap on the done row opens a check screen. Only the bits the owner keeps are filed, each marked `· by <model>`. Nothing from a split files itself.
 - The app shows each job's state. A failed job says why and offers to try again.
 - A job never runs twice at once, and it survives a restart of `brain serve`.
 - The tunnel check passes: the token works from outside, the rate limit answers 429, a revoked token stops at once.
@@ -152,6 +156,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 | U2 | Find with the answer card, Brain tab, Settings | Medium | none |
 | U3 | Saved own views and the Edit view sheet | Medium | an API for saved views |
 | U4 | Drafts kept on the device, synced with `save_draft` | Small | none |
+| U6 | Goals rethought as a whole: what a goal holds, how it shows, and how to-dos, notes and goal ideas join it. After every other step | Large | `design-mock` first |
 | U5 | Delete old screens: `today`, `report`, `write`, `new`. `inbox` stays: it is the live Inbox | Small | U1, U2, S2 |
 
 ## Track E: Engine upkeep
