@@ -8,6 +8,7 @@ import { useNotesState } from "@/hooks/use-notes-state.ts";
 import { NotesEmptyState } from "@/components/empty-state/notes-empty-state.tsx";
 import { useFoundRows } from "@/hooks/use-found-rows.ts";
 import { usePoll } from "@/hooks/use-poll.ts";
+import { useServerGuesses } from "@/hooks/use-server-guesses.ts";
 import { useSendingAdds } from "@/hooks/use-sending-adds.ts";
 import { useSyncState } from "@/hooks/use-sync-state.ts";
 import { inboxRows, READ_POLL_MS } from "@/lib/notes/found-rows.ts";
@@ -26,6 +27,7 @@ export function InboxScreen() {
     void syncNow({ full: true });
   }, []);
   const found = useFoundRows(notes);
+  const serverGuesses = useServerGuesses();
   usePoll(
     loadGroups,
     READ_POLL_MS,
@@ -60,7 +62,12 @@ export function InboxScreen() {
           ))}
           {rows.map((row) =>
             row.kind === "capture" ? (
-              <CaptureRow key={row.key} note={row.note} notes={notes ?? []} />
+              <CaptureRow
+                key={row.key}
+                note={row.note}
+                notes={notes ?? []}
+                serverInto={serverGuesses.get(row.note.path)}
+              />
             ) : (
               <FoundRow key={row.key} found={row.found} />
             ),

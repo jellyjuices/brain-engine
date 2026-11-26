@@ -7,7 +7,13 @@ import { inboxText } from "@/lib/notes/capture.ts";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
 
-export function CaptureRow({ note, notes }: { note: StoredNote; notes: StoredNote[] }) {
+interface CaptureRowProps {
+  note: StoredNote;
+  notes: StoredNote[];
+  serverInto?: string;
+}
+
+export function CaptureRow({ note, notes, serverInto }: CaptureRowProps) {
   const text = inboxText(note);
   return (
     <SwipeActions
@@ -22,12 +28,12 @@ export function CaptureRow({ note, notes }: { note: StoredNote; notes: StoredNot
         away: true,
         onSwipe: (collapse) => archiveInboxItem(note, collapse),
       }}
-      onTap={() => void sortCapture(note, notes)}
+      onTap={() => void sortCapture(note, notes, serverInto)}
     >
       <ListRow
         href={noteHref(note.path)}
         title={text}
-        mark={bestHome(notes, text) ? copy.sort.hasGuess : undefined}
+        mark={bestHome(notes, text, serverInto) ? copy.sort.hasGuess : undefined}
       />
     </SwipeActions>
   );

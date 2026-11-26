@@ -47,7 +47,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 ## Next, in order
 
-1. S4. 2. P7, one editor. 3. P8, goal page fixes. 4. S2. 5. R3. 6. R2c. 7. P6. 8. R4. 9. U1 to U4, then E, then R1 when the owner says go. 10. U6, goals rethought, last. 11. V2.
+1. P7, one editor. 2. P8, goal page fixes. 3. S2. 4. R3. 5. R2c. 6. P6. 7. R4. 8. U1 to U4, then E, then R1 when the owner says go. 9. U6, goals rethought, last. 10. V2.
 
 ## V2
 
@@ -97,13 +97,12 @@ Features the brain does not need yet. Start them only after every step above.
 
 **Limits:** no AI needed to sort. A sort writes one log entry. An unsure filing carries `· check`.
 
-**Now:** the shared core is in `engine/shared/sort/`: named subjects first, then the nearest subject by words. The app sends every add with `hold`, and `brain pull` holds every relay add too, so all device adds wait in Inbox. The Inbox banner opens the `inbox` screen, one sheet per row. The engine has `GET /api/sorted`, `POST /api/move-line` and `POST /api/retag`, logged and undoable; the app does not use them yet. A move teaches the sorter: `moveLine` writes a lesson to `.sort-learned` in the brain folder, in the same logged change, and `guessFor` in `engine/src/sort/guess.ts` returns it as `how: "learned"`. The app still guesses on the device and does not read the lessons, so the "next add" line is not yet true on screen.
+**Now:** the shared core is in `engine/shared/sort/`: named subjects first, then the nearest subject by words. The app sends every add with `hold`, and `brain pull` holds every relay add too, so all device adds wait in Inbox. The Inbox banner opens the `inbox` screen, one sheet per row. The engine has `GET /api/sorted`, `POST /api/move-line` and `POST /api/retag`, logged and undoable; the app does not use them yet. A move teaches the sorter: `moveLine` writes a lesson to `.sort-learned` in the brain folder, in the same logged change, and `guessFor` in `engine/src/sort/guess.ts` returns it as `how: "learned"`. `GET /api/unsorted` gives each capture the server's guess, lessons included, cached until the capture, a subject or the lessons change. Agents get no guess. Inbox uses the server's guess when it has one for a live note, and the device's own guess with no signal.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | S2 | Inbox: clear all in one go and resume where left. Keep the tap on the row, then the tap on the guess | Medium | `design-mock` first |
 | S8 | App: Move and change tag on a filed line, from a note page and from the toast after a sort | Medium | S2 design |
-| S4 | Re-guess captures already in Inbox on the server with `guessFor`, so each row shows a fresh guess, learned moves included. Add `"learned"` to `homeGuesses` in `app/src/lib/notes/home-guess.ts` | Small | none |
 | S5 | Hit-rate check on the real brain | Small | owner runs it |
 | S6 | Meaning search on a device, once `embedQuery` is real | Medium | none |
 | S7 | Shared core: raise `MIN_NAME` in `engine/shared/sort/names.ts` from 2 to 3, to match the app chips | Small | owner yes |

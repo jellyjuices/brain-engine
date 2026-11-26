@@ -56,9 +56,13 @@ export function archiveInboxItem(
   );
 }
 
-export async function sortCapture(item: StoredNote, notes: StoredNote[]): Promise<void> {
+export async function sortCapture(
+  item: StoredNote,
+  notes: StoredNote[],
+  serverInto?: string,
+): Promise<void> {
   const text = inboxText(item);
-  const guess = bestHome(notes, text);
+  const guess = bestHome(notes, text, serverInto);
   const choice = await sortSheet(text, guess);
   if (!choice) return;
   if (choice === "open") {

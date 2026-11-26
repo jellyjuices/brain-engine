@@ -6,8 +6,8 @@ import { readLearned } from "./learned.ts";
 
 const ENDED = ["done", "cancelled"];
 
-function isLiveSubject(note: Note): boolean {
-  if (folderOf(note) === DIRS.archive || str(note.meta.status) === "deprecated") return false;
+export function isLiveSubject(note: Note): boolean {
+  if (folderOf(note) === DIRS.archive || folderOf(note) === "inbox" || str(note.meta.status) === "deprecated") return false;
   return !(typeOf(note) === "Event" && ENDED.includes(String(note.meta.status)));
 }
 

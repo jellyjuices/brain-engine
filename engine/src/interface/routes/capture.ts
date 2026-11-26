@@ -4,9 +4,11 @@ import { GENERAL } from "../../capture/picked.ts";
 import { guessItem, saveItem } from "../../capture/pull.ts";
 import { routeEmbedder } from "../../core/search.ts";
 import { loadAll } from "../../core/files.ts";
+import { cachedGuess } from "../../sort/guess-cache.ts";
 import { helperConfig } from "../../helper/config.ts";
 import { withGroups } from "../../helper/groups.ts";
-import { folderOf, str } from "../../core/notes.ts";
+import type { Embedder } from "../../core/embed.ts";
+import { folderOf, type Note, str } from "../../core/notes.ts";
 import { isOwnerWriter } from "../../core/owner.ts";
 import type { AddResponse, SortResponse, UnsortedItem, UnsortedResponse } from "../api-types.ts";
 import { addJournalEntry, isJournalPath, sortJournalRoute, waitingItems } from "./journal.ts";
@@ -119,12 +121,28 @@ export function sortRoute(c: Ctx): SortResponse {
   return { into: r.into[0], filed: r.into, deleted: r.deleted };
 }
 
-export function unsortedRoute(c: Ctx): UnsortedResponse {
+async function guessed(c: Ctx, notes: Note[], embedder: Embedder | null, note: Note): Promise<UnsortedItem> {
+  const item: UnsortedItem = { path: note.path, created: str(note.meta.created), text: captureText(note), kind: "capture" };
+  if (c.caller === "agent") return item;
+  try {
+    const guess = await cachedGuess(c.root, notes, note, item.text, embedder);
+    if (!guess.into) return item;
+    return { ...item, guess: { into: guess.into, how: guess.how, sure: guess.sure } };
+  } catch {
+    return item;
+  }
+}
+
+async function captureRows(c: Ctx, notes: Note[]): Promise<UnsortedItem[]> {
+  const embedder = c.caller === "agent" ? null : await routeEmbedder(c.root).catch(() => null);
+  const rows: UnsortedItem[] = [];
+  for (const note of notes.filter((n) => folderOf(n) === "inbox")) rows.push(await guessed(c, notes, embedder, note));
+  return rows;
+}
+
+export async function unsortedRoute(c: Ctx): Promise<UnsortedResponse> {
   const notes = loadAll(c.root);
-  const captures: UnsortedItem[] = notes
-    .filter((n) => folderOf(n) === "inbox")
-    .map((n) => ({ path: n.path, created: str(n.meta.created), text: captureText(n), kind: "capture" }));
-  const rows = [...captures, ...waitingItems(notes)];
+  const rows = [...(await captureRows(c, notes)), ...waitingItems(notes)];
   const shown = c.caller === "agent" ? rows : withGroups(c.root, rows, !!helperConfig());
   const items = shown.sort((a, b) => (a.created ?? "").localeCompare(b.created ?? ""));
   return { count: items.length, items };

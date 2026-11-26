@@ -4,6 +4,7 @@ import type { Relation } from "../core/relations.ts";
 import type { Card } from "../reports/card.ts";
 import type { DecisionView } from "../reports/decisions.ts";
 import type { GoalSummary, GoalView, TodoView } from "../../shared/todos/index.ts";
+import type { SortHow } from "../../shared/sort/index.ts";
 import type { Group } from "./api-types-jobs.ts";
 import type { Loop } from "../todos/todos.ts";
 import type { fullNoteJson, noteJson } from "./server-context.ts";
@@ -96,6 +97,12 @@ export interface SortResponse extends WriteResult {
   kept?: string;
 }
 
+export interface UnsortedGuess {
+  into: string;
+  how: SortHow;
+  sure: boolean;
+}
+
 export interface UnsortedItem {
   path: string;
   created?: string;
@@ -103,6 +110,7 @@ export interface UnsortedItem {
   kind: "capture" | "journal" | "answer";
   title?: string;
   group?: Group;
+  guess?: UnsortedGuess;
 }
 
 export interface UnsortedResponse {
