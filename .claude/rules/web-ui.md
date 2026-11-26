@@ -22,7 +22,7 @@ If a screen part is needed in a second place, move it to `components/` first. Re
 
 Idea: part. Parts live in `components/<part>/` unless a path is given.
 
-- Button: `Button`. Icon-only button: `IconButton`, always with `label`.
+- Button: `Button`. Icon-only button: `IconButton`, always with `label`. A link that looks like a button (`tel:`, `sms:`): `Button href`.
 - Icon: `Icon`.
 - Kind of thing (to-do, journal, person, place): `KindIcon` or `ListRow shape`. Get the shape and icon from `typeLook()`, `folderLook()` or `kindLook()` in `lib/notes/kinds.ts` and spread it into the part. Add a new kind there, and give it a shape in `KIND_SHAPE` in `kind-icon.tsx`. One shape per kind. Two kinds never share a shape. The `add` shape is only for the add button.
 - Add button and its quick add: `AddPanel` in `TabBar`.
@@ -47,6 +47,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - When a to-do is due: `WhenChip`. Build its label with `whenLabel()` from `lib/notes/when-label.ts`.
 - Goals: `GoalStepRow` (a target or step with its tick box), `GoalProgress` (big percent and bar), `SubgoalLink`, `GoalTodos` (pick to-dos for a goal).
 - Nothing to show: `EmptyState`.
+- 9-8-8: `CareScreen` at `/care`. An intake or journal save goes there through `saveWithCare` in `flows/care-flow.ts`. Never draw a second care screen.
 
 ## Variants
 

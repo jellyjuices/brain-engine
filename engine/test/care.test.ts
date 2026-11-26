@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { good } from "./helper-fake.ts";
 import { openGroups } from "../src/helper/groups.ts";
 import { findJob } from "../src/helper/store.ts";
-import { needsCare } from "../src/intake/care.ts";
+import { needsCare } from "../shared/care/index.ts";
 import type { Api } from "./api-helpers.ts";
 import { askAbout, EMPTY, helperApi, QUESTION, runJobs } from "./groups-helpers.ts";
 
@@ -61,4 +61,20 @@ test("a split the model flags with care shows care on its journal group, even wi
 
 test("the care words match across curly and straight apostrophes and any case", () => {
   assert.deepEqual([needsCare("I DON’T WANT TO LIVE"), needsCare("I don't want to live"), needsCare("I want to live well")], [true, true, false]);
+});
+
+test("I want to die is a hit", () => {
+  assert.equal(needsCare("Some nights I want to die."), true);
+});
+
+test("want to diet is calm", () => {
+  assert.equal(needsCare("I want to diet before the wedding."), false);
+});
+
+test("cut myself some slack is calm", () => {
+  assert.equal(needsCare("I should cut myself some slack this week."), false);
+});
+
+test("cut myself alone is still a hit", () => {
+  assert.equal(needsCare("Lately I cut myself."), true);
 });

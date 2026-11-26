@@ -118,7 +118,7 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 - The model only adds the summary step. With the helper off, every step above still runs, and only answers whose groups are already ready show in Unsorted.
 - A saved answer works like a journal entry: one row in Unsorted, loading while its job waits or works, and a tap on a ready row opens the check screen. The intake screen shows no groups.
 - The stop word ends the intake at once, before any save.
-- `intake_save` checks the line and the raw answer against a short self-harm word list (`engine/src/intake/care.ts`), with the helper on or off. A journal save checks its text the same way. A hit returns `care: true`, and the job it queues carries `care: true`. The one-tap queue checks each answer too. The model can also set `care` on a `split` or `intake_summary` plan. Either way the group carries `care: true` and stays open even with no items, and the app stops the intake and shows 9-8-8.
+- `intake_save` checks the line and the raw answer against a short self-harm word list (`engine/shared/care/index.ts`, which the app runs on the device too), with the helper on or off. A journal save checks its text the same way. A hit returns `care: true`, and the job it queues carries `care: true`. The one-tap queue checks each answer too. The model can also set `care` on a `split` or `intake_summary` plan. Either way the group carries `care: true` and stays open even with no items, and the app stops the intake and shows 9-8-8.
 - A kept goal idea comes back in `goal_ideas` from the keep. It waits in Goals, where the app shows "Make a goal?" with Yes and Not now. Nothing is made without a yes. The Goals part is not built yet.
 
 ## Screen states

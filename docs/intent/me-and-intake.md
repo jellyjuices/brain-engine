@@ -41,7 +41,7 @@ The owner, when they have the energy to reflect. Never on a schedule.
 - No daily prompts or nags.
 - Feelings about the owner themselves go in a lens.
 - A feeling that names a subject goes in that subject only, in the owner's phrases, grouped by what it is about (see [brain.md](brain.md)).
-- If the owner mentions self-harm, stop and share 9-8-8.
+- If the owner mentions self-harm, stop and share 9-8-8. In the app, the device checks the words as soon as an intake answer or a journal entry is saved, even with no signal, and shows the 9-8-8 screen at once. If the home server finds it later, the screen shows then. The save still happens.
 
 ## Open questions
 

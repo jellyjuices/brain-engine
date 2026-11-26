@@ -3,7 +3,7 @@ import type { SortBit } from "../../capture/file.ts";
 import { alreadyFiled, phoneMark } from "../../capture/pull.ts";
 import { loadAll } from "../../core/files.ts";
 import { jobForJournal } from "../../helper/queue.ts";
-import { needsCare } from "../../intake/care.ts";
+import { needsCare } from "../../../shared/care/index.ts";
 import { str, titleOf, type Note } from "../../core/notes.ts";
 import type { UnsortedItem } from "../api-types.ts";
 import { afterWrite, asUserError, type Ctx, dayAndText, existingNote, safeNotePath, text } from "../server-context.ts";

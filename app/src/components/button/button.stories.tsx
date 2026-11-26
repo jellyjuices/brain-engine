@@ -51,13 +51,13 @@ export const AllVariants: Story = {
       <Button {...args} variant="danger">
         Delete
       </Button>
-      <Button {...args} variant="primary" disabled>
+      <Button variant="primary" size={args.size} disabled>
         Done
       </Button>
-      <Button {...args} variant="secondary" disabled>
+      <Button variant="secondary" size={args.size} disabled>
         Sort
       </Button>
-      <Button {...args} variant="ghost" disabled>
+      <Button variant="ghost" size={args.size} disabled>
         Move
       </Button>
     </div>

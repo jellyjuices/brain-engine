@@ -7,6 +7,7 @@ import { toast } from "@/components/toast/toast-store.ts";
 import { pickNote } from "@/components/picker-sheet/picker-sheet.tsx";
 import { queueFile, queueJournal, queueNoteEntry } from "@/lib/sync/writes.ts";
 import type { JournalPayload } from "@/lib/sync/write-payloads.ts";
+import { saveWithCare } from "./care-flow.ts";
 import { saveFlow } from "./save-flow.ts";
 import { copy } from "@/content/index.ts";
 
@@ -59,7 +60,12 @@ export async function readTextFile(file: File): Promise<string | null> {
 }
 
 export function saveJournal(p: JournalPayload): Promise<boolean> {
-  return saveFlow(() => queueJournal(p), copy.toast.journalSaved(niceDate(p.date)));
+  return saveWithCare(
+    () => queueJournal(p),
+    copy.toast.journalSaved(niceDate(p.date)),
+    p.title,
+    p.text,
+  );
 }
 
 export function pickSubject(): Promise<StoredNote | null> {

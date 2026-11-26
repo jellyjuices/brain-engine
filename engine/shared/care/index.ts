@@ -22,9 +22,24 @@ const CARE_WORDS = [
   "better off without me",
 ];
 
+const CALM_AFTER = [
+  "cut myself some slack",
+  "cutting myself some slack",
+  "cut myself a break",
+  "cutting myself a break",
+];
+
 const plain = (text: string) => text.toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, " ");
 
+const escaped = (word: string) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const CARE_PATTERN = new RegExp(
+  `(?<![\\p{L}\\p{N}])(?:${CARE_WORDS.map(escaped).join("|")})(?![\\p{L}\\p{N}])`,
+  "u",
+);
+
 export function needsCare(...texts: (string | undefined)[]): boolean {
-  const said = plain(texts.filter(Boolean).join(" "));
-  return CARE_WORDS.some((w) => said.includes(w));
+  let said = plain(texts.filter(Boolean).join(" "));
+  for (const calm of CALM_AFTER) said = said.split(calm).join(" ");
+  return CARE_PATTERN.test(said);
 }

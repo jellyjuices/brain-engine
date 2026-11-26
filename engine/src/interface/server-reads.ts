@@ -15,7 +15,7 @@ import { listThreads, updateThread } from "../intake/threads.ts";
 import { HttpError } from "./server-auth.ts";
 import { afterWrite, asUserError, type Ctx, existingNote, fullNoteJson, noteJson, safeNotePath, text } from "./server-context.ts";
 import { jobForAnswer } from "../helper/queue.ts";
-import { needsCare } from "../intake/care.ts";
+import { needsCare } from "../../shared/care/index.ts";
 import { OWNER_BY, ownerWriters } from "../core/owner.ts";
 
 export function health(root: string) {

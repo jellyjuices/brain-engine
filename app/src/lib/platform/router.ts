@@ -27,6 +27,7 @@ const SCREEN_NAMES = [
   "build",
   "file",
   "unsynced",
+  "care",
 ] as const;
 export type ScreenName = (typeof SCREEN_NAMES)[number];
 
