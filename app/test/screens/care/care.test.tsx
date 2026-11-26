@@ -7,6 +7,7 @@ import { useRoute } from "@/hooks/use-route.ts";
 import { startRouter, stopRouter } from "@/lib/platform/router.ts";
 import { flush, list, remove } from "@/lib/sync/outbox.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
+import { CareRow } from "@/screens/settings/care-row.tsx";
 import { SCREENS } from "@/shell/screens.ts";
 import { unlockTestVault } from "../../helpers.ts";
 
@@ -64,6 +65,7 @@ function expectCare() {
 beforeAll(unlockTestVault);
 
 beforeEach(async () => {
+  localStorage.clear();
   for (const item of await list()) await remove(item.id);
   registerWrites();
 });
@@ -112,6 +114,27 @@ describe("care screen after an intake answer", () => {
     server({ path: "me/wellbeing.md" });
     await answer(CALM_TEXT);
     await screen.findByText(copy.intake.noneTitle);
+    expect(screen.queryByRole("link", { name: copy.care.call })).toBeNull();
+  });
+});
+
+describe("care screen with 9-8-8 help off in Settings", () => {
+  async function turnOff() {
+    const user = userEvent.setup();
+    render(<CareRow />);
+    await user.click(screen.getByRole("switch", { name: copy.settings.care }));
+    cleanup();
+  }
+
+  it.each([
+    ["the device finds a care word", CARE_TEXT, { path: "me/wellbeing.md" }],
+    ["the server says care", CALM_TEXT, { path: "me/wellbeing.md", care: true }],
+  ])("keeps the intake open when %s", async (_case, text, saved) => {
+    await turnOff();
+    server(saved);
+    await answer(text);
+    await screen.findByText(copy.intake.noneTitle);
+    await waitFor(async () => expect(await list()).toHaveLength(0));
     expect(screen.queryByRole("link", { name: copy.care.call })).toBeNull();
   });
 });

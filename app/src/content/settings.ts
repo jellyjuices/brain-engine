@@ -14,4 +14,6 @@ export const settings = {
   turnOff: "Turn off",
   keepOn: "Keep on",
   fingerprintOn: "Fingerprint is on",
+  care: "9-8-8 help",
+  careHint: "Shows 9-8-8 when an intake answer or journal entry talks about self-harm.",
 };

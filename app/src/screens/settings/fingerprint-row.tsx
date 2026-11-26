@@ -1,6 +1,6 @@
-import styles from "./fingerprint-row.module.css";
 import { useEffect, useState } from "react";
 import { ListRow } from "@/components/list/list-row.tsx";
+import { Switch } from "@/components/switch/switch.tsx";
 import { confirmSheet } from "@/components/sheet/confirm-sheet.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { enroll, forget, isEnrolled, isSupported } from "@/lib/lock/fingerprint.ts";
@@ -38,16 +38,7 @@ export function FingerprintRow() {
       hidden={!supported}
       title={<span id="fp-label">{copy.settings.fingerprint}</span>}
       sub={copy.settings.fingerprintHint}
-      end={
-        <button
-          className={styles.switch}
-          type="button"
-          role="switch"
-          aria-checked={on}
-          aria-labelledby="fp-label"
-          onClick={() => void toggle()}
-        />
-      }
+      end={<Switch on={on} labelledBy="fp-label" onToggle={() => void toggle()} />}
     />
   );
 }

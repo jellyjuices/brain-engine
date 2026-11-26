@@ -42,7 +42,7 @@ A full screen, like a builder step, with no step count.
 | A removed item | Faded, in place, tick box empty | Tick again to keep it | Nothing |
 | Subject picker | "Pick a subject", the same picker as the sort sheet's "Somewhere else", with "Add new" at the end | A pick moves the item to that subject, keeps it, and clears the check mark | Nothing |
 | Button | "Add 5 to your brain". When every kept item goes to one subject: "Add 2 to Maya". With none kept: "Done". Busy while it sends, and never sends twice | Adds the kept items | `POST /api/groups/keep` with the kept ids and each changed subject |
-| Care | An answer the helper marked for care shows the 9-8-8 line above the groups, as the intake does | None | Nothing |
+| Care | An answer the helper marked for care shows the 9-8-8 line above the groups, as the intake does. Not shown when 9-8-8 help is off in Settings | None | Nothing |
 
 Why the owner can change a subject here: a wrong guess is fixed where it is seen, so a right item is never removed or added to the wrong place.
 

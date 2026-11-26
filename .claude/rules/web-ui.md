@@ -47,7 +47,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - When a to-do is due: `WhenChip`. Build its label with `whenLabel()` from `lib/notes/when-label.ts`.
 - Goals: `GoalStepRow` (a target or step with its tick box), `GoalProgress` (big percent and bar), `SubgoalLink`, `GoalTodos` (pick to-dos for a goal).
 - Nothing to show: `EmptyState`.
-- 9-8-8: `CareScreen` at `/care`. An intake or journal save goes there through `saveWithCare` in `flows/care-flow.ts`. Never draw a second care screen.
+- 9-8-8: `CareScreen` at `/care`. An intake or journal save goes there through `saveWithCare` in `flows/care-flow.ts`. Never draw a second care screen. Settings turns it off per device: check `careOn()` from `lib/platform/care.ts` before any 9-8-8 line.
 
 ## Variants
 

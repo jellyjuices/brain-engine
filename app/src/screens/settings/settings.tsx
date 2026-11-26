@@ -11,6 +11,7 @@ import { useOutboxItems } from "@/hooks/use-outbox-items.ts";
 import { useSyncState } from "@/hooks/use-sync-state.ts";
 import { flush } from "@/lib/sync/outbox.ts";
 import { pendingText } from "@/lib/sync/pending-text.ts";
+import { CareRow } from "./care-row.tsx";
 import { FingerprintRow } from "./fingerprint-row.tsx";
 import { copy } from "@/content/index.ts";
 
@@ -32,6 +33,7 @@ export function SettingsScreen() {
       <PageHeader title={copy.settings.title} />
       <List>
         <FingerprintRow />
+        <CareRow />
         {waiting > 0 && (
           <>
             <ListRow
