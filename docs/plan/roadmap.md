@@ -179,4 +179,4 @@ Features the brain does not need yet. Start them only after every step above.
 | E4 | Dead code: 11 unused exports in `engine/` | Small | none |
 | E9 | fallow flags complexity in `continuationEnd` in `app/src/lib/notes/markdown.ts`. Split it up. `inline` is done | Small | none |
 | E10 | The note page finds a note's goals by parsing every goal body on the device (`goalsOf` in `app/src/lib/notes/goals.ts`). Serve a note's related goals from the server instead | Small | none |
-| E5 | Test cleanup. No test is skipped. Left: `if`, `for` and `try` inside some engine test bodies (search recall checks, server cleanup in `server`, `find-route`, `undo-target`, `mcp-parity`). Move cleanup to `t.after` helpers | Small | none |
+| E5 | Pin today in tests: `today()` in `engine/test/api-helpers.ts`, `server.test.ts` and `verbs.test.ts` reads the real date, so a run across midnight can fail. Pin it with `BRAIN_TODAY` | Small | none |

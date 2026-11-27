@@ -8,6 +8,10 @@ import { addThread } from "../src/intake/threads.ts";
 import { intakeStatus } from "../src/intake/intake-status.ts";
 import { BIN, makeBrain, STARTER } from "./fixture.ts";
 
+function addNumberedThreads(root: string, count: number) {
+  for (let i = 1; i <= count; i++) addThread(root, { question: `Question number ${String(i).padStart(2, "0")}`, lens: "day" });
+}
+
 function fixture(): string {
   const root = makeBrain();
   mkdirSync(join(root, "me"), { recursive: true });
@@ -62,7 +66,7 @@ test("stage with no n errors with the valid range", () => {
 
 test("thread list caps at 10 and says how many more; --all shows all", () => {
   const root = fixture();
-  for (let i = 1; i <= 17; i++) addThread(root, { question: `Question number ${String(i).padStart(2, "0")}`, lens: "day" });
+  addNumberedThreads(root, 17);
   const lines = (r: string) => r.trim().split("\n");
   const capped = lines(run(root, "thread", "list").stdout);
   assert.equal(capped.length, 11);

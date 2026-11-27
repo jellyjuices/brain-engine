@@ -100,7 +100,9 @@ test("pending is oldest first", async () => {
       into_path: null,
     };
   }
-  for (const r of [row("c", 300), row("a", 100), row("b", 200)]) db.inbox.set(r.client_id, r);
+  db.inbox.set("c", row("c", 300));
+  db.inbox.set("a", row("a", 100));
+  db.inbox.set("b", row("b", 200));
   const { items } = (await (
     await call(env, "/relay/pending", { headers: relayHeaders })
   ).json()) as { items: { client_id: string }[] };
@@ -113,7 +115,7 @@ test("pending is oldest first", async () => {
 test("ack deletes only the ids it is given", async () => {
   const { env, db } = makeEnv();
   const cookie = await login(env);
-  for (const id of ["a", "b", "c"]) await capture(env, cookie, { client_id: id, text: id });
+  await Promise.all(["a", "b", "c"].map((id) => capture(env, cookie, { client_id: id, text: id })));
   const res = await call(
     env,
     "/relay/ack",

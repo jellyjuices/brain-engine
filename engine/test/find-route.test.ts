@@ -1,4 +1,4 @@
-import { mock, test, type TestContext } from "node:test";
+import { afterEach, mock, test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { appendFileSync, utimesSync } from "node:fs";
 import { join } from "node:path";
@@ -7,18 +7,21 @@ import { updateIndex, useEmbedder } from "../src/core/search.ts";
 import { startApi, type Api } from "./api-helpers.ts";
 import { fakeEmbedder, t9Brain } from "./t9-brain.ts";
 
+const opened: Api[] = [];
+
+afterEach(() => {
+  for (const api of opened.splice(0)) api.close();
+  useEmbedder(undefined);
+});
+
 async function withT9(embedded: boolean, fn: (api: Api) => Promise<void>) {
   const root = t9Brain();
   updateIndex(root);
   if (embedded) await embedPending(root, fakeEmbedder);
   useEmbedder(embedded ? fakeEmbedder : null);
   const api = await startApi({}, root);
-  try {
-    await fn(api);
-  } finally {
-    api.close();
-    useEmbedder(undefined);
-  }
+  opened.push(api);
+  await fn(api);
 }
 
 const since = (ms: number) => `/api/notes?since=${encodeURIComponent(new Date(ms).toISOString())}`;

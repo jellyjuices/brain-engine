@@ -51,6 +51,17 @@ function brain(): string {
 
 const paths = (hits: { path: string }[]) => hits.map((hit) => hit.path);
 
+const RECALL_SET: [string, string][] = [["tooth", "resources/health.md"], ["car", "resources/garage.md"], ["birthday", "resources/party.md"], ["money", "resources/flat.md"], ["mechanic", "resources/garage.md"]];
+
+async function recall(root: string, fused: boolean): Promise<number> {
+  let found = 0;
+  for (const [q, want] of RECALL_SET) {
+    const result = fused ? await find(root, q, {}, fake) : findEntries(root, q, {}, { model: "none" });
+    if (paths(result.notes).slice(0, 3).includes(want)) found++;
+  }
+  return found;
+}
+
 test("entries change only where the hash changed, and deleted entries go", async () => {
   const root = brain();
   const first = updateIndex(root);
@@ -97,19 +108,10 @@ test("fused search beats words only on a small set", async () => {
   const root = brain();
   updateIndex(root);
   await embedPending(root, fake);
-  const set: [string, string][] = [["tooth", "resources/health.md"], ["car", "resources/garage.md"], ["birthday", "resources/party.md"], ["money", "resources/flat.md"], ["mechanic", "resources/garage.md"]];
-  const recall = async (fused: boolean) => {
-    let found = 0;
-    for (const [q, want] of set) {
-      const result = fused ? await find(root, q, {}, fake) : findEntries(root, q, {}, { model: "none" });
-      if (paths(result.notes).slice(0, 3).includes(want)) found++;
-    }
-    return found;
-  };
-  const words = await recall(false);
-  const fused = await recall(true);
+  const words = await recall(root, false);
+  const fused = await recall(root, true);
   assert.ok(fused > words, `fused ${fused} should beat words ${words}`);
-  assert.equal(fused, set.length);
+  assert.equal(fused, RECALL_SET.length);
 });
 
 test("with no embedder, search still answers on words and strings", async () => {

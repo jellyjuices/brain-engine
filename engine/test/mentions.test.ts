@@ -57,7 +57,9 @@ test("a name that is more than a first name asks who, where, doing, have, or kno
 test("each warning kind is capped at 10 lines", () => {
   const root = makeBrain();
   const names = "Alma Boris Cedric Dagny Elias Fiona Gwen Hugo Ines Jorah Kira Lenny".split(" ");
-  for (const n of ["a", "b"]) note(root, `projects/${n}.md`, "Project", `P${n}`, `# Notes\n\n- 2026-11-01 · Met ${names.join(", ")}.\n`);
+  const met = `# Notes\n\n- 2026-11-01 · Met ${names.join(", ")}.\n`;
+  note(root, "projects/a.md", "Project", "Pa", met);
+  note(root, "projects/b.md", "Project", "Pb", met);
   assert.equal(Object.values(warns(root)).flat().filter((m) => /no note/.test(m)).length, 10);
 });
 
@@ -109,7 +111,9 @@ test("a first name list hit is called a Person", () => {
 
 test("languages and place words are not guessed as a Person", () => {
   const root = makeBrain();
-  for (const n of ["a", "b"]) note(root, `projects/${n}.md`, "Project", `P${n}`, "# Notes\n\n- 2026-11-01 · Talk to Mac and Vancouver folks, my English is fine, French too.\n");
+  const talk = "# Notes\n\n- 2026-11-01 · Talk to Mac and Vancouver folks, my English is fine, French too.\n";
+  note(root, "projects/a.md", "Project", "Pa", talk);
+  note(root, "projects/b.md", "Project", "Pb", talk);
   const all = Object.values(warns(root)).flat();
   assert.deepEqual(all.filter((m) => /^(Mac|English|French)\b/.test(m)), []);
   assert.deepEqual(["Vancouver shows in 2 notes, no note. Make one? Who, where, doing, have, or know?"].filter((w) => !all.includes(w)), []);

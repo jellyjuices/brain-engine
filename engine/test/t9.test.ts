@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { embedPending } from "../src/core/embed.ts";
 import { find, findEntries, updateIndex, type FindResult } from "../src/core/search.ts";
@@ -36,10 +36,19 @@ function recall(results: Map<Question, boolean>, group?: Question["group"]): str
 const missed = (results: Map<Question, boolean>, groups: Question["group"][]) =>
   [...results].filter(([q, ok]) => groups.includes(q.group) && !ok).map(([q]) => q.q);
 
+const GROUPS = ["words", "typo", "part", "spanish", "japanese", "meaning"] as const;
+
+const score = (results: Map<Question, boolean>) => [...results.values()].filter(Boolean).length;
+
+function diagnose(t: TestContext, words: Map<Question, boolean>, fused: Map<Question, boolean>) {
+  for (const group of GROUPS) t.diagnostic(`${group}: words ${recall(words, group)}, fused ${recall(fused, group)}`);
+  t.diagnostic(`all: words ${recall(words)}, fused ${recall(fused)}`);
+}
+
 test("T9: the question set has 30 questions in every group", () => {
   const all = questions();
   assert.equal(all.length, 30);
-  for (const group of ["words", "typo", "part", "spanish", "japanese", "meaning"] as const) assert.deepEqual([group].filter((g) => !all.map((q) => q.group).includes(g)), [], group);
+  assert.deepEqual(GROUPS.filter((g) => !all.map((q) => q.group).includes(g)), []);
   assert.notEqual(all.find((q) => q.group === "japanese" && [...q.q].length === 2), undefined);
 });
 
@@ -47,11 +56,9 @@ test("T9: fused recall at 5 beats words only; every typo, Spanish and Japanese q
   const root = await setup();
   const words = await run(root, false);
   const fused = await run(root, true);
-  for (const group of ["words", "typo", "part", "spanish", "japanese", "meaning"] as const) t.diagnostic(`${group}: words ${recall(words, group)}, fused ${recall(fused, group)}`);
-  t.diagnostic(`all: words ${recall(words)}, fused ${recall(fused)}`);
+  diagnose(t, words, fused);
   assert.deepEqual(missed(fused, ["typo", "spanish", "japanese"]), []);
   assert.deepEqual(missed(words, ["spanish", "japanese"]), []);
-  const score = (results: Map<Question, boolean>) => [...results.values()].filter(Boolean).length;
   assert.ok(score(fused) > score(words), `fused ${recall(fused)} should beat words ${recall(words)}`);
 });
 
@@ -64,12 +71,15 @@ test("T9: a typo ranks the close word above a word that only shares trigrams", a
   assert.ok(at("topics/health-log.md") < at("topics/identity.md"), `health-log at ${at("topics/health-log.md")}, identity at ${at("topics/identity.md")}`);
 });
 
-test("T9: the name tier stays on top with meaning in play", async () => {
-  const root = await setup();
-  const names: [string, string][] = [["Mira", "people/mira-okafor.md"], ["Mira Okafor", "people/mira-okafor.md"], ["Kenji Mori", "people/kenji-mori.md"], ["Tomas", "people/tomas-reyes.md"], ["Tomás Reyes", "people/tomas-reyes.md"], ["Ana", "people/ana-vidal.md"]];
-  for (const [q, path] of names) {
+const NAMES: [string, string][] = [["Mira", "people/mira-okafor.md"], ["Mira Okafor", "people/mira-okafor.md"], ["Kenji Mori", "people/kenji-mori.md"], ["Tomas", "people/tomas-reyes.md"], ["Tomás Reyes", "people/tomas-reyes.md"], ["Ana", "people/ana-vidal.md"]];
+
+for (const [q, path] of NAMES) {
+  test(`T9: the name tier stays on top with meaning in play for "${q}"`, async () => {
+    const root = await setup();
+
     const result = await find(root, q, {}, fakeEmbedder);
-    assert.equal(result.notes[0]?.path, path, q);
-    assert.ok((result.hits[0]?.tier ?? NO_NAME) < NO_NAME, `${q}: tier ${result.hits[0]?.tier}`);
-  }
-});
+
+    assert.equal(result.notes[0]?.path, path);
+    assert.ok((result.hits[0]?.tier ?? NO_NAME) < NO_NAME, `tier ${result.hits[0]?.tier}`);
+  });
+}

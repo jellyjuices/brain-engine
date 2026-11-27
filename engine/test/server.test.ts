@@ -1,4 +1,4 @@
-import { test, type TestContext } from "node:test";
+import { afterEach, test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -37,13 +37,16 @@ async function start(root = brain()): Promise<Api> {
   return { call, close: () => server.close(), root };
 }
 
+const opened: Api[] = [];
+
+afterEach(() => {
+  for (const api of opened.splice(0)) api.close();
+});
+
 async function withApi(fn: (api: Api) => Promise<void>): Promise<void> {
   const api = await start();
-  try {
-    await fn(api);
-  } finally {
-    api.close();
-  }
+  opened.push(api);
+  await fn(api);
 }
 
 test("auth: health is open, other routes need the right token", () => withApi(async (a) => {
@@ -204,6 +207,13 @@ function appDir(): string {
   return dir;
 }
 
+const localServers: ReturnType<typeof createServer>[] = [];
+
+afterEach(() => {
+  for (const server of localServers.splice(0)) server.close();
+  delete process.env.BRAIN_APP_DIR;
+});
+
 type Raw = { status: number; headers: Record<string, string | string[] | undefined>; body: string };
 
 async function local(fn: (raw: (method: string, path: string, headers?: Record<string, string>, body?: unknown) => Promise<Raw>, port: number, root: string) => Promise<void>) {
@@ -224,12 +234,8 @@ async function local(fn: (raw: (method: string, path: string, headers?: Record<s
       req.on("error", fail);
       req.end(data);
     });
-  try {
-    await fn(raw, port, root);
-  } finally {
-    server.close();
-    delete process.env.BRAIN_APP_DIR;
-  }
+  localServers.push(server);
+  await fn(raw, port, root);
 }
 
 const COOKIE = { Cookie: `${LOCAL_COOKIE}=${localSecret(TOKEN)}` };

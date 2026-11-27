@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -10,15 +10,18 @@ const QUESTION = "What made weeks feel lighter in the past?";
 const LENS = "me/wellbeing.md";
 const ANSWER = "Long walks after work with no phone.";
 
+const opened: Api[] = [];
+
+afterEach(() => {
+  for (const api of opened.splice(0)) api.close();
+});
+
 async function withBrain(fn: (a: Api) => Promise<void>) {
   const root = apiBrain();
   addThread(root, { question: QUESTION, lens: "wellbeing" });
   const api = await startApi({}, root);
-  try {
-    await fn(api);
-  } finally {
-    api.close();
-  }
+  opened.push(api);
+  await fn(api);
 }
 
 const saveJournal = (a: Api) => a.call("POST", "/api/journal", { date: "2026-11-19", title: "", text: "I don't know how to feel about today.", created_at: "2026-11-19T23:12:01" });

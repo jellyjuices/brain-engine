@@ -8,7 +8,7 @@ import { issueAgentToken } from "../src/interface/server-agent.ts";
 import { HttpError } from "../src/interface/server-auth.ts";
 import { TextBody } from "../src/interface/server-send.ts";
 import { findTool, runTool, TOOLS } from "../src/interface/mcp/tools.ts";
-import { apiBrain, now, startApi } from "./api-helpers.ts";
+import { apiBrain, now, startApi, type Api } from "./api-helpers.ts";
 
 type Seen = Record<string, any>;
 type Step = [tool: string, args: (seen: Seen) => Record<string, unknown>];
@@ -76,6 +76,24 @@ test("T4: the steps cover every tool once", () => {
   assert.deepEqual(STEPS.map(([n]) => n).sort(), TOOLS.map((t) => t.def.name).sort());
 });
 
+async function runSteps(api: Api, agent: string, root: string, toolAgentFile: string) {
+  const seenHttp: Seen = {};
+  const seenTool: Seen = {};
+  const differing: { step: string; tool: unknown; http: unknown }[] = [];
+  const failed: string[] = [];
+  for (const [name, argsOf] of STEPS) {
+    const { route } = findTool(name)!;
+    const httpArgs = argsOf(seenHttp);
+    const tool = await viaTool(name, argsOf(seenTool), root, toolAgentFile);
+    const http = await callRoute(api.base, agent, route.method, route.path, route.prefix, httpArgs);
+    if (tool.status !== http.status || normal(tool.data) !== normal(http.data)) differing.push({ step: name, tool: { status: tool.status, data: normal(tool.data) }, http: { status: http.status, data: normal(http.data) } });
+    if (http.status !== 200) failed.push(name);
+    seenHttp[name] = http.data;
+    seenTool[name] = tool.data;
+  }
+  return { differing, failed };
+}
+
 test("T4: each tool gives the same result as its route", async (t) => {
   const api = await startApi({ agentRate: 10_000 });
   t.after(() => api.close());
@@ -84,20 +102,10 @@ test("T4: each tool gives the same result as its route", async (t) => {
   for (const r of [api.root, root]) for (const question of ["What fills your week?", "What made-up place calms you?"]) addThread(r, { question, lens: "now" });
   for (const r of [api.root, root]) seedGoals(r);
   const toolAgentFile = join(mkdtempSync(join(tmpdir(), "brain-agent-")), "agent-token");
-  const seenHttp: Seen = {};
-  const seenTool: Seen = {};
-  const failed: string[] = [];
-  for (const [name, argsOf] of STEPS) {
-    const { route } = findTool(name)!;
-    const httpArgs = argsOf(seenHttp);
-    const tool = await viaTool(name, argsOf(seenTool), root, toolAgentFile);
-    const http = await callRoute(api.base, agent, route.method, route.path, route.prefix, httpArgs);
-    assert.equal(tool.status, http.status, `${name}: status`);
-    assert.equal(normal(tool.data), normal(http.data), `${name}: result`);
-    if (http.status !== 200) failed.push(name);
-    seenHttp[name] = http.data;
-    seenTool[name] = tool.data;
-  }
+
+  const { differing, failed } = await runSteps(api, agent, root, toolAgentFile);
+
+  assert.deepEqual(differing, []);
   assert.deepEqual(failed, []);
 });
 
