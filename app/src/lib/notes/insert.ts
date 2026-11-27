@@ -38,7 +38,7 @@ export function insertEdit(value: string, start: number, end: number, add: Inser
   return { value: next.value, start: next.caret, end: next.caret };
 }
 
-export function insertAt(value: string, start: number, end: number, add: Insertion) {
+function insertAt(value: string, start: number, end: number, add: Insertion) {
   const before = value.slice(0, start);
   const lead = add.ownLine && before && !before.endsWith("\n") ? "\n" : "";
   const text = lead + add.text;
