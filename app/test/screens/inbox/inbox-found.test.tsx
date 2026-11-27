@@ -5,7 +5,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import type { GroupsResponse } from "@shared/groups/index.ts";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { InboxScreen } from "@/screens/inbox/inbox.tsx";
-import { clearStore, putNotes } from "@/lib/storage/store.ts";
+import { META } from "@/lib/storage/keys.ts";
+import { clearStore, getMeta, putNotes } from "@/lib/storage/store.ts";
 import { groupsState, resetGroups } from "@/lib/sync/groups.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { copy } from "@/content/index.ts";
@@ -181,6 +182,7 @@ describe("Inbox rows for what the helper reads", () => {
     groupsServer({ helper: "on", groups: [splitGroup()] });
     await draw();
     await screen.findByText("1 to-do, 1 note");
+    await waitFor(async () => expect(await getMeta(META.groups)).toBeDefined());
     cleanup();
     resetGroups();
     vi.stubGlobal("fetch", () => Promise.reject(new TypeError("offline")));
