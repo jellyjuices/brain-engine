@@ -1,4 +1,4 @@
-import { addDays, isoDay as isoDate } from "@shared/todos/index.ts";
+import { addDays, isoDay as isoDate } from "@shared/todos/dates.ts";
 
 export { addDays };
 

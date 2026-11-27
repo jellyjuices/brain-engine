@@ -177,6 +177,6 @@ Features the brain does not need yet. Start them only after every step above.
 | E2 | Old repeat copies on note pages: check they read well | Small | none |
 | E3 | Repeat history line for a to-do in another note: link it to the subject | Small | none |
 | E4 | Dead code: 11 unused exports in `engine/` | Small | none |
-| E9 | fallow flags complexity in `inline` and `continuationEnd` in `app/src/lib/notes/markdown.ts`. Split them up | Small | none |
+| E9 | fallow flags complexity in `continuationEnd` in `app/src/lib/notes/markdown.ts`. Split it up. `inline` is done | Small | none |
 | E10 | The note page finds a note's goals by parsing every goal body on the device (`goalsOf` in `app/src/lib/notes/goals.ts`). Serve a note's related goals from the server instead | Small | none |
-| E5 | Test cleanup. Skipped: `app/test/shell/shell-frame/shell-frame.test.tsx` (tab bar rows; Settings now sits in the To-dos header) and `app/test/shell/unsorted-banner/unsorted-banner.test.tsx` (the banner now sits in To-dos). Brittle: Add panel tests find the blob by part of a class name; `mention.test.tsx` no longer checks the look | Small | after the UI settles |
+| E5 | Test cleanup. Skipped: `app/test/shell/shell-frame/shell-frame.test.tsx` (tab bar rows; Settings now sits in the To-dos header) and `app/test/shell/unsorted-banner/unsorted-banner.test.tsx` (the banner now sits in To-dos). Brittle: Add panel tests find the blob by part of a class name; `mention.test.tsx` no longer checks the look. Flaky under the full gates: the Date sheet tests in `note-edit-tools.test.tsx` and `note-edit-keys.test.tsx` | Small | after the UI settles |

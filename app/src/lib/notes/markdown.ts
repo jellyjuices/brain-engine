@@ -1,4 +1,4 @@
-import { noteHref, resolveLink } from "./model.ts";
+export { inline, type InlineToken } from "./inline-tokens.ts";
 
 export interface ListItem {
   text: string;
@@ -74,15 +74,25 @@ function listItem(m: RegExpMatchArray, section: string): ListItem {
 const CONTINUATION = /^\s{2,}\S/;
 const RULE = /^([-*_])(\s*\1){2,}$/;
 
+function isContinuation(line: string): boolean {
+  return CONTINUATION.test(line);
+}
+
+function isListItem(line: string): boolean {
+  return ITEM.test(line);
+}
+
+function startsBlock(line: string): boolean {
+  const word = line.trim();
+  return word.startsWith(FENCE) || word.startsWith(">") || word.startsWith("#") || RULE.test(word);
+}
+
 function continuationEnd(lines: string[], from: number): number {
   let at = from;
   while (at < lines.length && !lines[at]!.trim()) at++;
   const line = lines[at];
-  if (line === undefined || !CONTINUATION.test(line) || ITEM.test(line)) return -1;
-  const word = line.trim();
-  const startsBlock =
-    word.startsWith(FENCE) || word.startsWith(">") || word.startsWith("#") || RULE.test(word);
-  return startsBlock ? -1 : at;
+  if (line === undefined || !isContinuation(line) || isListItem(line)) return -1;
+  return startsBlock(line) ? -1 : at;
 }
 
 function readList(lines: string[], i: number, section: string): Read | null {
@@ -137,63 +147,4 @@ export function parseBlocks(src: string): Block[] {
   }
   if (para.length) blocks.push({ t: "para", text: para.join(" ") });
   return blocks;
-}
-
-const PATTERNS: { kind: "code" | "link" | "bold" | "italic"; re: RegExp }[] = [
-  { kind: "code", re: /`([^`]+)`/ },
-  { kind: "link", re: /\[([^\]]+)\]\(([^)\s]+)\)/ },
-  { kind: "bold", re: /\*\*(.+?)\*\*|__(.+?)__/ },
-  { kind: "italic", re: /(?<![*\w])\*([^*\s][^*]*?)\*(?!\*)|(?<![\w_])_([^_\s][^_]*?)_(?![\w_])/ },
-];
-
-export type InlineToken =
-  | { t: "text"; text: string }
-  | { t: "code"; text: string }
-  | { t: "strong" | "em"; children: InlineToken[] }
-  | {
-      t: "link";
-      children: InlineToken[];
-      href?: string;
-      external?: boolean;
-      note?: boolean;
-      person?: boolean;
-    };
-
-function linkToken(children: InlineToken[], target: string, from: string): InlineToken {
-  if (/^(https?:|mailto:|tel:)/i.test(target))
-    return { t: "link", children, href: target, external: /^https?:/i.test(target) };
-  const path = resolveLink(from, target);
-  if (path && path.endsWith(".md"))
-    return {
-      t: "link",
-      children,
-      href: noteHref(path),
-      note: true,
-      person: path.startsWith("people/"),
-    };
-  return { t: "link", children };
-}
-
-export function inline(src: string, from: string): InlineToken[] {
-  const out: InlineToken[] = [];
-  let rest = src;
-  while (rest) {
-    let best: { kind: string; m: RegExpExecArray } | null = null;
-    for (const p of PATTERNS) {
-      const m = p.re.exec(rest);
-      if (m && (!best || m.index < best.m.index)) best = { kind: p.kind, m };
-    }
-    if (!best) {
-      out.push({ t: "text", text: rest });
-      break;
-    }
-    const { kind, m } = best;
-    if (m.index > 0) out.push({ t: "text", text: rest.slice(0, m.index) });
-    const inner = m[1] ?? m[2] ?? "";
-    if (kind === "code") out.push({ t: "code", text: inner });
-    else if (kind === "link") out.push(linkToken(inline(inner, from), m[2]!, from));
-    else out.push({ t: kind === "bold" ? "strong" : "em", children: inline(inner, from) });
-    rest = rest.slice(m.index + m[0].length);
-  }
-  return out;
 }
