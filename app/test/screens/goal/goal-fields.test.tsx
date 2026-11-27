@@ -168,3 +168,36 @@ describe("goal page fields", () => {
     ]).toEqual([["goal-fields"], [copy.common.undo]]);
   });
 });
+
+describe("goal page when", () => {
+  it("a goal with no when shows Add when, and Save sends the typed when", async () => {
+    const user = userEvent.setup();
+    render(<GoalScreen />);
+    await user.click(
+      await screen.findByRole("button", { name: copy.goals.fields.addField("When") }),
+    );
+    await user.type(
+      await screen.findByRole("textbox", { name: copy.goals.fields.when }),
+      "next spring",
+    );
+    await user.click(screen.getByRole("button", { name: copy.common.save }));
+    await vi.waitFor(() =>
+      expect(sent("/api/goal-fields")).toEqual([
+        { path: "goals/sample-goal.md", base: SAMPLE_GOAL.hash, when: "next spring" },
+      ]),
+    );
+  });
+
+  it("a goal with a when shows it as page text that opens the When sheet with it filled in", async () => {
+    server.mockImplementation((url: string) =>
+      url.startsWith("/api/goals/")
+        ? Promise.resolve(reply(200, { ...SAMPLE_GOAL, when: "next spring" }))
+        : Promise.resolve(answer(url)),
+    );
+    const user = userEvent.setup();
+    await openRow(user, copy.goals.fields.when);
+    expect(await screen.findByRole("textbox", { name: copy.goals.fields.when })).toHaveValue(
+      "next spring",
+    );
+  });
+});

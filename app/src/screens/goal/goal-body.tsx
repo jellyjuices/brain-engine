@@ -9,6 +9,7 @@ import { editGoalField } from "./edit-goal-field.ts";
 import { GoalLinks } from "./goal-links.tsx";
 import { GoalSection } from "./goal-section.tsx";
 import { GoalText } from "./goal-text.tsx";
+import { GoalWhen } from "./goal-when.tsx";
 import styles from "./goal.module.css";
 import { copy } from "@/content/index.ts";
 
@@ -46,17 +47,18 @@ export function GoalBody({ goal, notes }: GoalBodyProps) {
         <GoalSection title={copy.goals.about}>
           <GoalText
             label={copy.goals.fields.edit(copy.goals.about)}
-            onEdit={() => void editGoalField(goal, "description", notes)}
+            onEdit={() => void editGoalField(goal, "description")}
           >
             {goal.description}
           </GoalText>
         </GoalSection>
       )}
+      <GoalWhen goal={goal} />
       {goal.why.trim() && (
         <GoalSection title={copy.goals.why}>
           <GoalText
             label={copy.goals.fields.edit(copy.goals.why)}
-            onEdit={() => void editGoalField(goal, "why", notes)}
+            onEdit={() => void editGoalField(goal, "why")}
           >
             {goal.why}
           </GoalText>

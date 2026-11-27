@@ -29,7 +29,7 @@ export function GoalScreen() {
         kicker={copy.goals.kicker}
         fallback="/goals"
         areas={ready?.areas}
-        onTitle={ready && (() => void editGoalField(ready, "title", notes))}
+        onTitle={ready && (() => void editGoalField(ready, "title"))}
         titleLabel={copy.goals.fields.edit(copy.goals.fields.name)}
         action={
           ready && (

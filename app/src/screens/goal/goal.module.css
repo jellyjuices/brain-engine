@@ -28,6 +28,11 @@
   cursor: pointer;
 }
 
+.quiet {
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-md);
+}
+
 .add {
   padding: var(--space-sm) var(--space-lg) 0;
 }
