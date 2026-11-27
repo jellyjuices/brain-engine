@@ -42,6 +42,21 @@ describe("mentionSuggestions", () => {
     expect(got.map((s) => s.title)).toEqual(["Alex club", "Alex Sample", "Lucia Alexova"]);
     expect(got[1]!.value).toBe("[Alex Sample](../people/alex.md)");
   });
+  it("offers every live kind of note when asked for all", () => {
+    const goal = { ...person("goals/alex-goal.md", "Alex goal"), type: "Goal" };
+    const got = mentionSuggestions([...notes, goal], "a.md", "2026-11-07", "alex", null);
+    expect(got.map((s) => s.title)).toEqual([
+      "Alex club",
+      "Alex goal",
+      "Alex Sample",
+      "Lucia Alexova",
+    ]);
+  });
+  it("leaves out goals and decisions by default", () => {
+    const goal = { ...person("goals/alex-goal.md", "Alex goal"), type: "Goal" };
+    const got = mentionSuggestions([goal], "a.md", "2026-11-07", "alex");
+    expect(got).toEqual([]);
+  });
   it("offers dates as ISO days", () => {
     const got = mentionSuggestions(notes, "areas/fitness.md", "2026-11-07", "tom");
     expect(got).toEqual([expect.objectContaining({ kind: "date", value: "2026-11-08" })]);

@@ -56,12 +56,13 @@ export function mentionSuggestions(
   from: string,
   now: string,
   query: string,
+  kinds: readonly string[] | null = SUBJECT_TYPES,
 ): Suggestion[] {
   const order = startsFirst(query);
   const subjects: Suggestion[] = notes
     .filter(
       (n) =>
-        SUBJECT_TYPES.includes(n.type ?? "") &&
+        (kinds === null || kinds.includes(n.type ?? "")) &&
         isLive(n) &&
         n.path !== from &&
         matches(n.title, query),

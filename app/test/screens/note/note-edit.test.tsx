@@ -1,52 +1,72 @@
-import "fake-indexeddb/auto";
-import { cleanup, render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearStore, putNotes } from "@/lib/storage/store.ts";
-import { NoteEdit } from "@/screens/note/note-edit.tsx";
-import { fixture, note, unlockTestVault } from "../../helpers.ts";
+import { describe, expect, it } from "vitest";
+import { typeInto } from "../../live-box.ts";
+import { openNote, sentBody, setupEdit } from "./edit-helpers.tsx";
 
-const FITNESS = fixture()[0]!;
-
-beforeAll(unlockTestVault);
-afterEach(() => {
-  cleanup();
-});
-beforeEach(async () => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(() => Promise.reject(new TypeError("offline"))),
-  );
-  await clearStore();
-  await putNotes([...fixture(), note("areas/money.md", "", { title: "Money", tags: ["money"] })]);
-});
-
-async function typeInto(text: string) {
-  const user = userEvent.setup();
-  render(<NoteEdit note={{ ...FITNESS, body: "" }} />);
-  const field = screen.getByRole("textbox", { name: "Edit note" });
-  await user.type(field, text);
-  return { user, field };
-}
+setupEdit();
 
 describe("note edit mentions and tags", () => {
-  it("@ lists people and puts a link to the picked one", async () => {
-    const { user, field } = await typeInto("Call @Al");
+  it("a typed @ lists people and the pick shows as a name", async () => {
+    const user = userEvent.setup();
+    const { view, box } = await openNote();
+    typeInto(box, "Call @Al");
     await user.click(await screen.findByRole("button", { name: /Alex/ }));
-    expect(field).toHaveValue("Call [Alex](../people/alex.md) ");
+    expect(box).toHaveTextContent("Call @Alex");
+    await sentBody(view);
   });
 
-  it("# lists tags and adds the picked one as a removable tag", async () => {
-    const { user, field } = await typeInto("Sample #mon");
+  it("a picked name is saved as a link to its note", async () => {
+    const user = userEvent.setup();
+    const { view, box } = await openNote();
+    typeInto(box, "Call @Al");
+    await user.click(await screen.findByRole("button", { name: /Alex/ }));
+    expect(await sentBody(view)).toBe("Call [Alex](../people/alex.md) ");
+  });
+
+  it("a link already in the note shows as a name and saves as a link", async () => {
+    const { view, box } = await openNote("Call [Alex](../people/alex.md) today");
+    expect(box).toHaveTextContent("Call @Alex today");
+    typeInto(box, "Call @Alex tonight");
+    expect(await sentBody(view)).toBe("Call [Alex](../people/alex.md) tonight");
+  });
+
+  it("a typed # lists tags and the pick joins the note's tags as a chip", async () => {
+    const user = userEvent.setup();
+    const { view, box } = await openNote();
+    typeInto(box, "Sample #mon");
     await user.click(await screen.findByRole("button", { name: /#money/ }));
-    expect(field).toHaveValue("Sample ");
+    expect(box).toHaveTextContent("Sample");
     expect(screen.getByRole("button", { name: "Remove #money" })).toBeInTheDocument();
+    await sentBody(view);
   });
 
-  it("Escape hides the list", async () => {
-    const { user } = await typeInto("Call @Al");
+  it("Escape hides the list and stays on the page", async () => {
+    const user = userEvent.setup();
+    const { view, box } = await openNote();
+    typeInto(box, "Call @Al");
     await screen.findByRole("button", { name: /Alex/ });
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("button", { name: /Alex/ })).toBeNull();
+    expect(box).toBeInTheDocument();
+    await sentBody(view);
+  });
+
+  it("the Mention tool opens the list with every kind of note", async () => {
+    const user = userEvent.setup();
+    const { view } = await openNote();
+    await user.click(screen.getByRole("button", { name: "Mention" }));
+    expect(await screen.findByRole("button", { name: /Alex/ })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Save for a trip/ }));
+    expect(await sentBody(view)).toBe("[Save for a trip](../goals/save.md) ");
+  });
+
+  it("the Tag tool puts a # in the text and opens the tag list", async () => {
+    const user = userEvent.setup();
+    const { view, box } = await openNote("Pay rent");
+    await user.click(screen.getByRole("button", { name: "Tag" }));
+    expect(box).toHaveTextContent("Pay rent #");
+    expect(await screen.findByRole("button", { name: /#money/ })).toBeInTheDocument();
+    await sentBody(view);
   });
 });

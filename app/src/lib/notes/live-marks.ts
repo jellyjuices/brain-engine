@@ -1,8 +1,11 @@
-export type Mark = "mark" | "bold" | "italic" | "mention" | "bullet";
+export type Mark = "mark" | "bold" | "italic" | "mention" | "bullet" | "heading" | "todo" | "done";
+
+export type Blocks = "none" | "lists" | "note";
 
 export interface Segment {
   text: string;
   marks: Mark[];
+  star?: true;
 }
 
 export interface Picked {
@@ -22,6 +25,8 @@ const BOLD = /\*\*(?=[^\s*])([^\n]*?[^\s*])\*\*/;
 const ITALIC = /(?<![\p{L}\p{N}*_])([*_])(?=[^\s*_])([^\n]*?[^\s*_])\1(?![\p{L}\p{N}*_])/u;
 const EMPTY = /(?<!\S)(\*\*\*\*|__)(?!\S)/;
 export const BULLET = /^(\s*)([-*] )/;
+export const TODO_LINE = /^(\s*)([-*] \[([ xX])\] )/;
+export const HEADING = /^(#{1,6} )(?=\S)/;
 
 function escaped(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -76,29 +81,30 @@ function earliest(src: string, chips: RegExp | null): Hit | null {
   return found.sort((a, b) => a.index - b.index)[0] ?? null;
 }
 
-function push(out: Segment[], text: string, marks: Mark[]) {
+function push(out: Segment[], text: string, marks: Mark[], star = false) {
   if (!text) return;
   const last = out[out.length - 1];
-  if (last && last.marks.join() === marks.join()) last.text += text;
-  else out.push({ text, marks });
+  if (last && last.marks.join() === marks.join() && !last.star === !star) last.text += text;
+  else out.push(star ? { text, marks, star } : { text, marks });
 }
 
-function scan(src: string, marks: Mark[], chips: RegExp | null, out: Segment[]) {
+function scan(src: string, marks: Mark[], chips: RegExp | null, out: Segment[], star = false) {
   let rest = src;
   while (rest) {
     const hit = earliest(rest, chips);
     if (!hit) break;
-    push(out, rest.slice(0, hit.index), marks);
-    if (hit.mark === "mention") push(out, hit.inner, [...marks, "mention"]);
-    else if (!hit.mark) push(out, hit.open, [...marks, "mark"]);
+    push(out, rest.slice(0, hit.index), marks, star);
+    if (hit.mark === "mention") push(out, hit.inner, [...marks, "mention"], star);
+    else if (!hit.mark) push(out, hit.open, [...marks, "mark"], star);
     else {
-      push(out, hit.open, [...marks, "mark"]);
-      scan(hit.inner, [...marks, hit.mark], chips, out);
-      push(out, hit.open, [...marks, "mark"]);
+      const inner = star || (hit.mark === "italic" && hit.open === "*");
+      push(out, hit.open, [...marks, "mark"], star);
+      scan(hit.inner, [...marks, hit.mark], chips, out, inner);
+      push(out, hit.open, [...marks, "mark"], star);
     }
     rest = rest.slice(hit.index + hit.length);
   }
-  push(out, rest, marks);
+  push(out, rest, marks, star);
 }
 
 export function liveSegments(value: string, picked: Picked, lists = true): Segment[] {

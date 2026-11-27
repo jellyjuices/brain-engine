@@ -99,6 +99,6 @@ describe("richSegments", () => {
 
   it("draws a line dash as a bullet only for lists", () => {
     expect(richSegments(plain("- milk"), none)[0]).toEqual({ text: "- ", marks: ["bullet"] });
-    expect(richSegments(plain("- milk"), none, false)[0]).toEqual({ text: "- milk", marks: [] });
+    expect(richSegments(plain("- milk"), none, "none")[0]).toEqual({ text: "- milk", marks: [] });
   });
 });

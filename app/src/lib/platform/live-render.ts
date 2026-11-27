@@ -22,7 +22,9 @@ function build(segments: Segment[], classes: MarkClasses): HTMLDivElement {
 function isHidden(node: Node, root: HTMLElement, classes: MarkClasses): boolean {
   const parent = node.parentElement;
   if (!parent || parent === root) return false;
-  return parent.classList.contains(classes.mark) || parent.classList.contains(classes.bullet);
+  return [classes.mark, classes.bullet, classes.todo, classes.done].some((name) =>
+    parent.classList.contains(name),
+  );
 }
 
 function pointAt(root: HTMLElement, at: number, classes: MarkClasses): [Node, number] {

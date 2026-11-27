@@ -1,6 +1,5 @@
 import "fake-indexeddb/auto";
 import { cleanup, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { clearStore, getNote, putNotes } from "@/lib/storage/store.ts";
@@ -8,6 +7,7 @@ import { list, remove } from "@/lib/sync/outbox.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { NoteEdit } from "@/screens/note/note-edit.tsx";
 import { fixture, unlockTestVault } from "../../helpers.ts";
+import { typeMore } from "../../live-box.ts";
 
 const FITNESS = { ...fixture()[0]!, body: "Sample text." };
 
@@ -29,9 +29,8 @@ beforeEach(async () => {
 
 describe("note edit undo", () => {
   it("an edit still waiting to send has Undo, and Undo takes it out of the outbox", async () => {
-    const user = userEvent.setup();
     const view = render(<NoteEdit note={FITNESS} />);
-    await user.type(screen.getByRole("textbox", { name: "Edit note" }), " More.");
+    typeMore(await screen.findByRole("textbox", { name: "Edit note" }), " More.");
     view.unmount();
 
     await vi.waitFor(() => expect(toastSnapshot()).toHaveLength(1));

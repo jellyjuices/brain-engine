@@ -1,3 +1,4 @@
+import type { Edit } from "./markers.ts";
 import type { StoredNote } from "./model.ts";
 
 export interface Insertion {
@@ -30,6 +31,11 @@ export function dateText(iso: string): Insertion {
 
 export function todoText(): Insertion {
   return { text: "- [ ] ", ownLine: true };
+}
+
+export function insertEdit(value: string, start: number, end: number, add: Insertion): Edit {
+  const next = insertAt(value, start, end, add);
+  return { value: next.value, start: next.caret, end: next.caret };
 }
 
 export function insertAt(value: string, start: number, end: number, add: Insertion) {

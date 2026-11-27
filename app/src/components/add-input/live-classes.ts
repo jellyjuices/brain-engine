@@ -7,4 +7,7 @@ export const LIVE_CLASSES: MarkClasses = {
   italic: styles.liveItalic!,
   mention: styles.liveMention!,
   bullet: styles.liveBullet!,
+  heading: styles.liveHeading!,
+  todo: styles.liveTodo!,
+  done: styles.liveDone!,
 };

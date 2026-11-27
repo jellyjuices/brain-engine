@@ -18,7 +18,8 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 
 ## Tool bar (to-do and journal)
 
-- A tool bar sits under the open box: Bold, Italic, List (journal only), Tag, Mention, and Full screen (journal only) at the end. `add-panel/add-toolbar.tsx`
+- A tool bar sits under the open box: Bold, Italic, List (journal only), Tag, Date, Mention, and Full screen (journal only) at the end. The note page uses the same bar with `variant="secondary"`: an icon and its label on the page, and To-do last. `add-panel/add-toolbar.tsx`
+- A tool shows pressed while its mark or list is on at the caret. `add-panel/tool-pressed.ts`
 - It is pinned to the bottom of the visual viewport, right above the tab bar: `--vvt` + `--vvh` - `--size-tabbar` - safe area. With the on-screen keyboard up, it sits on the keyboard. `add-panel/add-toolbar.module.css`
 - The text box ends above the tool bar (`--add-tools`), so it never covers the line being typed. Full screen ends there too. `add-input/add-input.module.css`
 - Bold and Italic wrap the selection in `**` or `_`; tapped again on a wrapped selection they unwrap. With no selection they put the marks at the caret, caret inside. `lib/notes/markers.ts`
@@ -69,7 +70,9 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 
 - Scrim click closes. `add-panel/add-panel.tsx`
 - Escape closes, while open or editing. `add-panel/add-panel.tsx`
-- Cmd+Enter (Ctrl+Enter off a Mac) saves. Shift+Enter is a line break. Enter alone never saves. `add-panel/add-editor.tsx`
+- Cmd+Enter (Ctrl+Enter off a Mac) saves. Shift+Enter is a line break. Enter alone never saves. `live-input/use-live-text.ts`, `lib/platform/keys.ts`
+- Cmd+B and Cmd+I (Ctrl off a Mac) bold and italicize. Cmd+Z undoes and Cmd+Shift+Z redoes, in steps the box keeps itself, so a redraw of the marks never breaks undo. `live-input/use-live-text.ts`, `lib/notes/undo-steps.ts`
+- The Escape key listener is `useEscape` in `hooks/use-escape.ts`; the note page uses it too.
 - Closing blurs the text box, then waits for `add-deflate` to end. `add-panel/add-panel.tsx`
 - Tap on button: closed opens kinds, open closes, editing saves (empty text closes). `add-panel/add-panel.tsx`
 - Saving disables the button (`aria-busy`). `add-panel/add-panel.tsx`
@@ -85,7 +88,7 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 
 ## Text inputs
 
-- Todo and journal boxes are `contentEditable="plaintext-only"` with placeholder from `data-placeholder`. `add-input/add-input.tsx`
+- Todo and journal boxes are `contentEditable="plaintext-only"` with placeholder from `data-placeholder`, spell check on and a capital at the start of a sentence. The note page's editor is the same box with `variant="secondary"`. `add-input/add-input.tsx`, `live-input/use-live-text.ts`
 - Box takes focus on the next frame after opening. `add-panel/add-panel.tsx`
 - Full-screen toggle (journal only), at the end of the tool bar, keeps the caret in view after the transition. `add-panel/add-expand-button.tsx`, `add-panel.tsx`
 - Fields use border focus colour, no outline offset. `field/field.module.css`

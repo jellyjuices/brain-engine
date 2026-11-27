@@ -2,6 +2,7 @@ import { BULLET, liveSegments } from "./live-marks.ts";
 
 export const BOLD = 1;
 export const ITALIC = 2;
+const STAR = 4;
 
 export interface Rich {
   text: string;
@@ -16,16 +17,15 @@ export interface RichEdit {
 
 const WORD = /[\p{L}\p{N}_]/u;
 
-export const EMPTY_RICH: Rich = { text: "", styles: [] };
-
 export function parseRich(markdown: string): Rich {
   const out: Rich = { text: "", styles: [] };
   for (const seg of liveSegments(markdown, { names: [], tags: [] }, false)) {
     if (seg.marks.includes("mark")) continue;
+    const italic = seg.marks.includes("italic");
     const style =
-      (seg.marks.includes("bold") ? BOLD : 0) | (seg.marks.includes("italic") ? ITALIC : 0);
+      (seg.marks.includes("bold") ? BOLD : 0) | (italic ? ITALIC | (seg.star ? STAR : 0) : 0);
     out.text += seg.text;
-    out.styles.push(...Array.from({ length: seg.text.length }, () => style));
+    for (let i = 0; i < seg.text.length; i++) out.styles.push(style);
   }
   return out;
 }
@@ -58,7 +58,8 @@ function wrap(
   return inner(from, a) + mark + inner(a, b) + mark + inner(b, to);
 }
 
-function italicMark(text: string, from: number, to: number) {
+function italicMark(text: string, styles: number[], from: number, to: number) {
+  if ((styles[from] ?? 0) & STAR) return "*";
   const out = text[from - 1] ?? "";
   const after = text[to] ?? "";
   return WORD.test(out) || WORD.test(after) ? "*" : "_";
@@ -74,7 +75,9 @@ export function richMarkdown(rich: Rich): string {
   }
   function italics(from: number, to: number): string {
     return runs(from, to, has(ITALIC))
-      .map(([a, b, on]) => (on ? wrap(text, italicMark(text, a, b), plain, a, b) : plain(a, b)))
+      .map(([a, b, on]) =>
+        on ? wrap(text, italicMark(text, styles, a, b), plain, a, b) : plain(a, b),
+      )
       .join("");
   }
   let at = 0;
@@ -115,7 +118,8 @@ export function toggleStyle(rich: Rich, start: number, end: number, bit: number)
   const [from, to] = start === end ? wordAt(rich.text, start) : [start, end];
   if (from === to) return { rich, start, end };
   const on = !hasStyle(rich, from, to, bit);
-  const styles = rich.styles.map((s, i) => (i < from || i >= to ? s : on ? s | bit : s & ~bit));
+  const off = bit === ITALIC ? ~(bit | STAR) : ~bit;
+  const styles = rich.styles.map((s, i) => (i < from || i >= to ? s : on ? s | bit : s & off));
   return { rich: { text: rich.text, styles }, start, end };
 }
 

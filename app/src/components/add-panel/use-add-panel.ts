@@ -3,6 +3,7 @@ import type { EditorSaved } from "./add-editor.tsx";
 import { useHoldToPick } from "./use-hold-to-pick.ts";
 import { onAddRequest, takeAddRequest, type AddRequest } from "./add-request.ts";
 import { useBackLayer } from "@/hooks/use-back-layer.ts";
+import { useEscape } from "@/hooks/use-escape.ts";
 import { keepCaretInView } from "@/lib/platform/caret.ts";
 import { pickSubject, saveJournal, saveNote } from "@/flows/create-flow.ts";
 import { addTodo } from "@/flows/add-flow.ts";
@@ -24,21 +25,6 @@ function useAddRequests(onRequest: (request: AddRequest) => void) {
     open();
     return onAddRequest(open);
   }, []);
-}
-
-function useEscape(active: boolean, onEscape: () => void) {
-  const latest = useRef(onEscape);
-  useEffect(() => {
-    latest.current = onEscape;
-  });
-  useEffect(() => {
-    if (!active) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape" && !e.defaultPrevented) latest.current();
-    }
-    addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
-  }, [active]);
 }
 
 export function useAddPanel() {

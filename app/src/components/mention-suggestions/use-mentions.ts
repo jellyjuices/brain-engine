@@ -19,6 +19,7 @@ interface Options {
   tags: string[];
   setTags: (next: string[]) => void;
   insert?: (s: Suggestion) => string;
+  kinds?: readonly string[] | null;
   finish?: (s: Suggestion, value: string) => string;
 }
 
@@ -38,6 +39,7 @@ export function useMentions({
   tags,
   setTags,
   insert = asLink,
+  kinds,
   finish = asIs,
 }: Options) {
   const notes = useNotes();
@@ -50,7 +52,7 @@ export function useMentions({
   if (open && notes) {
     suggestions =
       open.kind === "mention"
-        ? mentionSuggestions(notes, from, todayIso(), open.query)
+        ? mentionSuggestions(notes, from, todayIso(), open.query, kinds)
         : tagSuggestions(tagsInUse(notes), tags, open.query);
   }
 

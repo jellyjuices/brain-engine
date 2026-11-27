@@ -1,12 +1,12 @@
 import "fake-indexeddb/auto";
 import { cleanup, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DRAFT_MS, readDraft, storeDraft } from "@/lib/storage/drafts.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { list, remove } from "@/lib/sync/outbox.ts";
 import { NoteEdit } from "@/screens/note/note-edit.tsx";
 import { fakeTimeouts, fixture, unlockTestVault } from "../../helpers.ts";
+import { typeMore } from "../../live-box.ts";
 
 const FITNESS = { ...fixture()[0]!, body: "Sample text three times a week." };
 const SAM = { ...fixture()[2]!, body: "Sample fact." };
@@ -34,10 +34,10 @@ async function sentBodies() {
   return (await list()).map((item) => (item.payload as { body: string }).body);
 }
 
-async function typeMore(text: string, note = FITNESS, user = userEvent.setup()) {
+async function editWith(text: string, note = FITNESS) {
   const view = render(<NoteEdit note={note} />);
   leaving.push(note.body + text);
-  await user.type(screen.getByRole("textbox", { name: "Edit note" }), text);
+  typeMore(await screen.findByRole("textbox", { name: "Edit note" }), text);
   return view;
 }
 
@@ -48,7 +48,8 @@ describe("note edit autosave", () => {
   });
 
   it("keeps the edit on the phone after a pause", async () => {
-    await typeMore(" More text on Sunday.", FITNESS, fakeTimeouts());
+    fakeTimeouts();
+    await editWith(" More text on Sunday.");
     await vi.advanceTimersByTimeAsync(DRAFT_MS);
     vi.useRealTimers();
     await vi.waitFor(async () =>
@@ -61,7 +62,7 @@ describe("note edit autosave", () => {
   });
 
   it("sends the edit when you leave the screen", async () => {
-    const view = await typeMore(" More text on Sunday.");
+    const view = await editWith(" More text on Sunday.");
     view.unmount();
     await vi.waitFor(async () =>
       expect(await sentBodies()).toEqual(["Sample text three times a week. More text on Sunday."]),
@@ -70,8 +71,9 @@ describe("note edit autosave", () => {
 
   it("sends nothing when you leave without a change", async () => {
     const view = render(<NoteEdit note={FITNESS} />);
+    await screen.findByRole("textbox", { name: "Edit note" });
     view.unmount();
-    (await typeMore(" More text on Fridays.", SAM)).unmount();
+    (await editWith(" More text on Fridays.", SAM)).unmount();
     await vi.waitFor(async () => expect(await sentBodies()).toHaveLength(1));
     expect(await sentBodies()).toEqual(["Sample fact. More text on Fridays."]);
   });
@@ -80,6 +82,8 @@ describe("note edit autosave", () => {
     await storeDraft(FITNESS.path, { text: "Rest day.", tags: [], base: FITNESS.hash });
     leaving = ["Rest day."];
     render(<NoteEdit note={FITNESS} />);
-    expect(await screen.findByDisplayValue("Rest day.")).toBeInTheDocument();
+    expect(await screen.findByRole("textbox", { name: "Edit note" })).toHaveTextContent(
+      "Rest day.",
+    );
   });
 });

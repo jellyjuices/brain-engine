@@ -48,6 +48,11 @@
   }
 }
 
-.tool:active {
+.tool:active,
+.tool.isPressed {
   background: var(--background-accent-soft);
+}
+
+.tool.isPressed {
+  color: var(--text-primary);
 }

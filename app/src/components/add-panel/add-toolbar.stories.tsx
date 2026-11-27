@@ -8,7 +8,7 @@ const meta = {
   title: "Components/Add toolbar",
   component: AddToolbar,
   args: {
-    journal: true,
+    list: true,
     actions: { bold: none, italic: none, list: none, tag: none, date: none, link: none },
     pressed: rest,
     drawer: null,
@@ -30,3 +30,6 @@ export const AtRest: Story = {};
 export const BoldAndItalicOn: Story = { args: { pressed: { ...rest, bold: true, italic: true } } };
 export const ListOn: Story = { args: { pressed: { ...rest, list: true } } };
 export const PickerOpen: Story = { args: { pressed: { ...rest, tag: true } } };
+export const OnThePage: Story = {
+  args: { variant: "secondary", pressed: { ...rest, bold: true } },
+};

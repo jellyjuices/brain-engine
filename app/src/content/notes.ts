@@ -1,6 +1,5 @@
 export const notes = {
   editNote: "Edit note",
-  insertReference: "Link to a note",
   insertDate: "Date",
   insertTodo: "To-do",
   mentionList: "Subjects and dates",

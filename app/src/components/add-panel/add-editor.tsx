@@ -1,4 +1,4 @@
-import { useImperativeHandle, useState, type KeyboardEvent, type Ref, type RefObject } from "react";
+import { useImperativeHandle, useState, type Ref, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { AddInput } from "@/components/add-input/add-input.tsx";
 import { useNotes } from "@/hooks/use-notes.ts";
@@ -8,6 +8,7 @@ import { AddToolbar } from "./add-toolbar.tsx";
 import { AddExpandButton } from "./add-expand-button.tsx";
 import { AddChips } from "./add-chips.tsx";
 import { AddDrawer } from "./add-drawer.tsx";
+import { toolPressed } from "./tool-pressed.ts";
 import { useAddText, type AddKind, type Saved } from "./use-add-text.ts";
 
 export interface EditorSaved extends Saved {
@@ -37,36 +38,19 @@ export function AddEditor({
   onToggleFull: () => void;
   onSubmit: () => void;
 }) {
-  const words = useAddText(box, kind, initial);
-
-  function onKeyDown(e: KeyboardEvent) {
-    if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.nativeEvent.isComposing) {
-      e.preventDefault();
-      onSubmit();
-      return;
-    }
-    words.events.onKeyDown(e);
-  }
-
-  const { mentions } = words;
+  const words = useAddText(box, kind, initial, onSubmit);
+  const { mentions, when } = words;
   const notes = useNotes();
   const [home, setHome] = useState<Suggestion | null>(null);
   const guesses = kind === "todo" && notes ? homeGuesses(notes, words.text) : [];
   const shown = home && !guesses.some((g) => g.key === home.key) ? [home, ...guesses] : guesses;
   useImperativeHandle(reader, () => () => ({ ...words.saved(), home }));
 
-  const { when } = words;
-  const pickerOpen = mentions.suggestions.length > 0;
   const bar = (
     <AddToolbar
-      journal={kind === "journal"}
+      list={kind === "journal"}
       actions={words}
-      pressed={{
-        ...words.formats,
-        tag: pickerOpen && mentions.kind === "tag",
-        date: when.open,
-        mention: pickerOpen && mentions.kind === "mention",
-      }}
+      pressed={toolPressed(words, when.open)}
       drawer={<AddDrawer mentions={mentions} when={when} journal={kind === "journal"} />}
       end={kind === "journal" && <AddExpandButton full={full} onToggle={onToggleFull} />}
     />
@@ -83,14 +67,7 @@ export function AddEditor({
           onPick={setHome}
         />
       )}
-      <AddInput
-        ref={box}
-        kind={kind}
-        about={about}
-        full={full}
-        {...words.events}
-        onKeyDown={onKeyDown}
-      />
+      <AddInput ref={box} kind={kind} about={about} full={full} {...words.events} />
       {host && showBar && createPortal(bar, host)}
     </>
   );

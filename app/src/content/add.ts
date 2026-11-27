@@ -25,8 +25,6 @@ export const add = {
   mentionTitle: "Mention someone or something",
   addToTitle: "Add to which note?",
   searchNotes: "Search people, projects and notes",
-  addTag: "Add a tag",
-  searchTags: "Search tags",
   whenTitle: "When?",
   addPerson: "Add a person",
   addPlace: "Add a place",

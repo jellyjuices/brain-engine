@@ -26,6 +26,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Icon: `Icon`.
 - Kind of thing (to-do, journal, person, place): `KindIcon` or `ListRow shape`. Get the shape and icon from `typeLook()`, `folderLook()` or `kindLook()` in `lib/notes/kinds.ts` and spread it into the part. Add a new kind there, and give it a shape in `KIND_SHAPE` in `kind-icon.tsx`. One shape per kind. Two kinds never share a shape. The `add` shape is only for the add button.
 - Add button and its quick add: `AddPanel` in `TabBar`.
+- Text you format as you type (bold, italic, list, names, undo): `AddInput` with `useLiveText()` from `components/live-input/`. On a page, `AddInput variant="secondary"`. Its tool bar is `AddToolbar`, with `variant="secondary"` on a page. The journal screen still uses `Toolbar` and `TextArea`.
 - Tappable line: `ListRow`. Its one state mark, the accent dot: `ListRow mark` with the mark's label.
 - The "N to sort" banner on To-dos: `InboxBanner` in `shell/inbox-banner/`. It opens the Inbox screen. Words on screen say Inbox, never Unsorted. The engine route keeps the name `/api/unsorted`.
 - A journal entry or intake answer the helper reads, in Inbox: `FoundRow`. Checking what it found: the check screen at `/check/<group id>`.

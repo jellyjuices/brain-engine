@@ -5,9 +5,11 @@ import { copy } from "@/content/index.ts";
 
 export interface AddInputProps {
   ref: Ref<HTMLDivElement>;
-  kind: "todo" | "journal";
+  variant?: "primary" | "secondary";
+  kind?: "todo" | "journal";
   about?: string;
-  full: boolean;
+  words?: { label: string; hint: string };
+  full?: boolean;
   onInput: (e: FormEvent) => void;
   onPaste: (e: ClipboardEvent) => void;
   onSelect: () => void;
@@ -22,21 +24,22 @@ function inputWords(kind: AddInputProps["kind"], about?: string) {
 
 export function AddInput({
   ref,
+  variant = "primary",
   kind,
   about,
-  full,
+  words = inputWords(kind, about),
+  full = false,
   onInput,
   onPaste,
   onSelect,
   onKeyDown,
 }: AddInputProps) {
-  const words = inputWords(kind, about);
   return (
     <div
       ref={ref}
       className={clsx(
-        styles.addInput,
-        kind !== "todo" && styles.addInputJournal,
+        variant === "secondary" ? styles.pageInput : styles.addInput,
+        variant === "primary" && kind !== "todo" && styles.addInputJournal,
         full && styles.isFull,
       )}
       role="textbox"
@@ -45,6 +48,8 @@ export function AddInput({
       aria-label={words.label}
       data-placeholder={words.hint}
       contentEditable="plaintext-only"
+      spellCheck
+      autoCapitalize="sentences"
       suppressContentEditableWarning
       onInput={onInput}
       onPaste={onPaste}
