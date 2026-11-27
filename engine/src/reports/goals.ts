@@ -150,6 +150,7 @@ export function goalView(notes: Note[], path: string): GoalView | undefined {
     description: descOf(n),
     why: str(n.meta.why) ?? sectionText(n, "# Why"),
     ...(parent && { parent: `goals/${parent}.md` }),
+    ...(str(n.meta.when) && { when: str(n.meta.when) }),
     targets: p.targets,
     toward: p.toward,
     wins: p.wins,

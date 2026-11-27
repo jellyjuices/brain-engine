@@ -1,5 +1,6 @@
 import { api } from "./api.ts";
 import { enqueue, registerHandler } from "./outbox.ts";
+import { rememberRefusal } from "./refusal-words.ts";
 import type { GoalRequest } from "@/lib/notes/goal-draft.ts";
 
 interface CrossOffPayload {
@@ -17,6 +18,18 @@ interface TowardPayload {
   toward: string;
 }
 
+export interface GoalFieldsPayload {
+  path: string;
+  base: string;
+  title?: string;
+  description?: string;
+  why?: string;
+  when?: string;
+  status?: string;
+  areas?: string[];
+  notes?: string;
+}
+
 export function registerGoalWrites() {
   registerHandler("goal", (item) => api("/api/notes", { body: item.payload as GoalRequest }));
   registerHandler("cross-off", (item) =>
@@ -28,6 +41,11 @@ export function registerGoalWrites() {
   registerHandler("toward", (item) =>
     api("/api/edit-todo", { body: item.payload as TowardPayload }),
   );
+  registerHandler("goal-fields", async (item) => {
+    const res = await api("/api/goal-fields", { body: item.payload as GoalFieldsPayload });
+    if (!res.ok && !res.offline && res.status === 409) rememberRefusal(item.id, res.error);
+    return res;
+  });
 }
 
 export function queueGoal(request: GoalRequest) {
@@ -44,4 +62,8 @@ export function queueTargets(payload: TargetsPayload) {
 
 export function queueToward(payload: TowardPayload) {
   return enqueue<TowardPayload>("toward", payload);
+}
+
+export function queueGoalFields(payload: GoalFieldsPayload) {
+  return enqueue<GoalFieldsPayload>("goal-fields", payload);
 }

@@ -47,7 +47,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 ## Next, in order
 
-1. P8, goal page fixes. 2. S2. 3. R3. 4. R2c. 5. P6. 6. R4. 7. U1 to U4, then E, then R1 when the owner says go. 8. U6, goals rethought, last. 9. V2.
+1. S2. 2. R3. 3. R2c. 4. P6. 5. R4. 6. U1 to U4, then E, then R1 when the owner says go. 7. U6, goals rethought, last. 8. V2.
 
 ## V2
 
@@ -73,12 +73,11 @@ Features the brain does not need yet. Start them only after every step above.
 
 **Limits:** design tokens only. Shared parts from `app/src/components/`. Owner words only.
 
-**Now:** the first three "Done when" lines are true in code. To-do rows take `surface` from every caller. Subject chips need a whole name of 3+ letters or a sure guess, and skip the word still being typed. Format buttons are ghost at rest and pressed while on. The owner has not yet checked them on a small screen. Data loss fixes are in: keeping the server's version of a note asks first; inbox delete and note edit have Undo that also restores the device's copy; an offline write keeps Undo. `saveFlow` shows Undo only when the server returns an undo id, or while the write is queued. Every toast names where the change went. Every screen that reads data has loading, empty, error and offline states through one `EmptyState` part. A sent to-do shows in Inbox at once, with "Sending" or "Waiting for a signal" until the server has it. A refused change stays on the device under "Unable to sync notes", with Delete, Try again and Force push (`/api/force-push`). Ticking a goal target uses `/api/cross-off`, with Undo. The note page editor and the Add boxes share one live text hook, one box and one tool bar ([one-editor-spec.md](../design/one-editor-spec.md)).
+**Now:** the first three "Done when" lines are true in code. To-do rows take `surface` from every caller. Subject chips need a whole name of 3+ letters or a sure guess, and skip the word still being typed. Format buttons are ghost at rest and pressed while on. The owner has not yet checked them on a small screen. Data loss fixes are in: keeping the server's version of a note asks first; inbox delete and note edit have Undo that also restores the device's copy; an offline write keeps Undo. `saveFlow` shows Undo only when the server returns an undo id, or while the write is queued. Every toast names where the change went. Every screen that reads data has loading, empty, error and offline states through one `EmptyState` part. A sent to-do shows in Inbox at once, with "Sending" or "Waiting for a signal" until the server has it. A refused change stays on the device under "Unable to sync notes", with Delete, Try again and Force push (`/api/force-push`). Ticking a goal target uses `/api/cross-off`, with Undo. On the goal page every field and the Details section save through `POST /api/goal-fields`, which needs the `base` hash and answers 409 on a stale one; a goal's to-dos tick off there with Undo. The note page editor and the Add boxes share one live text hook, one box and one tool bar ([one-editor-spec.md](../design/one-editor-spec.md)).
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | P5 | Visual sweep: the owner lists what looks off on a small screen, and agents fix it with `build-ui` | Small each | owner list |
-| P8 | Goal page: remove the "Soon" line, make every field editable, add details, and tick off a goal's to-dos from its page | Medium | none |
 | P6 | Stacking toasts: when several show at once, they stack as one pile, newest in front, and open out on a tap. Each keeps its own Undo until it times out | Medium | `design-mock` first |
 
 ## Track S: Sorting

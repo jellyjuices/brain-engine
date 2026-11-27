@@ -1,10 +1,12 @@
 import { loadAll } from "../../core/files.ts";
+import { loadSchema } from "../../core/schema.ts";
 import { decisionView } from "../../reports/decisions.ts";
 import { goalList, goalView } from "../../reports/goals.ts";
+import { editGoal, type GoalFields } from "../../todos/goal-fields.ts";
 import { addTargets, crossOff } from "../../todos/goal-targets.ts";
 import type { DecisionResponse, GoalResponse, GoalsResponse } from "../api-types.ts";
 import { HttpError } from "../server-auth.ts";
-import { afterWrite, asUserError, existingNote, safeNotePath, text, textList, type Ctx } from "../server-context.ts";
+import { afterWrite, asUserError, existingNote, fileText, hash, safeNotePath, text, textList, type Ctx } from "../server-context.ts";
 
 function pathOf(rest: string, dir: string): string {
   let raw: string;
@@ -24,7 +26,7 @@ export function goalsRoute(c: Ctx): GoalsResponse {
 export function goalRoute(c: Ctx, rest: string): GoalResponse {
   const view = goalView(loadAll(c.root), pathOf(rest, "goals"));
   if (!view) throw new HttpError(404, `No goal at ${rest}.`);
-  return view;
+  return { ...view, hash: hash(fileText(c.root, view.path)), statuses: loadSchema(c.root).goalStatus };
 }
 
 export function goalPath(root: string, raw: unknown, name: string): string {
@@ -37,6 +39,22 @@ export function crossOffRoute(c: Ctx) {
   const path = goalPath(c.root, c.body.path, "path");
   const target = text(c.body.text, "text")!;
   return afterWrite(c.root, () => asUserError(() => crossOff(c.root, path, target)));
+}
+
+export function editGoalRoute(c: Ctx) {
+  const path = goalPath(c.root, c.body.path, "path");
+  const base = text(c.body.base, "base")!;
+  const fields: GoalFields = {};
+  for (const key of ["title", "description", "why", "when", "status", "notes"] as const) {
+    const v = c.body[key];
+    if (v === undefined) continue;
+    if (typeof v !== "string") throw new HttpError(400, `"${key}" must be text.`);
+    fields[key] = v;
+  }
+  const areas = textList(c.body.areas, "areas");
+  if (areas) fields.areas = areas;
+  if (hash(fileText(c.root, path)) !== base) throw new HttpError(409, "This goal changed since you read it.");
+  return afterWrite(c.root, () => asUserError(() => editGoal(c.root, path, fields)));
 }
 
 export function addTargetsRoute(c: Ctx) {

@@ -12,8 +12,8 @@ import { useEscape } from "@/hooks/use-escape.ts";
 import { todoText } from "@/lib/notes/insert.ts";
 import { linksAsNames, namesAsLinks } from "@/lib/notes/link-names.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
-import { pickDate } from "./insert-sheet.tsx";
-import { pickLink } from "./pick-link.ts";
+import { pickDate } from "@/components/calendar/pick-date.tsx";
+import { pickLink } from "@/lib/notes/pick-link.ts";
 import { useNoteSave, type EditDraft } from "./use-note-save.ts";
 import { copy } from "@/content/index.ts";
 

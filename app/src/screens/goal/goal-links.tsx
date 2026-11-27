@@ -1,5 +1,4 @@
 import { List } from "@/components/list/list.tsx";
-import { Markdown } from "@/components/markdown/markdown.tsx";
 import { SubgoalLink } from "@/components/subgoal-link/subgoal-link.tsx";
 import { TimelineEntry } from "@/components/timeline-entry/timeline-entry.tsx";
 import type { GoalView } from "@shared/todos/index.ts";
@@ -46,13 +45,6 @@ export function GoalLinks({ goal }: { goal: GoalView }) {
       <GoalLinkList title={copy.goals.groups} links={goal.groups} />
       <GoalLinkList title={copy.goals.topics} links={goal.topics} />
       <GoalLinkList title={copy.notes.related} links={goal.related} />
-      {goal.notes.trim() && (
-        <GoalSection title={copy.notes.notes}>
-          <div className={styles.notes}>
-            <Markdown src={goal.notes} path={goal.path} />
-          </div>
-        </GoalSection>
-      )}
     </>
   );
 }

@@ -42,10 +42,7 @@ export function goalTodosHref(path: string): string {
 }
 
 export function openSteps(goal: GoalView): GoalStep[] {
-  const next = goal.next;
-  const open = goal.toward.filter((s) => !s.done);
-  if (!next) return open;
-  return open.filter((s) => s.path !== next.path || s.text !== next.text);
+  return goal.toward.filter((s) => !s.done);
 }
 
 export function decisionLinks(goal: GoalSummary): GoalLink[] {

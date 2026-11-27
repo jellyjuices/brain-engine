@@ -8,7 +8,7 @@ import { areaChoices, pickedTitles } from "@/lib/notes/goal-draft.ts";
 import { openTodoPicks, type TodoPick } from "@/lib/notes/goal-link.ts";
 import { back } from "@/lib/platform/router.ts";
 import { GoalTodos } from "@/components/goal-todos/goal-todos.tsx";
-import { GoalAreas } from "./goal-areas.tsx";
+import { GoalAreas } from "@/components/goal-areas/goal-areas.tsx";
 import { copy } from "@/content/index.ts";
 
 const COUNT = 4;

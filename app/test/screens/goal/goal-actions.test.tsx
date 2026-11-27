@@ -69,10 +69,12 @@ describe("goal page actions", () => {
     expect(location.pathname).toBe("/goal-todos/goals/sample-goal.md");
   });
 
-  it("Edit opens the goal's note in the editor", async () => {
+  it("ticking a to-do on the goal page marks it done on the home server", async () => {
     const user = userEvent.setup();
     render(<GoalScreen />);
-    await user.click(await screen.findByRole("button", { name: copy.goals.edit("Sample goal") }));
-    expect(`${location.pathname}${location.search}`).toBe("/note/goals/sample-goal.md?edit=1");
+    const todos = await screen.findByRole("region", { name: copy.goals.todos });
+    await user.click(within(todos).getByRole("checkbox", { name: "Pack a sample bag" }));
+    await vi.waitFor(() => expect(sent("/api/done")).toHaveLength(1));
+    expect(sent("/api/done")).toEqual([{ ref: "goals/sample-goal.md::Pack a sample bag" }]);
   });
 });

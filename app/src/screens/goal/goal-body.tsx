@@ -5,6 +5,8 @@ import type { GoalStep, GoalView } from "@shared/todos/index.ts";
 import { openSteps, titleAt } from "@/lib/notes/goals.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { AddTodoButton } from "./add-todo-button.tsx";
+import { GoalDetails } from "./goal-details.tsx";
+import { GoalFields } from "./goal-fields.tsx";
 import { GoalLinks } from "./goal-links.tsx";
 import { GoalSection } from "./goal-section.tsx";
 import styles from "./goal.module.css";
@@ -40,30 +42,21 @@ export function GoalBody({ goal, notes }: GoalBodyProps) {
           <GoalProgress goal={goal} />
         </div>
       )}
-      {goal.next && <GoalSection title={copy.goals.nextStep}>{rows([goal.next])}</GoalSection>}
-      {goal.description.trim() && (
-        <GoalSection title={copy.goals.about}>
-          <p className={styles.text}>{goal.description}</p>
-        </GoalSection>
-      )}
-      {goal.why.trim() && (
-        <GoalSection title={copy.goals.why}>
-          <p className={styles.text}>{goal.why}</p>
-        </GoalSection>
-      )}
-      {steps.length > 0 ? (
-        <GoalSection title={copy.goals.todos} count={steps.length}>
-          {rows(steps)}
-          <AddTodoButton path={goal.path} />
-        </GoalSection>
-      ) : (
+      <GoalFields goal={goal} notes={notes} />
+      <GoalSection title={copy.goals.todos} count={steps.length || undefined}>
+        {steps.length > 0 ? (
+          rows(steps)
+        ) : (
+          <p className={styles.empty}>{copy.goals.fields.noTodos}</p>
+        )}
         <AddTodoButton path={goal.path} />
-      )}
+      </GoalSection>
       {goal.targets.length > 0 && (
         <GoalSection title={copy.goals.targets} count={goal.targets.length}>
           {rows(goal.targets)}
         </GoalSection>
       )}
+      <GoalDetails goal={goal} notes={notes} />
       <GoalLinks goal={goal} />
     </div>
   );

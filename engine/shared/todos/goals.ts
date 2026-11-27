@@ -59,6 +59,9 @@ export interface GoalLinks {
 export interface GoalView extends GoalSummary, GoalLinks {
   description: string;
   why: string;
+  when?: string;
+  hash?: string;
+  statuses?: string[];
   parent?: string;
   targets: GoalStep[];
   toward: GoalStep[];

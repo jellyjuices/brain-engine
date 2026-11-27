@@ -114,7 +114,11 @@ async function goalApi(t: TestContext) {
 test("GET /api/goals/:slug returns the goal view", async (t) => {
   const { a, notes } = await goalApi(t);
   const g = await a.call("GET", "/api/goals/run-far");
-  assert.deepEqual(g.data, JSON.parse(JSON.stringify(goalView(notes, RUN))));
+  const { hash, statuses, ...view } = g.data;
+  assert.deepEqual(
+    [view, hash.length, statuses],
+    [JSON.parse(JSON.stringify(goalView(notes, RUN))), 64, ["active", "later", "done"]],
+  );
 });
 
 test("GET /api/goals/:path returns the same view as the slug", async (t) => {
