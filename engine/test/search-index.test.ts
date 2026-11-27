@@ -141,10 +141,8 @@ test("the embedder is null when the package cannot be imported or the model cann
 test("a note with several areas is found by each area", () => {
   const root = brain();
   write(root, "resources/shared.md", "Shared plan", "# Notes\n\nPlan the shared garden.", "areas: [home, health]\n");
-  for (const area of ["home", "health"]) {
-    assert.deepEqual(["resources/shared.md"].filter((w) => !paths(search(root, "garden", { area })).includes(w)), [], `search --area ${area}`);
-    assert.deepEqual(["resources/shared.md"].filter((w) => !paths(list(root, { area })).includes(w)), [], `list --area ${area}`);
-  }
+  const found = ["home", "health"].map((area) => [paths(search(root, "garden", { area })).includes("resources/shared.md"), paths(list(root, { area })).includes("resources/shared.md")]);
+  assert.deepEqual(found, [[true, true], [true, true]]);
   assert.deepEqual(paths(search(root, "garden", { area: "money" })).filter((w) => w === "resources/shared.md"), []);
 });
 

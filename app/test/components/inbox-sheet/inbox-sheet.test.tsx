@@ -13,12 +13,12 @@ const capture = note("inbox/2026-11-06-1138-get-mace-kettlebell.md", "Get mace &
 });
 
 describe("inbox sheet", () => {
-  it.skip("sorts a capture into a subject for today", async () => {
+  it("sorts a capture into a subject for today", async () => {
     const user = userEvent.setup();
     const result = inboxSheet(capture);
     await user.click(await screen.findByRole("button", { name: copy.inbox.sort }));
     await user.click(await screen.findByRole("button", { name: /Fitness/ }));
-    await user.click(await screen.findByRole("button", { name: /Today/ }));
+    await user.click(await screen.findByRole("button", { name: copy.common.today }));
     expect(await result).toEqual({ kind: "sort", into: "areas/fitness.md", when: "today" });
   });
 });

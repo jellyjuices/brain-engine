@@ -4,17 +4,12 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { copy } from "@/content/index.ts";
 import { renderShell, resetShell, stubUnsorted } from "../shell-setup.tsx";
 
-const CHANGED = [
-  { label: copy.nav.todos, path: "/today" },
-  { label: copy.nav.goals, path: "/report" },
-];
-
-const KEPT = [
+const PLACES = [
+  { label: copy.nav.todos, path: "/todos" },
+  { label: copy.nav.goals, path: "/goals" },
   { label: copy.nav.find, path: "/find" },
   { label: copy.nav.brain, path: "/brain" },
 ];
-
-const PLACES = [...CHANGED, ...KEPT];
 
 function mainNav() {
   return screen.getByRole("navigation", { name: copy.nav.main });
@@ -28,28 +23,14 @@ afterEach(() => {
 });
 
 describe("ShellFrame", () => {
-  it.each(KEPT)("the tab bar goes to $label at $path", async ({ label, path }) => {
+  it.each(PLACES)("the tab bar goes to $label at $path", async ({ label, path }) => {
     const user = userEvent.setup();
     renderShell("phone", "/settings");
     await user.click(within(mainNav()).getByRole("link", { name: label }));
     expect(location.pathname).toBe(path);
   });
 
-  it.skip.each(CHANGED)("the tab bar goes to $label at $path", async ({ label, path }) => {
-    const user = userEvent.setup();
-    renderShell("phone", "/settings");
-    await user.click(within(mainNav()).getByRole("link", { name: label }));
-    expect(location.pathname).toBe(path);
-  });
-
-  it.skip.each(CHANGED)("the rail goes to $label at $path", async ({ label, path }) => {
-    const user = userEvent.setup();
-    renderShell("wide", "/settings");
-    await user.click(within(mainNav()).getByRole("link", { name: label }));
-    expect(location.pathname).toBe(path);
-  });
-
-  it.each(KEPT)("the rail goes to $label at $path", async ({ label, path }) => {
+  it.each(PLACES)("the rail goes to $label at $path", async ({ label, path }) => {
     const user = userEvent.setup();
     renderShell("wide", "/settings");
     await user.click(within(mainNav()).getByRole("link", { name: label }));
@@ -85,13 +66,6 @@ describe("ShellFrame", () => {
   it("the phone layout keeps Settings out of the tab bar", () => {
     renderShell("phone");
     expect(within(mainNav()).queryByRole("link", { name: copy.nav.settings })).toBeNull();
-  });
-
-  it.skip("the phone layout reaches Settings from To-dos", async () => {
-    const user = userEvent.setup();
-    renderShell("phone");
-    await user.click(screen.getByRole("link", { name: copy.nav.settings }));
-    expect(location.pathname).toBe("/settings");
   });
 
   it("the popover layout draws the compact shell with every place", () => {

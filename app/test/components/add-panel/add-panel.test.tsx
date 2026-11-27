@@ -54,8 +54,7 @@ describe("AddPanel", () => {
       "Other",
     ]);
     await user.click(screen.getByRole("button", { name: "Close", expanded: true }));
-    const blob = document.querySelector(`.${styles.addSurface}`)!;
-    fireEvent.animationEnd(blob, { animationName: styles["add-deflate"] });
+    fireEvent.animationEnd(screen.getByRole("menu"), { animationName: styles["add-deflate"] });
     expect(screen.queryByRole("menuitem")).toBeNull();
   });
 

@@ -1,46 +1,53 @@
-import { cleanup, screen } from "@testing-library/react";
+import "fake-indexeddb/auto";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { InboxBanner } from "@/shell/inbox-banner/inbox-banner.tsx";
+import { HOME, startRouter, stopRouter } from "@/lib/platform/router.ts";
+import { clearStore, putNotes } from "@/lib/storage/store.ts";
+import { resetGroups } from "@/lib/sync/groups.ts";
 import { copy } from "@/content/index.ts";
-import { renderShell, resetShell, stubUnsorted } from "../shell-setup.tsx";
+import { unlockTestVault } from "../../helpers.ts";
+import { capture, emptyOutbox } from "../../found-helpers.ts";
+
+beforeAll(unlockTestVault);
+
+beforeEach(async () => {
+  vi.stubGlobal("fetch", () => Promise.reject(new TypeError("offline")));
+  resetGroups();
+  await clearStore();
+  await emptyOutbox();
+  history.replaceState(null, "", HOME);
+  startRouter();
+});
 
 afterEach(() => {
   cleanup();
-  resetShell();
+  stopRouter();
+  vi.unstubAllGlobals();
 });
 
-describe.skip("InboxBanner", () => {
-  it("shows the count from /api/unsorted on To-dos", async () => {
-    stubUnsorted(3);
-    renderShell("phone");
-    expect(await screen.findByRole("status")).toHaveTextContent(copy.nav.toSort(3));
+describe("InboxBanner", () => {
+  it("offline, it still counts the captures in the Inbox", async () => {
+    await putNotes([
+      capture("inbox/2026-11-25-card.md", "Pick up a birthday card", "2026-11-25T09:00:00Z"),
+      capture("inbox/2026-11-25-tyres.md", "Book the tyre swap", "2026-11-25T10:00:00Z"),
+    ]);
+
+    render(<InboxBanner />);
+
+    expect(await screen.findByText(copy.nav.toSort(2))).toBeVisible();
   });
 
   it("its Sort button opens the sort screen", async () => {
     const user = userEvent.setup();
-    stubUnsorted(2);
-    renderShell("phone");
+    await putNotes([
+      capture("inbox/2026-11-25-card.md", "Pick up a birthday card", "2026-11-25T09:00:00Z"),
+    ]);
+    render(<InboxBanner />);
+
     await user.click(await screen.findByRole("button", { name: copy.nav.sort }));
+
     expect(location.pathname).toBe("/inbox");
-  });
-
-  it("stays hidden when nothing waits", async () => {
-    stubUnsorted(0);
-    renderShell("phone");
-    await vi.waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/unsorted", expect.anything()));
-    expect(screen.queryByRole("status")).toBeNull();
-  });
-
-  it("stays hidden offline", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
-    renderShell("phone");
-    await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
-    expect(screen.queryByRole("status")).toBeNull();
-  });
-
-  it("does not ask the server away from To-dos", () => {
-    stubUnsorted(4);
-    renderShell("phone", "/find");
-    expect(fetch).not.toHaveBeenCalled();
   });
 });

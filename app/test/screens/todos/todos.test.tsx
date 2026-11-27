@@ -45,6 +45,20 @@ describe("To-dos screen", () => {
     expect(within(late).getByRole("button", { name: "Follow up on the report" })).toBeVisible();
   });
 
+  it("on a phone the header links to Settings", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    draw();
+    expect(await screen.findByRole("link", { name: copy.nav.settings })).toHaveAttribute(
+      "href",
+      "/settings",
+    );
+  });
+
   it("a tap on a view tab shows that view", async () => {
     const user = userEvent.setup();
     draw();
@@ -64,13 +78,13 @@ describe("To-dos screen", () => {
     );
   });
 
-  it.skip("the done toast says where it went and offers Follow-up and Undo", async () => {
+  it("the done toast says where it went and offers Follow-up and Undo", async () => {
     const user = userEvent.setup();
     draw();
     await user.click(await screen.findByRole("checkbox", { name: "Make a sample plan" }));
-    const note = await screen.findByText(copy.todos.doneOn("Fitness"));
+    await screen.findByText(copy.todos.doneOn("Fitness"));
     expect(
-      within(note.parentElement as HTMLElement)
+      within(screen.getByRole("region", { name: /Notifications/ }))
         .getAllByRole("button")
         .map((b) => b.textContent),
     ).toEqual([copy.todos.followUp, copy.common.undo]);

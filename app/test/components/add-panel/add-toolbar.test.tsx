@@ -106,9 +106,11 @@ describe("quick add tool bar", () => {
 describe("tool bar pressed state", () => {
   it("all buttons rest unpressed", async () => {
     await openTodo("Call mom");
-    for (const name of ["Bold", "Italic", "Tag", "Mention"]) {
-      expect(screen.getByRole("button", { name })).toHaveAttribute("aria-pressed", "false");
-    }
+    expect(
+      ["Bold", "Italic", "Tag", "Mention"].map((name) =>
+        screen.getByRole("button", { name }).getAttribute("aria-pressed"),
+      ),
+    ).toEqual(["false", "false", "false", "false"]);
   });
 
   it.each(["Bold", "Italic"])("%s shows pressed after it is turned on", async (name) => {

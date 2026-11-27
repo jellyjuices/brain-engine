@@ -184,8 +184,12 @@ describe("vault keys", () => {
     await outbox.enqueue("t", { a: 1 });
     await vault.resetVault();
     expect(vault.hasKey()).toBe(false);
-    for (const name of ["keys", "notes", "meta", "outbox"])
-      expect(await rawRows(name)).toHaveLength(0);
+    expect(await Promise.all(["keys", "notes", "meta", "outbox"].map(rawRows))).toEqual([
+      [],
+      [],
+      [],
+      [],
+    ]);
     expect(await vault.hasVault()).toBe(false);
     expect(await vault.unlockWithPassword("another")).toBe("new");
   });
@@ -312,8 +316,11 @@ describe("sealed storage", () => {
     await store.setMeta("lastSync", "plain-sync-marker");
     await outbox.enqueue("add", { text: SECRET });
     const dump = await diskDump();
-    for (const needle of [SECRET, "Zebediah", "zebediah search", "plain-sync-marker", PW])
-      expect(dump).not.toContain(needle);
+    expect(
+      [SECRET, "Zebediah", "zebediah search", "plain-sync-marker", PW].filter((needle) =>
+        dump.includes(needle),
+      ),
+    ).toEqual([]);
     const [row] = (await rawRows("outbox")) as Record<string, unknown>[];
     expect(Object.keys(row!).sort()).toEqual(["created_at", "id", "sealed"]);
     const [noteRow] = (await rawRows("notes")) as Record<string, unknown>[];
@@ -394,7 +401,7 @@ describe("upgrade from version 2", () => {
     });
     localStorage.setItem("brain.recent", JSON.stringify([SECRET]));
     await vault.unlockWithPassword(PW);
-    for (const name of ["outbox", "notes", "meta"]) expect(await rawRows(name)).toHaveLength(0);
+    expect(await Promise.all(["outbox", "notes", "meta"].map(rawRows))).toEqual([[], [], []]);
     expect(await diskDump()).not.toContain(SECRET);
     expect(localStorage.getItem("brain.recent")).toBeNull();
   });

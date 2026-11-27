@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, beforeAll, beforeEach, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, expect, vi } from "vitest";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { list, remove } from "@/lib/sync/outbox.ts";
 import { NoteEdit } from "@/screens/note/note-edit.tsx";
@@ -29,6 +29,7 @@ export function setupEdit() {
 export async function openNote(body = "") {
   const view = render(<NoteEdit note={{ ...FITNESS, body }} />);
   const box = await screen.findByRole("textbox", { name: "Edit note" });
+  await vi.waitFor(() => expect(box).toHaveFocus());
   return { view, box };
 }
 

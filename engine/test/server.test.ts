@@ -249,11 +249,8 @@ test("local app: the page is marked local and sets the cookie; any app path gets
 
 test("local app: the tunnel, a proxy or another host name never gets the page or the cookie", () => local(async (raw) => {
   const cases: Record<string, string>[] = [{ "Cf-Connecting-Ip": "1.2.3.4" }, { "X-Forwarded-For": "1.2.3.4" }, { Host: "brain-mac.example.com" }, { Host: "evil.example:8787" }];
-  for (const headers of cases) {
-    const r = await raw("GET", "/", headers);
-    assert.equal(r.status, 404, JSON.stringify(headers));
-    assert.equal(r.headers["set-cookie"], undefined);
-  }
+  const replies = await Promise.all(cases.map((headers) => raw("GET", "/", headers)));
+  assert.deepEqual(replies.map((r) => [r.status, r.headers["set-cookie"]]), cases.map(() => [404, undefined]));
 }));
 
 test("local app: the cookie opens the API on this Mac only; a write needs this exact origin", () => local(async (raw, port, root) => {
