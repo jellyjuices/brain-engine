@@ -17,9 +17,9 @@ export interface RichEdit {
 
 const WORD = /[\p{L}\p{N}_]/u;
 
-export function parseRich(markdown: string): Rich {
+export function parseRich(markdown: string, names: string[] = []): Rich {
   const out: Rich = { text: "", styles: [] };
-  for (const seg of liveSegments(markdown, { names: [], tags: [] }, false)) {
+  for (const seg of liveSegments(markdown, { names, tags: [] }, false)) {
     if (seg.marks.includes("mark")) continue;
     const italic = seg.marks.includes("italic");
     const style =

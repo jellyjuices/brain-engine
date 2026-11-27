@@ -43,6 +43,7 @@ export function Sheet({
           className={clsx(styles.sheet, drag.dragging && styles.isDragging)}
           style={{ transform: drag.offset ? `translateY(${drag.offset}px)` : undefined }}
           onAnimationEnd={drag.reset}
+          onEscapeKeyDown={(e) => e.stopPropagation()}
           {...(description ? {} : { "aria-describedby": undefined })}
         >
           <div className={styles.grip} {...drag.handlers}>

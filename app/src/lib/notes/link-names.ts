@@ -1,4 +1,5 @@
 import { referenceText } from "./insert.ts";
+import { picker } from "./live-marks.ts";
 import type { StoredNote } from "./model.ts";
 
 const LINK = /\[([^\]\n]+)\]\(([^)\s]+)\)/g;
@@ -15,11 +16,11 @@ export function linksAsNames(body: string, from: string, notes: StoredNote[]) {
 }
 
 export function namesAsLinks(text: string, from: string, names: string[], notes: StoredNote[]) {
-  const longestFirst = [...new Set(names)].sort((a, b) => b.length - a.length);
-  let out = text;
-  for (const name of longestFirst) {
-    const target = notes.find((n) => n.title === name);
-    if (target) out = out.replaceAll(`@${name}`, referenceText(from, target).text);
-  }
-  return out;
+  const known = picker({ names, tags: [] });
+  if (!known) return text;
+  return text.replace(new RegExp(known.source, "gu"), (whole) => {
+    const title = whole.slice(1);
+    const target = notes.find((n) => n.title === title);
+    return target ? referenceText(from, target).text : whole;
+  });
 }

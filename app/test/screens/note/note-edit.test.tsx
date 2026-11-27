@@ -1,7 +1,9 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { typeInto } from "../../live-box.ts";
+import { putNotes } from "@/lib/storage/store.ts";
+import { note } from "../../helpers.ts";
+import { typeInto, typeMore } from "../../live-box.ts";
 import { openNote, sentBody, setupEdit } from "./edit-helpers.tsx";
 
 setupEdit();
@@ -29,6 +31,14 @@ describe("note edit mentions and tags", () => {
     expect(box).toHaveTextContent("Call @Alex today");
     typeInto(box, "Call @Alex tonight");
     expect(await sentBody(view)).toBe("Call [Alex](../people/alex.md) tonight");
+  });
+
+  it("a link to a note whose title has stars shows every letter and saves the same link", async () => {
+    await putNotes([note("areas/q1.md", "", { title: "Q1 *plan*", type: "Area" })]);
+    const { view, box } = await openNote("Read [Q1 *plan*](q1.md) soon");
+    expect(box).toHaveTextContent("Read @Q1 *plan* soon");
+    typeMore(box, " now");
+    expect(await sentBody(view)).toBe("Read [Q1 *plan*](q1.md) soon now");
   });
 
   it("a typed # lists tags and the pick joins the note's tags as a chip", async () => {

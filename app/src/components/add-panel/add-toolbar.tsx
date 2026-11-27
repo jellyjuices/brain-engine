@@ -46,14 +46,12 @@ export function AddToolbar({
   details,
   end,
 }: {
-  variant?: "primary" | "secondary";
   list?: boolean;
   actions: AddToolbarActions;
   pressed: AddToolbarPressed;
   drawer: ReactNode;
-  details?: ReactNode;
   end: ReactNode;
-}) {
+} & ({ variant?: "primary"; details?: never } | { variant: "secondary"; details?: ReactNode })) {
   const shown = TOOLS.filter((tool) => list || tool.id !== "list");
 
   if (variant === "secondary")

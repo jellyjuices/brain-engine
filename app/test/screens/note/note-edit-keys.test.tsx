@@ -79,4 +79,27 @@ describe("note edit keys", () => {
     expect(screen.queryByText("mom")).toBeNull();
     view.unmount();
   });
+
+  it("Escape with the Date sheet open only closes the sheet", async () => {
+    const user = userEvent.setup();
+    const { view, box } = await openNote("Plan");
+    typeMore(box, " more");
+    await user.click(screen.getByRole("button", { name: "Date" }));
+    await screen.findByRole("dialog");
+    await user.keyboard("{Escape}");
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(go).not.toHaveBeenCalled();
+    expect(box).toHaveTextContent("Plan more");
+    expect(await sentBody(view)).toBe("Plan more");
+  });
+
+  it("a name picked with the Mention tool is saved as a link when you go back", async () => {
+    const user = userEvent.setup();
+    const { view } = await openNote("Call ");
+    await user.click(screen.getByRole("button", { name: "Mention" }));
+    await user.click(await screen.findByRole("button", { name: /Alex/ }));
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    expect(go).toHaveBeenCalledTimes(1);
+    expect(await sentBody(view)).toBe("Call [Alex](../people/alex.md) ");
+  });
 });

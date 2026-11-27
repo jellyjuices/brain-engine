@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
@@ -73,4 +73,29 @@ describe("the Add boxes share the editor", () => {
     await user.keyboard("{Meta>}{Enter}{/Meta}");
     expect(queueJournal.mock.calls[0]?.[0]).toMatchObject({ text: "Slept well" });
   });
+
+  it("the to-do box still shows a picked date in the Details row above the box", async () => {
+    const { user, box } = await openBox("To-do");
+    typeInto(box, "Call mom");
+    await user.click(screen.getByRole("button", { name: "Date" }));
+    await user.click(screen.getByRole("button", { name: /Tomorrow/ }));
+    expect(screen.getByRole("group", { name: "Details" }).nextElementSibling).toBe(box);
+  });
+
+  it("the journal box has no Details row for a picked date", async () => {
+    const { user, box } = await openBox("Journal");
+    typeInto(box, "Slept well");
+    await user.click(screen.getByRole("button", { name: "Date" }));
+    await user.click(screen.getByRole("button", { name: /Tomorrow/ }));
+    expect(screen.queryByRole("group", { name: "Details" })).toBeNull();
+  });
+
+  it.each(["To-do", "Journal"] as const)(
+    "a tool tap in the %s box keeps the keyboard up",
+    async (kind) => {
+      await openBox(kind);
+      const stayed = fireEvent.pointerDown(screen.getByRole("button", { name: "Bold" }));
+      expect(stayed).toBe(false);
+    },
+  );
 });

@@ -24,7 +24,7 @@ interface Typing {
 type Hop = (steps: Steps, now: Step) => { steps: Steps; step: Step } | null;
 
 export function useRichState(initial: string, names: string[]) {
-  const [first] = useState(() => parseRich(initial));
+  const [first] = useState(() => parseRich(initial, names));
   const rich = useRef<Rich>(first);
   const picked = useRef<Picked>({ names: [...names], tags: [] });
   const typing = useRef<Typing | null>(null);
