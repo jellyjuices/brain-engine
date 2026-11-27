@@ -18,6 +18,8 @@ export type PageHeaderProps = {
   fallback?: string;
   onBack?: () => void;
   backLabel?: string;
+  onTitle?: () => void;
+  titleLabel?: string;
 };
 
 export function PageHeader({
@@ -31,6 +33,8 @@ export function PageHeader({
   fallback,
   onBack,
   backLabel = copy.common.back,
+  onTitle,
+  titleLabel,
 }: PageHeaderProps) {
   const hasBack = !!onBack || fallback !== undefined;
   return (
@@ -49,7 +53,22 @@ export function PageHeader({
         )}
         <div className={styles.main}>
           {kicker && <p className={styles.kicker}>{kicker}</p>}
-          {title && <h1 className={styles.title}>{title}</h1>}
+          {title && (
+            <h1 className={styles.title}>
+              {onTitle ? (
+                <button
+                  type="button"
+                  className={styles.titleButton}
+                  aria-label={titleLabel}
+                  onClick={onTitle}
+                >
+                  {title}
+                </button>
+              ) : (
+                title
+              )}
+            </h1>
+          )}
         </div>
         {action && <div className={styles.action}>{action}</div>}
       </div>

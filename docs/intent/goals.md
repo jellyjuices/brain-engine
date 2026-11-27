@@ -10,7 +10,7 @@
 
 ## Outcomes
 
-1. Each goal leads with its data: a big percent, a thick bar, the next step, and recent movement such as "+2 this month".
+1. Each goal leads with its data: a big percent, a thick bar, and recent movement such as "+2 this month". No "next step": a goal's to-dos are rarely done in order.
 2. A goal holds a ladder of targets, for example "Bench 185 lb", "Bench 205 lb", "Bench 225 lb". Each is crossed off, with a date, when hit.
 3. Progress comes from targets and steps the owner crosses off.
 4. A goal can have subgoals, one level deep. A goal with a `parent` is a subgoal. Its progress counts toward the parent bar.
@@ -41,4 +41,4 @@ The owner, when they feel flat or stuck and wants to see why the small things ma
 - A step is a to-do in the goal's own `# To-dos`, a to-do anywhere with `· toward` this goal, or a to-do in a Project linked to this goal in either direction.
 - A Win is a done target or a done `· toward` to-do, dated by its `done` token.
 - "+N this month" counts targets and steps done in the last 30 days.
-- The next step is the open to-do with the soonest due date, else the first open target.
+- A goal page is an entity page, like a note: its fields show as page text, joined by its to-dos. A tap on a field, the title included, edits it.

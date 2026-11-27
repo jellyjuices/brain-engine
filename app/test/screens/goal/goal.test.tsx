@@ -38,7 +38,7 @@ describe("goal page", () => {
     [copy.goals.groups, "Sample club"],
     [copy.goals.topics, "Sample topic"],
     [copy.notes.related, "Sample walk"],
-    [copy.goals.fields.details, "Felt good on the sample hill."],
+    [copy.notes.notes, "Felt good on the sample hill."],
   ])("shows %s from the goal API", async (section, text) => {
     open(SAMPLE_GOAL);
     const part = await screen.findByRole("region", { name: section });
@@ -48,51 +48,50 @@ describe("goal page", () => {
   it("shows no Next step line", async () => {
     open(SAMPLE_GOAL);
     await screen.findByRole("region", { name: copy.goals.todos });
-    expect(screen.queryByText(copy.goals.nextStep)).toBeNull();
+    expect(screen.queryByText("Next step")).toBeNull();
   });
 
   it.each([
     [copy.goals.fields.name, "Sample goal"],
     [copy.goals.about, "Hike a whole sample trail."],
     [copy.goals.why, "Feel strong on hikes."],
-    [copy.goals.fields.status, "Active"],
-    [copy.goals.fields.areas, "Health"],
-  ])("lists %s with its value as a tappable row", async (label, value) => {
+  ])("shows %s as page text that opens its edit", async (label, value) => {
     open(SAMPLE_GOAL);
-    const row = await screen.findByRole("button", { name: new RegExp(`^${label}`) });
-    expect(row).toHaveTextContent(value);
+    const text = await screen.findByRole("button", { name: copy.goals.fields.edit(label) });
+    expect(text).toHaveTextContent(value);
   });
 
-  it("a text field with no value says Add and its name", async () => {
+  it("an empty why shows no heading and nothing to tap", async () => {
     open({ ...SAMPLE_GOAL, why: "" });
-    const row = await screen.findByRole("button", { name: new RegExp(`^${copy.goals.why}`) });
-    expect(row).toHaveTextContent(copy.goals.fields.addField("why"));
+    await screen.findByRole("region", { name: copy.goals.about });
+    expect([
+      screen.queryByRole("region", { name: copy.goals.why }),
+      screen.queryByRole("button", { name: copy.goals.fields.edit(copy.goals.why) }),
+    ]).toEqual([null, null]);
   });
 
-  it("a goal with nothing to show has only the To-dos heading and no progress bar", async () => {
+  it("a goal with nothing to show has no section headings and no progress bar", async () => {
     open(BARE_GOAL);
     await screen.findByRole("heading", { level: 1, name: "Sample goal" });
     expect([
       screen.queryAllByRole("heading", { level: 2 }).map((h) => h.textContent),
       screen.queryByRole("progressbar"),
-    ]).toEqual([[copy.goals.todos], null]);
+    ]).toEqual([[], null]);
   });
 
-  it("a goal with no to-dos says so in words and keeps one Add to-do button", async () => {
+  it("a goal with no to-dos keeps one Add to-do button and no To-dos heading", async () => {
     open({ ...SAMPLE_GOAL, next: undefined, toward: [] });
-    const todos = await screen.findByRole("region", { name: copy.goals.todos });
+    await screen.findByRole("region", { name: copy.goals.about });
     expect([
-      within(todos).getByText(copy.goals.fields.noTodos).textContent,
-      within(todos).getAllByRole("button", { name: copy.goals.addTodo }).length,
-    ]).toEqual([copy.goals.fields.noTodos, 1]);
+      screen.queryByRole("region", { name: copy.goals.todos }),
+      screen.getAllByRole("button", { name: copy.goals.addTodo }).length,
+    ]).toEqual([null, 1]);
   });
 
   it("a section of only spaces draws no heading", async () => {
     open({ ...BARE_GOAL, description: "  ", why: "\n", notes: " \n " });
     await screen.findByRole("heading", { level: 1, name: "Sample goal" });
-    expect(screen.queryAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
-      copy.goals.todos,
-    ]);
+    expect(screen.queryAllByRole("heading", { level: 2 })).toEqual([]);
   });
 
   it("names each life area of the goal under the title", async () => {

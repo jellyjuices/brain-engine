@@ -5,10 +5,10 @@ import type { GoalStep, GoalView } from "@shared/todos/index.ts";
 import { openSteps, titleAt } from "@/lib/notes/goals.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { AddTodoButton } from "./add-todo-button.tsx";
-import { GoalDetails } from "./goal-details.tsx";
-import { GoalFields } from "./goal-fields.tsx";
+import { editGoalField } from "./edit-goal-field.ts";
 import { GoalLinks } from "./goal-links.tsx";
 import { GoalSection } from "./goal-section.tsx";
+import { GoalText } from "./goal-text.tsx";
 import styles from "./goal.module.css";
 import { copy } from "@/content/index.ts";
 
@@ -42,21 +42,39 @@ export function GoalBody({ goal, notes }: GoalBodyProps) {
           <GoalProgress goal={goal} />
         </div>
       )}
-      <GoalFields goal={goal} notes={notes} />
-      <GoalSection title={copy.goals.todos} count={steps.length || undefined}>
-        {steps.length > 0 ? (
-          rows(steps)
-        ) : (
-          <p className={styles.empty}>{copy.goals.fields.noTodos}</p>
-        )}
+      {goal.description.trim() && (
+        <GoalSection title={copy.goals.about}>
+          <GoalText
+            label={copy.goals.fields.edit(copy.goals.about)}
+            onEdit={() => void editGoalField(goal, "description", notes)}
+          >
+            {goal.description}
+          </GoalText>
+        </GoalSection>
+      )}
+      {goal.why.trim() && (
+        <GoalSection title={copy.goals.why}>
+          <GoalText
+            label={copy.goals.fields.edit(copy.goals.why)}
+            onEdit={() => void editGoalField(goal, "why", notes)}
+          >
+            {goal.why}
+          </GoalText>
+        </GoalSection>
+      )}
+      {steps.length > 0 ? (
+        <GoalSection title={copy.goals.todos} count={steps.length}>
+          {rows(steps)}
+          <AddTodoButton path={goal.path} />
+        </GoalSection>
+      ) : (
         <AddTodoButton path={goal.path} />
-      </GoalSection>
+      )}
       {goal.targets.length > 0 && (
         <GoalSection title={copy.goals.targets} count={goal.targets.length}>
           {rows(goal.targets)}
         </GoalSection>
       )}
-      <GoalDetails goal={goal} notes={notes} />
       <GoalLinks goal={goal} />
     </div>
   );

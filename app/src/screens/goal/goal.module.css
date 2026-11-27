@@ -13,28 +13,19 @@
   padding-inline: var(--space-lg);
 }
 
-.empty {
+.text {
+  display: block;
+  width: 100%;
   margin: 0;
-  padding-inline: var(--space-lg);
-  color: var(--text-secondary);
+  padding: 0 var(--space-lg);
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
   font-size: var(--font-size-body-lg);
   line-height: var(--font-leading-relaxed);
-}
-
-.fields {
-  padding-inline: var(--space-lg);
-}
-
-.details {
-  display: grid;
-  gap: var(--space-md);
-  padding-inline: var(--space-lg);
-}
-
-.detailsActions {
-  display: flex;
-  gap: var(--space-md);
-  justify-content: flex-end;
+  text-align: start;
+  cursor: pointer;
 }
 
 .add {

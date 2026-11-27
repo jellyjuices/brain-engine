@@ -10,7 +10,6 @@ import { registerWrites } from "@/lib/sync/writes.ts";
 import { GoalScreen } from "@/screens/goal/goal.tsx";
 import { copy } from "@/content/index.ts";
 import { unlockTestVault } from "../../helpers.ts";
-import { typeInto } from "../../live-box.ts";
 import { reply } from "../../shell/shell-setup.tsx";
 import { SAMPLE_GOAL } from "../goals/goal-fixture.ts";
 
@@ -51,7 +50,7 @@ function sent(path: string) {
 
 async function openRow(user: ReturnType<typeof userEvent.setup>, label: string) {
   render(<GoalScreen />);
-  await user.click(await screen.findByRole("button", { name: new RegExp(`^${label}`) }));
+  await user.click(await screen.findByRole("button", { name: copy.goals.fields.edit(label) }));
 }
 
 describe("goal page fields", () => {
@@ -87,13 +86,16 @@ describe("goal page fields", () => {
     await vi.waitFor(() => expect(sent("/api/undo")).toEqual([{ id: UNDO_ID }]));
   });
 
-  it("the status menu sends the status that was tapped", async () => {
+  it("a tap on the title opens the name and Save sends the new name", async () => {
     const user = userEvent.setup();
-    await openRow(user, copy.goals.fields.status);
-    await user.click(await screen.findByRole("button", { name: "Later" }));
+    await openRow(user, copy.goals.fields.name);
+    const box = await screen.findByRole("textbox", { name: copy.goals.fields.name });
+    await user.clear(box);
+    await user.type(box, "Hike the sample ridge");
+    await user.click(screen.getByRole("button", { name: copy.common.save }));
     await vi.waitFor(() =>
       expect(sent("/api/goal-fields")).toEqual([
-        { path: "goals/sample-goal.md", base: SAMPLE_GOAL.hash, status: "later" },
+        { path: "goals/sample-goal.md", base: SAMPLE_GOAL.hash, title: "Hike the sample ridge" },
       ]),
     );
   });
@@ -138,8 +140,9 @@ describe("goal page fields", () => {
         : Promise.resolve(answer(url)),
     );
     const user = userEvent.setup();
-    await openRow(user, copy.goals.fields.status);
-    await user.click(await screen.findByRole("button", { name: "Later" }));
+    await openRow(user, copy.goals.why);
+    await user.type(await screen.findByRole("textbox", { name: copy.goals.why }), " Often.");
+    await user.click(screen.getByRole("button", { name: copy.common.save }));
     await vi.waitFor(() => expect(toastSnapshot()).toHaveLength(1));
     const [shown] = toastSnapshot();
     expect([shown?.message, shown?.actions.length]).toEqual([
@@ -155,60 +158,13 @@ describe("goal page fields", () => {
         : Promise.resolve(answer(url)),
     );
     const user = userEvent.setup();
-    await openRow(user, copy.goals.fields.when);
-    await user.type(
-      await screen.findByRole("textbox", { name: copy.goals.fields.when }),
-      "next year",
-    );
+    await openRow(user, copy.goals.about);
+    await user.type(await screen.findByRole("textbox", { name: copy.goals.about }), " Often.");
     await user.click(screen.getByRole("button", { name: copy.common.save }));
     await vi.waitFor(() => expect(toastSnapshot()).toHaveLength(1));
     expect([
       (await list()).map((i) => i.kind),
       toastSnapshot()[0]?.actions.map((a) => a.label),
     ]).toEqual([["goal-fields"], [copy.common.undo]]);
-  });
-});
-
-describe("goal page details", () => {
-  it("Add details opens the editor and Save sends the typed text", async () => {
-    server.mockImplementation((url: string) =>
-      url.startsWith("/api/goals/")
-        ? Promise.resolve(reply(200, { ...SAMPLE_GOAL, notes: "" }))
-        : Promise.resolve(answer(url)),
-    );
-    const user = userEvent.setup();
-    render(<GoalScreen />);
-    await user.click(await screen.findByRole("button", { name: copy.goals.fields.addDetails }));
-    typeInto(
-      await screen.findByRole("textbox", { name: copy.goals.fields.details }),
-      "Walk on Sundays",
-    );
-    await user.click(screen.getByRole("button", { name: copy.common.save }));
-    await vi.waitFor(() =>
-      expect(sent("/api/goal-fields")).toEqual([
-        { path: "goals/sample-goal.md", base: SAMPLE_GOAL.hash, notes: "Walk on Sundays" },
-      ]),
-    );
-  });
-
-  it("Cancel after typing asks before it leaves, and Keep editing stays", async () => {
-    const user = userEvent.setup();
-    render(<GoalScreen />);
-    await user.click(await screen.findByRole("button", { name: copy.goals.fields.editDetails }));
-    typeInto(
-      await screen.findByRole("textbox", { name: copy.goals.fields.details }),
-      "Something new",
-    );
-    await user.click(screen.getByRole("button", { name: copy.common.cancel }));
-    await user.click(await screen.findByRole("button", { name: copy.goals.fields.keepEditing }));
-    expect(screen.getByRole("textbox", { name: copy.goals.fields.details })).toBeInTheDocument();
-  });
-
-  it("Cancel with no change closes the editor", async () => {
-    const user = userEvent.setup();
-    render(<GoalScreen />);
-    await user.click(await screen.findByRole("button", { name: copy.goals.fields.editDetails }));
-    await user.click(await screen.findByRole("button", { name: copy.common.cancel }));
-    expect(screen.queryByRole("textbox", { name: copy.goals.fields.details })).toBeNull();
   });
 });
