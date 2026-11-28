@@ -82,6 +82,8 @@ Features the brain does not need yet. Start them only after every step above.
 | P5 | Visual sweep: the owner lists what looks off on a small screen, and agents fix it with `build-ui` | Small each | owner list |
 | P16 | A to-do typed with a date or `@Name` in its words is saved as plain text. The app now reads them for show (`inlineParts`), but the save path should write real `· due` and `· with` tokens. Find which path keeps them raw | Small | none |
 | P17 | After Delete on a note page, "Note not on this device yet" may flash while the app goes back | Small | none |
+| P18 | Toast pile: the front toast is always on top; toasts behind are solid, not see-through; their shapes and icons do not glitch | Small | none |
+| P19 | A toast's middle text (not the icon, not Undo) opens the note it names, through a `href` option on `toast()` | Small | none |
 
 ## Track S: Sorting
 
@@ -102,7 +104,7 @@ Features the brain does not need yet. Start them only after every step above.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| S8 | App: Move and change tag on a filed line, from a note page and from the toast after a sort | Medium | none |
+| S8 | App: Move and Manage tags on a filed line, from a note page and from the toast after a sort. Mock A1 and A2 approved. Manage tags is a multi-pick: with no search, picked tags come first; while typing, results keep search order with picked ones ticked; the last row is "Add <typed words> as a tag". The search placeholder fits the list it searches | Medium | none |
 | S5 | Hit-rate check on the real brain | Small | owner runs it |
 | S6 | Meaning search on a device, once `embedQuery` is real | Medium | none |
 | S7 | Shared core: raise `MIN_NAME` in `engine/shared/sort/names.ts` from 2 to 3, to match the app chips | Small | owner yes |
