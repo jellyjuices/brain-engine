@@ -5,9 +5,9 @@ import { loadAll, readNote } from "../core/files.ts";
 import { type Note, nowStamp } from "../core/notes.ts";
 import type { GroupItem, Job } from "../interface/api-types-jobs.ts";
 import { countOf } from "./group.ts";
-import { filedItems, splitDone } from "./group-file.ts";
+import { fileDone, filedItems } from "./group-file.ts";
 import { type Plan, writePlan } from "./plan.ts";
-import { asksAt, findJob, isClosed, saveJob, undoneIds } from "./store.ts";
+import { asksAt, findJob, groupAsk, isClosed, saveJob, undoneIds } from "./store.ts";
 import { isPrivate, subjectPaths } from "./subjects.ts";
 
 export interface Kept {
@@ -29,7 +29,8 @@ function checkInto(notes: readonly Note[], items: readonly GroupItem[], source: 
 }
 
 function checkStill(root: string, job: Job, items: readonly GroupItem[]): void {
-  if (items.length && job.kind === "split" && !asksAt(root, job.note).includes("split")) throw new Error("This was sorted already. Nothing was filed.");
+  const ask = groupAsk(job.kind);
+  if (items.length && ask && !asksAt(root, job.note).includes(ask)) throw new Error(`This was ${ask === "split" ? "sorted" : "done"} already. Nothing was filed.`);
 }
 
 const countsOf = (items: readonly GroupItem[]) => ({ todos: countOf(items, "todo"), facts: countOf(items, "fact"), notes: countOf(items, "note"), check: items.filter((i) => i.check).length });
@@ -44,7 +45,7 @@ function planFor(root: string, job: Job, items: readonly GroupItem[], drafts: re
   checkStill(root, job, items);
   const source = sourceOf(root, job);
   const files = filedItems(notes, items, job.by ?? "helper", source);
-  const done = job.kind === "split" && source ? splitDone(source) : undefined;
+  const done = groupAsk(job.kind) && source ? fileDone(job.kind, source) : undefined;
   const all = done ? [...files, done] : files;
   return all.length ? { msg: `${job.kind} ${job.id}: kept ${items.length} from ${job.note}`, files: all, counts: countsOf(items) } : undefined;
 }
@@ -78,8 +79,8 @@ export function keepItems(root: string, job: Job, ids: readonly string[], moves:
 }
 
 export function closeEmpty(root: string, job: Job): Partial<Job> {
-  const source = job.kind === "split" ? sourceOf(root, job) : undefined;
-  const done = source && splitDone(source);
-  const out = done ? writePlan(root, { msg: `split ${job.id}: nothing found in ${job.note}`, files: [done], counts: {} }) : undefined;
+  const source = groupAsk(job.kind) ? sourceOf(root, job) : undefined;
+  const done = source && fileDone(job.kind, source);
+  const out = done ? writePlan(root, { msg: `${job.kind} ${job.id}: nothing found in ${job.note}`, files: [done], counts: {} }) : undefined;
   return { closed: nowStamp(), ...(out?.undo_id && { undo_id: out.undo_id }) };
 }

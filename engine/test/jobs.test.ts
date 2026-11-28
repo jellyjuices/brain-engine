@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { fakeHelper, helperOff, helperOn, MODEL } from "./helper-fake.ts";
+import { fakeHelper, helperOff, helperOn } from "./helper-fake.ts";
 import { issueAgentToken } from "../src/interface/server-agent.ts";
 import { idleJobs, KINDS, startJobs } from "../src/helper/worker.ts";
 import { findJob, listJobs, pruneJobs } from "../src/helper/store.ts";
@@ -93,18 +93,6 @@ test("a working job is waiting again after a restart", () => {
   const job = seedJob(root, { state: "working", started: "2026-11-20T09:01:00" });
   startJobs(root);
   assert.equal(findJob(root, job.id)?.state, "waiting");
-});
-
-test("the worker fails a kind that is not built yet and unloads the model after", async (t) => {
-  const fake = await fakeHelper();
-  t.after(fake.close);
-  helperOn(fake.url);
-  const root = apiBrain();
-  const note = seedFileNote(root, "shed-plan", ["enrich"]);
-  startJobs(root);
-  await idleJobs(root);
-  const [job] = listJobs(root);
-  assert.deepEqual([job.note, job.state, job.reason, job.by, fake.seen.map((s) => s.body.keep_alive)], [note, "failed", "This kind is not built yet.", MODEL, [0]]);
 });
 
 test("a job whose ask is gone is done by another helper", async (t) => {

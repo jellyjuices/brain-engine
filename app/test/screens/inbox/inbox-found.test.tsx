@@ -15,6 +15,8 @@ import {
   answerGroup,
   capture,
   emptyOutbox,
+  ENRICH_ID,
+  enrichGroup,
   ENTRY,
   groupsServer,
   HEAVY,
@@ -101,6 +103,29 @@ describe("Inbox rows for what the helper reads", () => {
       await waitFor(() => expect(rowOf(title)).toHaveTextContent(words));
     },
   );
+
+  it("shows a ready enrich group as a row for the file that opens the check screen", async () => {
+    groupsServer({ helper: "on", groups: [enrichGroup()] });
+    await draw();
+
+    const link = await screen.findByRole("link", { name: /Found 1 note for this file/ });
+
+    expect([link.textContent, link.getAttribute("href")]).toEqual([
+      "Shed planFound 1 note for this file",
+      `/check/${ENRICH_ID}`,
+    ]);
+  });
+
+  it("shows no row for an enrich group that found nothing", async () => {
+    groupsServer({ helper: "on", groups: [enrichGroup({ items: [] })] });
+    await draw([
+      capture("inbox/2026-11-25-card.md", "Pick up a birthday card", "2026-11-25T09:00:00Z"),
+    ]);
+
+    await screen.findByText("Pick up a birthday card");
+
+    expect(screen.queryByText("Shed plan")).toBeNull();
+  });
 
   it("marks a reading row busy, with no state dot", async () => {
     groupsServer({ helper: "on", groups: [splitGroup({ state: "working", items: undefined })] });

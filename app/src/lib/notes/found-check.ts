@@ -104,7 +104,9 @@ export function keepPayload(group: Group, draft: CheckDraft, items: CheckItem[])
 
 export function sourceLine(group: Group, notes: StoredNote[]): string {
   const { note, title, question } = group.source;
-  if (group.kind !== "split") return copy.found.answerSource(question ?? title, dayOf(group.made));
+  if (group.kind === "intake_summary")
+    return copy.found.answerSource(question ?? title, dayOf(group.made));
+  if (group.kind === "enrich") return copy.found.fileSource(title, dayOf(group.made));
   const date = notes.find((n) => n.path === note)?.meta.date;
   const day = dayOf(typeof date === "string" ? date : group.made);
   return note.startsWith("journal/")

@@ -24,7 +24,7 @@ export interface GroupSource {
 
 export interface Group {
   id: string;
-  kind: "split" | "intake_summary";
+  kind: "split" | "enrich" | "intake_summary";
   source: GroupSource;
   state: GroupState;
   run: number;

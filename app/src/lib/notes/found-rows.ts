@@ -15,7 +15,7 @@ export type FoundState = "reading" | "ready" | "failed" | "waits";
 
 export interface Found {
   key: string;
-  source: "journal" | "answer";
+  source: "journal" | "answer" | "file";
   title: string;
   path: string;
   at: string;
@@ -79,11 +79,11 @@ function journalRow(n: StoredNote, g: Group | undefined, helperOn: boolean): Fou
   };
 }
 
-function answerRow(g: Group): Found {
-  const title = g.source.question ?? g.source.title;
+function groupRow(g: Group, source: "answer" | "file"): Found {
+  const title = source === "answer" ? (g.source.question ?? g.source.title) : g.source.title;
   return {
     key: g.id,
-    source: "answer",
+    source,
     title,
     path: g.source.note,
     at: g.made,
@@ -109,11 +109,12 @@ export function foundRows(
   const journals = notes
     .filter(isWaitingJournal)
     .map((n) => journalRow(n, splits.get(n.path), helperOn));
-  const answers = groups
+  const live = groups.filter((g) => helperOn || g.state === "ready");
+  const answers = live
     .filter((g) => g.kind === "intake_summary" && g.source.line !== undefined)
-    .filter((g) => helperOn || g.state === "ready")
-    .map(answerRow);
-  return [...journals, ...answers].filter((row) => shown(row, hidden));
+    .map((g) => groupRow(g, "answer"));
+  const files = live.filter((g) => g.kind === "enrich").map((g) => groupRow(g, "file"));
+  return [...journals, ...answers, ...files].filter((row) => shown(row, hidden));
 }
 
 export function inboxRows(notes: StoredNote[], found: Found[]): InboxRow[] {

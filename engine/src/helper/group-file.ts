@@ -2,13 +2,11 @@ import { posix } from "node:path";
 import { appendToSection, LOOPS_HEADING, newTodoLine, NOTES_HEADING, SEP, type TodoPatch } from "../../shared/line/index.ts";
 import { whenFrom } from "../capture/file.ts";
 import { dump, type Note, titleOf, today } from "../core/notes.ts";
-import type { GroupItem } from "../interface/api-types-jobs.ts";
+import type { GroupItem, JobKind } from "../interface/api-types-jobs.ts";
 import { byToken, oneLine } from "./mark.ts";
 import type { PlanFile } from "./plan.ts";
 import { isWaitingJournal, noteAsks } from "./store.ts";
 import { isPrivate } from "./subjects.ts";
-
-const ASK = "split";
 
 function whenPatch(word: string | undefined): TodoPatch {
   const when = word ? whenFrom(word) : undefined;
@@ -44,13 +42,14 @@ export function filedItems(notes: readonly Note[], items: readonly GroupItem[], 
   return [...bodies].map(([path, body]) => ({ path, text: dump(byPath.get(path)!.meta, body) }));
 }
 
-function fileAskOff(source: Note): PlanFile | undefined {
-  if (!noteAsks(source).includes(ASK)) return undefined;
-  const asks = noteAsks(source).filter((a) => a !== ASK);
+export function askOff(source: Note, ask: string, body = source.body): PlanFile | undefined {
+  if (!noteAsks(source).includes(ask)) return undefined;
+  const asks = noteAsks(source).filter((a) => a !== ask);
   const meta = Object.fromEntries(Object.entries(source.meta).filter(([k]) => k !== "asks"));
-  return { path: source.path, text: dump(asks.length ? { ...meta, asks } : meta, source.body) };
+  return { path: source.path, text: dump(asks.length ? { ...meta, asks } : meta, body) };
 }
 
-export function splitDone(source: Note): PlanFile | undefined {
-  return isWaitingJournal(source) ? { path: source.path, text: dump({ ...source.meta, sorted: today() }, source.body) } : fileAskOff(source);
+export function fileDone(kind: JobKind, source: Note): PlanFile | undefined {
+  if (kind === "enrich") return askOff(source, "enrich");
+  return isWaitingJournal(source) ? { path: source.path, text: dump({ ...source.meta, sorted: today() }, source.body) } : askOff(source, "split");
 }

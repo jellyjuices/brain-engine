@@ -10,6 +10,8 @@ export const ASK_KIND: Record<string, JobKind> = { split: "split", enrich: "enri
 const ID = /^[0-9a-f]{8}$/;
 const KEEP_DAYS = 30;
 
+export const groupAsk = (kind: JobKind): "split" | "enrich" | undefined => (kind === "split" || kind === "enrich" ? kind : undefined);
+
 export function askOf(kind: JobKind): string | undefined {
   return Object.keys(ASK_KIND).find((a) => ASK_KIND[a] === kind);
 }

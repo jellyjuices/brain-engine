@@ -85,6 +85,33 @@ export function splitGroup(over: Partial<Group> = {}): Group {
   };
 }
 
+export const ENRICH_ID = "3f9a1b7d";
+export const SHED_FILE = "resources/shed-plan.md";
+
+export function enrichGroup(over: Partial<Group> = {}): Group {
+  return {
+    id: ENRICH_ID,
+    kind: "enrich",
+    source: { note: SHED_FILE, title: "Shed plan" },
+    state: "ready",
+    run: 1,
+    made: "2026-11-26T10:00:00",
+    by: "sample-model:7b",
+    items: [
+      {
+        id: FACT_ID,
+        kind: "fact",
+        text: "The river path is lit until 9",
+        into: park.path,
+        subject: "Riverside Park",
+        check: false,
+        from: "Walked the river path after work.",
+      },
+    ],
+    ...over,
+  };
+}
+
 export function answerGroup(over: Partial<Group> = {}): Group {
   return {
     id: ANSWER_ID,

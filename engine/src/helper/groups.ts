@@ -6,14 +6,19 @@ import { titleOf } from "../core/notes.ts";
 import type { UnsortedItem } from "../interface/api-types.ts";
 import type { Group, GroupSource, GroupState, Job } from "../interface/api-types-jobs.ts";
 import { type Answer, savedAnswers } from "./answers.ts";
-import { asksAt, isClosed, listJobs, undoneIds } from "./store.ts";
+import { asksAt, groupAsk, isClosed, listJobs, undoneIds } from "./store.ts";
 
-const GROUP_KINDS: readonly string[] = ["split", "intake_summary"];
+const GROUP_KINDS: readonly string[] = ["split", "enrich", "intake_summary"];
 
 export const isGroupJob = (job: Job) => GROUP_KINDS.includes(job.kind);
 
+const stillAsked = (root: string, job: Job) => {
+  const ask = groupAsk(job.kind);
+  return !ask || asksAt(root, job.note).includes(ask);
+};
+
 const isOpen = (root: string, job: Job, undone: ReadonlySet<string>) =>
-  isGroupJob(job) && !isClosed(job, undone) && (job.state !== "done" || !!job.items) && (job.kind !== "split" || asksAt(root, job.note).includes("split"));
+  isGroupJob(job) && !isClosed(job, undone) && (job.state !== "done" || !!job.items) && stillAsked(root, job);
 
 const stateOf = (job: Job): GroupState => (job.state === "done" ? "ready" : job.state);
 

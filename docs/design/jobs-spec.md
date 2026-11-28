@@ -54,8 +54,8 @@ Each item has a stable `id` (a hash of its kind, subject, text, `when` and `abou
 | Kind | Reads | Plan | `max_tokens`, temperature |
 | --- | --- | --- | --- |
 | `split` | The file or journal body. Up to 300 subjects (path, type, title, aliases) that rules-first matching finds in the text, plus General. Only subject types, never `me/` or the source itself | Bits, each a to-do or fact with its subject. No match or unsure: best guess plus `· check` | 4000, 0.2 |
-| `enrich` | The file body. Up to 10 notes the text names, each body cut to 2 KB | Facts under each named note, linking back to the file. Not built yet | 3000, 0.2 |
-| `questions` (the `intake` ask) | The file body and the lens list | A `# Intake` list on the file note, at most 12 questions. Not built yet | 1500, 0.5 |
+| `enrich` | The file body. Up to 10 notes the text names, each body cut to 2 KB | Fact items for a check screen, like `split`. A kept fact is a dated `# Notes` line under its note, linking back to the file. A keep takes the `enrich` ask off | 3000, 0.2 |
+| `questions` (the `intake` ask) | The file body and the lens list | A `# Intake` list on the file note, at most 12 questions, written at once with the `intake` ask taken off, in one change. Each line is `- <question> · lens <slug> · by <model>` | 1500, 0.5 |
 | `intake_summary` | One saved answer: the question and the raw answer for a `full` lens, the line only for `headline`. Privacy is read when the job runs. Subjects as for `split`, never in `me/` | To-dos, facts, notes and goal ideas, each with its subject, from that one answer | 1500, 0.3 |
 
 JSON schemas, all `additionalProperties: false`:

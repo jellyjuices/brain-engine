@@ -6,20 +6,24 @@ import { kindLook } from "@/lib/notes/kinds.ts";
 import { noteHref } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
 
+const LOOKS = { journal: "journal", answer: "intake", file: "file" } as const;
+
 export function FoundRow({ found }: { found: Found }) {
   const { run } = useGuarded();
-  const look = kindLook(found.source === "journal" ? "journal" : "intake");
+  const look = kindLook(LOOKS[found.source]);
   const group = found.group;
-  if (found.state === "ready" && group)
+  if (found.state === "ready" && group) {
+    const counts = sectionCounts(group.items ?? []);
     return (
       <ListRow
         {...look}
         title={found.title}
-        sub={copy.found.summary(sectionCounts(group.items ?? []))}
+        sub={found.source === "file" ? copy.found.forFile(counts) : copy.found.summary(counts)}
         mark={copy.found.ready}
         href={checkHref(group.id)}
       />
     );
+  }
   if (found.state === "failed" && group)
     return (
       <ListRow

@@ -10,9 +10,15 @@ export const isPrivate = (path: string) => path.startsWith("me/");
 
 export const subjectPaths = (notes: readonly Note[]) => notes.filter((n) => isSubject(n) && !isPrivate(n.path)).map((n) => n.path);
 
-export function subjectsFor(notes: readonly Note[], text: string, except?: string): SortSubject[] {
+function openSubjects(notes: readonly Note[], except?: string): SortSubject[] {
   const real = new Set(subjectPaths(notes));
-  const open = sortSubjects(notes).filter((s) => s.path !== except && real.has(s.path));
+  return sortSubjects(notes).filter((s) => s.path !== except && real.has(s.path));
+}
+
+export const namedSubjects = (notes: readonly Note[], text: string, except: string, limit: number) => subjectsNamed(openSubjects(notes, except), text).slice(0, limit);
+
+export function subjectsFor(notes: readonly Note[], text: string, except?: string): SortSubject[] {
+  const open = openSubjects(notes, except);
   const named = subjectsNamed(open, text).slice(0, MAX_SUBJECTS);
   const general = open.find((s) => s.path === GENERAL);
   return general && !named.includes(general) ? [...named, general] : named;

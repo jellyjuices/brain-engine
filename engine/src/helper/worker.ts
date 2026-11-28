@@ -2,11 +2,13 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { loadAll } from "../core/files.ts";
 import { nowStamp } from "../core/notes.ts";
-import { JOB_KINDS, type Job, type JobKind } from "../interface/api-types-jobs.ts";
+import type { Job, JobKind } from "../interface/api-types-jobs.ts";
 import { helperConfig } from "./config.ts";
 import type { Proposal } from "./group.ts";
+import { runEnrich } from "./enrich.ts";
 import { closeEmpty } from "./keep.ts";
 import { type Plan, writePlan } from "./plan.ts";
+import { runQuestions } from "./questions.ts";
 import { HelperError, REASONS, unload } from "./runner.ts";
 import { runSplit } from "./split.ts";
 import { ASK_KIND, askOf, asksAt, findJob, nextJob, noteAsks, pairJob, pruneJobs, queueJob, recoverJobs, requeueJob, saveJob } from "./store.ts";
@@ -14,11 +16,7 @@ import { runSummary } from "./summary.ts";
 
 export type KindRun = (root: string, job: Job, signal: AbortSignal) => Promise<Plan | Proposal>;
 
-const NOT_BUILT = "This kind is not built yet.";
-
-const notBuilt: KindRun = () => Promise.reject(new Error(NOT_BUILT));
-
-export const KINDS = { ...Object.fromEntries(JOB_KINDS.map((k) => [k, notBuilt])), split: runSplit, intake_summary: runSummary } as Record<JobKind, KindRun>;
+export const KINDS: Record<JobKind, KindRun> = { split: runSplit, enrich: runEnrich, questions: runQuestions, intake_summary: runSummary };
 
 interface Worker {
   started: boolean;
@@ -55,7 +53,7 @@ function stillAsked(root: string, job: Job): boolean {
 
 function reasonOf(e: unknown): string {
   if (e instanceof HelperError) return e.message;
-  return e instanceof Error && e.message === NOT_BUILT ? NOT_BUILT : "Something went wrong.";
+  return "Something went wrong.";
 }
 
 function held(root: string, job: Job, p: Proposal): Partial<Job> {

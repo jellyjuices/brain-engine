@@ -14,6 +14,8 @@ import {
   ANSWER_ID,
   answerGroup,
   emptyOutbox,
+  ENRICH_ID,
+  enrichGroup,
   FACT_ID,
   groupsServer,
   heldReply,
@@ -198,6 +200,35 @@ describe("the 9-8-8 line on the check screen", () => {
     await open(ANSWER_ID);
 
     expect(screen.queryAllByRole("link", { name: /9-8-8/ })).toHaveLength(links);
+  });
+});
+
+describe("the check screen for an enrich group", () => {
+  it("says the facts were found in the file", async () => {
+    groupsServer({ helper: "on", groups: [enrichGroup()] });
+
+    await open(ENRICH_ID);
+
+    expect(screen.getByText(/Found in/).textContent).toBe(
+      "Found in “Shed plan”, Thu Nov 26. Each goes to the subject shown.",
+    );
+  });
+
+  it("sends the keep with no journal note", async () => {
+    const user = userEvent.setup();
+    const server = groupsServer({ helper: "on", groups: [enrichGroup()] });
+    server.on("/api/groups/keep", () =>
+      Response.json({ group: ENRICH_ID, kept: 1, goal_ideas: [] }),
+    );
+    await open(ENRICH_ID);
+
+    await user.click(screen.getByRole("button", { name: "Add 1 to Riverside Park" }));
+
+    await waitFor(() =>
+      expect(server.sent("/api/groups/keep")).toEqual([
+        { id: ENRICH_ID, run: 1, keep: [FACT_ID], into: {} },
+      ]),
+    );
   });
 });
 

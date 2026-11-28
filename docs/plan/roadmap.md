@@ -49,7 +49,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 ## Next, in order
 
-1. R3. 2. R2c (owner picked the one-banner mock, A2, with a Decline button). 3. P6. 4. R4. 5. S8. 6. U1 to U4, then E, then R1 when the owner says go. 7. U6, goals rethought, last. 8. V2.
+1. R2c (owner picked the one-banner mock, A2, with a Decline button). 2. P6. 3. R4. 4. S8. 5. U1 to U4, then E, then R1 when the owner says go. 7. U6, goals rethought, last. 8. V2.
 
 ## V2
 
@@ -139,9 +139,8 @@ Features the brain does not need yet. Start them only after every step above.
 | --- | --- | --- | --- |
 | R1 | Tunnel check from outside | Small | owner says go |
 | R2c | Goals tab: a kept goal idea waits there for the owner's yes, then becomes a goal. Today it is only stored on the closed job | Medium | `design-mock` first |
-| R3 | Home helper job kinds `enrich` and `questions`, as plans in `KINDS` in `helper/worker.ts`. Reuse `keepQuoted` and the per-line `· by` mark from `split`. Spec step 4 | Medium | none |
 | R3c | A model per job: a small model kept loaded for quick jobs, the large one loaded on demand for split and enrich. Config lines, not code | Small | owner yes |
-| R4 | Intake in the app, on server steps, plus file page job states. Steps 6 to 8 of [jobs-spec.md](../design/jobs-spec.md). A file page uses the same reading words as its Inbox row | Large | R3 |
+| R4 | Intake in the app, on server steps, plus file page job states. Steps 6 to 8 of [jobs-spec.md](../design/jobs-spec.md). A file page uses the same reading words as its Inbox row, and shows `enrich` groups too (`FileSplitRow` shows only `split` today) | Large | none |
 | R5 | Remove `brain intake` and `brain thread`. Update `AGENTS.md`, `brain-cli.md`, CLI help; run `brain migrate` | Small | R4 |
 | R6 | Start the server on demand (optional) | Medium | owner wants it |
 

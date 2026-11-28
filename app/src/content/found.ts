@@ -21,6 +21,10 @@ function phrase(section: Section, n: number, first: boolean): string {
   return first ? `new ${many}` : many;
 }
 
+function summed(counts: Counts): string {
+  return counts.map(([s, n]) => `${n} ${WORDS[s][n === 1 ? 0 : 1]}`).join(", ");
+}
+
 export const found = {
   reading: "Finding to-dos and notes",
   failed: "Could not read. Tap to try again.",
@@ -28,8 +32,8 @@ export const found = {
   ready: "Ready to sort",
   notRunning: "The helper is not running on your home server.",
   older: (n: number) => `Find to-dos and notes in ${n} older ${n === 1 ? "answer" : "answers"}`,
-  summary: (counts: Counts) =>
-    counts.map(([s, n]) => `${n} ${WORDS[s][n === 1 ? 0 : 1]}`).join(", "),
+  summary: summed,
+  forFile: (counts: Counts) => `Found ${summed(counts)} for this file`,
   title: (counts: Counts) =>
     counts.length
       ? `Add ${joined(counts.map(([s, n], i) => phrase(s, n, i === 0)))}?`

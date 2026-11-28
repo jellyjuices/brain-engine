@@ -11,7 +11,7 @@ export type {
   QueueGroupsResponse,
 } from "../../shared/groups/index.ts";
 
-export const JOB_KINDS = ["split", "enrich", "questions", "intake_summary"] as const;
+const JOB_KINDS = ["split", "enrich", "questions", "intake_summary"] as const;
 export type JobKind = (typeof JOB_KINDS)[number];
 export type JobState = "waiting" | "working" | "done" | "failed";
 
