@@ -14,6 +14,8 @@ Work is split into tracks. Each track has five parts:
 
 A track is done when every "Done when" line is true. Then delete the track. Git keeps the history.
 
+Keep this file short. Delete a step the moment it lands. "Now" is at most 3 lines: only what a builder needs and cannot read in the code. Never a story of what was done.
+
 The "Done when" lists work like the rubrics in [Anthropic's guide to defining done for agents](https://platform.claude.com/docs/en/managed-agents/define-outcomes): each line is one clear check, scored on its own.
 
 - **To brief a subagent**: give it the step, the track's intent and its "Done when" lines.
@@ -73,7 +75,7 @@ Features the brain does not need yet. Start them only after every step above.
 
 **Limits:** design tokens only. Shared parts from `app/src/components/`. Owner words only.
 
-**Now:** the first three "Done when" lines are true in code. To-do rows take `surface` from every caller. Subject chips need a whole name of 3+ letters or a sure guess, and skip the word still being typed. Format buttons are ghost at rest and pressed while on. The owner has not yet checked them on a small screen. Data loss fixes are in: keeping the server's version of a note asks first; inbox delete and note edit have Undo that also restores the device's copy; an offline write keeps Undo. `saveFlow` shows Undo only when the server returns an undo id, or while the write is queued. Every toast names where the change went. Every screen that reads data has loading, empty, error and offline states through one `EmptyState` part. A sent to-do shows in Inbox at once, with "Sending" or "Waiting for a signal" until the server has it. A refused change stays on the device under "Unable to sync notes", with Delete, Try again and Force push (`/api/force-push`). Ticking a goal target uses `/api/cross-off`, with Undo. On the goal page a tap on the title, About, Why or When edits it through `POST /api/goal-fields`, which needs the `base` hash and answers 409 on a stale one; a goal's to-dos tick off there with Undo. The route also takes status and life areas, which the app does not send yet. The note page editor and the Add boxes share one live text hook, one box and one tool bar ([one-editor-spec.md](../design/one-editor-spec.md)).
+**Now:** every "Done when" line is true in code except the owner's small-screen check. Writes go through `saveFlow` (toast names the place, Undo, offline queue). Goal fields save through `POST /api/goal-fields` with a `base` hash.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
@@ -95,7 +97,7 @@ Features the brain does not need yet. Start them only after every step above.
 
 **Limits:** no AI needed to sort. A sort writes one log entry. An unsure filing carries `· check`.
 
-**Now:** the shared core is in `engine/shared/sort/`: named subjects first, then the nearest subject by words. The app sends every add with `hold`, and `brain pull` holds every relay add too, so all device adds wait in Inbox. The Inbox banner opens the `inbox` screen, one sheet per row. The engine has `GET /api/sorted`, `POST /api/move-line` and `POST /api/retag`, logged and undoable; the app does not use them yet. A move teaches the sorter: `moveLine` writes a lesson to `.sort-learned` in the brain folder, in the same logged change, and `guessFor` in `engine/src/sort/guess.ts` returns it as `how: "learned"`. `GET /api/unsorted` gives each capture the server's guess, lessons included, cached until the capture, a subject or the lessons change. Agents get no guess. Inbox uses the server's guess when it has one for a live note, and the device's own guess with no signal.
+**Now:** core in `engine/shared/sort/`. Every device add waits in Inbox (`hold`). `GET /api/sorted`, `POST /api/move-line` and `POST /api/retag` exist, logged and undoable; the app does not use them yet. A move teaches the sorter (`.sort-learned`, `guessFor`).
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
@@ -132,7 +134,7 @@ Features the brain does not need yet. Start them only after every step above.
 
 **Limits:** no paid AI. No background Claude runs. Privacy rules enforced in the server. A helper never speaks first.
 
-**Now:** 27 MCP tools at `/mcp`, tools only, agent token, rate limit. The intake runs as `brain intake` and `brain thread` in a Claude chat. The design is in [jobs-spec.md](../design/jobs-spec.md), with the owner's picks: a split waits on a check screen (R2b), no follow-up questions in v1, jobs run at once, goal ideas at the end. Spec steps 1 and 2 are built in `engine/src/helper/`: config (off unless `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL` are set, loopback only), the runner (OpenAI-compatible `/v1`, which honours `keep_alive` and `think: false`), the job store, one worker, and the job routes. The `split` kind works. A kind returns a plan, and the worker writes it in one change only if the job was not stopped. Each helper line carries `· by <model>`, and an owner's note is never marked whole as `generated`. `setup.sh` asks about the home helper once, `docs/phone-setup.md` has its section, and `brain check` says why a non-loopback address keeps it off. A split and a saved intake answer wait as a group until the owner checks it: `GET /api/groups`, `POST /api/groups/keep` (one change, with Undo) and `POST /api/groups/queue` for older answers. A kept goal idea is stored as `goal_ideas` on the closed job. In the app, Inbox shows a row for each journal entry and intake answer in every state, and a ready row opens the check screen at `/check/<id>` ([found-check-spec.md](../design/found-check-spec.md)).
+**Now:** design in [jobs-spec.md](../design/jobs-spec.md). Spec steps 1 and 2 are in `engine/src/helper/`: config (off unless `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL`, loopback only), runner, job store, one worker, routes, and the `split` kind. Found bits wait as a group on the check screen (`/check/<id>`, [found-check-spec.md](../design/found-check-spec.md)). A kept goal idea is stored as `goal_ideas` on the closed job. Intake still runs as `brain intake` in a Claude chat.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
