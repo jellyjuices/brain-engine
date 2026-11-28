@@ -127,17 +127,15 @@ describe("Inbox guess from the server", () => {
     expect(await screen.findByText(copy.sort.sortTo("Cycling"))).toBeInTheDocument();
   });
 
-  it("shows the reloaded guess on the other rows after a sort", async () => {
+  it("moves the same sheet to the next row with its own server guess after a sort", async () => {
     await putNotes([polish]);
-    serverSays({ [WAX_PATH]: GARAGE, [POLISH_PATH]: GARAGE }, { [POLISH_PATH]: CYCLING });
+    serverSays({ [WAX_PATH]: GARAGE, [POLISH_PATH]: CYCLING });
     render(<InboxScreen />);
     await waitFor(() => expect(serverGuesses().size).toBe(2));
     const user = await openRow(WAX);
     await user.click(await screen.findByText(copy.sort.sortTo("Garage")));
 
-    await waitFor(() => expect(serverGuesses().get(POLISH_PATH)).toBe(CYCLING));
-    await user.click(await screen.findByText(POLISH));
-
     expect(await screen.findByText(copy.sort.sortTo("Cycling"))).toBeInTheDocument();
+    expect(screen.getByText(/2 of 2/)).toBeInTheDocument();
   });
 });

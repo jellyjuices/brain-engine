@@ -42,7 +42,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Type a value: `TextField`. Long text: `TextArea`. Search: `SearchInput`. Search with suggestions: `Combobox`. Never a new search box.
 - Pick a note, person or tag: `SearchList`. In a sheet: `pickNote()`, `pickTag()`. In another sheet: `PickField`.
 - Pick a day: `DateField` in a form, `Calendar` alone. Say when: `WhenPicker`. Ask for a birthday: `birthdaySheet()`.
-- Change a to-do or sort a capture: `todoSheet()`, `inboxSheet()`, `sortSheet()`.
+- Change a to-do or sort a capture: `todoSheet()`, `inboxSheet()`. Sort the Inbox row after row in one sheet: `sortRunSheet()` through `sortInbox()` in `flows/sort-run-flow.ts`.
 - Suggest a note while typing `@` or `#`: `MentionSuggestions` with `useMentions()`. A person named in text: `Mention`.
 - Note text: `Markdown`. Subject summary on a note: `SubjectCard`. Fact on a note: `Fact`, `AddFact`.
 - Pull down to refresh: `PullToRefresh`. Sync state line: `SyncStatus`. Bottom tabs: `TabBar`. Padded box: `Panel`. Load a text file: `FilePicker`.

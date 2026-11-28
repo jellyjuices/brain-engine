@@ -36,6 +36,8 @@ export const sort = {
   alreadyName: (name: string) => `To-dos and notes that already name ${name}.`,
   addCount: (count: number, name: string) => `Add ${count} to ${name}`,
   skip: "Skip",
+  progress: (position: number, total: number) => `${position} of ${total}`,
+  allSorted: "All sorted",
   todo: "to-do",
   addKnown: (name: string, titles: string[]) =>
     titles.length === 1

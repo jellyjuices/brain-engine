@@ -1,8 +1,6 @@
 import { fold } from "@shared/search/index.ts";
-import { pickSortSubject } from "@/components/picker-sheet/subject-picker-sheet.tsx";
-import { sortSheet } from "@/components/sort-sheet/sort-sheet.tsx";
+import type { SubjectPick } from "@/components/picker-sheet/subject-picker-sheet.tsx";
 import { clip, inboxText } from "@/lib/notes/capture.ts";
-import { bestHome } from "@/lib/notes/home-guess.ts";
 import { inboxSheet, type InboxStep } from "@/components/inbox-sheet/inbox-sheet.tsx";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { getNote, putNotes } from "@/lib/storage/store.ts";
@@ -56,43 +54,26 @@ export function archiveInboxItem(
   );
 }
 
-export async function sortCapture(
+export function deleteCapture(item: StoredNote): Promise<boolean> {
+  return saveFlow(() => queueInboxDrop(item.path), deletedText(item), true, bringBack(item));
+}
+
+export function sortedIntoPick(
   item: StoredNote,
   notes: StoredNote[],
-  serverInto?: string,
-): Promise<void> {
-  const text = inboxText(item);
-  const guess = bestHome(notes, text, serverInto);
-  const choice = await sortSheet(text, guess);
-  if (!choice) return;
-  if (choice === "open") {
-    go(noteHref(item.path));
-    return;
-  }
-  if (choice === "archive") {
-    await saveFlow(() => queueInboxDrop(item.path), deletedText(item), true, bringBack(item));
-    return;
-  }
-  const pick =
-    choice === "guess" && guess ? { note: guess } : await pickSortSubject(copy.sort.pickSubject);
-  if (!pick) return;
-  if ("note" in pick) {
-    await sortedInto(item, pick.note);
-    return;
-  }
+  pick: SubjectPick,
+): Promise<boolean> {
+  if ("note" in pick) return sortedInto(item, pick.note);
   const same = sameSubject(notes, pick.type, pick.name);
-  if (same) {
-    await sortedInto(item, same);
-    return;
-  }
-  await saveFlow(
+  if (same) return sortedInto(item, same);
+  return saveFlow(
     () => queueSortNew(item.path, pick.type, pick.name, "someday"),
     copy.sort.addedTo(pick.name),
     true,
   );
 }
 
-function sortedInto(item: StoredNote, into: StoredNote): Promise<boolean> {
+export function sortedInto(item: StoredNote, into: StoredNote): Promise<boolean> {
   return saveFlow(
     () => queueSort(item.path, into.path, "someday"),
     copy.sort.addedTo(into.title),

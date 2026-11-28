@@ -1,5 +1,6 @@
 import { ArrowRightIcon, TrashIcon } from "@phosphor-icons/react";
-import { archiveInboxItem, openInboxItem, sortCapture } from "@/flows/inbox-flow.ts";
+import { archiveInboxItem, openInboxItem } from "@/flows/inbox-flow.ts";
+import { sortInbox } from "@/flows/sort-run-flow.ts";
 import { bestHome } from "@/lib/notes/home-guess.ts";
 import { SwipeActions } from "@/components/swipe-actions/swipe-actions.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
@@ -10,10 +11,10 @@ import { copy } from "@/content/index.ts";
 interface CaptureRowProps {
   note: StoredNote;
   notes: StoredNote[];
-  serverInto?: string;
+  guesses: ReadonlyMap<string, string>;
 }
 
-export function CaptureRow({ note, notes, serverInto }: CaptureRowProps) {
+export function CaptureRow({ note, notes, guesses }: CaptureRowProps) {
   const text = inboxText(note);
   return (
     <SwipeActions
@@ -28,12 +29,12 @@ export function CaptureRow({ note, notes, serverInto }: CaptureRowProps) {
         away: true,
         onSwipe: (collapse) => archiveInboxItem(note, collapse),
       }}
-      onTap={() => void sortCapture(note, notes, serverInto)}
+      onTap={() => void sortInbox(note, notes, guesses)}
     >
       <ListRow
         href={noteHref(note.path)}
         title={text}
-        mark={bestHome(notes, text, serverInto) ? copy.sort.hasGuess : undefined}
+        mark={bestHome(notes, text, guesses.get(note.path)) ? copy.sort.hasGuess : undefined}
       />
     </SwipeActions>
   );

@@ -16,7 +16,6 @@ import { back } from "@/lib/platform/router.ts";
 import { loadGroups } from "@/lib/sync/groups.ts";
 import { pendingText } from "@/lib/sync/pending-text.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
-import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { CaptureRow } from "./capture-row.tsx";
 import { OlderRow } from "./older-row.tsx";
 import { copy } from "@/content/index.ts";
@@ -44,9 +43,7 @@ export function InboxScreen() {
       <SyncStatus />
       {state !== "ready" && !sendingCount ? (
         <NotesEmptyState state={state} onRetry={retry} />
-      ) : notes && !rows.length && !sendingCount && !older ? (
-        <EmptyState title={copy.inbox.empty} />
-      ) : (
+      ) : notes && !rows.length && !sendingCount && !older ? null : (
         <List>
           {older > 0 && <OlderRow count={older} />}
           {sending.waiting.map((item) => (
@@ -66,7 +63,7 @@ export function InboxScreen() {
                 key={row.key}
                 note={row.note}
                 notes={notes ?? []}
-                serverInto={serverGuesses.get(row.note.path)}
+                guesses={serverGuesses}
               />
             ) : (
               <FoundRow key={row.key} found={row.found} />
