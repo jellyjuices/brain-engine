@@ -1,16 +1,20 @@
 import { PlusIcon } from "@phosphor-icons/react";
+import { Banner } from "@/components/banner/banner.tsx";
 import { Button } from "@/components/button/button.tsx";
-import { PageHeader } from "@/components/page-header/page-header.tsx";
-import { go } from "@/lib/platform/router.ts";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
+import { PageHeader } from "@/components/page-header/page-header.tsx";
+import { seeGoalIdeas } from "@/flows/goal-ideas-flow.ts";
 import { useLoaded } from "@/hooks/use-loaded.ts";
+import { go } from "@/lib/platform/router.ts";
 import { fetchGoals } from "@/lib/sync/goals-api.ts";
 import { GoalCard } from "./goal-card.tsx";
+import { useGoalIdeas } from "./use-goal-ideas.ts";
 import styles from "./goals.module.css";
 import { copy } from "@/content/index.ts";
 
 export function GoalsScreen() {
   const { loaded: goals, retry } = useLoaded(fetchGoals, "goals");
+  const ideas = useGoalIdeas();
   return (
     <>
       <PageHeader
@@ -22,6 +26,13 @@ export function GoalsScreen() {
         }
       />
       <div className={styles.body}>
+        {ideas.length > 0 && (
+          <Banner
+            message={copy.goals.ideas.banner(ideas.length)}
+            actionLabel={copy.goals.ideas.see}
+            onAction={() => void seeGoalIdeas(ideas)}
+          />
+        )}
         {goals.kind === "loading" && <EmptyState kind="loading" what={copy.goals.what} />}
         {goals.kind === "offline" && (
           <EmptyState

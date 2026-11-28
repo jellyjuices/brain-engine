@@ -61,6 +61,17 @@ export interface KeepResponse {
   undo_id?: string;
 }
 
+export interface GoalIdea {
+  id: string;
+  text: string;
+  note: string;
+  at: string;
+}
+
+export interface GoalIdeasResponse {
+  ideas: GoalIdea[];
+}
+
 export interface QueueGroupsResponse {
   helper: "on" | "off";
   queued: number;

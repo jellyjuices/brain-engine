@@ -2,6 +2,7 @@ import { goalRequest, type GoalDraft } from "@/lib/notes/goal-draft.ts";
 import { noteHref } from "@/lib/notes/model.ts";
 import { go } from "@/lib/platform/router.ts";
 import { queueGoal } from "@/lib/sync/goal-writes.ts";
+import { hideGoalIdea } from "@/lib/sync/goal-ideas.ts";
 import { has } from "@/lib/sync/outbox.ts";
 import type { TodoPick } from "@/lib/notes/goal-link.ts";
 import { noteAfterSync } from "./build-flow.ts";
@@ -25,6 +26,7 @@ export async function saveGoal(draft: GoalDraft, linked: TodoPick[] = []): Promi
     },
   );
   if (!ok) return false;
+  if (draft.idea) hideGoalIdea(draft.idea);
   if (!sent) {
     if (!(await has(id))) return false;
     go("/goals", true);

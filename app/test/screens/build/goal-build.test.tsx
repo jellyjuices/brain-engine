@@ -77,6 +77,28 @@ describe("Goal builder", () => {
     expect(screen.getByRole("heading", { name: words.whyQuestion("Sample goal") })).toBeVisible();
   });
 
+  it("opened from a goal idea, starts with its words and sends the idea with the goal", async () => {
+    const user = userEvent.setup();
+    const idea = new URLSearchParams({ idea: "0a1b2c3d:aaaaaa", text: "Run a half marathon" });
+    history.pushState({}, "", `/build/goal?${idea}`);
+    render(<BuildScreen />);
+    expect(await screen.findByLabelText(words.name)).toHaveValue("Run a half marathon");
+    await user.click(screen.getByRole("button", { name: words.next }));
+    await user.click(screen.getByRole("button", { name: copy.sort.skip }));
+    await user.click(screen.getByRole("button", { name: copy.sort.skip }));
+    await user.click(screen.getByRole("button", { name: /Fitness/ }));
+    await user.click(
+      screen.getByRole("button", { name: words.addTo("Run a half marathon", ["Fitness"]) }),
+    );
+    await vi.waitFor(() => expect(location.pathname).toBe("/goals"));
+    expect(sentGoal()).toEqual({
+      type: "Goal",
+      title: "Run a half marathon",
+      areas: ["fitness"],
+      idea: "0a1b2c3d:aaaaaa",
+    });
+  });
+
   it("cannot add the goal until a life area is picked", async () => {
     await reachAreas();
     expect(screen.getByRole("button", { name: copy.goals.addGoal })).toBeDisabled();

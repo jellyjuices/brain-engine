@@ -1,6 +1,8 @@
 import type { GroupItem, HelperState } from "../../shared/groups/index.ts";
 
 export type {
+  GoalIdea,
+  GoalIdeasResponse,
   Group,
   GroupItem,
   GroupSource,

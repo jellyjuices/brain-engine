@@ -41,6 +41,16 @@ export const goals = {
   linked: (count: number, goal: string) =>
     `Linked ${count} ${count === 1 ? "to-do" : "to-dos"} to ${goal}`,
   targetDone: (text: string, goal: string) => `Done: ${text}. It counts toward ${goal}.`,
+  ideas: {
+    title: "Goal ideas",
+    banner: (count: number) => `${count} ${count === 1 ? "goal idea" : "goal ideas"}`,
+    see: "See",
+    makeGoal: "Make a goal",
+    decline: "Decline",
+    removed: "Idea removed",
+    fromJournal: (date: string) => `From your journal, ${date}`,
+    fromNotes: (date: string) => `From your notes, ${date}`,
+  },
   addGoal: "Add goal",
   addTodo: "Add to-do",
   todosPlaceholder: "Find a to-do or type a new one",

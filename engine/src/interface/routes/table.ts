@@ -16,6 +16,7 @@ import { forcePushRoute } from "./force-push.ts";
 import { findRoute, logRoute, todosRoute } from "./reads.ts";
 import { jobsRoute, retryJobRoute, startJob, stopJobRoute, warmHelper } from "./jobs.ts";
 import { groupsRoute, keepGroupRoute, queueGroupsRoute } from "./groups.ts";
+import { declineIdeaRoute, goalIdeasRoute } from "./ideas.ts";
 
 export type Method = "GET" | "POST" | "PUT" | "DELETE";
 export type Handler = (c: Ctx, rest: string) => unknown;
@@ -97,6 +98,8 @@ export const ROUTES: Route[] = [
   r("POST", "/api/jobs/stop", "stop_job", "Stop a waiting or working job. Owner only.", "", stopJobRoute, { owner: true }),
   r("GET", "/api/groups", "groups", "Groups of items the home helper found in intake answers and splits, waiting for the owner's check.", "", groupsRoute, HIDDEN),
   r("POST", "/api/groups/keep", "keep_group", "File the kept items of one group in one change, then close it. Owner only.", "", keepGroupRoute, { owner: true, ...HIDDEN }),
+  r("GET", "/api/goal-ideas", "goal_ideas", "Goal ideas the home helper kept, waiting for the owner.", "", goalIdeasRoute, HIDDEN),
+  r("POST", "/api/goal-ideas/decline", "decline_goal_idea", "Remove one waiting goal idea. Owner only.", "", declineIdeaRoute, { owner: true, ...HIDDEN }),
   r("POST", "/api/groups/queue", "queue_groups", "Make a group for each saved intake answer that has none. Owner only.", "", queueGroupsRoute, { owner: true, ...HIDDEN }),
   r("POST", "/api/helper/warm", "warm_helper", "Load the home helper's model. Owner only.", "", warmHelper, { owner: true }),
 ];

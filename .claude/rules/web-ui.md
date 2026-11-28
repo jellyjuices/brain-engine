@@ -49,6 +49,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - To-do line: `TodoRow`. For a `TodoRef` from `makeTodo()`: `TodoRefRow`.
 - When a to-do is due: `WhenChip`. Build its label with `whenLabel()` from `lib/notes/when-label.ts`.
 - Goals: `GoalStepRow` (a target or step with its tick box), `GoalProgress` (big percent and bar), `SubgoalLink`, `GoalTodos` (pick to-dos for a goal).
+- Goal ideas the helper kept: one `Banner` on Goals, "See" opens `goalIdeasSheet()` (rows, then Make a goal or Decline in the same sheet) through `seeGoalIdeas()` in `flows/goal-ideas-flow.ts`. Make a goal opens `/build/goal?idea=&text=`.
 - Nothing to show: `EmptyState`.
 - 9-8-8: `CareScreen` at `/care`. An intake or journal save goes there through `saveWithCare` in `flows/care-flow.ts`. Never draw a second care screen. Its call and text buttons are `CarePanel`, which the check screen also shows for a care answer. Settings turns it off per device: check `careOn()` from `lib/platform/care.ts` before any 9-8-8 line.
 

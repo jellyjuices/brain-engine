@@ -1,6 +1,7 @@
 import { posix } from "node:path";
 import { appendToSection } from "../../../shared/line/index.ts";
 import { buildNote } from "../../capture/build.ts";
+import { clearIdeaAlone, ideaClearing } from "../../helper/ideas.ts";
 import { loadAll, moveNote, readNote, slugify, uniquePath, writeNote } from "../../core/files.ts";
 import { changeFiles } from "../../core/log.ts";
 import { DIRS, type Meta, nowStamp, titleOf, typeOf } from "../../core/notes.ts";
@@ -21,9 +22,14 @@ export function makeNote(c: Ctx): MadeResponse {
   if (!title || title.length > 120) throw new HttpError(400, `"title" must be 1 to 120 characters.`);
   const description = text(c.body.description, "description", false)?.trim().slice(0, 150) ?? "";
   const same = loadAll(c.root).find((n) => typeOf(n) === type && titleOf(n).toLowerCase() === title.toLowerCase());
-  if (same) return { path: same.path, created: false };
+  const idea = c.caller === "agent" ? undefined : text(c.body.idea, "idea", false);
+  const alongside = ideaClearing(c.root, idea);
+  if (same) {
+    if (alongside) afterWrite(c.root, () => clearIdeaAlone(c.root, alongside));
+    return { path: same.path, created: false };
+  }
   const extra: Meta = c.caller === "agent" ? { generated: { by: "agent", at: nowStamp() } } : {};
-  const note = afterWrite(c.root, () => asUserError(() => buildNote(c.root, { type, title, description, extra, ...specParts(c.body) })));
+  const note = afterWrite(c.root, () => asUserError(() => buildNote(c.root, { type, title, description, extra, alongside, ...specParts(c.body) })));
   clearDraft(c.root, c.body.draft_id);
   return { path: note.path, created: true };
 }

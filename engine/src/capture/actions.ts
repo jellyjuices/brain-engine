@@ -58,8 +58,16 @@ export function draftNote(root: string, type: string, title: string, extra: Meta
   return { rel, meta: filled, body: body.replaceAll("{{title}}", title).replaceAll("{{date}}", at) };
 }
 
-export function writeDraft(root: string, d: Draft): Note {
-  changeFiles(root, [d.rel], `created ${d.rel}`, () => writeAtomic(join(root, d.rel), dump(d.meta, d.body)));
+export interface Alongside {
+  paths: string[];
+  run: () => void;
+}
+
+export function writeDraft(root: string, d: Draft, alongside?: Alongside): Note {
+  changeFiles(root, [d.rel, ...(alongside?.paths ?? [])], `created ${d.rel}`, () => {
+    writeAtomic(join(root, d.rel), dump(d.meta, d.body));
+    alongside?.run();
+  });
   return readNote(root, d.rel);
 }
 

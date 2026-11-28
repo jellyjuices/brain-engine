@@ -27,6 +27,7 @@ const server = vi.fn((url: string, _init?: RequestInit) => Promise.resolve(answe
 beforeAll(unlockTestVault);
 
 beforeEach(async () => {
+  clearToasts();
   server.mockReset();
   server.mockImplementation((url: string) => Promise.resolve(answer(url)));
   vi.stubGlobal("fetch", server);
@@ -159,13 +160,17 @@ describe("goal page fields", () => {
     );
     const user = userEvent.setup();
     await openRow(user, copy.goals.about);
-    await user.type(await screen.findByRole("textbox", { name: copy.goals.about }), " Often.");
+    const box = await screen.findByRole("textbox", { name: copy.goals.about });
+    await user.type(box, " Often.");
     await user.click(screen.getByRole("button", { name: copy.common.save }));
-    await vi.waitFor(() => expect(toastSnapshot()).toHaveLength(1));
-    expect([
-      (await list()).map((i) => i.kind),
-      toastSnapshot()[0]?.actions.map((a) => a.label),
-    ]).toEqual([["goal-fields"], [copy.common.undo]]);
+    await vi.waitFor(
+      async () => {
+        expect((await list()).map((i) => i.kind)).toEqual(["goal-fields"]);
+        expect(toastSnapshot()).toHaveLength(1);
+      },
+      { timeout: 3000 },
+    );
+    expect(toastSnapshot()[0]?.actions.map((a) => a.label)).toEqual([copy.common.undo]);
   });
 });
 

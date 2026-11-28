@@ -101,6 +101,7 @@ export function pruneJobs(root: string, asksOf: (note: string) => string[]): voi
   const cutoff = Date.now() - KEEP_DAYS * 86_400_000;
   for (const job of listJobs(root)) {
     if (job.state !== "done" && job.state !== "failed") continue;
+    if (job.goal_ideas?.length) continue;
     if (Date.parse(job.finished ?? job.made) >= cutoff) continue;
     const ask = askOf(job.kind);
     if (!ask || asksOf(job.note).includes(ask)) continue;

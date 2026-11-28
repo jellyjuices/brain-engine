@@ -5,6 +5,7 @@ export interface GoalDraft {
   why: string;
   targets: string[];
   areas: string[];
+  idea?: string;
 }
 
 export interface AreaChoice {
@@ -16,6 +17,7 @@ export interface GoalRequest {
   type: "Goal";
   title: string;
   areas: string[];
+  idea?: string;
   fields?: { why: string };
   sections?: { "# Targets": string[] };
 }
@@ -45,6 +47,7 @@ export function goalRequest(draft: GoalDraft): GoalRequest {
     type: "Goal",
     title: draft.title.replace(/\s+/g, " ").trim(),
     areas: draft.areas,
+    ...(draft.idea && { idea: draft.idea }),
     ...(why && { fields: { why } }),
     ...(targets.length > 0 && { sections: { "# Targets": targets } }),
   };

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { TextField } from "@/components/field/text-field.tsx";
 import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
 import { saveGoal } from "@/flows/goal-build-flow.ts";
+import { useRoute } from "@/hooks/use-route.ts";
 import { useGuarded } from "@/hooks/use-guarded.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { areaChoices, pickedTitles } from "@/lib/notes/goal-draft.ts";
@@ -17,7 +18,9 @@ const words = copy.goals.build;
 export function GoalBuild() {
   const notes = useNotes();
   const [step, setStep] = useState(0);
-  const [title, setTitle] = useState("");
+  const { params } = useRoute();
+  const idea = params.get("idea") ?? undefined;
+  const [title, setTitle] = useState(params.get("text") ?? "");
   const [why, setWhy] = useState("");
   const [todos, setTodos] = useState<TodoPick[]>([]);
   const [areas, setAreas] = useState<Set<string>>(new Set());
@@ -31,7 +34,7 @@ export function GoalBuild() {
     void run(
       () =>
         saveGoal(
-          { title: name, why, targets, areas: [...areas] },
+          { title: name, why, targets, areas: [...areas], idea },
           todos.filter((t) => t.path),
         ),
       { stayBusy: Boolean },

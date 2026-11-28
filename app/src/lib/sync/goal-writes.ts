@@ -3,6 +3,10 @@ import { enqueue, registerHandler } from "./outbox.ts";
 import { rememberRefusal } from "./refusal-words.ts";
 import type { GoalRequest } from "@/lib/notes/goal-draft.ts";
 
+interface DeclineIdeaPayload {
+  id: string;
+}
+
 interface CrossOffPayload {
   path: string;
   text: string;
@@ -32,6 +36,9 @@ export interface GoalFieldsPayload {
 
 export function registerGoalWrites() {
   registerHandler("goal", (item) => api("/api/notes", { body: item.payload as GoalRequest }));
+  registerHandler("decline-idea", (item) =>
+    api("/api/goal-ideas/decline", { body: item.payload as DeclineIdeaPayload }),
+  );
   registerHandler("cross-off", (item) =>
     api("/api/cross-off", { body: item.payload as CrossOffPayload }),
   );
@@ -50,6 +57,10 @@ export function registerGoalWrites() {
 
 export function queueGoal(request: GoalRequest) {
   return enqueue<GoalRequest>("goal", request);
+}
+
+export function queueDeclineIdea(payload: DeclineIdeaPayload) {
+  return enqueue<DeclineIdeaPayload>("decline-idea", payload);
 }
 
 export function queueCrossOff(payload: CrossOffPayload) {

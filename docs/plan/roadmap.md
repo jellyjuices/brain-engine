@@ -49,7 +49,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 ## Next, in order
 
-1. R2c (owner picked the one-banner mock, A2, with a Decline button). 2. P6. 3. R4. 4. S8. 5. U1 to U4, then E, then R1 when the owner says go. 7. U6, goals rethought, last. 8. V2.
+1. P6. 2. R4. 3. S8. 4. U1 to U4, then E, then R1 when the owner says go. 7. U6, goals rethought, last. 8. V2.
 
 ## V2
 
@@ -133,12 +133,11 @@ Features the brain does not need yet. Start them only after every step above.
 
 **Limits:** no paid AI. No background Claude runs. Privacy rules enforced in the server. A helper never speaks first.
 
-**Now:** design in [jobs-spec.md](../design/jobs-spec.md). Spec steps 1 and 2 are in `engine/src/helper/`: config (off unless `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL`, loopback only), runner, job store, one worker, routes, and the `split` kind. Found bits wait as a group on the check screen (`/check/<id>`, [found-check-spec.md](../design/found-check-spec.md)). A kept goal idea is stored as `goal_ideas` on the closed job. Intake still runs as `brain intake` in a Claude chat.
+**Now:** design in [jobs-spec.md](../design/jobs-spec.md). Spec steps 1 and 2 are in `engine/src/helper/`: config (off unless `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL`, loopback only), runner, job store, one worker, routes, and the `split` kind. Found bits wait as a group on the check screen (`/check/<id>`, [found-check-spec.md](../design/found-check-spec.md)). Kept goal ideas wait on the Goals tab behind one banner (`GET /api/goal-ideas`). Intake still runs as `brain intake` in a Claude chat.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | R1 | Tunnel check from outside | Small | owner says go |
-| R2c | Goals tab: a kept goal idea waits there for the owner's yes, then becomes a goal. Today it is only stored on the closed job | Medium | `design-mock` first |
 | R3c | A model per job: a small model kept loaded for quick jobs, the large one loaded on demand for split and enrich. Config lines, not code | Small | owner yes |
 | R4 | Intake in the app, on server steps, plus file page job states. Steps 6 to 8 of [jobs-spec.md](../design/jobs-spec.md). A file page uses the same reading words as its Inbox row, and shows `enrich` groups too (`FileSplitRow` shows only `split` today) | Large | none |
 | R5 | Remove `brain intake` and `brain thread`. Update `AGENTS.md`, `brain-cli.md`, CLI help; run `brain migrate` | Small | R4 |
@@ -174,4 +173,5 @@ Features the brain does not need yet. Start them only after every step above.
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | E11 | The goal page pencil still opens the whole goal note in the note editor. Decide with U6 | Small | U6 |
+| E13 | Flaky under load: "when offline the change waits" in `goal-fields.test.tsx` and the offline decline in `goal-ideas.test.tsx`. Cause not found | Small | none |
 | E12 | A repeat history line shows its raw `re [Subject](path)` text on the note page. Draw it as a link | Small | none |

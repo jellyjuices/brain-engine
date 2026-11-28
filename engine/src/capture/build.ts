@@ -7,7 +7,7 @@ import { readNote } from "../core/files.ts";
 import { headingForType } from "../core/relations.ts";
 import { loadSchema } from "../core/schema.ts";
 import { parentSlug, statusesFor } from "../core/schema-kinds.ts";
-import { draftNote, writeDraft } from "./actions.ts";
+import { type Alongside, draftNote, writeDraft } from "./actions.ts";
 import { whenFrom } from "./file.ts";
 
 export interface RelationInput {
@@ -33,6 +33,7 @@ export interface BuildSpec {
   relations?: RelationInput[];
   todos?: TodoInput[];
   extra?: Meta;
+  alongside?: Alongside;
 }
 
 const FIELD_NAMES = ["why", "when", "date", "with", "decide_by", "subjects", "birthday", "from", "renews", "status"];
@@ -116,6 +117,6 @@ export function buildNote(root: string, spec: BuildSpec): Note {
     body = appendToSection(body, headingForType(typeOf(note)), line);
   }
   for (const t of spec.todos ?? []) body = appendToSection(body, LOOPS_HEADING, newTodoLine(todoPatch(t, draft.rel, root)));
-  return writeDraft(root, { ...draft, body });
+  return writeDraft(root, { ...draft, body }, spec.alongside);
 }
 

@@ -40,7 +40,7 @@ describe("Goals states", () => {
       vi
         .fn()
         .mockResolvedValueOnce(reply(500, { error: "Boom" }))
-        .mockResolvedValue(reply(200, { goals: [] })),
+        .mockImplementation(() => Promise.resolve(reply(200, { goals: [] }))),
     );
     render(<GoalsScreen />);
     expect(await screen.findByText(copy.states.errorTitle(copy.goals.what))).toBeInTheDocument();
