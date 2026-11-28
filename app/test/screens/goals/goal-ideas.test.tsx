@@ -157,7 +157,7 @@ describe("Goal ideas on the Goals tab", () => {
     expect(declined()).toEqual([{ id: FIRST.id }]);
     await user.click(await screen.findByRole("button", { name: copy.common.close }));
     await vi.waitFor(() => expect(banner()).toHaveTextContent("1 goal idea"));
-    await user.click(await screen.findByRole("button", { name: copy.common.undo }));
+    await user.click(await screen.findByRole("button", { name: /^Undo: /u }));
     await vi.waitFor(() => expect(banner()).toHaveTextContent("2 goal ideas"));
   });
 
@@ -175,7 +175,7 @@ describe("Goal ideas on the Goals tab", () => {
     await user.click(await screen.findByRole("button", { name: words.decline }));
     expect(await screen.findByText(queuedText())).toBeInTheDocument();
     expect(
-      await screen.findAllByRole("button", { name: copy.common.undo, hidden: true }),
+      await screen.findAllByRole("button", { name: /^Undo: /u, hidden: true }),
     ).not.toHaveLength(0);
     expect((await list()).map((item) => item.kind)).toEqual(["decline-idea"]);
   });

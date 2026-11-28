@@ -49,7 +49,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 ## Next, in order
 
-1. P6. 2. R4. 3. S8. 4. U1 to U4, then E, then R1 when the owner says go. 7. U6, goals rethought, last. 8. V2.
+1. R4. 2. S8. 3. U1 to U4, then E, then R1 when the owner says go. 7. U6, goals rethought, last. 8. V2.
 
 ## V2
 
@@ -80,7 +80,6 @@ Features the brain does not need yet. Start them only after every step above.
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | P5 | Visual sweep: the owner lists what looks off on a small screen, and agents fix it with `build-ui` | Small each | owner list |
-| P6 | Stacking toasts: when several show at once, they stack as one pile, newest in front, and open out on a tap. Each keeps its own Undo until it times out | Medium | `design-mock` first |
 
 ## Track S: Sorting
 
@@ -173,5 +172,5 @@ Features the brain does not need yet. Start them only after every step above.
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | E11 | The goal page pencil still opens the whole goal note in the note editor. Decide with U6 | Small | U6 |
-| E13 | Flaky under load: "when offline the change waits" in `goal-fields.test.tsx` and the offline decline in `goal-ideas.test.tsx`. Cause not found | Small | none |
+| E13 | Flaky under load: "when offline the change waits" in `goal-fields.test.tsx` and the offline decline in `goal-ideas.test.tsx`. Cause not found. Also "stays on the last step..." in `goal-build.test.tsx` (about 1 run in 7): `go("/goals")` races the path check. Rename that test: it says "the Mac" | Small | none |
 | E12 | A repeat history line shows its raw `re [Subject](path)` text on the note page. Draw it as a link | Small | none |

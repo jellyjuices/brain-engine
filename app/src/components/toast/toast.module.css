@@ -5,6 +5,7 @@
   left: 0;
   z-index: 20;
   display: grid;
+  align-items: end;
   gap: var(--space-sm);
   width: min(100%, var(--layout-max-width));
   margin: 0 auto;
@@ -15,6 +16,34 @@
 
 .viewport:has(.error) {
   z-index: 40;
+}
+
+.pile {
+  display: contents;
+}
+
+.viewport > li {
+  transition:
+    transform var(--motion-slow) var(--motion-easing),
+    opacity var(--motion-slow) var(--motion-easing);
+}
+
+.piled > li {
+  grid-area: 1 / 1;
+}
+
+.piled > li:nth-last-child(2) {
+  opacity: 0.9;
+  transform: translateY(calc(-1 * var(--space-sm))) scale(0.95);
+}
+
+.piled > li:nth-last-child(3) {
+  opacity: 0.8;
+  transform: translateY(calc(-2 * var(--space-sm))) scale(0.9);
+}
+
+.piled > li:nth-last-child(n + 4) {
+  opacity: 0;
 }
 
 .toast {

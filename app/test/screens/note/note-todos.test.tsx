@@ -74,7 +74,7 @@ describe("to-dos on a note page", () => {
     await user.click(await screen.findByRole("button", { name: "Order cedar boards" }));
     await user.click(screen.getByRole("button", { name: copy.todo.markNotDone }));
     await waitFor(async () => expect(await bodyNow()).toContain("- [ ] Order cedar boards\n"));
-    expect(await screen.findByRole("button", { name: copy.common.undo })).toBeVisible();
+    expect(await screen.findByRole("button", { name: /^Undo: /u })).toBeVisible();
   });
 
   it("Edit changes the words and keeps the due date", async () => {

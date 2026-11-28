@@ -9,8 +9,9 @@ import {
   XIcon,
   type Icon,
 } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import type { ToastAction } from "./toast-store.ts";
+import { copy } from "@/content/index.ts";
 import styles from "./toast.module.css";
 
 export type ToastVariant = "success" | "deleted" | "error" | "warning" | "info" | "neutral";
@@ -24,11 +25,23 @@ const icons: Record<ToastVariant, Icon> = {
   neutral: BellSimpleIcon,
 };
 
-export function ToastProvider({ children, label }: { children: ReactNode; label?: string }) {
+export type ToastViewportProps = ComponentProps<typeof RadixToast.Viewport>;
+
+export function ToastProvider({
+  children,
+  label,
+  piled,
+  viewport,
+}: {
+  children: ReactNode;
+  label?: string;
+  piled?: boolean;
+  viewport?: ToastViewportProps;
+}) {
   return (
     <RadixToast.Provider swipeDirection="right" label={label}>
       {children}
-      <RadixToast.Viewport className={styles.viewport} />
+      <RadixToast.Viewport {...viewport} className={clsx(styles.viewport, piled && styles.piled)} />
     </RadixToast.Provider>
   );
 }
@@ -42,6 +55,8 @@ export type ToastProps = {
   icon?: Icon;
   actions?: ToastAction[];
   duration?: number;
+  inert?: boolean;
+  keepOnEscape?: boolean;
 };
 
 export function Toast({
@@ -53,6 +68,8 @@ export function Toast({
   icon,
   actions = [],
   duration = 5000,
+  inert,
+  keepOnEscape,
 }: ToastProps) {
   const Glyph = icon ?? icons[variant];
   return (
@@ -62,6 +79,8 @@ export function Toast({
       onOpenChange={onOpenChange}
       duration={duration}
       type={variant === "error" ? "foreground" : "background"}
+      inert={inert}
+      onEscapeKeyDown={(e) => keepOnEscape && e.preventDefault()}
     >
       <span className={styles.badge} aria-hidden>
         <span className={styles.shape} />
@@ -78,6 +97,7 @@ export function Toast({
           key={a.label}
           className={styles.action}
           altText={a.label}
+          aria-label={copy.toast.actionLabel(a.label, message)}
           onClick={a.onClick}
         >
           {a.label}

@@ -22,6 +22,7 @@ export const toast = {
   changeDropped: (text: string) => `Deleted: ${text}`,
   changeEdited: (text: string) => `Edited: ${text}`,
   changeUndo: "Undo",
+  actionLabel: (action: string, message: string) => `${action}: ${message}`,
   changeToast: {
     done: "Done",
     move: "Moved",

@@ -151,6 +151,7 @@ describe("goal page fields", () => {
       0,
     ]);
   });
+});
 
 describe("goal page when", () => {
   it("a goal with no when shows Add when, and Save sends the typed when", async () => {
