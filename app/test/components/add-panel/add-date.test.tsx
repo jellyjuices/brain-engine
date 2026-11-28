@@ -46,7 +46,7 @@ beforeEach(async () => {
 const tomorrow = "2026-11-22";
 
 async function openAdd(kind: "To-do" | "Journal", text: string) {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ delay: null });
   render(<AddPanel />);
   await user.click(screen.getByRole("button", { name: "Add" }));
   await user.click(screen.getByRole("menuitem", { name: kind }));

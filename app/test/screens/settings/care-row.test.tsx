@@ -19,7 +19,7 @@ describe("9-8-8 help row in Settings", () => {
   });
 
   it("stays off the next time Settings opens after a tap turns it off", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<CareRow />);
     await user.click(careSwitch());
     cleanup();
@@ -30,7 +30,7 @@ describe("9-8-8 help row in Settings", () => {
   });
 
   it("turns back on with a second tap", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<CareRow />);
     await user.click(careSwitch());
 

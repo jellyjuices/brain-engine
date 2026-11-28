@@ -24,21 +24,21 @@ afterEach(() => {
 
 describe("ShellFrame", () => {
   it.each(PLACES)("the tab bar goes to $label at $path", async ({ label, path }) => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderShell("phone", "/settings");
     await user.click(within(mainNav()).getByRole("link", { name: label }));
     expect(location.pathname).toBe(path);
   });
 
   it.each(PLACES)("the rail goes to $label at $path", async ({ label, path }) => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderShell("wide", "/settings");
     await user.click(within(mainNav()).getByRole("link", { name: label }));
     expect(location.pathname).toBe(path);
   });
 
   it.each(PLACES)("marks $label as the current place after a tap", async ({ label }) => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderShell("phone", "/settings");
     await user.click(within(mainNav()).getByRole("link", { name: label }));
     expect(within(mainNav()).getByRole("link", { current: "page" })).toHaveAccessibleName(label);
@@ -79,14 +79,14 @@ describe("ShellFrame", () => {
   });
 
   it("the first Tab lands on the skip link", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderShell("phone");
     await user.tab();
     expect(document.activeElement).toHaveTextContent(copy.nav.skipTo(copy.nav.todos));
   });
 
   it("the skip link moves focus to the main area", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderShell("phone");
     await user.tab();
     await user.keyboard("{Enter}");
@@ -94,7 +94,7 @@ describe("ShellFrame", () => {
   });
 
   it("on wide screens Tab goes from the skip link to Add in the rail", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderShell("wide");
     await user.tab();
     await user.tab();

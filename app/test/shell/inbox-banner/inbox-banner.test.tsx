@@ -40,7 +40,7 @@ describe("InboxBanner", () => {
   });
 
   it("its Sort button opens the sort screen", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await putNotes([
       capture("inbox/2026-11-25-card.md", "Pick up a birthday card", "2026-11-25T09:00:00Z"),
     ]);

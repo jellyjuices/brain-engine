@@ -19,7 +19,7 @@ beforeEach(() => {
 
 describe("note edit keys", () => {
   it("Cmd+Enter goes back to the page and the edit is sent", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote("Plan");
     typeMore(box, " more");
     await user.keyboard("{Meta>}{Enter}{/Meta}");
@@ -28,7 +28,7 @@ describe("note edit keys", () => {
   });
 
   it("Ctrl+Enter does the same off a Mac", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote("Plan");
     typeMore(box, " more");
     await user.keyboard("{Control>}{Enter}{/Control}");
@@ -37,7 +37,7 @@ describe("note edit keys", () => {
   });
 
   it("Enter alone adds a line and stays on the page", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote("Plan");
     box.focus();
     await user.keyboard("{Enter}");
@@ -46,7 +46,7 @@ describe("note edit keys", () => {
   });
 
   it("a second Escape goes back to the page, the first only closes the list", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote();
     typeInto(box, "Call @Al");
     await screen.findByRole("button", { name: /Alex/ });
@@ -58,7 +58,7 @@ describe("note edit keys", () => {
   });
 
   it("Cmd+Z takes back the last word typed and Cmd+Shift+Z puts it back", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote("Plan");
     typeMore(box, " first");
     typeMore(box, " second");
@@ -70,7 +70,7 @@ describe("note edit keys", () => {
   });
 
   it("Cmd+Z takes back a Bold tap", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote("Call mom now");
     selectEditable(box, 5, 8);
     await user.click(screen.getByRole("button", { name: "Bold" }));
@@ -81,7 +81,7 @@ describe("note edit keys", () => {
   });
 
   it("Escape with the Date sheet open only closes the sheet", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote("Plan");
     typeMore(box, " more");
     await user.click(screen.getByRole("button", { name: "Date" }));
@@ -94,7 +94,7 @@ describe("note edit keys", () => {
   });
 
   it("a name picked with the Mention tool is saved as a link when you go back", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view } = await openNote("Call ");
     await user.click(screen.getByRole("button", { name: "Mention" }));
     await user.click(await screen.findByRole("button", { name: /Alex/ }));

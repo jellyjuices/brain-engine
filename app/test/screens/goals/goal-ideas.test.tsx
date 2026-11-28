@@ -84,7 +84,7 @@ afterEach(() => {
 });
 
 async function openList() {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ delay: null });
   serve();
   render(
     <>

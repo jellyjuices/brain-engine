@@ -34,7 +34,7 @@ describe("Report states", () => {
   });
 
   it("offers Try again after a server error and shows the report on the next try", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     vi.stubGlobal(
       "fetch",
       vi

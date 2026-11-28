@@ -49,7 +49,7 @@ function offline() {
 async function answer(text: string, route = "/intake") {
   history.replaceState(null, "", route);
   startRouter();
-  const user = userEvent.setup();
+  const user = userEvent.setup({ delay: null });
   render(<Host />);
   await user.type(await screen.findByLabelText(copy.intake.answer), text);
   await user.click(screen.getByRole("button", { name: copy.intake.next }));
@@ -120,7 +120,7 @@ describe("care screen after an intake answer", () => {
 
 describe("care screen with 9-8-8 help off in Settings", () => {
   async function turnOff() {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<CareRow />);
     await user.click(screen.getByRole("switch", { name: copy.settings.care }));
     cleanup();
@@ -143,7 +143,7 @@ describe("care screen after a journal entry", () => {
   async function write(text: string) {
     history.replaceState(null, "", "/journal");
     startRouter();
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<Host />);
     await user.type(screen.getByRole("textbox", { name: copy.nav.journal }), text);
     await user.click(screen.getByRole("button", { name: copy.common.back }));

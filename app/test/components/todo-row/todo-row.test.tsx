@@ -19,7 +19,7 @@ describe("TodoRow", () => {
   it("offers Tomorrow in the tray and runs it", async () => {
     const onLater = vi.fn();
     render(<TodoRow title="Call Ana" actions={[laterAction(onLater)]} />);
-    await userEvent.setup().click(screen.getByRole("button", { name: "Tomorrow" }));
+    await userEvent.setup({ delay: null }).click(screen.getByRole("button", { name: "Tomorrow" }));
     expect(onLater).toHaveBeenCalledOnce();
   });
 
@@ -33,7 +33,9 @@ describe("TodoRow", () => {
     render(
       <TodoRow title="Call Ana" start={<Checkbox label="Call Ana" onCheckedChange={onChange} />} />,
     );
-    await userEvent.setup().click(screen.getByRole("checkbox", { name: "Call Ana" }));
+    await userEvent
+      .setup({ delay: null })
+      .click(screen.getByRole("checkbox", { name: "Call Ana" }));
     expect(onChange).toHaveBeenCalledWith(true);
   });
 

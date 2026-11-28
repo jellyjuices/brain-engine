@@ -53,7 +53,7 @@ afterEach(() => {
 });
 
 async function typeAnswer() {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ delay: null });
   render(<IntakeScreen />);
   await user.type(await screen.findByLabelText(copy.intake.answer), ANSWER);
   return { user, next: screen.getByRole("button", { name: copy.intake.next }) };
@@ -84,7 +84,7 @@ describe("intake buttons while the server is slow", () => {
   });
 
   it("shows Skip as disabled while it waits and writes once", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<IntakeScreen />);
     const later = await screen.findByRole("button", { name: copy.intake.later });
     await user.dblClick(later);

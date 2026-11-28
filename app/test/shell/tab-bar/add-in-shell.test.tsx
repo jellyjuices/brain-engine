@@ -37,7 +37,7 @@ describe("Add in the shell", () => {
   it.each(["phone", "wide"] as const)(
     "a tap on Add opens the kinds in the %s layout",
     async (layout) => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ delay: null });
       renderShell(layout);
       await user.click(addButton());
       expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
@@ -50,7 +50,7 @@ describe("Add in the shell", () => {
   );
 
   it("Escape closes the Add panel", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderShell("phone");
     await user.click(addButton());
     await user.keyboard("{Escape}");
@@ -59,7 +59,7 @@ describe("Add in the shell", () => {
   });
 
   it("back closes the Add panel and stays on the screen", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderShell("phone");
     await user.click(addButton());
     const popped = new Promise((resolve) => addEventListener("popstate", resolve, { once: true }));

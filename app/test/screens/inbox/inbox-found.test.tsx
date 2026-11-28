@@ -259,7 +259,7 @@ describe("reading rows ask again", () => {
 
 describe("tapping a row that could not be read", () => {
   it("asks the helper to read it again and the row reads", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const server = groupsServer({
       helper: "on",
       groups: [splitGroup({ state: "failed", items: undefined })],
@@ -279,7 +279,7 @@ describe("tapping a row that could not be read", () => {
   });
 
   it("says the helper is not running when it is not answering", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const server = groupsServer({
       helper: "not answering",
       groups: [splitGroup({ state: "failed", items: undefined })],
@@ -299,7 +299,7 @@ describe("tapping a row that could not be read", () => {
 
 describe("the row for older answers", () => {
   it("asks the helper to read them, and each becomes a reading row", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const server = groupsServer({ helper: "on", groups: [], older: 4 });
     server.on("/api/groups/queue", () => {
       server.groups({

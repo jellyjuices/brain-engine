@@ -25,7 +25,7 @@ beforeEach(async () => {
 async function open() {
   const conflict = (await getConflict(FITNESS.path))!;
   render(<NoteConflict note={FITNESS} conflict={conflict} />);
-  return userEvent.setup();
+  return userEvent.setup({ delay: null });
 }
 
 describe("note conflict", () => {

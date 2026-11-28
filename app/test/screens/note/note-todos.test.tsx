@@ -47,7 +47,7 @@ function draw() {
       <Toasts />
     </>,
   );
-  return userEvent.setup();
+  return userEvent.setup({ delay: null });
 }
 
 async function bodyNow() {

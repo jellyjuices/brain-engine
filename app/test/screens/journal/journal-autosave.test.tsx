@@ -31,7 +31,7 @@ describe("journal autosave", () => {
   });
 
   it("sends the entry when you leave the screen", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const view = render(<JournalScreen />);
     await user.type(screen.getByRole("textbox", { name: "Journal" }), "A slow, good Sunday.");
     view.unmount();

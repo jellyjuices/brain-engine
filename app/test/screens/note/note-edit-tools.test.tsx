@@ -29,7 +29,7 @@ describe("note edit tools", () => {
     ["Bold", "Call **mom** now"],
     ["Italic", "Call _mom_ now"],
   ])("%s on a selected word draws it and saves the marks", async (label, saved) => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote("Call mom now");
     selectEditable(box, 5, 8);
     await user.click(screen.getByRole("button", { name: label }));
@@ -44,7 +44,7 @@ describe("note edit tools", () => {
   });
 
   it("List puts a dash on the line and draws a bullet", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote("Milk\nEggs");
     selectEditable(box, 7, 7);
     await user.click(screen.getByRole("button", { name: "List" }));
@@ -53,7 +53,7 @@ describe("note edit tools", () => {
   });
 
   it("Bold shows pressed while the caret is in a bold word", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote("Call **mom** now");
     selectEditable(box, 6, 6);
     fireEvent.keyUp(box);
@@ -64,7 +64,7 @@ describe("note edit tools", () => {
   });
 
   it("Cmd+B bolds the selected word", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote("Call mom now");
     selectEditable(box, 5, 8);
     box.focus();
@@ -96,14 +96,14 @@ describe("note edit tools", () => {
   });
 
   it("the To-do tool starts a to-do line of its own", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view } = await openNote("Plan");
     await user.click(screen.getByRole("button", { name: "To-do" }));
     expect(await sentBody(view)).toBe("Plan\n- [ ] ");
   });
 
   it("the Date tool writes the day at the caret that was kept while the sheet was open", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote("Call mom now");
     selectEditable(box, 4, 4);
     await user.click(screen.getByRole("button", { name: "Date" }));

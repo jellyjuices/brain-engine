@@ -71,7 +71,7 @@ describe("a note and its goals", () => {
   });
 
   it("tapping the goal chip opens the goal page", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     go(`/note/${ALEX.path}`);
     render(<NoteRead path={ALEX.path} />);
     await user.click(await screen.findByRole("button", { name: "Sample goal" }));

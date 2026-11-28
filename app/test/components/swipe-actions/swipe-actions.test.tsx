@@ -30,7 +30,7 @@ afterEach(cleanup);
 
 describe("Swipe", () => {
   it("taps on click", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { onTap, item } = setup();
     await user.click(item);
     expect(onTap).toHaveBeenCalledTimes(1);

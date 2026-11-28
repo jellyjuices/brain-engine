@@ -18,7 +18,7 @@ afterEach(() => {
 
 describe("Intake states", () => {
   it("a server error then Try again asks the home server again and shows the question", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(reply(500, { error: "Boom" }))

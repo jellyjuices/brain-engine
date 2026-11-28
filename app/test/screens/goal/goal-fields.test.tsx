@@ -56,7 +56,7 @@ async function openRow(user: ReturnType<typeof userEvent.setup>, label: string) 
 
 describe("goal page fields", () => {
   it("changing Why sends the new words, names the goal in the toast and offers Undo", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await openRow(user, copy.goals.why);
     const box = await screen.findByRole("textbox", { name: copy.goals.why });
     await user.clear(box);
@@ -78,7 +78,7 @@ describe("goal page fields", () => {
   });
 
   it("Undo in the toast sends the undo for that change", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await openRow(user, copy.goals.about);
     await user.type(await screen.findByRole("textbox", { name: copy.goals.about }), " Often.");
     await user.click(screen.getByRole("button", { name: copy.common.save }));
@@ -88,7 +88,7 @@ describe("goal page fields", () => {
   });
 
   it("a tap on the title opens the name and Save sends the new name", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await openRow(user, copy.goals.fields.name);
     const box = await screen.findByRole("textbox", { name: copy.goals.fields.name });
     await user.clear(box);
@@ -102,7 +102,7 @@ describe("goal page fields", () => {
   });
 
   it("the name cannot be saved empty", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await openRow(user, copy.goals.fields.name);
     await user.clear(await screen.findByRole("textbox", { name: copy.goals.fields.name }));
     expect(screen.getByRole("button", { name: copy.common.save })).toBeDisabled();
@@ -111,7 +111,7 @@ describe("goal page fields", () => {
   });
 
   it("closing a field sheet with typed words asks first, and Keep editing brings the words back", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await openRow(user, copy.goals.why);
     await user.type(await screen.findByRole("textbox", { name: copy.goals.why }), " Always.");
     await user.keyboard("{Escape}");
@@ -124,7 +124,7 @@ describe("goal page fields", () => {
   });
 
   it("saving the same words sends nothing and shows no toast", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await openRow(user, copy.goals.why);
     await screen.findByRole("textbox", { name: copy.goals.why });
     await user.click(screen.getByRole("button", { name: copy.common.save }));
@@ -140,7 +140,7 @@ describe("goal page fields", () => {
         ? Promise.resolve(reply(409, { error: "This goal changed since you read it." }))
         : Promise.resolve(answer(url)),
     );
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await openRow(user, copy.goals.why);
     await user.type(await screen.findByRole("textbox", { name: copy.goals.why }), " Often.");
     await user.click(screen.getByRole("button", { name: copy.common.save }));
@@ -155,7 +155,7 @@ describe("goal page fields", () => {
 
 describe("goal page when", () => {
   it("a goal with no when shows Add when, and Save sends the typed when", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<GoalScreen />);
     await user.click(
       await screen.findByRole("button", { name: copy.goals.fields.addField("When") }),
@@ -176,7 +176,7 @@ describe("goal page when", () => {
         ? Promise.resolve(reply(200, { ...SAMPLE_GOAL, when: "next spring" }))
         : Promise.resolve(answer(url)),
     );
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await openRow(user, copy.goals.fields.when);
     expect(await screen.findByRole("textbox", { name: copy.goals.fields.when })).toHaveValue(
       "next spring",

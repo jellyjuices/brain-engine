@@ -49,7 +49,7 @@ function sent(path: string) {
 
 describe("goal page actions", () => {
   it("ticking a target crosses it off on the home server and offers Undo in a toast that names the goal", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<GoalScreen />);
     const targets = await screen.findByRole("region", { name: copy.goals.targets });
     await user.click(within(targets).getByRole("checkbox", { name: "Second sample target" }));
@@ -63,14 +63,14 @@ describe("goal page actions", () => {
   });
 
   it("Add to-do opens the add to-dos page for that goal", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<GoalScreen />);
     await user.click(await screen.findByRole("button", { name: copy.goals.addTodo }));
     expect(location.pathname).toBe("/goal-todos/goals/sample-goal.md");
   });
 
   it("ticking a to-do on the goal page marks it done on the home server", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<GoalScreen />);
     const todos = await screen.findByRole("region", { name: copy.goals.todos });
     await user.click(within(todos).getByRole("checkbox", { name: "Pack a sample bag" }));

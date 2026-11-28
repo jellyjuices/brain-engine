@@ -73,7 +73,7 @@ function serverSays(first: Says, afterWrite: Says = first) {
 }
 
 async function openRow(text: string) {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ delay: null });
   await user.click(await screen.findByText(text));
   return user;
 }

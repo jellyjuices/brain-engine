@@ -47,7 +47,7 @@ function sentGoal() {
 }
 
 async function openAtName() {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ delay: null });
   history.pushState({}, "", "/build/goal");
   render(<BuildScreen />);
   await screen.findByRole("heading", { name: words.nameQuestion });
@@ -78,7 +78,7 @@ describe("Goal builder", () => {
   });
 
   it("opened from a goal idea, starts with its words and sends the idea with the goal", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const idea = new URLSearchParams({ idea: "0a1b2c3d:aaaaaa", text: "Run a half marathon" });
     history.pushState({}, "", `/build/goal?${idea}`);
     render(<BuildScreen />);

@@ -31,7 +31,7 @@ async function open(kind: string) {
 
 describe("Build screen", () => {
   it("a new person starts at step 1 of 3 and cannot add without a name", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await open("person");
     expect(screen.getByRole("heading", { name: copy.sort.nameQuestion.person })).toBeVisible();
     expect(screen.getByText(copy.sort.stepOf(1, 3))).toBeVisible();

@@ -20,7 +20,7 @@ describe("Calendar", () => {
   });
 
   it("hands back the day that was tapped", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const onPick = vi.fn();
     render(<DayPicker min="2026-11-05" today="2026-11-05" onPick={onPick} />);
     await user.click(screen.getByRole("button", { name: /November 20th, 2026/ }));

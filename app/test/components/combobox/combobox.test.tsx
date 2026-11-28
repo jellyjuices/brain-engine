@@ -18,7 +18,7 @@ function field(onPick = vi.fn()) {
 
 describe("SuggestInput", () => {
   it("shows only the subjects that match the typed words", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { input } = field();
 
     await user.type(input, "gar");
@@ -27,7 +27,7 @@ describe("SuggestInput", () => {
   });
 
   it("picks the highlighted subject with the arrow keys and Enter", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { input, onPick } = field();
 
     await user.click(input);
@@ -40,7 +40,7 @@ describe("SuggestInput", () => {
   });
 
   it("wraps to the last subject with the up arrow", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { input, onPick } = field();
 
     await user.click(input);
@@ -50,7 +50,7 @@ describe("SuggestInput", () => {
   });
 
   it("hides the list on Escape", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { input } = field();
     await user.click(input);
 
@@ -60,7 +60,7 @@ describe("SuggestInput", () => {
   });
 
   it("picks a subject when it is clicked", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { input, onPick } = field();
     await user.click(input);
 

@@ -31,7 +31,7 @@ beforeEach(async () => {
 });
 
 async function openBox(kind: "To-do" | "Journal") {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ delay: null });
   render(<AddPanel />);
   await user.click(screen.getByRole("button", { name: "Add" }));
   await user.click(screen.getByRole("menuitem", { name: kind }));

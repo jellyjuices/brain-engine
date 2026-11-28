@@ -49,7 +49,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 ## Next, in order
 
-1. R4. 2. S8. 3. U1 to U4, then E, then R1 when the owner says go. 7. U6, goals rethought, last. 8. V2.
+1. R4. 2. S8. 3. U1 to U4, then E, then R1 when the owner says go. 4. U6, goals rethought, last. 5. V2.
 
 ## V2
 

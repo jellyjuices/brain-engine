@@ -44,7 +44,7 @@ describe("the sheet for a repeating to-do", () => {
   ])("%s finishes with its change", async (title, decision) => {
     const finish = vi.fn();
     render(<TodoSheet todo={hinges} start="menu" now={NOW} finish={finish} />);
-    await userEvent.setup().click(screen.getByRole("button", { name: title }));
+    await userEvent.setup({ delay: null }).click(screen.getByRole("button", { name: title }));
     expect(finish).toHaveBeenCalledWith(decision);
   });
 });

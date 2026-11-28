@@ -41,7 +41,7 @@ describe("subject picker", () => {
   });
 
   it("names what the owner typed in the Add new row", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await openPicker();
 
     await user.type(screen.getByRole("searchbox"), "Sam Lee");
@@ -50,7 +50,7 @@ describe("subject picker", () => {
   });
 
   it("Add new opens the name step in the same sheet, filled from the search text", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await openPicker();
     await user.type(screen.getByRole("searchbox"), "Sam Lee");
 
@@ -62,7 +62,7 @@ describe("subject picker", () => {
   });
 
   it("the name step puts the cursor in the name and labels the kinds", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await openPicker();
 
     await user.click(screen.getByRole("button", { name: copy.sort.addNew("") }));
@@ -72,7 +72,7 @@ describe("subject picker", () => {
   });
 
   it("Back from the name step returns to the list", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await openPicker();
     await user.click(screen.getByRole("button", { name: copy.sort.addNew("") }));
 
@@ -82,7 +82,7 @@ describe("subject picker", () => {
   });
 
   it("saves the chosen kind and the typed name", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { answer } = await openPicker();
     await user.type(screen.getByRole("searchbox"), "Sam Lee");
     await user.click(screen.getByRole("button", { name: copy.sort.addNew("Sam Lee") }));
@@ -94,7 +94,7 @@ describe("subject picker", () => {
   });
 
   it("an empty name cannot be saved", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await openPicker();
     await user.click(screen.getByRole("button", { name: copy.sort.addNew("") }));
 
@@ -106,7 +106,7 @@ describe("subject picker", () => {
   });
 
   it("picking an existing subject answers with that note", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { answer } = await openPicker();
 
     await user.click(screen.getByRole("button", { name: /Cycling/ }));

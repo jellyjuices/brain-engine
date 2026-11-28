@@ -41,7 +41,7 @@ describe("Goals tab", () => {
   });
 
   it("Add goal opens the goal builder", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     serve();
     render(<GoalsScreen />);
     await user.click(screen.getByRole("button", { name: copy.goals.addGoal }));

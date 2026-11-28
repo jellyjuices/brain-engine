@@ -97,7 +97,7 @@ describe("a change the server refuses", () => {
   });
 
   it("Delete asks first, and Keep it leaves the change in the list", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await refusedAdd();
     draw();
     await user.click(await screen.findByRole("button", { name: new RegExp(text) }));
@@ -107,7 +107,7 @@ describe("a change the server refuses", () => {
   });
 
   it("Delete after the question removes the change", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await refusedAdd();
     draw();
     await user.click(await screen.findByRole("button", { name: new RegExp(text) }));
@@ -118,7 +118,7 @@ describe("a change the server refuses", () => {
   });
 
   it("Try again sends it again and it leaves the list", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await refusedAdd();
     const fetchMock = server(() => Response.json({ saved: true }));
     draw();
@@ -130,7 +130,7 @@ describe("a change the server refuses", () => {
   });
 
   it("Force push sends the device's version to the force push route", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     server(refuse);
     await queueEdit(path, mine, "base-hash");
     await flush();
@@ -151,7 +151,7 @@ describe("a change the server refuses", () => {
   });
 
   it("an add has no Force push, only Delete and Try again", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     await refusedAdd();
     draw();
     await user.click(await screen.findByRole("button", { name: new RegExp(text) }));

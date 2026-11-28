@@ -115,7 +115,7 @@ describe("the check screen", () => {
   });
 
   it("keeps a removed item in place with its box empty, and its group count drops", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     groupsServer({ helper: "on", groups: [splitGroup()] });
     await open();
 
@@ -134,7 +134,7 @@ describe("the check screen", () => {
     ["only the to-do for Sam kept", [FACT], "Add 1 to Sam"],
     ["nothing kept", [FACT, TODO], "Done"],
   ])("with %s, the button says what it adds", async (_case, removed, words) => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     groupsServer({ helper: "on", groups: [splitGroup()] });
     await open();
 
@@ -144,7 +144,7 @@ describe("the check screen", () => {
   });
 
   it("a subject pick moves the item, keeps it and clears its check mark", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     groupsServer({ helper: "on", groups: [splitGroup()] });
     await open();
     await user.click(keepBox(TODO));
@@ -165,7 +165,7 @@ describe("the check screen", () => {
   });
 
   it("keeps the ticks and subject changes on this device after going back", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     groupsServer({ helper: "on", groups: [splitGroup()] });
     await open();
     await user.click(keepBox(FACT));
@@ -215,7 +215,7 @@ describe("the check screen for an enrich group", () => {
   });
 
   it("sends the keep with no journal note", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const server = groupsServer({ helper: "on", groups: [enrichGroup()] });
     server.on("/api/groups/keep", () =>
       Response.json({ group: ENRICH_ID, kept: 1, goal_ideas: [] }),
@@ -234,7 +234,7 @@ describe("the check screen for an enrich group", () => {
 
 describe("the add button", () => {
   it("sends one keep with the run and the kept ids, and is busy while it sends", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const server = groupsServer({ helper: "on", groups: [splitGroup({ run: 2 })] });
     const held = heldReply();
     server.on("/api/groups/keep", () => held.promise);
@@ -252,7 +252,7 @@ describe("the add button", () => {
   });
 
   it("sends each changed subject with the item it moved", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const server = groupsServer({ helper: "on", groups: [splitGroup()] });
     server.on("/api/groups/keep", () =>
       Response.json({ group: SPLIT_ID, kept: 2, goal_ideas: [] }),

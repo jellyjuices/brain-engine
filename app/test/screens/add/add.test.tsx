@@ -11,7 +11,7 @@ afterEach(cleanup);
 
 describe("Add > Other", () => {
   it("the Goal row opens the goal builder", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<AddScreen />);
     await user.click(screen.getByRole("button", { name: new RegExp(copy.add.goal) }));
     expect(location.pathname).toBe("/build/goal");

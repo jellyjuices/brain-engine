@@ -34,7 +34,7 @@ beforeEach(async () => {
 });
 
 async function openTodo(text: string) {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ delay: null });
   render(<AddPanel />);
   await user.click(screen.getByRole("button", { name: "Add" }));
   await user.click(screen.getByRole("menuitem", { name: "To-do" }));
@@ -148,7 +148,7 @@ describe("tool bar pressed state", () => {
   });
 
   it("List shows pressed when the caret is on a list line in the journal", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<AddPanel />);
     await user.click(screen.getByRole("button", { name: "Add" }));
     await user.click(screen.getByRole("menuitem", { name: "Journal" }));

@@ -50,7 +50,7 @@ beforeEach(async () => {
 });
 
 async function answerQuestion() {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ delay: null });
   render(<IntakeScreen />);
   await user.type(await screen.findByLabelText("Your answer"), ANSWER);
   await user.click(screen.getByRole("button", { name: "Next" }));
@@ -72,7 +72,7 @@ describe("intake screen", () => {
   });
 
   it("moves a question to later and shows the next state", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<IntakeScreen />);
     await user.click(await screen.findByRole("button", { name: "Skip" }));
     expect(await screen.findByText("No questions waiting")).toBeInTheDocument();

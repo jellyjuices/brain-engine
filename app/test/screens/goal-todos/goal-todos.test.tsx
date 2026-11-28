@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 async function search() {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ delay: null });
   render(<GoalTodosScreen />);
   const box = await screen.findByRole("combobox");
   return { user, box };

@@ -34,7 +34,7 @@ describe("Goals states", () => {
   });
 
   it("says it could not load on a server error, and Try again loads the goals", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     vi.stubGlobal(
       "fetch",
       vi

@@ -34,7 +34,7 @@ function offline() {
 }
 
 async function submit(password: string) {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ delay: null });
   const field = screen.getByLabelText("Password");
   await user.clear(field);
   await user.type(field, password);

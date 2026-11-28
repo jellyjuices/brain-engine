@@ -26,7 +26,7 @@ describe("report screen", () => {
         destroy: () => undefined,
       }),
     });
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<ReportScreen />);
     await user.click(await screen.findByRole("button", { name: "Summarize on this device" }));
     expect(await screen.findByText("Sort 3 inbox notes.")).toBeInTheDocument();

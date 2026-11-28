@@ -44,7 +44,7 @@ beforeEach(async () => {
 });
 
 async function typeTodo(text: string) {
-  const user = userEvent.setup();
+  const user = userEvent.setup({ delay: null });
   render(<AddPanel />);
   await user.click(screen.getByRole("button", { name: "Add" }));
   await user.click(screen.getByRole("menuitem", { name: "To-do" }));
@@ -83,7 +83,7 @@ describe("saving a note", () => {
   it("queues the text about the subject, to be filed at once", async () => {
     const alex = fixture().find((n) => n.type === "Person")!;
     pickNote.mockResolvedValueOnce(alex);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<AddPanel />);
     await user.click(screen.getByRole("button", { name: "Add" }));
     await user.click(screen.getByRole("menuitem", { name: "Note" }));

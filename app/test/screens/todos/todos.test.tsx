@@ -60,7 +60,7 @@ describe("To-dos screen", () => {
   });
 
   it("a tap on a view tab shows that view", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     draw();
     await user.click(await screen.findByRole("tab", { name: copy.todos.viewOnHold }));
     expect(
@@ -69,7 +69,7 @@ describe("To-dos screen", () => {
   });
 
   it("a ticked to-do leaves the list", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     draw();
     await user.click(await screen.findByRole("checkbox", { name: "Make a sample plan" }));
     await screen.findByText(copy.todos.doneOn("Fitness"));
@@ -79,7 +79,7 @@ describe("To-dos screen", () => {
   });
 
   it("the done toast says where it went and offers Follow-up and Undo", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     draw();
     await user.click(await screen.findByRole("checkbox", { name: "Make a sample plan" }));
     await screen.findByText(copy.todos.doneOn("Fitness"));

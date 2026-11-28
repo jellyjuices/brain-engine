@@ -10,7 +10,7 @@ setupEdit();
 
 describe("note edit mentions and tags", () => {
   it("a typed @ lists people and the pick shows as a name", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote();
     typeInto(box, "Call @Al");
     await user.click(await screen.findByRole("button", { name: /Alex/ }));
@@ -19,7 +19,7 @@ describe("note edit mentions and tags", () => {
   });
 
   it("a picked name is saved as a link to its note", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote();
     typeInto(box, "Call @Al");
     await user.click(await screen.findByRole("button", { name: /Alex/ }));
@@ -42,7 +42,7 @@ describe("note edit mentions and tags", () => {
   });
 
   it("a typed # lists tags and the pick joins the note's tags as a chip", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote();
     typeInto(box, "Sample #mon");
     await user.click(await screen.findByRole("button", { name: /#money/ }));
@@ -52,7 +52,7 @@ describe("note edit mentions and tags", () => {
   });
 
   it("Escape hides the list and stays on the page", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote();
     typeInto(box, "Call @Al");
     await screen.findByRole("button", { name: /Alex/ });
@@ -63,7 +63,7 @@ describe("note edit mentions and tags", () => {
   });
 
   it("the Mention tool opens the list with every kind of note", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view } = await openNote();
     await user.click(screen.getByRole("button", { name: "Mention" }));
     expect(await screen.findByRole("button", { name: /Alex/ })).toBeInTheDocument();
@@ -72,7 +72,7 @@ describe("note edit mentions and tags", () => {
   });
 
   it("the Tag tool puts a # in the text and opens the tag list", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote("Pay rent");
     await user.click(screen.getByRole("button", { name: "Tag" }));
     expect(box).toHaveTextContent("Pay rent #");

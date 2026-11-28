@@ -44,7 +44,7 @@ afterEach(cleanup);
 
 describe("AddPanel", () => {
   it("opens four choices and closes again", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<AddPanel />);
     await user.click(screen.getByRole("button", { name: "Add" }));
     expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
@@ -59,7 +59,7 @@ describe("AddPanel", () => {
   });
 
   it("goes to the full add page for other", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<AddPanel />);
     await user.click(screen.getByRole("button", { name: "Add" }));
     await user.click(screen.getByRole("menuitem", { name: "Other" }));
@@ -68,7 +68,7 @@ describe("AddPanel", () => {
 
   it("a note asks which subject it is for before it opens the box", async () => {
     pickNote.mockResolvedValueOnce(alex);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<AddPanel />);
     await user.click(screen.getByRole("button", { name: "Add" }));
     await user.click(screen.getByRole("menuitem", { name: "Note" }));
@@ -78,7 +78,7 @@ describe("AddPanel", () => {
 
   it("the note box names the subject it is for", async () => {
     pickNote.mockResolvedValueOnce(alex);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<AddPanel />);
     await user.click(screen.getByRole("button", { name: "Add" }));
     await user.click(screen.getByRole("menuitem", { name: "Note" }));
@@ -88,7 +88,7 @@ describe("AddPanel", () => {
 
   it("a note with no subject picked never opens the box", async () => {
     pickNote.mockResolvedValueOnce(null);
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<AddPanel />);
     await user.click(screen.getByRole("button", { name: "Add" }));
     await user.click(screen.getByRole("menuitem", { name: "Note" }));
@@ -97,7 +97,7 @@ describe("AddPanel", () => {
   });
 
   it("turns the button into save while writing a to-do", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     render(<AddPanel />);
     await user.click(screen.getByRole("button", { name: "Add" }));
     await user.click(screen.getByRole("menuitem", { name: "To-do" }));
@@ -108,7 +108,7 @@ describe("AddPanel", () => {
   it.each(["To-do", "Journal"])(
     "tells the tab bar it is writing a %s, so the keyboard does not hide it",
     async (kind) => {
-      const user = userEvent.setup();
+      const user = userEvent.setup({ delay: null });
       const { container } = render(<AddPanel />);
       await user.click(screen.getByRole("button", { name: "Add" }));
       await user.click(screen.getByRole("menuitem", { name: kind }));
