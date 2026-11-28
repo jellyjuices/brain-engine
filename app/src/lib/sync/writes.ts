@@ -2,6 +2,7 @@ import { api } from "./api.ts";
 import { sendEdit } from "./edit-send.ts";
 import type { Decision } from "./local-edit.ts";
 import { enqueue, list, registerHandler, remove } from "./outbox.ts";
+import { registerLineWrites } from "./line-writes.ts";
 import { registerRelationWrites } from "./relation-writes.ts";
 import { registerGoalWrites } from "./goal-writes.ts";
 import { registerForceWrites } from "./force-writes.ts";
@@ -29,6 +30,7 @@ import type {
 } from "./write-payloads.ts";
 
 export function registerWrites() {
+  registerLineWrites();
   registerRelationWrites();
   registerGoalWrites();
   registerForceWrites();

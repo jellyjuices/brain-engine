@@ -15,9 +15,18 @@ interface BodyProps {
   items: SearchItem<StoredNote>[];
   onPick: (pick: SubjectPick) => void;
   onBack?: () => void;
+  placeholder?: string;
+  existingOnly?: boolean;
 }
 
-export function SubjectPickerBody({ title, items, onPick, onBack }: BodyProps) {
+export function SubjectPickerBody({
+  title,
+  items,
+  onPick,
+  onBack,
+  placeholder = copy.add.searchNotes,
+  existingOnly,
+}: BodyProps) {
   const [adding, setAdding] = useState<string | null>(null);
   if (adding !== null)
     return (
@@ -31,10 +40,10 @@ export function SubjectPickerBody({ title, items, onPick, onBack }: BodyProps) {
     <>
       <SheetHead title={title} onBack={onBack} />
       <SearchList
-        placeholder={copy.add.searchNotes}
+        placeholder={placeholder}
         items={items}
         onPick={(note) => onPick({ note })}
-        newRow={{ title: copy.sort.addNew, onPick: setAdding }}
+        newRow={existingOnly ? undefined : { title: copy.sort.addNew, onPick: setAdding }}
       />
     </>
   );

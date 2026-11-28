@@ -16,6 +16,7 @@ import { states } from "./states.ts";
 import { today } from "./today.ts";
 import { todo } from "./todo.ts";
 import { todos } from "./todos.ts";
+import { line } from "./line.ts";
 import { sort } from "./sort.ts";
 
 export const copy = {
@@ -38,4 +39,5 @@ export const copy = {
   todo,
   todos,
   sort,
+  line,
 };

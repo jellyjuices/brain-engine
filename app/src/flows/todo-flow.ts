@@ -5,6 +5,7 @@ import { go } from "@/lib/platform/router.ts";
 import { todoSheet, type Step } from "@/components/todo-sheet/todo-sheet.tsx";
 import { requestAdd } from "@/components/add-panel/add-request.ts";
 import { toast } from "@/components/toast/toast-store.ts";
+import { moveLineTo } from "./line-flow.ts";
 import { isOffline } from "@/lib/sync/queued-text.ts";
 import { copy } from "@/content/index.ts";
 
@@ -74,6 +75,11 @@ export async function openTodo(
   if (!r) return;
   if (r.kind === "open") {
     go(noteHref(todo.path));
+    return;
+  }
+  if (r.kind === "moveLine") {
+    await collapse?.();
+    await moveLineTo(todo, r.into);
     return;
   }
   if (r.kind === "doneThenAdd") {

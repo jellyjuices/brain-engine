@@ -19,7 +19,14 @@ function pickSheet<T>(title: string, placeholder: string, items: SearchItem<T>[]
 export async function noteItems(
   keep: (n: StoredNote) => boolean = () => true,
 ): Promise<SearchItem<StoredNote>[]> {
-  return (await allNotes())
+  return noteItemsOf(await allNotes(), keep);
+}
+
+export function noteItemsOf(
+  notes: StoredNote[],
+  keep: (n: StoredNote) => boolean = () => true,
+): SearchItem<StoredNote>[] {
+  return notes
     .filter((n) => isFiled(n) && keep(n))
     .sort((a, b) => a.title.localeCompare(b.title))
     .map((n) => ({

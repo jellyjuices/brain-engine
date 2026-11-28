@@ -1,4 +1,5 @@
 import {
+  ArrowsLeftRightIcon,
   InfoIcon,
   CalendarDotsIcon,
   CheckIcon,
@@ -68,6 +69,13 @@ export function TodoMenu({ todo, now, finish, show }: TodoStepProps) {
             },
           ],
           [
+            isTodo && {
+              id: "move-line",
+              icon: ArrowsLeftRightIcon,
+              title: copy.line.move,
+              chevron: true,
+              onClick: () => show("move"),
+            },
             {
               id: "open",
               icon: InfoIcon,

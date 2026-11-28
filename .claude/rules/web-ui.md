@@ -40,7 +40,8 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Pick one from a list: `Select`. Sheets, sheet menus and `Select` are a bottom sheet on a small screen and a dropdown on a large one, by CSS only.
 - Short message after an action: `toast()` from `components/toast/toast-store.ts`.
 - Type a value: `TextField`. Long text: `TextArea`. Search: `SearchInput`. Search with suggestions: `Combobox`. Never a new search box.
-- Pick a note, person or tag: `SearchList`. In a sheet: `pickNote()`, `pickTag()`. In another sheet: `PickField`.
+- Pick a note or person: `SearchList`. In a sheet: `pickNote()`. In another sheet: `PickField`.
+- Pick many tags for a line, with ticks and an "Add <words> as a tag" row: `TagPicker`. Each picker has its own search words in `content/line.ts`.
 - Pick a day: `DateField` in a form, `Calendar` alone. Say when: `WhenPicker`. Ask for a birthday: `birthdaySheet()`.
 - Change a to-do or sort a capture: `todoSheet()`, `inboxSheet()`. Sort the Inbox row after row in one sheet: `sortRunSheet()` through `sortInbox()` in `flows/sort-run-flow.ts`.
 - Suggest a note while typing `@` or `#`: `MentionSuggestions` with `useMentions()`. A person named in text: `Mention`.
