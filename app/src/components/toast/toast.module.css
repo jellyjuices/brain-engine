@@ -24,26 +24,16 @@
 
 .viewport > li {
   transition:
-    transform var(--motion-slow) var(--motion-easing),
-    opacity var(--motion-slow) var(--motion-easing);
+    translate var(--motion-slow) var(--motion-easing),
+    scale var(--motion-slow) var(--motion-easing);
 }
 
 .piled > li {
   grid-area: 1 / 1;
-}
-
-.piled > li:nth-last-child(2) {
-  opacity: 0.9;
-  transform: translateY(calc(-1 * var(--space-sm))) scale(0.95);
-}
-
-.piled > li:nth-last-child(3) {
-  opacity: 0.8;
-  transform: translateY(calc(-2 * var(--space-sm))) scale(0.9);
-}
-
-.piled > li:nth-last-child(n + 4) {
-  opacity: 0;
+  z-index: calc(10 - var(--depth));
+  translate: 0 calc(-1 * var(--depth) * var(--space-sm));
+  scale: calc(1 - var(--depth) * 0.05);
+  transform-origin: center bottom;
 }
 
 .toast {
@@ -132,6 +122,12 @@
 .text {
   flex: 1;
   min-width: 0;
+}
+
+.link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
 }
 
 .title {

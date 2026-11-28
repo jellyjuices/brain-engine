@@ -23,6 +23,8 @@ export const toast = {
   changeEdited: (text: string) => `Edited: ${text}`,
   changeUndo: "Undo",
   actionLabel: (action: string, message: string) => `${action}: ${message}`,
+  linkLabel: (message: string, detail?: string) =>
+    detail ? `Open ${detail}: ${message}` : `Open: ${message}`,
   changeToast: {
     done: "Done",
     move: "Moved",

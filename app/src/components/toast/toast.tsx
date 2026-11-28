@@ -9,7 +9,7 @@ import {
   XIcon,
   type Icon,
 } from "@phosphor-icons/react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import type { ToastAction } from "./toast-store.ts";
 import { copy } from "@/content/index.ts";
 import styles from "./toast.module.css";
@@ -57,6 +57,9 @@ export type ToastProps = {
   duration?: number;
   inert?: boolean;
   keepOnEscape?: boolean;
+  href?: string;
+  onLink?: () => void;
+  depth?: number;
 };
 
 export function Toast({
@@ -70,11 +73,23 @@ export function Toast({
   duration = 5000,
   inert,
   keepOnEscape,
+  href,
+  onLink,
+  depth = 0,
 }: ToastProps) {
   const Glyph = icon ?? icons[variant];
+  const words = (
+    <>
+      <RadixToast.Title className={styles.title}>{message}</RadixToast.Title>
+      {detail && (
+        <RadixToast.Description className={styles.detail}>{detail}</RadixToast.Description>
+      )}
+    </>
+  );
   return (
     <RadixToast.Root
       className={clsx(styles.toast, styles[variant])}
+      style={{ "--depth": depth } as CSSProperties}
       open={open}
       onOpenChange={onOpenChange}
       duration={duration}
@@ -86,12 +101,21 @@ export function Toast({
         <span className={styles.shape} />
         <Glyph weight="regular" className={styles.icon} />
       </span>
-      <div className={styles.text}>
-        <RadixToast.Title className={styles.title}>{message}</RadixToast.Title>
-        {detail && (
-          <RadixToast.Description className={styles.detail}>{detail}</RadixToast.Description>
-        )}
-      </div>
+      {href ? (
+        <a
+          className={clsx(styles.text, styles.link)}
+          href={href}
+          aria-label={copy.toast.linkLabel(message, detail)}
+          onClick={(e) => {
+            e.preventDefault();
+            onLink?.();
+          }}
+        >
+          {words}
+        </a>
+      ) : (
+        <div className={styles.text}>{words}</div>
+      )}
       {actions.map((a) => (
         <RadixToast.Action
           key={a.label}

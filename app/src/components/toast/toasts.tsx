@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from "react";
+import { go } from "@/lib/platform/router.ts";
 import {
   closeToast,
   pileOpenSnapshot,
+  setPileOpen,
   subscribeToasts,
   toastSnapshot,
   type ToastTone,
@@ -9,6 +11,8 @@ import {
 import { Toast, ToastProvider, type ToastVariant } from "./toast.tsx";
 import styles from "./toast.module.css";
 import { useToastPile } from "./use-toast-pile.ts";
+
+const MAX_DEPTH = 2;
 
 const variants: Record<ToastTone, ToastVariant> = {
   offline: "warning",
@@ -23,6 +27,7 @@ export function Toasts() {
   const pile = useToastPile(open, live);
   const piled = !open && live > 1;
   const frontIndex = items.reduce((last, t, i) => (t.leaving ? last : i), -1);
+  const after = (index: number) => items.slice(index + 1).filter((t) => !t.leaving).length;
   return (
     <div className={styles.pile} {...pile.handlers}>
       <ToastProvider piled={piled} viewport={{ ref: pile.viewport }}>
@@ -31,6 +36,12 @@ export function Toasts() {
             key={t.id}
             inert={piled && index !== frontIndex}
             keepOnEscape={open}
+            depth={Math.min(after(index), MAX_DEPTH)}
+            href={t.href}
+            onLink={() => {
+              setPileOpen(false);
+              if (t.href) go(t.href);
+            }}
             open={!t.leaving}
             onOpenChange={(isOpen) => isOpen || closeToast(t.id)}
             message={t.message}

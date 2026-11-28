@@ -74,13 +74,13 @@ export function useToastPile(open: boolean, count: number) {
     const swiped = travel.current > TAP_SLOP;
     travel.current = 0;
     if (open || swiped || count < 2) return;
-    if ((e.target as HTMLElement).closest("button")) return;
+    if ((e.target as HTMLElement).closest("button, a")) return;
     setPileOpen(true);
   }
 
   function onKeyDown(e: KeyboardEvent) {
     if (open || count < 2 || (e.key !== "Enter" && e.key !== " ")) return;
-    if ((e.target as HTMLElement).closest("button")) return;
+    if ((e.target as HTMLElement).closest("button, a")) return;
     e.preventDefault();
     setPileOpen(true);
   }
