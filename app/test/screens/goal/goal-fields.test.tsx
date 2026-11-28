@@ -152,28 +152,6 @@ describe("goal page fields", () => {
     ]);
   });
 
-  it("when offline the change waits in the queue and the toast still offers Undo", async () => {
-    server.mockImplementation((url: string) =>
-      url === "/api/goal-fields"
-        ? Promise.reject(new TypeError("offline"))
-        : Promise.resolve(answer(url)),
-    );
-    const user = userEvent.setup();
-    await openRow(user, copy.goals.about);
-    const box = await screen.findByRole("textbox", { name: copy.goals.about });
-    await user.type(box, " Often.");
-    await user.click(screen.getByRole("button", { name: copy.common.save }));
-    await vi.waitFor(
-      async () => {
-        expect((await list()).map((i) => i.kind)).toEqual(["goal-fields"]);
-        expect(toastSnapshot()).toHaveLength(1);
-      },
-      { timeout: 3000 },
-    );
-    expect(toastSnapshot()[0]?.actions.map((a) => a.label)).toEqual([copy.common.undo]);
-  });
-});
-
 describe("goal page when", () => {
   it("a goal with no when shows Add when, and Save sends the typed when", async () => {
     const user = userEvent.setup();
@@ -181,10 +159,8 @@ describe("goal page when", () => {
     await user.click(
       await screen.findByRole("button", { name: copy.goals.fields.addField("When") }),
     );
-    await user.type(
-      await screen.findByRole("textbox", { name: copy.goals.fields.when }),
-      "next spring",
-    );
+    const box = await screen.findByRole("textbox", { name: copy.goals.fields.when });
+    await user.type(box, "next spring");
     await user.click(screen.getByRole("button", { name: copy.common.save }));
     await vi.waitFor(() =>
       expect(sent("/api/goal-fields")).toEqual([

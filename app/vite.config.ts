@@ -97,5 +97,6 @@ export default defineConfig({
     environment: "happy-dom",
     include: ["test/**/*.test.{ts,tsx}"],
     setupFiles: ["test/setup.ts"],
+    maxWorkers: 4,
   },
 });
