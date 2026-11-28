@@ -8,6 +8,7 @@ import { createServer, type ServerOptions } from "../src/interface/server.ts";
 import { makeBrain } from "./fixture.ts";
 
 export const TOKEN = "owner-test-token";
+process.env.BRAIN_TODAY = "2026-11-05";
 export const now = today();
 
 export function apiBrain(): string {

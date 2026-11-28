@@ -1,4 +1,4 @@
-import { localDate, type Note, slugOf, summary, type Summary, titleOf } from "../core/notes.ts";
+import { type Note, slugOf, summary, type Summary, titleOf } from "../core/notes.ts";
 
 export function findNote(notes: Note[], query: string): Note | undefined {
   const needle = query.toLowerCase().replace(/\.md$/, "");

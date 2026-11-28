@@ -24,7 +24,7 @@ function changedSince(root: string, before: Snapshot): string[] {
   return [...changed, ...gone];
 }
 
-export function checkNotes(root: string, paths: string[]): CheckIssue[] {
+function checkNotes(root: string, paths: string[]): CheckIssue[] {
   const wanted = new Set(paths.filter((p) => existsSync(join(root, p))));
   if (!wanted.size) return [];
   return check(root)

@@ -35,7 +35,6 @@ export function today(): string {
 import { isoDay as localDate } from "../../shared/todos/index.ts";
 
 export { addDays } from "../../shared/todos/index.ts";
-export { localDate };
 
 export function nowStamp(): string {
   const date = new Date();

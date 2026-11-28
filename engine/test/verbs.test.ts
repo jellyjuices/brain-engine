@@ -11,6 +11,7 @@ import { undo } from "../src/todos/undo.ts";
 import { parseWhen } from "../src/todos/when-words.ts";
 import { BIN, makeBrain } from "./fixture.ts";
 
+process.env.BRAIN_TODAY = "2026-11-05";
 const now = today();
 const yesterday = addDays(now, -1);
 

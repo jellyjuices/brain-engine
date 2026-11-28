@@ -60,7 +60,7 @@ export function done(root: string, ref: string, extra: Extra = {}): { item: Item
       const rolled = rollTodo(l, today());
       if (!rolled) return [formatTodoLine(tickTodo(l, today())), ...(note ? [note] : [])];
       next = fieldsOf(rolled).due;
-      return [formatTodoLine(rolled), doneHistoryLine(l.text, today()), ...(note ? [note] : [])];
+      return [formatTodoLine(rolled), doneHistoryLine(l, today()), ...(note ? [note] : [])];
     });
     extra.also?.();
   });

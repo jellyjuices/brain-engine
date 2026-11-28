@@ -90,7 +90,7 @@ function doneLines(l: TodoLine, now: string, happened: string | undefined): stri
   const note = dated(now, happened);
   const rolled = rollTodo(l, now);
   const head = rolled
-    ? [formatTodoLine(rolled), doneHistoryLine(l.text, now)]
+    ? [formatTodoLine(rolled), doneHistoryLine(l, now)]
     : [formatTodoLine(tickTodo(l, now))];
   return [...head, ...(note ? [note] : [])];
 }

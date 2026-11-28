@@ -4,7 +4,8 @@ import { decisionView } from "../../reports/decisions.ts";
 import { goalList, goalView } from "../../reports/goals.ts";
 import { editGoal, type GoalFields } from "../../todos/goal-fields.ts";
 import { addTargets, crossOff } from "../../todos/goal-targets.ts";
-import type { DecisionResponse, GoalResponse, GoalsResponse } from "../api-types.ts";
+import { goalsOfNote } from "../../reports/note-goals.ts";
+import type { DecisionResponse, GoalResponse, GoalsResponse, NoteGoalsResponse } from "../api-types.ts";
 import { HttpError } from "../server-auth.ts";
 import { afterWrite, asUserError, existingNote, fileText, hash, safeNotePath, text, textList, type Ctx } from "../server-context.ts";
 
@@ -27,6 +28,12 @@ export function goalRoute(c: Ctx, rest: string): GoalResponse {
   const view = goalView(loadAll(c.root), pathOf(rest, "goals"));
   if (!view) throw new HttpError(404, `No goal at ${rest}.`);
   return { ...view, hash: hash(fileText(c.root, view.path)), statuses: loadSchema(c.root).goalStatus };
+}
+
+export function noteGoalsRoute(c: Ctx): NoteGoalsResponse {
+  const path = safeNotePath(text(c.url.searchParams.get("path"), "path")!, false);
+  existingNote(c.root, path);
+  return { path, goals: goalsOfNote(loadAll(c.root), path) };
 }
 
 export function goalPath(root: string, raw: unknown, name: string): string {

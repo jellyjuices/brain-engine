@@ -24,7 +24,7 @@ const NOTE_LINE = /^- (\d{4}-\d{2}-\d{2}) · (.+)$/u;
 const FILED_BY = /^(added to |sorted |moved to )/;
 const LINK_TARGET = /\]\(([^)\s]+)\)/g;
 
-export function describeLine(line: string): SortedLine | null {
+function describeLine(line: string): SortedLine | null {
   const todo = parseTodoLine(line);
   if (todo) return { line, text: todo.text, kind: "to-do", check: !!fieldsOf(todo).check };
   const match = line.match(NOTE_LINE);

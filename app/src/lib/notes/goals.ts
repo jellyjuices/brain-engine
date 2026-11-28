@@ -2,7 +2,7 @@ import { sectionRange } from "@shared/line/index.ts";
 import type { GoalLink, GoalStep, GoalSummary, GoalView } from "@shared/todos/index.ts";
 import type { TodoRef } from "@/lib/sync/local-edit.ts";
 import type { Card } from "./card-types.ts";
-import { extractLinks, isGoalPath, slugOf, type StoredNote } from "./model.ts";
+import { slugOf, type StoredNote } from "./model.ts";
 import { makeTodo } from "./todos.ts";
 
 const GOALS_HEADING = "# Goals";
@@ -69,20 +69,6 @@ export function areasOf(n: StoredNote): string[] {
   const areas = n.meta.areas;
   if (Array.isArray(areas)) return areas.filter((a): a is string => typeof a === "string" && !!a);
   return n.area ? [n.area] : [];
-}
-
-export function goalsOf(notes: StoredNote[], note: StoredNote): GoalChip[] {
-  const linked = new Set(extractLinks(note.path, note.body));
-  return notes
-    .filter(
-      (g) =>
-        g.type === "Goal" &&
-        isGoalPath(g.path) &&
-        g.path !== note.path &&
-        (linked.has(g.path) || extractLinks(g.path, g.body).includes(note.path)),
-    )
-    .sort((a, b) => a.title.localeCompare(b.title))
-    .map((g) => ({ path: g.path, title: g.title, areas: areasOf(g) }));
 }
 
 export function cardWithout(card: Card, paths: Set<string>): Card {

@@ -27,6 +27,12 @@ test("done on a repeating to-do moves its date and adds one history line", () =>
   assert.deepEqual(todoLines(root), [`- [ ] Oil the hinges · due ${addDays(now, 4)} · every week`, `- ${now} · Done: Oil the hinges`]);
 });
 
+test("the history line of a to-do about another subject links to that subject", () => {
+  const root = brainWith(`- [ ] Oil the hinges · re [Garden](../topics/garden.md) · due ${addDays(now, -3)} · every week`);
+  done(root, ref);
+  assert.deepEqual(todoLines(root).slice(1), [`- ${now} · Done: Oil the hinges · re [Garden](../topics/garden.md)`]);
+});
+
 test("done on an every ... when done to-do counts from today", () => {
   const root = brainWith(`- [ ] Oil the hinges · due ${addDays(now, -3)} · every week when done`);
   assert.equal(done(root, ref).next, addDays(now, 7));

@@ -14,6 +14,7 @@ import { addThread } from "../src/intake/threads.ts";
 import { makeBrain } from "./fixture.ts";
 
 const TOKEN = "test-token";
+process.env.BRAIN_TODAY = "2026-11-05";
 const now = today();
 
 function brain(): string {

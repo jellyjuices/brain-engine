@@ -74,25 +74,25 @@ function listItem(m: RegExpMatchArray, section: string): ListItem {
 const CONTINUATION = /^\s{2,}\S/;
 const RULE = /^([-*_])(\s*\1){2,}$/;
 
-function isContinuation(line: string): boolean {
-  return CONTINUATION.test(line);
-}
-
-function isListItem(line: string): boolean {
-  return ITEM.test(line);
-}
-
 function startsBlock(line: string): boolean {
   const word = line.trim();
   return word.startsWith(FENCE) || word.startsWith(">") || word.startsWith("#") || RULE.test(word);
 }
 
-function continuationEnd(lines: string[], from: number): number {
+function continuesItem(line: string): boolean {
+  return CONTINUATION.test(line) && !ITEM.test(line) && !startsBlock(line);
+}
+
+function nextFilled(lines: string[], from: number): number {
   let at = from;
   while (at < lines.length && !lines[at]!.trim()) at++;
+  return at;
+}
+
+function continuationEnd(lines: string[], from: number): number {
+  const at = nextFilled(lines, from);
   const line = lines[at];
-  if (line === undefined || !isContinuation(line) || isListItem(line)) return -1;
-  return startsBlock(line) ? -1 : at;
+  return line !== undefined && continuesItem(line) ? at : -1;
 }
 
 function readList(lines: string[], i: number, section: string): Read | null {

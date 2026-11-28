@@ -1,4 +1,4 @@
-export { parseEvery, type EveryRule } from "./every.ts";
+export { parseEvery } from "./every.ts";
 export {
   dropTodo,
   fieldsOf,
@@ -22,10 +22,8 @@ export {
 } from "./sections.ts";
 export {
   formatToken,
-  isOutcome,
   parseToken,
   SEP,
   toOutcome,
   type Outcome,
-  type Token,
 } from "./tokens.ts";

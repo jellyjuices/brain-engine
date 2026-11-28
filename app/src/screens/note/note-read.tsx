@@ -13,7 +13,9 @@ import { ListRow } from "@/components/list/list-row.tsx";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { typeLook } from "@/lib/notes/kinds.ts";
 import { noteHref, todayIso } from "@/lib/notes/model.ts";
-import { cardWithout, goalsOf } from "@/lib/notes/goals.ts";
+import { useLoaded } from "@/hooks/use-loaded.ts";
+import { cardWithout } from "@/lib/notes/goals.ts";
+import { fetchNoteGoals } from "@/lib/sync/goals-api.ts";
 import { backlinksOf, buildCard, cardHasContent, isSubject } from "@/lib/notes/subject-card.ts";
 import { back } from "@/lib/platform/router.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
@@ -32,6 +34,7 @@ import { copy } from "@/content/index.ts";
 export function NoteRead({ path }: { path: string }) {
   const notes = useNotes();
   const status = useNoteStatus(path);
+  const { loaded: goalsLoaded } = useLoaded(() => fetchNoteGoals(path), path);
 
   useEffect(() => {
     void syncNow();
@@ -42,7 +45,7 @@ export function NoteRead({ path }: { path: string }) {
   if (!note) return <NoteMissing path={path} />;
   if (status.conflict) return <NoteConflict note={note} conflict={status.conflict} />;
 
-  const goals = goalsOf(notes, note);
+  const goals = goalsLoaded.kind === "ready" ? goalsLoaded.data : [];
   const goalPaths = new Set(goals.map((g) => g.path));
   const card = isSubject(note)
     ? cardWithout(buildCard(notes, note, todayIso()), goalPaths)

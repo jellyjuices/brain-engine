@@ -3,6 +3,7 @@ import type { Issue } from "../core/schema.ts";
 import type { Relation } from "../core/relations.ts";
 import type { Card } from "../reports/card.ts";
 import type { DecisionView } from "../reports/decisions.ts";
+import type { GoalChip } from "../reports/note-goals.ts";
 import type { GoalSummary, GoalView, TodoView } from "../../shared/todos/index.ts";
 import type { SortHow } from "../../shared/sort/index.ts";
 import type { Group } from "./api-types-jobs.ts";
@@ -61,15 +62,6 @@ export interface MoveRequest {
 export interface DeleteTodoRequest {
   ref: string;
   why?: string;
-}
-
-export interface LineResponse extends WriteResult {
-  line: string;
-}
-
-export interface UndoResponse extends WriteResult {
-  msg: string;
-  line: string;
 }
 
 export interface SortBitRequest {
@@ -144,6 +136,11 @@ export interface TodosResponse {
 
 export interface GoalsResponse {
   goals: GoalSummary[];
+}
+
+export interface NoteGoalsResponse {
+  path: string;
+  goals: GoalChip[];
 }
 
 export type GoalResponse = GoalView;

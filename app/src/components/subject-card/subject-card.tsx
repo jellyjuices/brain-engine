@@ -1,3 +1,4 @@
+import { plainLine } from "@shared/search/index.ts";
 import { KindIcon } from "@/components/kind-icon/kind-icon.tsx";
 import { typeLook } from "@/lib/notes/kinds.ts";
 import { Panel } from "@/components/panel/panel.tsx";
@@ -50,7 +51,7 @@ export function SubjectCard({ card, heading, bare }: SubjectCardProps) {
           {card.history.map((l, i) => (
             <p key={i}>
               <span className={styles.cardWhen}>{`${longDate(l.date)} · `}</span>
-              {l.text}
+              {plainLine(l.text)}
             </p>
           ))}
         </SubjectCardSection>

@@ -8,12 +8,14 @@ import { resetSyncState } from "@/lib/sync/sync.ts";
 import { NoteRead } from "@/screens/note/note-read.tsx";
 import { NoteScreen } from "@/screens/note/note.tsx";
 import { note, unlockTestVault } from "../../helpers.ts";
+import { reply } from "../../shell/shell-setup.tsx";
 
 const GOAL = note(
   "goals/sample-goal.md",
   "# Targets\n\n- [ ] Hike 10 km\n\n# People\n\n- [Alex Sample](../people/alex-sample.md) · coach\n",
   { type: "Goal", title: "Sample goal", meta: { areas: ["health", "fitness"] } },
 );
+const CHIP = { path: GOAL.path, title: "Sample goal", areas: ["health", "fitness"] };
 const ALEX = note("people/alex-sample.md", "# Notes\n\nMet at the trail.\n", {
   type: "Person",
   title: "Alex Sample",
@@ -29,7 +31,13 @@ beforeAll(unlockTestVault);
 beforeEach(async () => {
   vi.stubGlobal(
     "fetch",
-    vi.fn(() => Promise.reject(new TypeError("offline"))),
+    vi.fn((url: string) =>
+      Promise.resolve(
+        url.startsWith("/api/note-goals?path=")
+          ? reply(200, { goals: [CHIP], path: "" })
+          : reply(404, { error: "No" }),
+      ),
+    ),
   );
   resetSyncState();
   await clearStore();

@@ -21,10 +21,10 @@ export interface SaveOptions {
   thread?: string;
 }
 
-export const QUOTE_MAX = 120;
-export const rawPath = (date: string, session?: number) => `sources/intake/${date}${session ? `-session-${session}` : ""}.md`;
+const QUOTE_MAX = 120;
+const rawPath = (date: string, session?: number) => `sources/intake/${date}${session ? `-session-${session}` : ""}.md`;
 
-export function saveRaw(root: string, slug: string, raw: string, opts: { session?: number; question?: string } = {}): string {
+function saveRaw(root: string, slug: string, raw: string, opts: { session?: number; question?: string } = {}): string {
   const rel = rawPath(today(), opts.session);
   const full = join(root, rel);
   const head = existsSync(full)

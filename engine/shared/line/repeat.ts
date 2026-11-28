@@ -1,6 +1,7 @@
 import { type EveryRule, parseEvery } from "./every.ts";
 import { fieldsOf, updateTodo } from "./fields.ts";
 import { formatTodoLine, parseTodoLine, type TodoLine } from "./line.ts";
+import { SEP } from "./tokens.ts";
 
 function iso(d: Date): string {
   return d.toISOString().slice(0, 10);
@@ -43,8 +44,10 @@ export function nextDue(every: string, from: string, now: string): string {
   return iso(next);
 }
 
-export function doneHistoryLine(text: string, now: string): string {
-  return `- ${now} · Done: ${text}`;
+export function doneHistoryLine(todo: TodoLine, now: string): string {
+  const { with: withs = [], re = [], toward = [] } = fieldsOf(todo);
+  const links = [...withs.map((v) => `with ${v}`), ...re.map((v) => `re ${v}`), ...toward.map((v) => `toward ${v}`)];
+  return [`- ${now} · Done: ${todo.text}`, ...links].join(SEP);
 }
 
 export function rollTodo(todo: TodoLine, now: string): TodoLine | null {
@@ -64,8 +67,9 @@ export function rollTodoIn(body: string, text: string, now: string, history: boo
   const lines = body.split("\n");
   const at = findRepeating(lines, text);
   if (at === -1) return null;
-  const rolled = rollTodo(parseTodoLine(lines[at]!)!, now)!;
-  lines.splice(at, 1, formatTodoLine(rolled), ...(history ? [doneHistoryLine(text, now)] : []));
+  const todo = parseTodoLine(lines[at]!)!;
+  const rolled = rollTodo(todo, now)!;
+  lines.splice(at, 1, formatTodoLine(rolled), ...(history ? [doneHistoryLine(todo, now)] : []));
   return lines.join("\n");
 }
 
