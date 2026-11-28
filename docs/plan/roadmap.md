@@ -49,7 +49,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 ## Next, in order
 
-1. S2. 2. R3. 3. R2c. 4. P6. 5. R4. 6. U1 to U4, then E, then R1 when the owner says go. 7. U6, goals rethought, last. 8. V2.
+1. R3. 2. R2c (owner picked the one-banner mock, A2, with a Decline button). 3. P6. 4. R4. 5. S8. 6. U1 to U4, then E, then R1 when the owner says go. 7. U6, goals rethought, last. 8. V2.
 
 ## V2
 
@@ -101,8 +101,7 @@ Features the brain does not need yet. Start them only after every step above.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| S2 | Inbox: clear all in one go and resume where left. Keep the tap on the row, then the tap on the guess | Medium | `design-mock` first |
-| S8 | App: Move and change tag on a filed line, from a note page and from the toast after a sort | Medium | S2 design |
+| S8 | App: Move and change tag on a filed line, from a note page and from the toast after a sort | Medium | none |
 | S5 | Hit-rate check on the real brain | Small | owner runs it |
 | S6 | Meaning search on a device, once `embedQuery` is real | Medium | none |
 | S7 | Shared core: raise `MIN_NAME` in `engine/shared/sort/names.ts` from 2 to 3, to match the app chips | Small | owner yes |
