@@ -9,6 +9,7 @@ export {
   type TodoFields,
   type TodoPatch,
 } from "./fields.ts";
+export { inlineParts, type InlineParts } from "./inline.ts";
 export { formatTodoLine, parseTodoLine, type TodoLine } from "./line.ts";
 export { dropDoneTodoIn, reopenTodoIn, retextTodoIn } from "./reopen.ts";
 export { doneHistoryLine, nextDue, rollTodo, rollTodoIn, stopRepeatIn } from "./repeat.ts";

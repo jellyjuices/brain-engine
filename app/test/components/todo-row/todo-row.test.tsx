@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Checkbox } from "@/components/checkbox/checkbox.tsx";
 import { List } from "@/components/list/list.tsx";
 import { TodoRow } from "@/components/todo-row/todo-row.tsx";
-import { laterAction } from "@/components/todo-row/todo-row-actions.tsx";
+import { deleteAction, doNowAction } from "@/components/todo-row/todo-row-actions.tsx";
+import { WhenChip } from "@/components/when-chip/when-chip.tsx";
 
 afterEach(cleanup);
 
@@ -16,11 +17,19 @@ describe("TodoRow", () => {
     expect((container.firstChild as HTMLElement).className).toMatch(/secondary/);
   });
 
-  it("offers Tomorrow in the tray and runs it", async () => {
-    const onLater = vi.fn();
-    render(<TodoRow title="Call Ana" actions={[laterAction(onLater)]} />);
-    await userEvent.setup({ delay: null }).click(screen.getByRole("button", { name: "Tomorrow" }));
-    expect(onLater).toHaveBeenCalledOnce();
+  it("offers Do now and Delete in the trays and runs them", async () => {
+    const onNow = vi.fn();
+    const onDelete = vi.fn();
+    render(<TodoRow title="Call Ana" actions={[doNowAction(onNow), deleteAction(onDelete)]} />);
+    const user = userEvent.setup({ delay: null });
+    await user.click(screen.getByRole("button", { name: "Do now" }));
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    expect([onNow.mock.calls.length, onDelete.mock.calls.length]).toEqual([1, 1]);
+  });
+
+  it("reads On hold without an at sign", () => {
+    render(<WhenChip label="On hold" status="waiting" />);
+    expect(screen.getByText("On hold").textContent).toBe("On hold");
   });
 
   it("draws no tray without actions", () => {

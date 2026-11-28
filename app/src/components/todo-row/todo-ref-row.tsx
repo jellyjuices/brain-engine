@@ -1,9 +1,11 @@
 import { TodoRow, type TodoRowSurface } from "./todo-row.tsx";
-import { laterAction } from "./todo-row-actions.tsx";
+import { deleteAction, doNowAction } from "./todo-row-actions.tsx";
 import { Checkbox } from "@/components/checkbox/checkbox.tsx";
-import { openTodo, tickTodo, tomorrow } from "@/flows/todo-flow.ts";
+import { doNow, openTodo, tickTodo } from "@/flows/todo-flow.ts";
 import { todayIso } from "@/lib/notes/model.ts";
 import { plainText } from "@/lib/notes/search.ts";
+import { todoTitle } from "@/lib/notes/todo-title.ts";
+import { inlineParts } from "@shared/line/index.ts";
 import { whenLabel } from "@/lib/notes/when-label.ts";
 import type { TodoRef } from "@/lib/sync/local-edit.ts";
 
@@ -37,21 +39,27 @@ export function TodoRefRow({ todo, showSubject = true, done, tickNow, surface }:
       />
     );
   const tickAtOnce = tickNow || todo.every !== undefined;
+  const typed = inlineParts(todo.text);
+  const shown = todoTitle(todo.text);
   return (
     <TodoRow
-      title={title}
+      title={shown}
       tag={tag}
       surface={surface}
-      when={whenLabel(todo, todayIso())}
+      when={whenLabel({ ...todo, due: todo.due ?? typed.due }, todayIso())}
+      people={typed.names}
       start={
         <Checkbox
-          label={title}
+          label={shown}
           onCheckedChange={() => void (tickAtOnce ? tickTodo(todo) : openTodo(todo, "done"))}
         />
       }
       onOpen={menu}
       onMenu={menu}
-      actions={[laterAction(() => void tomorrow(todo))]}
+      actions={[
+        doNowAction(() => void doNow(todo)),
+        deleteAction(() => void openTodo(todo, "drop")),
+      ]}
     />
   );
 }

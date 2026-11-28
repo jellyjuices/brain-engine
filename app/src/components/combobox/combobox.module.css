@@ -78,6 +78,15 @@
   cursor: pointer;
 }
 
+.optionLabel {
+  display: -webkit-box;
+  min-width: 0;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
 .option:active {
   background: var(--background-pressed);
 }

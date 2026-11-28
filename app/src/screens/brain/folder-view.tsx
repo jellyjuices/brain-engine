@@ -11,6 +11,7 @@ import { copy } from "@/content/index.ts";
 import { folderLook } from "@/lib/notes/kinds.ts";
 import { ADD_IN, type Folder } from "./folders.ts";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
+import { canDeleteNote, holdNote } from "@/flows/delete-note-flow.ts";
 import { OpenCountChip } from "./open-count-chip.tsx";
 
 export function FolderView({ folder }: { folder: Folder }) {
@@ -18,6 +19,10 @@ export function FolderView({ folder }: { folder: Folder }) {
   const rows = notes ? folderRows(notes, folder) : [];
   const add = ADD_IN[folder];
   const addLabel = copy.notes.addIn[folder as keyof typeof copy.notes.addIn];
+  function holdOf(path: string) {
+    const note = notes?.find((n) => n.path === path);
+    return note && canDeleteNote(note) ? () => void holdNote(note) : undefined;
+  }
   return (
     <>
       <PageHeader
@@ -45,6 +50,7 @@ export function FolderView({ folder }: { folder: Folder }) {
               title={n.title}
               sub={n.description}
               end={<OpenCountChip open={n.open} />}
+              onLongPress={holdOf(n.path)}
               chevron
             />
           ))}

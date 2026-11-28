@@ -1,5 +1,6 @@
 import { resolveLink, todayIso, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
+import { kinRole, kinWord } from "@shared/kin/index.ts";
 
 const MONTHS = [
   "January",
@@ -80,12 +81,15 @@ export function birthdayFact(
   return { main: `${MONTHS[month - 1]} ${day}${year ? `, ${year}` : ""}`, sub };
 }
 
-const PARTNER_RE = /\b(partner|wife|husband|spouse|girlfriend|boyfriend|fianc[eé]e?)\b/i;
-
 type Partner = { name: string; path?: string; role: string };
 
-function plainRole(role: string) {
-  return role.replace(/^(his|her|their)\s+/i, "");
+function isPartner(word: string) {
+  return kinRole(word) === "partner";
+}
+
+function partnerWord(notes: StoredNote[], path: string | undefined) {
+  const other = path ? notes.find((n) => n.path === path) : undefined;
+  return kinWord("partner", str(other?.meta.pronouns));
 }
 
 function peopleLines(body: string): string[] {
@@ -99,39 +103,36 @@ function peopleLines(body: string): string[] {
   return out;
 }
 
-function partnerFromLine(note: StoredNote, line: string): Partner | null {
+function partnerFromLine(note: StoredNote, line: string, notes: StoredNote[]): Partner | null {
   const m = /^-\s+(?:\[([^\]]+)\]\(([^)\s]+)\)|([^·]+?))\s*·\s*(.+)$/.exec(line.trim());
   const role = m ? m[4]!.split("·")[0]!.trim() : "";
-  if (!m || !PARTNER_RE.test(role)) return null;
+  if (!m || !isPartner(role)) return null;
   const path = m[2] ? (resolveLink(note.path, m[2]) ?? undefined) : undefined;
-  return { name: (m[1] ?? m[3])!.trim(), ...(path && { path }), role: plainRole(role) };
+  return { name: (m[1] ?? m[3])!.trim(), ...(path && { path }), role: partnerWord(notes, path) };
 }
 
-function partnerRoleIn(other: StoredNote, target: string): string | undefined {
-  for (const line of other.body.split("\n")) {
+function namesAsPartner(other: StoredNote, target: string): boolean {
+  return other.body.split("\n").some((line) => {
     const m = /^-\s+\[[^\]]+\]\(([^)\s]+)\)\s*·\s*([^·]+)/.exec(line.trim());
-    if (m && resolveLink(other.path, m[1]!) === target && PARTNER_RE.test(m[2]!)) return m[2]!;
-  }
-  return undefined;
+    return Boolean(m && resolveLink(other.path, m[1]!) === target && isPartner(m[2]!));
+  });
 }
 
 function partnerLinkingTo(note: StoredNote, notes: StoredNote[]): Partner | null {
-  for (const other of notes) {
-    if (other.path === note.path || other.type !== "Person") continue;
-    const role = partnerRoleIn(other, note.path);
-    if (role)
-      return {
-        name: str(other.meta.full_name) || other.title,
-        path: other.path,
-        role: plainRole(role.trim()),
-      };
-  }
-  return null;
+  const other = notes.find(
+    (x) => x.path !== note.path && x.type === "Person" && namesAsPartner(x, note.path),
+  );
+  if (!other) return null;
+  return {
+    name: str(other.meta.full_name) || other.title,
+    path: other.path,
+    role: kinWord("partner", str(other.meta.pronouns)),
+  };
 }
 
 export function findPartner(note: StoredNote, notes: StoredNote[]): Partner | null {
   for (const line of peopleLines(note.body)) {
-    const partner = partnerFromLine(note, line);
+    const partner = partnerFromLine(note, line, notes);
     if (partner) return partner;
   }
   return partnerLinkingTo(note, notes);

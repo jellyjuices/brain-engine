@@ -1,6 +1,6 @@
 import { requestAdd } from "@/components/add-panel/add-request.ts";
 import styles from "./note.module.css";
-import { PencilSimpleIcon, PlusIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { useEffect } from "react";
 import { Button } from "@/components/button/button.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
@@ -20,6 +20,7 @@ import { backlinksOf, buildCard, cardHasContent, isSubject } from "@/lib/notes/s
 import { back } from "@/lib/platform/router.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
 import { openEditor } from "@/flows/edit-flow.ts";
+import { canDeleteNote, deleteNote } from "@/flows/delete-note-flow.ts";
 import { NoteBody } from "./note-body.tsx";
 import { RelatedGoals } from "./related-goals.tsx";
 import { FileBody } from "./file-body.tsx";
@@ -105,6 +106,18 @@ export function NoteRead({ path }: { path: string }) {
             ))}
           </List>
         </section>
+      )}
+      {canDeleteNote(note) && (
+        <div className={styles.addHere}>
+          <Button
+            variant="danger"
+            icon={TrashIcon}
+            block
+            onClick={() => void deleteNote(note).then((gone) => gone && back())}
+          >
+            {copy.notes.delete}
+          </Button>
+        </div>
       )}
     </>
   );

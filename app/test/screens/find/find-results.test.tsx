@@ -36,6 +36,18 @@ describe("find results", () => {
     ]);
   });
 
+  it("clamps a long answer title to two lines", async () => {
+    const long = [
+      note("projects/long.md", `# Plan\n\n- [ ] Buy cedar ${"boards ".repeat(40)}`, {
+        title: "Long",
+      }),
+    ];
+    render(<FindResults q="cedar" notes={long} remote={null} />);
+    const [answer] = await screen.findAllByRole("link");
+    const title = answer?.querySelector("span span");
+    expect(title?.className).toMatch(/clamp/);
+  });
+
   it("finds a typo on the device", async () => {
     render(<FindResults q="espreso" notes={notes} remote={null} />);
     const links = await screen.findAllByRole("link");

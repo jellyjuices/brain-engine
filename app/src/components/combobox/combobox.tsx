@@ -124,7 +124,7 @@ export function Combobox({
             onMouseEnter={() => setActive(i)}
             onClick={() => pick(item)}
           >
-            <span>{item.label}</span>
+            <span className={styles.optionLabel}>{item.label}</span>
             {item.hint && <span className={styles.hint}>{item.hint}</span>}
           </li>
         ))}

@@ -1,6 +1,7 @@
 import type { CardLine, CardRelation, CardSummary, CardTodo } from "./card-types.ts";
 import { loopsIn, todoRef, type Loop } from "./todos.ts";
 import { relationsIn } from "./relations.ts";
+import { shownKinWord } from "@shared/kin/index.ts";
 import {
   eventDue,
   extractLinks,
@@ -108,7 +109,7 @@ function relation(
     path,
     title: byPath.get(path)?.title ?? slugOf(path),
     heading: r.heading,
-    ...(r.role && { role: r.role }),
+    ...(r.role && { role: shownKinWord(direction, r.role, byPath.get(path)?.meta.pronouns) }),
     ...(r.time && { time: r.time }),
   };
 }

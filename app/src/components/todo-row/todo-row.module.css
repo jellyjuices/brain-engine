@@ -14,26 +14,40 @@
 
 .actions {
   position: absolute;
-  inset: 0 0 0 auto;
   display: flex;
-  clip-path: inset(0 0 0 calc(100% + var(--offset)));
   transition: clip-path var(--motion-slow) var(--motion-easing);
   visibility: hidden;
 }
 
-.isDragging .actions,
-.isSwiped .actions {
+.trayEnd {
+  inset: 0 0 0 auto;
+  clip-path: inset(0 0 0 calc(100% + var(--offset)));
+}
+
+.trayStart {
+  inset: 0 auto 0 0;
+  clip-path: inset(0 calc(100% - var(--offset)) 0 0);
+}
+
+.isSwiped .trayEnd,
+.isSwipedStart .trayStart {
   visibility: visible;
+}
+
+.isSwipedStart .trayEnd {
+  visibility: hidden;
 }
 
 .action {
   display: grid;
   place-items: center;
-  width: 4.5rem;
+  min-width: 4.5rem;
+  padding: var(--space-sm) var(--space-md);
   border: 0;
   color: var(--action-ink);
-  font-size: var(--font-size-body-sm);
-  font-weight: 500;
+  font-size: var(--font-size-body-xs);
+  font-weight: 600;
+  line-height: var(--font-leading-tight);
   cursor: pointer;
 }
 
@@ -50,17 +64,13 @@
 }
 
 .action svg {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .action:focus-visible {
   outline-color: var(--action-ink);
   outline-offset: calc(0.125rem * -2);
-}
-
-.actionLater {
-  background: var(--status-waiting);
 }
 
 .actionSort {

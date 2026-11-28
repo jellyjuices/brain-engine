@@ -16,6 +16,7 @@ export function AnswerRow({ answer, noteTitle, onPick }: AnswerRowProps) {
       <ListRow
         href={noteHref(answer.path)}
         title={answer.text.replace(/\s+/g, " ").trim()}
+        clamp
         sub={sub}
         onClick={onPick}
       />

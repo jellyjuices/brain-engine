@@ -38,3 +38,17 @@ test("find doctor shows the family doctor's card with the to-do, the visit and t
   assert.deepEqual(c.todo.filter((t) => t.text === "An area to-do"), [], "area to-dos stay off the card");
   assert.match(cardLines(c).join("\n"), /To do\n {2}- Ask about Advil · Family doctor visit/);
 });
+
+test("the card names partners and parents by role and the other person's pronouns", () => {
+  const root = makeBrain();
+  note(root, "people/rory.md", "type: Person\ntitle: Rory\ndescription: Sample.\npronouns: she/her", "# People\n\n- [Theo](theo.md) · husband\n- [Pat](pat.md) · mom\n");
+  note(root, "people/theo.md", "type: Person\ntitle: Theo\ndescription: Sample.\npronouns: he/him", "");
+  note(root, "people/pat.md", "type: Person\ntitle: Pat\ndescription: Sample.\npronouns: they/them", "");
+  const notes = loadAll(root);
+  const roles = (path: string) => buildCard(root, notes, notes.find((x) => x.path === path)!).relations.map((r) => [r.title, r.role]);
+  assert.deepEqual([roles("people/rory.md"), roles("people/theo.md"), roles("people/pat.md")], [
+    [["Theo", "husband"], ["Pat", "parent"]],
+    [["Rory", "wife"]],
+    [["Rory", "daughter"]],
+  ]);
+});

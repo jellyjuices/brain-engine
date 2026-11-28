@@ -1,5 +1,5 @@
 import { DayPicker, type Matcher } from "react-day-picker";
-import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import styles from "./calendar.module.css";
 
 export type CalendarProps = {
@@ -24,6 +24,7 @@ function iso(date: Date): string {
 }
 
 function Chevron({ orientation }: { orientation?: string }) {
+  if (orientation === "down") return <CaretDownIcon aria-hidden weight="bold" />;
   return orientation === "left" ? (
     <CaretLeftIcon aria-hidden weight="bold" />
   ) : (

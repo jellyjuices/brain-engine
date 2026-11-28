@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { fn } from "storybook/test";
-import { CalendarDotsIcon, FunnelSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { TodoRow, type TodoRowProps } from "./todo-row.tsx";
+import { deleteAction, doNowAction } from "./todo-row-actions.tsx";
 import { Checkbox } from "../checkbox/checkbox.tsx";
 
 const Live = (args: TodoRowProps) => {
@@ -39,11 +39,7 @@ const meta = {
     disabled: false,
     onOpen: fn(),
     onMenu: fn(),
-    actions: [
-      { id: "later", label: "Tomorrow", icon: CalendarDotsIcon, tone: "later", onSelect: fn() },
-      { id: "sort", label: "Sort", icon: FunnelSimpleIcon, tone: "sort", onSelect: fn() },
-      { id: "delete", label: "Delete", icon: TrashIcon, tone: "delete", onSelect: fn() },
-    ],
+    actions: [doNowAction(fn()), deleteAction(fn())],
   },
 } satisfies Meta<typeof TodoRow>;
 

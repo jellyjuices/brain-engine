@@ -3,6 +3,7 @@ import type { MouseEvent, ReactNode } from "react";
 import clsx from "clsx";
 import { Checkbox } from "@/components/checkbox/checkbox.tsx";
 import { Icon } from "@/components/icon/icon.tsx";
+import { useLongPress } from "@/hooks/use-long-press.ts";
 import styles from "./list-row.module.css";
 import { KindIcon, type KindIconName } from "@/components/kind-icon/kind-icon.tsx";
 import { ListRowEnd, type ListRowEndProps } from "./list-row-end.tsx";
@@ -18,7 +19,9 @@ export interface ListRowProps extends ListRowEndProps {
   autoFocus?: boolean;
   hidden?: boolean;
   checked?: boolean;
+  clamp?: boolean;
   onClick?: (event: MouseEvent<HTMLElement>) => void;
+  onLongPress?: () => void;
 }
 
 export function ListRow({
@@ -36,8 +39,11 @@ export function ListRow({
   hidden,
   busy,
   checked,
+  clamp,
   onClick,
+  onLongPress,
 }: ListRowProps) {
+  const hold = useLongPress(onLongPress).handlers;
   const className = clsx(
     styles.row,
     variant === "primary" && styles.primary,
@@ -54,7 +60,7 @@ export function ListRow({
         </span>
       )}
       <span className={styles.main}>
-        <span className={styles.title}>{title}</span>
+        <span className={clsx(styles.title, clamp && styles.clamp)}>{title}</span>
         {sub && <span className={styles.sub}>{sub}</span>}
       </span>
       <ListRowEnd end={end} mark={mark} busy={busy} chevron={chevron} />
@@ -62,7 +68,14 @@ export function ListRow({
   );
   if (href)
     return (
-      <a className={className} href={href} aria-label={label} hidden={hidden} onClick={onClick}>
+      <a
+        className={className}
+        href={href}
+        aria-label={label}
+        hidden={hidden}
+        onClick={onClick}
+        {...hold}
+      >
         {inner}
       </a>
     );
@@ -76,6 +89,7 @@ export function ListRow({
         autoFocus={autoFocus}
         hidden={hidden}
         onClick={onClick}
+        {...hold}
       >
         {inner}
       </button>

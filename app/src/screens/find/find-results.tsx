@@ -54,6 +54,7 @@ export function FindResults({ q, notes, remote }: FindResultsProps) {
                 {...typeLook(x.type)}
                 href={noteHref(x.path)}
                 title={x.title}
+                clamp
                 end={x.type}
                 sub={x.sub || undefined}
                 onClick={() => void rememberSearch(q)}

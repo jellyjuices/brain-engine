@@ -1,44 +1,60 @@
 import clsx from "clsx";
-import { CalendarDotsIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { CalendarDotsIcon, TrashIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import type { Ref } from "react";
 import styles from "./todo-row.module.css";
 import { copy } from "@/content/index.ts";
-
-export function laterAction(onSelect: () => void): TodoRowAction {
-  return {
-    id: "later",
-    label: copy.todo.swipeLater,
-    icon: CalendarDotsIcon,
-    tone: "later",
-    onSelect,
-  };
-}
 
 export type TodoRowAction = {
   id: string;
   label: string;
   icon: PhosphorIcon;
-  tone?: "later" | "sort" | "delete";
+  side: "start" | "end";
+  tone: "sort" | "delete";
   onSelect: () => void;
 };
 
+export function doNowAction(onSelect: () => void): TodoRowAction {
+  return {
+    id: "doNow",
+    label: copy.todo.swipeDoNow,
+    icon: CalendarDotsIcon,
+    side: "start",
+    tone: "sort",
+    onSelect,
+  };
+}
+
+export function deleteAction(onSelect: () => void): TodoRowAction {
+  return {
+    id: "delete",
+    label: copy.todo.archive,
+    icon: TrashIcon,
+    side: "end",
+    tone: "delete",
+    onSelect,
+  };
+}
+
 export type TodoRowActionsProps = {
   actions: TodoRowAction[];
+  side: TodoRowAction["side"];
   ref: Ref<HTMLDivElement>;
   onFocus: () => void;
   onRun: (fn: () => void) => void;
 };
 
 const tones = {
-  later: styles.actionLater,
   sort: styles.actionSort,
   delete: styles.actionDelete,
-} satisfies Record<NonNullable<TodoRowAction["tone"]>, string | undefined>;
+} satisfies Record<TodoRowAction["tone"], string | undefined>;
 
-export function TodoRowActions({ actions, ref, onFocus, onRun }: TodoRowActionsProps) {
+export function TodoRowActions({ actions, side, ref, onFocus, onRun }: TodoRowActionsProps) {
   return (
-    <div ref={ref} className={styles.actions}>
-      {actions.map(({ id, label, icon: ActionIcon, tone = "sort", onSelect }) => (
+    <div
+      ref={ref}
+      className={clsx(styles.actions, side === "start" ? styles.trayStart : styles.trayEnd)}
+    >
+      {actions.map(({ id, label, icon: ActionIcon, tone, onSelect }) => (
         <button
           key={id}
           type="button"

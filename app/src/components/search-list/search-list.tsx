@@ -57,7 +57,13 @@ export function SearchList<T>({
         {hits.length || showAdd || newRow ? (
           <List variant="ghost">
             {hits.map((x) => (
-              <ListRow key={x.key} chevron={chevron} {...x.row} onClick={() => onPick(x.value)} />
+              <ListRow
+                key={x.key}
+                chevron={chevron}
+                clamp
+                {...x.row}
+                onClick={() => onPick(x.value)}
+              />
             ))}
             {showAdd && (
               <ListRow

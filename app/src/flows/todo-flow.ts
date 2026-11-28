@@ -1,6 +1,6 @@
 import { applyChange, undoChange, type Change } from "@/lib/sync/changes.ts";
 import type { Decision, TodoRef } from "@/lib/sync/local-edit.ts";
-import { addDays, noteHref, todayIso } from "@/lib/notes/model.ts";
+import { noteHref, todayIso } from "@/lib/notes/model.ts";
 import { go } from "@/lib/platform/router.ts";
 import { todoSheet, type Step } from "@/components/todo-sheet/todo-sheet.tsx";
 import { requestAdd } from "@/components/add-panel/add-request.ts";
@@ -18,12 +18,18 @@ function undoAction(change: Change) {
   };
 }
 
-async function commit(todo: TodoRef, d: Decision, collapse?: () => Promise<void>): Promise<void> {
+async function commit(
+  todo: TodoRef,
+  d: Decision,
+  collapse?: () => Promise<void>,
+  label?: string,
+): Promise<void> {
   await collapse?.();
   try {
     const change = await applyChange(todo, d, todayIso());
     const offline = isOffline();
-    toast(offline ? copy.toast.changeOffline(change.label) : change.label, {
+    const words = label ?? change.label;
+    toast(offline ? copy.toast.changeOffline(words) : words, {
       ...(d.kind === "drop" && { tone: "deleted" as const }),
       ...(offline && { tone: "offline" as const, ms: 6000 }),
       action: undoAction(change),
@@ -78,6 +84,6 @@ export async function openTodo(
   await commit(todo, r, collapse);
 }
 
-export function tomorrow(todo: TodoRef, collapse?: () => Promise<void>) {
-  return commit(todo, { kind: "move", when: addDays(todayIso(), 1) }, collapse);
+export function doNow(todo: TodoRef, collapse?: () => Promise<void>) {
+  return commit(todo, { kind: "move", when: todayIso() }, collapse, copy.todo.movedToToday);
 }

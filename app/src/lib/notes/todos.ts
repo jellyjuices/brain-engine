@@ -1,4 +1,10 @@
-import { fieldsOf, parseTodoLine, todoSectionRange, type TodoFields } from "@shared/line/index.ts";
+import {
+  fieldsOf,
+  inlineParts,
+  parseTodoLine,
+  todoSectionRange,
+  type TodoFields,
+} from "@shared/line/index.ts";
 import type { TodoRef } from "@/lib/sync/local-edit.ts";
 import { extractLinks, isArchived, type StoredNote } from "./model.ts";
 
@@ -20,8 +26,13 @@ export function loopsIn(n: StoredNote): (Loop & { line: number })[] {
     const subjects = [...(todo.with ?? []), ...(todo.re ?? [])].flatMap((x) =>
       extractLinks(n.path, x),
     );
+    const typed = inlineParts(todo.text);
+    const typedDue = todo.due ?? typed.due;
+    const typedWith = [...(todo.with ?? []), ...typed.names.filter((n) => !todo.with?.includes(n))];
     out.push({
       ...todo,
+      ...(typedDue && { due: typedDue }),
+      ...(typedWith.length && { with: typedWith }),
       ...(subjects.length && { subjects }),
       path: n.path,
       noteTitle: n.title,

@@ -48,16 +48,26 @@ function isMenuKey(e: KeyboardEvent) {
 export function TodoRow(props: TodoRowProps) {
   const { title, start, actions = noActions, surface = "primary", checked, disabled } = props;
   const { pressed, defaultSwiped, onOpen, onMenu } = props;
-  const tray = useRef<HTMLDivElement>(null);
+  const startTray = useRef<HTMLDivElement>(null);
+  const endTray = useRef<HTMLDivElement>(null);
+  const startActions = actions.filter((a) => a.side === "start");
+  const endActions = actions.filter((a) => a.side === "end");
   const swipeable = !disabled && actions.length > 0;
-  const measure = useCallback(() => tray.current?.offsetWidth ?? 0, []);
+  const measure = useCallback(
+    () => ({
+      start: startTray.current?.offsetWidth ?? 0,
+      end: endTray.current?.offsetWidth ?? 0,
+    }),
+    [],
+  );
   const swipe = useSwipe(measure, !swipeable);
   const menu = disabled ? undefined : onMenu;
   const hold = useLongPress(menu);
 
+  const openSwipe = swipe.open;
   useLayoutEffect(() => {
-    if (defaultSwiped) swipe.open();
-  }, [defaultSwiped, swipe.open]);
+    if (defaultSwiped) openSwipe("end");
+  }, [defaultSwiped, openSwipe]);
 
   function run(fn: () => void) {
     swipe.close();
@@ -88,14 +98,30 @@ export function TodoRow(props: TodoRowProps) {
         disabled && styles.isDisabled,
         swipe.dragging && styles.isDragging,
         swipe.offset !== 0 && styles.isSwiped,
+        swipe.offset > 0 && styles.isSwipedStart,
         (pressed || hold.holding) && styles.isPressed,
       )}
       style={style}
       onKeyDown={onKeyDown}
       onContextMenu={h.onContextMenu}
     >
-      {swipeable && (
-        <TodoRowActions actions={actions} ref={tray} onFocus={swipe.open} onRun={run} />
+      {swipeable && startActions.length > 0 && (
+        <TodoRowActions
+          actions={startActions}
+          side="start"
+          ref={startTray}
+          onFocus={() => swipe.open("start")}
+          onRun={run}
+        />
+      )}
+      {swipeable && endActions.length > 0 && (
+        <TodoRowActions
+          actions={endActions}
+          side="end"
+          ref={endTray}
+          onFocus={() => swipe.open("end")}
+          onRun={run}
+        />
       )}
       <div
         className={styles.content}

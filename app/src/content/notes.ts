@@ -59,4 +59,8 @@ export const notes = {
     journal: "Write",
   },
   subjectLabel: (title: string) => `${title}, subject`,
+  delete: "Delete",
+  deleteTitle: (name: string) => `Delete ${name}?`,
+  deleteBody: "Links and to-dos that name it stay as they are.",
+  deleted: (name: string) => `Deleted ${name}`,
 };

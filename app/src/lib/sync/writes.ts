@@ -6,6 +6,7 @@ import { registerRelationWrites } from "./relation-writes.ts";
 import { registerGoalWrites } from "./goal-writes.ts";
 import { registerForceWrites } from "./force-writes.ts";
 import { registerGroupWrites } from "./group-writes.ts";
+import { registerNoteDeleteWrite } from "./note-delete-write.ts";
 import type {
   InboxPayload,
   DonePayload,
@@ -32,6 +33,7 @@ export function registerWrites() {
   registerGoalWrites();
   registerForceWrites();
   registerGroupWrites();
+  registerNoteDeleteWrite();
   registerHandler("inbox", (item) => {
     const { text, into, tags } = item.payload as InboxPayload;
     return api("/api/inbox", {

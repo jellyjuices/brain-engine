@@ -2,23 +2,30 @@ import { useCallback, useMemo, useRef, useState, type PointerEvent, type MouseEv
 
 const slop = 8;
 
-export const useSwipe = (measure: () => number, disabled?: boolean) => {
+export type SwipeWidths = { start: number; end: number };
+
+const none: SwipeWidths = { start: 0, end: 0 };
+
+export const useSwipe = (measure: () => SwipeWidths, disabled?: boolean) => {
   const [offset, setOffsetState] = useState(0);
-  const [width, setWidth] = useState(0);
+  const [widths, setWidths] = useState<SwipeWidths>(none);
   const [dragging, setDragging] = useState(false);
   const offsetRef = useRef(0);
-  const start = useRef({ x: 0, y: 0, base: 0, width: 0, active: false, moved: false });
+  const start = useRef({ x: 0, y: 0, base: 0, widths: none, active: false, moved: false });
 
   const setOffset = useCallback((next: number) => {
     offsetRef.current = next;
     setOffsetState(next);
   }, []);
 
-  const open = useCallback(() => {
-    const full = measure();
-    setWidth(full);
-    setOffset(-full);
-  }, [measure, setOffset]);
+  const open = useCallback(
+    (side: "start" | "end") => {
+      const full = measure();
+      setWidths(full);
+      setOffset(side === "end" ? -full.end : full.start);
+    },
+    [measure, setOffset],
+  );
   const close = useCallback(() => setOffset(0), [setOffset]);
 
   const handlers = useMemo(() => {
@@ -28,18 +35,21 @@ export const useSwipe = (measure: () => number, disabled?: boolean) => {
       s.active = false;
       if (!s.moved) return;
       setDragging(false);
-      setOffset(offsetRef.current < -s.width / 2 ? -s.width : 0);
+      const now = offsetRef.current;
+      if (now < -s.widths.end / 2) setOffset(-s.widths.end);
+      else if (now > s.widths.start / 2) setOffset(s.widths.start);
+      else setOffset(0);
     }
     return {
       onPointerDown(e: PointerEvent<HTMLElement>) {
         if (disabled || e.button !== 0) return;
         const full = measure();
-        setWidth(full);
+        setWidths(full);
         start.current = {
           x: e.clientX,
           y: e.clientY,
           base: offsetRef.current,
-          width: full,
+          widths: full,
           active: true,
           moved: false,
         };
@@ -54,7 +64,7 @@ export const useSwipe = (measure: () => number, disabled?: boolean) => {
           setDragging(true);
           e.currentTarget.setPointerCapture(e.pointerId);
         }
-        setOffset(Math.max(-s.width, Math.min(0, s.base + dx)));
+        setOffset(Math.max(-s.widths.end, Math.min(s.widths.start, s.base + dx)));
       },
       onPointerUp,
       onPointerCancel: onPointerUp,
@@ -68,6 +78,7 @@ export const useSwipe = (measure: () => number, disabled?: boolean) => {
     };
   }, [disabled, measure, setOffset]);
 
-  const progress = width > 0 ? Math.min(1, -offset / width) : 0;
+  const reach = offset < 0 ? widths.end : widths.start;
+  const progress = reach > 0 ? Math.min(1, Math.abs(offset) / reach) : 0;
   return { offset, progress, dragging, open, close, handlers };
 };

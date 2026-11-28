@@ -1,10 +1,10 @@
 import { Checkbox } from "@/components/checkbox/checkbox.tsx";
 import { TodoRow } from "@/components/todo-row/todo-row.tsx";
-import { laterAction } from "@/components/todo-row/todo-row-actions.tsx";
-import { openTodo, tickTodo, tomorrow } from "@/flows/todo-flow.ts";
+import { deleteAction, doNowAction } from "@/components/todo-row/todo-row-actions.tsx";
+import { doNow, openTodo, tickTodo } from "@/flows/todo-flow.ts";
 import { noteHref } from "@/lib/notes/model.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
-import { plainText } from "@/lib/notes/search.ts";
+import { todoTitle } from "@/lib/notes/todo-title.ts";
 import { goalOf, linkLabel, type ViewTodo } from "@/lib/notes/todo-views.ts";
 import { whenLabel } from "@/lib/notes/when-label.ts";
 import { go } from "@/lib/platform/router.ts";
@@ -25,7 +25,7 @@ export function TodoListRow({ todo, now, showSubject }: TodoListRowProps) {
     every: todo.every,
   });
   const goal = goalOf(todo);
-  const title = plainText(todo.text);
+  const title = todoTitle(todo.text);
   return (
     <TodoRow
       title={title}
@@ -40,7 +40,7 @@ export function TodoListRow({ todo, now, showSubject }: TodoListRowProps) {
       goal={goal}
       onOpen={() => go(noteHref(todo.path))}
       onMenu={() => void openTodo(ref, "menu")}
-      actions={[laterAction(() => void tomorrow(ref))]}
+      actions={[doNowAction(() => void doNow(ref)), deleteAction(() => void openTodo(ref, "drop"))]}
     />
   );
 }

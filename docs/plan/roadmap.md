@@ -80,13 +80,8 @@ Features the brain does not need yet. Start them only after every step above.
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | P5 | Visual sweep: the owner lists what looks off on a small screen, and agents fix it with `build-ui` | Small each | owner list |
-| P9 | To-do swipe: actions get padding, a smaller icon, and text at the tab bar label size. Swipe left shows Delete. Swipe right shows Do now (calendar icon), which sets the to-do to today | Small | none |
-| P10 | A to-do's On hold mark reads "On hold", not "@On hold". `@` is only for a person or subject | Small | none |
-| P11 | Some lines do not show their date or names. Example: `2026-11-23 Book a follow up with Robin @Acme` shows no date and no names | Small | none |
-| P12 | Partner words come from each person's pronouns, not one fixed word. Today two partners can both show as "husband". Built as data (a role and a word per pronoun), not text swaps | Medium | none |
-| P13 | Birthday sheet: the date picker looks broken | Small | none |
-| P14 | Delete a person, place or thing: a long press on its row opens a sheet menu with Delete, and its page has Delete at the bottom. Both ask first, and both have Undo | Medium | none |
-| P15 | To-dos and notes in Find suggestions and in every dropdown show at most 2 lines, then "…" | Small | none |
+| P16 | A to-do typed with a date or `@Name` in its words is saved as plain text. The app now reads them for show (`inlineParts`), but the save path should write real `· due` and `· with` tokens. Find which path keeps them raw | Small | none |
+| P17 | After Delete on a note page, "Note not on this device yet" may flash while the app goes back | Small | none |
 
 ## Track S: Sorting
 

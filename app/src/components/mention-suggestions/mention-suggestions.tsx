@@ -35,6 +35,7 @@ export function MentionSuggestions({
             key={s.key}
             icon={iconOf(s)}
             title={s.title}
+            clamp
             sub={s.sub}
             onClick={() => onPick(s)}
           />
