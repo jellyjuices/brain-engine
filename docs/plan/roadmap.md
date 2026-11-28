@@ -45,11 +45,11 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 | # | Task | Notes |
 | --- | --- | --- |
-| | Nothing waits on the owner | |
+| A | Local model setup: another agent builds it. When it is done, give the harness and model details. R4 and R3c wait on this | R4 starts after |
 
 ## Next, in order
 
-1. R4. 2. S8. 3. U1 to U4, then E, then R1 when the owner says go. 4. U6, goals rethought, last. 5. V2.
+1. S8. 2. U1 to U4, then E, then R1 when the owner says go. 3. R4 after owner task A. 4. U6, goals rethought, last. 5. V2.
 
 ## V2
 
@@ -138,7 +138,7 @@ Features the brain does not need yet. Start them only after every step above.
 | --- | --- | --- | --- |
 | R1 | Tunnel check from outside | Small | owner says go |
 | R3c | A model per job: a small model kept loaded for quick jobs, the large one loaded on demand for split and enrich. Config lines, not code | Small | owner yes |
-| R4 | Intake in the app, on server steps, plus file page job states. Steps 6 to 8 of [jobs-spec.md](../design/jobs-spec.md). A file page uses the same reading words as its Inbox row, and shows `enrich` groups too (`FileSplitRow` shows only `split` today) | Large | none |
+| R4 | Intake in the app, on server steps, plus file page job states. Steps 6 to 8 of [jobs-spec.md](../design/jobs-spec.md). A file page uses the same reading words as its Inbox row, and shows `enrich` groups too (`FileSplitRow` shows only `split` today) | Large | owner task A |
 | R5 | Remove `brain intake` and `brain thread`. Update `AGENTS.md`, `brain-cli.md`, CLI help; run `brain migrate` | Small | R4 |
 | R6 | Start the server on demand (optional) | Medium | owner wants it |
 
