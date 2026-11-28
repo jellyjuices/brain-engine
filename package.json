@@ -1,6 +1,6 @@
 {
   "name": "brain-engine",
-  "version": "0.41.0",
+  "version": "0.42.0",
   "private": true,
   "description": "The code for a second brain: the brain command, the server, the phone app, the Worker and the design system.",
   "type": "module",
@@ -21,7 +21,7 @@
     "tokens": "node app/scripts/build-tokens.ts",
     "contrast": "node app/scripts/check-contrast.ts",
     "test": "f=0; npm run test:engine || f=1; npm run test:app || f=1; npm run test:worker || f=1; exit $f",
-    "test:engine": "node --disable-warning=ExperimentalWarning --test engine/test/*.test.ts",
+    "test:engine": "node --disable-warning=ExperimentalWarning --test --test-concurrency=4 engine/test/*.test.ts",
     "test:app": "vitest run --root app",
     "test:worker": "node --disable-warning=ExperimentalWarning --test worker/test/*.test.ts",
     "typecheck": "f=0; for p in engine app app/tsconfig.design.json worker; do tsc --noEmit -p $p || f=1; done; exit $f",
