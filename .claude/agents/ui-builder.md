@@ -11,7 +11,7 @@ You build one UI change in `app/`. Follow the `build-ui` skill. Use the `write-t
 2. Read `AGENTS.md`, `.claude/rules/web.md`, `web-ui.md` and `design-system.md`.
 3. Re-read each file right before you write it. Other agents work in the same checkout.
 4. Touch only the files the change needs. Never stash, reset or check out over files you did not change.
-5. Run `npm run gates` from the root. A failure in a file you did not touch goes under "Not mine".
+5. Run only the test files you added or changed, plus `npm run typecheck` and `npm run lint`, from the root. Never run `npm run gates`. A failure in a file you did not touch goes under "Not mine".
 6. Never start a dev server, Storybook or a headless browser. Never deploy or push.
 7. Commit by path only if the brief says to. End the message with the attribution the brief gives.
 

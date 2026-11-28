@@ -6,9 +6,13 @@ The rules for this repo are in AGENTS.md, imported below. This file adds Claude 
 
 ## Gates
 
-Run `npm run gates` from the root before you finish. It runs every gate in every package and the privacy scan, then fails at the end if any failed.
+`npm run gates` runs every gate in every package and the privacy scan, then fails at the end if any failed. It costs about 100 seconds of CPU on the owner's machine.
 
-After a web app change, use the `web-reviewer` subagent. After an engine change, use `engine-reviewer`. Both run the gates and return findings only.
+- **The agent that commits runs the full gates, once, right before the commit.** Builder and reviewer agents never run the full gates.
+- A builder runs only what its change touches: the test files it added or changed (`npm run test:app -- test/<file>`, or `node --test engine/test/<file>.test.ts`), plus `npm run typecheck` and `npm run lint`.
+- Never run a test suite twice to check for a flake. Name the test and add it to the roadmap.
+
+After a web app change, use the `web-reviewer` subagent. After an engine change, use `engine-reviewer`. Both return findings only.
 
 ## Skills and agents by request
 

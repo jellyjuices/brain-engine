@@ -56,4 +56,4 @@ Engine and Worker tests use `node:test` and `node:assert/strict`. The Worker has
 ## Before you finish
 
 - Break the code under test once. If the test still passes, rewrite it.
-- Run only the files you changed: `npm run test:app -- test/<file>.test.tsx`, or `node --test engine/test/<file>.test.ts`. Then `npm run gates`.
+- Run only the files you changed: `npm run test:app -- test/<file>.test.tsx`, or `node --test engine/test/<file>.test.ts`. Never run a suite twice to check a flake. Name it and add it to the roadmap.

@@ -11,7 +11,7 @@ Stack: Vite, React 19, TypeScript, CSS Modules on the design tokens, Storybook, 
 
 ## Gates
 
-Run `npm run gates` from the repo root before you finish. All must pass.
+Run `npm run typecheck` and `npm run lint` from the repo root before you finish. Only the agent that commits runs `npm run gates`, once, before the commit.
 
 - `npm run size` fails on any file over 200 lines. Split the file. Never raise the limit. Some old files are still over. If you touch one, split it, or at least do not make it longer.
 - Tests: `npm run test:app -- test/<file>.test.tsx`, only for files you added or changed.

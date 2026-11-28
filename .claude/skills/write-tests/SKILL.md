@@ -20,7 +20,7 @@ A test earns its place only if it fails when the product breaks. Read the refere
 4. Break the code under test once. The test must fail. If it passes, rewrite it.
 5. Run only the test files you changed. Run them three times if they have timing or async work.
 6. Score each changed file against [references/criteria.md](references/criteria.md), line by line. Fix what fails.
-7. Run `npm run gates` once, at the end.
+7. Run your changed test files once, then `npm run typecheck` and `npm run lint`.
 
 ## When you fix old tests
 
@@ -88,5 +88,5 @@ One JSON file feeds two test runners, so the CLI and the app agree.
 - [ ] Edge and failure case covered.
 - [ ] Broke the code once and the test failed.
 - [ ] Ran the package tests three times if the test has timing or async work.
-- [ ] `npm run gates` exits 0. A failure in a file you did not touch is another agent's work: say so in one line.
+- [ ] Changed tests, typecheck and lint pass. A failure in a file you did not touch is another agent's work: say so in one line.
 - [ ] Committed by path. No `git add -A`.

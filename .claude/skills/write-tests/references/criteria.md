@@ -36,4 +36,4 @@ One line each. A test file passes a criterion when the check is true. Score a fi
 - R2 Fake embedder, never a real model.
 - R3 Shared cases live in the golden JSON, not copied into test files.
 - R4 The MCP snapshot changes only with `UPDATE_SNAPSHOT=1` and a reviewed diff.
-- R5 `npm run gates` exits 0.
+- R5 Changed tests, typecheck and lint pass.

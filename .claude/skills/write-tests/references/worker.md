@@ -22,4 +22,4 @@ Run: `npm run test:worker`. It is `node:test` with `node:assert/strict`, same st
 
 ## Gate
 
-`npm run typecheck`, `lint` and `size` cover the worker and run in `npm run gates` too.
+`npm run typecheck` and `lint` cover the worker.

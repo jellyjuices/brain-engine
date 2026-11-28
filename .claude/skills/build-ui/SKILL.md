@@ -19,7 +19,7 @@ A UI change is done when it works in context on every screen that shows it, and 
 5. Pick parts from the table in `web-ui.md`. Close fit: add a prop or variant. New part only if nothing fits, then add a row to the table.
 6. Words go in `src/content/`. Logic goes in `lib/`. The flow goes in `flows/`. The component only draws and calls the flow.
 7. Add or change tests with the `write-tests` skill. A feature that breaks an old test on purpose: build the feature, skip the old test and add it to step E5 in `docs/plan/roadmap.md`.
-8. Run `npm run gates`. Then run the `web-reviewer` agent and fix its findings.
+8. Run your changed test files, `npm run typecheck` and `npm run lint`. Then run the `web-reviewer` agent and fix its findings.
 9. Tell the owner what changed and what to look at on a small screen, as a short list of taps.
 
 ## Rules
@@ -37,5 +37,5 @@ A UI change is done when it works in context on every screen that shows it, and 
 
 - [ ] Every screen that shows the part is fixed, not only the one named.
 - [ ] Spec written for a mock build. Mock files listed for the owner to delete.
-- [ ] `npm run gates` exits 0. `web-reviewer` has no findings left.
+- [ ] Changed tests, typecheck and lint pass. `web-reviewer` has no findings left.
 - [ ] Committed by path. The owner has a list of what to check on a small screen.

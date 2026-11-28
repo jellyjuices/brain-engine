@@ -42,7 +42,7 @@ Pick the modes the owner asked for. Run them one at a time. Fix, don't report, u
 
 ## Rules
 
-- One commit per mode, by path. Run `npm run gates` before each commit.
+- One commit per mode, by path. Run `npm run gates` once before each commit.
 - Never change behaviour in a tidy commit. A behaviour fix is the `fix-bug` skill.
 - `rm` is blocked for agents. Delete files with `git rm <path>`, or list them for the owner.
 - A failing gate in a file you did not touch is another agent's work. Say so in one line.
