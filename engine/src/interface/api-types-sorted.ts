@@ -26,10 +26,31 @@ export interface MoveLineRequest {
   into: string;
 }
 
-export interface RetagRequest {
+export interface TagsRequest {
   path: string;
-  line: string;
-  tag: string;
+  line?: string;
+  add?: string[];
+  remove?: string[];
+}
+
+export interface TagWord {
+  slug: string;
+  word: string;
+}
+
+export interface TagsResponse extends WriteResult {
+  path: string;
+  line?: string;
+  body?: string;
+  tags: TagWord[];
+}
+
+export interface TagCount extends TagWord {
+  count: number;
+}
+
+export interface TagListResponse {
+  tags: TagCount[];
 }
 
 export interface MoveLineResponse extends WriteResult {

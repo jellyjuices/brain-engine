@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { chunkNote } from "../../shared/search/index.ts";
+import { tagUses } from "../../shared/tags/index.ts";
 import { loopsIn } from "../todos/todos.ts";
 import { relationsIn } from "./relations.ts";
 import { areasOf, descOf, type Note, summary, type Summary, tagsOf, titleOf, typeOf } from "./notes.ts";
@@ -34,7 +35,7 @@ export interface IndexResult {
 }
 
 function forget(db: DatabaseSync, path: string) {
-  for (const sql of ["DELETE FROM notes WHERE path = ?", 'DELETE FROM relations WHERE "from" = ?', "DELETE FROM todo_subjects WHERE path = ?"]) db.prepare(sql).run(path);
+  for (const sql of ["DELETE FROM notes WHERE path = ?", 'DELETE FROM relations WHERE "from" = ?', "DELETE FROM todo_subjects WHERE path = ?", "DELETE FROM tags WHERE path = ?"]) db.prepare(sql).run(path);
 }
 
 function put(db: DatabaseSync, root: string, n: Note): EntryChanges {
@@ -46,6 +47,7 @@ function put(db: DatabaseSync, root: string, n: Note): EntryChanges {
   for (const todo of loopsIn(n)) {
     for (const subject of todo.subjects ?? []) db.prepare("INSERT INTO todo_subjects (path, text, done, subject) VALUES (?,?,?,?)").run(n.path, todo.text, todo.done ? 1 : 0, subject);
   }
+  for (const use of tagUses(n.body, tagsOf(n))) db.prepare("INSERT INTO tags (path, slug, word, line) VALUES (?,?,?,?)").run(n.path, use.slug, use.word, use.line);
   db.prepare(
     "INSERT INTO notes (path, mtime, type, title, description, tags, area, status, folder, summary) VALUES (?,?,?,?,?,?,?,?,?,?)",
   ).run(n.path, n.mtime, typeOf(n) ?? null, titleOf(n), descOf(n), ` ${tagsOf(n).join(" ")} `, areasOf(n).length ? ` ${areasOf(n).join(" ")} ` : null, noteSummary.status, n.path.split("/")[0], JSON.stringify(noteSummary));

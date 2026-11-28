@@ -1,4 +1,4 @@
-import { type AddRelationRequest, type AddRequest, type DeleteTodoRequest, type DoneRequest, DRAFT_KINDS, type MakeNoteRequest, type MoveLineRequest, type MoveRequest, type RetagRequest, type SaveDraftRequest, type SortBitRequest, type SortRequest, type DraftKind } from "../api-types.ts";
+import { type AddRelationRequest, type AddRequest, type DeleteTodoRequest, type DoneRequest, DRAFT_KINDS, type MakeNoteRequest, type MoveLineRequest, type MoveRequest, type SaveDraftRequest, type SortBitRequest, type SortRequest, type TagsRequest, type DraftKind } from "../api-types.ts";
 import { TODO_VIEWS, type TodoView } from "../../../shared/todos/index.ts";
 import { type Input, int, NONE, obj, oneOf, req, shape, str, strs } from "./schema.ts";
 
@@ -28,7 +28,7 @@ const add = obj<AddRequest>({
   into: str("A note path to file it in."),
   about: { description: "Note paths. With kind feeling, the side: what it is about, in the owner's words.", oneOf: [strs(PATHS), str()] },
   people: strs("Person note paths."),
-  tags: strs(),
+  tags: strs("Labels. Each goes on the text as #word. A tag never picks where it is filed."),
   by: str(BY),
   draft_id: str(),
   when: str(WHEN),
@@ -78,7 +78,8 @@ export const INPUTS: Record<string, Input> = {
   unsorted: NONE,
   sorted: NONE,
   move_line: obj<MoveLineRequest>({ path: req(str("The note the line is in.")), line: req(str("The line exactly as sorted gave it.")), into: req(str(PATH)) }),
-  retag: obj<RetagRequest>({ path: req(str("The note the line is in.")), line: req(str("The line exactly as sorted gave it.")), tag: req(str("A tag or area slug, like health.")) }),
+  tag: obj<TagsRequest>({ path: req(str(PATH)), line: str("The line exactly as it is in the note. Leave it out to tag the note."), add: strs("Tags to add, like health."), remove: strs("Tags to remove.") }),
+  tags: NONE,
   make_note: obj<MakeNoteRequest>({
     type: req(str("A note type, like Goal, Decision or Project.")),
     title: req(str()),

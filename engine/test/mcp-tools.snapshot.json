@@ -1,7 +1,7 @@
 [
   {
     "name": "add",
-    "description": "Add a thought. A tag, person or subject files it at once; journal keeps it whole as a note. Use for any new thought or to-do.",
+    "description": "Add a thought. A person or subject files it; a tag only labels it; journal keeps it whole. Use for any new thought or to-do.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -46,7 +46,8 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "Labels. Each goes on the text as #word. A tag never picks where it is filed."
         },
         "by": {
           "type": "string",
@@ -539,6 +540,59 @@
     },
     "annotations": {
       "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "tag",
+    "description": "Add or remove #tags on one line, or on a note with no line. Nothing moves. Use to label a to-do, note, person, place or thing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "A note path, like people/alex-sample.md."
+        },
+        "line": {
+          "type": "string",
+          "description": "The line exactly as it is in the note. Leave it out to tag the note."
+        },
+        "add": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Tags to add, like health."
+        },
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Tags to remove."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "tags",
+    "description": "Every tag in use, with how many things name it. Read before you tag, to reuse a tag.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
       "destructiveHint": false,
       "openWorldHint": false
     }

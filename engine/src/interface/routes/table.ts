@@ -11,7 +11,8 @@ import { addJournal } from "./journal.ts";
 import { addNoteEntryRoute } from "./note-entry.ts";
 import { dropDraft, listDrafts, oneDraft, saveDraft } from "./drafts.ts";
 import { addRelation, deleteNote, makeNote, relationsRoute } from "./notes.ts";
-import { moveLineRoute, retagRoute, sortedRoute } from "./sorted.ts";
+import { moveLineRoute, sortedRoute } from "./sorted.ts";
+import { tagListRoute, tagsRoute } from "./tags.ts";
 import { forcePushRoute } from "./force-push.ts";
 import { findRoute, logRoute, todosRoute } from "./reads.ts";
 import { jobsRoute, retryJobRoute, startJob, stopJobRoute, warmHelper } from "./jobs.ts";
@@ -38,7 +39,7 @@ const HIDDEN = { mcp: false } as const;
 const r = (method: Method, path: string, tool: string, summary: string, use: string, handler: Handler, extra: Partial<Route> = {}): Route => ({ method, path, tool, summary, ...(use && { use }), handler, ...extra });
 
 export const ROUTES: Route[] = [
-  r("POST", "/api/add", "add", "Add a thought. A tag, person or subject files it at once; journal keeps it whole as a note.", "Use for any new thought or to-do.", addRoute),
+  r("POST", "/api/add", "add", "Add a thought. A person or subject files it; a tag only labels it; journal keeps it whole.", "Use for any new thought or to-do.", addRoute),
   r("POST", "/api/done", "done", "Tick a to-do, with an optional note and follow-up. A repeating one moves to its next date.", "Use when a to-do is finished.", doneRoute),
   r("POST", "/api/move", "move", "Give a to-do a new When.", "Use to put a to-do off, or on hold.", moveRoute),
   r("POST", "/api/drop", "delete_todo", "Delete a to-do. It stays on the timeline as dropped.", "Use when a to-do no longer matters.", dropRoute),
@@ -62,7 +63,8 @@ export const ROUTES: Route[] = [
   r("GET", "/api/unsorted", "unsorted", "How many captures and journal notes wait, and which.", "Use before you sort.", unsortedRoute),
   r("GET", "/api/sorted", "sorted", "Lines the sorter filed, by subject, with kind and whether to check.", "Use to review or fix sorting.", sortedRoute),
   r("POST", "/api/move-line", "move_line", "Move a filed line to another subject. It clears the check mark.", "Use when a line sits in the wrong subject.", moveLineRoute),
-  r("POST", "/api/retag", "retag", "Move a filed line to the area for a tag.", "Use to change a line's tag.", retagRoute, HIDDEN),
+  r("POST", "/api/tags", "tag", "Add or remove #tags on one line, or on a note with no line. Nothing moves.", "Use to label a to-do, note, person, place or thing.", tagsRoute),
+  r("GET", "/api/tags", "tags", "Every tag in use, with how many things name it.", "Read before you tag, to reuse a tag.", tagListRoute),
   r("POST", "/api/notes", "make_note", "Make a note from a type and a title.", "Use for a new goal, decision or project.", makeNote),
   r("DELETE", "/api/notes/", "delete_note", "Delete a note. It moves to the archive.", "Use only when asked.", deleteNote, { prefix: true, ...HIDDEN }),
   r("PUT", "/api/notes/", "edit_note", "Save an edited note body. Needs the hash it was read at.", "Read the note first.", editNote, { prefix: true }),

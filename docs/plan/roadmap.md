@@ -49,7 +49,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 ## Next, in order
 
-1. T1, then T2 and T3. 2. S9. 3. U1 to U4, then E, then R1 when the owner says go. 3. R4 after owner task A. 4. U6, goals rethought, last. 5. V2.
+1. T2 and T3. 2. S9. 3. U1 to U4, then E, then R1 when the owner says go. 3. R4 after owner task A. 4. U6, goals rethought, last. 5. V2.
 
 ## V2
 
@@ -157,11 +157,10 @@ Features the brain does not need yet. Start them only after every step above.
 - A tag picked at add only labels the add. It does not pick where it is filed.
 - Find shows everything that names a tag.
 
-**Now:** the app has `TagPicker` (`app/src/components/tag-picker/`) and `tag-order.ts`, built for S8 but not used yet. `POST /api/retag` moves a line to an area; it is the old meaning and goes.
+**Now:** the reader is `@shared/tags`. `POST /api/tags` (`{ path, line?, add?, remove? }`) tags a line or a note, logged and undoable; `GET /api/tags` lists tags with counts. A tag at add becomes `#word`. The app has `TagPicker` and `tag-order.ts`, not used yet.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| T1 | Engine: read tags from `#word` in lines and notes; `POST /api/tags` adds or removes tags on a line or a note, logged and undoable; remove the old `/api/retag` and its tool. At add and in sort, a tag no longer picks the subject | Medium | none |
 | T2 | App: "Manage tags" on the to-do sheet, a note page and the long-press menu, with `TagPicker` | Medium | T1 |
 | T3 | Find by tag | Small | T1 |
 | T4 | Old tags (frontmatter `tags:`, tags picked at add): read as tags, or rewrite once with `brain migrate` | Small | owner yes |

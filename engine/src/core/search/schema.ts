@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-const INDEX_VERSION = 4;
+const INDEX_VERSION = 5;
 
 const TABLES = `
   CREATE TABLE IF NOT EXISTS notes (
@@ -18,6 +18,11 @@ const TABLES = `
     path TEXT, text TEXT, done INTEGER, subject TEXT
   );
   CREATE INDEX IF NOT EXISTS todo_subjects_subject ON todo_subjects(subject);
+  CREATE TABLE IF NOT EXISTS tags (
+    path TEXT, slug TEXT, word TEXT, line INTEGER
+  );
+  CREATE INDEX IF NOT EXISTS tags_slug ON tags(slug);
+  CREATE INDEX IF NOT EXISTS tags_path ON tags(path);
   CREATE TABLE IF NOT EXISTS entries (
     id TEXT PRIMARY KEY, hash TEXT, kind TEXT, path TEXT, title TEXT, names TEXT, tags TEXT,
     date TEXT, done INTEGER, line INTEGER, text TEXT, embed TEXT
@@ -39,7 +44,7 @@ function addVectorTime(db: DatabaseSync) {
   if (!columns.some((column) => column.name === "at")) db.exec("ALTER TABLE vectors ADD COLUMN at REAL");
 }
 
-const CLEAR = ["notes", "relations", "todo_subjects", "entries", "words", "strings", "vectors"].map((table) => `DELETE FROM ${table};`).join(" ");
+const CLEAR = ["notes", "relations", "todo_subjects", "tags", "entries", "words", "strings", "vectors"].map((table) => `DELETE FROM ${table};`).join(" ");
 
 export function openIndex(root: string): DatabaseSync {
   mkdirSync(join(root, ".brain"), { recursive: true });

@@ -161,6 +161,6 @@ test("an old index rebuilds itself once, and --full rebuilds all", () => {
   const version = check.prepare("PRAGMA user_version").get() as { user_version: number };
   const old = check.prepare("SELECT name FROM sqlite_master WHERE name = 'fts'").get();
   check.close();
-  assert.equal(version.user_version, 4);
+  assert.equal(version.user_version, 5);
   assert.equal(old, undefined);
 });

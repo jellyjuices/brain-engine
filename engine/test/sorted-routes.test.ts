@@ -110,27 +110,8 @@ test("S1: undoing a move restores a relative link as it was", async (t) => {
   assert.match(readFileSync(join(root, SHED), "utf8"), /stain the Pergola rails.*\]\(pergola\.md\)/);
 });
 
-test("S1: undoing a retag puts the line back", async (t) => {
-  const root = apiBrain();
-  const api = await startApi({}, root);
+test("T1: /api/retag is gone", async (t) => {
+  const api = await startApi({}, apiBrain());
   t.after(() => api.close());
-  await filed(api);
-  const fact = (await api.call("GET", "/api/sorted")).data.subjects[0].lines.find((l: { kind: string }) => l.kind === "fact");
-  const retagged = await api.call("POST", "/api/retag", { path: SHED, line: fact.line, tag: "home" });
-  await api.call("POST", "/api/undo", { id: retagged.data.undo_id });
-  assert.match(readFileSync(join(root, SHED), "utf8"), /The shed door sticks/);
-  assert.doesNotMatch(readFileSync(join(root, "areas/home.md"), "utf8"), /The shed door sticks/);
-});
-
-test("S1: retag moves a note line to the area for the tag", async (t) => {
-  const root = apiBrain();
-  const api = await startApi({}, root);
-  t.after(() => api.close());
-  await filed(api);
-  const fact = (await api.call("GET", "/api/sorted")).data.subjects[0].lines.find((l: { kind: string }) => l.kind === "fact");
-  const res = await api.call("POST", "/api/retag", { path: SHED, line: fact.line, tag: "home" });
-  assert.equal(res.status, 200);
-  assert.equal(res.data.into, "areas/home.md");
-  assert.match(readFileSync(join(root, "areas/home.md"), "utf8"), /The shed door sticks/);
-  assert.equal((await api.call("POST", "/api/retag", { path: "areas/home.md", line: res.data.line, tag: "no-such-tag" })).status, 400);
+  assert.equal((await api.call("POST", "/api/retag", { path: SHED, line: "x", tag: "home" })).status, 404);
 });

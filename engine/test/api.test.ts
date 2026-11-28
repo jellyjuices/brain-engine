@@ -40,10 +40,11 @@ test("the app's add always lands in the inbox, even with a home, a tag or a pers
   assert.equal((await a.call("GET", "/api/unsorted")).data.count, 2);
 }));
 
-test("add: a tag files into its area, a subject pick files there with the person as · with", () => withApi(async (a) => {
-  const tagged = await a.call("POST", "/api/add", { client_id: "t1", text: "book a physio visit", tags: ["health"] });
-  assert.equal(tagged.data.path, "areas/health.md");
-  assert.match(await body(a, "areas/health.md"), /book a physio visit/);
+test("add: a tag only labels the add, a subject pick files there with the person as · with", () => withApi(async (a) => {
+  const tagged = await a.call("POST", "/api/add", { client_id: "t1", text: "today: book a physio visit", tags: ["health"], about: [SHED] });
+  assert.equal(tagged.data.path, SHED);
+  assert.match(await body(a, SHED), /- \[ \] book a physio visit #health · due /);
+  assert.doesNotMatch(await body(a, "areas/health.md"), /physio/);
   const about = await a.call("POST", "/api/add", { client_id: "s1", text: "today: measure the door", about: [SHED], people: [ALEX] });
   assert.equal(about.data.path, SHED);
   assert.match(await body(a, SHED), /- \[ \] measure the door · with \[Alex Sample\]\(\.\.\/people\/alex-sample\.md\) · due /);

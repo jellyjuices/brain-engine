@@ -26,7 +26,7 @@ The owner, when they file or look back at something that belongs to more than on
 - A tag is a short lower-case word or slug. The owner's words are kept as typed for show.
 - A tag is not a subject and not an area. It never decides where a line lives.
 - No tag pages, no tag notes, no tag set-up.
-
+- `#` plus a hex colour with a digit, like `#a1b2c3`, is not a tag.
 - A tag is stored as a `#word` in the text of a line or a note. The owner can add one by typing it. The tag sheet writes the same `#word`. (Owner, 2026-11-28.)
 - At add, a tag only labels the add. Where it lives comes from the subject, a person, or the sort in Inbox. (Owner, 2026-11-28.)
 

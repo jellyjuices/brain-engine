@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { capture } from "./actions.ts";
 import { fileInto, splitPrefix, subjectsNamed, whenFrom, type When } from "./file.ts";
-import { pickedHome } from "./picked.ts";
+import { pickedHome, withoutTags, withPickedTags } from "./picked.ts";
 import { guessHome, type SortGuess } from "../../shared/sort/index.ts";
 import { guessFor, sortSubjects } from "../sort/guess.ts";
 import type { Embedder } from "../core/embed.ts";
@@ -78,7 +78,7 @@ function filedNote(notes: Note[], into: unknown): Note | undefined {
 
 const sortText = (item: PendingItem) => splitPrefix(item.text).text;
 
-const needsGuess = (item: PendingItem) => !item.into && !item.about?.length && !item.people?.length && !item.tags?.length;
+const needsGuess = (item: PendingItem) => !item.into && !item.about?.length && !item.people?.length;
 
 export async function guessItem(root: string, item: PendingItem, embedder: Embedder | null): Promise<SortGuess | undefined> {
   return needsGuess(item) ? guessFor(root, loadAll(root), sortText(item), embedder) : undefined;
@@ -96,7 +96,7 @@ function whenOfItem(item: PendingItem): { w: When; text: string } {
 
 function fileOnNote(root: string, notes: Note[], target: Note, item: PendingItem, picked: { with: string[]; re: string[] }, check: boolean): void {
   const { w, text } = whenOfItem(item);
-  const hits = subjectsNamed(notes, text).filter((n) => n.path !== target.path);
+  const hits = subjectsNamed(notes, withoutTags(text)).filter((n) => n.path !== target.path);
   const people = [...new Set([...picked.with, ...hits.filter((n) => typeOf(n) === "Person").map((n) => n.path)])].filter((p) => p !== target.path);
   const re = [...new Set([...picked.re, ...hits.filter((n) => typeOf(n) !== "Person").map((n) => n.path)])].filter((p) => p !== target.path);
   const date = (item.created_at ?? "").slice(0, 10) || undefined;
@@ -114,7 +114,8 @@ function chosenHome(notes: Note[], item: PendingItem, picked: { target?: Note },
   return { target: filedNote(notes, sorted.into ?? undefined), check: !sorted.sure };
 }
 
-export function saveItem(root: string, item: PendingItem, guess?: SortGuess, hold = false): { saved: "filed" | "inbox" | "skipped"; path?: string } {
+export function saveItem(root: string, raw: PendingItem, guess?: SortGuess, hold = false): { saved: "filed" | "inbox" | "skipped"; path?: string } {
+  const item = { ...raw, text: withPickedTags(raw.text, raw.tags), tags: undefined };
   const notes = loadAll(root);
   const existing = notes.find((n) => n.meta.client_id === item.client_id);
   if (existing) return { saved: "skipped", path: existing.path };
@@ -125,7 +126,7 @@ export function saveItem(root: string, item: PendingItem, guess?: SortGuess, hol
     fileOnNote(root, notes, target, item, picked, check);
     return { saved: "filed", path: target.path };
   }
-  const note = capture(root, { text: item.text, tags: item.tags, clientId: item.client_id, createdAt: item.created_at, by: item.by });
+  const note = capture(root, { text: item.text, clientId: item.client_id, createdAt: item.created_at, by: item.by });
   return { saved: "inbox", path: note.path };
 }
 
