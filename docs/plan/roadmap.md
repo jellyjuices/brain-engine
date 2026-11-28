@@ -174,9 +174,5 @@ Features the brain does not need yet. Start them only after every step above.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| E2 | Old repeat copies on note pages: check they read well | Small | none |
-| E3 | Repeat history line for a to-do in another note: link it to the subject | Small | none |
-| E4 | Dead code: 11 unused exports in `engine/` | Small | none |
-| E9 | fallow flags complexity in `continuationEnd` in `app/src/lib/notes/markdown.ts`. Split it up. `inline` is done | Small | none |
-| E10 | The note page finds a note's goals by parsing every goal body on the device (`goalsOf` in `app/src/lib/notes/goals.ts`). Serve a note's related goals from the server instead | Small | none |
-| E5 | Pin today in tests: `today()` in `engine/test/api-helpers.ts`, `server.test.ts` and `verbs.test.ts` reads the real date, so a run across midnight can fail. Pin it with `BRAIN_TODAY` | Small | none |
+| E11 | The goal page pencil still opens the whole goal note in the note editor. Decide with U6 | Small | U6 |
+| E12 | A repeat history line shows its raw `re [Subject](path)` text on the note page. Draw it as a link | Small | none |
