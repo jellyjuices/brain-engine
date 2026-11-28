@@ -34,7 +34,7 @@ The owner, on a small screen between tasks, or on a large one mid-work. Often ti
 - No blank note editor with no subject. A note starts only from a person or subject. The owner edits entries; they do not start loose notes from scratch.
 - No voice feature in the app. The OS provides it.
 - Every to-do and journal entry added in the app waits in Inbox first, even with a subject, tag or person picked. A Note is the one exception. The owner sorts it there. Nothing is filed out of sight. See [helpers.md](helpers.md).
-- A helper's add (the `add` tool) still files at once when it names a subject, tag or person.
+- A helper's add (the `add` tool) still files at once when it names a subject or person. A tag only labels it: see [tags.md](tags.md).
 - "Move" on the toast opens Inbox. It never deletes the add. "Undo" is the only way to take an add back.
 - Each journal entry is its own journal note, kept whole and dated. A day can have many. Its title comes from its first words, and the owner can change it. Each sorted bit links back to it.
 - Each journal entry also shows as a row in Inbox. With the home helper on, the helper reads it, and the owner checks what it found before anything is added. With the helper off, it waits for a Claude chat to be split into bits. See [helpers.md](helpers.md) aim 2 and [found-check-spec.md](../design/found-check-spec.md).

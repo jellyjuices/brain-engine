@@ -14,7 +14,7 @@
 2. A journal entry or rant is saved in `journal/` at once. It also shows as a row in Inbox. With the helper on, the row shows a loading state while the entry is split. The helper splits it into bits: a to-do, a fact or a feeling, each with its subject. Bits about a choice going to that decision's note is V2. A feeling keeps what it is about as `· about <their words>`. Nothing is filed yet. When the split is done, a tap on the row opens a check screen with every bit. The owner keeps or removes each bit, then confirms. Only the kept bits are filed. A file the owner asks to split uses the same check screen. With the helper off, the row waits for a Claude chat the owner starts, with no loading state. Screens: [found-check-spec.md](../design/found-check-spec.md).
 3. Adds that wait show as a count in the "N to sort" banner, never a pile. The banner opens Inbox. Each row there shows when it has a guess. A tap on the row opens the sort sheet with the guess first, and a tap on the guess files it.
 4. After a sort, the owner sees which subject each line went to, with Move and Undo.
-5. There is no Sort screen. To fix a line, the owner moves it or changes its tag where it lives.
+5. There is no Sort screen. To fix a line, the owner moves it or changes its tags where it lives. Tags never move a line: see [tags.md](tags.md).
 6. A line the sort was unsure of carries `· check` on the line.
 7. The sort learns from the owner's moves. It never asks them to rate it.
 8. Every line a helper writes is marked, and the owner can see when and from what.
@@ -42,7 +42,7 @@ The owner, a moment after they add something, and when they tap the "N to sort" 
 - Each sort writes one log entry listing what went where, so undo works. A sort's lines and the delete of the capture are that one entry.
 - A subject matches a text when its title, its first name (people) or one of its `aliases` shows in the text as whole words. The most specific type wins: event, person, group, place, thing, topic, project, then area. Other named people become `· with`, other named subjects `· re`.
 - `brain add` files straight into a subject only with a When prefix and a match. With no prefix, "to-do or fact?" is a guess, so it goes to the inbox with the best match shown.
-- Any one pick by the owner at add (About what?, a person or a tag) counts as sorted. The text goes straight to that subject and no capture is written. A tag goes to the area note with that slug or tag. A tag that is not an area goes to General.
+- Any one pick by the owner at add (About what? or a person) counts as sorted. The text goes straight to that subject and no capture is written. A tag picked at add only labels the text as `#word`; it does not pick where the text goes.
 - A journal note keeps `sorted: false` in its frontmatter while it waits. A sort sets `sorted: <date>` and never changes the body. The slug comes from the title once. Links use the path, so they hold when the owner edits `title`.
 - A name with no note that shows in 2 or more subject notes gets one offer: "X came up again. Make a note?" Sort and intake make it, and never twice in one session.
 - `brain check` warns, and never rejects, when a filed note spells out a subject's title without linking it. A name of 1 to 3 capitalised words with no note also warns. Single words at the start of a sentence are skipped. A note that already links to a subject once is not warned about plain mentions of it. Each warning list stops at a fixed number of lines, so a big brain does not drown the owner.

@@ -45,6 +45,7 @@ The tab bar is **To-dos · Goals · + · Find · Brain**.
 | Connections | A visual web of how any item links to others | [connections.md](connections.md) |
 | Me and intake | The brain learns who the owner is: enrich what it knows, or collect new information | [me-and-intake.md](me-and-intake.md) |
 | Helpers | Sorting happens for the owner, and they can see and fix it | [helpers.md](helpers.md) |
+| Tags | Light labels: anything can carry many, and a tag never has a page or moves a line | [tags.md](tags.md) |
 | Settings | Status: what works now, what has not synced, storage | [settings.md](settings.md) |
 | System | Where the brain runs and how its parts fit | [system.md](system.md) |
 
