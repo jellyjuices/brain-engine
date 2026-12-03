@@ -29,7 +29,7 @@ afterEach(() => {
 });
 
 describe("the to sort banner with helper rows", () => {
-  it("counts captures and ready rows, and not rows that read or wait", async () => {
+  it("counts captures and every journal row, whether it reads or is ready", async () => {
     groupsServer({
       helper: "on",
       groups: [answerGroup({ state: "working", items: undefined }), splitGroup()],
@@ -42,10 +42,12 @@ describe("the to sort banner with helper rows", () => {
 
     render(<InboxBanner />);
 
-    expect(await screen.findByText(copy.nav.toSort(2))).toBeVisible();
+    await vi.waitFor(() => {
+      expect(screen.getByText(copy.nav.toSort(4))).toBeVisible();
+    });
   });
 
-  it("does not count a journal entry that waits for a helper, and counts a ready answer", async () => {
+  it("counts a journal that waits for a helper and a ready answer", async () => {
     groupsServer({ helper: "off", groups: [answerGroup()] });
     await putNotes([
       journal(),
@@ -54,6 +56,22 @@ describe("the to sort banner with helper rows", () => {
 
     render(<InboxBanner />);
 
-    expect(await screen.findByText(copy.nav.toSort(2))).toBeVisible();
+    await vi.waitFor(() => {
+      expect(screen.getByText(copy.nav.toSort(3))).toBeVisible();
+    });
+  });
+
+  it("counts a journal row in the reading state on the banner", async () => {
+    groupsServer({ helper: "on", groups: [] });
+    await putNotes([
+      capture("inbox/2026-11-25-card.md", "Pick up a birthday card", "2026-11-25T09:00:00Z"),
+      journal(),
+    ]);
+
+    render(<InboxBanner />);
+
+    await vi.waitFor(() => {
+      expect(screen.getByText(copy.nav.toSort(2))).toBeVisible();
+    });
   });
 });

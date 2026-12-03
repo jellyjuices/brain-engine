@@ -6,7 +6,7 @@ import { inboxItems } from "@/lib/notes/capture.ts";
 export function useInboxCount(): number {
   const notes = useNotes();
   const sending = useSendingAdds(notes);
-  const ready = useFoundRows(notes).rows.filter((r) => r.state === "ready").length;
+  const found = useFoundRows(notes).rows.length;
   const captures = notes ? inboxItems(notes).length : 0;
-  return captures + sending.waiting.length + sending.landed.length + ready;
+  return captures + sending.waiting.length + sending.landed.length + found;
 }

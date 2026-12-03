@@ -8,7 +8,7 @@ import { SyncStatus } from "@/components/sync-status/sync-status.tsx";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
 import { NotesEmptyState } from "@/components/empty-state/notes-empty-state.tsx";
 import { useOutboxCount } from "@/hooks/use-outbox-count.ts";
-import { inboxItems } from "@/lib/notes/capture.ts";
+import { useInboxCount } from "@/hooks/use-inbox-count.ts";
 import { navigate } from "@/lib/platform/router.ts";
 import { longDate, todayIso } from "@/lib/notes/model.ts";
 import { computeToday, fromServer, type TodayItem } from "@/lib/notes/today.ts";
@@ -24,6 +24,7 @@ export function TodayScreen() {
   const now = todayIso();
   const { notes, state, retry } = useNotesState();
   const pending = useOutboxCount();
+  const inbox = useInboxCount();
   const [remote, setRemote] = useState<Remote>(null);
 
   const refresh = useCallback(async () => {
@@ -53,8 +54,6 @@ export function TodayScreen() {
     remote && pending === 0 && remote.date === now
       ? { ...remote, doneToday: local.doneToday }
       : local;
-
-  const inbox = inboxItems(notes).length;
 
   return (
     <>

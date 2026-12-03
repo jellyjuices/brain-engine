@@ -49,7 +49,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 ## Next, in order
 
-1. T2 and T3. 2. S10, S9, S11. 3. P20. 4. U1 to U4, then E, then R1 when the owner says go. 5. R4 after owner task A. 6. U6, goals rethought, last. 7. V2.
+1. T2 and T3. 2. S9, S11, S12, S13. 3. P20. 4. U1 to U4, then E, then R1 when the owner says go. 5. R4 after owner task A. 6. U6, goals rethought, last. 7. V2.
 
 ## V2
 
@@ -106,8 +106,9 @@ Features the brain does not need yet. Start them only after every step above.
 | S9 | The toast after a sort opens the filed line's sheet (mock A2): the sort toast needs the line's path and text | Small | none |
 | S5 | Hit-rate check on the real brain | Small | owner runs it |
 | S6 | Meaning search on a device, once `embedQuery` is real | Medium | none |
-| S10 | Journals show in Inbox but the sort count leaves them out. The count in the sort flow must match the Inbox rows, journals included | Small | none |
 | S11 | Guesses are weak: two app-bug notes guessed `me/wellbeing.md`, a dated project to-do guessed `me/now.md`, all "near, not sure". Add these as test cases to S5 and find why `me/` notes win | Small | none |
+| S12 | A sorted journal cannot take more bits: `POST /api/sort` says "sorted already". Let a sort add bits to a journal sorted before, with the journal's day and the `from` link, as one undo | Small | none |
+| S13 | `POST /api/add` with `kind` fact or feeling has no `date` and no `from`. A line from an old journal gets today's date and a hand-typed link. Take an optional `date` and `from` path | Small | none |
 | S7 | Shared core: raise `MIN_NAME` in `engine/shared/sort/names.ts` from 2 to 3, to match the app chips | Small | owner yes |
 
 ## Track R: Remote work and the local model add-on
