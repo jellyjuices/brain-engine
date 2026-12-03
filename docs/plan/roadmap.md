@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-11-26. This lists what is left to build, and how we know each part is done. The intent for every part is in [docs/intent/](../intent/README.md). When this file and the intent disagree, the intent wins.
+Updated 2026-12-03. This lists what is left to build, and how we know each part is done. The intent for every part is in [docs/intent/](../intent/README.md). When this file and the intent disagree, the intent wins.
 
 ## How this file works
 
@@ -29,7 +29,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 - After a change to the server, restart it: `launchctl kickstart -k gui/$(id -u)/com.brain.serve`.
 - The owner checks screens by using the app while building. A visual check is not a blocker.
 - The owner approves every structure, tech and design change.
-- Agent sizes: Small and Medium on Sonnet, Large on Opus at medium effort.
+- Builders: Qwen builds every step through `jelly task` (`fast-coder` for Small, `thinking-coder` for Medium and Large). Claude plans, reviews and lands. Claude builds only if Qwen fails and the owner says so.
 - When a new feature breaks an old test on purpose, build the feature first. Skip the old test and add it to E5.
 
 ## Checks
@@ -49,7 +49,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 ## Next, in order
 
-1. T2 and T3. 2. S9. 3. U1 to U4, then E, then R1 when the owner says go. 3. R4 after owner task A. 4. U6, goals rethought, last. 5. V2.
+1. T2 and T3. 2. S10, S9, S11. 3. P20. 4. U1 to U4, then E, then R1 when the owner says go. 5. R4 after owner task A. 6. U6, goals rethought, last. 7. V2.
 
 ## V2
 
@@ -82,6 +82,7 @@ Features the brain does not need yet. Start them only after every step above.
 | P5 | Visual sweep: the owner lists what looks off on a small screen, and agents fix it with `build-ui` | Small each | owner list |
 | P16 | A to-do typed with a date or `@Name` in its words is saved as plain text. The app now reads them for show (`inlineParts`), but the save path should write real `· due` and `· with` tokens. Find which path keeps them raw | Small | none |
 | P17 | After Delete on a note page, "Note not on this device yet" may flash while the app goes back | Small | none |
+| P20 | Inbox: each row shows the day it was added. Sort gets one more step after the subject: pick a date for the to-do. Remove the check mark look the owner calls ugly (ask which one first: the row badge or `· check`) | Medium | owner points at the mark |
 
 ## Track S: Sorting
 
@@ -105,6 +106,8 @@ Features the brain does not need yet. Start them only after every step above.
 | S9 | The toast after a sort opens the filed line's sheet (mock A2): the sort toast needs the line's path and text | Small | none |
 | S5 | Hit-rate check on the real brain | Small | owner runs it |
 | S6 | Meaning search on a device, once `embedQuery` is real | Medium | none |
+| S10 | Journals show in Inbox but the sort count leaves them out. The count in the sort flow must match the Inbox rows, journals included | Small | none |
+| S11 | Guesses are weak: two app-bug notes guessed `me/wellbeing.md`, a dated project to-do guessed `me/now.md`, all "near, not sure". Add these as test cases to S5 and find why `me/` notes win | Small | none |
 | S7 | Shared core: raise `MIN_NAME` in `engine/shared/sort/names.ts` from 2 to 3, to match the app chips | Small | owner yes |
 
 ## Track R: Remote work and the local model add-on
