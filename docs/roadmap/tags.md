@@ -1,6 +1,6 @@
 # Track T: Tags
 
-**Intent:** light labels across the brain. See [tags.md](../../intent/tags.md).
+**Intent:** light labels across the brain. See [tags.md](../intent/tags.md).
 
 **Done when:**
 

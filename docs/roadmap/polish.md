@@ -1,6 +1,6 @@
 # Track P: Polish and UX safety
 
-**Intent:** the owner trusts the app on a low-energy day. Calm on the eyes, one way to do each thing, every add shows where it went and offers a fix. See [README](../../intent/README.md) constraints 1, 2 and 8.
+**Intent:** the owner trusts the app on a low-energy day. Calm on the eyes, one way to do each thing, every add shows where it went and offers a fix. See [README](../intent/README.md) constraints 1, 2 and 8.
 
 **Done when:**
 
@@ -10,7 +10,7 @@
 - Every app write (add, done, move, delete, edit) shows where it went, with Undo. Undo also works on a write still in the offline queue.
 - No write loses data without a confirm or an Undo.
 - Every screen has a loading, empty, error and offline state, in owner words.
-- The manual list in [add-panel-behaviours.md](../../design/add-panel-behaviours.md) holds after each style change.
+- The manual list in [add-panel-behaviours.md](../design/add-panel-behaviours.md) holds after each style change.
 
 **Limits:** design tokens only. Shared parts from `app/src/components/`. Owner words only.
 

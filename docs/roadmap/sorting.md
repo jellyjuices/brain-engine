@@ -1,6 +1,6 @@
 # Track S: Sorting
 
-**Intent:** sorting happens for the owner, and they can see and fix it. See [helpers.md](../../intent/helpers.md).
+**Intent:** sorting happens for the owner, and they can see and fix it. See [helpers.md](../intent/helpers.md).
 
 **Done when:**
 

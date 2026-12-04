@@ -1,6 +1,6 @@
 # Spec: jobs in `brain serve` (R2)
 
-Goal: the owner starts a file ask or an intake on a small screen, away from home, with no Claude. `brain serve` does the work with a local model on the home server. Intent: [helpers.md](../intent/helpers.md) aims 11 and 12, [me-and-intake.md](../intent/me-and-intake.md). Road: [remote.md](../plan/roadmap/remote.md).
+Goal: the owner starts a file ask or an intake on a small screen, away from home, with no Claude. `brain serve` does the work with a local model on the home server. Intent: [helpers.md](../intent/helpers.md) aims 11 and 12, [me-and-intake.md](../intent/me-and-intake.md). Road: [remote.md](../roadmap/remote.md).
 
 ## The add-on: home helper
 

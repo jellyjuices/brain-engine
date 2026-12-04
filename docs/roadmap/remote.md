@@ -1,8 +1,8 @@
 # Track R: Remote work and the local model add-on
 
-**Intent:** the owner runs an intake or a long job on the home server from any device, from anywhere, without Claude. The engine is for anyone, so every part works with no AI. A local model is an add-on, like the calendar. See [system.md](../../intent/system.md) and [me-and-intake.md](../../intent/me-and-intake.md).
+**Intent:** the owner runs an intake or a long job on the home server from any device, from anywhere, without Claude. The engine is for anyone, so every part works with no AI. A local model is an add-on, like the calendar. See [system.md](../intent/system.md) and [me-and-intake.md](../intent/me-and-intake.md).
 
-**Road (owner said yes, 2026-11-20):** jobs inside `brain serve`. MCP stays as a thin door for agents. Design: [jobs-spec.md](../../design/jobs-spec.md). Example setup: [local-models.md](../../design/local-models.md).
+**Road (owner said yes, 2026-11-20):** jobs inside `brain serve`. MCP stays as a thin door for agents. Design: [jobs-spec.md](../design/jobs-spec.md). Example setup: [local-models.md](../design/local-models.md).
 
 **Done when:**
 
@@ -23,6 +23,6 @@
 | --- | --- | --- | --- |
 | R1 | Tunnel check from outside | Small | owner says go |
 | R3c | A model per job: a small model kept loaded for quick jobs, the large one loaded on demand for split and enrich. Config lines, not code | Small | owner yes |
-| R4 | Intake in the app, on server steps, plus file page job states. Steps 6 to 8 of [jobs-spec.md](../../design/jobs-spec.md). A file page uses the same reading words as its Inbox row, and shows `enrich` groups too (`FileSplitRow` shows only `split` today) | Large | owner task A |
+| R4 | Intake in the app, on server steps, plus file page job states. Steps 6 to 8 of [jobs-spec.md](../design/jobs-spec.md). A file page uses the same reading words as its Inbox row, and shows `enrich` groups too (`FileSplitRow` shows only `split` today) | Large | owner task A |
 | R5 | Remove `brain intake` and `brain thread`. Update `AGENTS.md`, `brain-cli.md`, CLI help; run `brain migrate` | Small | R4 |
 | R6 | Start the server on demand (optional) | Medium | owner wants it |
