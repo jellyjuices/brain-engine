@@ -53,4 +53,3 @@ Why the owner can change a subject here: a wrong guess is fixed where it is seen
 | Inbox | The row is gone | None | Nothing |
 | Toast | "Added to Money, Maya and Home", three names at most ("Added to Money, Maya and 2 more"), with Undo. A kept goal idea names Goals | Undo takes back every added line in one step, and the row comes back ready | `POST /api/undo` |
 | None kept | The row is gone. Toast "Nothing added", no Undo. The entry or answer is unchanged | None | `POST /api/groups/keep` with no ids |
-| Goals | A kept goal idea waits there for a yes. No goal is made on the check screen | Not built yet | Not built yet |

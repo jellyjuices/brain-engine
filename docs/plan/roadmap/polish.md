@@ -1,0 +1,25 @@
+# Track P: Polish and UX safety
+
+**Intent:** the owner trusts the app on a low-energy day. Calm on the eyes, one way to do each thing, every add shows where it went and offers a fix. See [README](../../intent/README.md) constraints 1, 2 and 8.
+
+**Done when:**
+
+- A to-do row matches the container it sits on, on every screen.
+- The Add panel's subject chips show only a named subject or a sure guess. A half-typed word never shows a chip.
+- The format buttons are ghost at rest. A button shows the pressed look while its format is on.
+- Every app write (add, done, move, delete, edit) shows where it went, with Undo. Undo also works on a write still in the offline queue.
+- No write loses data without a confirm or an Undo.
+- Every screen has a loading, empty, error and offline state, in owner words.
+- The manual list in [add-panel-behaviours.md](../../design/add-panel-behaviours.md) holds after each style change.
+
+**Limits:** design tokens only. Shared parts from `app/src/components/`. Owner words only.
+
+**Now:** every "Done when" line is true in code except the owner's small-screen check. Writes go through `saveFlow` (toast names the place, Undo, offline queue).
+
+| # | Step | Size | Needs |
+| --- | --- | --- | --- |
+| P5 | Visual sweep: the owner lists what looks off on a small screen, and agents fix it with `build-ui` | Small each | owner list |
+| P16 | A to-do typed with a date or `@Name` in its words is saved as plain text. The app reads them for show (`inlineParts`), but the save path should write real `· due` and `· with` tokens. Find which path keeps them raw | Small | none |
+| P17 | After Delete on a note page, "Note not on this device yet" may flash while the app goes back | Small | none |
+| P20 | Inbox: each row shows the day it was added. Sort gets one more step after the subject: pick a date for the to-do. Remove the check mark look the owner calls ugly (ask which one first: the row badge or `· check`) | Medium | owner points at the mark |
+| P21 | A sort into a new subject (`sortedIntoPick` with `queueSortNew`) shows a plain toast with no "View to-do", because the new note has no path until the server answers | Small | none |

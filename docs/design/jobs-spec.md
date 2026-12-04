@@ -1,6 +1,6 @@
 # Spec: jobs in `brain serve` (R2)
 
-Goal: the owner starts a file ask or an intake on a small screen, away from home, with no Claude. `brain serve` does the work with a local model on the home server. Intent: [helpers.md](../intent/helpers.md) aims 11 and 12, [me-and-intake.md](../intent/me-and-intake.md). Road: [roadmap.md](../plan/roadmap.md) track R.
+Goal: the owner starts a file ask or an intake on a small screen, away from home, with no Claude. `brain serve` does the work with a local model on the home server. Intent: [helpers.md](../intent/helpers.md) aims 11 and 12, [me-and-intake.md](../intent/me-and-intake.md). Road: [remote.md](../plan/roadmap/remote.md).
 
 ## The add-on: home helper
 
@@ -128,7 +128,7 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 | Helper off | "You can leave. It waits for a helper." (today) | none |
 | `waiting` | "Next up. You can leave." No spinner | Stop |
 | `working` | "Working on it. You can leave." Spinner | Stop |
-| `done` | For a split: "Ready to check." A tap opens the check screen. Other kinds: the section fills in, as C3 in [sort-flow-spec.md](sort-flow-spec.md). "Marked as written by a helper." | Check, or Undo |
+| `done` | For a split: "Ready to check." A tap opens the check screen. Other kinds: the section fills in. "To-dos it found" lists open to-dos in notes that link to the file. "Notes it added to" lists notes that link to the file. "Intake" shows "N questions ready" from the file's `# Intake` list, and "Start the intake" (it opens the normal intake for now). "Marked as written by a helper." | Check, or Undo |
 | `failed` | "Could not finish. <reason>" | Try again |
 | Not answering | "The helper on your home server is not answering. It waits." No spinner | Try again |
 
@@ -169,11 +169,6 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 
 | # | Step | Size | Roadmap |
 | --- | --- | --- | --- |
-| 1 | `helperConfig()`, the runner, the JSON guard and retry. Tests against a fake OpenAI-compatible server | Medium | R3 |
-| 2 | Job store in `.brain/jobs/`, the worker, restart recovery, the five routes, the `add_file` hook | Medium | R3 |
-| 3 | `split` kind with quote checks. Its plan waits on the job; `groups/keep` files the kept bits in one log entry. A journal save queues a split | Medium | R2b |
-| 4 | `enrich` and `questions` kinds | Medium | R3 |
-| 5 | `setup.sh` question and the "Home helper (optional)" section in `docs/phone-setup.md` | Small | R3 |
 | 6 | File page states, Try again, Stop, and polling | Medium | R4 |
 | 7 | App intake on server steps (needs intake-mcp-spec step 1), stop word and care check | Large | R4 |
 | 8 | `intake_summary` kind and the group routes (engine built). App: answer rows in Inbox, the check screen, goal offers, warm on open | Medium | R4 |
@@ -181,7 +176,4 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 
 ## Open questions
 
-1. Should `split` and `enrich` file straight away, or show a list to check first? Owner, 2026-11-22: show a check screen first. The owner keeps or removes each bit, and only kept bits are filed. See [helpers.md](../intent/helpers.md) aim 2.
-2. Should the helper also write follow-up questions during an intake? My pick: not in v1. Follow-ups come from saved threads.
-3. Should background jobs run at once, or only at night? My pick: at once. One at a time and the unload after keep the cost short.
-4. Should a goal idea from an intake ask "Make a goal?" on the spot, or wait in the summary at the end? Answered: neither. It shows on the check screen, and a kept one waits in Goals. See [found-check-spec.md](found-check-spec.md).
+1. Should the helper also write follow-up questions during an intake? My pick: not in v1. Follow-ups come from saved threads.
