@@ -40,9 +40,9 @@ export function tagSpots(line: string): TagSpot[] {
   if (isHeading(line)) return [];
   const out: TagSpot[] = [];
   for (const m of blank(line).matchAll(TAG)) {
-    const word = m[2].replace(/[-_]+$/, "");
+    const word = (m[2] ?? "").replace(/[-_]+$/, "");
     if (isHexColour(word)) continue;
-    const start = (m.index ?? 0) + m[1].length;
+    const start = (m.index ?? 0) + (m[1] ?? "").length;
     out.push({ slug: word.toLowerCase(), word, start, end: start + 1 + word.length });
   }
   return out;

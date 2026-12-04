@@ -11,10 +11,9 @@
 - A tag picked at add only labels the add. It does not pick where it is filed.
 - Find shows everything that names a tag.
 
-**Now:** the reader is `@shared/tags`. `POST /api/tags` (`{ path, line?, add?, remove? }`) tags a line or a note, logged and undoable. `GET /api/tags` lists tags with counts. The app has `TagPicker` and `tag-order.ts`.
+**Now:** the reader is `@shared/tags`. `POST /api/tags` (`{ path, line?, add?, remove? }`) tags a line or a note, logged and undoable. `GET /api/tags` lists tags with counts. The app has `TagPicker` and `tag-order.ts`. Find shows tag results for a `#word` search (`lib/notes/tag-find.ts`, `screens/find/tag-results.tsx`).
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| T2 | App: "Manage tags" on the to-do sheet and the long-press menu (T2a), and on a note page (T2b), with `TagPicker` | Medium | none |
-| T3 | Find by tag: a search like `#garden` shows every note and line that names it | Small | none |
+| T2 | App: "Manage tags" on the to-do sheet and the long-press menu (T2a), and on a note page (T2b), with `TagPicker`. T2b mock approved: the pencil becomes an Options menu (Edit, Add note, Manage tags, Delete), the bottom buttons go, and tag chips sit in the hero and open Find with the tag typed | Medium | T2b after T2a and T3 land |
 | T4 | Old tags (frontmatter `tags:`, tags picked at add): read as tags, or rewrite once with `brain migrate` | Small | owner yes |

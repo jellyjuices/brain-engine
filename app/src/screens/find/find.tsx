@@ -10,6 +10,7 @@ import { api } from "@/lib/sync/api.ts";
 import { FindOutcome } from "./find-outcome.tsx";
 import { RecentChips } from "./recent-chips.tsx";
 import { copy } from "@/content/index.ts";
+import { isTagSearch } from "@/lib/notes/tag-find.ts";
 
 const ASK_DELAY = 250;
 
@@ -29,7 +30,7 @@ export function FindScreen() {
   }, [notes]);
 
   useEffect(() => {
-    if (q.length < 2) return;
+    if (q.length < 2 || isTagSearch(q)) return;
     let alive = true;
     const timer = setTimeout(() => {
       void api(`/api/card?q=${encodeURIComponent(q)}`).then((res) => {

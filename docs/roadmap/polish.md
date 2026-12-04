@@ -23,3 +23,4 @@
 | P17 | After Delete on a note page, "Note not on this device yet" may flash while the app goes back | Small | none |
 | P20 | Inbox: each row shows the day it was added. Sort gets one more step after the subject: pick a date for the to-do. Remove the check mark look the owner calls ugly (ask which one first: the row badge or `· check`) | Medium | owner points at the mark |
 | P21 | A sort into a new subject (`sortedIntoPick` with `queueSortNew`) shows a plain toast with no "View to-do", because the new note has no path until the server answers | Small | none |
+| P22 | Move a note: a "Move" row in the note options menu (after Add note). No route moves a whole note today, so it needs an engine route and a mock of where a note can go | Medium | owner says what Move means for a note |

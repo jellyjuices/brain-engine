@@ -36,6 +36,7 @@ export const notes = {
   recent: "Recent",
   more: "More",
   notes: "Notes",
+  lines: "Lines",
   emptyFolder: "Nothing here yet",
   archive: "Archive",
   archiveHint: "Finished notes",

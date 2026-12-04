@@ -1,0 +1,67 @@
+import { useMemo } from "react";
+import { SectionHeader } from "@/components/section-header/section-header.tsx";
+import { List } from "@/components/list/list.tsx";
+import { ListRow } from "@/components/list/list-row.tsx";
+import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
+import { rememberSearch } from "@/lib/notes/recent-searches.ts";
+import { typeLook } from "@/lib/notes/kinds.ts";
+import { EmptyState } from "@/components/empty-state/empty-state.tsx";
+import { tagFind } from "@/lib/notes/tag-find.ts";
+import { copy } from "@/content/index.ts";
+import { HashIcon } from "@phosphor-icons/react";
+
+export interface TagResultsProps {
+  q: string;
+  notes: StoredNote[];
+}
+
+export function TagResults({ q, notes }: TagResultsProps) {
+  const { notes: foundNotes, lines } = useMemo(() => tagFind(notes, q), [notes, q]);
+  const hasNotes = foundNotes.length > 0;
+  const hasLines = lines.length > 0;
+
+  if (!hasNotes && !hasLines) {
+    return <EmptyState size="sm" title={copy.common.nothingFound} />;
+  }
+
+  return (
+    <>
+      {hasNotes && (
+        <>
+          <SectionHeader title={copy.notes.notes} count={foundNotes.length} />
+          <List>
+            {foundNotes.map((x) => (
+              <ListRow
+                key={x.path}
+                {...typeLook(x.type)}
+                href={noteHref(x.path)}
+                title={x.title}
+                clamp
+                end={x.type}
+                onClick={() => void rememberSearch(q)}
+              />
+            ))}
+          </List>
+        </>
+      )}
+      {hasLines && (
+        <>
+          <SectionHeader title={copy.notes.lines} count={lines.length} />
+          <List>
+            {lines.map((l) => (
+              <ListRow
+                key={`${l.path}:${l.at}`}
+                icon={HashIcon}
+                href={noteHref(l.path)}
+                title={l.text}
+                sub={l.title}
+                clamp
+                onClick={() => void rememberSearch(q)}
+              />
+            ))}
+          </List>
+        </>
+      )}
+    </>
+  );
+}
