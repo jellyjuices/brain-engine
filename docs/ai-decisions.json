@@ -1,0 +1,71 @@
+{
+  "about": "Major decisions taken by AI agents in brain-engine, newest last. Rules: AGENTS.md, section 'AI decisions'.",
+  "decisions": [
+    {
+      "id": 1,
+      "date": "2026-12-03",
+      "by": "Claude (project manager)",
+      "area": "tags",
+      "decision": "On a note page, 'Manage tags' is an outlined full-width button right after 'Add here'. The note page has no menu, so this was the one free slot.",
+      "why": "T2 needs tags on a note page, and the page header holds only the Edit pencil.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/roadmap/tags.md"]
+    },
+    {
+      "id": 2,
+      "date": "2026-12-03",
+      "by": "Claude (project manager)",
+      "area": "tags",
+      "decision": "Find by tag: a search that is one tag, like #garden, shows a 'Notes' list and a 'Lines' list instead of the normal results. Match by slug, so #Garden finds #garden.",
+      "why": "Find must show everything that names a tag, and # is how tags are typed everywhere else.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/roadmap/tags.md"]
+    },
+    {
+      "id": 3,
+      "date": "2026-12-03",
+      "by": "Claude (project manager)",
+      "area": "tags",
+      "decision": "The tag sheet can save with every tag unticked. Before, Save stayed off with no tags picked.",
+      "why": "Otherwise the owner cannot remove the last tag from a to-do or note.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["app/src/components/tag-picker/tag-picker.tsx"]
+    },
+    {
+      "id": 4,
+      "date": "2026-12-03",
+      "by": "Claude (project manager)",
+      "area": "process",
+      "decision": "T2 is split into T2a (to-do sheet and long-press) and T2b (note page), each its own Qwen run.",
+      "why": "Smaller briefs pass on the first Qwen try.",
+      "rank": "low",
+      "told_owner": true,
+      "links": ["docs/roadmap/tags.md"]
+    },
+    {
+      "id": 5,
+      "date": "2026-12-03",
+      "by": "Claude (project manager)",
+      "area": "docs",
+      "decision": "Deleted docs/design/goal-page-spec.md and docs/design/sort-flow-spec.md as fully built. Cut the built parts of jobs-spec, one-editor-spec and found-check-spec.",
+      "why": "A docs check found the code covers them. Git keeps the history.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/design/"]
+    },
+    {
+      "id": 6,
+      "date": "2026-12-03",
+      "by": "Claude (project manager)",
+      "area": "sorting",
+      "decision": "POST /api/sort on a sorted journal still answers 400 unless the call sends more: true.",
+      "why": "A retried request must never file the same bits twice.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["engine/src/capture/journal.ts"]
+    }
+  ]
+}

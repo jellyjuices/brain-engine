@@ -22,7 +22,7 @@ description: Reads or updates the roadmap in brain-engine (docs/roadmap.md and t
 2. For each track in play, open its file and check its open steps and "Done when" lines against the code. A line that is true in code is done.
 3. Reply in three short groups:
    - **Done since last time**: one line each.
-   - **Needs you**: the "For the owner" rows, things to look at on a small screen, commands only the owner runs (deploy, push, `rm`). Lettered, so the owner can answer by letter.
+   - **Needs you**: the "For the owner" rows, things to look at on a small screen, commands only the owner runs (deploy, push, `rm`), and every `high` entry in `docs/ai-decisions.json` with `told_owner: false` (then set it to `true`). Lettered, so the owner can answer by letter.
    - **Next, in order**: open steps by what unblocks the most, with size and the builder named in the rules.
 4. Flag any step that looks like it needs re-work, in one line with the reason.
 
