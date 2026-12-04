@@ -49,7 +49,7 @@ The "Done when" lists work like the rubrics in [Anthropic's guide to defining do
 
 ## Next, in order
 
-1. T2 and T3. 2. S9. 3. P20. 4. U1 to U4, then E, then R1 when the owner says go. 5. R4 after owner task A. 6. U6, goals rethought, last. 7. V2.
+1. T2 and T3. 2. P20. 3. U1 to U4, then E, then R1 when the owner says go. 4. R4 after owner task A. 5. U6, goals rethought, last. 6. V2.
 
 ## V2
 
@@ -103,7 +103,6 @@ Features the brain does not need yet. Start them only after every step above.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| S9 | The toast after a sort opens the filed line's sheet (mock A2): the sort toast needs the line's path and text | Small | none |
 | S5 | Hit-rate check on the real brain | Small | owner runs it |
 | S6 | Meaning search on a device, once `embedQuery` is real | Medium | none |
 | S7 | Shared core: raise `MIN_NAME` in `engine/shared/sort/names.ts` from 2 to 3, to match the app chips | Small | owner yes |

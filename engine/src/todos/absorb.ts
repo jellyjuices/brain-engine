@@ -4,7 +4,7 @@ import { loadAll, moveNote, readNote, slugify, uniquePath, writeNote } from "../
 import { log } from "../core/log.ts";
 import { existsSync } from "node:fs";
 import { addLoop, addNoteLine, live } from "./todos.ts";
-import { toOutcome } from "../../shared/line/index.ts";
+import { captureText as sharedCaptureText, toOutcome } from "../../shared/line/index.ts";
 
 export interface AbsorbPlan {
   capture: string;
@@ -21,7 +21,7 @@ function absorbable(notes: Note[]): Note[] {
   return notes.filter((n) => typeOf(n) === "Capture" && folderOf(n) !== DIRS.archive && n.meta.outcome && n.meta.outcome !== "drop");
 }
 
-export const captureText = (n: Note) => n.body.trim().replace(/\s*\n\s*/g, " ");
+export const captureText = (n: Note) => sharedCaptureText(n.body);
 const asLoop = (n: Note) => !!toOutcome(str(n.meta.outcome)) || !!n.meta.due;
 
 export function suggestTarget(notes: Note[], cap: Note): { into?: string; reason: string } {

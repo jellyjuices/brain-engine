@@ -1,3 +1,4 @@
+import { captureText } from "@shared/line/index.ts";
 import { fold } from "@shared/search/index.ts";
 import type { SubjectPick } from "@/components/picker-sheet/subject-picker-sheet.tsx";
 import { clip, inboxText } from "@/lib/notes/capture.ts";
@@ -9,6 +10,7 @@ import { queueSortNew } from "@/lib/sync/sort-writes.ts";
 import { queueInboxDrop, queueSort } from "@/lib/sync/writes.ts";
 import { saveFlow } from "./save-flow.ts";
 import { copy } from "@/content/index.ts";
+import { filedToast } from "./sort-open.ts";
 
 function bringBack(item: StoredNote) {
   return () => putNotes([item]);
@@ -18,11 +20,6 @@ function deletedText(item: StoredNote): string {
   return copy.toast.changeDropped(clip(inboxText(item)));
 }
 
-async function sortedText(path: string): Promise<string> {
-  const into = await getNote(path);
-  return copy.sort.addedTo(into?.title ?? path.slice(path.lastIndexOf("/") + 1, -3));
-}
-
 export async function openInboxItem(item: StoredNote, start?: InboxStep): Promise<void> {
   const r = await inboxSheet(item, start);
   if (!r) return;
@@ -30,13 +27,18 @@ export async function openInboxItem(item: StoredNote, start?: InboxStep): Promis
     go(noteHref(item.path));
     return;
   }
-  if (r.kind === "sort")
+  if (r.kind === "sort") {
+    const into = await getNote(r.into);
+    const text = captureText(item.body);
+    const target = into ?? { path: r.into, title: r.into.slice(r.into.lastIndexOf("/") + 1, -3) };
     await saveFlow(
       () => queueSort(item.path, r.into, r.when),
-      () => sortedText(r.into),
+      filedToast(target, text, r.when),
       true,
     );
-  else await saveFlow(() => queueInboxDrop(item.path), deletedText(item), true, bringBack(item));
+    return;
+  }
+  await saveFlow(() => queueInboxDrop(item.path), deletedText(item), true, bringBack(item));
 }
 
 export function archiveInboxItem(
@@ -76,7 +78,7 @@ export function sortedIntoPick(
 export function sortedInto(item: StoredNote, into: StoredNote): Promise<boolean> {
   return saveFlow(
     () => queueSort(item.path, into.path, "someday"),
-    copy.sort.addedTo(into.title),
+    filedToast(into, captureText(item.body)),
     true,
   );
 }

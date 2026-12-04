@@ -45,6 +45,7 @@ export const sort = {
       : `Add ${name} to ${titles.length} subjects`,
   noneNamed: (name: string) => `Nothing names ${name} yet.`,
   file: "File",
+  openTodo: "View to-do",
   fileHow: (name: string) => `How should ${name} be incorporated into the brain?`,
   fileHint: "Pick any. Leave all off to only keep the file.",
   ways: {

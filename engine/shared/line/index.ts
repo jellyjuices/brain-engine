@@ -1,3 +1,4 @@
+export { captureText } from "./capture-text.ts";
 export { parseEvery } from "./every.ts";
 export {
   dropTodo,
