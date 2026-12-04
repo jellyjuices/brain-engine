@@ -64,10 +64,11 @@ One `package.json` at the root holds every dependency and every script. `npm ins
 
 [docs/ai-decisions.json](docs/ai-decisions.json) is the running list of major decisions an AI agent takes here. It is not the brain's own decision notes.
 
-- **Add an entry** for each major choice you make that the owner did not spell out: a screen layout or flow, a word on screen, an API shape or data format, a new or deleted file, folder or dependency, a process change, or anything hard to undo. Skip choices a reviewer would call obvious.
+- **Add an entry** for each major choice you make that the owner did not spell out: an API shape or data format, a new or deleted file, folder or dependency, an engine behaviour, a process change, or anything hard to undo. Skip choices a reviewer would call obvious.
+- **No design entries.** Screen layouts, flows and words on screen never go here. The owner checks them in mock stories before they reach the app.
 - **Fields:** `id` (next number), `date`, `by` (agent and role), `area` (track or part), `decision` and `why` (one or two plain sentences each), `rank`, `told_owner`, `links` (paths).
 - **Rank:**
-  - `high`: the owner sees it, it changes structure, tech, design or a data format, it deletes something, or it is hard to undo.
+  - `high`: it changes structure, tech or a data format, it deletes something, or it is hard to undo.
   - `medium`: it changes how a part works inside, and it is easy to undo.
   - `low`: process or naming, easy to undo.
 - **Tell the owner:** at the end of your turn, list every `high` entry with `told_owner: false` in one line each, then set it to `true`. Find them with:

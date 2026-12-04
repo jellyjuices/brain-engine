@@ -2,39 +2,6 @@
   "about": "Major decisions taken by AI agents in brain-engine, newest last. Rules: AGENTS.md, section 'AI decisions'.",
   "decisions": [
     {
-      "id": 1,
-      "date": "2026-12-03",
-      "by": "Claude (project manager)",
-      "area": "tags",
-      "decision": "On a note page, 'Manage tags' is an outlined full-width button right after 'Add here'. The note page has no menu, so this was the one free slot.",
-      "why": "T2 needs tags on a note page, and the page header holds only the Edit pencil.",
-      "rank": "high",
-      "told_owner": true,
-      "links": ["docs/roadmap/tags.md"]
-    },
-    {
-      "id": 2,
-      "date": "2026-12-03",
-      "by": "Claude (project manager)",
-      "area": "tags",
-      "decision": "Find by tag: a search that is one tag, like #garden, shows a 'Notes' list and a 'Lines' list instead of the normal results. Match by slug, so #Garden finds #garden.",
-      "why": "Find must show everything that names a tag, and # is how tags are typed everywhere else.",
-      "rank": "high",
-      "told_owner": true,
-      "links": ["docs/roadmap/tags.md"]
-    },
-    {
-      "id": 3,
-      "date": "2026-12-03",
-      "by": "Claude (project manager)",
-      "area": "tags",
-      "decision": "The tag sheet can save with every tag unticked. Before, Save stayed off with no tags picked.",
-      "why": "Otherwise the owner cannot remove the last tag from a to-do or note.",
-      "rank": "medium",
-      "told_owner": true,
-      "links": ["app/src/components/tag-picker/tag-picker.tsx"]
-    },
-    {
       "id": 4,
       "date": "2026-12-03",
       "by": "Claude (project manager)",
