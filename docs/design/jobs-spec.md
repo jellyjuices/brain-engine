@@ -169,7 +169,7 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 
 | # | Step | Size | Roadmap |
 | --- | --- | --- | --- |
-| 6 | File page states, Try again, Stop, and polling | Medium | R4 |
+| 6 | File page states, Try again, Stop, and polling | Medium | I |
 | 7 | App intake on server steps (needs intake-mcp-spec step 1), stop word and care check | Large | R4 |
 | 8 | `intake_summary` kind and the group routes (engine built). App: answer rows in Inbox, the check screen, goal offers, warm on open | Medium | R4 |
 | 9 | Live check on the home server: memory, unload, timings | Small | owner runs it |

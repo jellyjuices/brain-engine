@@ -11,6 +11,7 @@
 - No write loses data without a confirm or an Undo.
 - Every screen has a loading, empty, error and offline state, in owner words.
 - The manual list in [add-panel-behaviours.md](../design/add-panel-behaviours.md) holds after each style change.
+- Deleting a note that others link to offers to remove those links too, in one Undo. No to-do or fact line is deleted by it.
 
 **Limits:** design tokens only. Shared parts from `app/src/components/`. Owner words only.
 
@@ -24,3 +25,6 @@
 | P20 | Inbox: each row shows the day it was added. Sort gets one more step after the subject: pick a date for the to-do. Remove the check mark look the owner calls ugly (ask which one first: the row badge or `· check`) | Medium | owner points at the mark |
 | P21 | A sort into a new subject (`sortedIntoPick` with `queueSortNew`) shows a plain toast with no "View to-do", because the new note has no path until the server answers | Small | none |
 | P22 | Move a note: a "Move" row in the note options menu (after Add note). No route moves a whole note today, so it needs an engine route and a mock of where a note can go | Medium | owner says what Move means for a note |
+| P23 | Find links: `GET /api/references?path=` lists lines in other notes that point at a note: relation lines, link parts (`with`, `re`, `toward`, `from`) and inline links. It returns path, line and kind, with counts. Engine only, plus an MCP tool. Build on `relationsOf` (`engine/src/core/index-links.ts`) and `n.links` | Medium | none |
+| P24 | Delete with links: `DELETE /api/notes/<path>` takes `links: true`. It removes the relation lines and the link parts (a to-do or fact keeps its words) and archives the note, in one `changeFiles` call so there is one Undo. Plain delete stays as today. `note-delete-write.ts` carries the flag in the queue. Covers a deleted journal's `from` links (was S15) | Medium | P23 |
+| P25 | App: `app/src/flows/delete-note-flow.ts` counts the links from the local notes. If the count is above 0, the confirm offers "Delete" and "Delete and its N links". It replaces `copy.notes.deleteBody`. Works offline | Small | P24 |

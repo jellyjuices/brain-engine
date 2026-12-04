@@ -97,7 +97,7 @@ The code is the source of truth for every value. This file names where values li
 - Picking subjects looks like the `@` drawer: rows with the kind's `KindIcon` and icon (spread `typeLook()`), the type as secondary text, a tick when picked. Multi-select. A "Suggested" group comes first, then the rest.
 - Pick notes to add to a subject: an Add pill in the row's end (`Chip`), "Added" with `CheckIcon` once picked. This is the one place a chip sits in a row's end.
 - Wizard steps fill the screen. The buttons sit at the bottom. A new person, place or thing is a three-step builder at `/build/<kind>` (name, what it goes with, notes to add). A new goal is a four-step builder at `/build/goal` (name, why, to-dos, life areas). It saves once, on the last step, because a goal needs a life area. Its back arrow goes back one step. `WizardStep` draws the same `PageHeader` as intake (back arrow top left, step count at the end). A button that saves says the action ("Add person", "Add <name> to <area>"). Every step after the first saves nothing until tapped and has Skip.
-- A file note's page is the note page: `FileBody` and `FileResults` take the place of the body. A section still waiting on an ask shows a busy `ListRow`. Its words say it waits for a helper; never say it is working when nothing runs.
+- A resource's page is the note page: `FileBody` and `FileResults` take the place of the body. A section still waiting on an ask shows a busy `ListRow`. Its words say it waits for a helper; never say it is working when nothing runs.
 - A picked or done state is green (`accent`) and past tense: "Added", with `CheckIcon`.
 
 ## Naming

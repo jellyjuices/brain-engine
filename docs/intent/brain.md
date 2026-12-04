@@ -22,6 +22,7 @@
 9. Looking back is on demand: the owner opens a timeline or asks Find. Nothing prompts them.
 10. The owner can drill down from a subject view into more metrics and detail, all the way to the source files.
 11. From any subject, the owner can open Connections to see how it links to other items (see [connections.md](connections.md)).
+12. From any subject, the owner can open what changed: its dated lines by month, each marked as written by the owner, a helper or a file, with the count of lines added after the owner last wrote. On a line, "Not what I think now" adds a new dated line from the owner. The old line stays.
 
 ## User
 
@@ -34,6 +35,7 @@ The owner, before they meet someone, when they weigh a client, when they want th
 - The description shows once. No section repeats it.
 - Names only, never raw Markdown links.
 - Edit, Move and Archive sit in a ⋯ menu.
+- Delete on a note asks once. If other notes link to it, the sheet offers Delete, and Delete and its N links. The second removes relation lines and link parts, never a to-do or fact line. One Undo.
 - Feelings about a subject are dated `# Notes` lines marked `feeling`: `- 2026-11-12 · feeling · I think the people are nice but I am concerned about the amount of work and intensity · about the work`
 - A helper groups feeling quotes by what they are about. The owner drags a quote to fix it. A helper never labels their mood.
 - Feelings about the owner themselves live in lenses (see [me-and-intake.md](me-and-intake.md)).

@@ -16,6 +16,7 @@
 4. To-do results can be ticked from the result list.
 5. Find works anywhere, offline too, even when the home server cannot be reached.
 6. Before and while the owner types, Find offers smart suggestions: recent items, likely subjects, likely kinds.
+7. With no model, a question shows what the notes say: the subject card first, then the dated lines that match, newest first.
 
 ## User
 
@@ -33,4 +34,4 @@ The owner, when they need one fact fast, often on a small screen and away from h
 - The device fetches the model on its own, the first time it is on Wi-Fi. Until it loads, word search still works.
 - The app installs to the home screen of a device. It asks the browser for lasting storage, so the browser does not clear it.
 - No AI service is needed for search.
-- Plain-question answers come from the local model add-on when it is on, or from a Claude chat. With neither, Find still finds by words and meaning. Answers always cite note paths.
+- A plain question always gets the lines it matched, each linked to its note and line. The local model add-on, when on, adds one short answer on the owner's tap, with each claim linked to a line it used. It never runs by itself. With it off, a Claude chat the owner starts can answer the same question.

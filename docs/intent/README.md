@@ -46,6 +46,7 @@ The tab bar is **To-dos · Goals · + · Find · Brain**.
 | Me and intake | The brain learns who the owner is: enrich what it knows, or collect new information | [me-and-intake.md](me-and-intake.md) |
 | Helpers | Sorting happens for the owner, and they can see and fix it | [helpers.md](helpers.md) |
 | Tags | Light labels: anything can carry many, and a tag never has a page or moves a line | [tags.md](tags.md) |
+| Outside sources | What the owner learns in other tools reaches the brain with a link back, so a choice has every input in one place | [outside-sources.md](outside-sources.md) |
 | Settings | Status: what works now, what has not synced, storage | [settings.md](settings.md) |
 | System | Where the brain runs and how its parts fit | [system.md](system.md) |
 
@@ -73,7 +74,9 @@ The tab bar is **To-dos · Goals · + · Find · Brain**.
 
 ### Words the owner sees
 
-add, done, move, delete, find, to-do, note, subject, goal, decision, sort, view, journal, intake, Inbox, When, About what.
+add, done, move, delete, find, to-do, note, subject, goal, decision, sort, view, priority, journal, intake, resource, Inbox, When, About what.
+
+A resource is a file or a long pasted text the owner adds. Never call it an upload or a file on screen.
 
 Never absorb, triage, loop or outcome.
 
@@ -89,7 +92,7 @@ Never absorb, triage, loop or outcome.
 | The brain holds every to-do. A client's own task tool gets a link, never a copy. | Two task homes drift. |
 | Local and free. No paid AI. | No bill and no service can lock the owner out. |
 | Every part works with no AI. A local model is an add-on, like the calendar, turned on in config. | Anyone can run the engine on any machine. AI makes it nicer, never possible. |
-| No live links to outside apps. A data import now and then is fine. | The owner is not tied to one app. |
+| No live links to outside apps. A data import now and then is fine. A pasted link and one saved copy are not a live link. | The owner is not tied to one app. |
 | Voice comes from the device keyboard or the OS. | Nothing to build or keep up. |
 | Git history is the backup of the notes, private and local. The notes have no remote. | Any change can be undone, and the notes never leave the server. |
 

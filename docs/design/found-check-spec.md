@@ -8,7 +8,7 @@ A journal entry or a saved intake answer shows as one row in Inbox. With the hom
 - Every item starts kept, so a source the helper read right takes one tap.
 - A row shows one state mark at most. The words never say the helper works while it waits.
 - A ready row stays ready if the helper is turned off later. Checking needs no helper.
-- A file the owner asks to split opens the same check screen from its page.
+- A resource ticked for break-up shows as an Inbox row and opens the same check screen.
 
 ## Inbox rows
 
@@ -18,10 +18,12 @@ Rows keep today's order, newest first. A row never jumps when its state changes.
 | --- | --- | --- | --- |
 | Journal entry, reading | Journal icon, the entry's title, "Finding to-dos and notes", a spinner. The same while it waits its turn | None | `GET /api/groups` every 5 s while a row reads |
 | Intake answer, reading | Intake icon, the question, "Finding to-dos and notes", a spinner | None | As above |
+| Resource, reading | Resource icon, its title, "Finding to-dos and notes", a spinner | None | As above |
 | Ready | The icon and title, what was found as the second line ("2 to-dos, 3 notes"), the green dot | Opens the check screen | Nothing |
 | Could not read | The icon and title, "Could not read. Tap to try again." No spinner, no dot | The row reads again. If the helper is not running, an error toast says "The helper is not running on your home server." | `POST /api/jobs/retry` |
 | Nothing found | No row. The entry stays in Journal, the answer in its lens | None | Nothing |
 | Helper off, journal entry | The icon and title, "Waits for a helper". No spinner, no dot | Opens the entry | Nothing |
+| Helper off, resource | The icon and title, "Waits for a helper". No spinner, no dot | Opens the resource | Nothing |
 | Helper off, intake answer | No row | None | Nothing |
 | Older answers, once the helper is on | One row at the top: "Find to-dos and notes in 4 older answers" | Each answer becomes a reading row | `POST /api/groups/queue` |
 | "N to sort" banner | Counts captures, adds still sending, and ready rows. Reading and waiting rows are not counted | Opens Inbox | Nothing |

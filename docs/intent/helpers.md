@@ -11,7 +11,7 @@
 ## Outcomes
 
 1. While the owner types a to-do, the brain suggests subjects, with no AI: rules first, then fuzzy matching, then embeddings. A tap on a suggestion files it there. A guess never files itself, however sure it is. An add with no tap waits in Inbox, with its best guess shown, until the owner taps.
-2. A journal entry or rant is saved in `journal/` at once. It also shows as a row in Inbox. With the helper on, the row shows a loading state while the entry is split. The helper splits it into bits: a to-do, a fact or a feeling, each with its subject. Bits about a choice going to that decision's note is V2. A feeling keeps what it is about as `· about <their words>`. Nothing is filed yet. When the split is done, a tap on the row opens a check screen with every bit. The owner keeps or removes each bit, then confirms. Only the kept bits are filed. A file the owner asks to split uses the same check screen. With the helper off, the row waits for a Claude chat the owner starts, with no loading state. Screens: [found-check-spec.md](../design/found-check-spec.md).
+2. A journal entry or rant is saved in `journal/` at once. It also shows as a row in Inbox. With the helper on, the row shows a loading state while the entry is split. The helper splits it into bits: a to-do, a fact or a feeling, each with its subject. Bits about a choice going to that decision's note is V2. A feeling keeps what it is about as `· about <their words>`. Nothing is filed yet. When the split is done, a tap on the row opens a check screen with every bit. The owner keeps or removes each bit, then confirms. Only the kept bits are filed. A resource ticked for break-up shows as a row in Inbox, like a journal entry, and opens the same check screen. With the helper off, the row says it waits for a helper and opens the resource. For a journal entry, the row waits for a Claude chat the owner starts, with no loading state. Screens: [found-check-spec.md](../design/found-check-spec.md).
 3. Adds that wait show as a count in the "N to sort" banner, never a pile. The banner opens Inbox. Each row there shows when it has a guess. A tap on the row opens the sort sheet with the guess first, and a tap on the guess files it.
 4. After a sort, the owner sees which subject each line went to, with Move and Undo.
 5. There is no Sort screen. To fix a line, the owner moves it or changes its tags where it lives. Tags never move a line: see [tags.md](tags.md).
@@ -20,7 +20,7 @@
 8. Every line a helper writes is marked, and the owner can see when and from what.
 9. With no helper running, everything still works. Entries wait, and the owner can sort by hand.
 10. A capture is deleted once it is sorted. Git history keeps it. This holds for a helper's sort and for the owner's own sort at add, by a tag, person or relation.
-11. A file the owner adds keeps the ways they ticked as `asks` on its note: `split`, `enrich`, `intake`. A helper does each one and takes it out of `asks`. The file page shows a working row for each ask still there.
+11. A resource the owner adds keeps the ways they ticked as `asks` on its note: `split`, `enrich`, `intake`. A helper does each one and takes it out of `asks`. The resource page shows a working row for each ask still there.
 12. With no local model set up, the asks wait for a Claude chat the owner starts, or for the owner. With the local model add-on on, `brain serve` works through them on its own.
 
 ## User
@@ -31,6 +31,7 @@ The owner, a moment after they add something, and when they tap the "N to sort" 
 
 - Local and free. No paid AI.
 - No background Claude runs. Claude works only in a chat the owner starts.
+- A question answer is the one live call the model makes outside the job list. It starts on the owner's tap, reads lines the server picks, and writes nothing.
 - A local model is an add-on, never a need. When the owner turns it on, it helps sort journal entries and rants. When it is off, they wait for a Claude chat or the owner.
 - The sort runs on the home server, inside the brain server.
 - Never invent a fact. When unsure, file to the best guess and add `· check` to the line.
@@ -46,6 +47,6 @@ The owner, a moment after they add something, and when they tap the "N to sort" 
 - A journal note keeps `sorted: false` in its frontmatter while it waits. A sort sets `sorted: <date>` and never changes the body. The slug comes from the title once. Links use the path, so they hold when the owner edits `title`.
 - A name with no note that shows in 2 or more subject notes gets one offer: "X came up again. Make a note?" Sort and intake make it, and never twice in one session.
 - `brain check` warns, and never rejects, when a filed note spells out a subject's title without linking it. A name of 1 to 3 capitalised words with no note also warns. Single words at the start of a sentence are skipped. A note that already links to a subject once is not warned about plain mentions of it. Each warning list stops at a fixed number of lines, so a big brain does not drown the owner.
-- A file's to-dos and notes link back to the file note. Its intake questions go in a `# Intake` list on the file note.
+- A resource's to-dos and notes link back to its note. Its intake questions go in a `# Intake` list on the resource note.
 - The app never says work is moving when it waits for a helper.
 - `AGENTS.md` and `.claude/rules/` must match this file.

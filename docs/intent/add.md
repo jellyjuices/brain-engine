@@ -27,7 +27,8 @@ The owner, on a small screen between tasks, or on a large one mid-work. Often ti
 - + asks "What do you want to add?".
 - Quick choices: **To-do** (default), **Journal**, **Note**, **Intake**.
 - A **Note** always belongs to one person or subject. The owner picks it first, in a sheet, and cannot write a note with none. The Note box says who it is for. A save writes the note into that person's or subject's own note, under its `# Notes` heading, with the date. It makes no journal entry. It never waits in Inbox, because the owner named the place. The toast says "Added to <name>" and Undo takes it back in one step.
-- Step-by-step builders: **Goal**, **Decision**, **Event**, **Person**, **Project**, **Place or thing**, **File**.
+- Step-by-step builders: **Goal**, **Decision**, **Event**, **Person**, **Project**, **Place or thing**, **Resource**.
+- A **Resource** is a file or a long pasted text. The owner picks a text file from this device, or pastes or types into one box (60 KB at most). It is saved whole as a note in `resources/` with the `reference` tag, titled from its first words unless the owner types a title. Then the owner ticks what to do with it: break it up into to-dos and notes (ticked at first), add to the notes they have, or write intake questions. With none ticked, it is only kept.
 - About what? and When? are optional. About what? comes first.
 - The owner can still link a subject by hand. A suggestion never replaces their pick.
 - No title field. The first line is the title.
@@ -37,9 +38,5 @@ The owner, on a small screen between tasks, or on a large one mid-work. Often ti
 - A helper's add (the `add` tool) still files at once when it names a subject or person. A tag only labels it: see [tags.md](tags.md).
 - "Move" on the toast opens Inbox. It never deletes the add. "Undo" is the only way to take an add back.
 - Each journal entry is its own journal note, kept whole and dated. A day can have many. Its title comes from its first words, and the owner can change it. Each sorted bit links back to it.
-- Each journal entry also shows as a row in Inbox. With the home helper on, the helper reads it, and the owner checks what it found before anything is added. With the helper off, it waits for a Claude chat to be split into bits. See [helpers.md](helpers.md) aim 2 and [found-check-spec.md](../design/found-check-spec.md).
+- Each journal entry also shows as a row in Inbox. With the home helper on, the helper reads it, and the owner checks what it found before anything is added. With the helper off, it waits for a Claude chat to be split into bits. See [helpers.md](helpers.md) aim 2 and [found-check-spec.md](../design/found-check-spec.md). A resource ticked for break-up shows the same way.
 - An add that is cut off can be picked up where it stopped.
-
-## Open questions
-
-1. What a File becomes once added: which type and folder.

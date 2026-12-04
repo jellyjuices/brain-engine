@@ -21,6 +21,7 @@
 9. A subject's page keeps all its to-dos in one list, open and done, in the note's order. A done one can be marked not done, edited or deleted from its sheet. The card at the top shows one "Soon" line: the next to-do, or the next event if it comes first, with its date shown once.
 10. A repeating to-do is one line that rolls forward. It is never done for good. Done for now moves it to its next date and adds a dated line to the subject's history. Skip this time moves it on with no history line. Stop repeating makes it a normal to-do. No copies are made.
 11. A change the home server refuses is never lost. It stays on the device, and the same banner space reads "Unable to sync notes" with the count. This shows before the "N to sort" banner, because the text is at risk. A tap opens the list of changes that did not sync. A tap on one opens a sheet: Delete, Try again, or Force push. Force push shows only for an edit to a note, because only an edit holds a version of the note. It writes the device's version in: it replaces the server's copy, or adds a new copy where the note was. For an add, Try again does that job.
+12. A to-do can carry a priority: High or Low. No priority means normal. Priority orders a list. It never puts a to-do on Today.
 
 ## User
 
@@ -32,7 +33,7 @@ The owner, first thing in the day, or when they switch to work on one client.
 - Someday to-dos show under No date.
 - Waiting on someone is a status (On hold), not a When answer.
 - Tap a row: open its note. Tap the tick box: done. Long-press: the menu.
-- One menu everywhere: About what? first, When? below (Today, Tomorrow, Weekend, Next week, Someday, a date), Moves me toward (a goal), and a Waiting on someone switch.
+- One menu everywhere: About what? first, When? below (Today, Tomorrow, Weekend, Next week, Someday, a date), Priority (High, Normal, Low), Moves me toward (a goal), and a Waiting on someone switch.
 - Undo is always offered after done.
 - Undo stores only the changed lines and checks they are still there. If another agent changed them since, undo stops and says so, and never overwrites their work.
 - A follow-up with no When prefix is a to-do for today. The owner just said they need to do it, so it must show up. Prefixes work as in `brain add` ("tomorrow: call Dr").
@@ -47,6 +48,7 @@ The owner, first thing in the day, or when they switch to work on one client.
 - One shared to-do line module reads and writes these lines everywhere. See [system.md](system.md).
 - A goal link is the token `· toward [Goal](../goals/<slug>.md)`.
 - Today reads `due` only. A `· today` token without `due` does not count.
+- Priority is the token `· priority high` or `· priority low`. On Today and Soon the date decides the group, then High, normal, Low. On the other views: priority, then date. A subject page keeps the note's order.
 
 ## Open questions
 
