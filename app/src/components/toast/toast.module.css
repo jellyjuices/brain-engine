@@ -25,15 +25,38 @@
 .viewport > li {
   transition:
     translate var(--motion-slow) var(--motion-easing),
-    scale var(--motion-slow) var(--motion-easing);
+    scale var(--motion-slow) var(--motion-easing),
+    filter var(--motion-slow) var(--motion-easing),
+    opacity var(--motion-slow) var(--motion-easing),
+    visibility var(--motion-slow) var(--motion-easing);
 }
 
 .piled > li {
+  --depth: 0;
   grid-area: 1 / 1;
   z-index: calc(10 - var(--depth));
   translate: 0 calc(-1 * var(--depth) * var(--space-sm));
   scale: calc(1 - var(--depth) * 0.05);
+  filter: brightness(calc(1 - var(--depth) * 0.12));
   transform-origin: center bottom;
+}
+
+.piled > li:nth-last-child(2 of [data-state="open"]) {
+  --depth: 1;
+}
+
+.piled > li:nth-last-child(n + 3 of [data-state="open"]) {
+  --depth: 2;
+}
+
+.piled > li:nth-last-child(n + 4 of [data-state="open"]) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.piled > li[data-state="closed"] {
+  z-index: 11;
+  pointer-events: none;
 }
 
 .toast {

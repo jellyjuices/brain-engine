@@ -9,7 +9,7 @@ import {
   XIcon,
   type Icon,
 } from "@phosphor-icons/react";
-import type { ComponentProps, CSSProperties, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import type { ToastAction } from "./toast-store.ts";
 import { copy } from "@/content/index.ts";
 import styles from "./toast.module.css";
@@ -59,7 +59,6 @@ export type ToastProps = {
   keepOnEscape?: boolean;
   href?: string;
   onLink?: () => void;
-  depth?: number;
 };
 
 export function Toast({
@@ -75,7 +74,6 @@ export function Toast({
   keepOnEscape,
   href,
   onLink,
-  depth = 0,
 }: ToastProps) {
   const Glyph = icon ?? icons[variant];
   const words = (
@@ -89,7 +87,6 @@ export function Toast({
   return (
     <RadixToast.Root
       className={clsx(styles.toast, styles[variant])}
-      style={{ "--depth": depth } as CSSProperties}
       open={open}
       onOpenChange={onOpenChange}
       duration={duration}

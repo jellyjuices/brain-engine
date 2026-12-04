@@ -59,18 +59,14 @@ describe("toast pile order", () => {
     addToast("Moved", "Second note");
     addToast("Done", "Third note");
 
-    expect(itemOf("Third note").style.getPropertyValue("--depth")).toBe("0");
-    expect(itemOf("Second note").style.getPropertyValue("--depth")).toBe("1");
-    expect(itemOf("First note").style.getPropertyValue("--depth")).toBe("2");
-    for (const detail of ["First note", "Second note", "Third note"]) {
-      const opacity = itemOf(detail).style.opacity;
-      expect(opacity === "" || Number(opacity) === 1).toBe(true);
-    }
+    expect(itemOf("Third note").inert).toBe(false);
+    expect(itemOf("Second note").inert).toBe(true);
+    expect(itemOf("First note").inert).toBe(true);
   });
 });
 
 describe("toast link", () => {
-  it("opens the route when the text is tapped", async () => {
+  it("opens the route when a link is tapped", async () => {
     addToast("Moved", "Buy tomato stakes", "/note/garden");
 
     await user.click(screen.getByRole("link", { name: "Open Buy tomato stakes: Moved" }));
