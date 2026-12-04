@@ -1,6 +1,6 @@
 import { type AddRelationRequest, type AddRequest, type DeleteTodoRequest, type DoneRequest, DRAFT_KINDS, type MakeNoteRequest, type MoveLineRequest, type MoveRequest, type SaveDraftRequest, type SortBitRequest, type SortRequest, type TagsRequest, type DraftKind } from "../api-types.ts";
 import { TODO_VIEWS, type TodoView } from "../../../shared/todos/index.ts";
-import { type Input, int, NONE, obj, oneOf, req, shape, str, strs } from "./schema.ts";
+import { type Input, bool, int, NONE, obj, oneOf, req, shape, str, strs } from "./schema.ts";
 
 interface Words { q: string; limit?: number }
 interface Filters { type?: string; tag?: string; area?: string; status?: string; limit?: number }
@@ -73,6 +73,7 @@ export const INPUTS: Record<string, Input> = {
     into: str(PATH),
     when: str(WHEN),
     bits: { type: "array", items: bit, minItems: 1, description: "Instead of into and when, one entry per line." },
+    more: bool("True to add bits to a journal sorted before."),
     draft_id: str(),
   }),
   unsorted: NONE,

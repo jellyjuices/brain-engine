@@ -13,6 +13,7 @@ export interface Input {
 
 export const req = (p: Json): Req => ({ ...p, [REQUIRED]: true }) as Req;
 export const str = (description?: string): Opt => ({ type: "string", ...(description && { description }) });
+export const bool = (description?: string): Opt => ({ type: "boolean", ...(description && { description }) });
 export const int = (description?: string): Opt => ({ type: "integer", minimum: 1, ...(description && { description }) });
 export const strs = (description?: string): Opt => ({ type: "array", items: { type: "string" }, ...(description && { description }) });
 export const oneOf = (values: readonly string[], description?: string): Opt => ({ type: "string", enum: [...values], ...(description && { description }) });

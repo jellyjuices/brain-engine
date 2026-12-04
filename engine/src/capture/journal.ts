@@ -62,11 +62,11 @@ export function journalFor(root: string, mark: string): { path: string; title: s
 
 const linkBack = (from: string, n: Note) => `[${titleOf(n)}](${posix.relative(posix.dirname(from), n.path)})`;
 
-export function sortJournal(root: string, notes: Note[], path: string, bits: SortBit[]): { into: string[]; kept: string } {
+export function sortJournal(root: string, notes: Note[], path: string, bits: SortBit[], more = false): { into: string[]; kept: string } {
   if (!existsSync(join(root, path))) throw new Error(`No note at ${path}.`);
   const note = readNote(root, path);
   if (!isJournal(note)) throw new Error(`${path} is not a journal note.`);
-  if (!isWaiting(note)) throw new Error(`${path} is sorted already.`);
+  if (!more && !isWaiting(note)) throw new Error(`${path} is sorted already.`);
   if (!bits.length) throw new Error("Say where the journal goes.");
   if (bits.some((b) => b.into === path)) throw new Error("A bit cannot go back into its own journal note.");
   const into = [...new Set(bits.map((b) => b.into))];
@@ -74,7 +74,7 @@ export function sortJournal(root: string, notes: Note[], path: string, bits: Sor
   const flat = note.body.split(/\n# /)[0].trim().replace(/\s*\n\s*/g, " ");
   changeFiles(root, [...into, path], `sorted ${path} into ${into.join(", ")}`, () => {
     for (const b of bits) fileInto(root, notes, b.into, b.text?.trim() || flat, b.when, { with: b.with, re: b.re, date: day, about: b.about, feeling: b.kind === "feeling", from: linkBack(b.into, note) });
-    writeNote(root, path, { ...note.meta, sorted: today() }, note.body);
+    writeNote(root, path, { ...note.meta, sorted: note.meta.sorted || today() }, note.body);
   });
   return { into, kept: path };
 }

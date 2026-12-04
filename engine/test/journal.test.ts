@@ -79,6 +79,26 @@ test("journal: a sort files bits in two subjects with links back, keeps the note
   assert.equal((await a.call("GET", "/api/unsorted")).data.count, 2);
 }));
 
+test("journal: more bits can be added to a journal sorted before, as one undo", () => withApi(async (a) => {
+  await twoJournals(a);
+  await a.call("POST", "/api/sort", { path: ONE, bits: [{ into: SHED, when: "someday", text: "fix the roof" }] });
+  const after = [file(a.root, SHED), file(a.root, ALEX), file(a.root, ONE)];
+  const sorted = parse(after[2]).meta.sorted;
+  const bit = { into: ALEX, when: "note", kind: "fact", text: "has a long ladder" };
+  const r = await a.call("POST", "/api/sort", { path: ONE, bits: [bit], more: true });
+  assert.equal(r.status, 200);
+  const line = `- 2026-11-14 · has a long ladder · from [Woke up early, and the shed](../${ONE})`;
+  assert.equal(file(a.root, ALEX).includes(line), true, `missing ${line}`);
+  assert.equal(parse(file(a.root, ONE)).meta.sorted, sorted);
+  assert.equal((await a.call("POST", "/api/undo", {})).status, 200);
+  assert.deepEqual([file(a.root, SHED), file(a.root, ALEX), file(a.root, ONE)], after);
+  assert.equal((await a.call("POST", "/api/sort", { path: ONE, bits: [bit] })).status, 400);
+  const cap = await a.call("POST", "/api/add", { client_id: "c3", text: "oil the hinges" });
+  const wrong = await a.call("POST", "/api/sort", { path: cap.data.path, into: SHED, when: "someday", more: true });
+  assert.equal(wrong.status, 400);
+  assert.match(wrong.data.error, /works for a journal only/);
+}));
+
 test("journal: a title edit keeps the link back working", () => withApi(async (a) => {
   await twoJournals(a);
   await a.call("POST", "/api/sort", { path: ONE, bits: [{ into: SHED, when: "someday", text: "fix the roof" }] });

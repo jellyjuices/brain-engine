@@ -79,6 +79,7 @@ export interface SortRequest {
   into?: string;
   when?: string;
   bits?: SortBitRequest[];
+  more?: boolean;
   draft_id?: string;
 }
 

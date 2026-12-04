@@ -108,12 +108,15 @@ function kindOf(raw: unknown): SortBit["kind"] {
 }
 
 export function sortRoute(c: Ctx): SortResponse {
+  if (c.body.more !== undefined && typeof c.body.more !== "boolean") throw new HttpError(400, `"more" must be true or false.`);
+  const more = c.body.more === true;
   if (isJournalPath(c.body.path)) {
     if (c.body.new !== undefined) throw new HttpError(400, `A new subject works for a capture only.`);
-    const r = sortJournalRoute(c, c.body.path, bitsOf(c));
+    const r = sortJournalRoute(c, c.body.path, bitsOf(c), more);
     clearDraft(c.root, c.body.draft_id);
     return r;
   }
+  if (more) throw new HttpError(400, `"more" works for a journal only.`);
   const path = inboxPath(c.body.path, "path");
   const fresh = newSubjectOf(c);
   const bits = fresh ? [{ into: fresh.into, when: whenOf(c.body.when, "when") }] : bitsOf(c);

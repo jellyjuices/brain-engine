@@ -471,6 +471,10 @@
           "minItems": 1,
           "description": "Instead of into and when, one entry per line."
         },
+        "more": {
+          "type": "boolean",
+          "description": "True to add bits to a journal sorted before."
+        },
         "draft_id": {
           "type": "string"
         }

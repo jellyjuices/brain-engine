@@ -47,6 +47,24 @@ test("a close second makes the nearest guess unsure", () => {
   assert.equal(guessHome("oil the chain", subjects, hits).sure, false);
 });
 
+test("a big subject with many weak hits loses to a small subject with strong hits", () => {
+  const hits = [
+    hit(house.path, "a", 0.01),
+    hit(house.path, "b", 0.01),
+    hit(house.path, "c", 0.01),
+    hit(house.path, "d", 0.01),
+    hit(house.path, "e", 0.01),
+    hit(house.path, "f", 0.01),
+    hit(house.path, "g", 0.01),
+    hit(house.path, "h", 0.01),
+    hit(bikes.path, "i", 0.03),
+    hit(bikes.path, "j", 0.03),
+  ];
+  const guess = guessHome("oil the chain", subjects, hits);
+  assert.equal(guess.into, bikes.path);
+  assert.equal(guess.how, "near");
+});
+
 test("one stray hit or a hit outside the subjects is no guess", () => {
   const hits = [hit(bikes.path, "a", 0.05), hit("journal/2026-11-01.md", "b", 0.05), hit("journal/2026-11-01.md", "c", 0.05)];
   assert.deepEqual(guessHome("something new", subjects, hits), { into: null, how: "none", sure: false, people: [], re: [] });

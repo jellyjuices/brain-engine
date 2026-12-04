@@ -39,10 +39,10 @@ export function addJournal(c: Ctx) {
   return { ...r, ...helperFor(c, r, body) };
 }
 
-export function sortJournalRoute(c: Ctx, raw: string, bits: SortBit[]) {
+export function sortJournalRoute(c: Ctx, raw: string, bits: SortBit[], more: boolean) {
   const path = safeNotePath(raw, true);
   for (const b of bits) existingNote(c.root, b.into);
-  const r = afterWrite(c.root, () => asUserError(() => sortJournal(c.root, loadAll(c.root), path, bits)));
+  const r = afterWrite(c.root, () => asUserError(() => sortJournal(c.root, loadAll(c.root), path, bits, more)));
   return { into: r.into[0], filed: r.into, kept: r.kept };
 }
 
