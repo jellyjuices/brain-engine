@@ -12,6 +12,10 @@
   margin: var(--space-xl) 0;
 }
 
+.tags {
+  margin: var(--space-md) 0 var(--space-xl);
+}
+
 .lede {
   color: var(--text-secondary);
 }

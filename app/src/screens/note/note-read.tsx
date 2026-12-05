@@ -1,8 +1,6 @@
-import { requestAdd } from "@/components/add-panel/add-request.ts";
 import styles from "./note.module.css";
-import { PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import { DotsThreeIcon } from "@phosphor-icons/react";
 import { useEffect } from "react";
-import { Button } from "@/components/button/button.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { SubjectCard } from "@/components/subject-card/subject-card.tsx";
@@ -19,9 +17,9 @@ import { fetchNoteGoals } from "@/lib/sync/goals-api.ts";
 import { backlinksOf, buildCard, cardHasContent, isSubject } from "@/lib/notes/subject-card.ts";
 import { back } from "@/lib/platform/router.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
-import { openEditor } from "@/flows/edit-flow.ts";
-import { canDeleteNote, deleteNote } from "@/flows/delete-note-flow.ts";
+import { openNoteOptions } from "@/flows/note-tags-flow.ts";
 import { NoteBody } from "./note-body.tsx";
+import { NoteTags } from "./note-tags.tsx";
 import { RelatedGoals } from "./related-goals.tsx";
 import { FileBody } from "./file-body.tsx";
 import { FileResults } from "./file-results.tsx";
@@ -61,13 +59,14 @@ export function NoteRead({ path }: { path: string }) {
         onBack={() => back()}
         action={
           <IconButton
-            icon={PencilSimpleIcon}
-            label={copy.common.edit}
-            onClick={() => openEditor(path)}
+            icon={DotsThreeIcon}
+            label={copy.notes.options}
+            onClick={() => void openNoteOptions(note)}
           />
         }
       />
       <NoteIntro note={note} notes={notes} />
+      <NoteTags note={note} />
       <RelatedGoals goals={goals} />
       {status.waiting && <p className={styles.pending}>{copy.notes.editWaiting}</p>}
       {showCard && <SubjectCard card={card} />}
@@ -77,19 +76,7 @@ export function NoteRead({ path }: { path: string }) {
           <FileResults note={note} notes={notes} />
         </>
       ) : (
-        <>
-          <NoteBody note={note} />
-          <div className={styles.addHere}>
-            <Button
-              variant="outlined"
-              icon={PlusIcon}
-              block
-              onClick={() => requestAdd({ into: path })}
-            >
-              {copy.add.addHere}
-            </Button>
-          </div>
-        </>
+        <NoteBody note={note} />
       )}
       {!file && links.length > 0 && (
         <section>
@@ -106,18 +93,6 @@ export function NoteRead({ path }: { path: string }) {
             ))}
           </List>
         </section>
-      )}
-      {canDeleteNote(note) && (
-        <div className={styles.addHere}>
-          <Button
-            variant="danger"
-            icon={TrashIcon}
-            block
-            onClick={() => void deleteNote(note).then((gone) => gone && back())}
-          >
-            {copy.notes.delete}
-          </Button>
-        </div>
       )}
     </>
   );

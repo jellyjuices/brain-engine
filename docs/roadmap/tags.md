@@ -15,5 +15,5 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| T2b | App: "Manage tags" on a note page, with `TagPicker`. Mock approved in `app/src/mocks/note-tags.stories.tsx`: the pencil becomes an Options menu (Edit, Add note, Manage tags, Delete), the bottom buttons go, and tag chips sit in the hero and open Find with the tag typed. Delete the mock when it lands | Medium | none |
+| T2d | Tests: Find opens with `?q=#word` typed (`app/test/screens/find/`), and `openNoteOptions` in `flows/note-tags-flow.ts` calls `openEditor`, `requestAdd({ into })` and `deleteNote` then `back()` | Small | none |
 | T4 | Old tags (frontmatter `tags:`, tags picked at add): read as tags, or rewrite once with `brain migrate` | Small | owner yes |

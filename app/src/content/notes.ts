@@ -61,6 +61,8 @@ export const notes = {
   },
   subjectLabel: (title: string) => `${title}, subject`,
   delete: "Delete",
+  options: "Options",
+  addNote: "Add note",
   deleteTitle: (name: string) => `Delete ${name}?`,
   deleteBody: "Links and to-dos that name it stay as they are.",
   deleted: (name: string) => `Deleted ${name}`,

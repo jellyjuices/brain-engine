@@ -9,7 +9,7 @@ interface LinePayload {
 
 interface TagsPayload {
   path: string;
-  line: string;
+  line?: string;
   add: string[];
   remove: string[];
 }
@@ -27,4 +27,8 @@ export function queueMoveLine(path: string, line: string, into: string) {
 
 export function queueTags(path: string, line: string, add: string[], remove: string[]) {
   return enqueue<TagsPayload>("tags", { path, line, add, remove });
+}
+
+export function queueNoteTags(path: string, add: string[], remove: string[]) {
+  return enqueue<TagsPayload>("tags", { path, add, remove });
 }

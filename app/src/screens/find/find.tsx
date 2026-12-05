@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { SearchInput } from "@/components/field/search-input.tsx";
 import { SyncStatus } from "@/components/sync-status/sync-status.tsx";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
+import { useRoute } from "@/hooks/use-route.ts";
 import { rememberSearch } from "@/lib/notes/recent-searches.ts";
 import { fromServerSearch, type RemoteSearch } from "@/lib/notes/server-search.ts";
 import { api } from "@/lib/sync/api.ts";
@@ -17,7 +18,8 @@ const ASK_DELAY = 250;
 export function FindScreen() {
   const { notes, state, retry } = useNotesState();
   const input = useRef<HTMLInputElement>(null);
-  const [value, setValue] = useState("");
+  const { params } = useRoute();
+  const [value, setValue] = useState(params.get("q") ?? "");
   const [remote, setRemote] = useState<RemoteSearch | null>(null);
   const q = value.trim();
 
