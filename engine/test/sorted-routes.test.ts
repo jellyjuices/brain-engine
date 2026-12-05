@@ -2,62 +2,60 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { apiBrain, startApi } from "./api-helpers.ts";
+import { apiBrain, apiFor, type Api } from "./api-helpers.ts";
 
 const SHED = "projects/garden-shed.md";
 const ALEX = "people/alex-sample.md";
+const CHECKED = { client_id: "s1-c", text: "The gate latch is loose · check", into: SHED, kind: "fact" };
 
-async function filed(api: Awaited<ReturnType<typeof startApi>>) {
+async function filed(api: Api) {
   const added = await api.call("POST", "/api/add", { client_id: "s1-a", text: "tomorrow: call the roofer", into: SHED });
   assert.equal(added.status, 200);
   const note = await api.call("POST", "/api/add", { client_id: "s1-b", text: "The shed door sticks", into: SHED, kind: "fact" });
   assert.equal(note.status, 200);
 }
 
+const sortedLines = async (api: Api) => (await api.call("GET", "/api/sorted")).data.subjects[0].lines as { kind: string; line: string; text: string; check: boolean }[];
+const read = (root: string, path: string) => readFileSync(join(root, path), "utf8");
+
 test("S1: sorted lists filed lines by subject with kind and check", async (t) => {
-  const root = apiBrain();
-  const api = await startApi({}, root);
-  t.after(() => api.close());
+  const api = await apiFor(t);
   await filed(api);
-  await api.call("POST", "/api/add", { client_id: "s1-c", text: "The gate latch is loose · check", into: SHED, kind: "fact" });
+  await api.call("POST", "/api/add", CHECKED);
   const res = await api.call("GET", "/api/sorted");
   assert.equal(res.status, 200);
   assert.equal(res.data.subjects.length, 1);
-  const kinds = res.data.subjects[0].lines.map((l: { kind: string; check: boolean }) => `${l.kind}:${l.check}`);
-  assert.deepEqual(kinds.sort(), ["fact:false", "fact:true", "to-do:false"]);
+  assert.deepEqual((await sortedLines(api)).map((l) => `${l.kind}:${l.check}`).sort(), ["fact:false", "fact:true", "to-do:false"]);
 });
 
-test("S1: moving a line that carries check clears the mark", async (t) => {
-  const root = apiBrain();
-  const api = await startApi({}, root);
-  t.after(() => api.close());
-  await api.call("POST", "/api/add", { client_id: "s1-c", text: "The gate latch is loose · check", into: SHED, kind: "fact" });
-  const unsure = (await api.call("GET", "/api/sorted")).data.subjects[0].lines[0];
-  const moved = await api.call("POST", "/api/move-line", { path: SHED, line: unsure.line, into: ALEX });
-  assert.equal(moved.status, 200);
-  assert.doesNotMatch(readFileSync(join(root, ALEX), "utf8"), /check/);
-});
-
-test("S1: move-line moves a line, clears check, logs, and undoes", async (t) => {
-  const root = apiBrain();
-  const api = await startApi({}, root);
-  t.after(() => api.close());
+test("S1: move-line moves a line, logs, and undoes", async (t) => {
+  const api = await apiFor(t);
   await filed(api);
-  const before = (await api.call("GET", "/api/sorted")).data.subjects[0].lines.find((l: { kind: string }) => l.kind === "to-do");
-  const file = join(root, SHED);
-  const moved = await api.call("POST", "/api/move-line", { path: SHED, line: before.line, into: ALEX });
+  const todo = (await sortedLines(api)).find((l) => l.kind === "to-do")!;
+  const moved = await api.call("POST", "/api/move-line", { path: SHED, line: todo.line, into: ALEX });
   assert.equal(moved.status, 200);
   assert.ok(moved.data.undo_id);
-  assert.match(readFileSync(join(root, ALEX), "utf8"), /call the roofer/);
-  assert.doesNotMatch(readFileSync(file, "utf8"), /call the roofer/);
+  assert.match(read(api.root, ALEX), /call the roofer/);
+  assert.doesNotMatch(read(api.root, SHED), /call the roofer/);
   const sorted = (await api.call("GET", "/api/sorted")).data;
   assert.ok(sorted.subjects.some((s: { path: string }) => s.path === ALEX));
   const log = await api.call("GET", "/api/log");
   assert.match(log.data.entries?.[0]?.msg ?? JSON.stringify(log.data), /moved to people\/alex-sample\.md/);
   const undone = await api.call("POST", "/api/undo", { id: moved.data.undo_id });
   assert.equal(undone.status, 200);
-  assert.match(readFileSync(file, "utf8"), /call the roofer/);
-  assert.doesNotMatch(readFileSync(join(root, ALEX), "utf8"), /call the roofer/);
+  assert.match(read(api.root, SHED), /call the roofer/);
+  assert.doesNotMatch(read(api.root, ALEX), /call the roofer/);
+});
+
+test("S1: moving a line that carries check clears the mark, and undo puts it back", async (t) => {
+  const api = await apiFor(t);
+  await api.call("POST", "/api/add", CHECKED);
+  const unsure = (await sortedLines(api))[0];
+  const moved = await api.call("POST", "/api/move-line", { path: SHED, line: unsure.line, into: ALEX });
+  assert.equal(moved.status, 200);
+  assert.doesNotMatch(read(api.root, ALEX), /check/);
+  await api.call("POST", "/api/undo", { id: moved.data.undo_id });
+  assert.match(read(api.root, SHED), /The gate latch is loose · check/);
 });
 
 const BAD_MOVES: [string, (line: string) => Record<string, unknown>, number, RegExp][] = [
@@ -72,115 +70,87 @@ const BAD_MOVES: [string, (line: string) => Record<string, unknown>, number, Reg
 
 for (const [name, body, status, message] of BAD_MOVES) {
   test(`S1: move-line with ${name} is ${status} and changes nothing`, async (t) => {
-    const root = apiBrain();
-    const api = await startApi({}, root);
-    t.after(() => api.close());
+    const api = await apiFor(t);
     await filed(api);
-    const line = (await api.call("GET", "/api/sorted")).data.subjects[0].lines.find((l: { kind: string }) => l.kind === "to-do").line;
-    const before = readFileSync(join(root, SHED), "utf8");
+    const line = (await sortedLines(api)).find((l) => l.kind === "to-do")!.line;
+    const before = read(api.root, SHED);
     const res = await api.call("POST", "/api/move-line", body(line));
     assert.deepEqual({ status: res.status, error: res.data.error }, { status, error: res.data.error });
     assert.match(res.data.error, message);
-    assert.equal(readFileSync(join(root, SHED), "utf8"), before);
+    assert.equal(read(api.root, SHED), before);
   });
 }
-
-test("S1: undoing a move puts the check mark back", async (t) => {
-  const root = apiBrain();
-  const api = await startApi({}, root);
-  t.after(() => api.close());
-  await api.call("POST", "/api/add", { client_id: "s1-c", text: "The gate latch is loose · check", into: SHED, kind: "fact" });
-  const unsure = (await api.call("GET", "/api/sorted")).data.subjects[0].lines[0];
-  const moved = await api.call("POST", "/api/move-line", { path: SHED, line: unsure.line, into: ALEX });
-  await api.call("POST", "/api/undo", { id: moved.data.undo_id });
-  assert.match(readFileSync(join(root, SHED), "utf8"), /The gate latch is loose · check/);
-});
 
 test("S1: undoing a move restores a relative link as it was", async (t) => {
   const root = apiBrain();
   writeFileSync(join(root, "projects/pergola.md"), "---\ntype: Project\ntitle: Pergola\ndescription: A shade frame.\n---\n\n# To-dos\n\n# Notes\n");
-  const api = await startApi({}, root);
-  t.after(() => api.close());
+  const api = await apiFor(t, root);
   await api.call("POST", "/api/add", { client_id: "s1-d", text: "tomorrow: stain the Pergola rails", into: SHED });
-  const linked = (await api.call("GET", "/api/sorted")).data.subjects[0].lines.find((l: { text: string }) => l.text === "stain the Pergola rails");
+  const linked = (await sortedLines(api)).find((l) => l.text === "stain the Pergola rails")!;
   assert.match(linked.line, /\]\(pergola\.md\)/);
   const moved = await api.call("POST", "/api/move-line", { path: SHED, line: linked.line, into: ALEX });
-  assert.match(readFileSync(join(root, ALEX), "utf8"), /\]\(\.\.\/projects\/pergola\.md\)/);
+  assert.match(read(root, ALEX), /\]\(\.\.\/projects\/pergola\.md\)/);
   await api.call("POST", "/api/undo", { id: moved.data.undo_id });
-  assert.match(readFileSync(join(root, SHED), "utf8"), /stain the Pergola rails.*\]\(pergola\.md\)/);
+  assert.match(read(root, SHED), /stain the Pergola rails.*\]\(pergola\.md\)/);
 });
 
 test("T1: /api/retag is gone", async (t) => {
-  const api = await startApi({}, apiBrain());
-  t.after(() => api.close());
+  const api = await apiFor(t);
   assert.equal((await api.call("POST", "/api/retag", { path: SHED, line: "x", tag: "home" })).status, 404);
 });
 
 test("S16: delete-line deletes a fact line, logs, and undoes", async (t) => {
-  const root = apiBrain();
-  const api = await startApi({}, root);
-  t.after(() => api.close());
+  const api = await apiFor(t);
   const added = await api.call("POST", "/api/add", { client_id: "d1", text: "The roof is cedar", into: SHED, kind: "fact" });
   assert.equal(added.status, 200);
-  const lines = (await api.call("GET", "/api/sorted")).data.subjects[0].lines;
-  const factLine = lines.find((l: { text: string }) => l.text === "The roof is cedar").line;
+  const factLine = (await sortedLines(api)).find((l) => l.text === "The roof is cedar")!.line;
   const del = await api.call("POST", "/api/delete-line", { path: SHED, line: factLine });
   assert.equal(del.status, 200);
   assert.ok(del.data.undo_id);
-  assert.doesNotMatch(readFileSync(join(root, SHED), "utf8"), /The roof is cedar/);
+  assert.doesNotMatch(read(api.root, SHED), /The roof is cedar/);
   const log = await api.call("GET", "/api/log");
   assert.match(log.data.entries?.[0]?.msg ?? JSON.stringify(log.data), /deleted from projects\/garden-shed\.md/);
   const undo = await api.call("POST", "/api/undo", { id: del.data.undo_id });
   assert.equal(undo.status, 200);
-  assert.match(readFileSync(join(root, SHED), "utf8"), /The roof is cedar/);
+  assert.match(read(api.root, SHED), /The roof is cedar/);
 });
 
-test("S16: delete-line refuses a to-do line", async (t) => {
-  const root = apiBrain();
-  const api = await startApi({}, root);
-  t.after(() => api.close());
-  await filed(api);
-  const line = (await api.call("GET", "/api/sorted")).data.subjects[0].lines.find((l: { kind: string }) => l.kind === "to-do").line;
-  const before = readFileSync(join(root, SHED), "utf8");
-  const res = await api.call("POST", "/api/delete-line", { path: SHED, line });
-  assert.equal(res.status, 400);
-  assert.match(res.data.error, /delete_todo/);
-  assert.equal(readFileSync(join(root, SHED), "utf8"), before);
-});
+const BAD_DELETES: [string, (todoLine: string) => string, RegExp][] = [
+  ["a to-do line", (todoLine) => todoLine, /delete_todo/],
+  ["a line not in the note", () => "- 2026-01-01 · not here", /not in/],
+];
 
-test("S16: delete-line with a line not in the note is 400", async (t) => {
-  const root = apiBrain();
-  const api = await startApi({}, root);
-  t.after(() => api.close());
-  await filed(api);
-  const res = await api.call("POST", "/api/delete-line", { path: SHED, line: "- 2026-01-01 · not here" });
-  assert.equal(res.status, 400);
-  assert.match(res.data.error, /not in/);
-});
+for (const [name, lineFor, message] of BAD_DELETES) {
+  test(`S16: delete-line refuses ${name} and changes nothing`, async (t) => {
+    const api = await apiFor(t);
+    await filed(api);
+    const todoLine = (await sortedLines(api)).find((l) => l.kind === "to-do")!.line;
+    const before = read(api.root, SHED);
+    const res = await api.call("POST", "/api/delete-line", { path: SHED, line: lineFor(todoLine) });
+    assert.equal(res.status, 400);
+    assert.match(res.data.error, message);
+    assert.equal(read(api.root, SHED), before);
+  });
+}
 
 test("S16: delete-line refuses a line in an inbox capture", async (t) => {
-  const root = apiBrain();
-  const api = await startApi({}, root);
-  t.after(() => api.close());
+  const api = await apiFor(t);
   const cap = await api.call("POST", "/api/add", { client_id: "s16-c", text: "The garden gate squeaks" });
   assert.equal(cap.status, 200);
-  const capPath = cap.data.path;
-  const before = readFileSync(join(root, capPath), "utf8");
-  const res = await api.call("POST", "/api/delete-line", { path: capPath, line: "- 2026-01-01 · The garden gate squeaks" });
+  const before = read(api.root, cap.data.path);
+  const res = await api.call("POST", "/api/delete-line", { path: cap.data.path, line: "- 2026-01-01 · The garden gate squeaks" });
   assert.equal(res.status, 400);
   assert.match(res.data.error, /filed note/);
-  assert.equal(readFileSync(join(root, capPath), "utf8"), before);
+  assert.equal(read(api.root, cap.data.path), before);
 });
 
 test("S16: delete-line refuses a dated line outside # Notes", async (t) => {
-  const root = apiBrain();
-  const api = await startApi({}, root);
-  t.after(() => api.close());
+  const api = await apiFor(t);
   const otherPath = "projects/garden-shed-other.md";
   const otherBody = "---\ntitle: Garden Shed Other\n---\n# Other\n- 2026-01-02 · The roof is cedar\n";
-  writeFileSync(join(root, otherPath), otherBody);
+  writeFileSync(join(api.root, otherPath), otherBody);
   const res = await api.call("POST", "/api/delete-line", { path: otherPath, line: "- 2026-01-02 · The roof is cedar" });
   assert.equal(res.status, 400);
   assert.match(res.data.error, /not in/);
-  assert.equal(readFileSync(join(root, otherPath), "utf8"), otherBody);
+  assert.equal(read(api.root, otherPath), otherBody);
 });

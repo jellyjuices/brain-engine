@@ -1,11 +1,11 @@
 import "fake-indexeddb/auto";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { cleanup, screen } from "@testing-library/react";
+import type userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { longDate } from "@/lib/notes/model.ts";
-import { selectEditable } from "@/lib/platform/editable.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { fixture, unlockTestVault } from "../../helpers.ts";
+import { openAddBox } from "./add-box.tsx";
 
 const queued = {
   id: "c0ffee03",
@@ -27,8 +27,6 @@ vi.mock("@/lib/sync/writes.ts", () => ({
   queueJournal: (...args: unknown[]) => queueJournal(...args),
 }));
 
-const { AddPanel } = await import("@/components/add-panel/add-panel.tsx");
-
 beforeAll(unlockTestVault);
 afterEach(() => {
   cleanup();
@@ -45,19 +43,6 @@ beforeEach(async () => {
 
 const tomorrow = "2026-11-22";
 
-async function openAdd(kind: "To-do" | "Journal", text: string) {
-  const user = userEvent.setup({ delay: null });
-  render(<AddPanel />);
-  await user.click(screen.getByRole("button", { name: "Add" }));
-  await user.click(screen.getByRole("menuitem", { name: kind }));
-  const box = screen.getByRole("textbox", { name: kind });
-  box.focus();
-  box.textContent = text;
-  selectEditable(box, text.length, text.length);
-  fireEvent.input(box);
-  return { user, box };
-}
-
 async function pickTomorrow(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Date" }));
   await user.click(screen.getByRole("button", { name: /Tomorrow/ }));
@@ -65,7 +50,7 @@ async function pickTomorrow(user: ReturnType<typeof userEvent.setup>) {
 
 describe("date button in the add tool bar", () => {
   it("opens the date menu and closes it again", async () => {
-    const { user } = await openAdd("To-do", "Call mom");
+    const { user } = await openAddBox("To-do", "Call mom");
     const button = screen.getByRole("button", { name: "Date" });
     await user.click(button);
     expect(screen.getByRole("list", { name: "Dates" })).toBeTruthy();
@@ -75,7 +60,7 @@ describe("date button in the add tool bar", () => {
   });
 
   it("shows the picked date as a chip and leaves the text alone", async () => {
-    const { user, box } = await openAdd("To-do", "Call mom");
+    const { user, box } = await openAddBox("To-do", "Call mom");
     await pickTomorrow(user);
     expect(box.textContent).toBe("Call mom");
     expect(screen.getByText(longDate(tomorrow))).toBeTruthy();
@@ -83,7 +68,7 @@ describe("date button in the add tool bar", () => {
   });
 
   it("shows the picked date in its own row right above three lines of to-do text", async () => {
-    const { user, box } = await openAdd("To-do", "Call mom\nabout the cottage\nand the boat");
+    const { user, box } = await openAddBox("To-do", "Call mom\nabout the cottage\nand the boat");
     await pickTomorrow(user);
     const row = screen.getByRole("group", { name: "Details" });
     expect([row.contains(screen.getByText(longDate(tomorrow))), row.nextElementSibling]).toEqual([
@@ -93,21 +78,21 @@ describe("date button in the add tool bar", () => {
   });
 
   it("saves a to-do with the date as its When word", async () => {
-    const { user } = await openAdd("To-do", "Call mom");
+    const { user } = await openAddBox("To-do", "Call mom");
     await pickTomorrow(user);
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(queueInbox.mock.calls[0]?.[0]).toBe(`${tomorrow}: Call mom`);
   });
 
   it("saves a journal entry with the date as its date value", async () => {
-    const { user } = await openAdd("Journal", "Good day");
+    const { user } = await openAddBox("Journal", "Good day");
     await pickTomorrow(user);
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(queueJournal.mock.calls[0]?.[0]).toMatchObject({ text: "Good day", date: tomorrow });
   });
 
   it("removes the date when the chip is removed", async () => {
-    const { user } = await openAdd("To-do", "Call mom");
+    const { user } = await openAddBox("To-do", "Call mom");
     await pickTomorrow(user);
     await user.click(screen.getByRole("button", { name: `Remove ${longDate(tomorrow)}` }));
     expect(screen.queryByText(longDate(tomorrow))).toBeNull();
@@ -116,7 +101,7 @@ describe("date button in the add tool bar", () => {
   });
 
   it("a date picked with @ also becomes a chip, not text", async () => {
-    const { user, box } = await openAdd("To-do", "Call mom @tom");
+    const { user, box } = await openAddBox("To-do", "Call mom @tom");
     await user.click(screen.getByRole("button", { name: /Tomorrow/ }));
     expect(box.textContent).toBe("Call mom ");
     expect(screen.getByText(longDate(tomorrow))).toBeTruthy();

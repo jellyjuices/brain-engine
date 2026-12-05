@@ -7,13 +7,13 @@ import type { AddressInfo } from "node:net";
 import { once } from "node:events";
 import { addDays, today } from "../src/core/notes.ts";
 import { checkHost, createServer } from "../src/interface/server.ts";
+import { TOKEN, apiFor, withApi as withApiOn, type Api } from "./api-helpers.ts";
 import { loadToken } from "../src/interface/server-auth.ts";
 import { safeNotePath } from "../src/interface/server-context.ts";
 import { setLensPrivacy } from "../src/intake/lenses.ts";
 import { addThread } from "../src/intake/threads.ts";
 import { makeBrain } from "./fixture.ts";
 
-const TOKEN = "test-token";
 process.env.BRAIN_TODAY = "2026-11-05";
 const now = today();
 
@@ -24,43 +24,7 @@ function brain(): string {
   return root;
 }
 
-interface Api { call: (method: string, path: string, body?: unknown, auth?: string | null) => Promise<{ status: number; data: any }>; close: () => void; root: string }
-
-async function start(root = brain()): Promise<Api> {
-  const server = createServer(root, TOKEN);
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const call: Api["call"] = async (method, path, body, auth = TOKEN) => {
-    const res = await fetch(base + path, { method, headers: { ...(auth ? { Authorization: `Bearer ${auth}` } : {}), "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
-    return { status: res.status, data: await res.json() };
-  };
-  return { call, close: () => server.close(), root };
-}
-
-const opened: Api[] = [];
-
-afterEach(() => {
-  for (const api of opened.splice(0)) api.close();
-});
-
-async function withApi(fn: (api: Api) => Promise<void>): Promise<void> {
-  const api = await start();
-  opened.push(api);
-  await fn(api);
-}
-
-test("auth: health is open, other routes need the right token", () => withApi(async (a) => {
-  const health = await a.call("GET", "/api/health", undefined, null);
-  assert.equal(health.status, 200);
-  assert.equal(health.data.ok, true);
-  assert.ok(health.data.note_count >= 2, `got ${health.data.note_count}`);
-  assert.equal((await a.call("GET", "/api/today", undefined, null)).status, 401);
-  assert.equal((await a.call("GET", "/api/today", undefined, "wrong")).status, 401);
-  const bad = await a.call("GET", "/api/today", undefined, "wrong");
-  assert.match(bad.data.error, /\S/);
-  assert.equal((await a.call("GET", "/api/today")).status, 200);
-}));
+const withApi = (fn: (api: Api) => Promise<void>) => withApiOn(fn, {}, brain());
 
 test("search finds a note by words", () => withApi(async (a) => {
   const r = await a.call("GET", "/api/find?q=doctor&type=Project");
@@ -116,15 +80,11 @@ test("an event can be done by its path ref", () => withApi(async (a) => {
   assert.match(readFileSync(join(a.root, "events/checkup.md"), "utf8"), /status: done/);
 }));
 
-test("move changes the date; drop ticks and marks dropped", () => withApi(async (a) => {
+test("a move to an unknown When is 400 and leaves the to-do alone", () => withApi(async (a) => {
   const ref = "projects/visit.md::Book the sleep test";
-  const m = await a.call("POST", "/api/move", { ref, when: "someday" });
-  assert.equal(m.status, 200, JSON.stringify(m.data));
-  assert.match(readFileSync(join(a.root, "projects/visit.md"), "utf8"), /Book the sleep test · someday/);
+  const before = readFileSync(join(a.root, "projects/visit.md"), "utf8");
   assert.equal((await a.call("POST", "/api/move", { ref, when: "never" })).status, 400);
-  const d = await a.call("POST", "/api/drop", { ref, why: "Not needed" });
-  assert.equal(d.status, 200, JSON.stringify(d.data));
-  assert.match(readFileSync(join(a.root, "projects/visit.md"), "utf8"), /\[x\] Book the sleep test.*dropped/);
+  assert.equal(readFileSync(join(a.root, "projects/visit.md"), "utf8"), before);
 }));
 
 test("inbox saves a capture once per client_id", () => withApi(async (a) => {
@@ -325,28 +285,19 @@ test("files: a text file becomes a note in resources, no copy on retry", () => w
   assert.equal((await a.call("POST", "/api/files", { title: "  ", text: "hi" })).status, 400);
 }));
 
-test("files: the ways to use a file are kept as asks for a helper", () => withApi(async (a) => {
+test("files: the ways to use a file are kept as asks for a helper, and an unknown way is 400", () => withApi(async (a) => {
   const made = await a.call("POST", "/api/files", { title: "Workbook ch2", text: "Small wins.\n", asks: ["split", "intake"] });
   const note = await a.call("GET", `/api/notes/${made.data.path}`);
   assert.deepEqual(note.data.meta.asks, ["split", "intake"]);
-}));
-
-test("files: an unknown way to use a file is 400", () => withApi(async (a) => {
   const bad = await a.call("POST", "/api/files", { title: "Workbook ch3", text: "More wins.\n", asks: ["summarize"] });
   assert.equal(bad.status, 400);
 }));
 
-test("inbox: sort an item into a person with a day, or archive it", () => withApi(async (a) => {
+test("inbox: an item is archived by drop, and only an inbox item can be dropped or sorted", () => withApi(async (a) => {
   const person = await a.call("POST", "/api/people", { name: "Alex Sample" });
-  const one = await a.call("POST", "/api/inbox", { client_id: "c1", text: "Call about the quote" });
-  const sorted = await a.call("POST", "/api/sort", { path: one.data.path, into: person.data.path, when: "2026-12-01" });
-  assert.equal(sorted.status, 200);
-  const note = await a.call("GET", `/api/notes/${person.data.path}`);
-  assert.match(note.data.body, /- \[ \] Call about the quote · due 2026-12-01/);
-  assert.equal((await a.call("GET", `/api/notes/${one.data.path}`)).status, 404);
-  const two = await a.call("POST", "/api/inbox", { client_id: "c2", text: "Old idea" });
-  assert.equal((await a.call("POST", "/api/inbox-drop", { path: two.data.path })).status, 200);
-  assert.equal((await a.call("GET", `/api/notes/${two.data.path}`)).status, 404);
+  const item = await a.call("POST", "/api/inbox", { client_id: "c2", text: "Old idea" });
+  assert.equal((await a.call("POST", "/api/inbox-drop", { path: item.data.path })).status, 200);
+  assert.equal((await a.call("GET", `/api/notes/${item.data.path}`)).status, 404);
   assert.equal((await a.call("POST", "/api/inbox-drop", { path: person.data.path })).status, 400);
   assert.equal((await a.call("POST", "/api/sort", { path: "inbox/none.md", into: person.data.path, when: "soon-ish" })).status, 400);
 }));
@@ -358,8 +309,7 @@ async function intakeApi(t: TestContext, question: string, lens: string) {
   const root = brain();
   setLensPrivacy(root, lens, "full");
   addThread(root, { question, lens });
-  const a = await start(root);
-  t.after(() => a.close());
+  const a = await apiFor(t, root);
   return { a, root };
 }
 

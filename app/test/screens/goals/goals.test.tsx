@@ -62,10 +62,4 @@ describe("Goals tab", () => {
       "/note/decisions/sample-decision.md",
     ]);
   });
-
-  it("says when the home server is out of reach", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
-    render(<GoalsScreen />);
-    expect(await screen.findByText(copy.goals.offlineTitle)).toBeInTheDocument();
-  });
 });

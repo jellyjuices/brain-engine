@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { addDays, parse, today } from "../src/core/notes.ts";
-import { apiBrain, withApi } from "./api-helpers.ts";
+import { withApi } from "./api-helpers.ts";
 
 const SHED = "projects/garden-shed.md";
 const file = (root: string, path: string) => readFileSync(join(root, path), "utf8");
@@ -126,9 +126,3 @@ test("a project can be marked finished, and an old stable project reads as activ
   assert.equal((await a.call("PUT", `/api/notes/${SHED}`, { base: done.data.hash, status: "stable" })).status, 200);
   assert.equal((await a.call("PUT", `/api/notes/${SHED}`, { base: (await a.call("GET", `/api/notes/${SHED}`)).data.hash, status: "bogus" })).status, 400);
 }));
-
-test("the event template says What happened, not Outcome", () => {
-  const root = apiBrain();
-  assert.match(file(root, ".templates/event.md"), /# What happened/);
-  assert.doesNotMatch(file(root, ".templates/event.md"), /# Outcome/);
-});

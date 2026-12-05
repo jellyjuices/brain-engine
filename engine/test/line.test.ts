@@ -33,6 +33,10 @@ test("T2 every golden line formats back to itself", () => {
   assert.deepEqual(golden.map((row) => formatTodoLine(parseTodoLine(row.line)!)), golden.map((row) => row.line));
 });
 
+test("a bullet that is not a to-do does not parse", () => {
+  assert.equal(parseTodoLine("- Just a bullet"), null);
+});
+
 test("unknown tokens keep their order and stay out of the text", () => {
   const todo = parseTodoLine("- [ ] Mend the fence · spot by the gate · check · energy low")!;
   assert.deepEqual(fieldsOf(todo), { text: "Mend the fence", done: false, check: true, unknown: ["spot by the gate", "energy low"] });

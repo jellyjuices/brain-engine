@@ -7,7 +7,7 @@ import { addDays, today } from "../src/core/notes.ts";
 import { decisionView } from "../src/reports/decisions.ts";
 import { goalList, goalView } from "../src/reports/goals.ts";
 import { dayList } from "../src/todos/day-list.ts";
-import { startApi } from "./api-helpers.ts";
+import { apiFor } from "./api-helpers.ts";
 import { makeBrain } from "./fixture.ts";
 
 const now = today();
@@ -106,8 +106,7 @@ async function goalApi(t: TestContext) {
   const root = makeBrain();
   goal(root, "run-far", "- [x] Run 5 km · done 2026-03-05\n- [ ] Run 10 km");
   decision(root, "shoes", "open", now);
-  const a = await startApi({}, root);
-  t.after(() => a.close());
+  const a = await apiFor(t, root);
   return { a, notes: loadAll(root) };
 }
 

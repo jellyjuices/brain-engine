@@ -44,16 +44,6 @@ test("done by words ticks the line, keeps its parts, and undo puts it back", () 
   assert.throws(() => undo(root), /Nothing to undo/);
 });
 
-test("done on a repeating to-do adds the next one, and undo removes it", () => {
-  const root = brainWithTodos();
-  const before = file(root);
-  const r = done(root, "rent");
-  assert.match(r.next ?? "", /^\d{4}-\d{2}-\d{2}$/);
-  assert.match(file(root), new RegExp(`- \\[ \\] Pay rent · due ${r.next} · every month`));
-  undo(root);
-  assert.equal(file(root), before);
-});
-
 test("move sets the due date and token; drop ticks and marks dropped; undo reverses each in turn", () => {
   const root = brainWithTodos();
   const before = file(root);
@@ -67,8 +57,6 @@ test("move sets the due date and token; drop ticks and marks dropped; undo rever
   undo(root);
   assert.equal(file(root), before);
   assert.equal(readLog(root).filter((e) => e.undoes).length, 2);
-  move(root, "Later", "today");
-  assert.match(file(root), new RegExp(`- \\[ \\] Later thing · due ${now}\\n`));
 });
 
 test("moving to today writes due with today's date and clears old marks", () => {

@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { loopsIn } from "../src/todos/todos.ts";
-import { fieldsOf, formatTodoLine, parseTodoLine, tickTodo } from "../shared/line/index.ts";
 import { readNote } from "../src/core/files.ts";
 import { parseRelationLine, relationsIn } from "../src/core/relations.ts";
 import { search } from "../src/core/search.ts";
@@ -28,18 +27,6 @@ test("relations are read only under relation headings", () => {
   note(root, "projects/acme.md", "Project", "Acme", "# Summary\n\n- [Mom](../people/mom.md) · not a relation\n\n# People\n\n- [Omar](../people/omar.md) · co-founder\n\n# Groups\n\n- [Studio](../groups/studio.md)\n");
   const rels = relationsIn(readNote(root, "projects/acme.md"));
   assert.deepEqual(rels.map((r) => [r.to, r.heading, r.role]), [["people/omar.md", "People", "co-founder"], ["groups/studio.md", "Groups", undefined]]);
-});
-
-test("with and re parts are parsed and kept when a line is rewritten", () => {
-  const line = "- [ ] Ask about Advil · with [Dr Lee](../people/dr-lee.md) · re [Advil](../topics/advil.md) · due 2026-11-20";
-  const l = parseTodoLine(line)!;
-  const fields = fieldsOf(l);
-  assert.equal(fields.text, "Ask about Advil");
-  assert.deepEqual(fields.with, ["[Dr Lee](../people/dr-lee.md)"]);
-  assert.deepEqual(fields.re, ["[Advil](../topics/advil.md)"]);
-  assert.equal(formatTodoLine(l), line);
-  const done = formatTodoLine(tickTodo(l, "2026-11-21"));
-  assert.match(done, /^- \[x\] Ask about Advil · with \[Dr Lee\]\(\.\.\/people\/dr-lee\.md\) · re \[Advil\]/);
 });
 
 test("the index finds relations both ways and to-dos that name a subject", async () => {

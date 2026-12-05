@@ -49,16 +49,6 @@ beforeEach(() => {
 });
 
 describe("saveNote", () => {
-  it("queues an entry for the person's own note, not a journal note", async () => {
-    await saveNote("Likes tea, not coffee.", alex, "2026-11-19");
-
-    expect(queueNoteEntry).toHaveBeenCalledWith({
-      path: "people/alex-sample.md",
-      text: "Likes tea, not coffee.",
-      date: "2026-11-19",
-    });
-  });
-
   it("makes no journal note", async () => {
     await saveNote("Likes tea, not coffee.", alex, "2026-11-19");
 

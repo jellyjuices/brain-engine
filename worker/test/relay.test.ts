@@ -126,7 +126,7 @@ test("ack deletes only the ids it is given", async () => {
   assert.equal((await call(env, "/relay/ack", post({ nope: 1 }, relayHeaders))).status, 400);
 });
 
-test("inbox keeps an into path and pending returns it", async () => {
+test("pending returns the into path a capture kept, and no into when it had none", async () => {
   const { env, db } = makeEnv();
   const cookie = await login(env);
   assert.equal(
@@ -134,21 +134,16 @@ test("inbox keeps an into path and pending returns it", async () => {
       .status,
     200,
   );
+  await capture(env, cookie, { client_id: "b", text: "hi", into: null });
   assert.equal(db.inbox.get("a")?.into_path, "people/omar.md");
   const { items } = (await (
     await call(env, "/relay/pending", { headers: relayHeaders })
-  ).json()) as { items: Record<string, unknown>[] };
-  assert.equal(items[0].into, "people/omar.md");
-});
-
-test("a capture with no into has no into in pending", async () => {
-  const { env } = makeEnv();
-  const cookie = await login(env);
-  await capture(env, cookie, { client_id: "a", text: "hi", into: null });
-  const { items } = (await (
-    await call(env, "/relay/pending", { headers: relayHeaders })
-  ).json()) as { items: Record<string, unknown>[] };
-  assert.equal("into" in items[0], false);
+  ).json()) as { items: { client_id: string; into?: string }[] };
+  assert.deepEqual(items.map((item) => [item.client_id, item.into]).sort(), [
+    ["a", "people/omar.md"],
+    ["b", undefined],
+  ]);
+  assert.equal("into" in items.find((item) => item.client_id === "b")!, false);
 });
 
 test("inbox refuses a bad into path", async () => {

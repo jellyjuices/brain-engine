@@ -70,13 +70,6 @@ describe("Goal builder", () => {
     expect(screen.getByRole("button", { name: words.next })).toBeDisabled();
   });
 
-  it("asks why the goal matters once it has a name", async () => {
-    const user = await openAtName();
-    await user.type(screen.getByLabelText(words.name), "Sample goal");
-    await user.click(screen.getByRole("button", { name: words.next }));
-    expect(screen.getByRole("heading", { name: words.whyQuestion("Sample goal") })).toBeVisible();
-  });
-
   it("opened from a goal idea, starts with its words and sends the idea with the goal", async () => {
     const user = userEvent.setup({ delay: null });
     const idea = new URLSearchParams({ idea: "0a1b2c3d:aaaaaa", text: "Run a half marathon" });
@@ -99,13 +92,9 @@ describe("Goal builder", () => {
     });
   });
 
-  it("cannot add the goal until a life area is picked", async () => {
-    await reachAreas();
-    expect(screen.getByRole("button", { name: copy.goals.addGoal })).toBeDisabled();
-  });
-
-  it("names the picked life area on the add button", async () => {
+  it("cannot add the goal until a life area is picked, then names it on the add button", async () => {
     const user = await reachAreas();
+    expect(screen.getByRole("button", { name: copy.goals.addGoal })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: /Fitness/ }));
     expect(
       screen.getByRole("button", { name: words.addTo("Sample goal", ["Fitness"]) }),

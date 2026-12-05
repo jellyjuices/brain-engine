@@ -8,7 +8,7 @@ import { idleJobs, KINDS, startJobs } from "../src/helper/worker.ts";
 import { findJob, listJobs, pruneJobs } from "../src/helper/store.ts";
 import { readLog } from "../src/core/log.ts";
 import type { Job } from "../src/interface/api-types-jobs.ts";
-import { apiBrain, type Api, startApi } from "./api-helpers.ts";
+import { apiBrain, apiFor, type Api } from "./api-helpers.ts";
 
 const SHED = "projects/garden-shed.md";
 const SHED_SPLIT = "---\ntype: Project\ntitle: Garden shed\ndescription: Build a small shed.\n---\n\n# To-dos\n\n- [ ] Buy cedar boards · check\n\n# Notes\n";
@@ -20,9 +20,7 @@ async function apiWithHelper(t: { after: (fn: () => void) => void }, on: boolean
   t.after(fake.close);
   if (on) helperOn(fake.url);
   else helperOff();
-  const api = await startApi();
-  t.after(api.close);
-  return api;
+  return apiFor(t);
 }
 
 function seedJob(root: string, job: Partial<Job>): Job {

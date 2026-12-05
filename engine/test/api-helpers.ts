@@ -39,11 +39,17 @@ export async function startApi(opts: ServerOptions = {}, root = apiBrain()): Pro
   return { call, close: () => server.close(), root, agentFile, base };
 }
 
-export async function withApi(fn: (api: Api) => Promise<void>, opts: ServerOptions = {}): Promise<void> {
-  const api = await startApi(opts);
+export async function withApi(fn: (api: Api) => Promise<void>, opts: ServerOptions = {}, root = apiBrain()): Promise<void> {
+  const api = await startApi(opts, root);
   try {
     await fn(api);
   } finally {
     api.close();
   }
+}
+
+export async function apiFor(t: { after: (fn: () => void) => void }, root = apiBrain(), opts: ServerOptions = {}): Promise<Api> {
+  const api = await startApi(opts, root);
+  t.after(() => api.close());
+  return api;
 }

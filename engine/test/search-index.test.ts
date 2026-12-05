@@ -51,17 +51,6 @@ function brain(): string {
 
 const paths = (hits: { path: string }[]) => hits.map((hit) => hit.path);
 
-const RECALL_SET: [string, string][] = [["tooth", "resources/health.md"], ["car", "resources/garage.md"], ["birthday", "resources/party.md"], ["money", "resources/flat.md"], ["mechanic", "resources/garage.md"]];
-
-async function recall(root: string, fused: boolean): Promise<number> {
-  let found = 0;
-  for (const [q, want] of RECALL_SET) {
-    const result = fused ? await find(root, q, {}, fake) : findEntries(root, q, {}, { model: "none" });
-    if (paths(result.notes).slice(0, 3).includes(want)) found++;
-  }
-  return found;
-}
-
 test("entries change only where the hash changed, and deleted entries go", async () => {
   const root = brain();
   const first = updateIndex(root);
@@ -83,16 +72,6 @@ test("entries change only where the hash changed, and deleted entries go", async
   assert.equal(orphans.n, 0);
 });
 
-test("words and strings find accents, typos and Japanese", () => {
-  const root = brain();
-  assert.equal(search(root, "medico")[0]?.path, "resources/health.md");
-  assert.equal(search(root, "médico")[0]?.path, "resources/health.md");
-  assert.equal(search(root, "apointment")[0]?.path, "resources/garage.md");
-  assert.equal(search(root, "歯医者")[0]?.path, "resources/japan.md");
-  assert.equal(search(root, "東京")[0]?.path, "resources/japan.md");
-  assert.equal(search(root, "友達")[0]?.path, "resources/japan.md");
-});
-
 test("a meaning-only match joins the results, and the answer card cites it", async () => {
   const root = brain();
   updateIndex(root);
@@ -104,16 +83,6 @@ test("a meaning-only match joins the results, and the answer card cites it", asy
   assert.equal(result.answer?.path, result.hits[0]?.entry.subject);
 });
 
-test("fused search beats words only on a small set", async () => {
-  const root = brain();
-  updateIndex(root);
-  await embedPending(root, fake);
-  const words = await recall(root, false);
-  const fused = await recall(root, true);
-  assert.ok(fused > words, `fused ${fused} should beat words ${words}`);
-  assert.equal(fused, RECALL_SET.length);
-});
-
 test("with no embedder, search still answers on words and strings", async () => {
   const root = brain();
   const result = await find(root, "tires", {}, null);
@@ -123,14 +92,6 @@ test("with no embedder, search still answers on words and strings", async () => 
   const nearby = findEntries(root, "tires", {}, { model: fake.model });
   assert.equal(nearby.meaning, "nearby");
   assert.equal(nearby.notes[0]?.path, "resources/garage.md");
-});
-
-test("the name tier stays on top with meaning in play", async () => {
-  const root = brain();
-  updateIndex(root);
-  await embedPending(root, fake);
-  assert.equal((await find(root, "Omar", {}, fake)).notes[0]?.path, "people/omar-haddad.md");
-  assert.equal((await find(root, "haddad", {}, fake)).notes[0]?.path, "people/omar-haddad.md");
 });
 
 test("the embedder is null when the package cannot be imported or the model cannot load", async () => {

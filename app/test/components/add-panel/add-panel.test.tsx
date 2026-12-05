@@ -66,23 +66,14 @@ describe("AddPanel", () => {
     expect(go).toHaveBeenCalledWith("/add");
   });
 
-  it("a note asks which subject it is for before it opens the box", async () => {
-    pickNote.mockResolvedValueOnce(alex);
-    const user = userEvent.setup({ delay: null });
-    render(<AddPanel />);
-    await user.click(screen.getByRole("button", { name: "Add" }));
-    await user.click(screen.getByRole("menuitem", { name: "Note" }));
-    await screen.findByRole("textbox", { name: "Note" });
-    expect(pickNote).toHaveBeenCalledWith("Add a note to which subject?", expect.any(Function));
-  });
-
-  it("the note box names the subject it is for", async () => {
+  it("a note asks which subject it is for, then the box names that subject", async () => {
     pickNote.mockResolvedValueOnce(alex);
     const user = userEvent.setup({ delay: null });
     render(<AddPanel />);
     await user.click(screen.getByRole("button", { name: "Add" }));
     await user.click(screen.getByRole("menuitem", { name: "Note" }));
     const box = await screen.findByRole("textbox", { name: "Note" });
+    expect(pickNote).toHaveBeenCalledWith("Add a note to which subject?", expect.any(Function));
     expect(box).toHaveAttribute("data-placeholder", "Write a note for Alex Sample");
   });
 

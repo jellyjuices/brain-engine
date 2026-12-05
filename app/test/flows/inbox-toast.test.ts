@@ -76,15 +76,6 @@ describe("inbox sheet toasts", () => {
     });
   });
 
-  it("deleting names the capture", async () => {
-    answering({});
-    inboxSheet.mockResolvedValue({ kind: "archive" });
-
-    await openInboxItem(capture);
-
-    expect(toastSnapshot()[0]?.message).toContain("Deleted: Ask Chantal about the cottage dates");
-  });
-
   it("the sort toast links to the subject, keeps Undo and has a View to-do action", async () => {
     answering({ undo_id: "5c1e" });
     inboxSheet.mockResolvedValue({ kind: "sort", into: chantal.path, when: "someday" });

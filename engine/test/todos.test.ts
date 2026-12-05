@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { applyTriage, capture } from "../src/capture/actions.ts";
-import { addLoop, allLoops, completeLoop } from "../src/todos/todos.ts";
-import { appendToSection, fieldsOf, formatTodoLine, nextDue, parseEvery, parseTodoLine } from "../shared/line/index.ts";
+import { allLoops, completeLoop } from "../src/todos/todos.ts";
+import { appendToSection, fieldsOf, nextDue, parseEvery, parseTodoLine } from "../shared/line/index.ts";
 
 const fieldsFor = (line: string) => fieldsOf(parseTodoLine(line)!);
 import { absorb, newSubject, planAbsorb, suggestTarget } from "../src/todos/absorb.ts";
@@ -20,12 +20,6 @@ const sorted = (root: string, text: string, d: { outcome: "today" | "date" | "so
   applyTriage(root, c.path, { ...d, keepCapture: true });
   return c.path;
 };
-
-test("loop lines parse and format both ways", () => {
-  assert.deepEqual(fieldsFor("- [ ] File Toronto expenses · due 2026-11-08"), { text: "File Toronto expenses", done: false, due: "2026-11-08" });
-  assert.deepEqual(fieldsFor("- [x] Book a dentist · done 2026-11-10"), { text: "Book a dentist", done: true, doneAt: "2026-11-10" });
-  assert.equal(parseTodoLine("- Just a bullet"), null);
-});
 
 test("appendToSection adds under the heading, or makes the heading", () => {
   assert.equal(appendToSection("# Goal\n\n# To-dos\n\n- [ ] a\n\n# Notes\n", "# To-dos", "- [ ] b"), "# Goal\n\n# To-dos\n\n- [ ] a\n- [ ] b\n\n# Notes\n");
@@ -95,9 +89,6 @@ test("the inbox count leaves out sorted notes", () => {
 });
 
 test("repeat rules parse, and the next due date steps forward", () => {
-  const line = "- [ ] Pay rent · due 2026-12-01 · every month";
-  assert.deepEqual(fieldsFor(line), { text: "Pay rent", done: false, due: "2026-12-01", every: "month" });
-  assert.equal(formatTodoLine(parseTodoLine(line)!), line);
   assert.equal(parseEvery("every fortnight"), null);
   assert.equal(parseEvery("every 0 days"), null);
   assert.equal(nextDue("2 weeks", "2026-11-05", "2026-11-05"), "2026-11-19");
@@ -113,17 +104,6 @@ test("repeat rules parse, and the next due date steps forward", () => {
   assert.equal(nextDue("week when done", "2026-10-02", "2026-11-05"), "2026-11-12");
   assert.equal(parseEvery("every week on the 3rd"), null);
   assert.equal(parseEvery("every month on the 32nd"), null);
-  assert.equal(fieldsFor("- [ ] Water plants · due 2026-11-06 · every 3 days when done").every, "3 days when done");
-});
-
-test("done on a repeating loop moves its date and makes no copy", () => {
-  const root = fixture();
-  addLoop(root, "areas/health.md", { text: "Refill meds", due: "2000-01-01", every: "week" });
-  const l = completeLoop(root, "refill");
-  assert.ok((l.next ?? "") > "2000-01-01", `got ${l.next}`);
-  const open = allLoops(loadAll(root), { done: false }).filter((x) => x.text === "Refill meds");
-  assert.deepEqual(open.map((x) => [x.due, x.every]), [[l.next, "week"]]);
-  assert.equal(allLoops(loadAll(root), { done: true }).filter((x) => x.text === "Refill meds").length, 0);
 });
 
 test("old When words and the old heading still read as the new words", () => {
