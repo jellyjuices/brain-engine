@@ -30,7 +30,7 @@ description: Reads or updates the roadmap in brain-engine (docs/roadmap.md and t
 
 1. Give the builder the step, the track's intent and its "Done when" lines, word for word, from the track file.
 2. Name the files it owns. Two builders never own the same file.
-3. When it reports back, give `web-reviewer` or `engine-reviewer` the same "Done when" lines to check.
+3. When it reports back, read the diff yourself against the same "Done when" lines. Commit it on its branch after `npm run gates`. Merge into `main` with `npm run gates:full` when the track's batch is done.
 
 ## Update it (end of work)
 
