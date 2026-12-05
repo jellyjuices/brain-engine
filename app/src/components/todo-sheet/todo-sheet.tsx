@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { openSheet, type Finish } from "@/components/sheet/open-sheet.tsx";
 import { todayIso, type StoredNote } from "@/lib/notes/model.ts";
 import type { Decision, TodoRef } from "@/lib/sync/local-edit.ts";
@@ -12,6 +12,7 @@ import { TodoMoveStep } from "./todo-move-step.tsx";
 import { TodoRepeatMenu } from "./todo-repeat-menu.tsx";
 import { TodoTagsStep } from "./todo-tags-step.tsx";
 import { TodoWaitingStep } from "./todo-waiting-step.tsx";
+import type { TodoStepProps } from "./todo-menu.tsx";
 
 export type SheetResult =
   | Decision
@@ -39,24 +40,28 @@ export interface TodoSheetProps {
   finish: Finish<SheetResult>;
 }
 
+const STEPS: Record<Step, (p: TodoStepProps, start: Step) => ReactNode> = {
+  menu: (p) => <TodoMenu {...p} />,
+  move: (p) => <TodoMoveStep {...p} />,
+  tags: (p) => <TodoTagsStep {...p} />,
+  doneMenu: (p) => <TodoDoneMenu {...p} />,
+  edit: (p, start) => <TodoEditStep {...p} back={start === "doneMenu" ? "doneMenu" : "menu"} />,
+  day: (p) => <TodoDateStep {...p} />,
+  hold: (p) => <TodoHoldStep {...p} />,
+  someone: (p) => <TodoWaitingStep key="someone" {...p} kind="someone" />,
+  something: (p) => <TodoWaitingStep key="something" {...p} kind="something" />,
+  done: (p) => <TodoResolveStep key="done" {...p} step="done" />,
+  drop: (p) => <TodoResolveStep key="drop" {...p} step="drop" />,
+};
+
+const REPEAT_STEPS: Step[] = ["menu", "doneMenu", "done"];
+
 export function TodoSheet({ todo, start, now, finish }: TodoSheetProps) {
   const [step, setStep] = useState<Step>(start);
-  const props = { todo, now, finish, show: setStep };
-
-  const repeats = todo.every !== undefined && todo.kind === "todo";
-  if (repeats && (step === "menu" || step === "doneMenu" || step === "done"))
+  const props: TodoStepProps = { todo, now, finish, show: setStep };
+  if (todo.every !== undefined && todo.kind === "todo" && REPEAT_STEPS.includes(step))
     return <TodoRepeatMenu {...props} />;
-  if (step === "menu") return <TodoMenu {...props} />;
-  if (step === "move") return <TodoMoveStep {...props} />;
-  if (step === "tags") return <TodoTagsStep {...props} />;
-  if (step === "doneMenu") return <TodoDoneMenu {...props} />;
-  if (step === "edit")
-    return <TodoEditStep {...props} back={start === "doneMenu" ? "doneMenu" : "menu"} />;
-  if (step === "day") return <TodoDateStep {...props} />;
-  if (step === "hold") return <TodoHoldStep {...props} />;
-  if (step === "someone" || step === "something")
-    return <TodoWaitingStep key={step} {...props} kind={step} />;
-  return <TodoResolveStep key={step} {...props} step={step} />;
+  return STEPS[step](props, start);
 }
 
 export function todoSheet(

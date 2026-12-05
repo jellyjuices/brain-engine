@@ -103,6 +103,26 @@ function removeLine(note: Note, line: string): string {
   return lines.join("\n");
 }
 
+function removeLineInNotes(note: Note, path: string, line: string): string {
+  const lines = note.body.split("\n");
+  const notesIdx = lines.indexOf(NOTES_HEADING);
+  if (notesIdx === -1) throw new Error(`That line is not in ${path}.`);
+  let endIdx = lines.length;
+  for (let i = notesIdx + 1; i < lines.length; i++) {
+    if (lines[i].startsWith("# ")) {
+      endIdx = i;
+      break;
+    }
+  }
+  for (let i = notesIdx + 1; i < endIdx; i++) {
+    if (lines[i] === line) {
+      lines.splice(i, 1);
+      return lines.join("\n");
+    }
+  }
+  throw new Error(`That line is not in ${path}.`);
+}
+
 export function moveLine(root: string, from: string, line: string, into: string): { line: string; into: string } {
   if (from === into) throw new Error("That line is in that subject already.");
   const info = describeLine(line);
@@ -118,4 +138,15 @@ export function moveLine(root: string, from: string, line: string, into: string)
     learnMove(root, info.text, into);
   });
   return { line: moved, into };
+}
+
+export function deleteLine(root: string, path: string, line: string): { line: string; path: string } {
+  const info = describeLine(line);
+  if (!info) throw new Error("That is not a to-do or a note line.");
+  if (info.kind === "to-do") throw new Error("Use delete_todo for a to-do.");
+  const note = readNote(root, path);
+  if (folderOf(note) === "inbox" || typeOf(note) === "Capture") throw new Error("That line is not in a filed note.");
+  const body = removeLineInNotes(note, path, line);
+  changeFiles(root, [path], `deleted from ${path}: ${info.text}`, () => writeNote(root, path, note.meta, body));
+  return { line, path };
 }

@@ -128,19 +128,14 @@ describe("sort run sheet", () => {
     expect(await screen.findByText(copy.sort.sortTo("Garage"))).toBeInTheDocument();
   });
 
-  it("shows a check after the last sort, then closes at 0.9 seconds", async () => {
+  it("closes at once after the last sort, with no check", async () => {
     const { user, isClosed } = await openRun();
     await tap(user, copy.sort.sortTo("Cycling"));
     await tap(user, copy.sort.sortTo("Garage"));
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    vi.stubGlobal("jest", { advanceTimersByTime: vi.advanceTimersByTime });
     await tap(user, copy.inbox.archive);
 
-    expect(screen.getByRole("status", { name: copy.sort.allSorted })).toBeInTheDocument();
-    await vi.advanceTimersByTimeAsync(899);
-    expect(isClosed()).toBe(false);
-    await vi.advanceTimersByTimeAsync(1);
     expect(isClosed()).toBe(true);
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("closes at once with no check when a row was skipped, and the skipped row stays", async () => {

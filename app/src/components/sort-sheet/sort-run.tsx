@@ -1,5 +1,4 @@
-import { CheckCircleIcon } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   SubjectPickerBody,
   type SubjectPick,
@@ -11,9 +10,6 @@ import { bestHome } from "@/lib/notes/home-guess.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
 import { SortRunMenu } from "./sort-run-menu.tsx";
-import styles from "./sort-run.module.css";
-
-const DONE_MS = 900;
 
 export interface SortRunRow {
   path: string;
@@ -38,43 +34,31 @@ interface BodyProps {
 
 function SortRunBody({ rows, notes, subjects, actions, finish }: BodyProps) {
   const [index, setIndex] = useState(0);
-  const [skipped, setSkipped] = useState(0);
-  const [step, setStep] = useState<"menu" | "pick" | "done">("menu");
+  const [step, setStep] = useState<"menu" | "pick">("menu");
   const liveNotes = useNotes() ?? notes;
   const row = rows[index];
   const guess = row ? bestHome(liveNotes, row.text, row.serverInto) : undefined;
 
-  useEffect(() => {
-    if (step !== "done") return;
-    const timer = setTimeout(() => finish(true), DONE_MS);
-    return () => clearTimeout(timer);
-  }, [step, finish]);
-
-  function advance(skippedNow: number) {
+  function advance() {
     if (index + 1 < rows.length) {
       setIndex(index + 1);
       setStep("menu");
-    } else if (skippedNow === 0) setStep("done");
-    else finish(true);
+    } else {
+      finish(true);
+    }
   }
 
   function then(act: (r: SortRunRow) => void) {
     if (!row) return;
     act(row);
-    advance(skipped);
+    advance();
   }
 
   function skip() {
-    setSkipped(skipped + 1);
-    advance(skipped + 1);
+    advance();
   }
 
-  if (step === "done" || !row)
-    return (
-      <div className={styles.done} role="status" aria-label={copy.sort.allSorted}>
-        <CheckCircleIcon weight="fill" aria-hidden />
-      </div>
-    );
+  if (!row) return null;
   if (step === "pick")
     return (
       <SubjectPickerBody

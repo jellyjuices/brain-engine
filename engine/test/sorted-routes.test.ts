@@ -115,3 +115,72 @@ test("T1: /api/retag is gone", async (t) => {
   t.after(() => api.close());
   assert.equal((await api.call("POST", "/api/retag", { path: SHED, line: "x", tag: "home" })).status, 404);
 });
+
+test("S16: delete-line deletes a fact line, logs, and undoes", async (t) => {
+  const root = apiBrain();
+  const api = await startApi({}, root);
+  t.after(() => api.close());
+  const added = await api.call("POST", "/api/add", { client_id: "d1", text: "The roof is cedar", into: SHED, kind: "fact" });
+  assert.equal(added.status, 200);
+  const lines = (await api.call("GET", "/api/sorted")).data.subjects[0].lines;
+  const factLine = lines.find((l: { text: string }) => l.text === "The roof is cedar").line;
+  const del = await api.call("POST", "/api/delete-line", { path: SHED, line: factLine });
+  assert.equal(del.status, 200);
+  assert.ok(del.data.undo_id);
+  assert.doesNotMatch(readFileSync(join(root, SHED), "utf8"), /The roof is cedar/);
+  const log = await api.call("GET", "/api/log");
+  assert.match(log.data.entries?.[0]?.msg ?? JSON.stringify(log.data), /deleted from projects\/garden-shed\.md/);
+  const undo = await api.call("POST", "/api/undo", { id: del.data.undo_id });
+  assert.equal(undo.status, 200);
+  assert.match(readFileSync(join(root, SHED), "utf8"), /The roof is cedar/);
+});
+
+test("S16: delete-line refuses a to-do line", async (t) => {
+  const root = apiBrain();
+  const api = await startApi({}, root);
+  t.after(() => api.close());
+  await filed(api);
+  const line = (await api.call("GET", "/api/sorted")).data.subjects[0].lines.find((l: { kind: string }) => l.kind === "to-do").line;
+  const before = readFileSync(join(root, SHED), "utf8");
+  const res = await api.call("POST", "/api/delete-line", { path: SHED, line });
+  assert.equal(res.status, 400);
+  assert.match(res.data.error, /delete_todo/);
+  assert.equal(readFileSync(join(root, SHED), "utf8"), before);
+});
+
+test("S16: delete-line with a line not in the note is 400", async (t) => {
+  const root = apiBrain();
+  const api = await startApi({}, root);
+  t.after(() => api.close());
+  await filed(api);
+  const res = await api.call("POST", "/api/delete-line", { path: SHED, line: "- 2026-01-01 · not here" });
+  assert.equal(res.status, 400);
+  assert.match(res.data.error, /not in/);
+});
+
+test("S16: delete-line refuses a line in an inbox capture", async (t) => {
+  const root = apiBrain();
+  const api = await startApi({}, root);
+  t.after(() => api.close());
+  const cap = await api.call("POST", "/api/add", { client_id: "s16-c", text: "The garden gate squeaks" });
+  assert.equal(cap.status, 200);
+  const capPath = cap.data.path;
+  const before = readFileSync(join(root, capPath), "utf8");
+  const res = await api.call("POST", "/api/delete-line", { path: capPath, line: "- 2026-01-01 · The garden gate squeaks" });
+  assert.equal(res.status, 400);
+  assert.match(res.data.error, /filed note/);
+  assert.equal(readFileSync(join(root, capPath), "utf8"), before);
+});
+
+test("S16: delete-line refuses a dated line outside # Notes", async (t) => {
+  const root = apiBrain();
+  const api = await startApi({}, root);
+  t.after(() => api.close());
+  const otherPath = "projects/garden-shed-other.md";
+  const otherBody = "---\ntitle: Garden Shed Other\n---\n# Other\n- 2026-01-02 · The roof is cedar\n";
+  writeFileSync(join(root, otherPath), otherBody);
+  const res = await api.call("POST", "/api/delete-line", { path: otherPath, line: "- 2026-01-02 · The roof is cedar" });
+  assert.equal(res.status, 400);
+  assert.match(res.data.error, /not in/);
+  assert.equal(readFileSync(join(root, otherPath), "utf8"), otherBody);
+});

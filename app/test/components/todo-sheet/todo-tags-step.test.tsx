@@ -30,21 +30,41 @@ describe("the tags step", () => {
   it("shows the line's own tags ticked", async () => {
     await putNotes([garden]);
     render(<TodoSheet todo={todo} start="tags" now="2026-11-17" finish={vi.fn()} />);
-    await screen.findByText("Manage tags");
-    const buttons = screen.getAllByRole("button");
-    const gardenBtn = buttons.find((b) => b.textContent?.includes("garden"));
-    const springBtn = buttons.find((b) => b.textContent?.includes("spring"));
-    expect(gardenBtn?.getAttribute("aria-pressed")).toBe("true");
-    expect(springBtn?.getAttribute("aria-pressed")).toBe("true");
+    await screen.findByRole("button", { name: /garden/ });
+    expect(screen.getByRole("button", { name: /garden/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /spring/ })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("Back goes to the menu", async () => {
     await putNotes([garden]);
     const finish = vi.fn();
     render(<TodoSheet todo={todo} start="tags" now="2026-11-17" finish={finish} />);
-    await screen.findByText("Manage tags");
+    await screen.findByRole("button", { name: /garden/ });
     const user = userEvent.setup({ delay: null });
     await user.click(screen.getByRole("button", { name: "Back" }));
     await screen.findByText("Move");
+  });
+
+  it("Save sends the picked tags", async () => {
+    await putNotes([garden]);
+    const finish = vi.fn();
+    render(<TodoSheet todo={todo} start="tags" now="2026-11-17" finish={finish} />);
+    await screen.findByRole("button", { name: /garden/ });
+    const user = userEvent.setup({ delay: null });
+    await user.click(screen.getByRole("button", { name: /spring/ }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(finish).toHaveBeenCalledWith({ kind: "tags", picked: ["garden"] });
+  });
+
+  it("Save after untick all sends no tags", async () => {
+    await putNotes([garden]);
+    const finish = vi.fn();
+    render(<TodoSheet todo={todo} start="tags" now="2026-11-17" finish={finish} />);
+    await screen.findByRole("button", { name: /garden/ });
+    const user = userEvent.setup({ delay: null });
+    await user.click(screen.getByRole("button", { name: /garden/ }));
+    await user.click(screen.getByRole("button", { name: /spring/ }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(finish).toHaveBeenCalledWith({ kind: "tags", picked: [] });
   });
 });

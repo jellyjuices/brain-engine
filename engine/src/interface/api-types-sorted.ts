@@ -57,3 +57,8 @@ export interface MoveLineResponse extends WriteResult {
   into: string;
   line: string;
 }
+
+export interface DeleteLineResponse extends WriteResult {
+  path: string;
+  line: string;
+}
