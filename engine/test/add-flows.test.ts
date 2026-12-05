@@ -41,6 +41,12 @@ test("add with kind fact and kind feeling writes one dated line", () => withApi(
   assert.equal((await a.call("POST", "/api/add", { client_id: "f3", text: "x", kind: "fact" })).status, 400);
 }));
 
+test("add with kind fact and people links the person on the line", () => withApi(async (a) => {
+  const res = await a.call("POST", "/api/add", { client_id: "f4", text: "Alex fixed the roof", kind: "fact", into: SHED, people: ["people/alex-sample.md"] });
+  assert.equal(res.data.saved, "filed");
+  assert.ok(file(a.root, SHED).includes(`- ${today()} · Alex fixed the roof · with [Alex Sample](../people/alex-sample.md)`));
+}));
+
 test("edit_note changes a journal title and keeps the path", () => withApi(async (a) => {
   const j = await a.call("POST", "/api/journal", { date: "2026-11-14", text: "Quiet day at the shed.", created_at: "2026-11-14T10:00:00" });
   assert.equal(j.data.title, "Quiet day at the shed");

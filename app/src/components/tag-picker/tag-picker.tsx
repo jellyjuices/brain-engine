@@ -74,7 +74,7 @@ export function TagPicker({ title, tags, picked: start, onBack, onSave }: TagPic
         )}
       </div>
       <SheetActions>
-        <Button block disabled={!changed || !picked.length} onClick={() => onSave(picked)}>
+        <Button block disabled={!changed} onClick={() => onSave(picked)}>
           {copy.common.save}
         </Button>
       </SheetActions>

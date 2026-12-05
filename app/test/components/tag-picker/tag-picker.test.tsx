@@ -62,4 +62,11 @@ describe("the tag picker", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(onSave).toHaveBeenCalledWith(["Ask", "garden"]);
   });
+
+  it("saves with no tags when every tag is unticked", async () => {
+    const { user, onSave } = show(["Fix"]);
+    await user.click(screen.getByRole("button", { name: /Fix/ }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSave).toHaveBeenCalledWith([]);
+  });
 });

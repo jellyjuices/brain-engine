@@ -10,13 +10,15 @@ import { TodoHoldStep } from "./todo-hold-step.tsx";
 import { TodoMenu } from "./todo-menu.tsx";
 import { TodoMoveStep } from "./todo-move-step.tsx";
 import { TodoRepeatMenu } from "./todo-repeat-menu.tsx";
+import { TodoTagsStep } from "./todo-tags-step.tsx";
 import { TodoWaitingStep } from "./todo-waiting-step.tsx";
 
 export type SheetResult =
   | Decision
   | { kind: "open" }
   | { kind: "doneThenAdd"; happened?: string }
-  | { kind: "moveLine"; into: StoredNote };
+  | { kind: "moveLine"; into: StoredNote }
+  | { kind: "tags"; picked: string[] };
 export type Step =
   | "menu"
   | "doneMenu"
@@ -27,7 +29,8 @@ export type Step =
   | "hold"
   | "someone"
   | "something"
-  | "move";
+  | "move"
+  | "tags";
 
 export interface TodoSheetProps {
   todo: TodoRef;
@@ -45,6 +48,7 @@ export function TodoSheet({ todo, start, now, finish }: TodoSheetProps) {
     return <TodoRepeatMenu {...props} />;
   if (step === "menu") return <TodoMenu {...props} />;
   if (step === "move") return <TodoMoveStep {...props} />;
+  if (step === "tags") return <TodoTagsStep {...props} />;
   if (step === "doneMenu") return <TodoDoneMenu {...props} />;
   if (step === "edit")
     return <TodoEditStep {...props} back={start === "doneMenu" ? "doneMenu" : "menu"} />;

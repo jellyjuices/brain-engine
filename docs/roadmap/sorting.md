@@ -19,5 +19,4 @@
 | --- | --- | --- | --- |
 | S5 | Hit-rate check on the real brain | Small | owner runs it |
 | S7 | Shared core: raise `MIN_NAME` in `engine/shared/sort/names.ts` from 2 to 3, to match the app chips | Small | owner yes |
-| S14 | `POST /api/add` with `kind` fact and `people` files the line but drops the link: the check then says the subject "mentions Baptiste, not linked". Write the `with` link on the line, as a sort bit does | Small | none |
 | S16 | No route deletes a filed fact or feeling line. `POST /api/drop` takes only to-dos. Add one that removes a line by path and line, logged and undoable | Small | none |
