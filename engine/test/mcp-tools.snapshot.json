@@ -283,6 +283,28 @@
     }
   },
   {
+    "name": "find_references",
+    "description": "Every note that points at one note, by relation, link part, or inline link. Use to find all links to a note.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "A note path, like people/alex-sample.md."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
     "name": "todos",
     "description": "One to-do view: today, soon, no-date, on-hold, by-goal or all. Use to get to-do refs.",
     "inputSchema": {

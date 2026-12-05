@@ -1,3 +1,4 @@
+import { referencesTo, type ReferencesResult } from "../../core/references.ts";
 import { today } from "../../core/notes.ts";
 import { byDue, inTodoView, TODO_VIEWS, type TodoView } from "../../../shared/todos/index.ts";
 import { loadAll } from "../../core/files.ts";
@@ -46,4 +47,11 @@ export function logRoute(c: Ctx): LogResponse {
   const undone = new Set(readLog(c.root).flatMap((e) => (e.undoes ? [e.undoes] : [])));
   const entries = readLog(c.root, n).map((e) => ({ at: e.at, msg: e.msg, ...(e.id && { id: e.id }), undoable: !!(e.id && e.undo && !undone.has(e.id)) }));
   return { entries };
+}
+
+export function referencesRoute(c: Ctx): ReferencesResult {
+  const path = c.url.searchParams.get("path");
+  if (!path) throw new HttpError(400, 'Missing "path".');
+  const notes = loadAll(c.root);
+  return referencesTo(c.root, notes, path);
 }

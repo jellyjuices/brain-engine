@@ -20,6 +20,7 @@ const STEPS: Step[] = [
   ["todos", () => ({ view: "all" })],
   ["today", () => ({})],
   ["read_note", () => ({ path: SHED })],
+  ["find_references", () => ({ path: SHED })],
   ["edit_note", (s) => ({ path: SHED, body: `${s.read_note.body}\nA made-up line.\n`, base: s.read_note.hash })],
   ["unsorted", () => ({})],
   ["relations", () => ({ path: "people/alex-sample.md" })],
