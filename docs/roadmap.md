@@ -6,9 +6,9 @@ Updated 2026-12-04. The map of what is left to build. Each track has one file in
 
 | Track | Goal | Open steps | State |
 | --- | --- | --- | --- |
-| [P: Polish](roadmap/polish.md) | The owner trusts the app on a low-energy day | P5, P16, P17, P20 to P25 | P20 waits for the owner to point at the mark. P23 to P25: delete with links |
-| [S: Sorting](roadmap/sorting.md) | Sorting happens for the owner, who can see and fix it | S5, S7, S14, S16 | S14 in the Qwen queue, then S16 |
-| [T: Tags](roadmap/tags.md) | Light labels across the brain | T2, T4 | T2a finish in the Qwen queue, then T2b |
+| [P: Polish](roadmap/polish.md) | The owner trusts the app on a low-energy day | P5, P16, P17, P20b to P25 | P20b: the Qwen run stopped, waits for the owner. Then P20c. P23 to P25: delete with links |
+| [S: Sorting](roadmap/sorting.md) | Sorting happens for the owner, who can see and fix it | S5, S7 | Delete line route landed; the app does not use it yet |
+| [T: Tags](roadmap/tags.md) | Light labels across the brain | T2b, T4 | T2b in the Qwen queue |
 | [U: Screens](roadmap/screens.md) | Each tab does what its intent says | U1 to U6 | After I, Q and O. U2 is now Brain tab and Settings only |
 | [R: Remote work](roadmap/remote.md) | Intake and long jobs from any device, no Claude | R1, R3c, R4, R5, R6 | Waits on owner task A and owner go |
 | [E: Engine upkeep](roadmap/engine.md) | No dead code, no skipped or flaky tests | E11 to E14 | Small fixes, any time |
@@ -20,7 +20,7 @@ Updated 2026-12-04. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. Now: T2a finish and S14 (in the Qwen queue), then T2b, S16, P20.
+1. Now: T2b (in the Qwen queue), then P20b, P20c.
 2. Input and find: I1, I2, Q1, Q2, O1 to O3, P23 to P25. The mock steps (I3, Q3, O4) go to the owner. Then the rest of I, Q and O.
 3. X1 to X3, then X4 to X6.
 4. U1 to U4, then E, then R1 when the owner says go. R4 after owner task A.
