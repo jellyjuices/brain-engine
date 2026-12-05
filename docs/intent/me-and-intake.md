@@ -17,6 +17,8 @@
 5. Each lens shows what the owner said, newest first, with the date and a link to the raw talk.
 6. The owner can add new material, like a workbook, and the brain learns from it.
 7. Goals and decisions use what the brain knows about them.
+8. The first intake asks the owner to start with their work or with themselves. Each track runs until it is scoped, then moves to the other. Both use the same exercises, framed two ways. Specs: [intake-tracks.md](../design/intake-tracks.md), [intake-work-track.md](../design/intake-work-track.md).
+9. The owner sees how they changed. An old answer comes back next to a new one, spaced so that settled answers rarely return and most of each session is new ground. The old answer is never edited.
 
 ## User
 
@@ -45,4 +47,4 @@ The owner, when they have the energy to reflect. Never on a schedule.
 
 ## Open questions
 
-1. Which workbook exercises map to which lenses, once the owner adds them?
+1. Does mindset (thoughts, triggers, reframes) get its own lens, as the tracks spec proposes?

@@ -10,7 +10,9 @@
       "why": "Smaller briefs pass on the first Qwen try.",
       "rank": "low",
       "told_owner": true,
-      "links": ["docs/roadmap/tags.md"]
+      "links": [
+        "docs/roadmap/tags.md"
+      ]
     },
     {
       "id": 5,
@@ -21,7 +23,9 @@
       "why": "A docs check found the code covers them. Git keeps the history.",
       "rank": "medium",
       "told_owner": true,
-      "links": ["docs/design/"]
+      "links": [
+        "docs/design/"
+      ]
     },
     {
       "id": 6,
@@ -32,7 +36,9 @@
       "why": "A retried request must never file the same bits twice.",
       "rank": "medium",
       "told_owner": true,
-      "links": ["engine/src/capture/journal.ts"]
+      "links": [
+        "engine/src/capture/journal.ts"
+      ]
     },
     {
       "id": 7,
@@ -43,7 +49,98 @@
       "why": "No gate ran fallow, so dead exports and copies landed unseen. The owner asked for gates before each merge, a quick set, and a full set with fallow.",
       "rank": "high",
       "told_owner": true,
-      "links": ["package.json", ".fallowrc.json", "ops/fallow/", ".claude/CLAUDE.md", "ops/hooks/pre-push"]
+      "links": [
+        "package.json",
+        ".fallowrc.json",
+        "ops/fallow/",
+        ".claude/CLAUDE.md",
+        "ops/hooks/pre-push"
+      ]
+    },
+    {
+      "id": 8,
+      "date": "2026-12-05",
+      "by": "Claude (orchestrator) with a general-purpose subagent",
+      "area": "intake tracks",
+      "decision": "Proposed a new mindset lens (headline by default) shared by both tracks, with its own stage before profile. Planned, not built.",
+      "why": "Thoughts, triggers and reframes are too big for wellbeing and are one fact for work and life.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "docs/design/intake-tracks.md",
+        "docs/roadmap/intake-tracks.md"
+      ]
+    },
+    {
+      "id": 9,
+      "date": "2026-12-05",
+      "by": "Claude (orchestrator) with a general-purpose subagent",
+      "area": "intake tracks",
+      "decision": "Work stages get work- keys (W1 to W11) and me/settings.yaml gets track and tracks_done. Planned, not built.",
+      "why": "The two tracks keep separate progress, and a brain with no track value still runs the self track.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "docs/design/intake-work-track.md",
+        "docs/roadmap/intake-tracks.md"
+      ]
+    },
+    {
+      "id": 10,
+      "date": "2026-12-05",
+      "by": "Claude (orchestrator) with a general-purpose subagent",
+      "area": "intake tracks",
+      "decision": "Work answers reuse the existing lenses with a · work mark. No work lens.",
+      "why": "A value, fear or person is one fact at work or at home. A work lens would give it two homes.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "docs/design/intake-work-track.md"
+      ]
+    },
+    {
+      "id": 11,
+      "date": "2026-12-05",
+      "by": "Claude (orchestrator)",
+      "area": "notes",
+      "decision": "A business is always a Group and a person is always a Person. A work-only contact gets a thin Person note; the facts and to-dos live in the Group or Project note. A solo client gets a Person note plus a Group note for the shared work.",
+      "why": "The owner set this rule. It keeps work facts in one home and keeps people notes for people.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": [
+        "starter/.claude/rules/notes.md",
+        "docs/design/intake-work-track.md"
+      ]
+    },
+    {
+      "id": 12,
+      "date": "2026-12-05",
+      "by": "Claude (orchestrator)",
+      "area": "intake tracks",
+      "decision": "Looking back runs on a spacing rule: a wait per lens (1, 3 or 6 months), doubled when a line holds, reset when it changes, at most one look back per session. A new line links to the old with --revisits and the old line never changes. Planned in the engine (N7), live now as skill text.",
+      "why": "Growth shows only as then-and-now pairs, but asking about settled lines often is stale and tiring. Spacing keeps most of each session on new ground.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "docs/design/intake-tracks.md",
+        "docs/roadmap/intake-tracks.md",
+        "starter/.claude/skills/intake/SKILL.md"
+      ]
+    },
+    {
+      "id": 13,
+      "date": "2026-12-05",
+      "by": "Claude (orchestrator)",
+      "area": "intake tracks",
+      "decision": "Replaces entry 12. A look back is set off by a shift in a new answer (contradiction, shift or long-gap echo of a line 6 months old or more), by a turning point, or by a yearly look back the owner starts. The clock only decides what the yearly session may show (6 months to 2 years by lens; settled after holding twice). At most one look back per session, none two sessions in a row; extras wait as threads.",
+      "why": "The owner does an intake one to four times a month, so clock-based look backs would repeat. Research (values and life stories stable over years; reflection slides into brooding when repeated) supports rare look backs with a reason.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "docs/design/intake-tracks.md",
+        "docs/roadmap/intake-tracks.md",
+        "starter/.claude/skills/intake/SKILL.md"
+      ]
     }
   ]
 }

@@ -28,6 +28,8 @@ paths:
 ## One file per subject
 
 - **Pick the type with one question:** who (Person, Group), where (Place), doing (Area, Project, Event), have (Thing), know (Topic, Note), aim (Goal) or choose (Decision)?
+- **A business is always a Group. A person is always a Person.** Never one note for both. A solo client gets a Person note and a Group note for the work you do together.
+- **A work-only contact gets a thin Person note:** name, role and links, nothing more. Their facts and to-dos go in the Group or Project note. This holds when you deal with them only for work and have no personal tie. Once a personal tie shows up, the Person note can grow.
 - **A subject gets its own note at its second mention,** or when it has its own facts or to-dos. Until then, it is a linked line in the note that holds it.
 - **An area note is a map.** It holds a short summary, `# See also` links, `# Now` and one-line to-dos.
 - A fact about the owner goes in a lens (`me/`). A fact about a subject goes in its note. Never both. Table: `lenses.md`.

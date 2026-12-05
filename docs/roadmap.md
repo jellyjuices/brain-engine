@@ -16,6 +16,7 @@ Updated 2026-12-04. The map of what is left to build. Each track has one file in
 | [Q: Ask the brain](roadmap/query.md) | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks | Q1 to Q11 | Approved 2026-12-04. Has S6 (as Q11) and the Find part of U2 |
 | [O: To-do order](roadmap/order.md) | The owner gives a to-do a priority, and lists sort by it as well as by date | O1 to O7 | Approved 2026-12-04, with the `· priority high/low` token |
 | [X: Outside sources](roadmap/outside.md) | A link from another tool (Figma, Slack, Meet) becomes a note or to-do that links back. MVP is an agent skill | X1 to X6 | Approved 2026-12-04 |
+| [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other | N1 to N6 | Specs written 2026-12-05. Waits on the owner's yes |
 | [H: Easy setup](roadmap/setup.md) | A new owner pulls the repo and it sets itself up, with little tech knowledge | H1 to H11 | Approved 2026-12-04 |
 
 ## Next, in order

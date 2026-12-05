@@ -6,15 +6,15 @@ Lenses: now, day, people, values, wellbeing, story, identity, future, profile. A
 | --- | --- | --- | --- |
 | 0 | Set up | Explain the intake in three lines. | Privacy per lens. What the owner likes to be called, their pronouns, their words for their identities and people. The stop word. Which stage after the dump. Save in `me/settings.yaml`. |
 | 1 | Brain dump | "What is on your mind? Type anything, one per line." | Walk the areas with the joggers below. Stop when two areas in a row give nothing new. |
-| 2 | now | "What takes up the most room in your head these days?" Then rate each area 1 to 10. | "Why a 6 and not a 3?" "What would make it one point higher?" |
+| 2 | now | "What takes up the most room in your head these days?" Then rate each area 1 to 10. | "Why a 6 and not a 3?" "What would make it one point higher?" "If you wrote a short overview of your life right now, what would you put in it?" "Three words for who you are right now? Do you live in line with each one?" (save the three words to identity) |
 | 3 | day | "Walk me through yesterday, from waking up." | Per part of the day: where, with whom, energy 1 to 5. Screens, food, movement, sleep, work rhythm. |
-| 4 | people | "Who are the people you are in touch with most?" | Family, partner or dating, friends, chosen family, clients, communities, helpers. Gives or takes energy, how often, anything unsaid. |
+| 4 | people | "Who are the people you are in touch with most?" | Family, partner or dating, friends, chosen family, clients, communities, helpers. Gives or takes energy, how often, anything unsaid. Then roots: "Who shaped how you see yourself, for good or bad?" Up to 8. Per person: what they gave, what it cost. |
 | 5 | now (context) | "What is the setup of your life: work, home, money, city?" | Work and income, money security, housing plans, neighbourhood, access to care, admin. Modern life module. |
-| 6 | values | "When do you feel most like yourself?" | Pick and rank 5 from `resources/values-list.md`. What people come to them for. Which need is lowest: freedom, feeling capable, feeling close to others. |
+| 6 | values | "When do you feel most like yourself?" | Up to 8 moments: what they were doing and with whom. Then the times they held back. Pick and rank 5 from `resources/values-list.md`. Per area rated in Now: "What would feeling fulfilled look like here?" What people come to them for. Which need is lowest: freedom, feeling capable, feeling close to others. |
 | 7 | wellbeing | "How is your body doing these days? How is your head?" | Body module. Stress signs, moods, what calms them, how they cope, past help, what makes asking for help hard. |
-| 8 | story | "If your life were a book, what would the chapters be?" | Per chapter: where, who mattered. A high point, a turning point. A low point only if they want it, as a headline. "What theme runs through it?" |
+| 8 | story | "If your life were a book, what would the chapters be?" | Per chapter: where, who mattered, the key event and what it changed. A high point, a turning point. A low point only if they want it, as a headline. "What theme runs through it?" "Three lessons life taught you so far? How does each show up now?" "What did you want 5 years ago? What do you want now?" Recent growth in four parts: good changes, hard things, wins, inner work. For change and growth, first read back the owner's older lens lines with their dates. Ask only about what those do not cover. |
 | 9 | identity | "Which parts of who you are matter most to you day to day?" | Identity module. "Where do two of these meet?" "Which part makes things easier or harder, and where?" |
-| 10 | future | "Picture life a year from now, going well. What do you see?" Then 5 years. | What is in the way, what they keep putting off, what they fear, what they want to leave behind. |
+| 10 | future | "Picture life a year from now, going well. What do you see?" Then 5 years. | What is in the way, what they keep putting off, what they want to leave behind. Fears and wants as two lists, then: "Where does a fear sit right next to a want?" Follow the overlap. "If fear and other people's opinions did not count, what would you do, be and have?" |
 | 11 | profile | Read all lens notes. Propose "the owner at a glance" and links between lenses. | The owner approves each line. Only links they agree with go in. Then they add `verified`. |
 
 Story and identity come late on purpose: they go best once trust is there. "Across" branches can touch identity from stage 2 on.
@@ -36,4 +36,4 @@ client-work: anyone waiting on you? business-admin: invoices, taxes, contracts? 
 
 ## Rhythm after the first pass
 
-No set habit. The owner adds when they like and looks back when they want to. Rerun Now and Context after a big change, such as a move or a new client.
+No set habit. The owner adds when they like and looks back when they want to. Rerun Now and Context after a big change, such as a move or a new client. On a rerun, read the old lines first and ask what changed, then save the new lines next to the old. The owner can also say "let's look back" for a yearly look back: walk the open look-back threads first, then lines a year old or more (now and day after 6 months; values, story and identity after 2 years). A line that held twice is `settled` and comes back only on a contradiction, a turning point or the owner's ask.
