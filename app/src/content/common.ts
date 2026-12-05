@@ -16,6 +16,7 @@ export const common = {
   chooseDay: "Choose a day",
   chooseFile: "Choose a file",
   today: "Today",
+  yesterday: "Yesterday",
   tomorrow: "Tomorrow",
   thisFriday: "This Friday",
   nextWeek: "Next week",

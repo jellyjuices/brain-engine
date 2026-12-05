@@ -1,7 +1,4 @@
 import { useEffect } from "react";
-import { List } from "@/components/list/list.tsx";
-import { ListRow } from "@/components/list/list-row.tsx";
-import { FoundRow } from "@/components/found-row/found-row.tsx";
 import { SyncStatus } from "@/components/sync-status/sync-status.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
@@ -14,10 +11,11 @@ import { useSyncState } from "@/hooks/use-sync-state.ts";
 import { inboxRows, READ_POLL_MS } from "@/lib/notes/found-rows.ts";
 import { back } from "@/lib/platform/router.ts";
 import { loadGroups } from "@/lib/sync/groups.ts";
-import { pendingText } from "@/lib/sync/pending-text.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
-import { CaptureRow } from "./capture-row.tsx";
-import { OlderRow } from "./older-row.tsx";
+import { todayIso } from "@/lib/notes/model.ts";
+import { byAddedDay } from "@/lib/notes/inbox-days.ts";
+import { InboxDayList } from "./inbox-day-list.tsx";
+import { InboxPendingList } from "./inbox-pending-list.tsx";
 import { copy } from "@/content/index.ts";
 
 export function InboxScreen() {
@@ -37,6 +35,7 @@ export function InboxScreen() {
   const sending = useSendingAdds(notes);
   const offline = useSyncState().offline;
   const sendingCount = sending.waiting.length + sending.landed.length;
+  const days = byAddedDay(rows, todayIso());
   return (
     <>
       <PageHeader title={copy.nav.inbox} onBack={() => back()} />
@@ -44,32 +43,23 @@ export function InboxScreen() {
       {state !== "ready" && !sendingCount ? (
         <NotesEmptyState state={state} onRetry={retry} />
       ) : notes && !rows.length && !sendingCount && !older ? null : (
-        <List>
-          {older > 0 && <OlderRow count={older} />}
-          {sending.waiting.map((item) => (
-            <ListRow
-              key={item.id}
-              title={pendingText(item)}
-              sub={offline ? copy.inbox.waiting : copy.inbox.sending}
-              busy
+        <>
+          <InboxPendingList
+            older={older}
+            waiting={sending.waiting}
+            landed={sending.landed}
+            offline={offline}
+          />
+          {days.map((d) => (
+            <InboxDayList
+              key={d.day}
+              label={d.label}
+              rows={d.rows}
+              notes={notes ?? []}
+              guesses={serverGuesses}
             />
           ))}
-          {sending.landed.map((item) => (
-            <ListRow key={item.id} title={pendingText(item)} />
-          ))}
-          {rows.map((row) =>
-            row.kind === "capture" ? (
-              <CaptureRow
-                key={row.key}
-                note={row.note}
-                notes={notes ?? []}
-                guesses={serverGuesses}
-              />
-            ) : (
-              <FoundRow key={row.key} found={row.found} />
-            ),
-          )}
-        </List>
+        </>
       )}
     </>
   );
