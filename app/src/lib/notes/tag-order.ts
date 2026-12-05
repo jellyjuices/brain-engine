@@ -1,4 +1,4 @@
-import { tagsInBody } from "@shared/tags/index.ts";
+import { tagUses } from "@shared/tags/index.ts";
 
 export interface TagRow {
   tag: string;
@@ -37,14 +37,7 @@ export function tagChange(
 export function knownTags(notes: readonly { tags: string[]; body: string }[]): string[] {
   const seen = new Map<string, string>();
   for (const n of notes) {
-    for (const t of n.tags) {
-      const slug = t.toLowerCase();
-      if (!seen.has(slug)) seen.set(slug, t);
-    }
-    for (const t of tagsInBody(n.body)) {
-      const slug = t.slug;
-      if (!seen.has(slug)) seen.set(slug, t.word);
-    }
+    for (const t of tagUses(n.body, n.tags)) if (!seen.has(t.slug)) seen.set(t.slug, t.word);
   }
   return [...seen.values()].sort((a, b) => a.localeCompare(b));
 }

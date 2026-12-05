@@ -5,7 +5,7 @@ export interface ListNode {
   children: ListNode[];
 }
 
-export type ListRun =
+type ListRun =
   { kind: "check"; item: ListItem } | { kind: "list"; ordered: boolean; nodes: ListNode[] };
 
 function listRuns(items: ListItem[]): ListRun[] {

@@ -8,6 +8,7 @@ import {
   LOOPS_HEADING,
   NOTES_HEADING,
   parseTodoLine,
+  sectionRange,
   SEP,
   updateTodo,
 } from "../../shared/line/index.ts";
@@ -95,32 +96,13 @@ function checked(line: string): string {
   return `- ${match[1]}${SEP}${[...parts.slice(0, at), ...parts.slice(at).filter((p) => p !== "check")].join(SEP)}`;
 }
 
-function removeLine(note: Note, line: string): string {
+function removeLine(note: Note, line: string, range?: [number, number]): string {
   const lines = note.body.split("\n");
-  const at = lines.indexOf(line);
-  if (at === -1) throw new Error(`That line is not in ${note.path}.`);
+  const [from, to] = range ?? [0, lines.length];
+  const at = lines.indexOf(line, from);
+  if (at === -1 || at >= to) throw new Error(`That line is not in ${note.path}.`);
   lines.splice(at, 1);
   return lines.join("\n");
-}
-
-function removeLineInNotes(note: Note, path: string, line: string): string {
-  const lines = note.body.split("\n");
-  const notesIdx = lines.indexOf(NOTES_HEADING);
-  if (notesIdx === -1) throw new Error(`That line is not in ${path}.`);
-  let endIdx = lines.length;
-  for (let i = notesIdx + 1; i < lines.length; i++) {
-    if (lines[i].startsWith("# ")) {
-      endIdx = i;
-      break;
-    }
-  }
-  for (let i = notesIdx + 1; i < endIdx; i++) {
-    if (lines[i] === line) {
-      lines.splice(i, 1);
-      return lines.join("\n");
-    }
-  }
-  throw new Error(`That line is not in ${path}.`);
 }
 
 export function moveLine(root: string, from: string, line: string, into: string): { line: string; into: string } {
@@ -146,7 +128,7 @@ export function deleteLine(root: string, path: string, line: string): { line: st
   if (info.kind === "to-do") throw new Error("Use delete_todo for a to-do.");
   const note = readNote(root, path);
   if (folderOf(note) === "inbox" || typeOf(note) === "Capture") throw new Error("That line is not in a filed note.");
-  const body = removeLineInNotes(note, path, line);
+  const body = removeLine(note, line, sectionRange(note.body.split("\n"), NOTES_HEADING) ?? [0, 0]);
   changeFiles(root, [path], `deleted from ${path}: ${info.text}`, () => writeNote(root, path, note.meta, body));
   return { line, path };
 }

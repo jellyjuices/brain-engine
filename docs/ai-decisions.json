@@ -33,6 +33,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["engine/src/capture/journal.ts"]
+    },
+    {
+      "id": 7,
+      "date": "2026-12-04",
+      "by": "Claude (project manager)",
+      "area": "gates",
+      "decision": "fallow is a dev dependency. npm run gates is the lean set with a fallow audit of changed files; npm run gates:full adds fallow health against baselines in ops/fallow/, privacy and build. The pre-push hook runs gates:full. Lean gates run in a builder's worktree before every merge.",
+      "why": "No gate ran fallow, so dead exports and copies landed unseen. The owner asked for gates before each merge, a quick set, and a full set with fallow.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["package.json", ".fallowrc.json", "ops/fallow/", ".claude/CLAUDE.md", "ops/hooks/pre-push"]
     }
   ]
 }

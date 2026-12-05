@@ -1,6 +1,6 @@
 {
   "name": "brain-engine",
-  "version": "0.52.0",
+  "version": "0.53.0",
   "private": true,
   "description": "The code for a second brain: the brain command, the server, the phone app, the Worker and the design system.",
   "type": "module",
@@ -31,7 +31,11 @@
     "size": "node ops/scripts/size-check.mjs app/src engine/src engine/bin worker/src",
     "check": "f=0; npm run typecheck || f=1; npm run lint || f=1; npm run format:check || f=1; npm run size || f=1; exit $f",
     "privacy": "node ops/scripts/privacy-check.mjs",
-    "gates": "f=0; npm test || f=1; npm run check || f=1; npm run privacy || f=1; npm run build || f=1; exit $f",
+    "audit": "fallow audit --quiet --base main",
+    "health": "fallow --quiet --fail-on-issues --baseline ops/fallow/dead-code.json --health-baseline ops/fallow/health.json --dupes-baseline ops/fallow/dupes.json",
+    "health:save": "fallow dead-code --quiet --save-baseline ops/fallow/dead-code.json; fallow health --quiet --save-baseline ops/fallow/health.json; fallow dupes --quiet --save-baseline ops/fallow/dupes.json; exit 0",
+    "gates": "f=0; npm run check || f=1; npm run audit || f=1; npm test || f=1; exit $f",
+    "gates:full": "f=0; npm run gates || f=1; npm run health || f=1; npm run privacy || f=1; npm run build || f=1; exit $f",
     "worker:dev": "worker/write-config.sh && (cd worker && wrangler dev)",
     "deploy": "node ops/scripts/refuse-under-agent.mjs && npm test && npm run build && worker/write-config.sh && (cd worker && wrangler deploy)"
   },
@@ -64,6 +68,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.2.1",
     "fake-indexeddb": "^6.2.7",
+    "fallow": "^3.42.0",
     "happy-dom": "^21.0.4",
     "oxlint": "^1.91.0",
     "prettier": "^3.9.10",

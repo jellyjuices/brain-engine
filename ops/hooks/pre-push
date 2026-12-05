@@ -10,7 +10,7 @@ if [ "$code" = 0 ]; then
 fi
 log=$(mktemp)
 echo "pre-push: running the gates..."
-if npm run gates >"$log" 2>&1; then
+if npm run gates:full >"$log" 2>&1; then
   echo "pre-push: all gates passed."
   exit 0
 fi

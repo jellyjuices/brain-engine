@@ -2,7 +2,7 @@ export type KinRole = "partner" | "parent" | "child" | "sibling";
 
 type Words = { he: string; she: string; they: string };
 
-export const KIN_WORDS: Record<KinRole, Words> = {
+const KIN_WORDS: Record<KinRole, Words> = {
   partner: { he: "husband", she: "wife", they: "partner" },
   parent: { he: "father", she: "mother", they: "parent" },
   child: { he: "son", she: "daughter", they: "child" },

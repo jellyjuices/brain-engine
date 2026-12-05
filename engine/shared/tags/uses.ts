@@ -1,6 +1,6 @@
 import { isListItem, onceEach, tagSlug, tagWord, taggableLines, type Tag, type TaggedLine } from "./read.ts";
 
-export interface TagUse extends Tag {
+interface TagUse extends Tag {
   line: number;
 }
 

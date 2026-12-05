@@ -106,7 +106,7 @@ export function clientKey(request: Request): string {
   return request.headers.get("CF-Connecting-IP") || "unknown";
 }
 
-export const ALL_CLIENTS = "*";
+const ALL_CLIENTS = "*";
 const MAX_ALL_CLIENTS = 30;
 
 export const TAKE_TRY = `INSERT INTO login_attempts (ip, count, first_at) VALUES (?1, 1, ?2)

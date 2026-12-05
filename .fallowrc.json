@@ -1,0 +1,3 @@
+{
+  "ignorePatterns": ["!app/src/screens/build/**", "!app/test/screens/build/**"]
+}

@@ -6,9 +6,14 @@ The rules for this repo are in AGENTS.md, imported below. This file adds Claude 
 
 ## Gates
 
-`npm run gates` runs every gate in every package and the privacy scan, then fails at the end if any failed. It costs about 100 seconds of CPU on the owner's machine.
+Two gate scripts. Each runs every step, then fails at the end if any failed.
 
-- **The agent that commits runs the full gates, once, right before the commit.** Builder and reviewer agents never run the full gates.
+- `npm run gates` (lean): typecheck, lint, format, size, `npm run audit` (fallow on the files changed since `main`) and every test.
+- `npm run gates:full`: the lean gates, plus `npm run health` (fallow on the whole repo against `ops/fallow/`), the privacy scan and the build. About 100 seconds of CPU.
+
+- **Before you merge a builder's branch, run `npm run gates` in its worktree.** Fix or send back every failure, the audit included.
+- **The agent that commits on `main` runs `npm run gates:full`, once, right before the commit.** Builder and reviewer agents never run either script.
+- A new health finding is fixed, never hidden. Run `npm run health:save` only after a cleanup lowers the count.
 - A builder runs only what its change touches: the test files it added or changed (`npm run test:app -- test/<file>`, or `node --test engine/test/<file>.test.ts`), plus `npm run typecheck` and `npm run lint`.
 - Never run a test suite twice to check for a flake. Name the test and add it to the roadmap.
 

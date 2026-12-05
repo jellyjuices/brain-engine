@@ -1,0 +1,36 @@
+{
+  "kind": "dupes",
+  "clone_groups": [
+    "app/src/components/timeline-entry/timeline-entry.module.css:51-77|app/src/components/todo-row/todo-row.module.css:116-142",
+    "app/src/lib/notes/card-parts.ts:62-66|engine/src/reports/card-parts.ts:46-49",
+    "app/src/lib/notes/today.ts:44-48|engine/src/todos/day-list.ts:47-47",
+    "app/src/lib/notes/todos.ts:18-23|engine/src/todos/todos.ts:48-53",
+    "app/src/lib/notes/card-types.ts:7-22|engine/src/reports/card.ts:7-11",
+    "app/src/lib/notes/today.ts:29-37|engine/src/todos/day-list.ts:22-26",
+    "app/src/lib/lock/vault.ts:130-136|app/src/lib/lock/vault.ts:156-162",
+    "app/src/stories/semantic-parts.tsx:12-20|app/src/stories/semantic-parts.tsx:56-64",
+    "engine/src/todos/todos.ts:103-107|engine/src/todos/verbs.ts:15-19"
+  ],
+  "clone_fingerprints": [
+    "dup:6631bb78:2",
+    "dup:7d309056:2",
+    "dup:76688a76:2",
+    "dup:04d9fcaa:2",
+    "dup:dae0b45d:2",
+    "dup:bf72dac0:2",
+    "dup:86f3333d:2",
+    "dup:9e0660fe:2",
+    "dup:dbc5540f:2"
+  ],
+  "normalized_clone_fingerprints": [
+    "dup:7a33f480:2",
+    "dup:5e32d8c0:2",
+    "dup:819780a5:2",
+    "dup:700c9aa9:2",
+    "dup:a391945d:2",
+    "dup:b9efa74a:2",
+    "dup:81947489:2",
+    "dup:1a1f0446:2",
+    "dup:b3978798:2"
+  ]
+}

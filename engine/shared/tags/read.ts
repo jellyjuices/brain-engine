@@ -3,7 +3,7 @@ export interface Tag {
   word: string;
 }
 
-export interface TagSpot extends Tag {
+interface TagSpot extends Tag {
   start: number;
   end: number;
 }
@@ -20,7 +20,7 @@ const WORD = /^(?=[\p{N}_-]*\p{L})[\p{L}\p{N}][\p{L}\p{N}_-]*$/u;
 const HEADING = /^\s{0,3}#{1,6}(\s|$)/;
 const FENCE = /^\s{0,3}(```|~~~)/;
 
-export const isHeading = (line: string) => HEADING.test(line);
+const isHeading = (line: string) => HEADING.test(line);
 
 export const isListItem = (line: string) => /^\s*([-*+]|\d+[.)])\s/.test(line);
 

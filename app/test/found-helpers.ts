@@ -86,7 +86,7 @@ export function splitGroup(over: Partial<Group> = {}): Group {
 }
 
 export const ENRICH_ID = "3f9a1b7d";
-export const SHED_FILE = "resources/shed-plan.md";
+const SHED_FILE = "resources/shed-plan.md";
 
 export function enrichGroup(over: Partial<Group> = {}): Group {
   return {

@@ -41,8 +41,9 @@ The brain is meant to run on one always-on Mac, such as a Mac mini. It holds the
 - Every day at 07:00 the daily job indexes and checks the notes, and commits the notes with `git add -A`. If the Mac is asleep, it runs on wake.
 - `ops/launchd/status.sh` shows which jobs are loaded and whether `brain serve` answers.
 - Logs: `~/Library/Logs/brain/`.
-- A push runs the gates first. The hook in `.git/hooks/pre-push` runs `npm run gates` and stops the push if a gate fails. `npm install` at the root copies it there from `ops/hooks/pre-push`.
-- `npm run gates` at the root runs every test, typecheck, lint and size gate for every package, plus the privacy grep. The grep reads private words from `~/.config/brain/privacy-words.txt` (template: `ops/config/privacy-words.example.txt`).
+- A push runs the gates first. The hook in `.git/hooks/pre-push` runs `npm run gates:full` and stops the push if a gate fails. `npm install` at the root copies it there from `ops/hooks/pre-push`.
+- `npm run gates` at the root is the quick set: every test, typecheck, lint, format and size gate, plus a fallow audit of the files changed since `main`.
+- `npm run gates:full` adds a fallow check of the whole repo against the baselines in `ops/fallow/`, the build and the privacy grep. The grep reads private words from `~/.config/brain/privacy-words.txt` (template: `ops/config/privacy-words.example.txt`).
 - The notes' git history is the backup. There are no backup tarballs or backup folders.
 
 ## Licence

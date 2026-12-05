@@ -1,0 +1,330 @@
+{
+  "kind": "health",
+  "finding_counts": {
+    "app/src/components/add-panel/add-editor.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "app/src/components/add-panel/use-add-panel.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "app/src/components/combobox/combobox.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "app/src/components/empty-state/empty-state.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "app/src/components/list/list-row.tsx": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "app/src/components/page-header/page-header.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "app/src/components/swipe-actions/swipe-actions.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "app/src/components/todo-row/todo-row.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "app/src/components/wizard-step/wizard-step.stories.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "app/src/lib/notes/facts.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "app/src/lib/notes/rich-segments.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "app/src/lib/notes/todo-views.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "app/src/lib/storage/db.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "app/src/mocks/note-tags.stories.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "app/src/screens/build/goal-build.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "app/src/screens/build/subject-build.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "app/src/screens/note/note-read.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "app/src/screens/today/today.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "app/tokens/mix-check.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "app/tokens/resolve.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/migrations/areas-general/body.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/migrations/areas-general/captures.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/shared/line/fields.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/shared/search/chunk.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/shared/search/note.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/src/capture/build.ts": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/src/capture/sorted.ts": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/src/core/schema-kinds.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "engine/src/core/search.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/src/core/search/hits.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/src/core/search/typo.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/src/helper/runner.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/src/intake/intake-status.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/src/interface/cli-intake.ts": {
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "engine/src/interface/cli-service.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/src/interface/cli-thread.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/src/interface/routes/capture.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "engine/src/interface/server.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/src/reports/goals.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "engine/src/reports/names.ts": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "engine/src/todos/goal-fields.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "engine/src/todos/verbs.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "ops/scripts/size-check.mjs": {
+      "crap_moderate": {
+        "count": 1
+      }
+    }
+  },
+  "runtime_coverage_findings": [],
+  "target_keys": [
+    "engine/src/capture/pull.ts:high impact",
+    "app/src/lib/notes/goals.ts:high impact",
+    "engine/src/todos/day-list.ts:high impact",
+    "engine/src/core/schema-kinds.ts:high impact",
+    "engine/src/helper/worker.ts:high impact",
+    "engine/src/todos/verbs.ts:high impact",
+    "engine/src/interface/server.ts:high impact",
+    "engine/src/helper/guard.ts:high impact",
+    "engine/src/todos/absorb.ts:high impact",
+    "engine/src/intake/lens-answers.ts:high impact",
+    "app/src/lib/sync/groups.ts:high impact",
+    "engine/src/capture/file.ts:high impact",
+    "engine/src/reports/find.ts:high impact",
+    "app/src/lib/notes/rich-text.ts:high impact",
+    "engine/src/helper/subjects.ts:high impact",
+    "engine/test/mcp-parity.test.ts:hidden coupling",
+    "app/src/lib/notes/found-check.ts:high impact",
+    "engine/src/helper/store.ts:high impact",
+    "app/src/lib/sync/writes.ts:high impact",
+    "engine/src/intake/intake-end.ts:high impact",
+    "engine/src/interface/server-context.ts:high impact",
+    "app/src/lib/sync/changes.ts:high impact",
+    "engine/src/reports/decisions.ts:high impact",
+    "engine/src/interface/mcp/tools.ts:high impact",
+    "app/src/lib/notes/markdown.ts:high impact",
+    "engine/src/reports/mentions.ts:high impact",
+    "engine/src/reports/reports.ts:high impact",
+    "engine/src/capture/sorted.ts:high impact",
+    "app/src/lib/notes/facts.ts:high impact",
+    "engine/src/intake/subjects.ts:high impact",
+    "engine/src/intake/intake-status.ts:high impact",
+    "engine/src/reports/goals.ts:high impact",
+    "engine/src/interface/cli-intake.ts:untested risk",
+    "engine/src/helper/keep.ts:high impact",
+    "app/src/flows/build-flow.ts:high impact",
+    "engine/src/intake/threads.ts:high impact",
+    "app/src/lib/notes/home-guess.ts:high impact",
+    "engine/src/interface/routes/table.ts:hidden coupling",
+    "engine/src/helper/queue.ts:high impact",
+    "engine/src/reports/card.ts:high impact",
+    "app/src/lib/notes/capture.ts:high impact",
+    "app/src/flows/goal-link-flow.ts:high impact",
+    "app/src/lib/notes/when-label.ts:high impact",
+    "engine/src/interface/mcp/schema.ts:high impact",
+    "engine/src/core/search.ts:high impact",
+    "engine/src/helper/groups.ts:high impact",
+    "engine/src/interface/routes/drafts.ts:high impact",
+    "engine/src/helper/plan.ts:high impact",
+    "app/src/lib/notes/todo-views.ts:high impact",
+    "engine/src/core/log.ts:high impact",
+    "engine/src/todos/todos.ts:high impact",
+    "engine/src/todos/when-words.ts:high impact",
+    "app/src/lib/sync/group-writes.ts:high impact",
+    "engine/src/todos/reopen.ts:high impact",
+    "engine/src/capture/actions.ts:high impact",
+    "app/src/lib/notes/found-rows.ts:high impact",
+    "app/src/lib/platform/router.ts:high impact",
+    "engine/src/core/notes.ts:high impact",
+    "engine/shared/line/fields.ts:high impact",
+    "engine/src/helper/group.ts:high impact",
+    "engine/src/helper/answers.ts:high impact",
+    "app/src/lib/notes/note-intro.ts:high impact",
+    "app/src/components/empty-state/empty-state.tsx:high impact",
+    "app/src/lib/sync/local-edit.ts:high impact",
+    "app/src/lib/notes/mention.ts:high impact",
+    "app/src/lib/notes/subject-card.ts:high impact",
+    "engine/src/core/schema.ts:high impact",
+    "app/src/lib/notes/model.ts:high impact",
+    "app/src/lib/storage/db.ts:high impact",
+    "engine/src/interface/server-auth.ts:high impact",
+    "app/src/lib/lock/session.ts:high impact",
+    "app/src/lib/storage/store.ts:high impact",
+    "app/src/lib/notes/when.ts:high impact",
+    "engine/test/mcp.test.ts:hidden coupling",
+    "app/src/lib/search/word-index.ts:high impact",
+    "engine/src/core/home.ts:high impact",
+    "app/src/lib/notes/tag-order.ts:high impact",
+    "app/src/lib/notes/todos.ts:high impact",
+    "app/src/lib/notes/markers.ts:high impact",
+    "app/src/lib/notes/file-results.ts:high impact",
+    "app/tokens/resolve.ts:high impact",
+    "app/src/lib/notes/search.ts:high impact",
+    "engine/shared/search/fold.ts:high impact",
+    "app/src/lib/notes/folders.ts:high impact",
+    "engine/src/core/files.ts:high impact",
+    "engine/src/interface/server-agent.ts:high impact",
+    "engine/test/helper-fake.ts:high impact",
+    "app/src/lib/platform/live-render.ts:high impact",
+    "app/src/lib/sync/goal-ideas.ts:high impact",
+    "app/src/lib/platform/editable.ts:high impact",
+    "app/src/lib/sync/outbox-refused.ts:high impact",
+    "engine/shared/tags/read.ts:high impact",
+    "app/src/lib/search/vectors.ts:high impact",
+    "app/src/shell/use-shell-layout.ts:high impact",
+    "engine/src/core/search/vectors.ts:high impact",
+    "app/src/hooks/use-outbox-count.ts:high impact",
+    "app/src/lib/platform/back-stack.ts:high impact",
+    "engine/src/interface/mcp/inputs.ts:hidden coupling"
+  ]
+}

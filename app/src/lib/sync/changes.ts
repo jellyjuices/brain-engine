@@ -17,9 +17,6 @@ export interface Change {
 }
 
 let last: Change | null = null;
-export function lastChange() {
-  return last;
-}
 
 function rolledTo(todo: TodoRef, d: Decision, now: string): string | undefined {
   if (!todo.every || (d.kind !== "done" && d.kind !== "skip")) return undefined;
