@@ -51,4 +51,5 @@ description: Reads or updates the roadmap in brain-engine (docs/roadmap.md and t
 - Link to the intent or spec doc instead of copying it.
 - Keep the map and each track file under 60 lines. If a step needs more than two lines, the detail belongs in a spec under `docs/design/`.
 - After a server change, restart it: `launchctl kickstart -k gui/$(id -u)/com.brain.serve`.
-- A visual check by the owner is not a blocker. The owner approves every structure, tech and design change.
+- Only a large visual UI change (a new screen, a new flow, a redesign) waits for the owner, as a mock. Every other step lands without the owner's yes. "Needs" says "owner yes" only for that, or for a choice only the owner can make (scope, stack, a data format).
+- A fix for a bug the owner flagged lands, and the owner gets one line: "check <what> after the deploy". Mark it done at once. A visual check is never a blocker.

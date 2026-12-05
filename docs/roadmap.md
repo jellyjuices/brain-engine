@@ -6,7 +6,7 @@ Updated 2026-12-04. The map of what is left to build. Each track has one file in
 
 | Track | Goal | Open steps | State |
 | --- | --- | --- | --- |
-| [P: Polish](roadmap/polish.md) | The owner trusts the app on a low-energy day | P5, P16, P17, P20b to P25 | P20b: the Qwen run stopped, waits for the owner. Then P20c. P23 to P25: delete with links |
+| [P: Polish](roadmap/polish.md) | The owner trusts the app on a low-energy day | P5, P16, P17, P20b to P25 | P20b fix and P23 in the Qwen queue. Then P20c. P23 to P25: delete with links |
 | [S: Sorting](roadmap/sorting.md) | Sorting happens for the owner, who can see and fix it | S5, S7 | Delete line route landed; the app does not use it yet |
 | [T: Tags](roadmap/tags.md) | Light labels across the brain | T2d, T4 | Note page tags landed; T2d adds its missing tests |
 | [U: Screens](roadmap/screens.md) | Each tab does what its intent says | U1 to U6 | After I, Q and O. U2 is now Brain tab and Settings only |
