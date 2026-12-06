@@ -5,6 +5,7 @@ import { clearIdeaAlone, ideaClearing } from "../../helper/ideas.ts";
 import { loadAll, moveNote, readNote, slugify, uniquePath, writeNote } from "../../core/files.ts";
 import { changeFiles } from "../../core/log.ts";
 import { DIRS, type Meta, nowStamp, titleOf, typeOf } from "../../core/notes.ts";
+import { referencesTo, unlinkLine, type ReferenceKind } from "../../core/references.ts";
 import { headingForType, relationsIn } from "../../core/relations.ts";
 import { change } from "../../todos/undo.ts";
 import type { AddRelationResponse, DeleteNoteResponse, MadeResponse, RelationsResponse } from "../api-types.ts";
@@ -12,7 +13,6 @@ import { HttpError } from "../server-auth.ts";
 import { afterWrite, asUserError, type Ctx, existingNote, safeNotePath, text } from "../server-context.ts";
 import { specParts } from "./build-input.ts";
 import { clearDraft } from "./drafts.ts";
-import { referencesTo, unlinkLine } from "../../core/references.ts";
 
 const NOT_MADE_HERE = ["Capture"];
 
@@ -22,7 +22,7 @@ export function makeNote(c: Ctx): MadeResponse {
   const title = text(c.body.title, "title")!.trim().replace(/\s+/g, " ");
   if (!title || title.length > 120) throw new HttpError(400, `"title" must be 1 to 120 characters.`);
   const description = text(c.body.description, "description", false)?.trim().slice(0, 150) ?? "";
-  const same = loadAll(c.root).find((n) => typeOf(n) === type && titleOf(n) === title);
+  const same = loadAll(c.root).find((n) => typeOf(n) === type && titleOf(n).toLowerCase() === title.toLowerCase());
   const idea = c.caller === "agent" ? undefined : text(c.body.idea, "idea", false);
   const alongside = ideaClearing(c.root, idea);
   if (same) {
@@ -35,39 +35,44 @@ export function makeNote(c: Ctx): MadeResponse {
   return { path: note.path, created: true };
 }
 
+interface Unlinked {
+  path: string;
+  meta: Meta;
+  body: string;
+  lines: number;
+}
+
+function unlinkedNotes(root: string, target: string): Unlinked[] {
+  const kinds = new Map<string, Map<string, ReferenceKind>>();
+  for (const ref of referencesTo(root, loadAll(root), target).refs) {
+    kinds.set(ref.path, (kinds.get(ref.path) ?? new Map()).set(ref.line, ref.kind));
+  }
+  return [...kinds].map(([path, byLine]) => {
+    const { meta, body } = readNote(root, path);
+    let lines = 0;
+    const kept = body.split("\n").flatMap((line) => {
+      const kind = byLine.get(line);
+      if (!kind) return [line];
+      lines++;
+      return unlinkLine(line, kind, path, target) ?? [];
+    });
+    return { path, meta, body: kept.join("\n"), lines };
+  });
+}
+
 export function deleteNote(c: Ctx, rawPath: string): DeleteNoteResponse {
   const path = safeNotePath(rawPath, true);
   const note = existingNote(c.root, path);
   const archived = uniquePath(c.root, DIRS.archive, slugify(path.split("/").pop()!.replace(/\.md$/, "")));
-  const links = text(c.body.links, "links", false) === "true";
-  let linkCount = 0;
-  if (links) {
-    const notes = loadAll(c.root);
-    const result = referencesTo(c.root, notes, path);
-    linkCount = result.total;
-    const bodyMap = new Map<string, { meta: Meta; body: string }>();
-    for (const ref of result.refs) {
-      if (!bodyMap.has(ref.path)) {
-        const n = readNote(c.root, ref.path);
-        bodyMap.set(ref.path, { meta: n.meta, body: n.body });
-      }
-    }
-    const changedPaths: string[] = [];
-    for (const ref of result.refs) {
-      const cached = bodyMap.get(ref.path)!;
-      const lines = cached.body.split("\n");
-      const newLines = lines.map((line) => (line === ref.line ? unlinkLine(line, ref.kind, ref.path, path) : line));
-      const newBody = newLines.join("\n");
-      if (newBody !== cached.body) {
-        writeNote(c.root, ref.path, cached.meta, newBody);
-        if (!changedPaths.includes(ref.path)) changedPaths.push(ref.path);
-      }
-    }
-    afterWrite(c.root, () => changeFiles(c.root, [path, archived, ...changedPaths], `deleted ${path} → ${archived}`, () => moveNote(c.root, path, archived, note.meta, note.body)));
-  } else {
-    afterWrite(c.root, () => changeFiles(c.root, [path, archived], `deleted ${path} → ${archived}`, () => moveNote(c.root, path, archived, note.meta, note.body)));
-  }
-  return { path, archived, links: linkCount };
+  const edits = c.body?.links === true ? unlinkedNotes(c.root, path) : [];
+  const touched = [path, archived, ...edits.map((e) => e.path)];
+  afterWrite(c.root, () =>
+    changeFiles(c.root, touched, `deleted ${path} → ${archived}`, () => {
+      for (const e of edits) writeNote(c.root, e.path, e.meta, e.body);
+      moveNote(c.root, path, archived, note.meta, note.body);
+    }),
+  );
+  return { path, archived, links: edits.reduce((sum, e) => sum + e.lines, 0) };
 }
 
 export function relationsRoute(c: Ctx): RelationsResponse {
@@ -83,9 +88,9 @@ export function addRelation(c: Ctx): AddRelationResponse {
   if (from === to) throw new HttpError(400, "A note cannot link to itself.");
   existingNote(c.root, from);
   const target = existingNote(c.root, to);
-  const clean = (v: unknown, name: string) => text(v, name, false)?.replace(/[\u00b7\n]/g, " ").trim();
+  const clean = (v: unknown, name: string) => text(v, name, false)?.replace(/[·\n]/g, " ").trim();
   const [role, time] = [clean(c.body.role, "role"), clean(c.body.time, "time")];
-  const line = [`- [${titleOf(target).split(",")[0]}](${posix.relative(posix.dirname(from), to)})`, role, time].filter(Boolean).join(" \u00b7 ");
+  const line = [`- [${titleOf(target).split(",")[0]}](${posix.relative(posix.dirname(from), to)})`, role, time].filter(Boolean).join(" · ");
   const linked = [...relationsIn(readNote(c.root, from)), ...relationsIn(target)].some((r) => (r.from === from && r.to === to) || (r.from === to && r.to === from));
   if (linked) return { from, to, line, created: false };
   const heading = headingForType(typeOf(target));

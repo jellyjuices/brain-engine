@@ -18,7 +18,7 @@ export interface ReferencesResult {
   refs: Reference[];
 }
 
-const LINK_PART = /\u00b7 (?:with|re|toward|from) (\[[^\]]*\]\([^)\s]+\))/g;
+const LINK_PART = /· (?:with|re|toward|from) (\[[^\]]*\]\([^)\s]+\))/g;
 
 function withMd(path: string): string {
   return path.endsWith(".md") ? path : `${path}.md`;
@@ -41,17 +41,18 @@ function kindOf(note: Note, line: string, target: string): ReferenceKind | null 
   return extractLinks(note.path, line).includes(target) ? "inline" : null;
 }
 
-export function unlinkLine(line: string, kind: ReferenceKind, notePath: string, target: string): string {
-  if (kind === "relation") return "";
-  const targetMd = withMd(target);
-  if (kind === "link") {
-    return line.replace(new RegExp(`\\u00b7 (?:with|re|toward|from) \\[[^\\]]*\\]\\([^)\\s]*${targetMd.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)`), "").trim();
-  }
-  const linkRe = new RegExp(`\\[[^\\]]*\\]\\(${targetMd.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)`, "g");
-  return line.replace(linkRe, (match) => {
-    const bracketEnd = match.indexOf("]");
-    return match.slice(1, bracketEnd);
-  });
+const LEADING_LINK_PART = new RegExp(` ${LINK_PART.source}`, "g");
+const MD_LINK = /\[([^\]]*)\]\(([^)\s]+)\)/g;
+
+function pointsAt(notePath: string, link: string, target: string): boolean {
+  return extractLinks(notePath, link)[0] === target;
+}
+
+export function unlinkLine(line: string, kind: ReferenceKind, notePath: string, target: string): string | null {
+  if (kind === "relation") return null;
+  const to = withMd(target);
+  const withoutParts = kind === "link" ? line.replace(LEADING_LINK_PART, (all, link: string) => (pointsAt(notePath, link, to) ? "" : all)) : line;
+  return withoutParts.replace(MD_LINK, (all, words: string) => (pointsAt(notePath, all, to) ? words : all));
 }
 
 export function referencesTo(root: string, notes: Note[], path: string): ReferencesResult {

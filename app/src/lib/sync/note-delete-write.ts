@@ -8,9 +8,10 @@ interface NoteDeletePayload {
 }
 
 export function registerNoteDeleteWrite() {
-  registerHandler("note-delete", (item) =>
-    api(notePath((item.payload as NoteDeletePayload).path), { method: "DELETE", body: (item.payload as NoteDeletePayload).links ? JSON.stringify({ links: true }) : undefined }),
-  );
+  registerHandler("note-delete", (item) => {
+    const { path, links } = item.payload as NoteDeletePayload;
+    return api(notePath(path), { method: "DELETE", body: links ? { links: true } : undefined });
+  });
 }
 
 export function queueNoteDelete(path: string, links = false) {

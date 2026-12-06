@@ -25,7 +25,7 @@ function authorize(req: IncomingMessage, token: string, agentFile: string, limit
   return caller;
 }
 
-const hasBody = (method: string) => method === "POST" || method === "PUT";
+const hasBody = (method: string) => method === "POST" || method === "PUT" || method === "DELETE";
 
 async function handle(root: string, token: string, req: IncomingMessage, agentFile: string, limit: RateLimit): Promise<unknown> {
   const url = new URL(req.url ?? "/", "http://localhost");
