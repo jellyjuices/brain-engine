@@ -4,9 +4,9 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 const sheets = vi.hoisted(() => ({ answer: "delete" as string | null, asked: [] as string[] }));
 
 vi.mock("@/components/sheet/confirm-sheet.tsx", () => ({
-  confirmSheet: vi.fn(async (title: string) => {
+  confirmSheet: vi.fn(async (title: string, _body: string, choices: { id: string }[]) => {
     sheets.asked.push(title);
-    return sheets.answer;
+    return sheets.answer ?? choices.at(-1)!.id;
   }),
 }));
 
@@ -75,5 +75,35 @@ describe("deleting a person, place or thing", () => {
       ?.onClick();
     await vi.waitFor(async () => expect(await list()).toEqual([]));
     await vi.waitFor(async () => expect(await getNote(sam.path)).toBeDefined());
+  });
+});
+
+describe("deleting with links", () => {
+  it("offers a third choice when another note links to it", async () => {
+    const linker = note("people/other.md", "See [Sam Lee](sam-lee.md).", {
+      title: "Other",
+      type: "Person",
+    });
+    await putNotes([linker]);
+    sheets.answer = "links";
+    expect(await deleteNote(sam)).toBe(true);
+    await flush();
+    const call = calls().find(([p]) => p.startsWith("/api/notes/people"));
+    expect(call?.[1].method).toBe("DELETE");
+    expect(JSON.parse(call![1].body as string)).toEqual({ links: true });
+  });
+
+  it("plain Delete has no links flag", async () => {
+    const linker = note("people/other.md", "See [Sam Lee](sam-lee.md).", {
+      title: "Other",
+      type: "Person",
+    });
+    await putNotes([linker]);
+    sheets.answer = "delete";
+    expect(await deleteNote(sam)).toBe(true);
+    await flush();
+    const call = calls().find(([p]) => p.startsWith("/api/notes/people"));
+    expect(call?.[1].method).toBe("DELETE");
+    expect(call![1].body).toBeUndefined();
   });
 });

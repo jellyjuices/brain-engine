@@ -64,6 +64,10 @@ export const notes = {
   options: "Options",
   addNote: "Add note",
   deleteTitle: (name: string) => `Delete ${name}?`,
-  deleteBody: "Links and to-dos that name it stay as they are.",
+  deleteBody: (count: number) =>
+    count === 0
+      ? "Nothing else links to it."
+      : `${count === 1 ? "1 line" : `${count} lines`} in other notes link to it.`,
+  deleteWithLinks: (count: number) => `Delete and its ${count === 1 ? "1 link" : `${count} links`}`,
   deleted: (name: string) => `Deleted ${name}`,
 };

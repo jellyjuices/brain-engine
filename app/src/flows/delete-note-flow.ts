@@ -1,8 +1,9 @@
-import { confirmSheet } from "@/components/sheet/confirm-sheet.tsx";
+import { confirmSheet, type SheetAction } from "@/components/sheet/confirm-sheet.tsx";
 import { noteMenuSheet } from "@/components/note-menu/note-menu-sheet.tsx";
 import { copy } from "@/content/index.ts";
+import { linkCount } from "@/lib/notes/link-count.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
-import { putNotes } from "@/lib/storage/store.ts";
+import { allNotes, putNotes } from "@/lib/storage/store.ts";
 import { queueNoteDelete } from "@/lib/sync/note-delete-write.ts";
 import { saveFlow } from "./save-flow.ts";
 
@@ -13,15 +14,24 @@ export function canDeleteNote(note: StoredNote): boolean {
 }
 
 export async function deleteNote(note: StoredNote): Promise<boolean> {
-  const choice = await confirmSheet(copy.notes.deleteTitle(note.title), copy.notes.deleteBody, [
+  const count = linkCount(await allNotes(), note.path);
+  const choices: SheetAction[] = [
     { id: "cancel", label: copy.common.cancel, variant: "outlined" },
     { id: "delete", label: copy.notes.delete, variant: "danger" },
-  ]);
-  if (choice !== "delete") return false;
+    ...(count > 0
+      ? [{ id: "links", label: copy.notes.deleteWithLinks(count), variant: "danger" as const }]
+      : []),
+  ];
+  const choice = await confirmSheet(
+    copy.notes.deleteTitle(note.title),
+    copy.notes.deleteBody(count),
+    choices,
+  );
+  if (choice !== "delete" && choice !== "links") return false;
   return saveFlow(
     async () => {
       await putNotes([], [note.path]);
-      return queueNoteDelete(note.path);
+      return queueNoteDelete(note.path, choice === "links");
     },
     { message: copy.notes.deleted(note.title), tone: "deleted" },
     true,
