@@ -5,19 +5,11 @@ import { readNote, slugify, uniquePath, writeNote } from "../core/files.ts";
 import { changeFiles, readLog } from "../core/log.ts";
 import { isOwnerWriter } from "../core/owner.ts";
 import { waitsForSort } from "../../shared/groups/index.ts";
+import { titleFrom } from "../../shared/title/index.ts";
 import { fileInto, type SortBit } from "./file.ts";
 
 const JOURNAL = "Journal";
-const TITLE_WORDS = 6;
-const TITLE_MAX = 60;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-export function titleFrom(text: string): string {
-  const words = text.trim().split(/\s+/).filter(Boolean).slice(0, TITLE_WORDS);
-  let title = words.join(" ");
-  if (title.length > TITLE_MAX) title = title.slice(0, title.lastIndexOf(" ", TITLE_MAX) > 0 ? title.lastIndexOf(" ", TITLE_MAX) : TITLE_MAX);
-  return title.replace(/[\p{P}\p{S}\s]+$/u, "") || "Journal";
-}
 
 const isJournal = (n: Note) => typeOf(n) === JOURNAL && n.path.startsWith("journal/");
 const isWaiting = (n: Note) => waitsForSort({ path: n.path, type: typeOf(n), sorted: n.meta.sorted });
@@ -36,7 +28,7 @@ export interface JournalInput {
   tag?: string;
 }
 
-export function addJournalNote(root: string, notes: Note[], input: JournalInput): { path: string; created: boolean; title: string } {
+export function addJournal(root: string, notes: Note[], input: JournalInput): { path: string; created: boolean; title: string } {
   const at = input.at ?? nowStamp();
   const day = input.day ?? (DAY.test(at.slice(0, 10)) ? at.slice(0, 10) : today());
   const time = /^\d{2}:\d{2}$/.test(at.slice(11, 16)) ? at.slice(11, 16) : nowStamp().slice(11, 16);
