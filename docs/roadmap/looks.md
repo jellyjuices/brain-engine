@@ -1,32 +1,33 @@
 # Track L: Looks
 
-**Intent:** each owner's brain can look like their own. A look is one token pack (name, mark, accent, colour story, type, corners, shapes, surface). A setup quiz picks it, and Settings changes it. See [settings.md](../intent/settings.md) and the spec [looks-spec.md](../design/brand/looks-spec.md).
+**Intent:** each owner's brain can look like their own, with no redesign of the app. A look is one token pack: name, mark, accent, grey tint, corners, shape set, shape softness, display font and mode. A one-time desktop setup helper picks it, and Settings changes it. See [settings.md](../intent/settings.md) and the spec [looks-spec.md](../design/brand/looks-spec.md).
 
 **Done when:**
 
-- No part and no semantic role names `seafoam` or a shape by name. Parts use `color-accent-*`, `shape-mark` and `shape-badge`.
-- Every radius token follows one `--radius-scale`.
-- `lookToVars(look, mode)` makes every look variable. `npm run tokens` with the default look gives the same colours as today.
-- `npm run contrast` passes for all five starter looks, light and dark. A custom accent of any hue passes 4.5:1 for `text-on-accent`.
-- `brain serve` reads and saves `me/look.json` at `/api/look`. A brain with no file gets the default look.
-- The app shows the saved look at start with no flash of the default look, and loads only the chosen fonts.
+- No part and no semantic role names `seafoam` or a shape by name. Parts use `color-accent-*`, kind shape roles and `shape-mark`.
+- Every radius token except `full` follows one `--radius-scale`.
+- Every shape comes from a recipe and a softness. Seafoam keeps today's exact shapes.
+- `lookVars(look)` makes every look variable. A brain with no `me/look.json` looks the same as today, to the pixel.
+- `npm run contrast` passes for the five looks, light and dark. A custom accent of any hue passes 4.5:1 for `text-on-accent`.
+- The app shows the saved look at start with no flash of the default look.
 - The build writes the manifest name, colours and icons from the look.
-- A new brain opens on the setup quiz. Every question can be skipped. "Start" saves the look.
-- Settings has "Look": the mixer and "Take the quiz again".
+- `ops/setup.sh` opens the setup helper on the desktop. It asks the setup and look questions once, and writes `me/look.json`.
+- Settings has "Look": the mixer.
 
-**Limits:** a look never holds sizes, spacing, layout or motion. Area hues stay the same in every look. Owner words only: the screen never says theme, preset or token. Fonts ship with the app, so it works offline.
+**Limits:** a look never changes layout, parts, body text, sizes, spacing, motion or words. Status and area colours stay the same in every look. The setup helper is desktop only and runs once. Owner words only: the screen never says theme, preset or token.
 
-**Now:** one fixed look. 14 roles in `app/tokens/semantic.ts` and `add-input.module.css` name seafoam. Five parts name a shape. The app icon is a serif "b". Light and dark follow the device only.
+**Now:** one fixed look. 14 roles in `app/tokens/semantic.ts` and `add-input.module.css` name seafoam. `KIND_SHAPE` in `kind-icon.tsx` and four other parts name a shape. The shapes are fixed polygons. The app icon is a serif "b". Setup asks its questions in the terminal.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| L1 | Accent alias: `color.accent` in `app/tokens/primitives.ts` holds today's seafoam ramp. The 14 roles in `semantic.ts` and `--live-name` in `add-input.module.css` use `color-accent-*`. `seafoam` stays only as the source of the alias. Check: `npm run tokens` gives the same hex for every role | Small | none |
-| L2 | Corners and shape roles: `--radius-scale: 1` and each `radius-*` as `calc(<px> * var(--radius-scale))` (`full` stays). New roles `shape-mark` and `shape-badge` in `semantic.ts`. `kind-icon`, `area-swatch`, `add-panel`, `toast` use the roles where a shape is a look choice. Check: Storybook snapshots and the app tests pass with no change | Small | none |
-| L3 | `app/tokens/look.ts`: the `Look` type, `defaultLook` (Field), the five starter looks in `app/tokens/looks/`, `lookToVars(look, mode)` (reuses `areaRamp` from `areas.ts` for the accent and support ramps), and the contrast guard. `build-tokens.ts` calls it for the default look. `check-contrast.ts` checks every starter look. Test `app/tokens/look.test.ts` | Medium | L1, L2 |
-| L4 | Engine: `starter/me/look.json` (Field), `GET /api/look` and `PUT /api/look` (`mcp: false`) in `engine/src/interface/`, with a schema check. A missing file returns the default. Test with the `fixture.ts` brain | Small | none |
-| L5 | App applies a look: read `localStorage`, then `/api/look`, set the variables on `:root` before the first paint. Load only the chosen `@fontsource` files. `mode` light or dark overrides the device. Update `.claude/rules/design-system.md` (it says there is no theme switch) | Medium | L3, L4, owner task J |
-| L6 | `BrandMark` part: glyph (`lobes`, `letter`, `dot`) in the container shape, plus the wordmark in the display font. Used in the app header. Stories for the five looks | Small | L3, owner task J |
-| L7 | Build icons: `app/scripts/build-icons.ts` reads the look and writes `icon.svg`, the PNG icons, the maskable icon and the manifest `name`, `theme_color` and `background_color`. Replaces the serif "b" | Medium | L6 |
-| L8 | Settings "Look": `design-mock` of the mixer (name, accent hue, corners, shapes, type, glyph, mode), then build. Saves with `PUT /api/look` | Medium | L5, L6 |
-| L9a | Setup quiz `design-mock`: welcome, 7 questions, reveal with "Try another" and "Change it myself", from [setup-quiz.html](../design/brand/setup-quiz.html) and the dial map in the spec | Medium | L6 |
-| L9b | Build the quiz: a brain with no `me/look.json` opens on it. Skip keeps the default for that dial. "Start" saves the look. Settings can start it again | Medium | L8, L9a |
+| L1 | Accent alias: `color.accent` in `app/tokens/primitives.ts` holds today's seafoam ramp. The 14 roles in `semantic.ts` and `--live-name` in `add-input.module.css` use `color-accent-*`. Check: `npm run tokens` gives the same hex for every role | Small | none |
+| L2 | Shape roles and corners: `KIND_SHAPE` becomes `--shape-kind-<kind>` tokens that point at today's shapes. `add-panel`, `toast` and `area-swatch` use roles. `--radius-scale: 1` and each `radius-*` as `calc(<px> * var(--radius-scale))`. Check: the app tests pass and the built CSS resolves to the same values | Small | none |
+| L3 | Shape generator: `app/tokens/shape-gen.ts` from [lab/shape-gen.ts](../design/brand/lab/shape-gen.ts), with the recipes and the three sets. Test `app/tokens/shape-gen.test.ts`: every polygon stays inside 0 to 100%, softness 0 gives the raw corners, and today's set is not used by Seafoam | Small | L2 |
+| L4 | `app/tokens/look.ts`: the `Look` type, the five looks, `lookVars(look)` from [lab/looks.ts](../design/brand/lab/looks.ts), and the contrast guard. `check-contrast.ts` checks every look. Test `app/tokens/look.test.ts` | Medium | L1, L3 |
+| L5 | Engine: `GET /api/look` and `PUT /api/look` (`mcp: false`) read and write `me/look.json`, with a schema check. A missing file returns Seafoam. Test with the `fixture.ts` brain | Small | none |
+| L6 | App applies a look: read `localStorage`, then `/api/look`, set the variables on `:root` before the first paint. Load only the chosen display font. `mode` light or dark overrides the device. Update `.claude/rules/design-system.md` (it says there is no theme switch) | Medium | L4, L5, owner task J |
+| L7 | `BrandMark` part: the glyph in the look's Add shape, plus the wordmark in the display font. Used in the app header. Stories for the five looks | Small | L6 |
+| L8 | Build icons: `app/scripts/icons.mjs` reads the look and draws the mark for `icon.svg`, the PNG icons and the maskable icon. It writes the manifest `name`, `theme_color` and `background_color` | Medium | L7 |
+| L9 | Settings "Look": `design-mock` of the mixer from the lab, then build. Saves with `PUT /api/look` | Medium | L6 |
+| L10a | Setup helper page: a separate Vite entry, desktop only, from [setup-helper.html](../design/brand/setup-helper.html). It shows the real To-dos screen in the new look at the end | Medium | L4, owner task J |
+| L10b | `brain setup`: a one-time server on `127.0.0.1` that serves L10a and returns the answers. `ops/setup.sh` runs it when there is a desktop, and keeps today's terminal questions as the fallback. Writes `me/look.json` | Medium | L10a, H5 |

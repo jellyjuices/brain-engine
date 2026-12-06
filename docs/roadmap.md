@@ -18,7 +18,7 @@ Updated 2026-12-05. The map of what is left to build. Each track has one file in
 | [U: Screens](roadmap/screens.md) | Each tab does what its intent says | U1 to U6 | After I, Q, O and X |
 | [R: Remote work](roadmap/remote.md) | Intake and long jobs from any device, no Claude | R1, R3c, R4, R5, R6 | Waits on A and G |
 | [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other | N1 to N8 | Waits on B |
-| [L: Looks](roadmap/looks.md) | Each brain can look like its owner's own: a setup quiz picks the look, Settings changes it | L1 to L9b | L1, L2 and L4 are ready. L5 to L9b wait on J |
+| [L: Looks](roadmap/looks.md) | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L1 to L10b | L1, L2, L3 and L5 are ready. L6 and L10a wait on J |
 
 ## Next, in order
 
@@ -30,7 +30,7 @@ Updated 2026-12-05. The map of what is left to build. Each track has one file in
 6. N, after the owner answers B.
 7. U6, goals rethought, last. Then V2.
 
-H runs alongside: H1 to H5 first (Small, `ops/` only), whenever the queue is free. L1, L2 and L4 run alongside too (Small, no change on screen).
+H runs alongside: H1 to H5 first (Small, `ops/` only), whenever the queue is free. L1, L2, L3 and L5 run alongside too (Small, no change on screen).
 
 ## For the owner
 
@@ -45,7 +45,7 @@ H runs alongside: H1 to H5 first (Small, `ops/` only), whenever the queue is fre
 | G | Say go for the tunnel check from outside | R1 |
 | H | A subject name of 2 letters stops matching: yes or no | S7 |
 | I | A list in `me/settings.yaml` of words that are never subjects: yes or no | E16 |
-| J | Review the looks in [docs/design/brand/](design/brand/looks-spec.md): the new mark, the five starter looks, the quiz, and yes or no to 7 new font packages | L5 to L9b |
+| J | Review [lab.html](design/brand/lab.html) and [setup-helper.html](design/brand/setup-helper.html): the shape sets and softness, the five looks, the setup helper, and yes or no to 3 new font packages | L6 to L10b |
 
 ## V2
 

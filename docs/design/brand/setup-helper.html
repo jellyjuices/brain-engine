@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1440" />
+<title>Brain · first setup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ground: #0c1011;
+    --tile-top: #1a1c1d;
+    --tile-bottom: #121314;
+    --bone: #ece9e1;
+    --dim: #34393b;
+    --quiet: #8c9294;
+    --line: #2b3133;
+    --lamp: #ece9e1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--ground);
+    color: var(--bone);
+    font-family: "Courier Prime", "Courier New", monospace;
+    overflow: hidden;
+    min-width: 1280px;
+  }
+
+  .board {
+    position: absolute;
+    left: 300px;
+    top: 120px;
+    transform: perspective(1500px) rotateX(16deg) rotate(-14deg);
+    transform-origin: 0 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .row { display: flex; gap: 4px; }
+  .tile {
+    position: relative;
+    width: 30px;
+    height: 46px;
+    border-radius: 2px;
+    background: linear-gradient(var(--tile-top) 0 50%, var(--tile-bottom) 50% 100%);
+    display: grid;
+    place-items: center;
+    font-family: "Barlow Condensed", sans-serif;
+    font-size: 34px;
+    line-height: 1;
+    color: var(--dim);
+    overflow: hidden;
+  }
+  .tile::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 50%;
+    height: 1px;
+    background: #050606;
+    box-shadow: 0 1px 0 #202324;
+  }
+  .tile span { display: block; transform-origin: 50% 50%; }
+  .tile.is-lit { color: var(--bone); }
+  .tile.is-label { color: var(--lamp); }
+  .tile.f span { animation: flap 70ms linear; }
+  @keyframes flap { 0% { transform: scaleY(1); } 50% { transform: scaleY(0.15); } 100% { transform: scaleY(1); } }
+  .tile.stuck::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 50%;
+    background: var(--tile-top);
+    transform-origin: 50% 100%;
+    transform: perspective(80px) rotateX(-58deg);
+    z-index: 2;
+    border-bottom: 1px solid #050606;
+  }
+  .name-row { margin-bottom: 18px; gap: 6px; }
+  .name-row .tile { width: 54px; height: 82px; font-size: 62px; border-radius: 3px; }
+
+  .haar {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.32;
+    mask-image: linear-gradient(to top, #000 0%, #000 34%, transparent 78%);
+    transition: opacity 3.2s ease;
+  }
+  .haar svg { width: 140%; height: 100%; animation: drift 90s linear infinite; }
+  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(-28%); } }
+  body.is-clear .haar { opacity: 0.04; }
+
+  .voice {
+    position: absolute;
+    left: 72px;
+    bottom: 72px;
+    width: 470px;
+    padding: 28px 30px 30px;
+    background: rgba(12, 16, 17, 0.9);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    z-index: 5;
+  }
+  .count { font-size: 13px; color: var(--quiet); margin-bottom: 18px; letter-spacing: 0.04em; }
+  .say { font-size: 25px; line-height: 1.32; min-height: 66px; white-space: pre-wrap; }
+  .say .caret { display: inline-block; width: 0.55em; height: 1em; background: var(--bone); vertical-align: -0.12em; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .hint { font-size: 15px; line-height: 1.45; color: var(--quiet); margin-top: 14px; min-height: 22px; }
+  .answers { display: flex; flex-direction: column; gap: 8px; margin-top: 22px; }
+  .answers button, .answers input, .go {
+    font: inherit;
+    font-size: 17px;
+    text-align: left;
+    color: var(--bone);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 11px 14px;
+    min-height: 46px;
+    cursor: pointer;
+  }
+  .answers button:hover, .answers button:focus-visible { border-color: var(--bone); outline: none; }
+  .answers button kbd { font: inherit; color: var(--quiet); margin-right: 12px; }
+  .answers input { cursor: text; width: 100%; }
+  .answers input:focus { border-color: var(--bone); outline: none; }
+  .go { background: var(--bone); color: var(--ground); border-color: var(--bone); font-weight: 700; text-align: center; }
+  .back { margin-top: 18px; font: inherit; font-size: 14px; color: var(--quiet); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .back[hidden] { display: none; }
+
+  .reveal {
+    position: absolute;
+    right: 96px;
+    bottom: 84px;
+    width: 312px;
+    height: 608px;
+    border-radius: 34px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 2.4s ease 0.8s, transform 2.4s ease 0.8s;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .reveal iframe { width: 390px; height: 760px; border: 0; transform: scale(0.8); transform-origin: 0 0; }
+  body.is-clear .reveal { opacity: 1; transform: none; pointer-events: auto; }
+  .caption { position: absolute; right: 96px; bottom: 26px; width: 312px; font-size: 12px; color: var(--quiet); text-align: center; opacity: 0; transition: opacity 2s ease 2s; }
+  body.is-clear .caption { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .haar svg, .say .caret { animation: none; }
+    .tile.f span { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="board" id="board" aria-hidden="true"></div>
+
+  <div class="haar" aria-hidden="true">
+    <svg preserveAspectRatio="none" viewBox="0 0 1400 900">
+      <filter id="mist" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.011" numOctaves="4" seed="7" />
+        <feColorMatrix values="0 0 0 0 0.72  0 0 0 0 0.78  0 0 0 0 0.8  1.9 0 0 0 -0.62" />
+      </filter>
+      <rect width="1400" height="900" filter="url(#mist)" />
+    </svg>
+  </div>
+
+  <section class="voice" aria-live="polite">
+    <p class="count" id="count"></p>
+    <p class="say" id="say"></p>
+    <p class="hint" id="hint"></p>
+    <div class="answers" id="answers"></div>
+    <button class="back" id="back" type="button" hidden>Go back one</button>
+  </section>
+
+  <div class="reveal" id="reveal"><iframe id="phone" title="Your brain" src="lab.html?view=screen"></iframe></div>
+  <p class="caption" id="caption"></p>
+
+<script>
+(function () {
+  var COLS = 30, ROWS = 15;
+  var CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/~.";
+  var STRANGERS = ["PEOPLE", "PLACES", "THINGS", "DECISIONS", "JOURNAL", "INBOX", "GOALS", "TOPICS", "THREADS", "EVENTS", "RESOURCES", "SOURCES", "GROUPS", "PROJECTS", "AREAS", "ME"];
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var board = document.getElementById("board");
+
+  var nameRow = document.createElement("div");
+  nameRow.className = "row name-row";
+  var nameTiles = [];
+  for (var n = 0; n < 12; n++) nameTiles.push(tile(nameRow));
+  board.appendChild(nameRow);
+
+  var grid = [];
+  for (var r = 0; r < ROWS; r++) {
+    var row = document.createElement("div");
+    row.className = "row";
+    var tiles = [];
+    for (var c = 0; c < COLS; c++) tiles.push(tile(row));
+    board.appendChild(row);
+    grid.push(tiles);
+  }
+  grid[3][21].classList.add("stuck");
+
+  function tile(parent) {
+    var t = document.createElement("div");
+    t.className = "tile";
+    t.style.transform = "translate(" + (Math.random() - 0.5).toFixed(2) + "px," + (Math.random() - 0.5).toFixed(2) + "px) rotate(" + ((Math.random() - 0.5) * 0.7).toFixed(2) + "deg)";
+    t.innerHTML = "<span></span>";
+    parent.appendChild(t);
+    return t;
+  }
+
+  function flip(t, ch, delay) {
+    var span = t.firstChild;
+    if (still) { span.textContent = ch === " " ? "" : ch; return; }
+    var steps = 3 + Math.floor(Math.random() * 5);
+    setTimeout(function step() {
+      t.classList.remove("f"); void t.offsetWidth; t.classList.add("f");
+      if (steps-- > 0) {
+        span.textContent = CHARS[Math.floor(Math.random() * CHARS.length)];
+        setTimeout(step, 55);
+      } else span.textContent = ch === " " ? "" : ch;
+    }, delay);
+  }
+
+  function write(tiles, text, from, cls) {
+    for (var i = 0; i < text.length && from + i < tiles.length; i++) {
+      var t = tiles[from + i];
+      t.classList.remove("is-lit", "is-label");
+      if (cls) t.classList.add(cls);
+      flip(t, text[i], i * 45);
+    }
+  }
+
+  var CROWD_ROWS = [0, 1, 2, 3, 4, 14];
+  var taken = {};
+  function place(w) {
+    for (var tries = 0; tries < 40; tries++) {
+      var rr = CROWD_ROWS[Math.floor(Math.random() * CROWD_ROWS.length)];
+      var cc = Math.floor(Math.random() * (COLS - w.length));
+      var used = taken[rr] || [];
+      var clear = used.every(function (s) { return cc + w.length + 1 < s[0] || cc > s[1] + 1; });
+      if (clear) { used.push([cc, cc + w.length - 1]); taken[rr] = used; write(grid[rr], w, cc); return; }
+    }
+  }
+  STRANGERS.forEach(place);
+  setInterval(function () {
+    if (still) return;
+    var rr = CROWD_ROWS[Math.floor(Math.random() * CROWD_ROWS.length)];
+    var spans = taken[rr];
+    if (!spans || !spans.length) return;
+    var s = spans.splice(Math.floor(Math.random() * spans.length), 1)[0];
+    write(grid[rr], " ".repeat(s[1] - s[0] + 1), s[0]);
+    setTimeout(function () { place(STRANGERS[Math.floor(Math.random() * STRANGERS.length)]); }, 900);
+  }, 4200);
+
+  var look = { hue: undefined, chroma: 1.3, neutralHue: undefined, shapes: "today", softness: 0.12, radius: 1, display: undefined };
+  var LIGHT = { "55": "oklch(0.8 0.14 62)", "255": "oklch(0.74 0.12 255)", "145": "oklch(0.78 0.15 145)", "25": "oklch(0.68 0.18 25)" };
+
+  var steps = [
+    { say: "Nobody lives here yet.", hint: "This runs one time, on this computer. It sets up the brain, then it closes.", go: "Begin" },
+    { say: "Where should your notes live?", hint: "A plain folder. Git keeps its history.", input: "~/brain", go: "Use this folder", label: "NOTES", value: function (v) { return v.toUpperCase(); } },
+    { say: "Set up the phone app now?", hint: "It needs a Cloudflare account and a domain. You can run ops/phone.sh later.", label: "PHONE",
+      options: [["Yes, set it up", "YES"], ["Not now", "LATER"]] },
+    { say: "Sort with a local model?", hint: "The home helper runs on this computer with Ollama. With it off, nothing looks broken.", label: "HELPER",
+      options: [["Yes, I have Ollama", "ON"], ["Not now", "OFF"]] },
+    { say: "It is late. One light is still on in the house. What colour is it?", hint: "", label: "LIGHT",
+      options: [["The street lamp outside", "LAMP", function () { lamp(55); }], ["A phone under the covers", "PHONE", function () { lamp(255); }], ["The standby dot on the TV", "STANDBY", function () { lamp(145); }], ["The smoke alarm, blinking", "ALARM", function () { lamp(25); }]] },
+    { say: "You find a box of old notes. What are the edges like?", hint: "", label: "EDGES",
+      options: [["Soft from being carried around", "SOFT", function () { look.softness = 0.22; look.radius = 1.4; }], ["Torn off a pad", "TORN", function () { look.softness = 0.12; look.radius = 1; }], ["Folded sharp, twice", "FOLDED", function () { look.softness = 0.06; look.radius = 0.6; }], ["Cut with a guillotine", "CUT", function () { look.softness = 0.015; look.radius = 0.25; }]] },
+    { say: "What is in your coat pocket right now?", hint: "", label: "POCKET",
+      options: [["A stone from a walk", "STONE", function () { look.shapes = "today"; }], ["Keys", "KEYS", function () { look.shapes = "polygons"; }], ["A burr stuck in the lining", "BURR", function () { look.shapes = "stars"; }]] },
+    { say: "Whose handwriting do you read without trying?", hint: "", label: "HAND",
+      options: [["A librarian's index cards", "INDEX", function () { look.display = undefined; }], ["A till receipt", "TILL", function () { look.display = '"Space Mono", monospace'; }], ["Letters on the fridge", "FRIDGE", function () { look.display = '"Fredoka", sans-serif'; }], ["A car manual", "MANUAL", function () { look.display = '"Barlow Condensed", sans-serif'; }]] },
+    { say: "When will you come here most?", hint: "", label: "HOURS",
+      options: [["Before anyone else is up", "EARLY"], ["In daylight", "DAY"], ["Whenever this device says", "ANY"]] },
+    { say: "It needs a name. What will you call it?", hint: "Up to 12 letters. It goes on the app icon.", input: "", placeholder: "Brain", go: "Name it", name: true },
+    { say: "", hint: "", final: true },
+  ];
+
+  var at = 0, answers = [];
+  var say = document.getElementById("say"), hint = document.getElementById("hint");
+  var box = document.getElementById("answers"), count = document.getElementById("count");
+  var back = document.getElementById("back"), typing;
+
+  function lamp(h) {
+    look.hue = h; look.neutralHue = h;
+    document.documentElement.style.setProperty("--lamp", LIGHT[String(h)]);
+  }
+
+  function type(text, done) {
+    clearTimeout(typing);
+    say.innerHTML = "";
+    var i = 0;
+    var caret = '<span class="caret"></span>';
+    (function next() {
+      say.innerHTML = text.slice(0, i).replace(/</g, "&lt;") + caret;
+      if (i++ < text.length) typing = setTimeout(next, still ? 0 : 28 + Math.random() * 40);
+      else done && done();
+    })();
+  }
+
+  function rowFor(i) { return grid[13 - (i - 1)]; }
+
+  function record(step, value) {
+    answers[at] = value;
+    var r = rowFor(at);
+    var text = (" ".repeat(12) + step.label).padEnd(19) + value.slice(0, COLS - 19);
+    text = text.padEnd(COLS);
+    for (var i = 0; i < COLS; i++) {
+      r[i].classList.remove("is-lit", "is-label");
+      if (i >= 12 && i < 12 + step.label.length) r[i].classList.add("is-label");
+      else if (i >= 19 && text[i] !== " ") r[i].classList.add("is-lit");
+      flip(r[i], text[i], i * 40);
+    }
+  }
+
+  function show() {
+    var step = steps[at];
+    box.innerHTML = "";
+    hint.textContent = "";
+    back.hidden = at === 0 || step.final;
+    count.textContent = step.final ? "" : at === 0 ? "First setup" : at + " of " + (steps.length - 2);
+    if (step.final) return finish();
+    type(step.say, function () {
+      hint.textContent = step.hint;
+      if (step.options) {
+        step.options.forEach(function (o, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.innerHTML = "<kbd>" + (i + 1) + "</kbd>" + o[0];
+          b.onclick = function () { if (o[2]) o[2](); record(step, o[1]); at++; show(); };
+          box.appendChild(b);
+        });
+        if (at >= 4) {
+          var skip = document.createElement("button");
+          skip.type = "button";
+          skip.className = "back";
+          skip.textContent = "Leave it as it is";
+          skip.onclick = function () { record(step, "-"); at++; show(); };
+          box.appendChild(skip);
+        }
+        box.firstChild.focus();
+      } else {
+        var input;
+        if (step.input !== undefined) {
+          input = document.createElement("input");
+          input.value = step.input;
+          input.placeholder = step.placeholder || "";
+          input.maxLength = step.name ? 12 : 40;
+          input.setAttribute("aria-label", step.say);
+          box.appendChild(input);
+          if (step.name) input.oninput = function () { nameFlip(input.value || "Brain"); };
+        }
+        var go = document.createElement("button");
+        go.type = "button";
+        go.className = "go";
+        go.textContent = step.go;
+        go.onclick = function () {
+          var v = input ? (input.value.trim() || step.placeholder || step.input) : "";
+          if (step.name) { look.name = v; nameFlip(v); }
+          else if (step.label) record(step, step.value ? step.value(v) : v);
+          at++; show();
+        };
+        box.appendChild(go);
+        if (input) { input.focus(); input.onkeydown = function (e) { if (e.key === "Enter") go.click(); }; }
+        else go.focus();
+      }
+    });
+  }
+
+  var nameTimer;
+  function nameFlip(v) {
+    clearTimeout(nameTimer);
+    nameTimer = setTimeout(function () {
+      var text = v.toUpperCase().replace(/[^A-Z0-9 '\-]/g, "").slice(0, 12);
+      var pad = Math.floor((12 - text.length) / 2);
+      var full = " ".repeat(pad) + text + " ".repeat(12 - pad - text.length);
+      for (var i = 0; i < 12; i++) {
+        nameTiles[i].classList.add("is-lit");
+        flip(nameTiles[i], full[i], i * 60);
+      }
+    }, 220);
+  }
+
+  function finish() {
+    var name = look.name || "Brain";
+    type("This is " + name + ".", function () {
+      hint.textContent = "Nothing is in it yet. The first thing you add starts it.";
+      var go = document.createElement("button");
+      go.type = "button";
+      go.className = "go";
+      go.textContent = "Open " + name;
+      box.appendChild(go);
+      go.focus();
+    });
+    document.body.classList.add("is-clear");
+    document.getElementById("caption").textContent = "The real To-dos screen, in the look your answers made. Settings has Look if you change your mind.";
+    var frame = document.getElementById("phone");
+    var dials = { hue: look.hue, chroma: look.chroma, neutralHue: look.neutralHue, shapes: look.shapes, softness: look.softness, radius: look.radius, display: look.display };
+    var send = function () { frame.contentWindow.postMessage({ dials: dials }, "*"); };
+    frame.addEventListener("load", send);
+    send();
+    setTimeout(send, 600);
+  }
+
+  back.onclick = function () { if (at > 0) { at--; show(); } };
+  document.addEventListener("keydown", function (e) {
+    var n = parseInt(e.key, 10);
+    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+    var b = box.querySelectorAll("button")[n - 1];
+    if (b && steps[at].options) b.click();
+  });
+  var jump = /^#step-(\d+)$/.exec(location.hash);
+  if (jump) {
+    var pick = [0, 0, 1, 1, 0, 1, 1, 0, 1];
+    for (var to = +jump[1]; at < to && at < steps.length - 1; at++) {
+      var s = steps[at];
+      if (s.options) { var o = s.options[pick[at] % s.options.length]; if (o[2]) o[2](); record(s, o[1]); }
+      else if (s.name) { look.name = "Ottilie"; nameFlip("Ottilie"); }
+      else if (s.label) record(s, s.value(s.input));
+    }
+  }
+  show();
+})();
+</script>
+</body>
+</html>
