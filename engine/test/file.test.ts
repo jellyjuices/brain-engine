@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { addDays, today } from "../src/core/notes.ts";
-import { loadAll } from "../src/core/files.ts";
+import { loadAll, readNote } from "../src/core/files.ts";
 import { smartAdd, sortCapture, splitPrefix, subjectsNamed } from "../src/capture/file.ts";
 import { capture } from "../src/capture/actions.ts";
 import { undo } from "../src/todos/undo.ts";
+import { withApi } from "./api-helpers.ts";
 import { makeBrain } from "./fixture.ts";
 
 function brain(): string {
@@ -90,3 +91,9 @@ test('"Not a to-do" writes a dated note line', () => {
   sortCapture(root, loadAll(root), cap.path, "topics/advil.md", { kind: "note" });
   assert.match(read(root, "topics/advil.md"), /# Notes\n\n- 2026-11-01 · Advil lasts 12 hours/);
 });
+
+test("a resource added from a device has a description that says so", () => withApi(async (api) => {
+  const made = await api.call("POST", "/api/files", { title: "Clinic letter", text: "Bring the MRI.\n" });
+  const note = readNote(api.root, made.data.path);
+  assert.ok(String(note.meta.description).startsWith("Resource added from your device: "));
+}));

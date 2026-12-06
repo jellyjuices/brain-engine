@@ -28,7 +28,7 @@ export interface JournalInput {
   tag?: string;
 }
 
-export function addJournal(root: string, notes: Note[], input: JournalInput): { path: string; created: boolean; title: string } {
+export function addJournalNote(root: string, notes: Note[], input: JournalInput): { path: string; created: boolean; title: string } {
   const at = input.at ?? nowStamp();
   const day = input.day ?? (DAY.test(at.slice(0, 10)) ? at.slice(0, 10) : today());
   const time = /^\d{2}:\d{2}$/.test(at.slice(11, 16)) ? at.slice(11, 16) : nowStamp().slice(11, 16);
