@@ -6,7 +6,7 @@ Updated 2026-12-06. The map of what is left to build. Each track has one file in
 
 | Track | Goal | Open steps | State |
 | --- | --- | --- | --- |
-| [P: Polish](roadmap/polish.md) | The owner trusts the app on a low-energy day | P5, P16, P17, P21, P22, P25 | P25 in the Qwen queue. P5 and P22 wait on D and E |
+| [P: Polish](roadmap/polish.md) | The owner trusts the app on a low-energy day | P5, P16, P17, P21, P22 | P16, P17 and P21 are ready. P5 and P22 wait on D and E |
 | [S: Sorting](roadmap/sorting.md) | Sorting happens for the owner, who can see and fix it | S5, S7, S8 | S8 is ready. S5 and S7 wait on F and H |
 | [T: Tags](roadmap/tags.md) | Light labels across the brain | T4 | Waits on C |
 | [E: Engine upkeep](roadmap/engine.md) | No dead code, no skipped or flaky tests | E11, E12, E13, E16, E17 | E12, E13 and E17 are ready. E16 waits on I |
@@ -19,17 +19,17 @@ Updated 2026-12-06. The map of what is left to build. Each track has one file in
 | [R: Remote work](roadmap/remote.md) | Intake and long jobs from any device, no Claude | R1, R3c, R4, R5, R6 | Waits on A and G |
 | [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other | N1 to N8 | Waits on B |
 | [L: Looks](roadmap/looks.md) | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L1 to L10b | L1, L2, L3 and L5 are ready. L6 and L10a wait on J |
-| [M: MCP door](roadmap/door.md) | The owner's own AI app reaches the brain from anywhere, and only the owner gets in | M1 to M5 | M1 in the Qwen queue. M4 waits on K |
+| [M: MCP door](roadmap/door.md) | The owner's own AI app reaches the brain from anywhere, and only the owner gets in | M2 to M5 | M2 is ready. M4 waits on K |
 
 ## Next, in order
 
-1. In the Qwen queue: P25 (the app side of delete with links) and M1.
+1. M2 (the Access app and the door DNS in the setup script).
 2. Ready, no owner input: I2, O2, O3, Q1, Q2, Q5, Q11, X1. Then the small ones: P16, P17, P21, S8, E12, E13, E17.
 3. The mock steps I3, Q3 and O4 go to the owner. Then the rest of I, Q and O.
 4. X2 to X6. Then U1 to U5. R1 on the owner's go. R4 after owner task A.
 5. N, after the owner answers B. U6, goals rethought, last. Then V2.
 
-H runs alongside: H1 to H5 first (Small, `ops/` only), whenever the queue is free. L1, L2, L3, L5 and M1 run alongside too (Small, no change on screen).
+H runs alongside: H1 to H5 first (Small, `ops/` only), whenever the queue is free. L1, L2, L3 and L5 run alongside too (Small, no change on screen).
 
 ## For the owner
 
