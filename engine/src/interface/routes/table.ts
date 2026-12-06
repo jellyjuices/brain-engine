@@ -19,6 +19,7 @@ import { jobsRoute, retryJobRoute, startJob, stopJobRoute, warmHelper } from "./
 import { groupsRoute, keepGroupRoute, queueGroupsRoute } from "./groups.ts";
 import { declineIdeaRoute, goalIdeasRoute } from "./ideas.ts";
 
+import { getLook, putLook } from "./look.ts";
 export type Method = "GET" | "POST" | "PUT" | "DELETE";
 export type Handler = (c: Ctx, rest: string) => unknown;
 
@@ -48,6 +49,8 @@ export const ROUTES: Route[] = [
   r("POST", "/api/stop-repeat", "stop_repeat", "Make a repeating to-do a one-off. Its date stays.", "Use when the owner stops a repeat.", stopRepeatRoute, HIDDEN),
   r("POST", "/api/reopen","reopen", "Mark a done to-do not done. It goes back on the list.", "Use when a to-do was ticked by mistake.", reopenRoute, HIDDEN),
   r("POST", "/api/undo", "undo", "Undo one change: the one with this id, or else the newest. A whole sort is one change.", "Pass the undo_id the write gave back.", undoRoute),
+  r("GET", "/api/look", "get_look", "Read the current look pack.", "", getLook, HIDDEN),
+  r("PUT", "/api/look", "set_look", "Save a look pack. Writes me/look.json.", "", putLook, HIDDEN),
   r("GET", "/api/find", "find", "Find notes by words and meaning, with a short answer line and the subject card.", "Use first to look anything up; filter by type, tag, area or status.", findRoute),
   r("GET", "/api/references", "find_references", "Every note that points at one note, by relation, link part, or inline link.", "Use to find all links to a note.", referencesRoute),
   r("GET", "/api/todos", "todos", "One to-do view: today, soon, no-date, on-hold, by-goal or all.", "Use to get to-do refs.", todosRoute),
