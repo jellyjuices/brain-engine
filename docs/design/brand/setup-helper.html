@@ -9,14 +9,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --ground: #0c1011;
-    --tile-top: #1a1c1d;
-    --tile-bottom: #121314;
+    --ground: #0c0e0f;
+    --tile-top: #18191a;
+    --tile-bottom: #111213;
     --bone: #ece9e1;
-    --dim: #34393b;
-    --quiet: #8c9294;
-    --line: #2b3133;
-    --lamp: #ece9e1;
+    --dim: #2c2f31;
+    --quiet: #8b8f91;
+    --line: #2b2f31;
+    --lamp: #8b8f91;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
@@ -30,13 +30,14 @@
 
   .board {
     position: absolute;
-    left: 300px;
-    top: 120px;
-    transform: perspective(1500px) rotateX(16deg) rotate(-14deg);
+    left: -60px;
+    top: 250px;
+    transform: perspective(1600px) rotateX(16deg) rotate(-14deg);
     transform-origin: 0 100%;
     display: flex;
     flex-direction: column;
     gap: 5px;
+    opacity: 0.85;
   }
   .row { display: flex; gap: 4px; }
   .tile {
@@ -59,11 +60,11 @@
     left: 0; right: 0; top: 50%;
     height: 1px;
     background: #050606;
-    box-shadow: 0 1px 0 #202324;
+    box-shadow: 0 1px 0 #1e2122;
   }
   .tile span { display: block; transform-origin: 50% 50%; }
   .tile.is-lit { color: var(--bone); }
-  .tile.is-label { color: var(--lamp); }
+  .tile.is-label { color: var(--lamp); transition: color 1.2s ease; }
   .tile.f span { animation: flap 70ms linear; }
   @keyframes flap { 0% { transform: scaleY(1); } 50% { transform: scaleY(0.15); } 100% { transform: scaleY(1); } }
   .tile.stuck::before {
@@ -77,64 +78,108 @@
     z-index: 2;
     border-bottom: 1px solid #050606;
   }
-  .name-row { margin-bottom: 18px; gap: 6px; }
+  .name-row { margin-bottom: 18px; gap: 6px; padding-left: 640px; }
   .name-row .tile { width: 54px; height: 82px; font-size: 62px; border-radius: 3px; }
 
-  .haar {
+  .haar, .tint {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.32;
-    mask-image: linear-gradient(to top, #000 0%, #000 34%, transparent 78%);
-    transition: opacity 3.2s ease;
+    mask-image: linear-gradient(to top, #000 0%, #000 34%, transparent 80%);
   }
+  .haar { opacity: 0.3; transition: opacity 3.2s ease; }
   .haar svg { width: 140%; height: 100%; animation: drift 90s linear infinite; }
+  .tint {
+    background: var(--lamp);
+    opacity: 0;
+    transition: opacity 2.4s ease, background 1.2s ease;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 900' preserveAspectRatio='none'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0028 0.009' numOctaves='3' seed='23'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.2 0 0 0 -0.95'/%3E%3C/filter%3E%3Crect width='1400' height='900' filter='url(%23m)'/%3E%3C/svg%3E"), linear-gradient(to top, #000 0%, #000 30%, transparent 85%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+    -webkit-mask-size: 160% 100%, 100% 100%;
+    -webkit-mask-repeat: repeat-x, no-repeat;
+    animation: tintdrift 70s linear infinite alternate;
+  }
   @keyframes drift { from { transform: translateX(0); } to { transform: translateX(-28%); } }
-  body.is-clear .haar { opacity: 0.04; }
+  @keyframes tintdrift { from { -webkit-mask-position: 0% 0, 0 0; } to { -webkit-mask-position: 100% 0, 0 0; } }
+  body.has-lamp .tint { opacity: 0.16; }
+  body.is-clear .haar { opacity: 0.05; }
+  body.is-clear .tint { opacity: 0.07; }
+
+  .scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 30% 44% at 50% 52%, rgba(12, 14, 15, 0.92) 0%, rgba(12, 14, 15, 0.7) 55%, transparent 100%);
+    transition: opacity 1.6s ease;
+  }
+  body.is-clear .scrim { opacity: 0; }
 
   .voice {
     position: absolute;
-    left: 72px;
-    bottom: 72px;
-    width: 470px;
-    padding: 28px 30px 30px;
-    background: rgba(12, 16, 17, 0.9);
-    border: 1px solid var(--line);
-    border-radius: 3px;
+    left: 50%;
+    top: 50%;
+    width: 560px;
+    transform: translate(-50%, -50%);
+    text-align: center;
     z-index: 5;
+    transition: left 1.6s ease, transform 1.6s ease, top 1.6s ease;
   }
-  .count { font-size: 13px; color: var(--quiet); margin-bottom: 18px; letter-spacing: 0.04em; }
-  .say { font-size: 25px; line-height: 1.32; min-height: 66px; white-space: pre-wrap; }
+  body.is-clear .voice {
+    left: 120px;
+    top: 50%;
+    transform: translate(0, -50%);
+    text-align: left;
+  }
+  .count { font-size: 13px; color: var(--quiet); margin-bottom: 18px; letter-spacing: 0.04em; min-height: 18px; }
+  .say { font-size: 28px; line-height: 1.32; min-height: 74px; white-space: pre-wrap; text-shadow: 0 0 18px var(--ground); }
   .say .caret { display: inline-block; width: 0.55em; height: 1em; background: var(--bone); vertical-align: -0.12em; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   .hint { font-size: 15px; line-height: 1.45; color: var(--quiet); margin-top: 14px; min-height: 22px; }
-  .answers { display: flex; flex-direction: column; gap: 8px; margin-top: 22px; }
-  .answers button, .answers input, .go {
+  .answers { display: flex; flex-direction: column; gap: 8px; margin: 26px auto 0; width: 440px; }
+  body.is-clear .answers { margin-left: 0; }
+  .answers > button, .answers > input, .go {
     font: inherit;
     font-size: 17px;
-    text-align: left;
     color: var(--bone);
-    background: transparent;
+    background: rgba(12, 14, 15, 0.6);
     border: 1px solid var(--line);
     border-radius: 3px;
     padding: 11px 14px;
     min-height: 46px;
     cursor: pointer;
   }
-  .answers button:hover, .answers button:focus-visible { border-color: var(--bone); outline: none; }
-  .answers button kbd { font: inherit; color: var(--quiet); margin-right: 12px; }
-  .answers input { cursor: text; width: 100%; }
-  .answers input:focus { border-color: var(--bone); outline: none; }
-  .go { background: var(--bone); color: var(--ground); border-color: var(--bone); font-weight: 700; text-align: center; }
-  .back { margin-top: 18px; font: inherit; font-size: 14px; color: var(--quiet); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .answers > button:hover, .answers > button:focus-visible { border-color: var(--bone); outline: none; }
+  .answers kbd { font: inherit; color: var(--quiet); margin-right: 12px; }
+  .answers > input { cursor: text; width: 100%; text-align: inherit; }
+  .answers > input:focus { border-color: var(--bone); outline: none; }
+  .answers > .go { background: var(--bone); color: var(--ground); border-color: var(--bone); font-weight: 700; }
+  .answers > .link { min-height: 0; border: 0; background: none; padding: 6px 0; align-self: center; }
+  body.is-clear .answers > .link { align-self: flex-start; }
+  .link { font: inherit; font-size: 14px; color: var(--quiet); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
+  .link:hover { color: var(--bone); }
+  .back { margin-top: 18px; }
   .back[hidden] { display: none; }
+
+  .look-name { font-size: 15px; color: var(--quiet); margin-top: 8px; }
+  .look-name strong { display: block; font-size: 24px; color: var(--lamp); font-weight: 700; margin: 4px 0 2px; transition: color 1.2s ease; }
+
+  .refine { display: none; flex-direction: column; gap: 16px; margin-top: 22px; width: 440px; text-align: left; }
+  .refine.is-open { display: flex; }
+  .refine label, .refine .group { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--quiet); }
+  .refine input[type="range"] { width: 100%; accent-color: var(--bone); }
+  .refine input[type="text"] { font: inherit; font-size: 16px; color: var(--bone); background: transparent; border: 1px solid var(--line); border-radius: 3px; padding: 8px 10px; }
+  .refine .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .refine .pills button { font: inherit; font-size: 14px; color: var(--bone); background: transparent; border: 1px solid var(--line); border-radius: 3px; padding: 6px 10px; cursor: pointer; }
+  .refine .pills button.is-on { border-color: var(--bone); background: rgba(236, 233, 225, 0.08); }
 
   .reveal {
     position: absolute;
-    right: 96px;
-    bottom: 84px;
+    right: 120px;
+    top: 50%;
     width: 312px;
     height: 608px;
+    margin-top: -324px;
     border-radius: 34px;
     overflow: hidden;
     border: 1px solid var(--line);
@@ -146,10 +191,10 @@
   }
   .reveal iframe { width: 390px; height: 760px; border: 0; transform: scale(0.8); transform-origin: 0 0; }
   body.is-clear .reveal { opacity: 1; transform: none; pointer-events: auto; }
-  .caption { position: absolute; right: 96px; bottom: 26px; width: 312px; font-size: 12px; color: var(--quiet); text-align: center; opacity: 0; transition: opacity 2s ease 2s; }
+  .caption { position: absolute; right: 120px; top: 50%; margin-top: 300px; width: 312px; font-size: 12px; color: var(--quiet); text-align: center; opacity: 0; transition: opacity 2s ease 2s; }
   body.is-clear .caption { opacity: 1; }
   @media (prefers-reduced-motion: reduce) {
-    .haar svg, .say .caret { animation: none; }
+    .haar svg, .tint, .say .caret { animation: none; }
     .tile.f span { animation: none; }
   }
 </style>
@@ -161,18 +206,21 @@
     <svg preserveAspectRatio="none" viewBox="0 0 1400 900">
       <filter id="mist" x="0" y="0" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.011" numOctaves="4" seed="7" />
-        <feColorMatrix values="0 0 0 0 0.72  0 0 0 0 0.78  0 0 0 0 0.8  1.9 0 0 0 -0.62" />
+        <feColorMatrix values="0 0 0 0 0.7  0 0 0 0 0.7  0 0 0 0 0.7  1.9 0 0 0 -0.62" />
       </filter>
       <rect width="1400" height="900" filter="url(#mist)" />
     </svg>
   </div>
+  <div class="tint" aria-hidden="true"></div>
+  <div class="scrim" aria-hidden="true"></div>
 
   <section class="voice" aria-live="polite">
     <p class="count" id="count"></p>
     <p class="say" id="say"></p>
     <p class="hint" id="hint"></p>
     <div class="answers" id="answers"></div>
-    <button class="back" id="back" type="button" hidden>Go back one</button>
+    <div class="refine" id="refine"></div>
+    <button class="link back" id="back" type="button" hidden>Go back one</button>
   </section>
 
   <div class="reveal" id="reveal"><iframe id="phone" title="Your brain" src="lab.html?view=screen"></iframe></div>
@@ -180,9 +228,14 @@
 
 <script>
 (function () {
-  var COLS = 30, ROWS = 15;
+  var COLS = 40, ROWS = 15, LABEL_AT = 24, VALUE_AT = 31;
   var CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-/~.";
   var STRANGERS = ["PEOPLE", "PLACES", "THINGS", "DECISIONS", "JOURNAL", "INBOX", "GOALS", "TOPICS", "THREADS", "EVENTS", "RESOURCES", "SOURCES", "GROUPS", "PROJECTS", "AREAS", "ME"];
+  var SOFT_STEPS = [];
+  for (var s0 = 0; s0 <= 10; s0++) SOFT_STEPS.push(+(0.015 + s0 * 0.0285).toFixed(4));
+  var CORNER_STEPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5];
+  var FONTS = [["Librarian", undefined], ["Till receipt", '"Space Mono", monospace'], ["Fridge letters", '"Fredoka", sans-serif'], ["Car manual", '"Barlow Condensed", sans-serif']];
+  var SETS = [["Stones", "today"], ["Keys", "polygons"], ["Burrs", "stars"]];
   var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var board = document.getElementById("board");
 
@@ -201,7 +254,7 @@
     board.appendChild(row);
     grid.push(tiles);
   }
-  grid[3][21].classList.add("stuck");
+  grid[3][33].classList.add("stuck");
 
   function tile(parent) {
     var t = document.createElement("div");
@@ -254,10 +307,27 @@
     var s = spans.splice(Math.floor(Math.random() * spans.length), 1)[0];
     write(grid[rr], " ".repeat(s[1] - s[0] + 1), s[0]);
     setTimeout(function () { place(STRANGERS[Math.floor(Math.random() * STRANGERS.length)]); }, 900);
-  }, 4200);
+  }, 6500);
 
-  var look = { hue: undefined, chroma: 1.3, neutralHue: undefined, shapes: "today", softness: 0.12, radius: 1, display: undefined };
-  var LIGHT = { "55": "oklch(0.8 0.14 62)", "255": "oklch(0.74 0.12 255)", "145": "oklch(0.78 0.15 145)", "25": "oklch(0.68 0.18 25)" };
+  var look = { hue: undefined, chroma: 1.3, neutralHue: undefined, shapes: "today", soft: 4, corner: 3, display: undefined, name: "" };
+
+  var NAME_BITS = {
+    LIGHT: { LAMP: "Streetlight", PHONE: "Under-the-Covers", STANDBY: "Couch Standby", ALARM: "Beeping", "-": "Lights-Off" },
+    EDGES: { SOFT: "Squishy", TORN: "Scrappy", FOLDED: "Dog-Eared", CUT: "Razor-Sharp", "-": "Mystery" },
+    POCKET: { STONE: "Pebble Hoarder", KEYS: "Key Jangler", BURR: "Burr Magnet", "-": "Snack Stasher" },
+    HAND: { INDEX: "Bookworm", TILL: "Receipt Goblin", FRIDGE: "Magnet Fiend", MANUAL: "Glovebox Gremlin", "-": "Doodler" },
+  };
+  var nameTurn = 0;
+  function lookName() {
+    var b = function (label) { return NAME_BITS[label][answerOf(label)] || NAME_BITS[label]["-"]; };
+    var forms = [
+      function () { return "The " + b("EDGES") + " " + b("POCKET"); },
+      function () { return b("LIGHT") + " " + b("HAND"); },
+      function () { return "The " + b("EDGES") + " " + b("HAND"); },
+      function () { return b("LIGHT") + " " + b("POCKET"); },
+    ];
+    return forms[nameTurn % forms.length]();
+  }
 
   var steps = [
     { say: "Nobody lives here yet.", hint: "This runs one time, on this computer. It sets up the brain, then it closes.", go: "Begin" },
@@ -267,13 +337,13 @@
     { say: "Sort with a local model?", hint: "The home helper runs on this computer with Ollama. With it off, nothing looks broken.", label: "HELPER",
       options: [["Yes, I have Ollama", "ON"], ["Not now", "OFF"]] },
     { say: "It is late. One light is still on in the house. What colour is it?", hint: "", label: "LIGHT",
-      options: [["The street lamp outside", "LAMP", function () { lamp(55); }], ["A phone under the covers", "PHONE", function () { lamp(255); }], ["The standby dot on the TV", "STANDBY", function () { lamp(145); }], ["The smoke alarm, blinking", "ALARM", function () { lamp(25); }]] },
+      options: [["The street lamp outside", "LAMP", function () { lamp(62); }], ["A phone under the covers", "PHONE", function () { lamp(255); }], ["The standby dot on the TV", "STANDBY", function () { lamp(145); }], ["The smoke alarm, blinking", "ALARM", function () { lamp(25); }]] },
     { say: "You find a box of old notes. What are the edges like?", hint: "", label: "EDGES",
-      options: [["Soft from being carried around", "SOFT", function () { look.softness = 0.22; look.radius = 1.4; }], ["Torn off a pad", "TORN", function () { look.softness = 0.12; look.radius = 1; }], ["Folded sharp, twice", "FOLDED", function () { look.softness = 0.06; look.radius = 0.6; }], ["Cut with a guillotine", "CUT", function () { look.softness = 0.015; look.radius = 0.25; }]] },
+      options: [["Soft from being carried around", "SOFT", function () { look.soft = 7; look.corner = 5; }], ["Torn off a pad", "TORN", function () { look.soft = 4; look.corner = 3; }], ["Folded sharp, twice", "FOLDED", function () { look.soft = 2; look.corner = 1; }], ["Cut with a guillotine", "CUT", function () { look.soft = 0; look.corner = 0; }]] },
     { say: "What is in your coat pocket right now?", hint: "", label: "POCKET",
       options: [["A stone from a walk", "STONE", function () { look.shapes = "today"; }], ["Keys", "KEYS", function () { look.shapes = "polygons"; }], ["A burr stuck in the lining", "BURR", function () { look.shapes = "stars"; }]] },
     { say: "Whose handwriting do you read without trying?", hint: "", label: "HAND",
-      options: [["A librarian's index cards", "INDEX", function () { look.display = undefined; }], ["A till receipt", "TILL", function () { look.display = '"Space Mono", monospace'; }], ["Letters on the fridge", "FRIDGE", function () { look.display = '"Fredoka", sans-serif'; }], ["A car manual", "MANUAL", function () { look.display = '"Barlow Condensed", sans-serif'; }]] },
+      options: [["A librarian's index cards", "INDEX", function () { look.display = FONTS[0][1]; }], ["A till receipt", "TILL", function () { look.display = FONTS[1][1]; }], ["Letters on the fridge", "FRIDGE", function () { look.display = FONTS[2][1]; }], ["A car manual", "MANUAL", function () { look.display = FONTS[3][1]; }]] },
     { say: "When will you come here most?", hint: "", label: "HOURS",
       options: [["Before anyone else is up", "EARLY"], ["In daylight", "DAY"], ["Whenever this device says", "ANY"]] },
     { say: "It needs a name. What will you call it?", hint: "Up to 12 letters. It goes on the app icon.", input: "", placeholder: "Brain", go: "Name it", name: true },
@@ -283,11 +353,16 @@
   var at = 0, answers = [];
   var say = document.getElementById("say"), hint = document.getElementById("hint");
   var box = document.getElementById("answers"), count = document.getElementById("count");
-  var back = document.getElementById("back"), typing;
+  var back = document.getElementById("back"), refine = document.getElementById("refine"), typing;
+
+  function answerOf(label) {
+    for (var i = 0; i < steps.length; i++) if (steps[i].label === label) return answers[i];
+  }
 
   function lamp(h) {
     look.hue = h; look.neutralHue = h;
-    document.documentElement.style.setProperty("--lamp", LIGHT[String(h)]);
+    document.documentElement.style.setProperty("--lamp", "oklch(0.78 0.14 " + h + ")");
+    document.body.classList.add("has-lamp");
   }
 
   function type(text, done) {
@@ -304,17 +379,29 @@
 
   function rowFor(i) { return grid[13 - (i - 1)]; }
 
-  function record(step, value) {
-    answers[at] = value;
-    var r = rowFor(at);
-    var text = (" ".repeat(12) + step.label).padEnd(19) + value.slice(0, COLS - 19);
+  function stackRow(r, label, value) {
+    var text = (" ".repeat(LABEL_AT) + label).padEnd(VALUE_AT) + value.slice(0, COLS - VALUE_AT);
     text = text.padEnd(COLS);
     for (var i = 0; i < COLS; i++) {
       r[i].classList.remove("is-lit", "is-label");
-      if (i >= 12 && i < 12 + step.label.length) r[i].classList.add("is-label");
-      else if (i >= 19 && text[i] !== " ") r[i].classList.add("is-lit");
-      flip(r[i], text[i], i * 40);
+      if (i >= LABEL_AT && i < LABEL_AT + label.length) r[i].classList.add("is-label");
+      else if (i >= VALUE_AT && text[i] !== " ") r[i].classList.add("is-lit");
+      flip(r[i], text[i], Math.max(0, i - LABEL_AT) * 40);
     }
+  }
+
+  function record(step, value) {
+    answers[at] = value;
+    stackRow(rowFor(at), step.label, value);
+  }
+
+  function button(text, cls, onclick) {
+    var b = document.createElement("button");
+    b.type = "button";
+    if (cls) b.className = cls;
+    b.innerHTML = text;
+    b.onclick = onclick;
+    return b;
   }
 
   function show() {
@@ -328,20 +415,9 @@
       hint.textContent = step.hint;
       if (step.options) {
         step.options.forEach(function (o, i) {
-          var b = document.createElement("button");
-          b.type = "button";
-          b.innerHTML = "<kbd>" + (i + 1) + "</kbd>" + o[0];
-          b.onclick = function () { if (o[2]) o[2](); record(step, o[1]); at++; show(); };
-          box.appendChild(b);
+          box.appendChild(button("<kbd>" + (i + 1) + "</kbd>" + o[0], "", function () { if (o[2]) o[2](); record(step, o[1]); at++; show(); }));
         });
-        if (at >= 4) {
-          var skip = document.createElement("button");
-          skip.type = "button";
-          skip.className = "back";
-          skip.textContent = "Leave it as it is";
-          skip.onclick = function () { record(step, "-"); at++; show(); };
-          box.appendChild(skip);
-        }
+        if (at >= 4) box.appendChild(button("Leave it as it is", "link", function () { record(step, "-"); at++; show(); }));
         box.firstChild.focus();
       } else {
         var input;
@@ -354,16 +430,12 @@
           box.appendChild(input);
           if (step.name) input.oninput = function () { nameFlip(input.value || "Brain"); };
         }
-        var go = document.createElement("button");
-        go.type = "button";
-        go.className = "go";
-        go.textContent = step.go;
-        go.onclick = function () {
+        var go = button(step.go, "go", function () {
           var v = input ? (input.value.trim() || step.placeholder || step.input) : "";
           if (step.name) { look.name = v; nameFlip(v); }
           else if (step.label) record(step, step.value ? step.value(v) : v);
           at++; show();
-        };
+        });
         box.appendChild(go);
         if (input) { input.focus(); input.onkeydown = function (e) { if (e.key === "Enter") go.click(); }; }
         else go.focus();
@@ -385,25 +457,82 @@
     }, 220);
   }
 
+  var frame = document.getElementById("phone");
+  function dials() {
+    return { hue: look.hue, chroma: look.chroma, neutralHue: look.neutralHue, shapes: look.shapes, softness: SOFT_STEPS[look.soft], radius: CORNER_STEPS[look.corner], display: look.display };
+  }
+  function sendLook() { frame.contentWindow.postMessage({ dials: dials() }, "*"); }
+  frame.addEventListener("load", function () { if (document.body.classList.contains("is-clear")) sendLook(); });
+
   function finish() {
     var name = look.name || "Brain";
+    document.body.classList.add("is-clear");
+    document.getElementById("caption").textContent = "The real To-dos screen, in the look your answers made.";
+    sendLook();
+    setTimeout(sendLook, 600);
     type("This is " + name + ".", function () {
       hint.textContent = "Nothing is in it yet. The first thing you add starts it.";
-      var go = document.createElement("button");
-      go.type = "button";
-      go.className = "go";
-      go.textContent = "Open " + name;
+      var tag = document.createElement("p");
+      tag.className = "look-name";
+      tag.innerHTML = "Its look<strong></strong>";
+      tag.querySelector("strong").textContent = lookName();
+      tag.appendChild(button("Another name", "link", function () { nameTurn++; tag.querySelector("strong").textContent = lookName(); }));
+      box.appendChild(tag);
+      var go = button("Open " + name, "go", function () {});
       box.appendChild(go);
+      box.appendChild(button("Change it myself", "link", function () { refine.classList.toggle("is-open"); this.textContent = refine.classList.contains("is-open") ? "Hide the changes" : "Change it myself"; }));
       go.focus();
+      buildRefine(go);
     });
-    document.body.classList.add("is-clear");
-    document.getElementById("caption").textContent = "The real To-dos screen, in the look your answers made. Settings has Look if you change your mind.";
-    var frame = document.getElementById("phone");
-    var dials = { hue: look.hue, chroma: look.chroma, neutralHue: look.neutralHue, shapes: look.shapes, softness: look.softness, radius: look.radius, display: look.display };
-    var send = function () { frame.contentWindow.postMessage({ dials: dials }, "*"); };
-    frame.addEventListener("load", send);
-    send();
-    setTimeout(send, 600);
+  }
+
+  function buildRefine(go) {
+    refine.innerHTML = "";
+    function slider(text, min, max, value, on) {
+      var l = document.createElement("label");
+      var cap = document.createElement("span");
+      var input = document.createElement("input");
+      input.type = "range"; input.min = min; input.max = max; input.step = 1; input.value = value;
+      var paint = function () { cap.textContent = text(+input.value); };
+      input.oninput = function () { on(+input.value); paint(); sendLook(); };
+      paint();
+      l.appendChild(cap); l.appendChild(input);
+      refine.appendChild(l);
+    }
+    function pills(text, items, current, on) {
+      var g = document.createElement("div");
+      g.className = "group";
+      g.innerHTML = "<span>" + text + "</span>";
+      var p = document.createElement("div");
+      p.className = "pills";
+      items.forEach(function (it) {
+        var b = button(it[0], it[1] === current() ? "is-on" : "", function () {
+          on(it[1]);
+          p.querySelectorAll("button").forEach(function (x) { x.classList.toggle("is-on", x === b); });
+          sendLook();
+        });
+        p.appendChild(b);
+      });
+      g.appendChild(p);
+      refine.appendChild(g);
+    }
+    slider(function (v) { return "Light colour · hue " + v; }, 0, 359, look.hue === undefined ? 165 : look.hue, function (v) { lamp(v); });
+    slider(function (v) { return "Shape softness · " + v + " of 10"; }, 0, 10, look.soft, function (v) { look.soft = v; });
+    slider(function (v) { return "Corners · " + v + " of 5"; }, 0, 5, look.corner, function (v) { look.corner = v; });
+    pills("Shapes", SETS, function () { return look.shapes; }, function (v) { look.shapes = v; });
+    pills("Title font", FONTS, function () { return look.display; }, function (v) { look.display = v; });
+    var l = document.createElement("label");
+    l.innerHTML = "<span>Name</span>";
+    var input = document.createElement("input");
+    input.type = "text"; input.maxLength = 12; input.value = look.name || "Brain";
+    input.oninput = function () {
+      look.name = input.value.trim() || "Brain";
+      nameFlip(look.name);
+      say.textContent = "This is " + look.name + ".";
+      go.textContent = "Open " + look.name;
+    };
+    l.appendChild(input);
+    refine.appendChild(l);
   }
 
   back.onclick = function () { if (at > 0) { at--; show(); } };
@@ -411,17 +540,19 @@
     var n = parseInt(e.key, 10);
     if (document.activeElement && document.activeElement.tagName === "INPUT") return;
     var b = box.querySelectorAll("button")[n - 1];
-    if (b && steps[at].options) b.click();
+    if (b && steps[at] && steps[at].options) b.click();
   });
-  var jump = /^#step-(\d+)$/.exec(location.hash);
+
+  var jump = /^#step-(\d+)(-open)?$/.exec(location.hash);
   if (jump) {
-    var pick = [0, 0, 1, 1, 0, 1, 1, 0, 1];
+    var pick = [0, 0, 1, 1, 0, 1, 1, 1, 1];
     for (var to = +jump[1]; at < to && at < steps.length - 1; at++) {
       var s = steps[at];
       if (s.options) { var o = s.options[pick[at] % s.options.length]; if (o[2]) o[2](); record(s, o[1]); }
       else if (s.name) { look.name = "Ottilie"; nameFlip("Ottilie"); }
       else if (s.label) record(s, s.value(s.input));
     }
+    if (jump[2]) setTimeout(function () { refine.classList.add("is-open"); }, 2500);
   }
   show();
 })();

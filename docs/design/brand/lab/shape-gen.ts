@@ -6,7 +6,9 @@ export type Recipe =
   | { kind: "path"; pts: Pt[] }
   | { kind: "fixed"; css: string };
 
-export const SOFTNESS = { cut: 0.015, firm: 0.06, soft: 0.12, plush: 0.22 } as const;
+export const SOFT_STEPS = Array.from({ length: 11 }, (_, i) => +(0.015 + i * 0.0285).toFixed(4));
+export const CORNER_STEPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5];
+export const SOFTNESS = { cut: SOFT_STEPS[0], firm: SOFT_STEPS[2], soft: SOFT_STEPS[4], plush: SOFT_STEPS[7] } as const;
 export type Softness = keyof typeof SOFTNESS;
 
 const TAU = Math.PI * 2;

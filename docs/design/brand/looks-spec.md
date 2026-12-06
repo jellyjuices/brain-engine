@@ -9,7 +9,7 @@ Each owner runs their own brain, so each brain can look a little different. A **
 | File | What it shows |
 | --- | --- |
 | [lab.html](lab.html) | Built from the real parts in `app/src`. Shapes with a softness dial, three shape sets, five looks on the real To-dos screen, and a mixer. Source and build: [lab/](lab/) |
-| [setup-helper.html](setup-helper.html) | The one-time desktop setup helper. Add `#step-6` or `#step-10` to the address to jump ahead |
+| [setup-helper.html](setup-helper.html) | The one-time desktop setup helper. Add `#step-6`, `#step-10` or `#step-10-open` (dials open) to the address to jump ahead |
 | [brand-guidelines.html](brand-guidelines.html) | Juice's first draft of the mark (two lobes in a shape) and the colour story. Its Inbox screen is not the app. Use it only for the mark |
 
 Open a file in a browser. Rebuild the lab after a change in `app/src`: `node docs/design/brand/lab/build.mjs`.
@@ -40,7 +40,9 @@ The lab builds each shape from its corners instead ([lab/shape-gen.ts](lab/shape
 2. `roundCorners` puts a circular arc on each corner. The arc radius is the softness. Each arc is cut to half the shorter edge, so a soft shape never folds over.
 3. The result scales to fill its box and becomes a `polygon()` clip-path.
 
-Softness steps: `cut` 0.015, `firm` 0.06, `soft` 0.12, `plush` 0.22, as a share of the shape's width. Any value from 0 to 0.3 works.
+Softness is a stepped dial from 0 to 10. Step 0 is 0.015 and step 10 is 0.3, as a share of the shape's width. Each step adds 0.0285. The four named steps in the lab are `cut` (0), `firm` (2), `soft` (4) and `plush` (7).
+
+Corners is a stepped dial from 0 to 5. Step 0 is a scale of 0.25 and step 5 is 1.5. Each step adds 0.25. Step 3 (1.0) is the app today.
 
 | Shape set | Idea | Add, To-do, Journal, Person, Place, Thing, File, Intake, Other |
 | --- | --- | --- |
@@ -59,9 +61,9 @@ Each look is named for a place people kept notes before they had a brain. The co
 | Look | Accent | Grey tint | Shapes | Softness | Corners | Display |
 | --- | --- | --- | --- | --- | --- | --- |
 | Seafoam (default) | today | today | today, exact | as built | 1.0 | Hedvig Letters Serif |
-| Fridge door | tomato red, hue 32 | cold enamel, 235 | stars | plush | 1.3 | Fredoka (alphabet magnets) |
-| Receipt | faded thermal lilac, 300 | 300 | counted corners | cut | 0.3 | Space Mono (till printer) |
-| Glovebox | dashboard amber, 72 | dark plastic, 255 | counted corners | firm | 0.6 | Barlow Condensed (car manual) |
+| Fridge door | tomato red, hue 32 | cold enamel, 235 | stars | plush | 1.25 | Fredoka (alphabet magnets) |
+| Receipt | faded thermal lilac, 300 | 300 | counted corners | cut | 0.25 | Space Mono (till printer) |
+| Glovebox | dashboard amber, 72 | dark plastic, 255 | counted corners | firm | 0.5 | Barlow Condensed (car manual) |
 | Steamed mirror | pale aqua, 205 | fog, 215 | today's set | plush | 1.5 | Hedvig Letters Serif |
 
 New font packages: Fredoka and Barlow Condensed for looks, Courier Prime for the setup helper. Space Mono and Hedvig ship today.
@@ -73,16 +75,16 @@ One JSON file, `me/look.json` in the brain folder. The brain's git keeps its his
 ```json
 {
   "version": 1,
-  "brand": { "name": "Ottilie", "glyph": "lobes" },
+  "brand": { "name": "Ottilie", "glyph": "lobes", "lookName": "The Scrappy Key Jangler" },
   "palette": { "accent": { "hue": 62, "chroma": 1.3 }, "neutralHue": 62 },
-  "radius": { "scale": 0.6 },
-  "shape": { "set": "polygons", "softness": 0.06 },
+  "radius": { "step": 1 },
+  "shape": { "set": "polygons", "softness": 2 },
   "type": { "display": "barlow-condensed" },
   "mode": "dark"
 }
 ```
 
-`chroma` is a factor on the default chroma ramp (0.3 to 1.6). `glyph` is `lobes`, `letter` or `dot`.
+`chroma` is a factor on the default chroma ramp (0.3 to 1.6). `glyph` is `lobes`, `letter` or `dot`. `radius.step` (0 to 5) and `shape.softness` (0 to 10) store the step, not the value, so the pack stays on the dial.
 
 ## How the engine applies a look
 
@@ -117,6 +119,23 @@ The look: a split-flap board on a strong diagonal, in mist, at night. Blank flap
 | 9 | It needs a name. What will you call it? | Name |
 
 Every look question can be left as it is. A skipped dial keeps the Seafoam value.
+
+The quiz sits in the centre of the screen with no box. The mist stays grey. After question 4, a second layer of mist slowly drifts in the light colour the owner picked.
+
+### The last screen
+
+- It says "This is <name>." and gives the look a name made from the answers, for example "The Scrappy Key Jangler" or "Streetlight Receipt Goblin". "Another name" makes a new one from the same answers. The name is saved as `brand.lookName`.
+- "Change it myself" opens the dials: light colour (hue), shape softness (0 to 10), corners (0 to 5), shapes, title font and name. The real To-dos screen changes as each dial moves.
+- "Open <name>" saves the pack and opens the app.
+
+Look name parts:
+
+| Answer | Light | Edges | Pocket | Handwriting |
+| --- | --- | --- | --- | --- |
+| Parts | Streetlight, Under-the-Covers, Couch Standby, Beeping | Squishy, Scrappy, Dog-Eared, Razor-Sharp | Pebble Hoarder, Key Jangler, Burr Magnet | Bookworm, Receipt Goblin, Magnet Fiend, Glovebox Gremlin |
+| Skipped | Lights-Off | Mystery | Snack Stasher | Doodler |
+
+Forms: "The <edges> <pocket>", "<light> <handwriting>", "The <edges> <handwriting>", "<light> <pocket>".
 
 ## What this changes in the intent
 

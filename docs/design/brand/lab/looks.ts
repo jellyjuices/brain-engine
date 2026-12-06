@@ -29,7 +29,7 @@ export const LOOKS: Look[] = [
     neutralHue: 235,
     shapes: "stars",
     softness: "plush",
-    radius: 1.3,
+    radius: 1.25,
     display: '"Fredoka", sans-serif',
   },
   {
@@ -40,7 +40,7 @@ export const LOOKS: Look[] = [
     neutralHue: 300,
     shapes: "polygons",
     softness: "cut",
-    radius: 0.3,
+    radius: 0.25,
     display: '"Space Mono", monospace',
   },
   {
@@ -51,7 +51,7 @@ export const LOOKS: Look[] = [
     neutralHue: 255,
     shapes: "polygons",
     softness: "firm",
-    radius: 0.6,
+    radius: 0.5,
     display: '"Barlow Condensed", sans-serif',
   },
   {

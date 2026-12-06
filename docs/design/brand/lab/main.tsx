@@ -6,7 +6,7 @@ import { KindIcon } from "@/components/kind-icon/kind-icon.tsx";
 import { trackViewport } from "@/lib/platform/viewport.ts";
 import { KINDS, Screen } from "./screen.tsx";
 import { LOOKS, applyVars, dialsOf, lookVars, type Dials } from "./looks.ts";
-import { SOFTNESS, clipPath, kindRecipe, type ShapeSet } from "./shape-gen.ts";
+import { CORNER_STEPS, SOFTNESS, SOFT_STEPS, clipPath, kindRecipe, type ShapeSet } from "./shape-gen.ts";
 
 const params = new URLSearchParams(location.search);
 const host = document.getElementById("root");
@@ -50,8 +50,9 @@ const kindToToday = (k: string) => TODAY_NAME[k];
 
 function Lab() {
   const [set, setSet] = useState<ShapeSet>("today");
-  const [soft, setSoft] = useState(0.12);
-  const [mix, setMix] = useState<Dials>({ hue: 165, chroma: 1, neutralHue: 190, shapes: "today", softness: 0.12, radius: 1 });
+  const [softStep, setSoftStep] = useState(4);
+  const soft = SOFT_STEPS[softStep];
+  const [mix, setMix] = useState<Dials>({ hue: 165, chroma: 1, neutralHue: 190, shapes: "today", softness: SOFT_STEPS[4], radius: 1 });
 
   const sendMix = (next: Dials) => {
     setMix(next);
@@ -98,8 +99,10 @@ function Lab() {
 
         <h3>Any softness, all three sets</h3>
         <label className="lab-slider">
-          <span>Softness {soft.toFixed(3)}</span>
-          <input type="range" min={0} max={0.3} step={0.005} value={soft} onChange={(e) => setSoft(+e.target.value)} />
+          <span>
+            Softness {softStep} of 10 · {soft}
+          </span>
+          <input type="range" min={0} max={10} step={1} value={softStep} onChange={(e) => setSoftStep(+e.target.value)} />
         </label>
         <div className="lab-grid" style={{ gridTemplateColumns: `8rem repeat(${ALL.length}, 1fr)` }}>
           <span />
@@ -147,8 +150,8 @@ function Lab() {
             <Slider label="Accent hue" min={0} max={359} step={1} value={mix.hue ?? 165} on={(v) => sendMix({ ...mix, hue: v })} />
             <Slider label="Accent strength" min={0.3} max={1.6} step={0.05} value={mix.chroma ?? 1} on={(v) => sendMix({ ...mix, chroma: v })} />
             <Slider label="Grey tint hue" min={0} max={359} step={1} value={mix.neutralHue ?? 190} on={(v) => sendMix({ ...mix, neutralHue: v })} />
-            <Slider label="Corners" min={0} max={1.6} step={0.05} value={mix.radius} on={(v) => sendMix({ ...mix, radius: v })} />
-            <Slider label="Shape softness" min={0} max={0.3} step={0.005} value={mix.softness} on={(v) => sendMix({ ...mix, softness: v })} />
+            <Slider label={`Corners ${CORNER_STEPS.indexOf(mix.radius)} of 5 ·`} min={0} max={5} step={1} value={mix.radius} shown={CORNER_STEPS.indexOf(mix.radius)} on={(v) => sendMix({ ...mix, radius: CORNER_STEPS[v] })} />
+            <Slider label={`Shape softness ${SOFT_STEPS.indexOf(mix.softness)} of 10 ·`} min={0} max={10} step={1} value={mix.softness} shown={SOFT_STEPS.indexOf(mix.softness)} on={(v) => sendMix({ ...mix, softness: SOFT_STEPS[v] })} />
             <div className="lab-pills" role="group" aria-label="Shape set">
               {SETS.map((s) => (
                 <button key={s.id} type="button" className={s.id === mix.shapes ? "is-on" : ""} onClick={() => sendMix({ ...mix, shapes: s.id })}>
@@ -174,13 +177,13 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-function Slider({ label, min, max, step, value, on }: { label: string; min: number; max: number; step: number; value: number; on: (v: number) => void }) {
+function Slider({ label, min, max, step, value, shown, on }: { label: string; min: number; max: number; step: number; value: number; shown?: number; on: (v: number) => void }) {
   return (
     <label className="lab-slider">
       <span>
         {label} {value}
       </span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => on(+e.target.value)} />
+      <input type="range" min={min} max={max} step={step} value={shown ?? value} onChange={(e) => on(+e.target.value)} />
     </label>
   );
 }
