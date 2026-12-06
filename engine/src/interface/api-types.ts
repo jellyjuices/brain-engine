@@ -157,6 +157,7 @@ export interface MadeResponse extends WriteResult {
 }
 
 export interface DeleteNoteResponse extends WriteResult {
+  links: number;
   path: string;
   archived: string;
 }
