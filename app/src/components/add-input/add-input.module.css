@@ -13,7 +13,7 @@
 .addInput {
   --add-tools: calc(var(--size-control) + var(--space-sm) * 2 + var(--space-md) + 0.0625rem);
   --live-size: var(--font-size-body-xl);
-  --live-name: color-mix(in oklch, var(--text-on-accent) 55%, var(--color-seafoam-400));
+  --live-name: color-mix(in oklch, var(--text-on-accent) 55%, var(--color-accent-400));
   --live-quiet: var(--text-on-accent);
   position: absolute;
   inset-block: 13% calc(50% + var(--layout-tabbar) / 2 + var(--add-tools));
