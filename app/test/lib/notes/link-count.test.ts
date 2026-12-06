@@ -16,6 +16,12 @@ describe("linkCount", () => {
     expect(linkCount(notes, "people/ali.md")).toBe(2);
   });
 
+  it("counts each linking line, not each note", () => {
+    const ali = note("people/ali.md", "No links here.", { title: "Ali" });
+    const sam = note("people/sam.md", "See [Ali](ali.md).\nAnd again [Ali](ali.md).", { title: "Sam" });
+    expect(linkCount([ali, sam], "people/ali.md")).toBe(2);
+  });
+
   it("does not count the note itself", () => {
     const ali = note("people/ali.md", "See [Ali](ali.md).", { title: "Ali" });
     const notes = [ali];

@@ -1,10 +1,8 @@
-import type { StoredNote } from "./model.ts";
-import { extractLinks } from "./model.ts";
+import { extractLinks, type StoredNote } from "./model.ts";
 
 export function linkCount(notes: StoredNote[], path: string): number {
-  return notes.reduce((count, note) => {
-    if (note.path === path) return count;
-    const links = extractLinks(note.path, note.body);
-    return count + (links.includes(path) ? 1 : 0);
-  }, 0);
+  return notes
+    .filter((note) => note.path !== path)
+    .flatMap((note) => note.body.split("\n").map((line) => extractLinks(note.path, line)))
+    .filter((links) => links.includes(path)).length;
 }
