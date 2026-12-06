@@ -5,8 +5,6 @@ set -euo pipefail
 : "${ID:?ID is missing. Export ID before running this script.}"
 : "${MAC_HOST:?MAC_HOST is missing. Export MAC_HOST before running this script.}"
 
-CONF="$HOME/.config/brain/cloudflared.yml"
-
 cat <<YML
 tunnel: $ID
 credentials-file: $HOME/.cloudflared/$ID.json

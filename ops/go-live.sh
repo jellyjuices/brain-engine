@@ -31,7 +31,7 @@ fi
 # 3. The tunnel settings, read by the launchd job.
 umask 077
 mkdir -p "$HOME/.config/brain"
-"$HERE/tunnel-config.sh" > "$CONF"
+ID="$ID" MAC_HOST="$MAC_HOST" MCP_HOST="${MCP_HOST:-}" "$HERE/tunnel-config.sh" > "$CONF"
 chmod 600 "$CONF"
 say "Tunnel settings in $CONF"
 
