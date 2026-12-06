@@ -1,6 +1,6 @@
 ---
 name: design-mock
-description: Proposes a UX or UI change in brain-engine as Storybook mock stories built from the real parts, then runs feedback rounds with the owner. Use when the owner asks to propose a flow, mock something up or show options, or brings a UX problem to look into before building. Not for building the approved design: use build-ui.
+description: "Proposes a UX or UI change in brain-engine as Storybook mock stories built from the real parts, then runs feedback rounds with the owner. Use when the owner asks to propose a flow, mock something up or show options, or brings a UX problem to look into before building. Not for building the approved design: use build-ui."
 ---
 
 # Design mock

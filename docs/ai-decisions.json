@@ -10,9 +10,7 @@
       "why": "Smaller briefs pass on the first Qwen try.",
       "rank": "low",
       "told_owner": true,
-      "links": [
-        "docs/roadmap/tags.md"
-      ]
+      "links": ["docs/roadmap/tags.md"]
     },
     {
       "id": 5,
@@ -23,9 +21,7 @@
       "why": "A docs check found the code covers them. Git keeps the history.",
       "rank": "medium",
       "told_owner": true,
-      "links": [
-        "docs/design/"
-      ]
+      "links": ["docs/design/"]
     },
     {
       "id": 6,
@@ -36,9 +32,7 @@
       "why": "A retried request must never file the same bits twice.",
       "rank": "medium",
       "told_owner": true,
-      "links": [
-        "engine/src/capture/journal.ts"
-      ]
+      "links": ["engine/src/capture/journal.ts"]
     },
     {
       "id": 7,
@@ -66,10 +60,7 @@
       "why": "Thoughts, triggers and reframes are too big for wellbeing and are one fact for work and life.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "docs/design/intake-tracks.md",
-        "docs/roadmap/intake-tracks.md"
-      ]
+      "links": ["docs/design/intake-tracks.md", "docs/roadmap/intake-tracks.md"]
     },
     {
       "id": 9,
@@ -80,10 +71,7 @@
       "why": "The two tracks keep separate progress, and a brain with no track value still runs the self track.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "docs/design/intake-work-track.md",
-        "docs/roadmap/intake-tracks.md"
-      ]
+      "links": ["docs/design/intake-work-track.md", "docs/roadmap/intake-tracks.md"]
     },
     {
       "id": 10,
@@ -94,9 +82,7 @@
       "why": "A value, fear or person is one fact at work or at home. A work lens would give it two homes.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "docs/design/intake-work-track.md"
-      ]
+      "links": ["docs/design/intake-work-track.md"]
     },
     {
       "id": 11,
@@ -107,10 +93,7 @@
       "why": "The owner set this rule. It keeps work facts in one home and keeps people notes for people.",
       "rank": "medium",
       "told_owner": true,
-      "links": [
-        "starter/.claude/rules/notes.md",
-        "docs/design/intake-work-track.md"
-      ]
+      "links": ["starter/.claude/rules/notes.md", "docs/design/intake-work-track.md"]
     },
     {
       "id": 12,
@@ -141,6 +124,50 @@
         "docs/roadmap/intake-tracks.md",
         "starter/.claude/skills/intake/SKILL.md"
       ]
+    },
+    {
+      "id": 14,
+      "date": "2026-12-05",
+      "by": "Claude (lead)",
+      "area": "process",
+      "decision": "The rules for how every project runs now live in one global playbook at ~/.claude/playbook/ (workflow, repo standard, migration). project-manager-local is merged into project-manager, with Qwen as the default builder. This repo keeps only its own facts and points to the playbook.",
+      "why": "The same rules lived in six or more places and five of them disagreed (gate names, merge approval, builder model, decisions file name, version bumps).",
+      "rank": "high",
+      "told_owner": true,
+      "links": [".claude/CLAUDE.md", "AGENTS.md"]
+    },
+    {
+      "id": 15,
+      "date": "2026-12-05",
+      "by": "Claude (lead)",
+      "area": "process",
+      "decision": "Bump the version once per merge into main, not on each step commit on a branch.",
+      "why": "Steps now commit on their own branches and merge per batch. A bump on each branch would clash at every merge.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["AGENTS.md"]
+    },
+    {
+      "id": 16,
+      "date": "2026-12-05",
+      "by": "Claude (lead)",
+      "area": "roadmap",
+      "decision": "Every wait on the owner is one lettered row in the roadmap's For the owner table, and a step's Needs cell names the letter. The roadmap skill and the roadmap rules now point at the playbook workflow and no longer repeat it.",
+      "why": "Owner questions sat in nine step cells and one loose file, and three files stated the same process with small differences.",
+      "rank": "low",
+      "told_owner": false,
+      "links": ["docs/roadmap.md", ".claude/skills/roadmap/SKILL.md"]
+    },
+    {
+      "id": 17,
+      "date": "2026-12-05",
+      "by": "Claude (lead)",
+      "area": "intent",
+      "decision": "helpers.md now says an add in the app waits in Inbox even with a subject or person picked, and only a helper's add files at once. The banned word list in the intent README now matches AGENTS.md (drop, park and schedule added).",
+      "why": "helpers.md disagreed with add.md, README constraint 3 and the add route. The two word lists disagreed.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/intent/helpers.md", "docs/intent/README.md"]
     }
   ]
 }
