@@ -65,7 +65,7 @@ export function addFile(c: Ctx) {
   const same = loadAll(c.root).find((n) => n.meta.type === "Note" && String(n.meta.title ?? "") === title && n.body.trim() === body.trim());
   if (same) return { path: same.path, created: false };
   const made = afterWrite(c.root, () => {
-    const note = newNote(c.root, "Note", title, { description: `File added from your device: ${title}`.slice(0, 150), tags: ["reference"], ...(asks.length && { asks }) });
+    const note = newNote(c.root, "Note", title, { description: `Resource added from your device: ${title}`.slice(0, 150), tags: ["reference"], ...(asks.length && { asks }) });
     return writeNote(c.root, note.path, note.meta, `${body.trimEnd()}\n`);
   });
   const jobs = jobsForAsks(c.root, made.path, asks);
