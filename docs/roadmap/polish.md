@@ -15,7 +15,7 @@
 
 **Limits:** design tokens only. Shared parts from `app/src/components/`. Owner words only.
 
-**Now:** every "Done when" line is true in code except the last one (P24, P25) and the owner's small-screen check. Writes go through `saveFlow` (toast names the place, Undo, offline queue).
+**Now:** every "Done when" line is true in code except the last one (P25) and the owner's small-screen check. Writes go through `saveFlow` (toast names the place, Undo, offline queue).
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
@@ -24,5 +24,4 @@
 | P17 | After Delete on a note page, "Note not on this device yet" may flash while the app goes back | Small | none |
 | P21 | A sort into a new subject (`sortedIntoPick` with `queueSortNew`) shows a plain toast with no "View to-do", because the new note has no path until the server answers | Small | none |
 | P22 | Move a note: a "Move" row in the note options menu (after Add note). No route moves a whole note today, so it needs an engine route and a mock of where a note can go | Medium | owner choice D |
-| P24 | Delete with links: `DELETE /api/notes/<path>` takes `links: true`. It removes the lines `referencesTo` (`engine/src/core/references.ts`) finds: relation lines go, link parts go (a to-do or fact keeps its words), and archives the note, in one `changeFiles` call so there is one Undo. Plain delete stays as today. `note-delete-write.ts` carries the flag in the queue. Covers a deleted journal's `from` links | Medium | none. Two runs failed; Claude next |
 | P25 | App: `app/src/flows/delete-note-flow.ts` counts the links from the local notes. If the count is above 0, the confirm offers "Delete" and "Delete and its N links". It replaces `copy.notes.deleteBody`. Works offline | Small | P24 |

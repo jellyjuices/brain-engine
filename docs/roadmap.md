@@ -6,13 +6,13 @@ Updated 2026-12-06. The map of what is left to build. Each track has one file in
 
 | Track | Goal | Open steps | State |
 | --- | --- | --- | --- |
-| [P: Polish](roadmap/polish.md) | The owner trusts the app on a low-energy day | P5, P16, P17, P21, P22, P24, P25 | P24 run and fix run failed (no route test); next builder is Claude. P25 after it. P5 and P22 wait on D and E |
+| [P: Polish](roadmap/polish.md) | The owner trusts the app on a low-energy day | P5, P16, P17, P21, P22, P25 | P25 is ready. P5 and P22 wait on D and E |
 | [S: Sorting](roadmap/sorting.md) | Sorting happens for the owner, who can see and fix it | S5, S7, S8 | S8 is ready. S5 and S7 wait on F and H |
 | [T: Tags](roadmap/tags.md) | Light labels across the brain | T4 | Waits on C |
-| [E: Engine upkeep](roadmap/engine.md) | No dead code, no skipped or flaky tests | E11 to E17 | E14 run and fix run failed (Inbox guess test still flaky); next builder is Claude. E12, E13 and E17 are ready. E16 waits on I |
-| [I: Resources](roadmap/resources.md) | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox | I1 to I8 | I1 run and fix run failed (typecheck in file.test.ts); next builder is Claude. I2 is ready |
+| [E: Engine upkeep](roadmap/engine.md) | No dead code, no skipped or flaky tests | E11, E12, E13, E16, E17 | E12, E13 and E17 are ready. E16 waits on I |
+| [I: Resources](roadmap/resources.md) | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox | I2 to I8 | I2 is ready |
 | [Q: Ask the brain](roadmap/query.md) | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks | Q1 to Q11 | Q1, Q5 and Q11 are ready |
-| [O: To-do order](roadmap/order.md) | The owner gives a to-do a priority, and lists sort by it as well as by date | O1 to O7 | O1 built on `jelly/o1-priority-token`, reviewed, waits for merge |
+| [O: To-do order](roadmap/order.md) | The owner gives a to-do a priority, and lists sort by it as well as by date | O2 to O7 | O2 and O3 are ready |
 | [X: Outside sources](roadmap/outside.md) | A link from another tool (Figma, Slack, Meet) becomes a note or to-do that links back. MVP is an agent skill | X1 to X6 | X1 is ready |
 | [H: Easy setup](roadmap/setup.md) | A new owner pulls the repo and it sets itself up, with little tech knowledge | H1 to H11 | H1 to H5 are ready |
 | [U: Screens](roadmap/screens.md) | Each tab does what its intent says | U1 to U6 | After I, Q, O and X |
@@ -22,7 +22,7 @@ Updated 2026-12-06. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. O1 waits for merge. P24, E14 and I1 failed two Qwen runs each: Claude builds them next, from their `jelly/<id>` branches. Then P25, on P24's branch.
+1. P25 (the app side of delete with links).
 2. Ready, no owner input: I2, O2, O3, Q1, Q2, Q5, Q11, X1. Then the small ones: P16, P17, P21, S8, E12, E13, E17.
 3. The mock steps I3, Q3 and O4 go to the owner. Then the rest of I, Q and O.
 4. X2 to X6.
