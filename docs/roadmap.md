@@ -18,7 +18,7 @@ Updated 2026-12-06. The map of what is left to build. Each track has one file in
 | [U: Screens](roadmap/screens.md) | Each tab does what its intent says | U1 to U6 | After I, Q, O and X |
 | [R: Remote work](roadmap/remote.md) | Intake and long jobs from any device, no Claude | R1, R3c, R4, R5, R6 | Waits on A and G |
 | [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other | N1 to N8 | Waits on B |
-| [L: Looks](roadmap/looks.md) | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L1 to L10b | L1 and L5 in the Qwen queue. L2 and L3 are ready. L6 and L10a wait on J |
+| [L: Looks](roadmap/looks.md) | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L2 to L4, L6 to L10b | L2 and L3 are ready. L6 and L10a wait on J |
 | [M: MCP door](roadmap/door.md) | The owner's own AI app reaches the brain from anywhere, and only the owner gets in | M2 to M5 | M2 is ready. M4 waits on K |
 
 ## Next, in order
@@ -29,7 +29,7 @@ Updated 2026-12-06. The map of what is left to build. Each track has one file in
 4. X2 to X6. Then U1 to U5. R1 on the owner's go. R4 after owner task A.
 5. N, after the owner answers B. U6, goals rethought, last. Then V2.
 
-H runs alongside: H1 to H5 first (Small, `ops/` only), whenever the queue is free. L1, L2, L3 and L5 run alongside too (Small, no change on screen).
+H runs alongside: H1 to H5 first (Small, `ops/` only), whenever the queue is free. L2 and L3 run alongside too (Small, no change on screen).
 
 ## For the owner
 

@@ -20,11 +20,9 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| L1 | Accent alias: `color.accent` in `app/tokens/primitives.ts` holds today's seafoam ramp. The 14 roles in `semantic.ts` and `--live-name` in `add-input.module.css` use `color-accent-*`. Check: `npm run tokens` gives the same hex for every role | Small | none |
 | L2 | Shape roles and corners: `KIND_SHAPE` becomes `--shape-kind-<kind>` tokens that point at today's shapes. `add-panel`, `toast` and `area-swatch` use roles. `--radius-scale: 1` and each `radius-*` as `calc(<px> * var(--radius-scale))`. Check: the app tests pass and the built CSS resolves to the same values | Small | none |
 | L3 | Shape generator: `app/tokens/shape-gen.ts` from [lab/shape-gen.ts](../design/brand/lab/shape-gen.ts), with the recipes and the three sets. Test `app/tokens/shape-gen.test.ts`: every polygon stays inside 0 to 100%, softness 0 gives the raw corners, and today's set is not used by Seafoam | Small | L2 |
 | L4 | `app/tokens/look.ts`: the `Look` type, the five looks, `lookVars(look)` from [lab/looks.ts](../design/brand/lab/looks.ts), and the contrast guard. `check-contrast.ts` checks every look. Test `app/tokens/look.test.ts` | Medium | L1, L3 |
-| L5 | Engine: `GET /api/look` and `PUT /api/look` (`mcp: false`) read and write `me/look.json`, with a schema check. A missing file returns Seafoam. Test with the `fixture.ts` brain | Small | none |
 | L6 | App applies a look: read `localStorage`, then `/api/look`, set the variables on `:root` before the first paint. Load only the chosen display font. `mode` light or dark overrides the device. Update `.claude/rules/design-system.md` (it says there is no theme switch) | Medium | L4, L5, owner task J |
 | L7 | `BrandMark` part: the glyph in the look's Add shape, plus the wordmark in the display font. Used in the app header. Stories for the five looks | Small | L6 |
 | L8 | Build icons: `app/scripts/icons.mjs` reads the look and draws the mark for `icon.svg`, the PNG icons and the maskable icon. It writes the manifest `name`, `theme_color` and `background_color` | Medium | L7 |
