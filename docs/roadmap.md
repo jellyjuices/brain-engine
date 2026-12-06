@@ -6,9 +6,9 @@ Updated 2026-12-04. The map of what is left to build. Each track has one file in
 
 | Track | Goal | Open steps | State |
 | --- | --- | --- | --- |
-| [P: Polish](roadmap/polish.md) | The owner trusts the app on a low-energy day | P5, P16, P17, P20c, P21, P22, P24, P25 | P20c in the Qwen queue. Then P24, P25. P23 to P25: delete with links |
+| [P: Polish](roadmap/polish.md) | The owner trusts the app on a low-energy day | P5, P16, P17, P21, P22, P24, P25 | P24 and P25 (delete with links) in the Qwen queue |
 | [S: Sorting](roadmap/sorting.md) | Sorting happens for the owner, who can see and fix it | S5, S7 | Delete line route landed; the app does not use it yet |
-| [T: Tags](roadmap/tags.md) | Light labels across the brain | T2d, T4 | Note page tags landed; T2d adds its missing tests |
+| [T: Tags](roadmap/tags.md) | Light labels across the brain | T4 | T4 waits on the owner's yes |
 | [U: Screens](roadmap/screens.md) | Each tab does what its intent says | U1 to U6 | After I, Q and O. U2 is now Brain tab and Settings only |
 | [R: Remote work](roadmap/remote.md) | Intake and long jobs from any device, no Claude | R1, R3c, R4, R5, R6 | Waits on owner task A and owner go |
 | [E: Engine upkeep](roadmap/engine.md) | No dead code, no skipped or flaky tests | E11 to E14 | Small fixes, any time |
@@ -21,7 +21,7 @@ Updated 2026-12-04. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. Now: P20c (in the Qwen queue), then P24, P25, T2d.
+1. Now: P24, then P25 (in the Qwen queue). With them: E14 flaky tests, P21.
 2. Input and find: I1, I2, Q1, Q2, O1 to O3, P23 to P25. The mock steps (I3, Q3, O4) go to the owner. Then the rest of I, Q and O.
 3. X1 to X3, then X4 to X6.
 4. U1 to U4, then E, then R1 when the owner says go. R4 after owner task A.

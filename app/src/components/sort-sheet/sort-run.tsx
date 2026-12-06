@@ -7,9 +7,10 @@ import type { SearchItem } from "@/components/search-list/search-list.tsx";
 import { openSheet, type Finish } from "@/components/sheet/open-sheet.tsx";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { bestHome } from "@/lib/notes/home-guess.ts";
-import type { StoredNote } from "@/lib/notes/model.ts";
+import { todayIso, type StoredNote } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
 import { SortRunMenu } from "./sort-run-menu.tsx";
+import { SortRunDateStep } from "./sort-run-date-step.tsx";
 
 export interface SortRunRow {
   path: string;
@@ -18,11 +19,13 @@ export interface SortRunRow {
 }
 
 export interface SortRunActions {
-  sortToGuess: (row: SortRunRow, guess: StoredNote) => void;
-  pick: (row: SortRunRow, pick: SubjectPick) => void;
+  sortToGuess: (row: SortRunRow, guess: StoredNote, when: string) => void;
+  pick: (row: SortRunRow, pick: SubjectPick, when: string) => void;
   remove: (row: SortRunRow) => void;
   details: (row: SortRunRow) => void;
 }
+
+type SortTarget = { guess: StoredNote } | { pick: SubjectPick };
 
 interface BodyProps {
   rows: SortRunRow[];
@@ -35,11 +38,13 @@ interface BodyProps {
 function SortRunBody({ rows, notes, subjects, actions, finish }: BodyProps) {
   const [index, setIndex] = useState(0);
   const [step, setStep] = useState<"menu" | "pick">("menu");
+  const [target, setTarget] = useState<SortTarget | null>(null);
   const liveNotes = useNotes() ?? notes;
   const row = rows[index];
   const guess = row ? bestHome(liveNotes, row.text, row.serverInto) : undefined;
 
   function advance() {
+    setTarget(null);
     if (index + 1 < rows.length) {
       setIndex(index + 1);
       setStep("menu");
@@ -59,13 +64,27 @@ function SortRunBody({ rows, notes, subjects, actions, finish }: BodyProps) {
   }
 
   if (!row) return null;
+  if (target)
+    return (
+      <SortRunDateStep
+        now={todayIso()}
+        onBack={() => setTarget(null)}
+        onPick={(when) =>
+          then((r) =>
+            "guess" in target
+              ? actions.sortToGuess(r, target.guess, when)
+              : actions.pick(r, target.pick, when),
+          )
+        }
+      />
+    );
   if (step === "pick")
     return (
       <SubjectPickerBody
         title={copy.sort.pickSubject}
         items={subjects}
         onBack={() => setStep("menu")}
-        onPick={(picked) => then((r) => actions.pick(r, picked))}
+        onPick={(pick) => setTarget({ pick })}
       />
     );
   return (
@@ -74,7 +93,7 @@ function SortRunBody({ rows, notes, subjects, actions, finish }: BodyProps) {
       guess={guess}
       position={index + 1}
       total={rows.length}
-      onGuess={() => guess && then((r) => actions.sortToGuess(r, guess))}
+      onGuess={() => guess && setTarget({ guess })}
       onElse={() => setStep("pick")}
       onSkip={skip}
       onDetails={() => {

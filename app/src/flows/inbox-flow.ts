@@ -64,20 +64,21 @@ export function sortedIntoPick(
   item: StoredNote,
   notes: StoredNote[],
   pick: SubjectPick,
+  when?: string,
 ): Promise<boolean> {
-  if ("note" in pick) return sortedInto(item, pick.note);
+  if ("note" in pick) return sortedInto(item, pick.note, when);
   const same = sameSubject(notes, pick.type, pick.name);
-  if (same) return sortedInto(item, same);
+  if (same) return sortedInto(item, same, when);
   return saveFlow(
-    () => queueSortNew(item.path, pick.type, pick.name, "someday"),
+    () => queueSortNew(item.path, pick.type, pick.name, when ?? "someday"),
     copy.sort.addedTo(pick.name),
     true,
   );
 }
 
-export function sortedInto(item: StoredNote, into: StoredNote): Promise<boolean> {
+export function sortedInto(item: StoredNote, into: StoredNote, when?: string): Promise<boolean> {
   return saveFlow(
-    () => queueSort(item.path, into.path, "someday"),
+    () => queueSort(item.path, into.path, when ?? "someday"),
     filedToast(into, captureText(item.body)),
     true,
   );

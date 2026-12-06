@@ -15,5 +15,4 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| T2d | Tests: Find opens with `?q=#word` typed (`app/test/screens/find/`), and `openNoteOptions` in `flows/note-tags-flow.ts` calls `openEditor`, `requestAdd({ into })` and `deleteNote` then `back()` | Small | none |
 | T4 | Old tags (frontmatter `tags:`, tags picked at add): read as tags, or rewrite once with `brain migrate` | Small | owner yes |

@@ -134,6 +134,7 @@ describe("Inbox guess from the server", () => {
     await waitFor(() => expect(serverGuesses().size).toBe(2));
     const user = await openRow(WAX);
     await user.click(await screen.findByText(copy.sort.sortTo("Garage")));
+    await user.click(await screen.findByText(copy.common.tomorrow));
 
     expect(await screen.findByText(copy.sort.sortTo("Cycling"))).toBeInTheDocument();
     expect(screen.getByText(/2 of 2/)).toBeInTheDocument();

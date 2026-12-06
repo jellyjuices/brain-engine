@@ -1,12 +1,27 @@
 import "fake-indexeddb/auto";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
-import { tagNoteTo } from "@/flows/note-tags-flow.ts";
+import { openNoteOptions, tagNoteTo } from "@/flows/note-tags-flow.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { list, remove } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { note, unlockTestVault } from "../helpers.ts";
+
+const openEditor = vi.hoisted(() => vi.fn());
+const requestAdd = vi.hoisted(() => vi.fn());
+const deleteNote = vi.hoisted(() => vi.fn());
+const back = vi.hoisted(() => vi.fn());
+const noteOptionsSheet = vi.hoisted(() => vi.fn());
+
+vi.mock("@/flows/edit-flow.ts", () => ({ openEditor }));
+vi.mock("@/components/add-panel/add-request.ts", () => ({ requestAdd }));
+vi.mock("@/flows/delete-note-flow.ts", () => ({ deleteNote }));
+vi.mock("@/lib/platform/router.ts", async (original) => {
+  const mod = await original<typeof import("@/lib/platform/router.ts")>();
+  return { ...mod, back };
+});
+vi.mock("@/components/note-options-sheet/note-options-sheet.tsx", () => ({ noteOptionsSheet }));
 
 const shed = note("projects/garden-shed.md", "Cedar lasts longer than pine. #wood\n", {
   title: "Garden shed",
@@ -49,5 +64,32 @@ describe("tagging a note", () => {
   it("sends nothing when the tags are the same", async () => {
     await tagNoteTo(shed, ["wood", "garden"]);
     expect(bodies("/api/tags")).toEqual([]);
+  });
+});
+
+describe("openNoteOptions menu answers", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    deleteNote.mockResolvedValue(true);
+  });
+
+  it.each([
+    ["edit", openEditor, [shed.path]],
+    ["add", requestAdd, [{ into: shed.path }]],
+    ["delete", deleteNote, [shed]],
+  ])("the %s answer calls its action", async (kind, action, args) => {
+    noteOptionsSheet.mockResolvedValue({ kind });
+
+    await openNoteOptions(shed);
+
+    expect(action).toHaveBeenCalledWith(...args);
+  });
+
+  it("delete goes back once the note is gone", async () => {
+    noteOptionsSheet.mockResolvedValue({ kind: "delete" });
+
+    await openNoteOptions(shed);
+
+    expect(back).toHaveBeenCalledOnce();
   });
 });

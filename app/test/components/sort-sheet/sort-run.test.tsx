@@ -65,14 +65,25 @@ describe("sort run sheet", () => {
     expect(screen.getByText(/Suggested sort · 1 of 3/)).toBeInTheDocument();
   });
 
-  it("moves to the next row after a sort to the guess", async () => {
+  it("shows the date step after a sort to the guess", async () => {
     const { user } = await openRun();
 
     await tap(user, copy.sort.sortTo("Cycling"));
 
+    expect(actions.sortToGuess).not.toHaveBeenCalled();
+    expect(screen.getByText(copy.sort.pickDate)).toBeInTheDocument();
+  });
+
+  it("moves to the next row after picking a date from the date step", async () => {
+    const { user } = await openRun();
+
+    await tap(user, copy.sort.sortTo("Cycling"));
+    await tap(user, copy.common.tomorrow);
+
     expect(actions.sortToGuess).toHaveBeenCalledWith(
       rows[0],
       expect.objectContaining({ path: cycling.path }),
+      expect.any(String),
     );
     expect(screen.getByText("Hang the shelf")).toBeInTheDocument();
     expect(screen.getByText(/Suggested sort · 2 of 3/)).toBeInTheDocument();
@@ -102,18 +113,28 @@ describe("sort run sheet", () => {
     await tap(user, copy.sort.skip);
     await tap(user, copy.sort.skip);
 
-    expect(screen.getByText("3 of 3")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: copy.sort.pickSubject })).toBeInTheDocument();
+    expect(screen.getByText("Polish the rim")).toBeInTheDocument();
+    expect(screen.queryByText(/Suggested sort/)).toBeNull();
   });
 
-  it("picks a subject inside the same sheet, then goes on to the next row", async () => {
+  it("goes to the date step after a subject pick", async () => {
     const { user } = await openRun();
 
     await tap(user, copy.sort.somewhereElse);
     await tap(user, /Garage/);
 
-    expect(screen.getAllByRole("dialog")).toHaveLength(1);
-    expect(actions.pick).toHaveBeenCalledWith(rows[0], { note: garage });
+    expect(actions.pick).not.toHaveBeenCalled();
+    expect(screen.getByText(copy.sort.pickDate)).toBeInTheDocument();
+  });
+
+  it("moves to the next row after picking a date from the date step after a subject pick", async () => {
+    const { user } = await openRun();
+
+    await tap(user, copy.sort.somewhereElse);
+    await tap(user, /Garage/);
+    await tap(user, copy.common.tomorrow);
+
+    expect(actions.pick).toHaveBeenCalledWith(rows[0], { note: garage }, expect.any(String));
     expect(screen.getByText("Hang the shelf")).toBeInTheDocument();
   });
 
@@ -124,6 +145,7 @@ describe("sort run sheet", () => {
 
     await tap(user, copy.sort.somewhereElse);
     await tap(user, /Garage/);
+    await tap(user, copy.common.tomorrow);
 
     expect(await screen.findByText(copy.sort.sortTo("Garage"))).toBeInTheDocument();
   });
@@ -131,7 +153,9 @@ describe("sort run sheet", () => {
   it("closes at once after the last sort, with no check", async () => {
     const { user, isClosed } = await openRun();
     await tap(user, copy.sort.sortTo("Cycling"));
+    await tap(user, copy.common.tomorrow);
     await tap(user, copy.sort.sortTo("Garage"));
+    await tap(user, copy.common.tomorrow);
     await tap(user, copy.inbox.archive);
 
     expect(isClosed()).toBe(true);
@@ -142,6 +166,7 @@ describe("sort run sheet", () => {
     const { user, isClosed } = await openRun();
     await tap(user, copy.sort.skip);
     await tap(user, copy.sort.sortTo("Garage"));
+    await tap(user, copy.common.tomorrow);
     await tap(user, copy.inbox.archive);
 
     await waitFor(() => expect(isClosed()).toBe(true));

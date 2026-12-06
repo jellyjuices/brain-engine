@@ -35,6 +35,7 @@ export const sort = {
   addNotesTo: (name: string) => `Add notes to ${name}?`,
   alreadyName: (name: string) => `To-dos and notes that already name ${name}.`,
   addCount: (count: number, name: string) => `Add ${count} to ${name}`,
+  pickDate: "When?",
   skip: "Skip",
   progress: (position: number, total: number) => `${position} of ${total}`,
   todo: "to-do",

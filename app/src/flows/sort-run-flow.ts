@@ -23,15 +23,15 @@ export async function sortInbox(
   const subjects = await noteItems((n) => SUBJECT_TYPES.includes(n.type ?? ""));
   let picks: Promise<void> = Promise.resolve();
   await sortRunSheet(rows, notes, subjects, {
-    sortToGuess: (row, guess) => {
+    sortToGuess: (row, guess, when) => {
       const item = byPath.get(row.path);
-      if (item) void sortedInto(item, guess);
+      if (item) void sortedInto(item, guess, when);
     },
-    pick: (row, pick) => {
+    pick: (row, pick, when) => {
       const item = byPath.get(row.path);
       if (item)
         picks = picks.then(async () => {
-          await sortedIntoPick(item, await allNotes(), pick);
+          await sortedIntoPick(item, await allNotes(), pick, when);
         });
     },
     remove: (row) => {
