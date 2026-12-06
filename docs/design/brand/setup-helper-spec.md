@@ -23,7 +23,7 @@ The mock is [setup-helper.html](setup-helper.html). It is one file with no build
 | `POST /setup/answers` | Takes the answers (below), checks them against a schema and returns `ok` |
 | `GET /setup/preview` | The real To-dos screen, as in `lab.html?view=screen`. The page sends it the dials with `postMessage` |
 
-4. After `POST /setup/answers` the server prints the answers as JSON on stdout and stops. `setup.sh` reads them, makes the folder and the config, runs `ops/phone.sh` if asked, and writes `me/look.json`.
+4. After `POST /setup/answers` the server prints the answers as JSON on stdout and stops. `setup.sh` reads them, makes the folder and the config, runs the Cloudflare setup if asked (see "Reach it from outside"), and writes `me/look.json`.
 5. If the owner closes the tab, the server stops after 30 minutes with no request. `setup.sh` then falls back to the terminal questions.
 
 ### The folder picker
@@ -41,15 +41,75 @@ The tick box "Make a new folder called “brain” in it" stays on by default. W
 ```json
 {
   "folder": "~/brain",
-  "phone": false,
-  "localModel": true,
+  "outside": { "phone": true, "mcp": true, "domain": "example.com", "email": "owner@example.com" },
   "quiz": { "5": 0, "6": 1, "7": "skip" },
   "temperament": "owl",
-  "look": { "version": 1, "brand": { "name": "Ottilie", "glyph": "lobes", "lookName": "Ube Halaya" }, "palette": { "accent": { "hue": 268, "chroma": 1.3 }, "neutralHue": 268 }, "radius": { "step": 4 }, "shape": { "set": "today", "softness": 6 }, "type": { "display": "hedvig" }, "mode": "auto" }
+  "look": { "version": 1, "brand": { "name": "Ottilie", "glyph": "lobes", "lookName": "Ube Ice Cream" }, "palette": { "accent": { "hue": 268, "chroma": 1.3 }, "neutralHue": 268 }, "radius": { "step": 4 }, "shape": { "set": "today", "softness": 6 }, "type": { "display": "hedvig" }, "mode": "auto" }
 }
 ```
 
-`look` is the full look pack from [looks-spec.md](looks-spec.md). `setup.sh` writes it as is. `quiz` and `temperament` go to the log only. Nothing else keeps them.
+`look` is the full look pack from [looks-spec.md](looks-spec.md). `setup.sh` writes it as is. `quiz` and `temperament` go to the log only. Nothing else keeps them. `outside.domain` and `outside.email` go to `~/.config/brain/web.env`, never to the repo.
+
+## Reach it from outside: the private MCP door
+
+Status: proposal. The owner settles it with the engine project manager and adds it to the roadmap. The mock still shows the old steps 2 and 3.
+
+### Why
+
+Intake goes through the owner's own AI app, not a local model. The brain already has an MCP server at `/mcp` inside `brain serve`, with an agent token and a rate limit of 120 calls a minute. Any app that speaks MCP (a desktop chat app, a coding agent, a chat app on a phone) can then add to the brain and sort intake with its own model. The owner needs no model on the home server and no extra hardware.
+
+### What changes in the helper
+
+Steps 2 and 3 become one Cloudflare part. They share one account, one tunnel and one domain, so the helper asks for them once.
+
+| # | Screen | Answers | Sets |
+| --- | --- | --- | --- |
+| 2 | Reach your brain from your other devices? | 1 The app and my AI app · 2 Only my AI app · 3 Not now | `outside.phone`, `outside.mcp` |
+| 3 | Connect Cloudflare | Only when step 2 is not "Not now". A domain field, an email field ("Only this email can open the door"), and "Log in to Cloudflare", which runs `cloudflared tunnel login` and opens the Cloudflare page | `outside.domain`, `outside.email` |
+
+"Not now" keeps the brain on this computer only. Settings can turn the door on later. The local model question leaves the helper. A local model stays possible as a job ([local-models.md](../local-models.md)), set up by hand.
+
+The last screen gets one more part when the MCP door is on: "Add <name> to your AI app". It shows the door address and a "Copy" button, and a short line per common app on where to paste it. It never shows the agent token on screen after this one time.
+
+### How it stays private
+
+Three locks, each enough to stop a stranger alone:
+
+1. **No open port.** `cloudflared` makes an outbound tunnel. The home server takes no inbound connection.
+2. **Cloudflare Access.** The door has its own host, `brain-mcp.<domain>`, apart from the app host. A Cloudflare Access app covers that host. Its one rule lets in only `outside.email`. An agent that cannot do the Access login in a browser uses an Access service token (`CF-Access-Client-Id` and `CF-Access-Client-Secret` headers).
+3. **The agent token.** `brain serve` still checks the agent token on every `/mcp` call, with the rate limit. Settings can make a new token or revoke it ([routes/agent.ts](../../../engine/src/interface/routes/agent.ts)). A revoked token stops at once.
+
+The tunnel sends only `/mcp` on the door host. Every other path gets 404 at the edge:
+
+```yaml
+ingress:
+  - hostname: brain-mcp.<domain>
+    path: ^/mcp
+    service: http://127.0.0.1:8787
+  - hostname: brain-mcp.<domain>
+    service: http_status:404
+  - hostname: brain-mac.<domain>
+    service: http://127.0.0.1:8787
+  - service: http_status:404
+```
+
+### What the Cloudflare setup does
+
+Today `ops/go-live.sh` makes the tunnel, the DNS record and the Worker, and the owner runs it by hand. With the door, one script does both parts, in this order. Each part runs only if its answer is yes, and each is safe to run again.
+
+1. Tunnel `brain` and its credentials (today's step).
+2. DNS: `brain-mac.<domain>` for the app, `brain-mcp.<domain>` for the door.
+3. Access app on `brain-mcp.<domain>` with the one-email rule, and one service token. Through the Cloudflare API with a token the owner makes with only the Access and DNS rights.
+4. `~/.config/brain/cloudflared.yml` with the ingress above.
+5. A new agent token in `~/.config/brain/agent-token`.
+6. The Worker and the app build, only when `outside.phone` is yes. The owner runs the deploy part. An agent never does.
+
+### Open questions for the engine project manager
+
+- Some MCP apps want OAuth from the server. Can Cloudflare Access act as the OAuth sign-in for the door, so the owner signs in once and needs no token in the app? [UNCERTAIN: which apps and which Cloudflare plan support this today; check before the build.]
+- Do the door and the app share one tunnel (above) or get two?
+- Does the Worker's own relay to the home server move behind Access too, or keep `SERVER_TOKEN`?
+- The tunnel check from outside (R1) should cover the door: no token gives 401, no Access login gives 403, a revoked token stops at once.
 
 ## Look and motion (L10a)
 
@@ -71,8 +131,8 @@ The tick box "Make a new folder called “brain” in it" stays on by default. W
 | --- | --- | --- | --- |
 | 0 | intro | "Nobody lives here yet." Begin | |
 | 1 | folder | Where should your notes live? Folder picker | `folder` |
-| 2 | choice | Set up the phone app now? | `phone` |
-| 3 | choice | Sort with a local model? | `localModel` |
+| 2 | choice | Reach your brain from your other devices? | `outside.phone`, `outside.mcp` |
+| 3 | cloudflare | Connect Cloudflare (skipped on "Not now") | `outside.domain`, `outside.email` |
 | 4 | interlude | "That was the dull part." Ask me. The mood layer starts | |
 | 5 to 12 | quiz | Eight questions about the owner (below) | temperament |
 | 13 | name | Last one. What will you call your brain? (12 letters at most) | `brand.name` |
@@ -118,22 +178,22 @@ Each temperament can reach 6 points or more, so each one can win. Keep the point
 - "Open <name>" sends the answers and opens the app.
 - "Change it myself" opens the dials in two columns: colour (hue), shape softness (0 to 10), corners (0 to 5), shapes (Stones, Keys, Burrs), title font (Librarian, Till receipt, Fridge letters, Car manual), light or dark (Follow this device, Light, Dark) and the name. The real To-dos screen changes as each dial moves.
 
-Look names by accent hue (OKLCH):
+Look names by accent hue (OKLCH). The rule: a food or drink most people know or can picture, often from another country, named for its colour. One fun word is good (Ube, Yuzu, Matcha). A made-up word or a dish name only a few people know is not (Halaya, Posset, Kulfi).
 
 | Hue below | Names |
 | --- | --- |
-| 20 | Raspberry Kulfi, Rose Lassi, Strawberry Mochi, Pink Peppercorn |
-| 45 | Blood Orange Spritz, Pomegranate Molasses, Paprika and Salt, Campari Soda |
+| 20 | Raspberry Ripple, Strawberry Mochi, Rose Lemonade, Pink Peppercorn |
+| 45 | Blood Orange Soda, Pomegranate Punch, Smoked Paprika, Cherry Cola |
 | 75 | Tangerine Dream, Honey Butter Oats, Apricot Jam, Saffron Rice, Dulce de Leche |
-| 105 | Yuzu Sorbet, Lemon Posset, Turmeric Milk, Pastel de Nata |
-| 135 | Olive Oil Cake, Pistachio Gelato, Lime Leaf, Green Olive Brine |
-| 165 | Matcha Latte, Pandan Cake, Moroccan Mint Tea, Shiso Leaf |
-| 200 | Celadon Bowl, Mint Chip, Jade Oolong, Sea Grape |
-| 235 | Butterfly Pea Tea, Cornflower Milk, Blue Curaçao, Glacier Water |
-| 265 | Blueberry Kefir, Blue Corn Tortilla, Indigo Batik, Bilberry Pie |
-| 300 | Ube Halaya, Taro Bubble Tea, Lavender Shortbread, Violet Pastille |
-| 335 | Plum Wine, Hibiscus Agua Fresca, Beetroot Latte, Black Grape Soda |
-| 360 | Guava Paste, Rhubarb Fool, Dragon Fruit Bowl, Pink Lemonade |
+| 105 | Yuzu Sorbet, Lemon Meringue, Banana Bread, Turmeric Latte |
+| 135 | Pistachio Gelato, Key Lime Pie, Olive Oil Cake, Green Apple |
+| 165 | Matcha Latte, Pandan Cake, Mint Tea, Cucumber Soda |
+| 200 | Mint Chip, Spearmint Gum, Sea Salt Taffy, Peppermint Cream |
+| 235 | Butterfly Pea Tea, Blue Raspberry, Blue Slushie, Blue Curaçao |
+| 265 | Blueberry Pie, Blueberry Muffin, Blue Corn Chips, Blackcurrant Jam |
+| 300 | Ube Ice Cream, Taro Bubble Tea, Lavender Shortbread, Grape Soda |
+| 335 | Plum Wine, Hibiscus Tea, Beetroot Latte, Black Cherry Soda |
+| 360 | Guava Juice, Rhubarb Crumble, Dragon Fruit, Pink Lemonade |
 
 ## What the mock fakes
 
@@ -141,6 +201,7 @@ Look names by accent hue (OKLCH):
 - "Open <name>" does nothing. The real one posts the answers.
 - The phone preview is `lab.html?view=screen`. The real one is `GET /setup/preview`, built from the app's parts with `lookVars` from `app/tokens/look.ts` (L4).
 - The light or dark dial does not change the preview yet.
+- Steps 2 and 3 still ask the old phone and local model questions. The real ones follow "Reach it from outside".
 
 ## Build notes
 

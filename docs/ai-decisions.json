@@ -245,6 +245,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/design/brand/setup-helper-spec.md", "docs/roadmap/looks.md"]
+    },
+    {
+      "id": 25,
+      "date": "2026-12-06",
+      "by": "Claude (lead)",
+      "area": "looks",
+      "decision": "Proposal in the setup helper spec: the MCP door gets its own host behind Cloudflare Access (one email) with the agent token as a second lock, and the tunnel sends only /mcp on that host. The setup helper asks one Cloudflare question for the app and the door, and the local model question leaves it.",
+      "why": "The owner wants intake through an MCP app, not a local model, on a private tunnel that shares the Cloudflare setup. A separate host lets Access guard the door without changing how the app reaches the home server.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/brand/setup-helper-spec.md"]
     }
   ]
 }
