@@ -4,6 +4,18 @@ import { areaColours } from "./areas.ts";
 const ramp = (v: string[]) =>
   Object.fromEntries(v.map((hex, i) => [String((i + 1) * 100), hex])) as Record<string, string>;
 
+const seafoamRamp = ramp([
+  "#D4F2EA",
+  "#A7E8D6",
+  "#86D9C6",
+  "#5FC4B0",
+  "#3FA893",
+  "#2A8C7A",
+  "#1C6659",
+  "#123F37",
+  "#0F1A17",
+]);
+
 export const color = {
   neutral: {
     0: "#FFFFFF",
@@ -19,17 +31,8 @@ export const color = {
       "#0E1111",
     ]),
   },
-  seafoam: ramp([
-    "#D4F2EA",
-    "#A7E8D6",
-    "#86D9C6",
-    "#5FC4B0",
-    "#3FA893",
-    "#2A8C7A",
-    "#1C6659",
-    "#123F37",
-    "#0F1A17",
-  ]),
+  accent: seafoamRamp,
+  seafoam: seafoamRamp,
   amber: ramp([
     "#F6E1C2",
     "#F0CE9C",
