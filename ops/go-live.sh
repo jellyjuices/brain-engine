@@ -23,19 +23,15 @@ say "Tunnel brain ($ID)"
 # 2. The Mac's name points at the tunnel.
 cloudflared tunnel route dns --overwrite-dns brain "$MAC_HOST" >/dev/null
 say "$MAC_HOST points at the tunnel"
+if [ -n "${MCP_HOST:-}" ]; then
+  cloudflared tunnel route dns --overwrite-dns brain "$MCP_HOST" >/dev/null
+  say "$MCP_HOST points at the tunnel"
+fi
 
 # 3. The tunnel settings, read by the launchd job.
 umask 077
 mkdir -p "$HOME/.config/brain"
-cat > "$CONF" <<YML
-tunnel: $ID
-credentials-file: $HOME/.cloudflared/$ID.json
-
-ingress:
-  - hostname: $MAC_HOST
-    service: http://127.0.0.1:8787
-  - service: http_status:404
-YML
+"$HERE/tunnel-config.sh" > "$CONF"
 chmod 600 "$CONF"
 say "Tunnel settings in $CONF"
 

@@ -5,6 +5,11 @@ tunnel: brain
 credentials-file: /Users/<you>/.cloudflared/<TUNNEL-ID>.json
 
 ingress:
+  - hostname: brain-mcp.<domain>
+    path: ^/mcp
+    service: http://127.0.0.1:8787
+  - hostname: brain-mcp.<domain>
+    service: http_status:404
   - hostname: brain-mac.<domain>
     service: http://127.0.0.1:8787
   - service: http_status:404
