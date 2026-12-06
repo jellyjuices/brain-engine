@@ -10,7 +10,7 @@ import { resetServerGuesses, serverGuesses } from "@/lib/sync/server-guesses.ts"
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { copy } from "@/content/index.ts";
-import { unlockTestVault, note } from "../../helpers.ts";
+import { unlockTestVault, note, tapWhenReady } from "../../helpers.ts";
 import { capture, emptyOutbox } from "../../found-helpers.ts";
 
 const WAX_PATH = "inbox/2026-11-25-0910-wax-the-old-frame.md";
@@ -133,8 +133,8 @@ describe("Inbox guess from the server", () => {
     render(<InboxScreen />);
     await waitFor(() => expect(serverGuesses().size).toBe(2));
     const user = await openRow(WAX);
-    await user.click(await screen.findByText(copy.sort.sortTo("Garage")));
-    await user.click(await screen.findByText(copy.common.tomorrow));
+    await tapWhenReady(user, copy.sort.sortTo("Garage"));
+    await tapWhenReady(user, copy.common.tomorrow);
 
     expect(await screen.findByText(copy.sort.sortTo("Cycling"))).toBeInTheDocument();
     expect(screen.getByText(/2 of 2/)).toBeInTheDocument();

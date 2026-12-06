@@ -1,5 +1,6 @@
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { vi } from "vitest";
+import { expect, vi } from "vitest";
 import type { StoredNote } from "@/lib/notes/model.ts";
 
 export function note(
@@ -90,4 +91,13 @@ export function fakeTimeouts() {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   vi.stubGlobal("jest", { advanceTimersByTime: vi.advanceTimersByTime });
   return userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+}
+
+export async function tapWhenReady(
+  user: ReturnType<typeof userEvent.setup>,
+  name: string | RegExp,
+) {
+  const button = await screen.findByRole("button", { name });
+  await waitFor(() => expect(screen.getByRole("dialog")).toHaveStyle({ pointerEvents: "auto" }));
+  await user.click(button);
 }
