@@ -223,6 +223,28 @@
       "rank": "high",
       "told_owner": true,
       "links": ["docs/design/brand/setup-helper.html", "docs/roadmap/looks.md"]
+    },
+    {
+      "id": 23,
+      "date": "2026-12-06",
+      "by": "Claude (lead)",
+      "area": "looks",
+      "decision": "The setup helper picks the look by points, not by direct questions. Eight questions add points to eight temperaments, and the winner gives a fixed recipe of hue, softness, corners, shape set and title font. The points live as data in setup/quiz.ts, and the answers JSON carries the full look pack.",
+      "why": "The owner asked for a personality test like the Pokémon one, not questions about colours or shapes. Points as data keep a later change to one file.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/brand/setup-helper-spec.md", "docs/design/brand/setup-helper.html"]
+    },
+    {
+      "id": 24,
+      "date": "2026-12-06",
+      "by": "Claude (lead)",
+      "area": "looks",
+      "decision": "brain setup gets a token-checked POST /setup/pick-folder route that opens the system folder dialog (osascript on macOS, zenity on Linux) and falls back to a text field.",
+      "why": "The owner asked for a folder picker. A browser page cannot read a real folder path, so the local server opens the dialog for it.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/brand/setup-helper-spec.md", "docs/roadmap/looks.md"]
     }
   ]
 }

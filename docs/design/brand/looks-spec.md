@@ -9,7 +9,7 @@ Each owner runs their own brain, so each brain can look a little different. A **
 | File | What it shows |
 | --- | --- |
 | [lab.html](lab.html) | Built from the real parts in `app/src`. Shapes with a softness dial, three shape sets, five looks on the real To-dos screen, and a mixer. Source and build: [lab/](lab/) |
-| [setup-helper.html](setup-helper.html) | The one-time desktop setup helper. Add `#step-6`, `#step-10` or `#step-10-open` (dials open) to the address to jump ahead |
+| [setup-helper.html](setup-helper.html) | The one-time desktop setup helper. Add `#step-5`, `#step-14` or `#step-14-open` (dials open) to the address to jump ahead. Spec: [setup-helper-spec.md](setup-helper-spec.md) |
 | [brand-guidelines.html](brand-guidelines.html) | Juice's first draft of the mark (two lobes in a shape) and the colour story. Its Inbox screen is not the app. Use it only for the mark |
 
 Open a file in a browser. Rebuild the lab after a change in `app/src`: `node docs/design/brand/lab/build.mjs`.
@@ -75,7 +75,7 @@ One JSON file, `me/look.json` in the brain folder. The brain's git keeps its his
 ```json
 {
   "version": 1,
-  "brand": { "name": "Ottilie", "glyph": "lobes", "lookName": "The Scrappy Key Jangler" },
+  "brand": { "name": "Ottilie", "glyph": "lobes", "lookName": "Honey Butter Oats" },
   "palette": { "accent": { "hue": 62, "chroma": 1.3 }, "neutralHue": 62 },
   "radius": { "step": 1 },
   "shape": { "set": "polygons", "softness": 2 },
@@ -97,51 +97,9 @@ One JSON file, `me/look.json` in the brain folder. The brain's git keeps its his
 
 ## The setup helper
 
-A separate, one-time flow on a desktop screen. It is not part of the phone app.
+A one-time flow on the desktop of the home server, started by `ops/setup.sh` through `brain setup`. It asks the setup questions, then eight questions about the owner, like a personality test. The answers pick one of eight temperaments, and each temperament gives a look. At the end the owner sees the real To-dos screen in that look, with a look name from its colour, and can change any dial. It writes `me/look.json` and never comes back. Settings has "Look" for later changes.
 
-- It runs once, on the computer that will be the home server, when the owner runs `ops/setup.sh`.
-- It is desktop only: 1280 px wide or more. On a small screen it shows one line: "Open this on the computer that runs setup."
-- `setup.sh` starts it with `brain setup`, a small server on `127.0.0.1` that stops when the helper ends. It hands the answers back to `setup.sh`, which makes the folder and the config. Then it writes `me/look.json`.
-- It never comes back. Settings has "Look" for later changes.
-
-The look: a dark ground with the app's own grain noise and nothing else. The questions sit in the centre, with no box, in a typewriter face that types itself out. Buttons are plain, with number keys 1 to 4. After question 4, a second layer of grain in the light colour the owner picked drifts slowly across the screen. At the end the text moves left and the real To-dos screen appears in the new look.
-
-| # | Question | Sets |
-| --- | --- | --- |
-| 1 | Where should your notes live? (`~/brain`) | Brain folder |
-| 2 | Set up the phone app now? | Runs `ops/phone.sh` or skips it |
-| 3 | Sort with a local model? | Home helper on or off |
-| 4 | It is late. One light is still on in the house. What colour is it? | Accent and grey tint |
-| 5 | You find a box of old notes. What are the edges like? | Softness and corners |
-| 6 | What is in your coat pocket right now? | Shape set |
-| 7 | Whose handwriting do you read without trying? | Display font |
-| 8 | When will you come here most? | Mode |
-| 9 | It needs a name. What will you call it? | Name |
-
-Every look question can be left as it is. A skipped dial keeps the Seafoam value.
-
-### The last screen
-
-- It says "This is <name>." and gives the look a name from its accent colour: a food or drink of that colour, often from another country, such as "Tangerine Dream", "Yuzu Sorbet" or "Ube Halaya". "Another name" picks the next name of the same colour. When the owner moves the light colour dial, the name follows. The name is saved as `brand.lookName`.
-- "Change it myself" opens the dials: light colour (hue), shape softness (0 to 10), corners (0 to 5), shapes, title font and name. The real To-dos screen changes as each dial moves.
-- "Open <name>" saves the pack and opens the app.
-
-Look names by accent hue (OKLCH):
-
-| Hue below | Names |
-| --- | --- |
-| 20 | Raspberry Kulfi, Rose Lassi, Strawberry Mochi, Pink Peppercorn |
-| 45 | Blood Orange Spritz, Pomegranate Molasses, Paprika and Salt, Campari Soda |
-| 75 | Tangerine Dream, Honey Butter Oats, Apricot Jam, Saffron Rice, Dulce de Leche |
-| 105 | Yuzu Sorbet, Lemon Posset, Turmeric Milk, Pastel de Nata |
-| 135 | Olive Oil Cake, Pistachio Gelato, Lime Leaf, Green Olive Brine |
-| 165 | Matcha Latte, Pandan Cake, Moroccan Mint Tea, Shiso Leaf |
-| 200 | Celadon Bowl, Mint Chip, Jade Oolong, Sea Grape |
-| 235 | Butterfly Pea Tea, Cornflower Milk, Blue Curaçao, Glacier Water |
-| 265 | Blueberry Kefir, Blue Corn Tortilla, Indigo Batik, Bilberry Pie |
-| 300 | Ube Halaya, Taro Bubble Tea, Lavender Shortbread, Violet Pastille |
-| 335 | Plum Wine, Hibiscus Agua Fresca, Beetroot Latte, Black Grape Soda |
-| 360 | Guava Paste, Rhubarb Fool, Dragon Fruit Bowl, Pink Lemonade |
+Full spec, with the questions, the points, the routes and the folder picker: [setup-helper-spec.md](setup-helper-spec.md).
 
 ## What this changes in the intent
 
