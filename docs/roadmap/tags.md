@@ -15,4 +15,4 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| T4 | Old tags (frontmatter `tags:`, tags picked at add): read as tags, or rewrite once with `brain migrate` | Small | owner yes |
+| T4 | Old tags (frontmatter `tags:`, tags picked at add): read as tags, or rewrite once with `brain migrate` | Small | owner choice C |

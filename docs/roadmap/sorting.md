@@ -17,5 +17,6 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| S5 | Hit-rate check on the real brain | Small | owner runs it |
-| S7 | Shared core: raise `MIN_NAME` in `engine/shared/sort/names.ts` from 2 to 3, to match the app chips | Small | owner yes |
+| S5 | Hit-rate check on the real brain | Small | owner task F |
+| S7 | Shared core: raise `MIN_NAME` in `engine/shared/sort/names.ts` from 2 to 3, to match the app chips | Small | owner choice H |
+| S8 | App: Delete on a filed fact or feeling line. `POST /api/delete-line` is live and the app does not call it. Add the queued write and the row action, with the Undo toast, the way Move does on the to-do sheet | Small | none |

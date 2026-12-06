@@ -60,7 +60,7 @@ The tab bar is **To-dos · Goals · + · Find · Brain**.
 4. **Interrupted flows resume.** The owner can pick up any add, sort or builder where they left it.
 5. **Only real dates on Today.** A to-do with no date never shows as due.
 6. **Only the words are required.** Date, subject, people and goal are optional on a to-do.
-7. **No set habit.** No daily sort, no weekly or scheduled review, no streaks. Look-back is on demand.
+7. **No set habit.** No daily sort, no weekly or set review, no streaks. Look-back is on demand.
 8. **Calm on the eyes.** Quiet UI. Colour only where it carries meaning.
 
 ### Look
@@ -78,7 +78,7 @@ add, done, move, delete, find, to-do, note, subject, goal, decision, sort, view,
 
 A resource is a file or a long pasted text the owner adds. Never call it an upload or a file on screen.
 
-Never absorb, triage, loop or outcome.
+Never absorb, triage, loop, outcome, drop, park or schedule.
 
 ### System
 

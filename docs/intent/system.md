@@ -37,4 +37,3 @@ The owner, on any device. Also the agents that read and write the brain for them
 - The notes' git history is their backup. It stays private and local on the server. The notes have no GitHub or other remote, no off-site backup, no backup folders, no archive copies of work docs.
 - A superseded doc is deleted, not kept.
 - The owner is the only user. There is no live state to protect during changes.
-- Order of work: align these docs, then a migration plan, then docs, restructure and cleanup, then the UI last.

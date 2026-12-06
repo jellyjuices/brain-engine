@@ -5,6 +5,7 @@ import { type Note, titleOf, today } from "../core/notes.ts";
 import { loadAll, writeAtomic, writeNote } from "../core/files.ts";
 import { findNote } from "../reports/find.ts";
 import { guessKind, knownNames, namesIn, secondMentions } from "../reports/mentions.ts";
+import { lowerWords } from "../reports/names.ts";
 import { change } from "../todos/undo.ts";
 
 const SESSION_FILE = ".reports/intake-session.json";
@@ -68,7 +69,8 @@ export function intakePrompts(root: string, text: string, notes = loadAll(root))
   const again = secondMentions(root, text, notes);
   const againKeys = new Set(again.map((m) => key(m.name)));
   const offers = again.filter((m) => !session.offered.includes(key(m.name))).map((m) => ({ name: m.name, prompt: `${m.name} came up again. Make a note?`, kind: m.suggest }));
-  const unknown = [...new Set(namesIn(text))].filter((n) => !known.has(key(n)) && !againKeys.has(key(n)) && !session.asked.includes(key(n)));
+  const lower = lowerWords([...notes.map((n) => n.body), text]);
+  const unknown = [...new Set(namesIn(text, lower))].filter((n) => !known.has(key(n)) && !againKeys.has(key(n)) && !session.asked.includes(key(n)));
   const ask = unknown[0] ? { name: unknown[0], question: questionFor(unknown[0], text), kind: guessKind(unknown[0]) ?? "" } : undefined;
   writeSession(root, { ...session, asked: ask ? [...session.asked, key(ask.name)] : session.asked, offered: [...session.offered, ...offers.map((o) => key(o.name))] });
   return { ask, offers };

@@ -44,5 +44,5 @@ The owner, before they meet someone, when they weigh a client, when they want th
 - Related also holds the links of the subject's own events, so a visit's background notes (like the health history) show on the person's card.
 - In History, the subject's own note and its events count whole. Any other note counts only the lines that link to the subject.
 - Find picks the subject a search is about: an exact title or slug first, then a title that holds every word. Ties go to who and what before doing and knowing: Person, Group, Place, Thing, Topic, Project, Event, Note, Area, Lens.
-- No scheduled review, no streaks, no missed-day counts.
+- No set review, no streaks, no missed-day counts.
 - The archive holds every finished note and stays searchable.

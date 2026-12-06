@@ -1,40 +1,49 @@
 # Roadmap
 
-Updated 2026-12-04. The map of what is left to build. Each track has one file in [roadmap/](roadmap/) with its "Done when" checks and its steps. Open a track file only when you work on that track. The intent for every part is in [intent/](intent/README.md). When the roadmap and the intent disagree, the intent wins.
+Updated 2026-12-05. The map of what is left to build. Each track has one file in [roadmap/](roadmap/) with its "Done when" checks and its steps. Open a track file only when you work on that track. The intent for every part is in [intent/](intent/README.md). When the roadmap and the intent disagree, the intent wins.
 
 ## Tracks
 
 | Track | Goal | Open steps | State |
 | --- | --- | --- | --- |
-| [P: Polish](roadmap/polish.md) | The owner trusts the app on a low-energy day | P5, P16, P17, P21, P22, P24, P25 | P24 and P25 (delete with links) in the Qwen queue |
-| [S: Sorting](roadmap/sorting.md) | Sorting happens for the owner, who can see and fix it | S5, S7 | Delete line route landed; the app does not use it yet |
-| [T: Tags](roadmap/tags.md) | Light labels across the brain | T4 | T4 waits on the owner's yes |
-| [U: Screens](roadmap/screens.md) | Each tab does what its intent says | U1 to U6 | After I, Q and O. U2 is now Brain tab and Settings only |
-| [R: Remote work](roadmap/remote.md) | Intake and long jobs from any device, no Claude | R1, R3c, R4, R5, R6 | Waits on owner task A and owner go |
-| [E: Engine upkeep](roadmap/engine.md) | No dead code, no skipped or flaky tests | E11 to E14 | Small fixes, any time |
-| [I: Resources](roadmap/resources.md) | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox | I1 to I8 | Approved 2026-12-04. Has the resource page part of R4 |
-| [Q: Ask the brain](roadmap/query.md) | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks | Q1 to Q11 | Approved 2026-12-04. Has S6 (as Q11) and the Find part of U2 |
-| [O: To-do order](roadmap/order.md) | The owner gives a to-do a priority, and lists sort by it as well as by date | O1 to O7 | Approved 2026-12-04, with the `· priority high/low` token |
-| [X: Outside sources](roadmap/outside.md) | A link from another tool (Figma, Slack, Meet) becomes a note or to-do that links back. MVP is an agent skill | X1 to X6 | Approved 2026-12-04 |
-| [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other | N1 to N6 | Specs written 2026-12-05. Waits on the owner's yes |
-| [H: Easy setup](roadmap/setup.md) | A new owner pulls the repo and it sets itself up, with little tech knowledge | H1 to H11 | Approved 2026-12-04 |
+| [P: Polish](roadmap/polish.md) | The owner trusts the app on a low-energy day | P5, P16, P17, P21, P22, P24, P25 | P24 in the Qwen queue, P25 after it. P5 and P22 wait on D and E |
+| [S: Sorting](roadmap/sorting.md) | Sorting happens for the owner, who can see and fix it | S5, S7, S8 | S8 is ready. S5 and S7 wait on F and H |
+| [T: Tags](roadmap/tags.md) | Light labels across the brain | T4 | Waits on C |
+| [E: Engine upkeep](roadmap/engine.md) | No dead code, no skipped or flaky tests | E11 to E17 | E14 in the Qwen queue. E12, E13 and E17 are ready. E16 waits on I |
+| [I: Resources](roadmap/resources.md) | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox | I1 to I8 | I1 and I2 are ready |
+| [Q: Ask the brain](roadmap/query.md) | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks | Q1 to Q11 | Q1, Q5 and Q11 are ready |
+| [O: To-do order](roadmap/order.md) | The owner gives a to-do a priority, and lists sort by it as well as by date | O1 to O7 | O1 is ready |
+| [X: Outside sources](roadmap/outside.md) | A link from another tool (Figma, Slack, Meet) becomes a note or to-do that links back. MVP is an agent skill | X1 to X6 | X1 is ready |
+| [H: Easy setup](roadmap/setup.md) | A new owner pulls the repo and it sets itself up, with little tech knowledge | H1 to H11 | H1 to H5 are ready |
+| [U: Screens](roadmap/screens.md) | Each tab does what its intent says | U1 to U6 | After I, Q, O and X |
+| [R: Remote work](roadmap/remote.md) | Intake and long jobs from any device, no Claude | R1, R3c, R4, R5, R6 | Waits on A and G |
+| [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other | N1 to N8 | Waits on B |
 
 ## Next, in order
 
-1. Now: P24, then P25 (in the Qwen queue). With them: E14 flaky tests, P21.
-2. Input and find: I1, I2, Q1, Q2, O1 to O3, P23 to P25. The mock steps (I3, Q3, O4) go to the owner. Then the rest of I, Q and O.
-3. X1 to X3, then X4 to X6.
-4. U1 to U4, then E, then R1 when the owner says go. R4 after owner task A.
-5. U6, goals rethought, last.
-6. V2.
+1. In the Qwen queue: P24, E14. Then P25, on P24's branch.
+2. Ready, no owner input: I1, I2, O1 to O3, Q1, Q2, Q5, Q11, X1. Then the small ones: P16, P17, P21, S8, E12, E13, E17.
+3. The mock steps I3, Q3 and O4 go to the owner. Then the rest of I, Q and O.
+4. X2 to X6.
+5. U1 to U5. R1 on the owner's go. R4 after owner task A.
+6. N, after the owner answers B.
+7. U6, goals rethought, last. Then V2.
 
 H runs alongside: H1 to H5 first (Small, `ops/` only), whenever the queue is free.
 
 ## For the owner
 
-| # | Task | Unblocks |
+| # | Task or choice | Unblocks |
 | --- | --- | --- |
 | A | Local model setup: another agent builds it. When it is done, give the harness and model details | R4, R3c |
+| B | Mindset gets its own lens: yes or no ([me-and-intake.md](intent/me-and-intake.md) open question 1) | N1, then all of N |
+| C | Old tags (frontmatter `tags:`): read them as tags, or rewrite them once with `brain migrate` | T4 |
+| D | Say where a note can go when it moves | P22 |
+| E | List what looks off on a small screen | P5 |
+| F | Run the hit-rate check on the real brain | S5 |
+| G | Say go for the tunnel check from outside | R1 |
+| H | A subject name of 2 letters stops matching: yes or no | S7 |
+| I | A list in `me/settings.yaml` of words that are never subjects: yes or no | E16 |
 
 ## V2
 
@@ -46,8 +55,7 @@ Start only after every track above.
 
 ## Rules
 
-- Builders: Qwen builds every step through `jelly task` (`fast-coder` for Small, `thinking-coder` for Medium and Large). Claude plans, reviews and lands. Claude builds only if Qwen fails and the owner says so.
+- How work moves (builders, briefs, review, merge, what waits for the owner): `~/.claude/playbook/workflow.md`. How to read and update this map: the `roadmap` skill.
+- Qwen presets: `fast-coder` for Small, `thinking-coder` for Medium. Split a Large step before you brief it.
 - Easy setup, always: a step that adds a dependency, a config value or a job also updates `ops/setup.sh`, so a new owner gets it with no extra step.
-- Delete a step the moment it lands, and update its row above. Delete a track file and its row when every "Done when" line is true.
-- Keep this file under 60 lines and each track file under 60 lines. No story of what was done. Git keeps the history.
-- The track file format and how to brief a builder from it: the `roadmap` skill.
+- Keep this file and each track file under 60 lines. No story of what was done. Git keeps the history.

@@ -22,7 +22,7 @@
 
 ## User
 
-The owner, when they have the energy to reflect. Never on a schedule.
+The owner, when they have the energy to reflect. Never at a set time.
 
 ## Constraints
 

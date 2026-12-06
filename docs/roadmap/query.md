@@ -31,15 +31,13 @@
 | Q1 | `engine/shared/ask/question.ts`: `readQuestion(q)` returns `{ isQuestion, kind, terms }` by rules, English, no model. `findRoute` in `routes/reads.ts` searches on `terms` | Small | none |
 | Q2 | `engine/shared/ask/digest.ts`: `buildDigest(hits, card)` keeps up to 8 dated lines, newest first, each with `path`, `line`, `date`, `origin`. Route `GET /api/ask?q=` (tool `ask`, MCP yes) in new `routes/ask.ts`, row in `routes/table.ts`. Returns `{ question, card?, lines, model: null }` | Medium | Q1 |
 | Q3 | `design-mock`: the Ask block in Find, the "What changed" view, the "Not what I think now" sheet, helper off and on | Medium | owner checks the mock |
-| Q4 | App: `app/src/screens/find/ask-block.tsx` shows the digest when `isQuestion`. It takes the Find part of U2. `AnswerRow` stays for plain searches | Medium | Q2, Q3 |
+| Q4 | App: `app/src/screens/find/ask-block.tsx` shows the digest when `isQuestion`. `AnswerRow` stays for plain searches | Medium | Q2, Q3 |
 | Q5 | `engine/shared/ask/changes.ts`: `buildChanges(history)` and `originOf(line)` (a `· by <model>` tail is Helper, a link into `sources/` is File, else You). Route `GET /api/changes?path=` uses `cardHistory` from `engine/src/reports/card-parts.ts` with no slice. Returns `{ lines, since, after }` | Medium | none |
 | Q6 | App: the "What changed" view, opened from a subject page and from the Ask block. Months, origin marks, the count after the owner's last line | Medium | Q3, Q5 |
-| Q7 | App: "Not what I think now" opens the add sheet with About what set to the subject and When set to today. It adds a new dated line and the old line stays (owner said yes). It saves through `POST /api/add`. No new route | Small | Q6 |
+| Q7 | App: "Not what I think now" opens the add sheet with About what set to the subject and When set to today. It adds a new dated line and the old line stays. It saves through `POST /api/add`. No new route | Small | Q6 |
 | Q8 | `engine/src/helper/ask.ts`: `answerQuestion(root, lines)` calls `ask()` with `{ answer, cites }`, `think: false`, temperature 0.2. A guard rejects any cite not in `lines`. `POST /api/ask/answer` (owner only, hidden from MCP) starts it. `GET /api/ask/answer?id=` reads it from one in-memory slot. Busy when a job works. Needs `keep_alive` "2m" | Medium | Q2 |
-| Q9 | App: the "Get an answer" button under the digest, shown only when the helper is on. A model answer runs only on a tap on "Get an answer" (owner said yes). Polls every 2 s while working. A failure leaves the digest | Small | Q4, Q8 |
+| Q9 | App: the "Get an answer" button under the digest, shown only when the helper is on. A model answer runs only on that tap. Polls every 2 s while working. A failure leaves the digest | Small | Q4, Q8 |
 | Q10 | A short model summary of "What changed", same guard, from the Q5 lines only. `POST /api/changes/answer` | Medium | Q6, Q8 |
-| Q11 | Meaning search on a device (S6 moves here). Real `embedQuery` with Transformers.js, same model and query prefix as the server. Move the prefix from `engine/src/core/embed.ts` to `engine/shared/search/` | Medium | none |
+| Q11 | Meaning search on a device. Real `embedQuery` with Transformers.js, same model and query prefix as the server. Move the prefix from `engine/src/core/embed.ts` to `engine/shared/search/` | Medium | none |
 
 **Index:** no new index. Vectors for new lines come from `brain index` (daily). Until then a new line is found by words only. A stronger embedding model would force a rebuild and break device parity, so it waits ([local-models.md](../design/local-models.md)). The model loads on a tap and Ollama unloads it after 2 minutes, so the idle cost is zero.
-
-**Moves:** S6 moves here as Q11. U2 keeps the Brain tab and Settings, and its Find part moves to Q4.

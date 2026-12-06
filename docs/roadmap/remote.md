@@ -21,8 +21,8 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| R1 | Tunnel check from outside | Small | owner says go |
-| R3c | A model per job: a small model kept loaded for quick jobs, the large one loaded on demand for split and enrich. Config lines, not code | Small | owner yes |
-| R4 | Intake in the app, on server steps. Steps 7 and 8 of [jobs-spec.md](../design/jobs-spec.md). The resource page states moved to track I | Large | owner task A |
+| R1 | Tunnel check from outside | Small | owner go G |
+| R3c | A model per job: a small model kept loaded for quick jobs, the large one loaded on demand for split and enrich. Config lines, not code | Small | owner task A |
+| R4 | Intake in the app, on server steps. Steps 7 and 8 of [jobs-spec.md](../design/jobs-spec.md). The resource page states are I6 | Large | owner task A |
 | R5 | Remove `brain intake` and `brain thread`. Update `AGENTS.md`, `brain-cli.md`, CLI help; run `brain migrate` | Small | R4 |
 | R6 | Start the server on demand (optional) | Medium | owner wants it |

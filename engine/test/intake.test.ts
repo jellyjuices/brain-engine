@@ -238,6 +238,19 @@ test("an unknown name gets one question per session, and a role is never guessed
   assert.equal(existsSync(join(root, "people", "omar.md")), false);
 });
 
+const commonWordCases = [
+  { name: "a common word that starts a sentence gets no question", answer: "Work life balance is a mess.", asked: undefined },
+  { name: "a feeling word the owner also writes in lower case gets no question", answer: "Perfectionism shows up when I am tired. I hate my perfectionism.", asked: undefined },
+  { name: "a real name that starts a sentence still gets a question", answer: "Omar called about work.", asked: "Omar" },
+];
+
+for (const c of commonWordCases)
+  test(c.name, () => {
+    const root = fixture();
+    subjectNote(root, "projects/acme.md", "Project", "Acme", "- 2026-11-05 · The work at Acme is steady.\n");
+    assert.equal(intakePrompts(root, c.answer).ask?.name, c.asked);
+  });
+
 test("a fixture intake session makes a relation and nothing lands in inbox", () => {
   const root = fixture();
   process.env.BRAIN_TODAY = "2026-11-05";
