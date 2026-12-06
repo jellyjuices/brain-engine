@@ -256,6 +256,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/design/brand/setup-helper-spec.md"]
+    },
+    {
+      "id": 26,
+      "date": "2026-12-06",
+      "by": "Claude (lead), from a Claude builder",
+      "area": "P: Polish",
+      "decision": "brain serve now reads a JSON body on DELETE. DELETE /api/notes/<path> with { links: true } also removes the links to the note from other notes, in the same undo entry.",
+      "why": "The server read no body on DELETE, so the links flag could never arrive. A DELETE with no body still reads as {}, so a plain delete works as before.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/interface/server.ts", "engine/src/interface/routes/notes.ts"]
     }
   ]
 }

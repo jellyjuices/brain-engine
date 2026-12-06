@@ -41,6 +41,20 @@ function kindOf(note: Note, line: string, target: string): ReferenceKind | null 
   return extractLinks(note.path, line).includes(target) ? "inline" : null;
 }
 
+const LEADING_LINK_PART = new RegExp(` ${LINK_PART.source}`, "g");
+const MD_LINK = /\[([^\]]*)\]\(([^)\s]+)\)/g;
+
+function pointsAt(notePath: string, link: string, target: string): boolean {
+  return extractLinks(notePath, link)[0] === target;
+}
+
+export function unlinkLine(line: string, kind: ReferenceKind, notePath: string, target: string): string | null {
+  if (kind === "relation") return null;
+  const to = withMd(target);
+  const withoutParts = kind === "link" ? line.replace(LEADING_LINK_PART, (all, link: string) => (pointsAt(notePath, link, to) ? "" : all)) : line;
+  return withoutParts.replace(MD_LINK, (all, words: string) => (pointsAt(notePath, all, to) ? words : all));
+}
+
 export function referencesTo(root: string, notes: Note[], path: string): ReferencesResult {
   const target = withMd(path);
   const relations = new Map<string, Set<number>>();
