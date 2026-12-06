@@ -177,7 +177,7 @@
       "decision": "A brain's look is one JSON token pack at me/look.json in the brain folder, served by brain serve at /api/look (mcp: false). The app applies it at run time as CSS variables. The build writes the manifest and icons from it, so the home screen icon changes after the next deploy.",
       "why": "Each owner runs their own copy, so the look belongs to the brain and its git history. Run-time variables let Settings change the look at once with no rebuild.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/design/brand/looks-spec.md", "docs/roadmap/looks.md"]
     },
     {
@@ -188,7 +188,7 @@
       "decision": "settings.md no longer says 'no theme settings'. The look is now the one style setting, picked by a setup quiz and changed in Settings. V3 in the roadmap V2 list is replaced by track L.",
       "why": "The owner asked for brains that look different per owner, with a setup quiz. The intent must change before the code.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/intent/settings.md", "docs/roadmap.md"]
     },
     {
