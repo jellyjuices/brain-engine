@@ -3,13 +3,23 @@ import { parseEvery } from "./every.ts";
 export const SEP = " · ";
 const OUTCOMES = ["today", "someday", "waiting"] as const;
 const LINK_KEYS = ["with", "re", "toward"] as const;
-const VALUE_KEYS = [...LINK_KEYS, "due", "every", "done", "about", "by", "from"] as const;
+const VALUE_KEYS = [
+  ...LINK_KEYS,
+  "due",
+  "every",
+  "priority",
+  "done",
+  "about",
+  "by",
+  "from",
+] as const;
 const BARE_KEYS = [...OUTCOMES, "dropped", "check"] as const;
 
 export type Outcome = (typeof OUTCOMES)[number];
 export type LinkKey = (typeof LINK_KEYS)[number];
 export type ValueKey = (typeof VALUE_KEYS)[number];
 export type BareKey = (typeof BARE_KEYS)[number];
+export type Priority = "high" | "low";
 export type KnownToken = { key: ValueKey; value: string } | { key: BareKey };
 export type UnknownToken = { raw: string };
 export type Token = KnownToken | UnknownToken;
@@ -35,6 +45,10 @@ function isRule(value: string) {
   return parseEvery(`every ${value}`) !== null;
 }
 
+function isPriority(value: string): value is Priority {
+  return value === "high" || value === "low";
+}
+
 function hasWords(value: string) {
   return value.trim() !== "";
 }
@@ -46,6 +60,7 @@ const VALID: Record<ValueKey, (value: string) => boolean> = {
   due: isDate,
   done: isDate,
   every: isRule,
+  priority: isPriority,
   about: hasWords,
   by: hasWords,
   from: isLink,

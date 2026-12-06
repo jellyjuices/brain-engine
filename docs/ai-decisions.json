@@ -168,6 +168,83 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/intent/helpers.md", "docs/intent/README.md"]
+    },
+    {
+      "id": 18,
+      "date": "2026-12-06",
+      "by": "Claude (lead)",
+      "area": "looks",
+      "decision": "A brain's look is one JSON token pack at me/look.json in the brain folder, served by brain serve at /api/look (mcp: false). The app applies it at run time as CSS variables. The build writes the manifest and icons from it, so the home screen icon changes after the next deploy.",
+      "why": "Each owner runs their own copy, so the look belongs to the brain and its git history. Run-time variables let Settings change the look at once with no rebuild.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/brand/looks-spec.md", "docs/roadmap/looks.md"]
+    },
+    {
+      "id": 19,
+      "date": "2026-12-06",
+      "by": "Claude (lead)",
+      "area": "intent",
+      "decision": "settings.md no longer says 'no theme settings'. The look is now the one style setting, picked by a setup quiz and changed in Settings. V3 in the roadmap V2 list is replaced by track L.",
+      "why": "The owner asked for brains that look different per owner, with a setup quiz. The intent must change before the code.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/intent/settings.md", "docs/roadmap.md"]
+    },
+    {
+      "id": 20,
+      "date": "2026-12-06",
+      "by": "Claude (lead)",
+      "area": "looks",
+      "decision": "Semantic roles will point at a color-accent ramp, every radius at one --radius-scale, and parts at shape roles (shape-mark, shape-badge) instead of named shapes. Area hues stay the same in every look.",
+      "why": "Today 14 roles name seafoam and five parts name a shape, so a new look would touch many files. With roles, a look is data only.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/brand/looks-spec.md", "app/tokens/semantic.ts"]
+    },
+    {
+      "id": 21,
+      "date": "2026-12-06",
+      "by": "Claude (lead)",
+      "area": "looks",
+      "decision": "Shapes will come from a recipe (star, polygon or points) plus a softness value that rounds every corner, in three sets. The look pack gets shape.set and shape.softness, and type holds only the display font: body and number fonts never change. The Seafoam look keeps today's exact shapes. looks.html and setup-quiz.html are deleted; lab.html replaces them.",
+      "why": "The owner wants harder and softer versions of the shapes and no redesign of the app. Fixed polygons cannot change softness, and the old looks changed too much.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/brand/lab/shape-gen.ts", "docs/design/brand/looks-spec.md"]
+    },
+    {
+      "id": 22,
+      "date": "2026-12-06",
+      "by": "Claude (lead)",
+      "area": "looks",
+      "decision": "The setup helper is a separate one-time desktop page. ops/setup.sh starts it with a new brain setup command on 127.0.0.1, which returns the answers and writes me/look.json. The terminal questions stay as the fallback.",
+      "why": "The owner said the setup flow is a one-time helper and always desktop. setup.sh already asks the folder, phone and helper questions, so the page takes over those and adds the look.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/brand/setup-helper.html", "docs/roadmap/looks.md"]
+    },
+    {
+      "id": 23,
+      "date": "2026-12-06",
+      "by": "Claude (lead)",
+      "area": "looks",
+      "decision": "The setup helper picks the look by points, not by direct questions. Eight questions add points to eight temperaments, and the winner gives a fixed recipe of hue, softness, corners, shape set and title font. The points live as data in setup/quiz.ts, and the answers JSON carries the full look pack.",
+      "why": "The owner asked for a personality test like the Pokémon one, not questions about colours or shapes. Points as data keep a later change to one file.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/brand/setup-helper-spec.md", "docs/design/brand/setup-helper.html"]
+    },
+    {
+      "id": 24,
+      "date": "2026-12-06",
+      "by": "Claude (lead)",
+      "area": "looks",
+      "decision": "brain setup gets a token-checked POST /setup/pick-folder route that opens the system folder dialog (osascript on macOS, zenity on Linux) and falls back to a text field.",
+      "why": "The owner asked for a folder picker. A browser page cannot read a real folder path, so the local server opens the dialog for it.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/brand/setup-helper-spec.md", "docs/roadmap/looks.md"]
     }
   ]
 }
