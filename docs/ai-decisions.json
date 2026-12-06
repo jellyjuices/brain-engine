@@ -210,7 +210,7 @@
       "decision": "Shapes will come from a recipe (star, polygon or points) plus a softness value that rounds every corner, in three sets. The look pack gets shape.set and shape.softness, and type holds only the display font: body and number fonts never change. The Seafoam look keeps today's exact shapes. looks.html and setup-quiz.html are deleted; lab.html replaces them.",
       "why": "The owner wants harder and softer versions of the shapes and no redesign of the app. Fixed polygons cannot change softness, and the old looks changed too much.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/design/brand/lab/shape-gen.ts", "docs/design/brand/looks-spec.md"]
     },
     {
@@ -221,7 +221,7 @@
       "decision": "The setup helper is a separate one-time desktop page. ops/setup.sh starts it with a new brain setup command on 127.0.0.1, which returns the answers and writes me/look.json. The terminal questions stay as the fallback.",
       "why": "The owner said the setup flow is a one-time helper and always desktop. setup.sh already asks the folder, phone and helper questions, so the page takes over those and adds the look.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/design/brand/setup-helper.html", "docs/roadmap/looks.md"]
     }
   ]
