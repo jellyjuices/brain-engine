@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1440" />
+<title>Brain · first setup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  @property --mood-h { syntax: "<number>"; inherits: true; initial-value: 280; }
+  :root {
+    --ground: #0e1011;
+    --bone: #ece9e1;
+    --quiet: #8b8f91;
+    --line: #2f3436;
+    --lamp: #ece9e1;
+    --mood-h: 280;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='0' intercept='1'/%3E%3CfeFuncG type='linear' slope='0' intercept='1'/%3E%3CfeFuncB type='linear' slope='0' intercept='1'/%3E%3CfeFuncA type='table' tableValues='0 0 0.09 0.18'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --grain-big: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.4 0 0 0 -1.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    transition: --mood-h 2.4s ease;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--ground);
+    color: var(--bone);
+    font-family: "Courier Prime", "Courier New", monospace;
+    overflow: hidden;
+    min-width: 1280px;
+  }
+
+  .mood {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 80% 70% at 50% 55%, oklch(0.32 0.075 var(--mood-h)) 0%, oklch(0.22 0.045 var(--mood-h)) 55%, oklch(0.16 0.025 var(--mood-h)) 100%);
+    opacity: 0;
+    transition: opacity 2.4s ease;
+  }
+  body.is-fun .mood { opacity: 1; animation: pulse 7s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 0.72; } 50% { opacity: 1; } }
+
+  .grain, .tint {
+    position: fixed;
+    inset: -220px;
+    pointer-events: none;
+    animation: drift 46s linear infinite;
+  }
+  .grain { background: var(--grain); }
+  @keyframes drift { from { transform: translate(0, 0); } to { transform: translate(200px, 120px); } }
+  .tint {
+    background: var(--lamp);
+    opacity: 0;
+    -webkit-mask-image: var(--grain), var(--grain-big);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+    -webkit-mask-size: 200px 200px, 900px 900px;
+    transition: opacity 2.4s ease, background 1.2s ease;
+  }
+  body.is-clear .tint { opacity: 0.8; }
+
+  .progress { position: fixed; left: 0; right: 0; top: 0; height: 3px; background: rgba(236, 233, 225, 0.08); z-index: 6; }
+  .progress span { display: block; height: 100%; width: 0; background: var(--bone); transition: width 0.6s ease; }
+
+  .voice {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 600px;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 5;
+    transition: left 1.6s ease, transform 1.6s ease;
+  }
+  body.is-clear .voice { left: 140px; transform: translate(0, -50%); text-align: left; }
+  .kicker { font-size: 13px; color: var(--quiet); margin-bottom: 18px; letter-spacing: 0.04em; min-height: 18px; }
+  body.is-fun .kicker, body.is-fun .hint { color: rgba(236, 233, 225, 0.62); }
+  .say { font-size: 28px; line-height: 1.32; min-height: 74px; white-space: pre-wrap; }
+  .say .caret { display: inline-block; width: 0.55em; height: 1em; background: var(--bone); vertical-align: -0.12em; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .hint { font-size: 15px; line-height: 1.5; color: var(--quiet); margin-top: 14px; min-height: 22px; }
+  .answers { display: flex; flex-direction: column; gap: 8px; margin: 26px auto 0; width: 460px; }
+  body.is-clear .answers { margin-left: 0; }
+  .answers > button {
+    font: inherit;
+    font-size: 17px;
+    color: var(--bone);
+    background: rgba(14, 16, 17, 0.28);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 11px 14px;
+    min-height: 46px;
+    cursor: pointer;
+    text-align: left;
+  }
+  body.is-fun .answers > button { border-color: rgba(236, 233, 225, 0.22); }
+  .answers > button:hover, .answers > button:focus-visible, .answers > button.is-picked { border-color: var(--bone); outline: none; }
+  .answers > button.is-picked { background: rgba(236, 233, 225, 0.1); }
+  .answers kbd { font: inherit; color: var(--quiet); margin-right: 12px; }
+  .answers > .go { background: var(--bone); color: var(--ground); border-color: var(--bone); font-weight: 700; text-align: center; }
+  .link { font: inherit; font-size: 14px; color: var(--quiet); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
+  .link:hover { color: var(--bone); }
+  .answers > .link { min-height: 0; border: 0; background: none; padding: 6px 0; align-self: center; text-align: center; }
+  body.is-clear .answers > .link { align-self: flex-start; }
+
+  .nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 30px; }
+  body.is-clear .nav { justify-content: flex-start; }
+  .arrow {
+    width: 44px; height: 44px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--bone);
+    cursor: pointer;
+  }
+  body.is-fun .arrow { border-color: rgba(236, 233, 225, 0.25); }
+  .arrow:hover:not(:disabled), .arrow:focus-visible { border-color: var(--bone); outline: none; }
+  .arrow:disabled { opacity: 0.25; cursor: default; }
+  .arrow svg { width: 18px; height: 18px; }
+  .step-count { font-size: 13px; color: var(--quiet); min-width: 64px; text-align: center; }
+  body.is-fun .step-count { color: rgba(236, 233, 225, 0.62); }
+
+  .folder { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  .folder-field { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 3px; padding: 6px 6px 6px 14px; }
+  .folder-field svg { width: 18px; height: 18px; color: var(--quiet); flex: none; }
+  .folder-field code { flex: 1; font: inherit; font-size: 16px; }
+  .folder-field button:focus-visible { outline: none; border-color: var(--bone); }
+  .folder-field button { font: inherit; font-size: 15px; color: var(--bone); background: rgba(236, 233, 225, 0.08); border: 1px solid var(--line); border-radius: 3px; padding: 8px 12px; cursor: pointer; }
+  .folder-sheet { display: none; border: 1px solid var(--line); border-radius: 3px; background: #15181a; padding: 6px; }
+  .folder-sheet.is-open { display: block; }
+  .folder-sheet button { display: flex; width: 100%; align-items: center; gap: 10px; font: inherit; font-size: 15px; color: var(--bone); background: none; border: 0; border-radius: 2px; padding: 9px 10px; cursor: pointer; text-align: left; }
+  .folder-sheet button:hover, .folder-sheet button.is-on { background: rgba(236, 233, 225, 0.08); }
+  .folder-sheet small { margin-left: auto; color: var(--quiet); font-size: 13px; }
+  .folder-new { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--quiet); }
+  .folder-new input { accent-color: var(--bone); }
+
+  .type-line { font-size: 15px; color: var(--quiet); margin: 2px 0 4px; }
+  .type-line strong { color: var(--bone); }
+  .look-name { font-size: 15px; color: var(--quiet); margin: 10px 0 6px; }
+  .look-name strong { display: block; font-size: 26px; color: var(--lamp); font-weight: 700; margin: 4px 0 2px; transition: color 1.2s ease; }
+
+  .refine { display: none; grid-template-columns: 1fr 1fr; gap: 14px 28px; margin-top: 18px; width: 660px; text-align: left; }
+  .refine.is-open { display: grid; }
+  .refine label, .refine .group { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: rgba(236, 233, 225, 0.62); }
+  .refine input[type="range"] { width: 100%; accent-color: var(--bone); }
+  .refine input[type="text"] { font: inherit; font-size: 16px; color: var(--bone); background: transparent; border: 1px solid rgba(236, 233, 225, 0.22); border-radius: 3px; padding: 8px 10px; }
+  .refine .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .refine .pills button { font: inherit; font-size: 14px; color: var(--bone); background: transparent; border: 1px solid rgba(236, 233, 225, 0.22); border-radius: 3px; padding: 6px 10px; cursor: pointer; }
+  .refine .pills button.is-on { border-color: var(--bone); background: rgba(236, 233, 225, 0.1); }
+
+  .reveal {
+    position: absolute;
+    right: 140px;
+    top: 50%;
+    width: 312px;
+    height: 608px;
+    margin-top: -324px;
+    border-radius: 34px;
+    overflow: hidden;
+    border: 1px solid rgba(236, 233, 225, 0.2);
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 2s ease 0.6s, transform 2s ease 0.6s;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .reveal iframe { width: 390px; height: 760px; border: 0; transform: scale(0.8); transform-origin: 0 0; }
+  body.is-clear .reveal { opacity: 1; transform: none; pointer-events: auto; }
+  .caption { position: absolute; right: 140px; top: 50%; margin-top: 300px; width: 312px; font-size: 12px; color: rgba(236, 233, 225, 0.62); text-align: center; opacity: 0; transition: opacity 2s ease 1.6s; }
+  body.is-clear .caption { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .grain, .tint, .say .caret { animation: none; }
+    body.is-fun .mood { animation: none; opacity: 0.9; }
+  }
+</style>
+</head>
+<body>
+  <div class="mood" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="tint" aria-hidden="true"></div>
+  <div class="progress" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="100"><span id="bar"></span></div>
+
+  <section class="voice" aria-live="polite">
+    <p class="kicker" id="kicker"></p>
+    <p class="say" id="say"></p>
+    <p class="hint" id="hint"></p>
+    <div class="answers" id="answers"></div>
+    <div class="refine" id="refine"></div>
+    <div class="nav">
+      <button class="arrow" id="prev" type="button" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="step-count" id="stepCount"></span>
+      <button class="arrow" id="next" type="button" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
+
+  <div class="reveal" id="reveal"><iframe id="phone" title="Your brain" src="lab.html?view=screen"></iframe></div>
+  <p class="caption" id="caption"></p>
+
+<script>
+(function () {
+  var SOFT_STEPS = [];
+  for (var s0 = 0; s0 <= 10; s0++) SOFT_STEPS.push(+(0.015 + s0 * 0.0285).toFixed(4));
+  var CORNER_STEPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5];
+  var FONTS = [["Librarian", undefined], ["Till receipt", '"Space Mono", monospace'], ["Fridge letters", '"Fredoka", sans-serif'], ["Car manual", '"Barlow Condensed", sans-serif']];
+  var SETS = [["Stones", "today"], ["Keys", "polygons"], ["Burrs", "stars"]];
+  var MODES = [["Follow this device", "auto"], ["Light", "light"], ["Dark", "dark"]];
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var TYPES = {
+    owl: { name: "Night Owl", hue: 268, soft: 6, corner: 4, shapes: "today", font: 0, about: "{n} is awake when the house is quiet. It keeps the thoughts that turn up late, and gives them time." },
+    lark: { name: "Early Bird", hue: 92, soft: 3, corner: 2, shapes: "polygons", font: 3, about: "{n} starts before everyone else. It likes a clear list and a clean start." },
+    keeper: { name: "Keeper", hue: 62, soft: 7, corner: 5, shapes: "today", font: 2, about: "{n} keeps things. Old notes, odd tickets, the recipe with the stain: it finds a place for all of them." },
+    tinker: { name: "Tinkerer", hue: 190, soft: 1, corner: 1, shapes: "polygons", font: 1, about: "{n} takes things apart to see how they work. It likes notes that do a job." },
+    dream: { name: "Daydreamer", hue: 350, soft: 9, corner: 5, shapes: "stars", font: 2, about: "{n} thinks in pictures and side roads. It joins ideas that do not seem to fit." },
+    plan: { name: "Planner", hue: 245, soft: 0, corner: 0, shapes: "polygons", font: 3, about: "{n} likes a plan with times in it. It puts each thing where it goes." },
+    roam: { name: "Wanderer", hue: 145, soft: 5, corner: 3, shapes: "stars", font: 0, about: "{n} goes out to find out. It keeps the notes from the walk, not the map." },
+    spark: { name: "Spark", hue: 28, soft: 2, corner: 2, shapes: "stars", font: 1, about: "{n} answers first and checks later. It likes things quick and bright." },
+  };
+  var ORDER = ["owl", "lark", "keeper", "tinker", "dream", "plan", "roam", "spark"];
+
+  var NAMES = [
+    [20, ["Raspberry Kulfi", "Rose Lassi", "Strawberry Mochi", "Pink Peppercorn"]],
+    [45, ["Blood Orange Spritz", "Pomegranate Molasses", "Paprika and Salt", "Campari Soda"]],
+    [75, ["Tangerine Dream", "Honey Butter Oats", "Apricot Jam", "Saffron Rice", "Dulce de Leche"]],
+    [105, ["Yuzu Sorbet", "Lemon Posset", "Turmeric Milk", "Pastel de Nata"]],
+    [135, ["Olive Oil Cake", "Pistachio Gelato", "Lime Leaf", "Green Olive Brine"]],
+    [165, ["Matcha Latte", "Pandan Cake", "Moroccan Mint Tea", "Shiso Leaf"]],
+    [200, ["Celadon Bowl", "Mint Chip", "Jade Oolong", "Sea Grape"]],
+    [235, ["Butterfly Pea Tea", "Cornflower Milk", "Blue Curaçao", "Glacier Water"]],
+    [265, ["Blueberry Kefir", "Blue Corn Tortilla", "Indigo Batik", "Bilberry Pie"]],
+    [300, ["Ube Halaya", "Taro Bubble Tea", "Lavender Shortbread", "Violet Pastille"]],
+    [335, ["Plum Wine", "Hibiscus Agua Fresca", "Beetroot Latte", "Black Grape Soda"]],
+    [360, ["Guava Paste", "Rhubarb Fool", "Dragon Fruit Bowl", "Pink Lemonade"]],
+  ];
+
+  var FOLDERS = [["Home", "~"], ["Documents", "~/Documents"], ["Desktop", "~/Desktop"], ["iCloud Drive", "~/Library/Mobile Documents"]];
+
+  var steps = [
+    { kind: "intro", say: "Nobody lives here yet.", hint: "This runs one time, on this computer. It sets up your brain, then it closes.", go: "Begin" },
+    { kind: "folder", say: "Where should your notes live?", hint: "A plain folder of notes. Git keeps its history." },
+    { kind: "choice", say: "Set up the phone app now?", hint: "It needs a Cloudflare account and a domain. You can run ops/phone.sh later.", options: ["Yes, set it up", "Not now"] },
+    { kind: "choice", say: "Sort with a local model?", hint: "The home helper runs on this computer with Ollama. With it off, nothing looks broken.", options: ["Yes, I have Ollama", "Not now"] },
+    { kind: "interlude", fun: true, say: "That was the dull part.", hint: "Now some questions about you. There are no wrong answers. Your answers decide how your brain looks.", go: "Ask me" },
+    { kind: "quiz", fun: true, say: "It is late and the house is quiet. What are you doing?", options: [["Reading one more chapter", { owl: 2 }], ["Asleep, hours ago", { lark: 2 }], ["Taking the toaster apart", { tinker: 2 }], ["Writing tomorrow's list", { plan: 2 }]] },
+    { kind: "quiz", fun: true, say: "A friend asks you to plan a day out. You...", options: [["Book every stop, with times", { plan: 2 }], ["Pick a direction and walk", { roam: 2 }], ["Find the strangest museum in town", { dream: 1, keeper: 1 }], ["Say yes, then decide on the way", { spark: 2 }]] },
+    { kind: "quiz", fun: true, say: "You find a box of old notes. What do you do?", options: [["Read every one, slowly", { owl: 1, keeper: 1 }], ["Keep the box. It is perfect", { keeper: 2 }], ["Throw most of it out", { lark: 1, spark: 1 }], ["Turn the best ones into a collage", { dream: 2 }]] },
+    { kind: "quiz", fun: true, say: "What is in your coat pocket right now?", options: [["A stone from a walk", { roam: 2 }], ["Keys, and only keys", { plan: 1, tinker: 1 }], ["Receipts from last month", { keeper: 2 }], ["A sweet you forgot about", { dream: 1, lark: 1 }]] },
+    { kind: "quiz", fun: true, say: "Someone hands you a map with no names on it.", options: [["You fill in the names yourself", { dream: 2 }], ["You find north and start walking", { roam: 2 }], ["You fold it neatly and keep it", { keeper: 1, plan: 1 }], ["You ask who drew it", { owl: 1, tinker: 1 }]] },
+    { kind: "quiz", fun: true, say: "Whose handwriting do you read without trying?", options: [["A librarian's index cards", { owl: 1, plan: 1 }], ["A friend's postcard", { roam: 1, dream: 1 }], ["A recipe card with a stain on it", { keeper: 2 }], ["Your own, just about", { spark: 1, tinker: 1 }]] },
+    { kind: "quiz", fun: true, say: "It is raining on your day off. You...", options: [["Stay in and bake something", { keeper: 1, lark: 1 }], ["Go out anyway", { roam: 1, spark: 1 }], ["Fix the thing that broke months ago", { tinker: 2 }], ["Watch the rain and do nothing", { owl: 2 }]] },
+    { kind: "quiz", fun: true, say: "Someone asks you a hard question. You...", options: [["Answer at once", { spark: 2 }], ["Think about it for a day", { owl: 1, plan: 1 }], ["Draw it out on paper", { tinker: 1, dream: 1 }], ["Ask a better question back", { roam: 1, lark: 1 }]] },
+    { kind: "name", fun: true, say: "Last one. What will you call your brain?", hint: "Up to 12 letters. It goes on the app icon.", go: "Name it" },
+    { kind: "final", fun: true },
+  ];
+  var QUESTIONS = steps.filter(function (s) { return s.kind !== "intro" && s.kind !== "interlude" && s.kind !== "final"; }).length;
+
+  var answers = { 1: "~/brain" };
+  var at = 0, reached = 0, nameTurn = 0, refineOpen = false;
+  var edits = null;
+  var say = document.getElementById("say"), hint = document.getElementById("hint"), kicker = document.getElementById("kicker");
+  var box = document.getElementById("answers"), refine = document.getElementById("refine");
+  var prev = document.getElementById("prev"), next = document.getElementById("next"), stepCount = document.getElementById("stepCount");
+  var bar = document.getElementById("bar"), frame = document.getElementById("phone"), typing;
+
+  function scores() {
+    var s = {};
+    ORDER.forEach(function (k) { s[k] = 0; });
+    steps.forEach(function (st, i) {
+      if (st.kind !== "quiz" || typeof answers[i] !== "number") return;
+      var pts = st.options[answers[i]][1];
+      for (var k in pts) s[k] += pts[k];
+    });
+    return s;
+  }
+  function leader() {
+    var s = scores(), best = null;
+    ORDER.forEach(function (k) { if (s[k] > 0 && (best === null || s[k] > s[best])) best = k; });
+    return best;
+  }
+  function look() {
+    var t = TYPES[leader() || "owl"];
+    var base = { hue: t.hue, soft: t.soft, corner: t.corner, shapes: t.shapes, display: FONTS[t.font][1], mode: "auto" };
+    if (edits) for (var k in edits) base[k] = edits[k];
+    return base;
+  }
+  function brainName() { return answers[13] || "Brain"; }
+  function lookName() {
+    var h = look().hue;
+    var list = NAMES.filter(function (b) { return h < b[0]; })[0][1];
+    return list[nameTurn % list.length];
+  }
+  function setMood() {
+    var lead = leader();
+    var h = edits && edits.hue !== undefined ? edits.hue : lead ? TYPES[lead].hue : 280;
+    document.documentElement.style.setProperty("--mood-h", h);
+    document.documentElement.style.setProperty("--lamp", "oklch(0.8 0.13 " + h + ")");
+  }
+
+  function type(text, done) {
+    clearTimeout(typing);
+    var i = 0, caret = '<span class="caret"></span>';
+    (function step() {
+      say.innerHTML = text.slice(0, i).replace(/</g, "&lt;") + caret;
+      if (i++ < text.length) typing = setTimeout(step, still ? 0 : 26 + Math.random() * 38);
+      else if (done) done();
+    })();
+  }
+
+  function button(html, cls, onclick) {
+    var b = document.createElement("button");
+    b.type = "button";
+    if (cls) b.className = cls;
+    b.innerHTML = html;
+    b.onclick = onclick;
+    return b;
+  }
+
+  function go(to) {
+    at = Math.max(0, Math.min(steps.length - 1, to));
+    reached = Math.max(reached, at);
+    show();
+  }
+  function answer(value) { answers[at] = value; setMood(); go(at + 1); }
+
+  function chrome(step) {
+    document.body.classList.toggle("is-fun", !!step.fun);
+    document.body.classList.toggle("is-clear", step.kind === "final");
+    var num = steps.slice(0, at + 1).filter(function (s) { return s.kind !== "intro" && s.kind !== "interlude" && s.kind !== "final"; }).length;
+    var counted = step.kind !== "intro" && step.kind !== "interlude" && step.kind !== "final";
+    stepCount.textContent = counted ? num + " of " + QUESTIONS : "";
+    kicker.textContent = step.kind === "intro" ? "First setup" : step.kind === "quiz" || step.kind === "name" ? "About you" : step.kind === "interlude" ? "" : step.kind === "final" ? "" : "Setup";
+    bar.style.width = (at / (steps.length - 1)) * 100 + "%";
+    prev.disabled = at === 0;
+    next.disabled = at >= reached || step.kind === "final";
+    next.hidden = step.kind === "final";
+    stepCount.hidden = step.kind === "final";
+  }
+
+  function show() {
+    var step = steps[at];
+    box.innerHTML = "";
+    hint.textContent = "";
+    refine.classList.remove("is-open");
+    chrome(step);
+    setMood();
+    if (step.kind === "final") return finish();
+    type(step.say, function () {
+      hint.textContent = step.hint || "";
+      if (step.kind === "intro" || step.kind === "interlude") {
+        var b = button(step.go, "go", function () { go(at + 1); });
+        box.appendChild(b); b.focus();
+      } else if (step.kind === "folder") folderPicker();
+      else if (step.kind === "name") nameField(step);
+      else {
+        step.options.forEach(function (o, i) {
+          var label = typeof o === "string" ? o : o[0];
+          var b = button("<kbd>" + (i + 1) + "</kbd>" + label, answers[at] === i ? "is-picked" : "", function () { answer(i); });
+          box.appendChild(b);
+        });
+        if (step.kind === "quiz") box.appendChild(button("Skip this one", "link", function () { answer("skip"); }));
+        (box.querySelector(".is-picked") || box.firstChild).focus();
+      }
+    });
+  }
+
+  var FOLDER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2h8.4A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>';
+  function folderPicker() {
+    var wrap = document.createElement("div");
+    wrap.className = "folder";
+    var base = "~", makeNew = true;
+    var field = document.createElement("div");
+    field.className = "folder-field";
+    field.innerHTML = FOLDER_ICON + "<code></code>";
+    var path = field.querySelector("code");
+    var choose = button("Choose…", "", function () { sheet.classList.toggle("is-open"); });
+    field.appendChild(choose);
+    var sheet = document.createElement("div");
+    sheet.className = "folder-sheet";
+    FOLDERS.forEach(function (f) {
+      var row = button(FOLDER_ICON + f[0] + "<small>" + f[1] + "</small>", f[1] === base ? "is-on" : "", function () {
+        base = f[1];
+        sheet.querySelectorAll("button").forEach(function (x) { x.classList.toggle("is-on", x === row); });
+        sheet.classList.remove("is-open");
+        paint();
+      });
+      sheet.appendChild(row);
+    });
+    var nw = document.createElement("label");
+    nw.className = "folder-new";
+    nw.innerHTML = '<input type="checkbox" checked /> Make a new folder called “brain” in it';
+    nw.querySelector("input").onchange = function (e) { makeNew = e.target.checked; paint(); };
+    function paint() { path.textContent = makeNew ? (base === "~" ? "~/brain" : base + "/brain") : base; }
+    paint();
+    wrap.appendChild(field); wrap.appendChild(sheet); wrap.appendChild(nw);
+    box.appendChild(wrap);
+    var useIt = button("Use this folder", "go", function () { answer(path.textContent); });
+    box.appendChild(useIt);
+    choose.focus();
+  }
+
+  function nameField(step) {
+    var input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 12;
+    input.placeholder = "Brain";
+    input.value = answers[at] || "";
+    input.setAttribute("aria-label", step.say);
+    input.style.cssText = "font: inherit; font-size: 20px; color: var(--bone); background: rgba(14,16,17,.28); border: 1px solid rgba(236,233,225,.3); border-radius: 3px; padding: 12px 14px; text-align: center; outline: none;";
+    box.appendChild(input);
+    var b = button(step.go, "go", function () { answer(input.value.trim() || "Brain"); });
+    box.appendChild(b);
+    input.onkeydown = function (e) { if (e.key === "Enter") b.click(); };
+    input.focus();
+  }
+
+  function dials() {
+    var l = look();
+    return { hue: l.hue, chroma: 1.3, neutralHue: l.hue, shapes: l.shapes, softness: SOFT_STEPS[l.soft], radius: CORNER_STEPS[l.corner], display: l.display };
+  }
+  function sendLook() { frame.contentWindow.postMessage({ dials: dials() }, "*"); }
+  frame.addEventListener("load", function () { if (document.body.classList.contains("is-clear")) sendLook(); });
+
+  var nameEl, goBtn;
+  function finish() {
+    var n = brainName();
+    var lead = leader() || "owl";
+    document.getElementById("caption").textContent = "The real To-dos screen, in the look your answers made.";
+    sendLook();
+    setTimeout(sendLook, 600);
+    type("This is " + n + ".", function () {
+      hint.textContent = TYPES[lead].about.replace("{n}", n);
+      var tl = document.createElement("p");
+      tl.className = "type-line";
+      tl.innerHTML = n + " is a <strong>" + TYPES[lead].name + "</strong> brain.";
+      box.appendChild(tl);
+      var tag = document.createElement("p");
+      tag.className = "look-name";
+      tag.innerHTML = "Its look<strong></strong>";
+      nameEl = tag.querySelector("strong");
+      nameEl.textContent = lookName();
+      tag.appendChild(button("Another name", "link", function () { nameTurn++; nameEl.textContent = lookName(); }));
+      box.appendChild(tag);
+      goBtn = button("Open " + n, "go", function () {});
+      box.appendChild(goBtn);
+      box.appendChild(button(refineOpen ? "Hide the changes" : "Change it myself", "link", function () {
+        refineOpen = !refineOpen;
+        refine.classList.toggle("is-open", refineOpen);
+        this.textContent = refineOpen ? "Hide the changes" : "Change it myself";
+      }));
+      buildRefine();
+      refine.classList.toggle("is-open", refineOpen);
+      goBtn.focus();
+    });
+  }
+
+  function buildRefine() {
+    refine.innerHTML = "";
+    var l = look();
+    function edit(k, v) { edits = edits || {}; edits[k] = v; sendLook(); }
+    function slider(text, min, max, value, on) {
+      var lab = document.createElement("label");
+      var cap = document.createElement("span");
+      var input = document.createElement("input");
+      input.type = "range"; input.min = min; input.max = max; input.step = 1; input.value = value;
+      var paint = function () { cap.textContent = text(+input.value); };
+      input.oninput = function () { on(+input.value); paint(); };
+      paint();
+      lab.appendChild(cap); lab.appendChild(input);
+      refine.appendChild(lab);
+    }
+    function pills(text, items, current, on) {
+      var g = document.createElement("div");
+      g.className = "group";
+      g.innerHTML = "<span>" + text + "</span>";
+      var p = document.createElement("div");
+      p.className = "pills";
+      items.forEach(function (it) {
+        var b = button(it[0], it[1] === current ? "is-on" : "", function () {
+          on(it[1]);
+          p.querySelectorAll("button").forEach(function (x) { x.classList.toggle("is-on", x === b); });
+        });
+        p.appendChild(b);
+      });
+      g.appendChild(p);
+      refine.appendChild(g);
+    }
+    slider(function (v) { return "Colour · hue " + v; }, 0, 359, l.hue, function (v) { edit("hue", v); setMood(); nameEl.textContent = lookName(); });
+    slider(function (v) { return "Shape softness · " + v + " of 10"; }, 0, 10, l.soft, function (v) { edit("soft", v); });
+    slider(function (v) { return "Corners · " + v + " of 5"; }, 0, 5, l.corner, function (v) { edit("corner", v); });
+    pills("Shapes", SETS, l.shapes, function (v) { edit("shapes", v); });
+    pills("Title font", FONTS, l.display, function (v) { edit("display", v); });
+    pills("Light or dark", MODES, l.mode, function (v) { edit("mode", v); });
+    var lab = document.createElement("label");
+    lab.innerHTML = "<span>Name</span>";
+    var input = document.createElement("input");
+    input.type = "text"; input.maxLength = 12; input.value = brainName();
+    input.oninput = function () {
+      answers[13] = input.value.trim() || "Brain";
+      say.textContent = "This is " + brainName() + ".";
+      goBtn.textContent = "Open " + brainName();
+    };
+    lab.appendChild(input);
+    refine.appendChild(lab);
+  }
+
+  prev.onclick = function () { go(at - 1); };
+  next.onclick = function () { if (at < reached) go(at + 1); };
+  document.addEventListener("keydown", function (e) {
+    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+    if (e.key === "ArrowLeft") return prev.click();
+    if (e.key === "ArrowRight") return next.click();
+    var n = parseInt(e.key, 10);
+    var step = steps[at];
+    if (step && step.options && n >= 1 && n <= step.options.length) answer(n - 1);
+  });
+
+  var jump = /^#step-(\d+)(-open)?$/.exec(location.hash);
+  if (jump) {
+    var picks = { 2: 1, 3: 1, 5: 0, 6: 1, 7: 0, 8: 0, 9: 1, 10: 0, 11: 3, 12: 1, 13: "Ottilie" };
+    for (var k in picks) if (+k < +jump[1]) answers[k] = picks[k];
+    reached = +jump[1];
+    at = reached;
+    refineOpen = !!jump[2];
+  }
+  show();
+})();
+</script>
+</body>
+</html>

@@ -16,6 +16,7 @@
 4. They see each sort step as on, off or not set up: rules, word matching, meaning matching, AI.
 5. They can set the fingerprint lock.
 6. They can see the app version and check for an update.
+7. They can change how their brain looks: its name, mark, colours, type, corners and shapes, or take the setup quiz again. See [looks-spec.md](../design/brand/looks-spec.md).
 
 ## User
 
@@ -25,7 +26,7 @@ The owner, when something seems off or out of date, or about once a month.
 
 - Settings shows statuses. It has no toggles for how the brain works.
 - Not in the tab bar.
-- No theme or sorting settings. They are fixed in code.
+- The look is the one style setting. It changes how the app looks, never how the brain works. No sorting settings: they are fixed in code.
 - No settings for things that should just work.
 
 ## Open questions

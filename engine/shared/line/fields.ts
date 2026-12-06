@@ -1,5 +1,15 @@
 import { formatTodoLine, type TodoLine } from "./line.ts";
-import { isOutcome, SEP, type BareKey, type KnownToken, type LinkKey, type Outcome, type Token, type ValueKey } from "./tokens.ts";
+import {
+  isOutcome,
+  SEP,
+  type BareKey,
+  type KnownToken,
+  type LinkKey,
+  type Outcome,
+  type Priority,
+  type Token,
+  type ValueKey,
+} from "./tokens.ts";
 
 export interface TodoFields {
   text: string;
@@ -7,6 +17,7 @@ export interface TodoFields {
   due?: string;
   doneAt?: string;
   every?: string;
+  priority?: Priority;
   outcome?: Outcome;
   dropped?: boolean;
   check?: boolean;
@@ -22,7 +33,17 @@ export interface TodoFields {
 export type TodoPatch = Partial<Omit<TodoFields, "unknown">>;
 type PatchKey = Exclude<keyof TodoPatch, "text" | "done">;
 
-const RANKED: PatchKey[] = ["with", "re", "toward", "due", "every", "outcome", "doneAt", "dropped"];
+const RANKED: PatchKey[] = [
+  "with",
+  "re",
+  "toward",
+  "due",
+  "priority",
+  "every",
+  "outcome",
+  "doneAt",
+  "dropped",
+];
 const PATCH_ORDER: PatchKey[] = [...RANKED, "about", "check", "by", "from"];
 
 type ValueSetter = (fields: TodoFields, value: string) => void;
@@ -39,6 +60,7 @@ const VALUE_SETTERS: Record<ValueKey, ValueSetter> = {
   toward: pushLink("toward"),
   due: (f, v) => (f.due = v),
   every: (f, v) => (f.every = v),
+  priority: (f, v) => (f.priority = v as Priority),
   about: (f, v) => (f.about = v),
   by: (f, v) => (f.by = v),
   from: (f, v) => (f.from = v),
@@ -102,7 +124,10 @@ function replaceTokens(tokens: Token[], key: PatchKey, next: Token[]): Token[] {
 }
 
 export function tidyText(text: string): string {
-  return text.replace(/\s*\n\s*/g, " ").replaceAll(SEP, " - ").trim();
+  return text
+    .replace(/\s*\n\s*/g, " ")
+    .replaceAll(SEP, " - ")
+    .trim();
 }
 
 export function updateTodo(todo: TodoLine, patch: TodoPatch): TodoLine {

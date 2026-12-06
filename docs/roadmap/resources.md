@@ -25,7 +25,7 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| I1 | Move `titleFrom` from `engine/src/capture/journal.ts` to `engine/shared/title/index.ts`, and import it in both places. In `addFile`, write the description "Resource added from your device: <title>". Test in `engine/test/file.test.ts` | Small | none |
+| I1 | Move `titleFrom` from `engine/src/capture/journal.ts` to `engine/shared/title/index.ts`, and import it in both places. In `addFile`, write the description "Resource added from your device: <title>". Test in `engine/test/file.test.ts` | Small | none. Two runs failed; Claude next |
 | I2 | Words and names. Rename on screen and in code: add choice, `/file` route to `/resource`, `screens/file` to `screens/resource`, kind `file` to `resource` in `kinds.ts`, `kind-icon.tsx` and its story, copy in `content/add.ts`, `sort.ts`, `toast.ts`, `common.ts`, `sync.ts`, `found.ts`. `content/notes.ts` `folders.resources` becomes "Resources". "Choose a file" becomes "Pick from this device". `FilePicker` and the wire names stay | Medium | none |
 | I3 | `design-mock`: the resource screen (two ways in), the Inbox row, the resource page states, the by-hand add. Story in `app/src/mocks/resource.stories.tsx` | Medium | owner approves |
 | I4 | Paste or type. New `screens/resource/resource.tsx` as step one, with `TextArea` and an optional title. `addResourceText(text, title?)` in `flows/create-flow.ts` checks size and empty, then calls `holdFile`. The ways step follows. Test in `app/test/flows/` | Medium | I1, I2, I3 |
