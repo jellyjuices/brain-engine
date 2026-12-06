@@ -104,7 +104,7 @@ A separate, one-time flow on a desktop screen. It is not part of the phone app.
 - `setup.sh` starts it with `brain setup`, a small server on `127.0.0.1` that stops when the helper ends. It hands the answers back to `setup.sh`, which makes the folder and the config. Then it writes `me/look.json`.
 - It never comes back. Settings has "Look" for later changes.
 
-The look: a split-flap board on a strong diagonal, in mist, at night. Blank flaps are what the brain does not know yet. The starter folder names (people, places, decisions...) flicker in the crowd. Each answer flips into a new row, and the rows stack up the slope. The name lands on large flaps at the top. The light colour the owner picks becomes the colour of the board's labels. At the end the mist lifts and the real To-dos screen appears in the new look. The helper's voice is a typewriter face. The questions and buttons stay upright and plain, with number keys 1 to 4.
+The look: a dark ground with the app's own grain noise and nothing else. The questions sit in the centre, with no box, in a typewriter face that types itself out. Buttons are plain, with number keys 1 to 4. After question 4, a second layer of grain in the light colour the owner picked drifts slowly across the screen. At the end the text moves left and the real To-dos screen appears in the new look.
 
 | # | Question | Sets |
 | --- | --- | --- |
@@ -120,22 +120,28 @@ The look: a split-flap board on a strong diagonal, in mist, at night. Blank flap
 
 Every look question can be left as it is. A skipped dial keeps the Seafoam value.
 
-The quiz sits in the centre of the screen with no box. The mist stays grey. After question 4, a second layer of mist slowly drifts in the light colour the owner picked.
-
 ### The last screen
 
-- It says "This is <name>." and gives the look a name made from the answers, for example "The Scrappy Key Jangler" or "Streetlight Receipt Goblin". "Another name" makes a new one from the same answers. The name is saved as `brand.lookName`.
+- It says "This is <name>." and gives the look a name from its accent colour: a food or drink of that colour, often from another country, such as "Tangerine Dream", "Yuzu Sorbet" or "Ube Halaya". "Another name" picks the next name of the same colour. When the owner moves the light colour dial, the name follows. The name is saved as `brand.lookName`.
 - "Change it myself" opens the dials: light colour (hue), shape softness (0 to 10), corners (0 to 5), shapes, title font and name. The real To-dos screen changes as each dial moves.
 - "Open <name>" saves the pack and opens the app.
 
-Look name parts:
+Look names by accent hue (OKLCH):
 
-| Answer | Light | Edges | Pocket | Handwriting |
-| --- | --- | --- | --- | --- |
-| Parts | Streetlight, Under-the-Covers, Couch Standby, Beeping | Squishy, Scrappy, Dog-Eared, Razor-Sharp | Pebble Hoarder, Key Jangler, Burr Magnet | Bookworm, Receipt Goblin, Magnet Fiend, Glovebox Gremlin |
-| Skipped | Lights-Off | Mystery | Snack Stasher | Doodler |
-
-Forms: "The <edges> <pocket>", "<light> <handwriting>", "The <edges> <handwriting>", "<light> <pocket>".
+| Hue below | Names |
+| --- | --- |
+| 20 | Raspberry Kulfi, Rose Lassi, Strawberry Mochi, Pink Peppercorn |
+| 45 | Blood Orange Spritz, Pomegranate Molasses, Paprika and Salt, Campari Soda |
+| 75 | Tangerine Dream, Honey Butter Oats, Apricot Jam, Saffron Rice, Dulce de Leche |
+| 105 | Yuzu Sorbet, Lemon Posset, Turmeric Milk, Pastel de Nata |
+| 135 | Olive Oil Cake, Pistachio Gelato, Lime Leaf, Green Olive Brine |
+| 165 | Matcha Latte, Pandan Cake, Moroccan Mint Tea, Shiso Leaf |
+| 200 | Celadon Bowl, Mint Chip, Jade Oolong, Sea Grape |
+| 235 | Butterfly Pea Tea, Cornflower Milk, Blue Curaçao, Glacier Water |
+| 265 | Blueberry Kefir, Blue Corn Tortilla, Indigo Batik, Bilberry Pie |
+| 300 | Ube Halaya, Taro Bubble Tea, Lavender Shortbread, Violet Pastille |
+| 335 | Plum Wine, Hibiscus Agua Fresca, Beetroot Latte, Black Grape Soda |
+| 360 | Guava Paste, Rhubarb Fool, Dragon Fruit Bowl, Pink Lemonade |
 
 ## What this changes in the intent
 
