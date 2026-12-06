@@ -18,6 +18,7 @@ Updated 2026-12-05. The map of what is left to build. Each track has one file in
 | [U: Screens](roadmap/screens.md) | Each tab does what its intent says | U1 to U6 | After I, Q, O and X |
 | [R: Remote work](roadmap/remote.md) | Intake and long jobs from any device, no Claude | R1, R3c, R4, R5, R6 | Waits on A and G |
 | [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other | N1 to N8 | Waits on B |
+| [L: Looks](roadmap/looks.md) | Each brain can look like its owner's own: a setup quiz picks the look, Settings changes it | L1 to L9b | L1, L2 and L4 are ready. L5 to L9b wait on J |
 
 ## Next, in order
 
@@ -29,7 +30,7 @@ Updated 2026-12-05. The map of what is left to build. Each track has one file in
 6. N, after the owner answers B.
 7. U6, goals rethought, last. Then V2.
 
-H runs alongside: H1 to H5 first (Small, `ops/` only), whenever the queue is free.
+H runs alongside: H1 to H5 first (Small, `ops/` only), whenever the queue is free. L1, L2 and L4 run alongside too (Small, no change on screen).
 
 ## For the owner
 
@@ -44,13 +45,13 @@ H runs alongside: H1 to H5 first (Small, `ops/` only), whenever the queue is fre
 | G | Say go for the tunnel check from outside | R1 |
 | H | A subject name of 2 letters stops matching: yes or no | S7 |
 | I | A list in `me/settings.yaml` of words that are never subjects: yes or no | E16 |
+| J | Review the looks in [docs/design/brand/](design/brand/looks-spec.md): the new mark, the five starter looks, the quiz, and yes or no to 7 new font packages | L5 to L9b |
 
 ## V2
 
 Start only after every track above.
 
 - V1: the home helper adds the bits of a journal entry about a choice to that decision's note, as a Decisions group on the check screen ([helpers.md](intent/helpers.md) aim 2). Needs the decision page (U1).
-- V3: brain look at onboarding. A setup step where the owner picks the main colour theme and the font styles. The app keeps the choice and can change it later in Settings. Needs a `design-mock` first.
 - V4: a resource can be a PDF or another format. Needs text reading and a place for the raw file.
 
 ## Rules

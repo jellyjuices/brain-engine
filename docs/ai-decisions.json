@@ -168,6 +168,39 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/intent/helpers.md", "docs/intent/README.md"]
+    },
+    {
+      "id": 18,
+      "date": "2026-12-06",
+      "by": "Claude (lead)",
+      "area": "looks",
+      "decision": "A brain's look is one JSON token pack at me/look.json in the brain folder, served by brain serve at /api/look (mcp: false). The app applies it at run time as CSS variables. The build writes the manifest and icons from it, so the home screen icon changes after the next deploy.",
+      "why": "Each owner runs their own copy, so the look belongs to the brain and its git history. Run-time variables let Settings change the look at once with no rebuild.",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["docs/design/brand/looks-spec.md", "docs/roadmap/looks.md"]
+    },
+    {
+      "id": 19,
+      "date": "2026-12-06",
+      "by": "Claude (lead)",
+      "area": "intent",
+      "decision": "settings.md no longer says 'no theme settings'. The look is now the one style setting, picked by a setup quiz and changed in Settings. V3 in the roadmap V2 list is replaced by track L.",
+      "why": "The owner asked for brains that look different per owner, with a setup quiz. The intent must change before the code.",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["docs/intent/settings.md", "docs/roadmap.md"]
+    },
+    {
+      "id": 20,
+      "date": "2026-12-06",
+      "by": "Claude (lead)",
+      "area": "looks",
+      "decision": "Semantic roles will point at a color-accent ramp, every radius at one --radius-scale, and parts at shape roles (shape-mark, shape-badge) instead of named shapes. Area hues stay the same in every look.",
+      "why": "Today 14 roles name seafoam and five parts name a shape, so a new look would touch many files. With roles, a look is data only.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/brand/looks-spec.md", "app/tokens/semantic.ts"]
     }
   ]
 }

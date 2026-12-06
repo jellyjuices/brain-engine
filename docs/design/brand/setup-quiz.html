@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brain — Onboarding &amp; Setup Quiz Flow</title>
+<style>
+  :root {
+    --bg-page: #ffffff;
+    --bg-lime: #e6ee46;
+    --bg-purple: #9400f4;
+    --bg-lavender: #e7b9ff;
+    --bg-green: #00c38b;
+    --bg-magenta: #f000a0;
+    --bg-black: #000000;
+
+    --ink: #000000;
+    --ink-white: #ffffff;
+    --ink-dark: #111111;
+    --muted: #888888;
+    --muted-light: #999999;
+    --muted-track: #eeeeee;
+    --muted-rule: #f5f5f5;
+
+    --bezel: #111111;
+    --bezel-ring: #777777;
+    --island: #050505;
+    --screen-bg: #f7f7f7;
+    --inbox-meta: #9b9b9b;
+
+    --note-green: #12b525;
+    --note-glow: #48d965;
+
+    --swatch-lime: #e6ee46;
+    --swatch-purple: #9400f4;
+    --swatch-blue: #00b5ea;
+    --mark-orange: #ff4a1c;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: var(--bg-page);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 28px 56px;
+  }
+
+  /* Subtle top label for the mockup row */
+  .stage-header {
+    width: 100%;
+    max-width: 1520px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    padding: 0 4px;
+  }
+
+  .stage-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .stage-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--ink);
+  }
+
+  .stage-sub {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  /* Row of 5 phone screens */
+  .phones-row {
+    width: 100%;
+    max-width: 1520px;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 24px;
+    overflow-x: auto;
+    padding: 8px 4px 20px;
+    scrollbar-width: thin;
+  }
+
+  .phone-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    flex: 0 0 auto;
+    opacity: 0;
+    transform: translateY(24px);
+    animation: phoneArrive 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .phone-slot:nth-child(1) { animation-delay: 0ms; }
+  .phone-slot:nth-child(2) { animation-delay: 80ms; }
+  .phone-slot:nth-child(3) { animation-delay: 160ms; }
+  .phone-slot:nth-child(4) { animation-delay: 240ms; }
+  .phone-slot:nth-child(5) { animation-delay: 320ms; }
+
+  @keyframes phoneArrive {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .slot-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: -0.1px;
+  }
+
+  /* Phone Hardware Frame: true 390 / 844 portrait aspect ratio */
+  .phone-frame {
+    width: 276px;
+    aspect-ratio: 390 / 844;
+    border-radius: 42px;
+    background: var(--bezel);
+    padding: 8px;
+    box-shadow: 0 0 0 2px var(--bezel-ring);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 34px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-page);
+  }
+
+  /* Status Bar */
+  .status-bar {
+    height: 38px;
+    padding: 10px 18px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 5;
+    flex-shrink: 0;
+  }
+
+  .status-time {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.2px;
+  }
+
+  .dynamic-island {
+    width: 74px;
+    height: 20px;
+    background: var(--island);
+    border-radius: 16px;
+    position: absolute;
+    left: 50%;
+    top: 8px;
+    transform: translateX(-50%);
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ink);
+  }
+
+  /* Screen 1: Welcome (Lime) */
+  .screen-welcome {
+    background: var(--bg-lime);
+  }
+
+  .welcome-body {
+    flex: 1;
+    padding: 26px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .welcome-top {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .welcome-headline {
+    font-size: 46px;
+    line-height: 0.94;
+    font-weight: 900;
+    letter-spacing: -2.4px;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .welcome-copy {
+    font-size: 15px;
+    line-height: 1.35;
+    font-weight: 400;
+    color: var(--ink);
+    max-width: 210px;
+  }
+
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+    border-radius: 40px;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+    text-decoration: none;
+  }
+
+  .pill-btn:hover,
+  .pill-btn:active {
+    background: var(--ink);
+    color: var(--ink-white);
+  }
+
+  .pill-btn:active {
+    transform: translateY(1px);
+  }
+
+  .pill-btn--solid {
+    background: var(--ink);
+    color: var(--ink-white);
+  }
+
+  .pill-btn--solid:hover {
+    background: #222222;
+  }
+
+  /* Screen 2 & 3: Quiz Questions */
+  .screen-quiz {
+    background: var(--bg-page);
+  }
+
+  .quiz-body {
+    flex: 1;
+    padding: 22px 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .quiz-progress-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 4px;
+    background: var(--muted-track);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--ink-dark);
+    transition: width 400ms ease;
+  }
+
+  .quiz-step {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .quiz-question {
+    font-size: 22px;
+    line-height: 1.15;
+    font-weight: 400;
+    letter-spacing: -0.4px;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+
+  .choices-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .choice-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 50px;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.25;
+    font-weight: 400;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .choice-btn:hover,
+  .choice-btn.is-selected {
+    background: var(--ink);
+    color: var(--ink-white);
+  }
+
+  .quiz-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+  }
+
+  .skip-link {
+    font-size: 13px;
+    color: var(--muted);
+    background: none;
+    border: none;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+
+  .skip-link:hover {
+    color: var(--ink);
+  }
+
+  /* Screen 4: Reveal (Purple) */
+  .screen-reveal {
+    background: var(--bg-purple);
+  }
+
+  .reveal-body {
+    flex: 1;
+    padding: 18px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .reveal-heading {
+    font-size: 38px;
+    line-height: 0.94;
+    font-weight: 900;
+    letter-spacing: -1.8px;
+    color: var(--ink);
+  }
+
+  .reveal-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    margin: 6px 0;
+  }
+
+  .reveal-mark {
+    animation: markPop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 420ms both;
+  }
+
+  @keyframes markPop {
+    from {
+      transform: scale(0.85);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  .reveal-name {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    color: var(--ink);
+  }
+
+  .reveal-traits {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .swatches-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .swatch-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+  }
+
+  .reveal-meta {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  /* Screen 5: First Inbox (Chosen Look) */
+  .screen-inbox {
+    background: var(--screen-bg);
+  }
+
+  .inbox-body {
+    flex: 1;
+    padding: 14px 14px 20px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .inbox-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 4px 14px;
+  }
+
+  .inbox-title {
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: -0.3px;
+    color: var(--ink);
+  }
+
+  .inbox-card {
+    background: var(--bg-page);
+    border-radius: 12px;
+    border-top: 1px solid var(--muted-rule);
+    padding: 14px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .inbox-card-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .inbox-sender {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .inbox-time {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--inbox-meta);
+  }
+
+  .inbox-note {
+    font-size: 14px;
+    line-height: 1.35;
+    font-weight: 400;
+    color: var(--ink);
+    margin-top: 10px;
+  }
+
+  .inbox-empty-hint {
+    margin-top: 16px;
+    padding: 0 4px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .note-fab {
+    position: absolute;
+    right: 14px;
+    bottom: 26px;
+    width: 48px;
+    height: 36px;
+    border-radius: 45px;
+    background: var(--note-green);
+    box-shadow: 0 0 0 4px var(--note-glow);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-white);
+    animation: fabGrow 300ms ease 550ms both;
+  }
+
+  @keyframes fabGrow {
+    from {
+      transform: scale(0.8);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .phone-slot,
+    .reveal-mark,
+    .note-fab {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <header class="stage-header">
+    <div class="stage-brand">
+      <!-- Brain Mark: Black diamond with lime centre and orange dot -->
+      <svg width="28" height="28" viewBox="0 0 40 40" fill="none" aria-label="Brain mark">
+        <polygon points="20,2 38,18 20,38 2,20" fill="#000000"/>
+        <circle cx="20" cy="20" r="6.5" fill="#e6ee46"/>
+        <circle cx="26" cy="26" r="3" fill="#ff4a1c"/>
+      </svg>
+      <span class="stage-title">Brain — Setup Quiz Flow</span>
+    </div>
+    <span class="stage-sub">PWA Onboarding · 5 Screens</span>
+  </header>
+
+  <main class="phones-row">
+
+    <!-- 1. WELCOME -->
+    <section class="phone-slot" aria-label="Welcome screen">
+      <div class="phone-frame">
+        <div class="phone-screen screen-welcome">
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">
+              <svg width="14" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="18" x2="4" y2="14"/><line x1="10" y1="18" x2="10" y2="10"/><line x1="16" y1="18" x2="16" y2="6"/><line x1="22" y1="18" x2="22" y2="3"/></svg>
+              <svg width="14" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="10" x2="22" y2="14"/></svg>
+            </div>
+          </div>
+
+          <div class="welcome-body">
+            <div class="welcome-top">
+              <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <polygon points="20,2 38,18 20,38 2,20" fill="#000000"/>
+                <circle cx="20" cy="20" r="6.5" fill="#e6ee46"/>
+                <circle cx="26" cy="26" r="3" fill="#ff4a1c"/>
+              </svg>
+              <h1 class="welcome-headline">Create<br>Your<br>Brain</h1>
+              <p class="welcome-copy">A quick personality quiz to shape your personal second brain.</p>
+            </div>
+            <button class="pill-btn" type="button">Get started</button>
+          </div>
+        </div>
+      </div>
+      <span class="slot-label">1. Welcome</span>
+    </section>
+
+    <!-- 2. QUIZ QUESTION 1 -->
+    <section class="phone-slot" aria-label="Quiz question 1">
+      <div class="phone-frame">
+        <div class="phone-screen screen-quiz">
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">
+              <svg width="14" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="18" x2="4" y2="14"/><line x1="10" y1="18" x2="10" y2="10"/><line x1="16" y1="18" x2="16" y2="6"/><line x1="22" y1="18" x2="22" y2="3"/></svg>
+              <svg width="14" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="10" x2="22" y2="14"/></svg>
+            </div>
+          </div>
+
+          <div class="quiz-body">
+            <div>
+              <div class="quiz-progress-wrap">
+                <div class="progress-track">
+                  <div class="progress-fill" style="width: 14%;"></div>
+                </div>
+                <span class="quiz-step">1 / 7</span>
+              </div>
+
+              <h2 class="quiz-question">Who is Brain for?</h2>
+
+              <div class="choices-list">
+                <button class="choice-btn" type="button">A busy professional</button>
+                <button class="choice-btn" type="button">A student</button>
+                <button class="choice-btn is-selected" type="button">A creative thinker</button>
+                <button class="choice-btn" type="button">Anyone with a brain</button>
+              </div>
+            </div>
+
+            <div class="quiz-footer">
+              <button class="skip-link" type="button">Skip</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="slot-label">2. Question 1</span>
+    </section>
+
+    <!-- 3. QUIZ QUESTION 2 -->
+    <section class="phone-slot" aria-label="Quiz question 2">
+      <div class="phone-frame">
+        <div class="phone-screen screen-quiz">
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">
+              <svg width="14" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="18" x2="4" y2="14"/><line x1="10" y1="18" x2="10" y2="10"/><line x1="16" y1="18" x2="16" y2="6"/><line x1="22" y1="18" x2="22" y2="3"/></svg>
+              <svg width="14" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="10" x2="22" y2="14"/></svg>
+            </div>
+          </div>
+
+          <div class="quiz-body">
+            <div>
+              <div class="quiz-progress-wrap">
+                <div class="progress-track">
+                  <div class="progress-fill" style="width: 28%;"></div>
+                </div>
+                <span class="quiz-step">2 / 7</span>
+              </div>
+
+              <h2 class="quiz-question">How do you catch a fleeting thought?</h2>
+
+              <div class="choices-list">
+                <button class="choice-btn" type="button">Voice note on the move</button>
+                <button class="choice-btn is-selected" type="button">Quick messy bullet</button>
+                <button class="choice-btn" type="button">Snap a photo</button>
+                <button class="choice-btn" type="button">Save a link for later</button>
+              </div>
+            </div>
+
+            <div class="quiz-footer">
+              <button class="skip-link" type="button">Skip</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="slot-label">3. Question 2</span>
+    </section>
+
+    <!-- 4. THE REVEAL -->
+    <section class="phone-slot" aria-label="Brain reveal screen">
+      <div class="phone-frame">
+        <div class="phone-screen screen-reveal">
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">
+              <svg width="14" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="18" x2="4" y2="14"/><line x1="10" y1="18" x2="10" y2="10"/><line x1="16" y1="18" x2="16" y2="6"/><line x1="22" y1="18" x2="22" y2="3"/></svg>
+              <svg width="14" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="10" x2="22" y2="14"/></svg>
+            </div>
+          </div>
+
+          <div class="reveal-body">
+            <h2 class="reveal-heading">Your<br>brain is...</h2>
+
+            <div class="reveal-center">
+              <!-- Red-orange heart mark with lime centre and black dot -->
+              <svg class="reveal-mark" width="84" height="84" viewBox="0 0 100 100" fill="none" aria-label="Heart brain logo">
+                <path d="M50 86C50 86 12 61 12 34C12 21 22 12 34 12C42 12 47 16 50 22C53 16 58 12 66 12C78 12 88 21 88 34C88 61 50 86 50 86Z" fill="#ff4a1c"/>
+                <circle cx="50" cy="44" r="14" fill="#e6ee46"/>
+                <circle cx="62" cy="56" r="5" fill="#000000"/>
+              </svg>
+
+              <div class="reveal-name">Mochi</div>
+
+              <div class="reveal-traits">
+                <div class="swatches-row" aria-label="Colour story">
+                  <span class="swatch-dot" style="background: var(--swatch-lime);"></span>
+                  <span class="swatch-dot" style="background: var(--swatch-purple);"></span>
+                  <span class="swatch-dot" style="background: var(--swatch-blue);"></span>
+                </div>
+                <span class="reveal-meta">Heart · Bubble</span>
+              </div>
+            </div>
+
+            <button class="pill-btn pill-btn--solid" type="button">Start using Brain</button>
+          </div>
+        </div>
+      </div>
+      <span class="slot-label">4. Reveal</span>
+    </section>
+
+    <!-- 5. FIRST INBOX SCREEN -->
+    <section class="phone-slot" aria-label="First inbox screen">
+      <div class="phone-frame">
+        <div class="phone-screen screen-inbox">
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">
+              <svg width="14" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="18" x2="4" y2="14"/><line x1="10" y1="18" x2="10" y2="10"/><line x1="16" y1="18" x2="16" y2="6"/><line x1="22" y1="18" x2="22" y2="3"/></svg>
+              <svg width="14" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="10" x2="22" y2="14"/></svg>
+            </div>
+          </div>
+
+          <div class="inbox-body">
+            <div class="inbox-header">
+              <h2 class="inbox-title">Notes</h2>
+              <svg width="22" height="22" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                <path d="M50 86C50 86 12 61 12 34C12 21 22 12 34 12C42 12 47 16 50 22C53 16 58 12 66 12C78 12 88 21 88 34C88 61 50 86 50 86Z" fill="#ff4a1c"/>
+                <circle cx="50" cy="44" r="14" fill="#e6ee46"/>
+                <circle cx="62" cy="56" r="5" fill="#000000"/>
+              </svg>
+            </div>
+
+            <article class="inbox-card">
+              <div class="inbox-card-top">
+                <span class="inbox-sender">Mochi</span>
+                <span class="inbox-time">Just now</span>
+              </div>
+              <p class="inbox-note">I need to buy new running shoes</p>
+            </article>
+
+            <p class="inbox-empty-hint">Your first thought is in.</p>
+
+            <button class="note-fab" type="button" aria-label="New note">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <span class="slot-label">5. Inbox</span>
+    </section>
+
+  </main>
+
+  <script>
+    // Interactive choice selection within each quiz screen
+    document.querySelectorAll('.choices-list').forEach(function (list) {
+      list.addEventListener('click', function (e) {
+        var btn = e.target.closest('.choice-btn');
+        if (!btn) return;
+        list.querySelectorAll('.choice-btn').forEach(function (b) {
+          b.classList.remove('is-selected');
+        });
+        btn.classList.add('is-selected');
+      });
+    });
+  </script>
+</body>
+</html>
