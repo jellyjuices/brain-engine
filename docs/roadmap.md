@@ -21,8 +21,8 @@ Updated 2026-12-05. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. In the Qwen queue: P24, E14. Then P25, on P24's branch.
-2. Ready, no owner input: I1, I2, O1 to O3, Q1, Q2, Q5, Q11, X1. Then the small ones: P16, P17, P21, S8, E12, E13, E17.
+1. In the Qwen queue: P24, E14, O1, I1. Then P25, on P24's branch.
+2. Ready, no owner input: I2, O2, O3, Q1, Q2, Q5, Q11, X1. Then the small ones: P16, P17, P21, S8, E12, E13, E17.
 3. The mock steps I3, Q3 and O4 go to the owner. Then the rest of I, Q and O.
 4. X2 to X6.
 5. U1 to U5. R1 on the owner's go. R4 after owner task A.
