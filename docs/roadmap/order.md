@@ -22,7 +22,7 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| O1 | Format. Add `priority` (`high` or `low`) to `VALUE_KEYS` and `VALID` in `engine/shared/line/tokens.ts`. Add `priority` to `TodoFields`, `VALUE_SETTERS` and `RANKED` (after `due`) in `fields.ts`. Add golden cases and a test for an old line | Medium | none. In the Qwen queue |
+| O1 | Format. Add `priority` (`high` or `low`) to `VALUE_KEYS` and `VALID` in `engine/shared/line/tokens.ts`. Add `priority` to `TodoFields`, `VALUE_SETTERS` and `RANKED` (after `due`) in `fields.ts`. Add golden cases and a test for an old line | Medium | none. Built on `jelly/o1-priority-token`, waits for merge |
 | O2 | Order. Add `todoOrder(view, now)` to `views.ts`: Today puts overdue first, then priority, then date, then words. Soon sorts by date, then priority. The rest sort by priority, then date, then words. Use it in `todosRoute`, `localView`, `goals.ts` and `dayList`. Test that a High to-do with no date is not on Today | Medium | O1 |
 | O3 | Route. `priorityTodo(root, ref, level)` in a new `engine/src/todos/priority.ts`. `POST /api/edit-todo` takes `priority` (`high`, `normal`, `low`), the way it takes `toward`. Use `changeFiles` so it logs and undoes. Update the route summary in `table.ts` and its test | Medium | O1 |
 | O4 | Mock with `design-mock`: the Priority step in the to-do sheet, the row mark, and the choice in the Add panel | Small | owner approves |
