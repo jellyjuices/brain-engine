@@ -19,18 +19,17 @@ Updated 2026-12-06. The map of what is left to build. Each track has one file in
 | [R: Remote work](roadmap/remote.md) | Intake and long jobs from any device, no Claude | R1, R3c, R4, R5, R6 | Waits on A and G |
 | [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other | N1 to N8 | Waits on B |
 | [L: Looks](roadmap/looks.md) | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L1 to L10b | L1, L2, L3 and L5 are ready. L6 and L10a wait on J |
+| [M: MCP door](roadmap/door.md) | The owner's own AI app reaches the brain from anywhere, and only the owner gets in | M1 to M5 | M1 is ready. M4 waits on K |
 
 ## Next, in order
 
 1. P25 (the app side of delete with links).
 2. Ready, no owner input: I2, O2, O3, Q1, Q2, Q5, Q11, X1. Then the small ones: P16, P17, P21, S8, E12, E13, E17.
 3. The mock steps I3, Q3 and O4 go to the owner. Then the rest of I, Q and O.
-4. X2 to X6.
-5. U1 to U5. R1 on the owner's go. R4 after owner task A.
-6. N, after the owner answers B.
-7. U6, goals rethought, last. Then V2.
+4. X2 to X6. Then U1 to U5. R1 on the owner's go. R4 after owner task A.
+5. N, after the owner answers B. U6, goals rethought, last. Then V2.
 
-H runs alongside: H1 to H5 first (Small, `ops/` only), whenever the queue is free. L1, L2, L3 and L5 run alongside too (Small, no change on screen).
+H runs alongside: H1 to H5 first (Small, `ops/` only), whenever the queue is free. L1, L2, L3, L5 and M1 run alongside too (Small, no change on screen).
 
 ## For the owner
 
@@ -46,13 +45,11 @@ H runs alongside: H1 to H5 first (Small, `ops/` only), whenever the queue is fre
 | H | A subject name of 2 letters stops matching: yes or no | S7 |
 | I | A list in `me/settings.yaml` of words that are never subjects: yes or no | E16 |
 | J | Review [lab.html](design/brand/lab.html) and [setup-helper.html](design/brand/setup-helper.html): the shape sets and softness, the five looks, the setup helper, and yes or no to 3 new font packages | L6 to L10b |
+| K | Run the door setup script, then connect one AI app to the door | M4, M5 |
 
 ## V2
 
-Start only after every track above.
-
-- V1: the home helper adds the bits of a journal entry about a choice to that decision's note, as a Decisions group on the check screen ([helpers.md](intent/helpers.md) aim 2). Needs the decision page (U1).
-- V4: a resource can be a PDF or another format. Needs text reading and a place for the raw file.
+After every track above. V1: the home helper adds the bits of a journal entry about a choice to that decision's note, on the check screen ([helpers.md](intent/helpers.md) aim 2); needs U1. V4: a resource can be a PDF or another format.
 
 ## Rules
 

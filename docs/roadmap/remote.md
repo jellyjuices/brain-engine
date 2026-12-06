@@ -21,7 +21,7 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| R1 | Tunnel check from outside | Small | owner go G |
+| R1 | Tunnel check from outside, the MCP door too ([M](door.md)): 401 with no token, 403 with no Access login, a revoked token stops at once | Small | owner go G |
 | R3c | A model per job: a small model kept loaded for quick jobs, the large one loaded on demand for split and enrich. Config lines, not code | Small | owner task A |
 | R4 | Intake in the app, on server steps. Steps 7 and 8 of [jobs-spec.md](../design/jobs-spec.md). The resource page states are I6 | Large | owner task A |
 | R5 | Remove `brain intake` and `brain thread`. Update `AGENTS.md`, `brain-cli.md`, CLI help; run `brain migrate` | Small | R4 |

@@ -240,8 +240,8 @@
   var steps = [
     { kind: "intro", say: "Nobody lives here yet.", hint: "This runs one time, on this computer. It sets up your brain, then it closes.", go: "Begin" },
     { kind: "folder", say: "Where should your notes live?", hint: "A plain folder of notes. Git keeps its history." },
-    { kind: "choice", say: "Set up the phone app now?", hint: "It needs a Cloudflare account and a domain. You can run ops/phone.sh later.", options: ["Yes, set it up", "Not now"] },
-    { kind: "choice", say: "Sort with a local model?", hint: "The home helper runs on this computer with Ollama. With it off, nothing looks broken.", options: ["Yes, I have Ollama", "Not now"] },
+    { kind: "choice", say: "Reach your brain from your other devices?", hint: "Your AI app can add to your brain and sort it. Settings can turn this on later.", options: ["The app and my AI app", "Only my AI app", "Not now"] },
+    { kind: "choice", say: "Connect Cloudflare", hint: "One account and one domain cover both. Only your email can open the door.", options: ["Log in to Cloudflare", "Back"] },
     { kind: "interlude", fun: true, say: "That was the dull part.", hint: "Now some questions about you. There are no wrong answers. Your answers decide how your brain looks.", go: "Ask me" },
     { kind: "quiz", fun: true, say: "It is late and the house is quiet. What are you doing?", options: [["Reading one more chapter", { owl: 2 }], ["Asleep, hours ago", { lark: 2 }], ["Taking the toaster apart", { tinker: 2 }], ["Writing tomorrow's list", { plan: 2 }]] },
     { kind: "quiz", fun: true, say: "A friend asks you to plan a day out. You...", options: [["Book every stop, with times", { plan: 2 }], ["Pick a direction and walk", { roam: 2 }], ["Find the strangest museum in town", { dream: 1, keeper: 1 }], ["Say yes, then decide on the way", { spark: 2 }]] },

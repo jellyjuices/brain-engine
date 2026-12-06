@@ -267,6 +267,28 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["engine/src/interface/server.ts", "engine/src/interface/routes/notes.ts"]
+    },
+    {
+      "id": 27,
+      "date": "2026-12-06",
+      "by": "Claude (lead)",
+      "area": "M: MCP door",
+      "decision": "New track M for the private MCP door. One tunnel for the app and the door. Cloudflare Access Managed OAuth is the sign-in for MCP apps, with an Access service token as the fallback. The Worker relay keeps SERVER_TOKEN for now.",
+      "why": "Cloudflare documents Managed OAuth for self-hosted MCP servers, but some MCP apps still fail the OAuth step, so a fallback is needed. One tunnel keeps the setup to one Cloudflare part.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/roadmap/door.md", "docs/design/brand/setup-helper-spec.md"]
+    },
+    {
+      "id": 28,
+      "date": "2026-12-06",
+      "by": "Claude (lead)",
+      "area": "E: Engine upkeep",
+      "decision": "fallow skips docs/design/brand/lab/.",
+      "why": "The looks lab is a mock build, not app code. Its unused files and complex functions failed the full gate and blocked the push.",
+      "rank": "low",
+      "told_owner": false,
+      "links": [".fallowrc.json"]
     }
   ]
 }

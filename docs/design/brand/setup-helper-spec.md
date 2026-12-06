@@ -52,7 +52,7 @@ The tick box "Make a new folder called “brain” in it" stays on by default. W
 
 ## Reach it from outside: the private MCP door
 
-Status: proposal. The owner settles it with the engine project manager and adds it to the roadmap. The mock still shows the old steps 2 and 3.
+Status: on the roadmap as track M ([door.md](../../roadmap/door.md)). The mock shows the new steps 2 and 3, without the domain and email fields.
 
 ### Why
 
@@ -104,12 +104,12 @@ Today `ops/go-live.sh` makes the tunnel, the DNS record and the Worker, and the 
 5. A new agent token in `~/.config/brain/agent-token`.
 6. The Worker and the app build, only when `outside.phone` is yes. The owner runs the deploy part. An agent never does.
 
-### Open questions for the engine project manager
+### Settled (2026-12-06)
 
-- Some MCP apps want OAuth from the server. Can Cloudflare Access act as the OAuth sign-in for the door, so the owner signs in once and needs no token in the app? [UNCERTAIN: which apps and which Cloudflare plan support this today; check before the build.]
-- Do the door and the app share one tunnel (above) or get two?
-- Does the Worker's own relay to the home server move behind Access too, or keep `SERVER_TOKEN`?
-- The tunnel check from outside (R1) should cover the door: no token gives 401, no Access login gives 403, a revoked token stops at once.
+- OAuth: Cloudflare Access supports Managed OAuth for a self-hosted MCP server (since 2025-08). Turn it on in the Access app. Some MCP apps still fail the OAuth step, so the service token stays as the fallback. M4 checks one real app.
+- One tunnel for the door and the app, as above.
+- The Worker relay keeps `SERVER_TOKEN` for now.
+- R1 covers the door: no token gives 401, no Access login gives 403, a revoked token stops at once.
 
 ## Look and motion (L10a)
 
