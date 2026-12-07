@@ -9,7 +9,7 @@ export function FileSplitRow({ group }: { group: Group }) {
   return (
     <List>
       <ListRow
-        {...kindLook("file")}
+        {...kindLook("resource")}
         title={copy.found.summary(sectionCounts(group.items ?? []))}
         mark={copy.found.ready}
         href={checkHref(group.id)}

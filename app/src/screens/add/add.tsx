@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { addFile } from "@/flows/create-flow.ts";
 import { copy } from "@/content/index.ts";
 
-type ChoiceId = Extract<KindName, "intake" | "goal" | "person" | "place" | "thing" | "file">;
+type ChoiceId = Extract<KindName, "intake" | "goal" | "person" | "place" | "thing" | "resource">;
 
 const CHOICES: { id: ChoiceId; label: string; hint?: string }[] = [
   { id: "intake", label: copy.nav.intake, hint: copy.add.intakeHint },
@@ -16,7 +16,7 @@ const CHOICES: { id: ChoiceId; label: string; hint?: string }[] = [
   { id: "person", label: copy.add.person },
   { id: "place", label: copy.add.place },
   { id: "thing", label: copy.add.thing },
-  { id: "file", label: copy.add.file, hint: copy.add.fileHint },
+  { id: "resource", label: copy.add.resource, hint: copy.add.resourceHint },
 ];
 
 export function AddScreen() {
@@ -24,7 +24,7 @@ export function AddScreen() {
 
   function choose(id: ChoiceId) {
     if (id === "intake") go("/intake");
-    else if (id === "file") picker.current?.click();
+    else if (id === "resource") picker.current?.click();
     else go(`/build/${id}`);
   }
 

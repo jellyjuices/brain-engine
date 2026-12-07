@@ -13,7 +13,7 @@ const KIND_SHAPE: Record<string, string> = {
   person: "egg",
   place: "clover",
   thing: "puff",
-  file: "hexagon",
+  resource: "hexagon",
   intake: "flower",
   other: "circle",
   area: "pebble",

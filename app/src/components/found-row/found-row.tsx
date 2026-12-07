@@ -6,7 +6,7 @@ import { kindLook } from "@/lib/notes/kinds.ts";
 import { noteHref } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
 
-const LOOKS = { journal: "journal", answer: "intake", file: "file" } as const;
+const LOOKS = { journal: "journal", answer: "intake", resource: "resource" } as const;
 
 export function FoundRow({ found }: { found: Found }) {
   const { run } = useGuarded();
@@ -18,7 +18,9 @@ export function FoundRow({ found }: { found: Found }) {
       <ListRow
         {...look}
         title={found.title}
-        sub={found.source === "file" ? copy.found.forFile(counts) : copy.found.summary(counts)}
+        sub={
+          found.source === "resource" ? copy.found.forResource(counts) : copy.found.summary(counts)
+        }
         mark={copy.found.ready}
         href={checkHref(group.id)}
       />

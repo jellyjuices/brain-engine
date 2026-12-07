@@ -21,7 +21,7 @@ const KINDS = [
   { shape: "person", icon: UserIcon, title: "Person" },
   { shape: "place", icon: HouseIcon, title: "Place" },
   { shape: "thing", icon: PackageIcon, title: "Thing" },
-  { shape: "file", icon: FileTextIcon, title: "File" },
+  { shape: "resource", icon: FileTextIcon, title: "Resource" },
   { shape: "intake", icon: ChatCircleDotsIcon, title: "Intake" },
   { shape: "other", icon: DotsThreeIcon, title: "Other" },
 ] as const;

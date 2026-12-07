@@ -14,7 +14,7 @@ export const common = {
   optional: "(optional)",
   pickDay: "Pick a day",
   chooseDay: "Choose a day",
-  chooseFile: "Choose a file",
+  pickFromDevice: "Pick from this device",
   today: "Today",
   yesterday: "Yesterday",
   tomorrow: "Tomorrow",

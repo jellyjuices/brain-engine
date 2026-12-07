@@ -8,7 +8,7 @@ const KINDS: KindName[] = [
   "person",
   "place",
   "thing",
-  "file",
+  "resource",
   "intake",
   "other",
   "area",

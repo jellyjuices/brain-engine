@@ -104,14 +104,14 @@ describe("Inbox rows for what the helper reads", () => {
     },
   );
 
-  it("shows a ready enrich group as a row for the file that opens the check screen", async () => {
+  it("shows a ready enrich group as a row for the resource that opens the check screen", async () => {
     groupsServer({ helper: "on", groups: [enrichGroup()] });
     await draw();
 
-    const link = await screen.findByRole("link", { name: /Found 1 note for this file/ });
+    const link = await screen.findByRole("link", { name: /Found 1 note for this resource/ });
 
     expect([link.textContent, link.getAttribute("href")]).toEqual([
-      "Shed planFound 1 note for this file",
+      "Shed planFound 1 note for this resource",
       `/check/${ENRICH_ID}`,
     ]);
   });

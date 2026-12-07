@@ -26,17 +26,17 @@ export async function addFile(file: File): Promise<void> {
   const text = await readTextFile(file);
   if (text === null) return;
   if (!text.trim()) {
-    toast(copy.toast.fileEmpty, { tone: "error" });
+    toast(copy.toast.resourceEmpty, { tone: "error" });
     return;
   }
   holdFile({ title: fileTitle(file.name), text });
-  go("/file");
+  go("/resource");
 }
 
 export async function saveFile(held: PendingFile, asks: string[]): Promise<boolean> {
   const ok = await saveFlow(
     () => queueFile(held.title, held.text, asks),
-    copy.sort.fileAddedTo(held.title),
+    copy.sort.resourceAddedTo(held.title),
   );
   if (!ok) return false;
   dropHeldFile();
@@ -53,7 +53,7 @@ export function pickAbout(): Promise<StoredNote | null> {
 
 export async function readTextFile(file: File): Promise<string | null> {
   if (file.size > MAX_FILE_BYTES) {
-    toast(copy.toast.fileTooBig, { tone: "error" });
+    toast(copy.toast.resourceTooBig, { tone: "error" });
     return null;
   }
   return file.text();

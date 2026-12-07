@@ -15,7 +15,7 @@ export type FoundState = "reading" | "ready" | "failed" | "waits";
 
 export interface Found {
   key: string;
-  source: "journal" | "answer" | "file";
+  source: "journal" | "answer" | "resource";
   title: string;
   path: string;
   at: string;
@@ -79,7 +79,7 @@ function journalRow(n: StoredNote, g: Group | undefined, helperOn: boolean): Fou
   };
 }
 
-function groupRow(g: Group, source: "answer" | "file"): Found {
+function groupRow(g: Group, source: "answer" | "resource"): Found {
   const title = source === "answer" ? (g.source.question ?? g.source.title) : g.source.title;
   return {
     key: g.id,
@@ -113,8 +113,8 @@ export function foundRows(
   const answers = live
     .filter((g) => g.kind === "intake_summary" && g.source.line !== undefined)
     .map((g) => groupRow(g, "answer"));
-  const files = live.filter((g) => g.kind === "enrich").map((g) => groupRow(g, "file"));
-  return [...journals, ...answers, ...files].filter((row) => shown(row, hidden));
+  const resources = live.filter((g) => g.kind === "enrich").map((g) => groupRow(g, "resource"));
+  return [...journals, ...answers, ...resources].filter((row) => shown(row, hidden));
 }
 
 export function inboxRows(notes: StoredNote[], found: Found[]): InboxRow[] {

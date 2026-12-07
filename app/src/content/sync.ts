@@ -24,7 +24,7 @@ export const sync = {
     "note-entry": "Note",
     sort: "Sort",
     "inbox-drop": "Delete",
-    file: "File",
+    file: "Resource",
     person: "Person",
     subject: "Subject",
     birthday: "Birthday",

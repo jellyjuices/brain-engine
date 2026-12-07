@@ -17,7 +17,7 @@ import { SettingsScreen } from "@/screens/settings/settings.tsx";
 import { TodayScreen } from "@/screens/today/today.tsx";
 import { TodosScreen } from "@/screens/todos/todos.tsx";
 import { BuildScreen } from "@/screens/build/build.tsx";
-import { FileScreen } from "@/screens/file/file.tsx";
+import { ResourceScreen } from "@/screens/resource/resource.tsx";
 import { UnsyncedScreen } from "@/screens/unsynced/unsynced.tsx";
 import { copy } from "@/content/index.ts";
 
@@ -37,7 +37,7 @@ export const SCREENS: Record<ScreenName, { title: string; Component: ComponentTy
   intake: { title: copy.nav.intake, Component: IntakeScreen },
   report: { title: copy.nav.report, Component: ReportScreen },
   build: { title: copy.sort.build, Component: BuildScreen },
-  file: { title: copy.sort.file, Component: FileScreen },
+  resource: { title: copy.sort.resource, Component: ResourceScreen },
   unsynced: { title: copy.sync.unableTitle, Component: UnsyncedScreen },
   care: { title: copy.care.title, Component: CareScreen },
   check: { title: copy.inbox.sortTitle, Component: CheckScreen },
