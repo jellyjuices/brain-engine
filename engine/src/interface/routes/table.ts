@@ -15,6 +15,7 @@ import { deleteLineRoute, moveLineRoute, sortedRoute } from "./sorted.ts";
 import { tagListRoute, tagsRoute } from "./tags.ts";
 import { forcePushRoute } from "./force-push.ts";
 import { findRoute, logRoute, referencesRoute, todosRoute } from "./reads.ts";
+import { askRoute } from "./ask.ts";
 import { jobsRoute, retryJobRoute, startJob, stopJobRoute, warmHelper } from "./jobs.ts";
 import { groupsRoute, keepGroupRoute, queueGroupsRoute } from "./groups.ts";
 import { declineIdeaRoute, goalIdeasRoute } from "./ideas.ts";
@@ -52,6 +53,7 @@ export const ROUTES: Route[] = [
   r("GET", "/api/look", "get_look", "Read the current look pack.", "", getLook, HIDDEN),
   r("PUT", "/api/look", "set_look", "Save a look pack. Writes me/look.json.", "", putLook, HIDDEN),
   r("GET", "/api/find", "find", "Find notes by words and meaning, with a short answer line and the subject card.", "Use first to look anything up; filter by type, tag, area or status.", findRoute),
+  r("GET", "/api/ask", "ask", "A short dated digest of what the brain holds on a question.", "Use to see the latest notes on a topic.", askRoute),
   r("GET", "/api/references", "find_references", "Every note that points at one note, by relation, link part, or inline link.", "Use to find all links to a note.", referencesRoute),
   r("GET", "/api/todos", "todos", "One to-do view: today, soon, no-date, on-hold, by-goal or all.", "Use to get to-do refs.", todosRoute),
   r("GET", "/api/today", "today", "Today: overdue and due to-dos and events.", "Use to plan the day.", todayRoute),

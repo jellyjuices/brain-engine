@@ -283,6 +283,44 @@
     }
   },
   {
+    "name": "ask",
+    "description": "A short dated digest of what the brain holds on a question. Use to see the latest notes on a topic.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "q": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "description": "A note type."
+        },
+        "tag": {
+          "type": "string"
+        },
+        "area": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "q"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
     "name": "find_references",
     "description": "Every note that points at one note, by relation, link part, or inline link. Use to find all links to a note.",
     "inputSchema": {
