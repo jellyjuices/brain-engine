@@ -81,8 +81,8 @@ check_node() {
 
 install_packages() {
   say "Installing packages"
-  mkdir -p "$LOGS"
-  local log="$LOGS/setup.log"
+  mkdir -p "$HOME/Library/Logs/brain"
+  local log="$HOME/Library/Logs/brain/setup.log"
   (cd "$ENGINE" && PATH="$NODE_DIR:$PATH" npm install --silent 2>&1 | tee -a "$log") || {
     stop "$(tail -n 10 "$log") $log"
   }
