@@ -11,7 +11,7 @@ Read `.claude/rules/notes.md` first. Use only the words in `AGENTS.md`.
 
 ## 1. Read the link
 
-Call the tool's MCP (Figma, Slack, Meet) to read the link. Show one line of what it says.
+Call the tool's MCP (Figma, Slack, Meet) to read the link. Read `tools.md` for the tool first. Show one line of what it says.
 
 ## 2. Propose one line
 
