@@ -15,7 +15,7 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| M2 | Setup script part: DNS for `brain-mcp.<domain>`, the Access app with the one-email rule and Managed OAuth, one service token. Cloudflare API, a token with only Access and DNS rights. Dry run by default | Medium | none |
+| M2 | Setup script part: DNS for `brain-mcp.<domain>`, the Access app with the one-email rule and Managed OAuth, one service token. Cloudflare API, a token with only Access and DNS rights. Dry run by default. 2026-12-07: rebrief. The first run (`ops/door-access.sh`) has no DNS step, no Managed OAuth, and sends `service_token` as a list, not `{token_id}` | Medium | none |
 | M3 | The setup script makes a new agent token in `~/.config/brain/agent-token` and prints it once | Small | M2 |
 | M4 | The owner runs the script and connects one AI app. Check OAuth sign-in and the service token | Small | M3, owner go K |
 | M5 | Setup helper: the new steps 2 and 3 and the "Add <name> to your AI app" part of the last screen. In L10b | Medium | M4, J |

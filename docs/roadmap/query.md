@@ -28,7 +28,7 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| Q2 | `engine/shared/ask/digest.ts`: `buildDigest(hits, card)` keeps up to 8 dated lines, newest first, each with `path`, `line`, `date`, `origin`. Route `GET /api/ask?q=` (tool `ask`, MCP yes) in new `routes/ask.ts`, row in `routes/table.ts`. Returns `{ question, card?, lines, model: null }` | Medium | Q1 |
+| Q2 | `engine/shared/ask/digest.ts`: `buildDigest(hits, card)` keeps up to 8 dated lines, newest first, each with `path`, `line`, `date`, `origin`. Route `GET /api/ask?q=` (tool `ask`, MCP yes) in new `routes/ask.ts`, row in `routes/table.ts`. Returns `{ question, card?, lines, model: null }`. 2026-12-07: rebrief from main. The first run reformatted `table.ts` from 121 to 681 lines; the check must hold `table.ts` to one new row | Medium | Q1 |
 | Q3 | `design-mock`: the Ask block in Find, the "What changed" view, the "Not what I think now" sheet, helper off and on | Medium | owner checks the mock |
 | Q4 | App: `app/src/screens/find/ask-block.tsx` shows the digest when `isQuestion`. `AnswerRow` stays for plain searches | Medium | Q2, Q3 |
 | Q5 | `engine/shared/ask/changes.ts`: `buildChanges(history)` and `originOf(line)` (a `· by <model>` tail is Helper, a link into `sources/` is File, else You). Route `GET /api/changes?path=` uses `cardHistory` from `engine/src/reports/card-parts.ts` with no slice. Returns `{ lines, since, after }` | Medium | none |

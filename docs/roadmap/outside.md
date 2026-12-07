@@ -27,7 +27,6 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| X1 | Skill `outside`: input is a link. Read it with the tool's MCP, show one line (to-do or journal entry, with `[Tool: Title](url)` and `#tool`), wait for yes, call `add` with `client_id` from the link. Add the skill to the lists in `starter/AGENTS.md` and `starter/.claude/CLAUDE.md`. Add `engine/test/outside-add.test.ts` (use `test/fixture.ts`; run it like `mcp.test.ts`) | Medium | none |
 | X2 | `starter/.claude/skills/outside/tools.md`: what to read and keep per tool. Figma: file and frame name from `get_metadata`, the link the owner gave, a to-do like "Review <frame>". Slack: thread's first line as title, 3 line summary, the permalink the tool returned (else ask the owner for it). Meet or Calendar: event title and time, `htmlLink`, 5 line summary from the transcript, each action item as its own to-do with the same link, added after one yes on the full list | Small | X1 |
 | X3 | Skill pick mode: "from Slack" or "from my calendar" lists at most 5 recent items from the tool (saved messages, today's events), the owner picks by number, then X1 runs on each pick | Small | X2 |
 | X4 | `engine/shared/outside.ts`: `outsideLinks(text)` returns `{ tool, title, url }` for each Markdown link on a known host (figma.com, slack.com, meet.google.com, calendar.google.com). The host table is the one place a tool is named. A source is marked by its tag, such as `#figma`, and X4 also reads the link's host. Test in `engine/test/outside.test.ts` | Small | X1 |

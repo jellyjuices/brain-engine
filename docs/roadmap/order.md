@@ -22,8 +22,7 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| O2 | Order. Add `todoOrder(view, now)` to `views.ts`: Today puts overdue first, then priority, then date, then words. Soon sorts by date, then priority. The rest sort by priority, then date, then words. Use it in `todosRoute`, `localView`, `goals.ts` and `dayList`. Test that a High to-do with no date is not on Today | Medium | O1 |
-| O3a | `priorityTodo(root, ref, level)` in a new `engine/src/todos/priority.ts`, with `changeFiles` so it logs and undoes, and `engine/test/priority.test.ts`. No route yet. The first run (997 lines, typecheck fail) was too big | Small | O1 |
+| O2 | Order. Add `todoOrder(view, now)` to `views.ts`: Today puts overdue first, then priority, then date, then words. Soon sorts by date, then priority. The rest sort by priority, then date, then words. Use it in `todosRoute`, `localView`, `goals.ts` and `dayList`. Test that a High to-do with no date is not on Today. 2026-12-07: branch `jelly/o2-todo-order-fix` fails only `npm run audit`; read the audit output there, fix by hand or rebrief | Medium | O1 |
 | O3b | Route. `POST /api/edit-todo` takes `priority` (`high`, `normal`, `low`) the way it takes `toward`, and calls `priorityTodo`. Update the route summary in `table.ts` and its test | Small | O3a |
 | O4 | Mock with `design-mock`: the Priority step in the to-do sheet, the row mark, and the choice in the Add panel | Small | owner approves |
 | O5 | App sheet. `todo-priority-step.tsx`, a row in `todo-menu.tsx`, a `priority` Step in `todo-sheet.tsx`, a `priority` Decision in `local-edit.ts`, and the queued write in `writes.ts`. Words go in `app/src/content/todo.ts` | Medium | O3, O4 |

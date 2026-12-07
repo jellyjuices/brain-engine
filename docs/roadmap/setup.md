@@ -21,7 +21,6 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| H2 | `ops/setup.sh` `install_packages` (lines 66, 71): send `npm install` and the build to `~/Library/Logs/brain/setup.log`. On failure, `stop` with the last 10 lines and the log path | Small | none |
 | H3 | `ops/setup.sh` `init_git` (line 141): set a local `user.name` and `user.email` in the brain repo when git has none, so the first commit never fails. `load_job` (line 159): on a `launchctl` error, `stop` with a plain line and the log path | Small | none |
 | H4 | `ops/setup.sh` `link_swiftbar` (line 177) and `ask_helper` (lines 116 to 123): say `brew install --cask swiftbar` and `brew install ollama` as optional. After a yes, offer to run `ollama pull <tag>` when `ollama` exists | Small | none |
 | H5 | `ops/setup.sh` lines 46 and 201: with no `--brain` and a terminal, ask "Where should your notes live? [~/brain]". End with the app address, `open http://127.0.0.1:8787`, and one line on what the app and the menu bar do. Before that, `setup.sh` asks "Set up the phone app now? [y/N]", default no, and calls `ops/phone.sh` on yes | Small | none |
