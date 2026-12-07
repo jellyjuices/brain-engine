@@ -1,0 +1,35 @@
+import { readNote, writeNote } from "../core/files.ts";
+import { changeFiles } from "../core/log.ts";
+import { formatTodoLine, parseTodoLine, updateTodo } from "../../shared/line/index.ts";
+import { splitRef } from "./reopen.ts";
+
+interface Written {
+  path: string;
+  line: string;
+}
+
+function openLines(lines: string[], text: string): number[] {
+  return lines.flatMap((line, i) => {
+    const todo = parseTodoLine(line);
+    return todo && !todo.done && todo.text === text ? [i] : [];
+  });
+}
+
+export function priorityTodo(
+  root: string,
+  ref: string,
+  level: "high" | "normal" | "low",
+): Written & { text: string } {
+  const { path, text } = splitRef(root, ref);
+  const note = readNote(root, path);
+  const lines = note.body.split("\n");
+  const at = openLines(lines, text)[0];
+  if (at === undefined) throw new Error(`"${text}" is not an open to-do in ${path}.`);
+  const todo = parseTodoLine(lines[at])!;
+  const patch =
+    level === "normal" ? { priority: undefined } : { priority: level as "high" | "low" };
+  lines[at] = formatTodoLine(updateTodo(todo, patch));
+  const msg = `priority: ${text} \u2192 ${level} (${path})`;
+  changeFiles(root, [path], msg, () => void writeNote(root, path, note.meta, lines.join("\n")));
+  return { path, text, line: `Priority ${level}: ${text} \u00b7 undo` };
+}
