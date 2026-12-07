@@ -57,6 +57,12 @@ check_tools() {
     return 0
   fi
   ok "Homebrew"
+  [ -n "${NODE:-}" ] || command -v node >/dev/null 2>&1 && return 0
+  [ "$DRY" = 1 ] && { would "ask to install Node"; return 0; }
+  [ -t 0 ] || return 0
+  local answer
+  read -r -p "Install Node now? [y/N] " answer || return 0
+  case "$answer" in y|Y|yes|YES) brew install node || stop "brew install node failed." ;; esac
 }
 
 check_node() {
