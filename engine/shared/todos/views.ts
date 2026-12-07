@@ -28,3 +28,18 @@ export function inTodoView(view: TodoView, todo: ViewTodo, now: string): boolean
 export function byDue(a: { due?: string; text: string }, b: { due?: string; text: string }): number {
   return (a.due ?? "9999").localeCompare(b.due ?? "9999") || a.text.localeCompare(b.text);
 }
+
+type Ordered = Pick<TodoFields, "due" | "text" | "priority">;
+
+const RANK = { high: 0, normal: 1, low: 2 };
+
+const byPriority = (a: Ordered, b: Ordered) => RANK[a.priority ?? "normal"] - RANK[b.priority ?? "normal"];
+const byDate = (a: Ordered, b: Ordered) => (a.due ?? "9999").localeCompare(b.due ?? "9999");
+const byWords = (a: Ordered, b: Ordered) => a.text.localeCompare(b.text);
+const lateRank = (t: Ordered, now: string) => Number(!(t.due && t.due < now));
+
+export function todoOrder(view: TodoView, now: string): (a: Ordered, b: Ordered) => number {
+  if (view === "today") return (a, b) => lateRank(a, now) - lateRank(b, now) || byPriority(a, b) || byDue(a, b);
+  if (view === "soon") return (a, b) => byDate(a, b) || byPriority(a, b) || byWords(a, b);
+  return (a, b) => byPriority(a, b) || byDue(a, b);
+}

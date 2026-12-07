@@ -1,4 +1,4 @@
-import { byDue, inTodoView, type TodoView } from "@shared/todos/index.ts";
+import { inTodoView, todoOrder, type TodoView } from "@shared/todos/index.ts";
 import { allLoops, todoRef, type Loop } from "./todos.ts";
 import { longDate, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
@@ -26,7 +26,7 @@ export interface TodoGroup {
 export function localView(notes: StoredNote[], view: TodoView, now: string): ViewTodo[] {
   return allLoops(notes, { done: false })
     .filter((l) => !l.dropped && inTodoView(view, l, now))
-    .sort(byDue)
+    .sort(todoOrder(view, now))
     .map((l) => ({ ...l, ref: todoRef(l.path, l.text) }));
 }
 

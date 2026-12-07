@@ -3,7 +3,7 @@ import { parentSlug } from "../core/schema-kinds.ts";
 import { decisionsUnder } from "./decisions.ts";
 import { goalLinks, sectionText } from "./goal-links.ts";
 import { fieldsOf, NOTES_HEADING, parseTodoLine, sectionRange } from "../../shared/line/index.ts";
-import { byDue, TARGETS_HEADING, type GoalRef, type GoalStep, type GoalSummary, type GoalView, type GoalWin } from "../../shared/todos/index.ts";
+import { TARGETS_HEADING, todoOrder, type GoalRef, type GoalStep, type GoalSummary, type GoalView, type GoalWin } from "../../shared/todos/index.ts";
 import { relationsIn } from "../core/relations.ts";
 import { allLoops, type Loop } from "../todos/todos.ts";
 import { ref } from "../todos/day-list.ts";
@@ -88,7 +88,7 @@ function winsOf(targets: GoalStep[], toward: GoalStep[]): GoalWin[] {
 }
 
 function nextOf(targets: GoalStep[], toward: GoalStep[]): GoalStep | undefined {
-  const open = toward.filter((s) => !s.done).sort(byDue);
+  const open = toward.filter((s) => !s.done).sort(todoOrder("all", today()));
   return open[0] ?? targets.find((s) => !s.done);
 }
 

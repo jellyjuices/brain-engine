@@ -1,6 +1,6 @@
 import { referencesTo, type ReferencesResult } from "../../core/references.ts";
 import { today } from "../../core/notes.ts";
-import { byDue, inTodoView, TODO_VIEWS, type TodoView } from "../../../shared/todos/index.ts";
+import { inTodoView, TODO_VIEWS, todoOrder, type TodoView } from "../../../shared/todos/index.ts";
 import { loadAll } from "../../core/files.ts";
 import { readLog } from "../../core/log.ts";
 import { find, findHits, type Filters, routeEmbedder, shortAnswer } from "../../core/search.ts";
@@ -44,7 +44,7 @@ export function todosRoute(c: Ctx): TodosResponse {
   const notes = loadAll(c.root);
   const items = [...allLoops(notes, { done: false }), ...decideByLoops(notes)]
     .filter((l) => !l.dropped && inTodoView(view, l, now))
-    .sort(byDue)
+    .sort(todoOrder(view, now))
     .map((l) => ({ ...l, ref: ref(l.path, l.text) }));
   return { view, date: now, items };
 }
