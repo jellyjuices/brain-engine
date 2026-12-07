@@ -42,7 +42,7 @@ The owner, a moment after they add something, and when they tap the "N to sort" 
 - Every helper write carries `generated`. Only the owner adds `verified`.
 - Each sort writes one log entry listing what went where, so undo works. A sort's lines and the delete of the capture are that one entry.
 - A subject matches a text when its title, its first name (people) or one of its `aliases` shows in the text as whole words. The most specific type wins: event, person, group, place, thing, topic, project, then area. Other named people become `· with`, other named subjects `· re`.
-- `brain add` files straight into a subject only with a When prefix and a match. With no prefix, "to-do or fact?" is a guess, so it goes to the inbox with the best match shown.
+- The `add` tool of `brain serve` files straight into a subject only with a When prefix and a match. With no prefix, "to-do or fact?" is a guess, so it goes to the inbox with the best match shown.
 - An add in the app waits in Inbox, even with About what? or a person picked ([add.md](add.md)). A helper's add that names a subject or person files at once, and no capture is written. A tag only labels the text as `#word`; it never picks where the text goes.
 - A journal note keeps `sorted: false` in its frontmatter while it waits. A sort sets `sorted: <date>` and never changes the body. The slug comes from the title once. Links use the path, so they hold when the owner edits `title`.
 - A name with no note that shows in 2 or more subject notes gets one offer: "X came up again. Make a note?" Sort and intake make it, and never twice in one session.

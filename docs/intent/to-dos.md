@@ -36,7 +36,7 @@ The owner, first thing in the day, or when they switch to work on one client.
 - One menu everywhere: About what? first, When? below (Today, Tomorrow, Weekend, Next week, Someday, a date), Priority (High, Normal, Low), Moves me toward (a goal), and a Waiting on someone switch.
 - Undo is always offered after done.
 - Undo stores only the changed lines and checks they are still there. If another agent changed them since, undo stops and says so, and never overwrites their work.
-- A follow-up with no When prefix is a to-do for today. The owner just said they need to do it, so it must show up. Prefixes work as in `brain add` ("tomorrow: call Dr").
+- A follow-up with no When prefix is a to-do for today. The owner just said they need to do it, so it must show up. Prefixes work as in the `add` tool of `brain serve` ("tomorrow: call Dr").
 - Putting a to-do on hold with a name that has no note makes a new Person or Thing note, so "search or create new" works the same from every screen.
 - A to-do's stable ref is `path::text`. An event's ref is its note path. List numbers are for the terminal only, because they change.
 - An open Decision with a `decide_by` date counts as one to-do on that date, with no line in the note.
