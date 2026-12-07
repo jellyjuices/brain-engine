@@ -10,10 +10,6 @@ Read the file name and frame name from `get_metadata`. Read the link the owner g
 
 Read the thread's first line as title. Write a 3 line summary. Read the permalink the tool returned. If the tool did not return a permalink, ask the owner for it.
 
-## Meet
-
-Read the event title and time. Read the `htmlLink`. Write a 5 line summary from the transcript. Write each action item as its own to-do with the same link. Add them after one yes on the full list.
-
-## Calendar
+## Meet or Calendar
 
 Read the event title and time. Read the `htmlLink`. Write a 5 line summary from the transcript. Write each action item as its own to-do with the same link. Add them after one yes on the full list.
