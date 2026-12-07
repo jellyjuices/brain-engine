@@ -1,0 +1,32 @@
+# Intent: Voice
+
+**Intent:** the owner speaks, and the words reach the brain as a journal entry that the helper splits into to-dos and notes. No typing on a low-energy day.
+
+## Problem
+
+- Typing is the slowest way in when the owner is tired, walking or in the middle of a task.
+- A thought said out loud and not kept is lost.
+
+## Outcomes
+
+1. The owner holds the Hex shortcut on a device and speaks. Hex turns the speech into text on that device, with no cloud.
+2. A dictation that starts with the word "brain" goes to the brain. Hex runs a script as its output step. The script sends the text, without the word "brain", to `brain serve` as a journal entry.
+3. The entry follows the journal flow: an Inbox row, the helper splits it, the owner checks the bits ([helpers.md](helpers.md) aim 2).
+4. A said link or tool name ("the Figma checkout page") stays words. Only a pasted link becomes a reference ([outside-sources.md](outside-sources.md)).
+5. If the home server is not reachable, the script keeps the text on the device and sends it later. Nothing is lost.
+6. Any other dictation pastes into the focused app as Hex does today. The brain never sees it.
+
+## User
+
+The owner, on any device that runs Hex, at any time.
+
+## Constraints
+
+- Local and free. Hex runs its speech model on the device. The split runs on the home helper. No paid AI.
+- The script uses the same device token as the menu bar. It never holds a second key.
+- The script is one small file in `ops/`. `setup.sh` prints how to add it as a Hex output step. The brain gains no new route: it uses the journal add that exists.
+- Hex and its model are the owner's own install. The repo does not ship them.
+
+## Open questions
+
+1. Is "brain" the right start word, or does the owner want a second Hex shortcut only for the brain? The pick: the start word, because it needs no Hex change.

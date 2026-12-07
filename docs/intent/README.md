@@ -34,21 +34,22 @@ One person: the owner. They are the only user. Design for a busy person with low
 
 The tab bar is **To-dos · Goals · + · Find · Brain**.
 
-| Area | Intent | File |
-| --- | --- | --- |
-| Add | Get a thought out of their head in seconds, and show where it went | [add.md](add.md) |
-| To-dos | What to do now; opens on Today, real dates only | [to-dos.md](to-dos.md) |
-| Goals | Big aims with a clear percent, moved forward one step at a time | [goals.md](goals.md) |
-| Decisions | One page per big choice, with every thought placed | [decisions.md](decisions.md) |
-| Find | Get anything back in seconds, by words or a question | [find.md](find.md) |
-| Brain | Browse subjects, and deep dive on one when they need to | [brain.md](brain.md) |
-| Connections | A visual web of how any item links to others | [connections.md](connections.md) |
-| Me and intake | The brain learns who the owner is: enrich what it knows, or collect new information | [me-and-intake.md](me-and-intake.md) |
-| Helpers | Sorting happens for the owner, and they can see and fix it | [helpers.md](helpers.md) |
-| Tags | Light labels: anything can carry many, and a tag never has a page or moves a line | [tags.md](tags.md) |
-| Outside sources | What the owner learns in other tools reaches the brain with a link back, so a choice has every input in one place | [outside-sources.md](outside-sources.md) |
-| Settings | Status: what works now, what has not synced, storage | [settings.md](settings.md) |
-| System | Where the brain runs and how its parts fit | [system.md](system.md) |
+| Area            | Intent                                                                                                                                   | File                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Add             | Get a thought out of their head in seconds, and show where it went                                                                       | [add.md](add.md)                         |
+| To-dos          | What to do now; opens on Today, real dates only                                                                                          | [to-dos.md](to-dos.md)                   |
+| Goals           | Big aims with a clear percent, moved forward one step at a time                                                                          | [goals.md](goals.md)                     |
+| Decisions       | One page per big choice, with every thought placed                                                                                       | [decisions.md](decisions.md)             |
+| Find            | Get anything back in seconds, by words or a question                                                                                     | [find.md](find.md)                       |
+| Brain           | Browse subjects, and deep dive on one when they need to                                                                                  | [brain.md](brain.md)                     |
+| Connections     | A visual web of how any item links to others                                                                                             | [connections.md](connections.md)         |
+| Me and intake   | The brain learns who the owner is: enrich what it knows, or collect new information                                                      | [me-and-intake.md](me-and-intake.md)     |
+| Helpers         | Sorting happens for the owner, and they can see and fix it                                                                               | [helpers.md](helpers.md)                 |
+| Tags            | Light labels: anything can carry many, and a tag never has a page or moves a line                                                        | [tags.md](tags.md)                       |
+| Outside sources | A link in a line is a reference: the helper reads it and the owner checks its to-dos and notes, so a choice has every input in one place | [outside-sources.md](outside-sources.md) |
+| Voice           | The owner speaks, and the words reach the brain as a journal entry                                                                       | [voice.md](voice.md)                     |
+| Settings        | Status: what works now, what has not synced, storage                                                                                     | [settings.md](settings.md)               |
+| System          | Where the brain runs and how its parts fit                                                                                               | [system.md](system.md)                   |
 
 ## Constraints
 
@@ -82,19 +83,19 @@ Never absorb, triage, loop, outcome, drop, park or schedule.
 
 ### System
 
-| Decision | Reason |
-| --- | --- |
-| Markdown files are the source of truth. The index and reports are caches. | Plain text outlives any app. |
-| OKF-style frontmatter. `type` required. `generated` on helper writes; only the owner adds `verified`. | The owner sees what a helper wrote. |
-| One file per subject. Two folder levels at most. | The owner finds things by name. |
-| A note (subject, project, goal, decision) belongs to 1 or more life areas, such as Health or Career. | Much of life spans more than one area. |
-| The 12 types in `.schema/types.yaml`, plus Goal (`goals/`) and Decision (`decisions/`). | Goals and choices need their own home. |
-| The brain holds every to-do. A client's own task tool gets a link, never a copy. | Two task homes drift. |
-| Local and free. No paid AI. | No bill and no service can lock the owner out. |
-| Every part works with no AI. A local model is an add-on, like the calendar, turned on in config. | Anyone can run the engine on any machine. AI makes it nicer, never possible. |
-| No live links to outside apps. A data import now and then is fine. A pasted link and one saved copy are not a live link. | The owner is not tied to one app. |
-| Voice comes from the device keyboard or the OS. | Nothing to build or keep up. |
-| Git history is the backup of the notes, private and local. The notes have no remote. | Any change can be undone, and the notes never leave the server. |
+| Decision                                                                                                                 | Reason                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| Markdown files are the source of truth. The index and reports are caches.                                                | Plain text outlives any app.                                                 |
+| OKF-style frontmatter. `type` required. `generated` on helper writes; only the owner adds `verified`.                    | The owner sees what a helper wrote.                                          |
+| One file per subject. Two folder levels at most.                                                                         | The owner finds things by name.                                              |
+| A note (subject, project, goal, decision) belongs to 1 or more life areas, such as Health or Career.                     | Much of life spans more than one area.                                       |
+| The 12 types in `.schema/types.yaml`, plus Goal (`goals/`) and Decision (`decisions/`).                                  | Goals and choices need their own home.                                       |
+| The brain holds every to-do. A client's own task tool gets a link, never a copy.                                         | Two task homes drift.                                                        |
+| Local and free. No paid AI.                                                                                              | No bill and no service can lock the owner out.                               |
+| Every part works with no AI. A local model is an add-on, like the calendar, turned on in config.                         | Anyone can run the engine on any machine. AI makes it nicer, never possible. |
+| No live links to outside apps. A data import now and then is fine. A pasted link and one saved copy are not a live link. | The owner is not tied to one app.                                            |
+| Voice comes from the device keyboard or the OS.                                                                          | Nothing to build or keep up.                                                 |
+| Git history is the backup of the notes, private and local. The notes have no remote.                                     | Any change can be undone, and the notes never leave the server.              |
 
 Where it runs: [system.md](system.md).
 

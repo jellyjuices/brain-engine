@@ -1,33 +1,34 @@
 # Track X: Outside sources
 
-**Intent:** a link or a pick from another tool (Figma, Slack, Meet) becomes a to-do or note in Inbox that links back. See [outside-sources.md](../intent/outside-sources.md). The MVP is a skill. The app part comes after.
+**Intent:** a link in a to-do or note is a reference. The home helper pulls what is behind it into a stack, then sorts the stack into to-dos and notes for the owner to check, like a journal entry. See [outside-sources.md](../intent/outside-sources.md). Needs Track I (resources), because a stack reuses its Inbox row and check screen.
 
 **Done when:**
 
-- `starter/.claude/skills/outside/SKILL.md` exists, and `ops/setup.sh` copies it into a brain with no change to the script.
-- Given a figma.com, Slack or Meet link, the skill adds one to-do or one journal entry through the `add` tool, never by editing a file.
-- The added text holds the link as `[Tool: Title](url)` and the tag `#tool`, such as `#figma`.
-- The add has no `into`, so it waits in Inbox with a guess, and one `undo` takes it back.
-- The skill shows the line and waits for the owner's yes before it calls `add`.
-- The skill never keeps more than 5 lines of summary, and keeps no token, key or outside id.
-- Adding the same link twice makes one item (`client_id` comes from the link).
-- `engine/test/outside-add.test.ts` shows a Markdown link with square brackets in its title and parentheses in its url survives an agent `add`, and `brain check` passes.
-- No engine route, tool or dependency was added for the MVP.
-- A line with a known outside link shows a "From <tool>" chip in the app, and a tap opens the link.
-- A subject page lists its outside links in one group.
+- A bare `https://` link in any line shows as a link the owner can tap, the same as a Markdown link. A link alone makes no Inbox row.
+- `outsideLinks(text)` in `engine/shared/outside.ts` finds each link on a known host (figma.com, slack.com, meet.google.com, calendar.google.com) and names its tool. The host table is the one place a tool is named.
+- An add with a known link, and the helper on, queues one `pull` ask for that line. The same link never queues twice.
+- The `pull` ask calls the tool's MCP server from the home helper, keeps at most 5 lines of summary and the link, and saves it as a stack. A tool with no token marks the line "Not read" and queues nothing.
+- A done `pull` queues a `split` ask on the stack. Inbox shows one row: reading, then "Ready to sort". The check screen is the one Track I uses.
+- Each kept bit has `[Tool: Title](url)` and `#tool`, and links back to the line it came from.
+- Tokens live in `~/.config/brain/outside.env`. `setup.sh` asks for each tool and skips the rest. Nothing outside is written to.
+- The `outside` skill sends a link or a pick through the same `pull` and `split`, not its own add.
+- A line with an outside link shows a "From <tool>" chip, and a subject page lists its outside links in one group.
 
 **Limits:**
 
-- No paid AI in the engine. The skill runs in the owner's own agent.
-- The brain never calls an outside tool and never holds its token.
+- Local model only. No paid AI.
+- The helper only reads outside tools. One read per link, plus "Read again" on the owner's tap.
 - Use only the words in the README list on any screen and in the skill.
-- The skill is one `SKILL.md` under 60 lines, with the per-tool detail in `tools.md` beside it.
 
-**Now:** the `add` tool takes `text`, `client_id`, `tags`, `by`, `kind` (`todo` or `journal`), `title` and optional `into`. With no `into` it waits in Inbox. Look at `starter/.claude/skills/sort/SKILL.md` for the skill format. Tags are `#word` in the text.
+**Now:** `InlineText` in `app/src/components/markdown/` already renders Markdown links. The helper queue (`engine/src/helper/queue.ts`, `jobForJournal`) and `runSplit` in `split.ts` run the journal split. The `outside` skill (`starter/.claude/skills/outside/`) adds one line through `add`, with `tools.md` per tool.
 
-| # | Step | Size | Needs |
-| --- | --- | --- | --- |
-| X3 | Skill pick mode: "from Slack" or "from my calendar" lists at most 5 recent items from the tool (saved messages, today's events), the owner picks by number, then X1 runs on each pick | Small | X2 |
-| X4 | `engine/shared/outside.ts`: `outsideLinks(text)` returns `{ tool, title, url }` for each Markdown link on a known host (figma.com, slack.com, meet.google.com, calendar.google.com). The host table is the one place a tool is named. A source is marked by its tag, such as `#figma`, and X4 also reads the link's host. Test in `engine/test/outside.test.ts` | Small | X1 |
-| X5 | `design-mock` skill: a "From Figma" chip on a to-do row and a note line, and an "Outside links" group on a subject page and a decision page. Mock stories only | Small | X4, owner approves mock |
-| X6 | App: build the chip and the group from the approved mock, reading `@shared/outside`. The decision page part waits for U1 | Medium | X5, U1 for the decision page |
+| #   | Step                                                                                                                                                                        | Size   | Needs                    |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------ |
+| X4  | `engine/shared/outside.ts`: `outsideLinks(text)` returns `{ tool, title, url }` for each Markdown or bare link on a known host. Test in `engine/test/outside.test.ts`       | Small  | none                     |
+| X7  | App: `InlineText` makes a bare `https://` link tappable. Test in the app                                                                                                    | Small  | none                     |
+| X8  | `setup.sh` asks for a token per tool into `~/.config/brain/outside.env`, dry run first. `outsideConfig()` in `engine/src/helper/` reads it                                  | Small  | none                     |
+| X9  | Helper `pull` ask: an MCP client per tool from `outside.env`, reads one link, writes the stack (summary and link) as a resource. Queued from an add that holds a known link | Medium | X4, X8, I2               |
+| X10 | A done `pull` queues `split` on the stack, so the Inbox row and check screen of Track I show it                                                                             | Small  | X9, I track check screen |
+| X11 | The `outside` skill sends a link or a pick ("from Slack", "from my calendar", at most 5 items) to `pull`, not to `add`                                                      | Small  | X9                       |
+| X5  | `design-mock` skill: a "From Figma" chip, a "Not read" word, "Read again", and an "Outside links" group on a subject page. Mock stories only                                | Small  | X4, owner approves mock  |
+| X6  | App: build the chip and the group from the approved mock, reading `@shared/outside`                                                                                         | Medium | X5                       |

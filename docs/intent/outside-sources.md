@@ -1,41 +1,43 @@
 # Intent: Outside sources
 
-**Intent:** what the owner learns in other tools reaches the brain with a link back, so a choice has every input in one place and they never hunt through five apps.
+**Intent:** a link the owner puts in a to-do or note is a reference. The home helper reads what is behind it, and the owner gets its to-dos and notes to check, like a journal entry. A choice then has every input in one place, and the owner never hunts through five apps.
 
 ## Problem
 
 - A choice rests on a Figma page, a Slack thread, a Meet call and more. Each lives in its own tool.
 - The owner keeps the pieces in their head, or loses them. That costs energy they do not have.
+- Reading each link and typing out what it means is work the owner does not have energy for.
 - Copying a whole thread or design into the brain makes a second home that drifts, and a pile no one reads.
 
 ## Outcomes
 
-1. The owner gives their agent a link, or picks from a tool, and says add. A to-do or a note lands in Inbox with the link kept.
-2. The line says which tool it came from. It names the page or thread in words the owner knows.
-3. A tap on the link opens the exact page, thread or call in its own tool.
-4. Later, the app shows "From Figma" on such a line, and a subject or decision page lists its outside links together.
-5. Adding the same link twice makes one item.
+1. A link in any line shows as a link the owner can tap. The tap opens the exact page, thread or call in its own tool. A link alone never makes an Inbox row.
+2. When the owner writes a to-do or note with a link in it, the line keeps the link as its reference. With the helper on, the helper reads the link in two passes:
+   1. **Pull.** The helper uses the outside tool's MCP to read the page, thread or call. It keeps a short summary and the link as a stack on the line, like a resource.
+   2. **Sort.** A second ask splits the stack into to-dos and notes, each with its subject, the same way a journal entry is split.
+3. The stack shows as one Inbox row. A tap opens the check screen. The owner keeps or removes each bit. Only the kept bits are added, and each one links back to the source.
+4. The owner can also ask their own agent: "add this link" or "from Slack" or "from my calendar". The `outside` skill sends the link through the same pull and sort. A call can give many bits; the owner checks them all on one screen.
+5. A line with an outside link shows "From Figma" (or the tool's name). A subject page lists its outside links together.
+6. The same link read twice makes one stack.
 
 ## User
 
-The owner, in a chat they start with their own agent, after they met, read or made something in another tool.
+The owner, on any of their devices, after they met, read or made something in another tool. Or in a chat with their own agent.
 
 ## Constraints
 
-- The first version is a skill in the brain folder. It uses the outside tool's own MCP server, which the owner connects in their own agent. The brain gains no code for it.
-- The skill adds through the brain's MCP `add` tool and nothing else. It never edits notes as files.
-- Local and free. No paid AI in the engine. The skill runs inside the owner's own agent, in a chat they start.
-- The brain keeps the to-do or note. The outside tool gets a link, never a copy ([README](README.md) System table).
-- One snapshot, not a sync. The skill reads once and keeps a short summary and the link. The brain never calls an outside tool on its own. This fits "no live links to outside apps".
-- The brain and the repo never hold an outside token, key or id. They stay in the owner's agent.
-- Keep the owner's yes: the skill shows the line it will add and waits for a yes.
-- Keep it small: a summary is 5 lines at most. Never paste a whole thread, transcript or design.
+- Local and free. The pull and the sort run on the home helper with the local model. No paid AI.
+- The home server holds the outside tools' tokens in `~/.config/brain/`, never in the brain folder or the repo. `setup.sh` asks for each tool the owner wants and skips the rest.
+- One read per link, not a sync. The helper reads when the line is added, and again only when the owner taps "Read again". This fits "no live links to outside apps".
+- The helper only reads. It never writes, posts or reacts in an outside tool.
+- Nothing is added without the owner's yes on the check screen. With the helper off, the link stays a plain link and nothing waits.
+- Keep it small: a stack summary is 5 lines at most per source, plus the bits. Never keep a whole thread, transcript or design.
 - Never invent a link. Use the link the owner gave or the one the tool returned.
-- A line has the link as a Markdown link, `[Figma: Checkout flow](https://…)`, and the tag of the tool, such as `#figma`. The tag only labels. It never decides where the line is filed.
-- Nothing files itself. The add has no subject, so it waits in Inbox with a guess, like any add.
+- A kept bit has the link as a Markdown link, `[Figma: Checkout flow](https://…)`, and the tag of the tool, such as `#figma`. The tag only labels.
+- A tool with no token, or a link on an unknown host, stays a plain link. The line says so in one muted word, not an error.
 - Screens say "From Figma" and "Outside links". The words come from the list in [README](README.md).
 
 ## Open questions
 
-1. Does the app ever read an outside tool itself? That needs the home server to hold the owner's tokens. It breaks "nothing outside is live", so the answer is no until the owner says otherwise.
-2. Which tools matter after Figma, Slack and Meet? Calendar, Drive, a task tool and email are the likely next ones.
+1. Which tools come first? Figma, Slack, Meet and Calendar now. Drive, a task tool and email are the likely next ones.
+2. Does a plain web page (not a known tool) get pulled too? The pick: no, until the owner asks.

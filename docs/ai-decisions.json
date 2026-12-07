@@ -289,6 +289,28 @@
       "rank": "low",
       "told_owner": false,
       "links": [".fallowrc.json"]
+    },
+    {
+      "id": 29,
+      "date": "2026-12-07",
+      "by": "Claude (lead)",
+      "area": "X: Outside sources",
+      "decision": "The home helper reads outside links through each tool's MCP server, and the home server holds those tokens in ~/.config/brain/outside.env. A stack reuses the resource and split flow of Track I.",
+      "why": "The owner asked for a local pull and a second sort pass. This reverses the old rule that the brain never calls an outside tool or holds its token.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/intent/outside-sources.md", "docs/roadmap/outside.md"]
+    },
+    {
+      "id": 30,
+      "date": "2026-12-07",
+      "by": "Claude (lead)",
+      "area": "W: Voice",
+      "decision": "Hex dictation reaches the brain through a Hex output step script. A dictation that starts with \"brain\" becomes a journal add; other text passes through.",
+      "why": "Hex runs a script per dictation, so this needs no Hex change and no new route.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/voice.md", "docs/roadmap/voice.md"]
     }
   ]
 }
