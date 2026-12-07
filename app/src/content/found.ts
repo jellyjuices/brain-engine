@@ -33,14 +33,14 @@ export const found = {
   notRunning: "The helper is not running on your home server.",
   older: (n: number) => `Find to-dos and notes in ${n} older ${n === 1 ? "answer" : "answers"}`,
   summary: summed,
-  forFile: (counts: Counts) => `Found ${summed(counts)} for this file`,
+  forResource: (counts: Counts) => `Found ${summed(counts)} for this resource`,
   title: (counts: Counts) =>
     counts.length
       ? `Add ${joined(counts.map(([s, n], i) => phrase(s, n, i === 0)))}?`
       : "Nothing to add",
   journalSource: (title: string, day: string) =>
     `Found in your journal entry “${title}”, ${day}. ${EACH_GOES}`,
-  fileSource: (title: string, day: string) => `Found in “${title}”, ${day}. ${EACH_GOES}`,
+  resourceSource: (title: string, day: string) => `Found in “${title}”, ${day}. ${EACH_GOES}`,
   answerSource: (question: string, day: string) =>
     `Found in your answer to “${question}”, ${day}. ${EACH_GOES}`,
   sections: { todo: "To-dos", note: "Notes", goal: "Goal ideas" } satisfies Record<Section, string>,

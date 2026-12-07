@@ -102,7 +102,7 @@ export function JournalScreen() {
       <Toolbar label={copy.add.details}>
         <ToolbarButton
           icon={FileTextIcon}
-          label={copy.add.file}
+          label={copy.add.resource}
           onClick={() => picker.current?.click()}
         />
       </Toolbar>

@@ -50,7 +50,7 @@ export const notes = {
     topics: "Topics",
     events: "Events",
     journal: "Journal",
-    resources: "Notes",
+    resources: "Resources",
     me: "Me",
   },
   addIn: {

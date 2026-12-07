@@ -26,7 +26,7 @@ const KIND_ICON = {
   person: UserIcon,
   place: HouseIcon,
   thing: PackageIcon,
-  file: FileTextIcon,
+  resource: FileTextIcon,
   intake: ChatCircleDotsIcon,
   other: DotsThreeIcon,
   area: SquaresFourIcon,

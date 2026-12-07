@@ -25,7 +25,7 @@ const SCREEN_NAMES = [
   "intake",
   "report",
   "build",
-  "file",
+  "resource",
   "unsynced",
   "care",
   "check",

@@ -1,4 +1,4 @@
-import styles from "./file.module.css";
+import styles from "./resource.module.css";
 import { useEffect, useState } from "react";
 import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
 import { useGuarded } from "@/hooks/use-guarded.ts";
@@ -11,7 +11,7 @@ import { toggled } from "@/lib/notes/toggled.ts";
 import { back, go } from "@/lib/platform/router.ts";
 import { copy } from "@/content/index.ts";
 
-export function FileScreen() {
+export function ResourceScreen() {
   const [held] = useState(heldFile);
   const [asks, setAsks] = useState<Set<string>>(() => new Set(["split"]));
   const { busy, run } = useGuarded();
@@ -36,14 +36,14 @@ export function FileScreen() {
 
   return (
     <WizardStep
-      title={copy.sort.file}
+      title={copy.sort.resource}
       step={0}
       count={1}
       stepLabel={copy.sort.stepOf(1, 1)}
-      question={copy.sort.fileHow(held.title)}
-      hint={copy.sort.fileHint}
+      question={copy.sort.resourceHow(held.title)}
+      hint={copy.sort.resourceHint}
       backLabel={copy.common.back}
-      nextLabel={copy.sort.addFile(held.title)}
+      nextLabel={copy.sort.addResource(held.title)}
       nextBusy={busy}
       onClose={() => {
         dropHeldFile();
@@ -66,7 +66,7 @@ export function FileScreen() {
             );
           })}
         </List>
-        <p className={styles.helper}>{copy.sort.fileKept}</p>
+        <p className={styles.helper}>{copy.sort.resourceKept}</p>
       </div>
     </WizardStep>
   );
