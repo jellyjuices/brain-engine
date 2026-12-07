@@ -9,12 +9,12 @@ Updated 2026-12-06. The map of what is left to build. Each track has one file in
 | [P: Polish](roadmap/polish.md) | The owner trusts the app on a low-energy day | P5, P16, P17, P21, P22 | P16, P17 and P21 are ready. P5 and P22 wait on D and E |
 | [S: Sorting](roadmap/sorting.md) | Sorting happens for the owner, who can see and fix it | S5, S7, S8 | S8 is ready. S5 and S7 wait on F and H |
 | [T: Tags](roadmap/tags.md) | Light labels across the brain | T4 | Waits on C |
-| [E: Engine upkeep](roadmap/engine.md) | No dead code, no skipped or flaky tests | E11, E12, E13, E16, E17 | E12, E13 and E17 are ready. E16 waits on I |
+| [E: Engine upkeep](roadmap/engine.md) | No dead code, no skipped or flaky tests | E11, E12, E13, E16 | E12 and E13 are ready. E16 waits on I |
 | [I: Resources](roadmap/resources.md) | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox | I2 to I8 | I2 is ready |
-| [Q: Ask the brain](roadmap/query.md) | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks | Q1 to Q11 | Q1, Q5 and Q11 are ready |
-| [O: To-do order](roadmap/order.md) | The owner gives a to-do a priority, and lists sort by it as well as by date | O2 to O7 | O2 and O3 are ready |
+| [Q: Ask the brain](roadmap/query.md) | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks | Q2 to Q11 | Q2, Q5 and Q11 are ready |
+| [O: To-do order](roadmap/order.md) | The owner gives a to-do a priority, and lists sort by it as well as by date | O2 to O7 | O2 and O3a are ready |
 | [X: Outside sources](roadmap/outside.md) | A link from another tool (Figma, Slack, Meet) becomes a note or to-do that links back. MVP is an agent skill | X1 to X6 | X1 is ready |
-| [H: Easy setup](roadmap/setup.md) | A new owner pulls the repo and it sets itself up, with little tech knowledge | H1 to H11 | H1 to H5 are ready |
+| [H: Easy setup](roadmap/setup.md) | A new owner pulls the repo and it sets itself up, with little tech knowledge | H2 to H11 | H2 to H5 are ready |
 | [U: Screens](roadmap/screens.md) | Each tab does what its intent says | U1 to U6 | After I, Q, O and X |
 | [R: Remote work](roadmap/remote.md) | Intake and long jobs from any device, no Claude | R1, R3c, R4, R5, R6 | Waits on A and G |
 | [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other | N1 to N8 | Waits on B |
@@ -24,12 +24,12 @@ Updated 2026-12-06. The map of what is left to build. Each track has one file in
 ## Next, in order
 
 1. M2 (the Access app and the door DNS in the setup script).
-2. Ready, no owner input: I2, O2, O3, Q1, Q2, Q5, Q11, X1. Then the small ones: P16, P17, P21, S8, E12, E13, E17.
+2. Ready, no owner input: I2, O2, O3a, Q2, Q5, Q11, X1. Then the small ones: P16, P17, P21, S8, E12, E13.
 3. The mock steps I3, Q3 and O4 go to the owner. Then the rest of I, Q and O.
 4. X2 to X6. Then U1 to U5. R1 on the owner's go. R4 after owner task A.
 5. N, after the owner answers B. U6, goals rethought, last. Then V2.
 
-H runs alongside: H1 to H5 first (Small, `ops/` only), whenever the queue is free. L2 and L3 run alongside too (Small, no change on screen).
+H runs alongside: H2 to H5 first (Small, `ops/` only), whenever the queue is free. L2 and L3 run alongside too (Small, no change on screen).
 
 ## For the owner
 

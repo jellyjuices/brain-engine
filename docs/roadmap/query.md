@@ -28,7 +28,6 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| Q1 | `engine/shared/ask/question.ts`: `readQuestion(q)` returns `{ isQuestion, kind, terms }` by rules, English, no model. `findRoute` in `routes/reads.ts` searches on `terms` | Small | none |
 | Q2 | `engine/shared/ask/digest.ts`: `buildDigest(hits, card)` keeps up to 8 dated lines, newest first, each with `path`, `line`, `date`, `origin`. Route `GET /api/ask?q=` (tool `ask`, MCP yes) in new `routes/ask.ts`, row in `routes/table.ts`. Returns `{ question, card?, lines, model: null }` | Medium | Q1 |
 | Q3 | `design-mock`: the Ask block in Find, the "What changed" view, the "Not what I think now" sheet, helper off and on | Medium | owner checks the mock |
 | Q4 | App: `app/src/screens/find/ask-block.tsx` shows the digest when `isQuestion`. `AnswerRow` stays for plain searches | Medium | Q2, Q3 |
