@@ -64,8 +64,8 @@ Use the brain's MCP tools. They answer from the index, which costs far fewer tok
 | Make a note from a template | `make_note` |
 | Put back the last change | `undo`, after `log` |
 | Sort what waits | `unsorted`, then `sort` |
+| Turn a link into a to-do or journal entry | `outside` skill, then `add` |
 
-| Turn a link into a to-do or journal entry | `outside` |
 If the tools are not there, read the notes as files and edit them by the rules in [notes.md](.claude/rules/notes.md). Then run `brain check`. It must pass before you finish.
 
 The `brain` command is for upkeep and intake only: `brain index`, `brain check`, `brain intake ...`, `brain thread ...`. `brain help` lists them.

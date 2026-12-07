@@ -17,12 +17,12 @@ Call the tool's MCP (Figma, Slack, Meet) to read the link. Show one line of what
 
 Write one line. Pick a to-do or a journal entry.
 
-- A to-do: `- [ ] \u2026 \u00b7 due \u2026` or `- \u2026`
+- A to-do: `- [ ] … · due …`
 - A journal entry: one sentence about what the link says
 
 Add a link back to the source: `[Tool: Title](url)`. Add a tag: `#tool`.
 
-Example to-do: `- [ ] Read the design \u00b7 due today [Figma: Home](https://figma.example/file/1) #figma`
+Example to-do: `- [ ] Read the design · due today [Figma: Home](https://figma.example/file/1) #figma`
 
 Example journal: `- Today I saw [Slack: Team chat](https://slack.example/ch/1) #slack`
 
@@ -32,4 +32,4 @@ Ask the owner to say yes. Do not call `add` until the owner says yes.
 
 ## 4. Call add
 
-Call `add` with `kind: "journal"` and `client_id` set to the link URL. The brain deduplicates by `client_id`. A second call with the same `client_id` adds nothing.
+Call `add` with `kind: "todo"` for a to-do or `kind: "journal"` for a journal entry, and `client_id` set to the link URL. The brain deduplicates by `client_id`. A second call with the same `client_id` adds nothing.
