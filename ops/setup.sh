@@ -81,12 +81,18 @@ check_node() {
 
 install_packages() {
   say "Installing packages"
-  (cd "$ENGINE" && PATH="$NODE_DIR:$PATH" npm install --silent)
+  mkdir -p "$LOGS"
+  local log="$LOGS/setup.log"
+  (cd "$ENGINE" && PATH="$NODE_DIR:$PATH" npm install --silent 2>&1 | tee -a "$log") || {
+    stop "$(tail -n 10 "$log") $log"
+  }
   chmod +x "$ENGINE/engine/bin/brain.ts" "$ENGINE/ops/daily.sh" "$ENGINE/ops/launchd/status.sh" "$ENGINE/ops/swiftbar/brain.5m.sh"
   if [ ! -f "$ENGINE/app/dist/index.html" ]; then
     if [ "$DRY" = 1 ]; then would "build the app"; else
       say "Building the app"
-      (cd "$ENGINE" && PATH="$NODE_DIR:$PATH" npm run -s build >/dev/null)
+      (cd "$ENGINE" && PATH="$NODE_DIR:$PATH" npm run -s build 2>&1 | tee -a "$log") || {
+        stop "$(tail -n 10 "$log") $log"
+      }
     fi
   fi
   ok "Packages installed"
