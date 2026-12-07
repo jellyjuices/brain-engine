@@ -11,10 +11,10 @@ Updated 2026-12-07. The map of what is left to build. Each track has one file in
 | [T: Tags](roadmap/tags.md) | Light labels across the brain | T4 | Waits on C |
 | [E: Engine upkeep](roadmap/engine.md) | No dead code, no skipped or flaky tests | E11, E12, E13, E16 | E12 and E13 are ready. E16 waits on I |
 | [I: Resources](roadmap/resources.md) | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox | I2 to I8 | I2 is ready |
-| [Q: Ask the brain](roadmap/query.md) | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks | Q2 to Q11 | Q2, Q5 and Q11 are ready |
+| [Q: Ask the brain](roadmap/query.md) | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks | Q3 to Q11 | Q5 and Q11 are ready |
 | [O: To-do order](roadmap/order.md) | The owner gives a to-do a priority, and lists sort by it as well as by date | O2, O3b to O7 | O2 and O3b are ready |
-| [X: Outside sources](roadmap/outside.md) | A link from another tool (Figma, Slack, Meet) becomes a note or to-do that links back. MVP is an agent skill | X2 to X6 | X2 is ready |
-| [H: Easy setup](roadmap/setup.md) | A new owner pulls the repo and it sets itself up, with little tech knowledge | H3 to H11 | H3 to H5 are ready |
+| [X: Outside sources](roadmap/outside.md) | A link from another tool (Figma, Slack, Meet) becomes a note or to-do that links back. MVP is an agent skill | X3 to X6 | X3 is ready |
+| [H: Easy setup](roadmap/setup.md) | A new owner pulls the repo and it sets itself up, with little tech knowledge | H4 to H11 | H4 and H5 are ready |
 | [U: Screens](roadmap/screens.md) | Each tab does what its intent says | U1 to U6 | After I, Q, O and X |
 | [R: Remote work](roadmap/remote.md) | Intake and long jobs from any device, no Claude | R1, R3c, R4, R5, R6 | Waits on A and G |
 | [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other | N1 to N8 | Waits on B |
@@ -23,13 +23,13 @@ Updated 2026-12-07. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. M2 (the Access app and the door DNS in the setup script), rebriefed. X2.
-2. Ready, no owner input: I2, O2, O3b, Q2, Q5, Q11. Then the small ones: P16, P17, P21, S8, E12, E13.
+1. M2 (the Access app and the door DNS in the setup script), rebriefed as M2c.
+2. Ready, no owner input: I2, O2, O3b, Q5, Q11, X3. Then the small ones: P16, P17, P21, S8, E12, E13.
 3. The mock steps I3, Q3 and O4 go to the owner. Then the rest of I, Q and O.
-4. X3 to X6. Then U1 to U5. R1 on the owner's go. R4 after owner task A.
+4. X4 to X6. Then U1 to U5. R1 on the owner's go. R4 after owner task A.
 5. N, after the owner answers B. U6, goals rethought, last. Then V2.
 
-H runs alongside: H3 to H5 first (Small, `ops/` only), whenever the queue is free. L2 and L3 run alongside too (Small, no change on screen).
+H runs alongside: H4 and H5 first (Small, `ops/` only), whenever the queue is free. L2 and L3 run alongside too (Small, no change on screen).
 
 ## For the owner
 
