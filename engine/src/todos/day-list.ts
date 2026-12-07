@@ -4,6 +4,7 @@ import { DIRS, eventDue, titleOf, today } from "../core/notes.ts";
 import { loadAll, readNote } from "../core/files.ts";
 import { decideByLoops } from "./decide-by.ts";
 import { allLoops } from "./todos.ts";
+import { todoOrder } from "../../shared/todos/index.ts";
 
 export type Group = "overdue" | "today" | "waiting";
 export interface Item {
@@ -15,6 +16,7 @@ export interface Item {
   subject: string;
   due?: string;
   every?: string;
+  priority?: "high" | "low";
 }
 
 const ORDER: Group[] = ["overdue", "today", "waiting"];
@@ -32,7 +34,7 @@ export function dayList(root: string): Item[] {
   const raw: Omit<Item, "n">[] = [];
   for (const todo of allLoops(notes, { done: false })) {
     const group = groupOf(todo.due, todo.outcome, now);
-    if (group) raw.push({ group, kind: "todo", text: todo.text, path: todo.path, subject: todo.noteTitle, ...(todo.due && { due: todo.due }), ...(todo.every && { every: todo.every }) });
+    if (group) raw.push({ group, kind: "todo", text: todo.text, path: todo.path, subject: todo.noteTitle, ...(todo.due && { due: todo.due }), ...(todo.every && { every: todo.every }), ...(todo.priority && { priority: todo.priority }) });
   }
   for (const todo of decideByLoops(notes)) {
     const group = groupOf(todo.due, undefined, now);
@@ -44,7 +46,8 @@ export function dayList(root: string): Item[] {
     const group = groupOf(due, undefined, now);
     if (group) raw.push({ group, kind: "event", text: titleOf(note), path: note.path, subject: titleOf(note), due });
   }
-  raw.sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group) || Number(!a.due) - Number(!b.due) || (a.due ?? "").localeCompare(b.due ?? "") || a.subject.localeCompare(b.subject));
+  const inGroup = todoOrder("all", now);
+  raw.sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group) || inGroup(a, b));
   return raw.map((x, i) => ({ n: i + 1, ...x }));
 }
 
