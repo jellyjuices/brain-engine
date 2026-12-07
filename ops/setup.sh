@@ -47,6 +47,24 @@ BRAIN_HOME="$(expand_home "${BRAIN_ARG:-${BRAIN_HOME:-$(config_value BRAIN_HOME)
 BRAIN_HOME="${BRAIN_HOME:-$HOME/brain}"
 case "$BRAIN_HOME" in "$ENGINE"|"$ENGINE"/*) stop "The brain folder cannot be inside the engine." ;; esac
 
+check_tools() {
+  if ! command -v git >/dev/null 2>&1; then
+    stop "git is missing. Run: xcode-select --install   Then run this again."
+  fi
+  ok "git"
+  if ! command -v brew >/dev/null 2>&1; then
+    say "Install Homebrew from https://brew.sh to add more tools."
+    return 0
+  fi
+  ok "Homebrew"
+  [ -n "${NODE:-}" ] || command -v node >/dev/null 2>&1 && return 0
+  [ "$DRY" = 1 ] && { would "ask to install Node"; return 0; }
+  [ -t 0 ] || return 0
+  local answer
+  read -r -p "Install Node now? [y/N] " answer || return 0
+  case "$answer" in y|Y|yes|YES) brew install node || stop "brew install node failed." ;; esac
+}
+
 check_node() {
   local found="${NODE:-$(command -v node || true)}"
   [ -n "$found" ] || stop "Node is not installed. Run: brew install node   Then run this again."
@@ -187,6 +205,7 @@ first_run() {
   BRAIN_HOME="$BRAIN_HOME" "$NODE_BIN" --disable-warning=ExperimentalWarning "$ENGINE/engine/bin/brain.ts" check || true
 }
 
+check_tools
 check_node
 install_packages
 copy_starter
