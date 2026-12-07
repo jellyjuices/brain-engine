@@ -1,5 +1,10 @@
-import type { FindHit } from "../../src/core/search.ts";
-import type { Card } from "../../src/reports/card.ts";
+interface DatedHit {
+  path: string;
+  line: number;
+  date: string | null;
+  type?: string | null;
+  kind: string;
+}
 
 export interface DigestLine {
   path: string;
@@ -8,7 +13,7 @@ export interface DigestLine {
   origin: string;
 }
 
-export function buildDigest(hits: FindHit[], card: Card | undefined): DigestLine[] {
+export function buildDigest(hits: DatedHit[], _card?: unknown): DigestLine[] {
   const withDate = hits
     .filter((h) => h.date !== null)
     .map((h) => ({
