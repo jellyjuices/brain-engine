@@ -17,6 +17,7 @@ const refOf = (s: Seen, words: string) => s.todos.items.find((t: { text: string 
 
 const STEPS: Step[] = [
   ["find", () => ({ q: "cedar" })],
+  ["ask", () => ({ q: "cedar" })],
   ["todos", () => ({ view: "all" })],
   ["today", () => ({})],
   ["read_note", () => ({ path: SHED })],
