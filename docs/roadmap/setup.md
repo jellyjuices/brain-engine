@@ -14,6 +14,7 @@
 - `ops/phone.sh` writes `web.env` and `relay.env`, creates the D1 database, applies `worker/schema.sql` and sets the four Worker secrets.
 - The README start block is three commands or fewer and names every tool with how to get it.
 - No file in `~/.config/brain/` needs a hand edit.
+- After the required parts, `ops/setup.sh` offers the optional keys in one part. Each key says in one line what it unlocks, defaults to skip, and goes to its own file. A key already set is not asked again. `brain doctor` lists each optional key as set or not set, never as broken.
 
 **Limits:** agents never run `go-live.sh`, `npm run deploy` or `wrangler deploy` (AGENTS.md). No new npm dependency. Scripts run on the macOS default bash 3.2. No personal data in templates. Owner words on screen (no "triage", "loop").
 
@@ -28,4 +29,5 @@
 | H8 | `ops/phone.sh` part 1: checks `cloudflared` and `wrangler` (names `brew install cloudflared` and `npm i -g wrangler` style fixes), runs the logins, asks for `APP_HOST` and `MAC_HOST`, writes `web.env` and `relay.env`. Makes `RELAY_TOKEN` and `SESSION_SECRET` with `openssl rand -hex 32`. Reads `SERVER_TOKEN` from the server token file. Skips values already set | Medium | H6 |
 | H9 | `ops/phone.sh` part 2: `wrangler d1 create brain_inbox`, writes `D1_ID`, applies `worker/schema.sql` (no doc mentions it today), asks the Worker password with a hidden prompt, sets the four secrets from stdin. It stops before the deploy and says "Run `ops/go-live.sh` yourself" | Medium | H8 |
 | H10 | `ops/go-live.sh`: replace `sed -i ''` (line 48) with a portable edit, create `relay.env` when missing, show the error from `npm run build` and `wrangler deploy` (lines 43, 44) not `/dev/null`, and check the tunnel with `awk` on the exact name (line 16) | Small | H8 |
+| H12 | `ops/setup.sh` optional keys part, after the required parts: one hidden prompt per key, default skip, with one line on what it unlocks. Keys: each outside tool token (Figma, Slack, Google) into `outside.env`, and the Cloudflare token with only Access and DNS rights for `ops/door-access.sh` into `web.env`. Skips keys already set. `--no-keys` skips the part. Reuses the X8 token prompt | Small | X8, H5 |
 | H11 | `README.md` Start section and `docs/phone-setup.md`: a three-command start, a tool list with how to get each, the real clone line, and "you need a Cloudflare account and a domain" up front for the phone. Doc only, no version bump | Small | H1 to H9 |
