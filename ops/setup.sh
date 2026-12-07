@@ -191,9 +191,8 @@ load_job() {
     sleep 2
     if ! err=$(launchctl bootstrap "gui/$(id -u)" "$plist" 2>&1); then
       mkdir -p "$LOGS"
-      printf '%s
-' "$err" >> "$LOGS/setup.log"
-      stop "Job $label did not load. See $HOME/Library/Logs/brain/setup.log"
+      printf '%s\n' "$err" >> "$LOGS/setup.log"
+      stop "Job $label did not load. See $LOGS/setup.log"
     fi
   }
   ok "Job $label loaded"
