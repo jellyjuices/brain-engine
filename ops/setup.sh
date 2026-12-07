@@ -162,7 +162,14 @@ link_command() {
 init_git() {
   if [ -d "$BRAIN_HOME/.git" ]; then ok "Brain folder is already a git repo"; return; fi
   if [ "$DRY" = 1 ]; then would "git init $BRAIN_HOME with a first commit"; return; fi
-  (cd "$BRAIN_HOME" && git init -q && git add -A && git commit -q -m "Start the second brain")
+  (cd "$BRAIN_HOME" && git init -q)
+  if [ -z "$(cd "$BRAIN_HOME" && git config user.name)" ]; then
+    (cd "$BRAIN_HOME" && git config user.name "Brain owner")
+  fi
+  if [ -z "$(cd "$BRAIN_HOME" && git config user.email)" ]; then
+    (cd "$BRAIN_HOME" && git config user.email "owner@brain.local")
+  fi
+  (cd "$BRAIN_HOME" && git add -A && git commit -q -m "Start the second brain")
   ok "Git repo created with a first commit"
 }
 
@@ -180,7 +187,14 @@ load_job() {
     launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1 || break
     sleep 0.5
   done
-  launchctl bootstrap "gui/$(id -u)" "$plist" || { sleep 2; launchctl bootstrap "gui/$(id -u)" "$plist"; }
+  launchctl bootstrap "gui/$(id -u)" "$plist" || {
+    sleep 2
+    if ! err=$(launchctl bootstrap "gui/$(id -u)" "$plist" 2>&1); then
+      mkdir -p "$LOGS"
+      printf '%s\n' "$err" >> "$LOGS/setup.log"
+      stop "Job $label did not load. See $LOGS/setup.log"
+    fi
+  }
   ok "Job $label loaded"
 }
 
