@@ -178,7 +178,7 @@
   },
   {
     "name": "edit_todo",
-    "description": "Change a to-do's words. Its date, tags and links stay. Use to fix how a to-do reads.",
+    "description": "Change a to-do's words or priority. Its date, tags and links stay. Use to fix how a to-do reads or set its priority.",
     "inputSchema": {
       "type": "object",
       "properties": {

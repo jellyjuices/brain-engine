@@ -93,3 +93,37 @@ for (const c of badToward) {
     assert.deepEqual([res.status, read(PLAN)], [c.status, before]);
   });
 }
+
+test('POST /api/edit-todo with priority: "high" writes the priority on the line', async (t) => {
+  const { a, read } = await api(t);
+  const res = await a.call("POST", "/api/edit-todo", {
+    ref: `${PLAN}::Stretch daily`,
+    priority: "high",
+  });
+  assert.equal(res.status, 200);
+  assert.match(res.data.undo_id, /^[0-9a-f]{8}$/);
+  assert.match(read(PLAN), /- \[ \] Stretch daily · due 2026-12-01 · priority high/);
+});
+
+test('POST /api/edit-todo with priority: "normal" clears it', async (t) => {
+  const { a, read } = await api(t);
+  await a.call("POST", "/api/edit-todo", { ref: `${PLAN}::Stretch daily`, priority: "high" });
+  assert.match(read(PLAN), /high/);
+  const res = await a.call("POST", "/api/edit-todo", {
+    ref: `${PLAN}::Stretch daily`,
+    priority: "normal",
+  });
+  assert.equal(res.status, 200);
+  assert.doesNotMatch(read(PLAN), /high|low/);
+});
+
+test('POST /api/edit-todo with priority: "top" is 400', async (t) => {
+  const { a, read } = await api(t);
+  const before = read(PLAN);
+  const res = await a.call("POST", "/api/edit-todo", {
+    ref: `${PLAN}::Stretch daily`,
+    priority: "top",
+  });
+  assert.equal(res.status, 400);
+  assert.equal(read(PLAN), before);
+});

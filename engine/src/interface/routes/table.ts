@@ -45,7 +45,7 @@ export const ROUTES: Route[] = [
   r("POST", "/api/done", "done", "Tick a to-do, with an optional note and follow-up. A repeating one moves to its next date.", "Use when a to-do is finished.", doneRoute),
   r("POST", "/api/move", "move", "Give a to-do a new When.", "Use to put a to-do off, or on hold.", moveRoute),
   r("POST", "/api/drop", "delete_todo", "Delete a to-do. It stays on the timeline as dropped.", "Use when a to-do no longer matters.", dropRoute),
-  r("POST", "/api/edit-todo", "edit_todo", "Change a to-do's words. Its date, tags and links stay.", "Use to fix how a to-do reads.", editTodoRoute),
+  r("POST", "/api/edit-todo", "edit_todo", "Change a to-do's words or priority. Its date, tags and links stay.", "Use to fix how a to-do reads or set its priority.", editTodoRoute),
   r("POST", "/api/skip", "skip", "Move a repeating to-do to its next date without marking it done.", "Use when the owner skips one time.", skipRoute),
   r("POST", "/api/stop-repeat", "stop_repeat", "Make a repeating to-do a one-off. Its date stays.", "Use when the owner stops a repeat.", stopRepeatRoute, HIDDEN),
   r("POST", "/api/reopen","reopen", "Mark a done to-do not done. It goes back on the list.", "Use when a to-do was ticked by mistake.", reopenRoute, HIDDEN),
