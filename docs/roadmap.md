@@ -11,10 +11,10 @@ Updated 2026-12-07. The map of what is left to build. Each track has one file in
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4                     | Waits on C                                             |
 | [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E11, E12, E13, E16     | E12 and E13 are ready. E16 waits on I                  |
 | [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I3 to I8               | I3 goes to the owner as a mock                         |
-| [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3 to Q10              | Q5b in the queue                                       |
+| [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3 to Q10              | Q6 waits on the Q3 mock                                |
 | [O: To-do order](roadmap/order.md)           | The owner gives a to-do a priority, and lists sort by it as well as by date                                                     | O4 to O7               | O4 goes to the owner as a mock                         |
 | [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X5 to X11              | X9 waits on H12                                        |
-| [W: Voice](roadmap/voice.md)                 | The owner speaks into Hex or the app's mic, and the words become a journal entry                                                | W1 to W7               | W1 in the queue. W3 is ready. W6 goes to the owner     |
+| [W: Voice](roadmap/voice.md)                 | The owner speaks into Hex or the app's mic, and the words become a journal entry                                                | W1 to W7               | W3 is ready. W2 waits on M3. W6 goes to the owner      |
 | [H: Easy setup](roadmap/setup.md)            | A new owner pulls the repo and it sets itself up, with little tech knowledge                                                    | H4 to H12              | H4 and H5 are ready                                    |
 | [U: Screens](roadmap/screens.md)             | Each tab does what its intent says                                                                                              | U1 to U6               | After I, Q, O and X                                    |
 | [R: Remote work](roadmap/remote.md)          | Intake and long jobs from any device, no Claude                                                                                 | R1, R3c, R4, R5, R6    | Waits on A and G                                       |
@@ -24,7 +24,7 @@ Updated 2026-12-07. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. Ready, no owner input: W1 and Q5b (in the queue), M3. Then the small ones: P16, P17, P21, S8, E12, E13.
+1. Ready, no owner input: M3, W3. Then the small ones: P16, P17, P21, S8, E12, E13.
 2. The mock steps I3, Q3 and O4 go to the owner. Then the rest of I, Q and O.
 3. X9 to X11 after H12, then X5 and X6. W2 after M3. W3 to W5, then the W6 mock, then W7. Then U1 to U5. R1 on the owner's go. R4 after owner task A.
 4. N, after the owner answers B. U6, goals rethought, last. Then V2.
