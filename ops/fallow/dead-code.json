@@ -24,7 +24,8 @@
     "unused-export:app/src/components/field/field.module.css:inputBase",
     "unused-export:app/src/flows/build-flow.ts:addRelations",
     "unused-export:app/src/lib/notes/build-kinds.ts:BUILD_KINDS",
-    "unused-export:app/src/stories/area-parts.tsx:name"
+    "unused-export:app/src/stories/area-parts.tsx:name",
+    "unused-export:engine/shared/outside.ts:OUTSIDE_HOSTS"
   ],
   "unused_types": [],
   "private_type_leaks": [],
