@@ -24,7 +24,6 @@
 
 | #   | Step                                                                                                                                                                        | Size   | Needs                    |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------ |
-| X4  | `engine/shared/outside.ts`: `outsideLinks(text)` returns `{ tool, title, url }` for each Markdown or bare link on a known host. Test in `engine/test/outside.test.ts`       | Small  | none                     |
 | X7  | App: `InlineText` makes a bare `https://` link tappable. Test in the app                                                                                                    | Small  | none                     |
 | X8  | `setup.sh` asks for a token per tool into `~/.config/brain/outside.env`, dry run first. `outsideConfig()` in `engine/src/helper/` reads it                                  | Small  | none                     |
 | X9  | Helper `pull` ask: an MCP client per tool from `outside.env`, reads one link, writes the stack (summary and link) as a resource. Queued from an add that holds a known link | Medium | X4, X8, I2               |

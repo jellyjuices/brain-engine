@@ -10,25 +10,24 @@ Updated 2026-12-07. The map of what is left to build. Each track has one file in
 | [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5, S7, S8             | S8 is ready. S5 and S7 wait on F and H                 |
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4                     | Waits on C                                             |
 | [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E11, E12, E13, E16     | E12 and E13 are ready. E16 waits on I                  |
-| [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I2 to I8               | I2 is ready                                            |
-| [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3 to Q11              | Q5 and Q11 are ready                                   |
-| [O: To-do order](roadmap/order.md)           | The owner gives a to-do a priority, and lists sort by it as well as by date                                                     | O2, O3b to O7          | O2 and O3b are ready                                   |
-| [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X4 to X11              | X4, X7 and X8 are ready. X9 waits on I2                |
+| [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I3 to I8               | I3 goes to the owner as a mock                         |
+| [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3 to Q10              | Q5 is ready                                            |
+| [O: To-do order](roadmap/order.md)           | The owner gives a to-do a priority, and lists sort by it as well as by date                                                     | O4 to O7               | O4 goes to the owner as a mock                         |
+| [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X5 to X11              | X7 and X8 are ready. X9 waits on X8                    |
 | [W: Voice](roadmap/voice.md)                 | The owner speaks into Hex, and "brain …" becomes a journal entry                                                                | W1, W2                 | W1 is ready                                            |
 | [H: Easy setup](roadmap/setup.md)            | A new owner pulls the repo and it sets itself up, with little tech knowledge                                                    | H4 to H12              | H4 and H5 are ready                                    |
 | [U: Screens](roadmap/screens.md)             | Each tab does what its intent says                                                                                              | U1 to U6               | After I, Q, O and X                                    |
 | [R: Remote work](roadmap/remote.md)          | Intake and long jobs from any device, no Claude                                                                                 | R1, R3c, R4, R5, R6    | Waits on A and G                                       |
 | [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N1 to N8               | Waits on B                                             |
 | [L: Looks](roadmap/looks.md)                 | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L2 to L4, L6 to L10b   | L2 and L3 are ready. L6 and L10a wait on J             |
-| [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M2 to M5               | M2 is ready. M4 waits on K                             |
+| [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M3 to M5               | M3 is ready. M4 waits on K                             |
 
 ## Next, in order
 
-1. M2 (the Access app and the door DNS in the setup script), rebriefed as M2c.
-2. Ready, no owner input: I2, O2, O3b, Q5, Q11, X4, X7, X8, W1. Then the small ones: P16, P17, P21, S8, E12, E13.
-3. The mock steps I3, Q3 and O4 go to the owner. Then the rest of I, Q and O.
-4. X9 to X11 after I2, then X5 and X6. W2. Then U1 to U5. R1 on the owner's go. R4 after owner task A.
-5. N, after the owner answers B. U6, goals rethought, last. Then V2.
+1. Ready, no owner input: M3, Q5, X7, X8, W1. Then the small ones: P16, P17, P21, S8, E12, E13.
+2. The mock steps I3, Q3 and O4 go to the owner. Then the rest of I, Q and O.
+3. X9 to X11 after X8, then X5 and X6. W2. Then U1 to U5. R1 on the owner's go. R4 after owner task A.
+4. N, after the owner answers B. U6, goals rethought, last. Then V2.
 
 H runs alongside: H4 and H5 first (Small, `ops/` only), whenever the queue is free. L2 and L3 run alongside too (Small, no change on screen).
 

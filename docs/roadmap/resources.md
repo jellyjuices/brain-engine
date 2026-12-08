@@ -25,7 +25,6 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| I2 | Words and names. Rename on screen and in code: add choice, `/file` route to `/resource`, `screens/file` to `screens/resource`, kind `file` to `resource` in `kinds.ts`, `kind-icon.tsx` and its story, copy in `content/add.ts`, `sort.ts`, `toast.ts`, `common.ts`, `sync.ts`, `found.ts`. `content/notes.ts` `folders.resources` becomes "Resources". "Choose a file" becomes "Pick from this device". `FilePicker` and the wire names stay | Medium | none |
 | I3 | `design-mock`: the resource screen (two ways in), the Inbox row, the resource page states, the by-hand add. Story in `app/src/mocks/resource.stories.tsx` | Medium | owner approves |
 | I4 | Paste or type. New `screens/resource/resource.tsx` as step one, with `TextArea` and an optional title. `addResourceText(text, title?)` in `flows/create-flow.ts` checks size and empty, then calls `holdFile`. The ways step follows. Test in `app/test/flows/` | Medium | I1, I2, I3 |
 | I5 | Inbox row for a resource. In `found-rows.ts` add a `resource` source. A note in `resources/` whose `asks` has `split` is a row: `waits` with the helper off, `reading` or `failed` or `ready` from `splitsByNote(groups)`. Update `found-row.tsx` and `sourceLine` in `found-check.ts` ("Found in your resource “<title>”"). Test next to the journal row tests | Medium | I2 |
