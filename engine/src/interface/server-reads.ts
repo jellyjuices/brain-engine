@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildCard, matchSubject } from "../reports/card.ts";
+import { buildCard, cardScope, matchSubject } from "../reports/card.ts";
+import { cardHistory } from "../reports/card-parts.ts";
+import { buildChanges } from "../../shared/ask/changes.ts";
 import { SLUG, summary } from "../core/notes.ts";
 import { loadAll, notePaths } from "../core/files.ts";
 import { areaBrief, areaMarkdown, todayMarkdown, todayReport, weeklyMarkdown, weeklyReport } from "../reports/reports.ts";
@@ -46,6 +48,15 @@ export function cardRoute(c: Ctx) {
   const subject = matchSubject(notes, query);
   const card = subject && buildCard(c.root, notes, subject);
   return card ? { card, hits } : hits;
+}
+
+export function changesRoute(c: Ctx) {
+  const path = c.url.searchParams.get("path");
+  if (!path) throw new HttpError(400, `Missing "path".`);
+  const notes = loadAll(c.root);
+  const n = notes.find((x) => x.path === path);
+  if (!n) throw new HttpError(404, `No note at ${path}.`);
+  return buildChanges(cardHistory(cardScope(c.root, notes, n)));
 }
 
 export function report(c: Ctx, rawName: string) {

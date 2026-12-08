@@ -39,15 +39,19 @@ export function matchSubject(notes: Note[], query: string): Note | undefined {
   );
 }
 
-export function buildCard(root: string, notes: Note[], n: Note): Card {
+export function cardScope(root: string, notes: Note[], n: Note): CardScope {
   const byPath = new Map(notes.map((x) => [x.path, x]));
   const linking = notes.filter((x) => x.path !== n.path && notArchived(x) && x.links.includes(n.path));
   const close = linking.filter((x) => !NOT_LINKED.includes(typeOf(x) ?? ""));
-  const scope: CardScope = { root, n, byPath, linking, close };
+  return { root, n, byPath, linking, close };
+}
+
+export function buildCard(root: string, notes: Note[], n: Note): Card {
+  const scope = cardScope(root, notes, n);
   const todo = cardTodos(scope);
   const next = nextDated(scope, todo);
   const relations = cardRelations(scope);
-  const mentions = linking.filter((x) => typeOf(x) === "Lens").map(summary);
+  const mentions = scope.linking.filter((x) => typeOf(x) === "Lens").map(summary);
   const skip = new Set([n.path, ...relations.map((r) => r.path), ...mentions.map((m) => m.path)]);
   const related = cardRelated(scope, skip);
   return { subject: summary(n), todo, ...(next && { next }), history: cardHistory(scope).slice(0, 3), relations, related, mentions };

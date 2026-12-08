@@ -3,7 +3,7 @@ import { HttpError } from "../server-auth.ts";
 import type { Ctx } from "../server-context.ts";
 import { TextBody } from "../server-send.ts";
 import { addFile, addPerson, addSubject, doneRoute, dropRoute, editNote, editTodoRoute, inboxDrop, moveRoute, reopenRoute, setBirthday, skipRoute, stopRepeatRoute, undoRoute } from "../server-writes.ts";
-import { cardRoute, intakeNext, intakeSave, intakeSkip, listRoute, notesSince, oneNote, report, todayRoute } from "../server-reads.ts";
+import { cardRoute, changesRoute, intakeNext, intakeSave, intakeSkip, listRoute, notesSince, oneNote, report, todayRoute } from "../server-reads.ts";
 import { newAgentToken, revokeAgent } from "./agent.ts";
 import { addRoute, appAddRoute, sortRoute, unsortedRoute } from "./capture.ts";
 import { addTargetsRoute, crossOffRoute, decisionRoute, editGoalRoute, goalRoute, goalsRoute, noteGoalsRoute } from "./goals.ts";
@@ -87,6 +87,7 @@ export const ROUTES: Route[] = [
   r("DELETE", "/api/agent-token", "revoke_agent_token", "Revoke the agent token. Owner only.", "", revokeAgent, { owner: true }),
   r("GET", "/api/notes", "notes_since", "Notes changed since a time, with their meaning vectors, for the app's copy.", "Prefer find.", notesSince, HIDDEN),
   r("GET", "/api/card", "card", "The subject card for some words.", "Use for all about one person or subject.", cardRoute, HIDDEN),
+  r("GET", "/api/changes", "changes", "Every dated line about one subject, newest first, with where each came from.", "Use to see how a subject changed.", changesRoute),
   r("GET", "/api/list", "list", "List notes by type, tag, area or status.", "Use to browse.", listRoute, HIDDEN),
   r("GET", "/api/cal.ics", "calendar", "The calendar feed.", "Use for dated items as iCalendar text.", (c) => new TextBody(calendarFeed(c.root), "text/calendar; charset=utf-8"), HIDDEN),
   r("GET", "/api/reports/", "report", "A report: today, weekly or area/<slug>.", "Use for a Markdown summary.", report, { prefix: true, ...HIDDEN }),
