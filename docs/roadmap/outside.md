@@ -24,7 +24,6 @@
 
 | #   | Step                                                                                                                                                                        | Size   | Needs                    |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------ |
-| X7  | App: `InlineText` makes a bare `https://` link tappable. Test in the app                                                                                                    | Small  | none                     |
 | X9  | Helper `pull` ask: an MCP client per tool from `outside.env`, reads one link, writes the stack (summary and link) as a resource. Queued from an add that holds a known link | Medium | H12                      |
 | X10 | A done `pull` queues `split` on the stack, so the Inbox row and check screen of Track I show it                                                                             | Small  | X9, I track check screen |
 | X11 | The `outside` skill sends a link or a pick ("from Slack", "from my calendar", at most 5 items) to `pull`, not to `add`                                                      | Small  | X9                       |
