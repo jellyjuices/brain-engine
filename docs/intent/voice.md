@@ -15,6 +15,7 @@
 4. A said link or tool name ("the Figma checkout page") stays words. Only a pasted link becomes a reference ([outside-sources.md](outside-sources.md)).
 5. If the home server is not reachable, the script keeps the text on the device and sends it later. Nothing is lost.
 6. Any other dictation pastes into the focused app as Hex does today. The brain never sees it.
+7. In the app, on any device, the owner taps a mic in the Add panel and speaks. The home server turns the audio into text with whisper.cpp. The owner can fix the text, then it becomes a journal entry like outcome 2.
 
 ## User
 
@@ -22,10 +23,11 @@ The owner, on any device that runs Hex, at any time.
 
 ## Constraints
 
-- Local and free. Hex runs its speech model on the device. The split runs on the home helper. No paid AI.
-- The script uses the same device token as the menu bar. It never holds a second key.
-- The script is one small file in `ops/`. `setup.sh` prints how to add it as a Hex output step. The brain gains no new route: it uses the journal add that exists.
-- Hex and its model are the owner's own install. The repo does not ship them.
+- Local and free. Hex runs its speech model on the device. The app's voice runs whisper.cpp on the home server. The split runs on the home helper. No paid AI, and no audio leaves the owner's machines.
+- The Hex script sends with the agent token to the journal add that the MCP `add` tool runs. It never holds a key of its own.
+- The script is one small file in `ops/`. `setup.sh` walks the owner through adding it as a Hex output step.
+- Hex, whisper.cpp and their models are the owner's own install, set up by `setup.sh`. The repo does not ship them.
+- The home server deletes the audio once it has the text.
 
 ## Open questions
 
