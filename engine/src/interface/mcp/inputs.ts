@@ -106,6 +106,7 @@ export const INPUTS: Record<string, Input> = {
   delete_draft: draftId,
   notes_since: obj<{ since?: string }>({ since: str("ISO time.") }),
   card: obj<{ q: string }>({ q: req(str()) }),
+  changes: obj<{ path: string }>({ path: req(str(PATH)) }),
   list: obj<Filters>(filters),
   calendar: NONE,
   report: obj<{ name: string }>({ name: req(str("today, weekly or area/<slug>.")) }, "name"),

@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildCard, matchSubject } from "../reports/card.ts";
+import { buildCard, cardScope, matchSubject } from "../reports/card.ts";
+import { cardHistory } from "../reports/card-parts.ts";
+import { buildChanges } from "../../shared/ask/changes.ts";
 import { SLUG, summary } from "../core/notes.ts";
 import { loadAll, notePaths } from "../core/files.ts";
 import { areaBrief, areaMarkdown, todayMarkdown, todayReport, weeklyMarkdown, weeklyReport } from "../reports/reports.ts";
@@ -108,6 +110,15 @@ export function intakeSkip(c: Ctx) {
 export function todayRoute(c: Ctx) {
   const items = dayList(c.root).map((x) => ({ ...x, ref: x.kind === "event" ? x.path : ref(x.path, x.text) }));
   return { date: new Date().toLocaleDateString("en-CA"), items };
+}
+
+export function changesRoute(c: Ctx) {
+  const raw = c.url.searchParams.get("path");
+  if (!raw) throw new HttpError(400, 'Missing "path".');
+  const notes = loadAll(c.root);
+  const n = notes.find((x) => x.path === raw);
+  if (!n) throw new HttpError(404, `No note at ${raw}.`);
+  return buildChanges(cardHistory(cardScope(c.root, notes, n)));
 }
 
 export function listRoute(c: Ctx) {

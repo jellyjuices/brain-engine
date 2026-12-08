@@ -906,6 +906,28 @@
     }
   },
   {
+    "name": "changes",
+    "description": "Every dated line about one subject, newest first, with where each came from. Use to see how a subject changed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "A note path, like people/alex-sample.md."
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
     "name": "intake_next",
     "description": "Open intake questions. Use to start an intake.",
     "inputSchema": {
