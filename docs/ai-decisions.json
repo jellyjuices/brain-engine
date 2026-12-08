@@ -311,6 +311,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/intent/voice.md", "docs/roadmap/voice.md"]
+    },
+    {
+      "id": 31,
+      "date": "2026-12-07",
+      "by": "Claude (lead)",
+      "area": "W: Voice",
+      "decision": "Voice in the app turns speech into text with whisper.cpp on the home server, through a new route POST /api/voice. whisper.cpp and its model are an optional setup.sh install.",
+      "why": "It is open source and free, runs well on the home server, and keeps audio on the owner's machines. Browser speech on some devices sends audio to an outside server.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/intent/voice.md", "docs/roadmap/voice.md"]
     }
   ]
 }
