@@ -2,10 +2,11 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { openIndex } from "./search/schema.ts";
 import { hasVectors, pendingEntries, storeVectors } from "./search/vectors.ts";
+import { MODEL, QUERY_PREFIX } from "../../shared/search/embed-prefix.ts";
 
-export const MODEL = "Snowflake/snowflake-arctic-embed-xs";
+export { MODEL };
+
 const BATCH = 32;
-const QUERY_PREFIX = "Represent this sentence for searching relevant passages: ";
 
 export type EmbedKind = "query" | "document";
 
@@ -15,7 +16,10 @@ export interface Embedder {
 }
 
 interface Extractor {
-  (texts: string[], options: { pooling: "cls"; normalize: boolean }): Promise<{ tolist(): number[][] }>;
+  (
+    texts: string[],
+    options: { pooling: "cls"; normalize: boolean },
+  ): Promise<{ tolist(): number[][] }>;
 }
 
 export interface Transformers {
@@ -27,20 +31,25 @@ const TRANSFORMERS = "@huggingface/transformers";
 
 export type LoadTransformers = () => Promise<Transformers>;
 
-const importTransformers: LoadTransformers = async () => (await import(TRANSFORMERS)) as Transformers;
+const importTransformers: LoadTransformers = async () =>
+  (await import(TRANSFORMERS)) as Transformers;
 
 function modelDir(): string {
   const base = process.env.XDG_CACHE_HOME || join(homedir(), ".cache");
   return join(base, "brain", "models");
 }
 
-export async function loadEmbedder(load: LoadTransformers = importTransformers): Promise<Embedder | null> {
+export async function loadEmbedder(
+  load: LoadTransformers = importTransformers,
+): Promise<Embedder | null> {
   if (process.env.BRAIN_EMBED === "off") return null;
   try {
     const lib = await load();
     lib.env.cacheDir = modelDir();
     lib.env.allowRemoteModels = process.env.BRAIN_MODEL_FETCH === "1";
-    const extractor = (await lib.pipeline("feature-extraction", MODEL, { dtype: "q8" })) as Extractor;
+    const extractor = (await lib.pipeline("feature-extraction", MODEL, {
+      dtype: "q8",
+    })) as Extractor;
     return {
       model: MODEL,
       async embed(texts, kind) {
@@ -72,13 +81,20 @@ export function meaningReady(root: string, model = MODEL): boolean {
   }
 }
 
-export async function embedPending(root: string, embedder: Embedder, batch = BATCH): Promise<number> {
+export async function embedPending(
+  root: string,
+  embedder: Embedder,
+  batch = BATCH,
+): Promise<number> {
   const db = openIndex(root);
   try {
     const pending = pendingEntries(db, embedder.model);
     for (let start = 0; start < pending.length; start += batch) {
       const items = pending.slice(start, start + batch);
-      const vectors = await embedder.embed(items.map((item) => item.embed), "document");
+      const vectors = await embedder.embed(
+        items.map((item) => item.embed),
+        "document",
+      );
       db.exec("BEGIN");
       storeVectors(db, embedder.model, items, vectors);
       db.exec("COMMIT");
@@ -89,7 +105,10 @@ export async function embedPending(root: string, embedder: Embedder, batch = BAT
   }
 }
 
-export async function queryVector(embedder: Embedder | null, q: string): Promise<ArrayLike<number> | null> {
+export async function queryVector(
+  embedder: Embedder | null,
+  q: string,
+): Promise<ArrayLike<number> | null> {
   if (!embedder || !q.trim()) return null;
   try {
     return (await embedder.embed([q], "query"))[0] ?? null;
