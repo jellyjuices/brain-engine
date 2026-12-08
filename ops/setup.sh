@@ -231,6 +231,8 @@ install_packages
 copy_starter
 write_config
 ask_helper
+. "$ENGINE/ops/scripts/setup-voice.sh"
+ask_voice
 link_command
 init_git
 if [ "$JOBS" = 1 ]; then install_jobs; link_swiftbar; else say "Skipped jobs and SwiftBar (--no-jobs)"; fi
