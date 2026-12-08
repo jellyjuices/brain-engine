@@ -5,6 +5,12 @@ BRAIN_URL="${BRAIN_URL:-http://127.0.0.1:8787}"
 TOKEN_FILE="${BRAIN_AGENT_TOKEN_FILE:-$HOME/.config/brain/agent-token}"
 QUEUE_FILE="${BRAIN_HEX_QUEUE:-$HOME/.config/brain/hex-queue.jsonl}"
 TOKEN=""
+text="$(cat)"
+
+if ! printf '%s' "$text" | grep -qiE '^brain[,:]?[[:space:]]'; then
+  printf '%s' "$text"
+  exit 0
+fi
 
 if [ -f "$TOKEN_FILE" ]; then
   TOKEN="$(head -n 1 "$TOKEN_FILE" | tr -d '\n')"
@@ -50,7 +56,6 @@ if [ -s "$QUEUE_FILE" ]; then
   mv "$tmpqueue" "$QUEUE_FILE"
 fi
 
-text="$(cat)"
 created_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 client_id="$(printf '%s%s' "$created_at" "$text" | shasum -a 256 | cut -c1-16)"
 
