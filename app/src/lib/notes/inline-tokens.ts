@@ -29,9 +29,10 @@ function linkToken(children: InlineToken[], target: string, from: string): Inlin
 }
 
 function findBestMatch(rest: string): { kind: string; m: RegExpExecArray } | null {
-  const PATTERNS: { kind: "code" | "link" | "bold" | "italic"; re: RegExp }[] = [
+  const PATTERNS: { kind: "code" | "link" | "bold" | "italic" | "url"; re: RegExp }[] = [
     { kind: "code", re: /`([^`]+)`/ },
     { kind: "link", re: /\[([^\]]+)\]\(([^)\s]+)\)/ },
+    { kind: "url", re: /https?:\/\/[^\s)`,;]+/ },
     { kind: "bold", re: /\*\*(.+?)\*\*|__(.+?)__/ },
     {
       kind: "italic",
@@ -47,6 +48,10 @@ function findBestMatch(rest: string): { kind: string; m: RegExpExecArray } | nul
   return best;
 }
 
+function cleanUrl(url: string): string {
+  return url.replace(/[.,;)]+$/, "");
+}
+
 function processText(out: InlineToken[], rest: string, index: number): void {
   if (index > 0) out.push({ t: "text", text: rest.slice(0, index) });
 }
@@ -57,6 +62,15 @@ function processCode(out: InlineToken[], inner: string): void {
 
 function processLink(out: InlineToken[], inner: string, href: string, from: string): void {
   out.push(linkToken(inline(inner, from), href, from));
+}
+
+function processUrl(out: InlineToken[], url: string): void {
+  const clean = cleanUrl(url);
+  const trailing = url.slice(clean.length);
+  out.push(linkToken([{ t: "text", text: clean }], clean, ""));
+  if (trailing) {
+    out.push({ t: "text", text: trailing });
+  }
 }
 
 function processBoldOrItalic(
@@ -82,6 +96,7 @@ export function inline(src: string, from: string): InlineToken[] {
     const inner = m[1] ?? m[2] ?? "";
     if (kind === "code") processCode(out, inner);
     else if (kind === "link") processLink(out, inner, m[2]!, from);
+    else if (kind === "url") processUrl(out, m[0]);
     else processBoldOrItalic(out, inner, kind === "bold", from);
     rest = rest.slice(m.index + m[0].length);
   }
