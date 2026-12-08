@@ -33,12 +33,12 @@
 - One small model by default (`base.en` or `small.en`); the owner can pick another in setup.
 - Audio files are deleted after the text is made. Only the text is kept.
 
-| #   | Step                                                                                                                                       | Size   | Needs        |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------------ |
-| W1  | `ops/scripts/hex-to-brain.sh` with the start-word check, the journal add, the offline queue and its test                                   | Small  | none         |
-| W2  | `setup.sh` Hex part: shows the line to paste into Hex, sets `BRAIN_URL`, sends one test entry                                              | Small  | W1, M3       |
-| W3  | `setup.sh` optional whisper part: installs whisper.cpp and one model, writes its paths to `~/.config/brain/env`. Dry run first             | Small  | none         |
+| #   | Step                                                                                                                                                          | Size   | Needs        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------ |
+| W1  | `ops/scripts/hex-to-brain.sh` with the start-word check, the journal add, the offline queue and its test                                                      | Small  | none         |
+| W2  | `setup.sh` Hex part: shows the line to paste into Hex, sets `BRAIN_URL`, sends one test entry                                                                 | Small  | W1, M3       |
+| W3  | `setup.sh` optional whisper part: installs whisper.cpp and one model, writes its paths to `~/.config/brain/env`. Dry run first                                | Small  | none         |
 | W4  | `engine/src/voice/transcribe.ts`: `transcribe(audioPath)` runs whisper.cpp and returns the text. `voiceReady()` says if it is set up. Test with a fake binary | Small  | W3           |
 | W5  | Route `POST /api/voice` (audio body, size cap, owner and agent tokens) returns `{ text }`. `GET /api/health` says `voice: true` when ready. MCP: `mcp: false` | Medium | W4           |
-| W6  | `design-mock`: the mic button in the Add panel, recording, working and fix-the-text states                                                 | Small  | owner checks |
-| W7  | App: build the mic from the approved mock. `MediaRecorder`, send to `/api/voice`, keep the audio offline and send it later                 | Medium | W5, W6       |
+| W6  | `design-mock`: the mic button in the Add panel, recording, working and fix-the-text states                                                                    | Small  | owner checks |
+| W7  | App: build the mic from the approved mock. `MediaRecorder`, send to `/api/voice`, keep the audio offline and send it later                                    | Medium | W5, W6       |
