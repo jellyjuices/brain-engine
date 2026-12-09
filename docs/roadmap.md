@@ -19,12 +19,12 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 | [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N1 to N8                     | Waits on B                                 |
 | [L: Looks](roadmap/looks.md)                 | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L6 to L10b                   | L6 and L10a wait on J                      |
 | [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M4, M5                       | M4 waits on K                              |
-| [Y: Plugins](roadmap/plugins.md)             | The calendar and Hex are plugins the owner turns on and sets up in Settings                                                     | Y1 to Y5                     | Waits on Q                                 |
+| [Y: Plugins](roadmap/plugins.md)             | One plugin interface anyone can build on. The calendar and Hex come first, each with a switch and setup in Settings             | Y1 to Y6                     | Y1 is ready                                |
 
 ## Next, in order
 
-1. The owner's quick ones: L (deploy, then a 30 s voice check), N and O (the two mocks), M (H10), Q (the plugin word). With no owner input: the U2 mock with `design-mock`.
-2. After N and O: the rest of Q and I. X12 after P. Then U1, U3 and U5. U7 whenever the owner opens it with an agent. R1 after G. R4 after A. Track N after B. Y after Q. U6, goals rethought, last. Then V2.
+1. The owner's quick ones: L (deploy, then a 30 s voice check), N and O (the two mocks), M (H10). With no owner input: Y1, Y2 and Y6, then the Y3 and U2 mocks with `design-mock`.
+2. After N and O: the rest of Q and I. X12 after P. Then U1, U3 and U5. U7 whenever the owner opens it with an agent. R1 after G. R4 after A. Track N after B. Y4 and Y5 after the Y3 mock. U6, goals rethought, last. Then V2.
 
 ## For the owner
 
@@ -46,7 +46,6 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 | N   | Check Mocks/Ask (round 2) in Storybook                                                                                                                                                                | Q3, then Q        |
 | O   | Check Mocks/Resource A2 (round 2) in Storybook                                                                                                                                                        | I3, then I4, I7   |
 | P   | Give real keys for Figma, Slack and Google                                                                                                                                                            | X12               |
-| Q   | Say yes to the plugin intent: the calendar and Hex become plugins set up in Settings, which today shows statuses only. Pick the word the screen uses (plugin or another)                              | Y1, then all of Y |
 
 ## V2
 
