@@ -49,6 +49,7 @@ export interface Ctx {
   body: Record<string, unknown>;
   caller?: Caller;
   agentFile?: string;
+  req?: IncomingMessage;
 }
 
 export function textList(v: unknown, name: string): string[] | undefined {

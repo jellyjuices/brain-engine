@@ -19,10 +19,11 @@ import { afterWrite, asUserError, type Ctx, existingNote, fullNoteJson, noteJson
 import { jobForAnswer } from "../helper/queue.ts";
 import { needsCare } from "../../shared/care/index.ts";
 import { OWNER_BY, ownerWriters } from "../core/owner.ts";
+import { voiceReady } from "../voice/transcribe.ts";
 
 export function health(root: string) {
   const pkg = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "package.json"), "utf8")) as { version: string };
-  return { ok: true, version: pkg.version, note_count: notePaths(root).length };
+  return { ok: true, version: pkg.version, note_count: notePaths(root).length, voice: voiceReady() };
 }
 
 export function notesSince(c: Ctx): NotesSinceResponse {
