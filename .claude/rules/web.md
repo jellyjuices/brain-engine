@@ -18,8 +18,7 @@ Run `npm run typecheck` and `npm run lint` from the repo root before you finish.
 - A failure in a file you did not touch is likely another agent's work. Say so in one line. Do not fix or revert it.
 - Check routine code with typecheck, lint and tests, not screenshots. Reason: each image stays in the chat and is read again on every call.
 - Never run a headless browser (Puppeteer, Playwright, headless Chrome) or start a dev server or Storybook from Bash. Exception: when the owner works from their phone, follow [phone-preview.md](phone-preview.md).
-- No screenshots. For a design request, build the proposal as Storybook stories in `app/src/mocks/<topic>.stories.tsx`, from the real parts in `components/` and `shell/`. Keep the current look and feel; change only what the proposal is about. The owner runs Storybook and tests the stories by hand. Reason: a story can be tapped and typed into; a picture cannot.
-- A mock story is a sandbox, not product code. It may use fake data and no-op handlers. Delete it once the owner approves or drops the design.
+- No screenshots. A design request becomes mock stories in `app/src/mocks/<topic>.stories.tsx` by the `design-mock` skill and `~/.claude/playbook/mocks.md`. A mock story is a sandbox, not product code.
 - Do not deploy (see `AGENTS.md`). Build, then tell the owner what to run.
 
 ## Layout of `app/src`
