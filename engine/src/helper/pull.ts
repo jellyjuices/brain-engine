@@ -12,7 +12,6 @@ import type { Plan } from "./plan.ts";
 import { PullError, readLink } from "./pull-mcp.ts";
 import { type Reach, reachFor } from "./pull-tools.ts";
 import { ask } from "./runner.ts";
-import { queueJob } from "./store.ts";
 import { fenced, isPrivate } from "./subjects.ts";
 
 export const NOT_READ = "Not read";
@@ -84,6 +83,5 @@ export async function runPull(root: string, job: Job, signal: AbortSignal): Prom
   if (loadAll(root).some((n) => n.meta.link === link.url)) return { msg: `pull ${job.id}: already read`, files: [], counts: {} };
   const said = await summarise(link, await readLink(reach, signal), signal);
   const file = resourceFile(root, job, link, reach, said);
-  queueJob(root, file.path, "split");
   return { msg: `pull ${job.id}: read ${link.tool} link into ${file.path}`, files: [file], counts: { resources: 1 } };
 }

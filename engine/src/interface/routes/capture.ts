@@ -34,6 +34,13 @@ export const addRoute = (c: Ctx) => add(c, false);
 
 export const appAddRoute = (c: Ctx) => add(c, true);
 
+function addJournalKind(c: Ctx, t: string, clientId: string): AddResponse {
+  const r = addJournalEntry(c, { text: t, client_id: clientId, created_at: text(c.body.created_at, "created_at", false), title: text(c.body.title, "title", false), by: writer(c) });
+  if (r.saved === "journal") jobsForLinks(c.root, r.path, t);
+  clearDraft(c.root, c.body.draft_id);
+  return { ...r, client_id: clientId };
+}
+
 async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
   const t =text(c.body.text, "text")!.trim();
   if (!t) throw new HttpError(400, `Missing "text".`);
@@ -41,11 +48,7 @@ async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
   const clientId = text(c.body.client_id, "client_id")!;
   const kind = text(c.body.kind, "kind", false);
   if (kind && !ADD_KINDS.includes(kind)) throw new HttpError(400, `"kind" must be one of: ${ADD_KINDS.join(", ")}.`);
-  if (kind === "journal") {
-    const r = addJournalEntry(c, { text: t, client_id: clientId, created_at: text(c.body.created_at, "created_at", false), title: text(c.body.title, "title", false), by: writer(c) });
-    clearDraft(c.root, c.body.draft_id);
-    return { ...r, client_id: clientId };
-  }
+  if (kind === "journal") return addJournalKind(c, t, clientId);
   const when = text(c.body.when, "when", false);
   if (when && !whenFrom(when)) throw new HttpError(400, `"when" is not a day I know.`);
   const into = text(c.body.into, "into", false);

@@ -2,10 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fakeHelper, good, helperOff, helperOn } from "./helper-fake.ts";
+import { fakeHelper, good, HOLD, helperOff, helperOn } from "./helper-fake.ts";
 import { FIGMA_TOKEN, type FakeMcp, fakeMcp, type McpMode, setOutside } from "./pull-fake.ts";
 import { apiBrain, apiFor } from "./api-helpers.ts";
-import { idleJobs, startJobs } from "../src/helper/worker.ts";
+import { idleJobs, startJobs, stopJob } from "../src/helper/worker.ts";
 import { jobsForLinks } from "../src/helper/queue.ts";
 import { listJobs } from "../src/helper/store.ts";
 import { readLink } from "../src/helper/pull-mcp.ts";
@@ -179,4 +179,55 @@ test("the inbox counts the read resource as one resource split row", async (t) =
   const sort = toSort(notes, (n) => n, { groups: [], helperOn: true });
 
   assert.deepEqual([sort.resourceSplits.map((r) => r.note.path), toSortCount(sort)], [[path], 1]);
+});
+
+const journalAdd = (id: string, text: string) => ({ client_id: id, text, kind: "journal" });
+
+test("a journal add with a known link queues one pull job with the journal note and the line", async (t) => {
+  await servers(t);
+  const api = await apiFor(t);
+
+  const { data } = await api.call("POST", "/api/add", journalAdd("7a2d1c0e-5b3f-4e8a-8c11-9d0e4f6a2b01", LINE));
+  await idleJobs(api.root);
+
+  assert.deepEqual(pullJobs(api.root).map((j) => [j.url, j.note, j.line]), [[LINK, data.path, LINE]]);
+});
+
+test("a journal add of a link that already has a pull job queues no second pull job", async (t) => {
+  await servers(t);
+  const api = await apiFor(t);
+  jobsForLinks(api.root, SHED, LINE);
+
+  await api.call("POST", "/api/add", journalAdd("7a2d1c0e-5b3f-4e8a-8c11-9d0e4f6a2b02", `Back to ${LINK} again`));
+  await idleJobs(api.root);
+
+  assert.deepEqual(pullJobs(api.root).map((j) => j.note), [SHED]);
+});
+
+test("a journal add with no link queues no pull job and still queues its own split job", async (t) => {
+  await servers(t);
+  const api = await apiFor(t);
+
+  const { data } = await api.call("POST", "/api/add", journalAdd("7a2d1c0e-5b3f-4e8a-8c11-9d0e4f6a2b03", "Walked the dog and thought about the garden shed."));
+
+  assert.deepEqual([pullJobs(api.root), splitJobs(api.root).map((j) => j.note)], [[], [data.path]]);
+});
+
+test("a pull stopped before its write leaves no split job behind", async (t) => {
+  const helper = await fakeHelper();
+  const mcp = await fakeMcp();
+  t.after(() => (helper.close(), mcp.close()));
+  helperOn(helper.url);
+  helper.replies.push(HOLD);
+  mcp.text = PAGE;
+  setOutside({ FIGMA_TOKEN, FIGMA_MCP_URL: mcp.url });
+  const root = apiBrain();
+  jobsForLinks(root, SHED, LINE);
+  startJobs(root);
+  await helper.held;
+
+  stopJob(root, pullJobs(root)[0]);
+  await idleJobs(root);
+
+  assert.deepEqual([pullJobs(root)[0].reason, splitJobs(root), resources(root)], ["Stopped.", [], []]);
 });
