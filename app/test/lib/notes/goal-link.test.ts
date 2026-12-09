@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { openTodoPicks } from "@/lib/notes/goal-link.ts";
 import { fixture } from "../../helpers.ts";

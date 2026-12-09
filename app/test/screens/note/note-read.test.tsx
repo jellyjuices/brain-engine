@@ -7,8 +7,11 @@ import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { NoteRead } from "@/screens/note/note-read.tsx";
 import { NoteScreen } from "@/screens/note/note.tsx";
+import { copy } from "@/content/index.ts";
 import { note, unlockTestVault } from "../../helpers.ts";
 import { reply } from "../../shell/shell-setup.tsx";
+
+const PATH = "projects/garden-shed.md";
 
 const GOAL = note(
   "goals/sample-goal.md",
@@ -26,22 +29,24 @@ const SHOES = note(
   { type: "Decision", title: "Pick shoes?" },
 );
 
-beforeAll(unlockTestVault);
-
-beforeEach(async () => {
+function serve(noteStatus: number) {
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string) =>
       Promise.resolve(
-        url.startsWith("/api/note-goals?path=")
-          ? reply(200, { goals: [CHIP], path: "" })
-          : reply(404, { error: "No" }),
+        url.startsWith("/api/notes?")
+          ? reply(200, { now: "2026-11-05T09:00:00.000Z", notes: [] })
+          : reply(noteStatus, { error: "No note" }),
       ),
     ),
   );
+}
+
+beforeAll(unlockTestVault);
+
+beforeEach(async () => {
   resetSyncState();
   await clearStore();
-  await putNotes([GOAL, ALEX, SHOES]);
 });
 
 afterEach(() => {
@@ -49,7 +54,43 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("Note states", () => {
+  it("a note the home server does not have says it is missing", async () => {
+    serve(404);
+    render(<NoteRead path={PATH} />);
+    expect(await screen.findByText(copy.notes.missingTitle)).toBeInTheDocument();
+    expect(screen.queryByText(copy.states.offlineTitle)).toBeNull();
+  });
+
+  it("no connection says offline, not missing", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
+    render(<NoteRead path={PATH} />);
+    expect(await screen.findByText(copy.states.offlineTitle)).toBeInTheDocument();
+    expect(screen.queryByText(copy.notes.missingTitle)).toBeNull();
+  });
+
+  it("a server error offers Try again", async () => {
+    serve(500);
+    render(<NoteRead path={PATH} />);
+    expect(await screen.findByRole("button", { name: copy.states.tryAgain })).toBeInTheDocument();
+  });
+});
+
 describe("a note and its goals", () => {
+  beforeEach(async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url.startsWith("/api/note-goals?path=")
+            ? reply(200, { goals: [CHIP], path: "" })
+            : reply(404, { error: "No" }),
+        ),
+      ),
+    );
+    await putNotes([GOAL, ALEX, SHOES]);
+  });
+
   it("/note/<goal path> replaces itself with the goal page, adding no history step", async () => {
     go("/goals");
     go("/note/goals/sample-goal.md");

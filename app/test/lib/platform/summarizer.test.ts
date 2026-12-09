@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { canSummarize, summarize } from "@/lib/platform/summarizer.ts";
 

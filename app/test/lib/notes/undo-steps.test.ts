@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { NO_STEPS, recordChange, recordStep, redoStep, undoStep } from "@/lib/notes/undo-steps.ts";
 

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { buildCard, matchSubject } from "@/lib/notes/subject-card.ts";
 import { searchLocal } from "@/lib/notes/search.ts";

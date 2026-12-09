@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { richSegments } from "@/lib/notes/rich-segments.ts";
 import {

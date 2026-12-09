@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { insertTrigger, prefixLines, pullTags } from "@/lib/notes/markers.ts";
 

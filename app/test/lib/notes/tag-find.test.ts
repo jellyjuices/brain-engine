@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { isTagSearch, tagFind } from "@/lib/notes/tag-find.ts";
 import { note } from "../../helpers.ts";

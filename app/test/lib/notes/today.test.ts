@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { applyDecision } from "@/lib/sync/local-edit.ts";
 import { computeToday, fromServer } from "@/lib/notes/today.ts";

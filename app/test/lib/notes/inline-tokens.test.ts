@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { inline, type InlineToken } from "@/lib/notes/inline-tokens";
 

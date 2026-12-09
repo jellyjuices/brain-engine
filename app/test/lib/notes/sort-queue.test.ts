@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { sortQueue } from "@/lib/notes/sort-queue.ts";
 

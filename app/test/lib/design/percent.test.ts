@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { percentOf } from "@/lib/design/percent.ts";

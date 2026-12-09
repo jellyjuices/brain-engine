@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import type { TodoView } from "@shared/todos/index.ts";
 import { groupView, localView } from "@/lib/notes/todo-views.ts";

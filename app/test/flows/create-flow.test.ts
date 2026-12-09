@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { saveNote } from "@/flows/create-flow.ts";
+import { saveJournal, saveNote } from "@/flows/create-flow.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 
 import { rememberUndoId } from "@/lib/sync/undo-ids.ts";
@@ -14,7 +14,7 @@ vi.mock("@/lib/sync/writes.ts", async (original) => ({
   queueJournal,
 }));
 vi.mock("@/lib/sync/outbox.ts", () => ({
-  flush: vi.fn(() => Promise.resolve({ sent: ["n1"], dropped: [], left: 0 })),
+  flush: vi.fn(() => Promise.resolve({ sent: ["n1", "j1"], dropped: [], left: 0 })),
   has: vi.fn(() => Promise.resolve(false)),
 }));
 vi.mock("@/lib/sync/sync.ts", () => ({
@@ -45,6 +45,15 @@ beforeEach(() => {
     kind: "note-entry",
     payload: {},
     created_at: "now",
+  });
+  queueJournal.mockResolvedValue({ id: "j1", kind: "journal", payload: {}, created_at: "now" });
+});
+
+describe("saveJournal", () => {
+  it("the toast names the day of the entry", async () => {
+    await saveJournal({ title: "A slow Sunday", text: "Long walk.", date: "2026-11-15" });
+
+    expect(toast).toHaveBeenCalledWith("Saved to journal, Nov 15", {});
   });
 });
 

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { findPartner } from "@/lib/notes/facts.ts";
 import { cardRelations } from "@/lib/notes/card-parts.ts";

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { linksAsNames, namesAsLinks } from "@/lib/notes/link-names.ts";
 import { parseRich, richMarkdown } from "@/lib/notes/rich-text.ts";

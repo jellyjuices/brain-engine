@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { linkCount } from "@/lib/notes/link-count.ts";
 import { note } from "../../helpers.ts";

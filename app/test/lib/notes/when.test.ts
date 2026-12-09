@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { shareToText } from "@/lib/notes/capture.ts";
 import { previewWhen } from "@/lib/notes/when.ts";

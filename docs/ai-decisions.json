@@ -388,6 +388,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["app/test/setup.ts"]
+    },
+    {
+      "id": 38,
+      "date": "2026-12-08",
+      "by": "Claude Opus (test cleanup)",
+      "area": "app tests",
+      "decision": "38 app test files under app/test/lib run in the node environment, marked with a `// @vitest-environment node` line in each file, not with a vitest projects config. A new test file still runs in happy-dom unless it opts out.",
+      "why": "The mark travels with the file, so a rename cannot move it. Only files that use no browser global, and import no module that does, were moved; each passed in node first.",
+      "rank": "low",
+      "told_owner": false,
+      "links": ["app/test/lib", "app/vite.config.ts"]
     }
   ]
 }

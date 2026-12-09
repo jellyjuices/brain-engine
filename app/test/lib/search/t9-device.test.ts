@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { findIn } from "@/lib/search/device-find.ts";
 import { createWordIndex } from "@/lib/search/word-index.ts";

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { areaChoices, goalRequest } from "@/lib/notes/goal-draft.ts";
 import { fixture } from "../../helpers.ts";

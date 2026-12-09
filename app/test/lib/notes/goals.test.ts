@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { withoutGoalSection } from "@/lib/notes/goals.ts";
 import { noteHref } from "@/lib/notes/model.ts";

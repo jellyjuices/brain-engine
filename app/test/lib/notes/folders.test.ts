@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { folderRows } from "@/lib/notes/folders.ts";
 import { note } from "../../helpers.ts";

@@ -5,6 +5,7 @@ import { saveFlow } from "@/flows/save-flow.ts";
 import { flush, list } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { queueInbox, registerWrites } from "@/lib/sync/writes.ts";
+import { copy } from "@/content/index.ts";
 import { unlockTestVault } from "../helpers.ts";
 
 beforeAll(unlockTestVault);
@@ -97,5 +98,23 @@ describe("saveFlow Undo", () => {
       await flush();
       expect(undoBodies()).toEqual([{ id: "7a3c9e01" }]);
     });
+  });
+});
+
+describe("the done toast of a save the home server can undo", () => {
+  beforeEach(() => answering({ saved: true, undo_id: "4c1e" }));
+
+  it.each([
+    ["offers Undo by default", {}, [copy.common.undo]],
+    ["offers no Undo when the words say so", { undo: false }, []],
+  ])("%s", async (_case, options, actions) => {
+    await saveFlow(() => queueInbox("Renew the passport"), {
+      message: "Nothing added",
+      ...options,
+    });
+
+    expect(toastSnapshot().map((t) => [t.message, t.actions.map((a) => a.label)])).toEqual([
+      ["Nothing added", actions],
+    ]);
   });
 });

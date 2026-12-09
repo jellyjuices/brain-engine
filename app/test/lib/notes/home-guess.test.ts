@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { bestHome, homeGuesses } from "@/lib/notes/home-guess.ts";
 import { note } from "../../helpers.ts";

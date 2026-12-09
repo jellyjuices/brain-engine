@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { dayInText } from "@/lib/notes/when-word.ts";
 

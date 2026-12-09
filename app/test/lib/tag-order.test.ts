@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { knownTags, tagChange } from "@/lib/notes/tag-order.ts";
 

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { formatState } from "@/lib/notes/format-state.ts";
 import { BOLD, ITALIC, parseRich } from "@/lib/notes/rich-text.ts";

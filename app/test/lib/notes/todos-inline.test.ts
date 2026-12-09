@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { loopsIn } from "@/lib/notes/todos.ts";
 import { note } from "../../helpers.ts";
