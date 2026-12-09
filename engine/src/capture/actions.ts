@@ -5,7 +5,7 @@ import { loadAll, moveNote, readNote, slugify, uniquePath, writeAtomic, writeNot
 import { changeFiles, log } from "../core/log.ts";
 import { loadSchema, type Schema } from "../core/schema.ts";
 import { isOwnerWriter } from "../core/owner.ts";
-import type { Priority } from "../../shared/line/index.ts";
+import { splitPriorityToken, type Priority } from "../../shared/line/index.ts";
 
 
 export interface CaptureInput {
@@ -23,16 +23,18 @@ export function capture(root: string, input: CaptureInput): Note {
     const existing = loadAll(root).find((n) => n.meta.client_id === input.clientId);
     if (existing) return existing;
   }
+  const { text, priority: inText } = splitPriorityToken(input.text);
+  const priority = input.priority ?? inText;
   const created = (input.createdAt ?? nowStamp()).slice(0, 16);
   const stamp = created.replace(":", "").replace("T", "-");
-  const rel = uniquePath(root, "inbox", `${stamp}-${slugify(input.text.split("\n")[0], 40)}`);
+  const rel = uniquePath(root, "inbox", `${stamp}-${slugify(text.split("\n")[0], 40)}`);
   const meta: Meta = { type: "Capture", created };
   if (input.clientId) meta.client_id = input.clientId;
   if (input.tags?.length) meta.tags = input.tags;
   if (input.area) meta.area = input.area;
-  if (input.priority) meta.priority = input.priority;
+  if (priority) meta.priority = priority;
   if (input.by && !isOwnerWriter(input.by)) meta.generated = { by: input.by, at: created };
-  const note = writeNote(root, rel, meta, input.text);
+  const note = writeNote(root, rel, meta, text);
   log(root, `added ${rel}`);
   return note;
 }
