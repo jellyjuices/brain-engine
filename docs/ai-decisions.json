@@ -711,6 +711,21 @@
         "app/src/lib/sync/voice.ts",
         "app/src/flows/voice-flow.ts"
       ]
+    },
+    {
+      "id": 63,
+      "date": "2026-12-09",
+      "by": "Claude Opus (project cycle lead)",
+      "area": "E: Engine upkeep",
+      "decision": "The card types CardLine and CardRelation live once in `engine/shared/card/index.ts`. The engine card report and the app card types import them from there and pass them on.",
+      "why": "The full gate found the two copies as a new duplicate and stopped the push.",
+      "rank": "low",
+      "told_owner": false,
+      "links": [
+        "engine/shared/card/index.ts",
+        "engine/src/reports/card.ts",
+        "app/src/lib/notes/card-types.ts"
+      ]
     }
   ]
 }
