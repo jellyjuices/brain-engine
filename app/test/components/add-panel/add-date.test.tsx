@@ -100,6 +100,22 @@ describe("date button in the add tool bar", () => {
     expect(queueInbox.mock.calls[0]?.[0]).toBe("Call mom");
   });
 
+  it("saves a to-do with a day picked from the full calendar", async () => {
+    const { user } = await openAddBox("To-do", "Call mom");
+    await user.click(screen.getByRole("button", { name: "Date" }));
+    await user.click(screen.getByRole("button", { name: "Pick a day" }));
+    await user.click(screen.getByRole("button", { name: /November 28th/ }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(queueInbox.mock.calls[0]?.[0]).toBe("2026-11-28: Call mom");
+  });
+
+  it("the full calendar does not let a to-do pick a past day", async () => {
+    const { user } = await openAddBox("To-do", "Call mom");
+    await user.click(screen.getByRole("button", { name: "Date" }));
+    await user.click(screen.getByRole("button", { name: "Pick a day" }));
+    expect(screen.getByRole("button", { name: /November 20th/ })).toBeDisabled();
+  });
+
   it("a date picked with @ also becomes a chip, not text", async () => {
     const { user, box } = await openAddBox("To-do", "Call mom @tom");
     await user.click(screen.getByRole("button", { name: /Tomorrow/ }));
