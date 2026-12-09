@@ -9,7 +9,7 @@ interface Entry extends Landing {
   epoch: number;
 }
 
-const LANDS_IN_INBOX: ReadonlySet<string> = new Set(["inbox", "journal"]);
+const LANDS_IN_INBOX: ReadonlySet<string> = new Set(["inbox", "journal", "voice"]);
 
 const entries = new Map<string, Entry>();
 const filed = new Map<string, string>();

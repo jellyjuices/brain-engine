@@ -17,16 +17,23 @@ export interface ApiOptions {
   method?: string;
   body?: unknown;
   quiet401?: boolean;
+  raw?: Blob;
+}
+
+function requestBody(opts: ApiOptions): { headers?: HeadersInit; body?: BodyInit } {
+  if (opts.raw) return { headers: { "Content-Type": opts.raw.type }, body: opts.raw };
+  if (opts.body === undefined) return {};
+  return { headers: { "Content-Type": "application/json" }, body: JSON.stringify(opts.body) };
 }
 
 export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Promise<ApiResult<T>> {
   let res: Response;
+  const sent = requestBody(opts);
   try {
     res = await fetch(path, {
-      method: opts.method ?? (opts.body === undefined ? "GET" : "POST"),
+      method: opts.method ?? (sent.body === undefined ? "GET" : "POST"),
       credentials: "same-origin",
-      headers: opts.body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+      ...sent,
     });
   } catch {
     return { ok: false, offline: true };

@@ -47,6 +47,7 @@ export function AddSurface({ panel, host }: AddSurfaceProps) {
           full={full}
           host={host}
           showBar={!closing}
+          voice={mode === "journal"}
           onToggleFull={panel.toggleFull}
           onSubmit={panel.submit}
         />

@@ -26,6 +26,7 @@ function skipsInbox(text: string, tags: readonly string[] = []): boolean {
 function staysInInbox(item: OutboxItem): boolean {
   const p = item.payload as { text?: string; tags?: string[]; about?: string };
   if (item.kind === "journal") return !p.about;
+  if (item.kind === "voice") return true;
   return item.kind === "inbox" && !skipsInbox(p.text ?? "", p.tags);
 }
 

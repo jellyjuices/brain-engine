@@ -22,6 +22,7 @@ export function pendingText(item: OutboxItem): string {
   };
   if (item.kind === "inbox") return p.text?.trim() || copy.toast.emptyAdd;
   if (item.kind === "journal") return p.title?.trim() || p.text?.trim() || copy.toast.emptyAdd;
+  if (item.kind === "voice") return copy.voice.kept;
   if (p.question) return p.question;
   const what = p.path ?? p.ref;
   if (item.kind === "undo") return copy.toast.changeUndo;

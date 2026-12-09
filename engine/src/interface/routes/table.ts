@@ -23,7 +23,7 @@ import { groupsRoute, keepGroupRoute, queueGroupsRoute } from "./groups.ts";
 import { declineIdeaRoute, goalIdeasRoute } from "./ideas.ts";
 
 import { getLook, putLook } from "./look.ts";
-import { voiceRoute } from "./voice.ts";
+import { voiceRoute, voiceStatusRoute } from "./voice.ts";
 export type Method = "GET" | "POST" | "PUT" | "DELETE";
 export type Handler = (c: Ctx, rest: string) => unknown;
 
@@ -120,6 +120,7 @@ export const ROUTES: Route[] = [
   r("POST", "/api/goal-ideas/decline", "decline_goal_idea", "Remove one waiting goal idea. Owner only.", "", declineIdeaRoute, { owner: true, ...HIDDEN }),
   r("POST", "/api/groups/queue", "queue_groups", "Make a group for each saved intake answer that has none. Owner only.", "", queueGroupsRoute, { owner: true, ...HIDDEN }),
   r("POST", "/api/voice", "voice", "Turn a recording into text on the home server. Only the text is kept.", "", voiceRoute, { raw: true, ...HIDDEN }),
+  r("GET", "/api/voice", "voice_ready", "Whether voice is set up on the home server.", "", voiceStatusRoute, HIDDEN),
   r("POST", "/api/helper/warm", "warm_helper", "Load the home helper's model. Owner only.", "", warmHelper, { owner: true }),
 ];
 

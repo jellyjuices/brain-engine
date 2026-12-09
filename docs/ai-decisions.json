@@ -685,6 +685,32 @@
         "engine/src/capture/actions.ts",
         "app/src/lib/sync/writes.ts"
       ]
+    },
+    {
+      "id": 61,
+      "date": "2026-12-09",
+      "by": "Claude Opus (W7 builder)",
+      "area": "W: Voice",
+      "decision": "New `GET /api/voice` gives `{ ready }`, not an MCP tool. The app asks it when the journal Add panel opens and keeps the last answer on the device, so the mic still shows offline.",
+      "why": "The Worker answers `/api/health` itself, so its `voice` flag never reached the app. A 503 from `POST /api/voice` turns into offline in the Worker, so it cannot say not set up either.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/interface/routes/voice.ts", "app/src/lib/sync/voice.ts"]
+    },
+    {
+      "id": 62,
+      "date": "2026-12-09",
+      "by": "Claude Opus (W7 builder)",
+      "area": "W: Voice",
+      "decision": "The app always turns a recording into a 16 kHz mono 16-bit wav with Web Audio before it sends it. Offline, the wav waits as a `voice` outbox item (base64 in the sealed payload); once sent, the same item adds the text as a journal entry.",
+      "why": "whisper.cpp reads wav at 16 kHz with no ffmpeg, and no browser records wav. The outbox already seals and retries writes, so audio needs no second store.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "app/src/lib/platform/wav.ts",
+        "app/src/lib/sync/voice.ts",
+        "app/src/flows/voice-flow.ts"
+      ]
     }
   ]
 }

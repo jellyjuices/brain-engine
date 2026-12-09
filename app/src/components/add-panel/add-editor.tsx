@@ -13,6 +13,8 @@ import { PriorityPicker } from "./priority-picker.tsx";
 import { toolPressed } from "./tool-pressed.ts";
 import { useAddPriority } from "./use-add-priority.ts";
 import { useAddText, type AddKind, type Saved } from "./use-add-text.ts";
+import { useVoice, type VoiceState } from "./use-voice.ts";
+import { VoiceButton } from "./voice-button.tsx";
 import { PRIORITY_ICON } from "@/lib/notes/priority.ts";
 import type { Priority } from "@shared/line/index.ts";
 import { copy } from "@/content/index.ts";
@@ -21,6 +23,13 @@ export interface EditorSaved extends Saved {
   home: Suggestion | null;
   priority?: Priority;
 }
+
+const VOICE_HINT: Record<VoiceState, string | undefined> = {
+  rest: undefined,
+  starting: undefined,
+  recording: copy.voice.listening,
+  working: copy.voice.working,
+};
 
 export function AddEditor({
   box,
@@ -31,6 +40,7 @@ export function AddEditor({
   full,
   host,
   showBar,
+  voice = false,
   onToggleFull,
   onSubmit,
 }: {
@@ -42,6 +52,7 @@ export function AddEditor({
   full: boolean;
   host: HTMLElement | null;
   showBar: boolean;
+  voice?: boolean;
   onToggleFull: () => void;
   onSubmit: () => void;
 }) {
@@ -52,6 +63,7 @@ export function AddEditor({
   const guesses = kind === "todo" && notes ? homeGuesses(notes, words.text) : [];
   const shown = home && !guesses.some((g) => g.key === home.key) ? [home, ...guesses] : guesses;
   const priority = useAddPriority(when.close);
+  const speech = useVoice(voice, (said) => words.insert({ text: said }));
   useImperativeHandle(reader, () => () => ({
     ...words.saved(),
     home,
@@ -72,12 +84,15 @@ export function AddEditor({
         priority.open ? (
           <PriorityPicker value={priority.value} onPick={priority.pick} />
         ) : (
-          <AddDrawer mentions={mentions} when={when} journal={kind === "journal"} />
+          <AddDrawer mentions={mentions} when={when} journal={kind === "journal"} voice={speech} />
         )
       }
       end={
         kind === "journal" ? (
-          <AddExpandButton full={full} onToggle={onToggleFull} />
+          <>
+            <VoiceButton voice={speech} />
+            <AddExpandButton full={full} onToggle={onToggleFull} />
+          </>
         ) : (
           <AddToolbarButton
             icon={PRIORITY_ICON}
@@ -107,6 +122,7 @@ export function AddEditor({
         ref={box}
         kind={kind}
         about={about}
+        hint={VOICE_HINT[speech.state]}
         full={full}
         {...words.events}
         onInput={(e) => {
