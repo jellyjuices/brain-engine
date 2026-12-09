@@ -7,7 +7,8 @@ import { list } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { NoteEdit } from "@/screens/note/note-edit.tsx";
-import { fixture, unlockTestVault } from "../../helpers.ts";
+import { SEND_MS } from "@/screens/note/use-note-save.ts";
+import { fakeTimeouts, fixture, unlockTestVault } from "../../helpers.ts";
 import { typeMore } from "../../live-box.ts";
 
 function fitness(body: string) {
@@ -42,6 +43,51 @@ describe("note edit toast", () => {
 
     await vi.waitFor(() =>
       expect(toastSnapshot().map((t) => t.message)).toEqual([`Saved to ${FITNESS.title}`]),
+    );
+  });
+});
+
+describe("note edit undo after sends", () => {
+  const FITNESS = fitness("Sample text.");
+  let puts: string[];
+
+  beforeEach(async () => {
+    puts = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        const body = JSON.parse(String(init?.body ?? "{}")) as { body?: string };
+        if (init?.method === "PUT" && body.body !== undefined) puts.push(body.body);
+        return new Response(
+          JSON.stringify({ ...FITNESS, body: body.body, hash: `sha-${puts.length}` }),
+        );
+      }),
+    );
+    await putNotes([FITNESS]);
+  });
+
+  it("one Undo puts back the text from before the edit, after two sends", async () => {
+    fakeTimeouts();
+    const view = render(<NoteEdit note={FITNESS} />);
+    const box = await screen.findByRole("textbox", { name: "Edit note" });
+    typeMore(box, " Rest on Sunday.");
+    await vi.advanceTimersByTimeAsync(SEND_MS);
+    typeMore(box, " Walk on Monday.");
+    await vi.advanceTimersByTimeAsync(SEND_MS);
+    vi.useRealTimers();
+    view.unmount();
+    await vi.waitFor(() => expect(toastSnapshot()).toHaveLength(1));
+
+    toastSnapshot()[0]
+      ?.actions.find((a) => a.label === "Undo")
+      ?.onClick();
+
+    await vi.waitFor(() =>
+      expect(puts).toEqual([
+        "Sample text. Rest on Sunday.",
+        "Sample text. Rest on Sunday. Walk on Monday.",
+        "Sample text.",
+      ]),
     );
   });
 });

@@ -41,6 +41,27 @@ async function flushHolding(itemId: string) {
   }
 }
 
+async function send(write: () => Promise<OutboxItem>, full: boolean) {
+  const item = await write();
+  const { dropped, refusal } = await flushHolding(item.id);
+  void syncNow({ full });
+  if (dropped || refusal) toast(refusal ?? copy.toast.rejected, { tone: "error" });
+  return { item, refused: dropped || !!refusal };
+}
+
+export type QuietSave = { state: "sent" | "kept"; item: OutboxItem } | { state: "failed" };
+
+export async function quietSave(write: () => Promise<OutboxItem>): Promise<QuietSave> {
+  try {
+    const { item, refused } = await send(write, false);
+    if (refused) return { state: "failed" };
+    return { state: (await has(item.id)) ? "kept" : "sent", item };
+  } catch {
+    toast(copy.toast.failed, { tone: "error" });
+    return { state: "failed" };
+  }
+}
+
 export async function saveFlow(
   write: () => Promise<OutboxItem>,
   done: Done,
@@ -48,11 +69,9 @@ export async function saveFlow(
   restore?: () => Promise<void>,
 ): Promise<boolean> {
   try {
-    const item = await write();
-    const { dropped, refusal } = await flushHolding(item.id);
-    void syncNow({ full });
-    if (dropped || refusal) toast(refusal ?? copy.toast.rejected, { tone: "error" });
-    else if (await has(item.id))
+    const { item, refused } = await send(write, full);
+    if (refused) return true;
+    if (await has(item.id))
       toast(queuedText(), withUndo({ tone: "offline", ms: 5000 }, item.id, restore));
     else {
       const { message, undo = true, ...opts } = await doneToast(done, item);

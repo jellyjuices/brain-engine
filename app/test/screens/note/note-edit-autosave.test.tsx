@@ -11,6 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { go } from "@/lib/platform/router.ts";
 import { noteHref } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
+import { SEND_MS } from "@/screens/note/use-note-save.ts";
 
 vi.mock("@/lib/platform/router.ts", async (original) => ({
   ...(await original<object>()),
@@ -109,6 +110,16 @@ describe("note edit autosave", () => {
     (await editWith(" More text on Fridays.", SAM)).unmount();
     await vi.waitFor(async () => expect(await sentBodies()).toHaveLength(1));
     expect(await sentBodies()).toEqual(["Sample fact. More text on Fridays."]);
+  });
+
+  it("sends the edit after a pause while you type", async () => {
+    fakeTimeouts();
+    await editWith(" More text on Sunday.");
+    await vi.advanceTimersByTimeAsync(SEND_MS);
+    vi.useRealTimers();
+    await vi.waitFor(async () =>
+      expect(await sentBodies()).toEqual(["Sample text three times a week. More text on Sunday."]),
+    );
   });
 
   it("opens with the edit kept on the phone", async () => {

@@ -1,70 +1,77 @@
 import { useRef, useState } from "react";
 import { useDraft } from "@/hooks/use-draft.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
-import { getNote, putNotes } from "@/lib/storage/store.ts";
-import { getConflict } from "@/lib/sync/conflict.ts";
-import { queueEdit } from "@/lib/sync/writes.ts";
-import { saveFlow } from "@/flows/save-flow.ts";
-import { copy } from "@/content/index.ts";
+import {
+  finishNoteEdit,
+  sendNoteEdit,
+  type EditContent,
+  type EditSession,
+} from "@/flows/note-edit-flow.ts";
 
-interface Content {
-  text: string;
-  tags: string[];
-}
-
-export interface EditDraft extends Content {
+export interface EditDraft extends EditContent {
   base: string;
 }
 
-function same(a: Content, b: Content) {
+export const SEND_MS = 3000;
+
+function same(a: EditContent, b: EditContent) {
   return a.text === b.text && a.tags.join("\n") === b.tags.join("\n");
 }
 
-export type SaveState = "open" | "saving" | "kept";
+export type SaveState = "open" | "saving" | "kept" | "sent";
 
 export function useNoteSave(note: StoredNote, draft: EditDraft | null) {
   const [tags, setTags] = useState(draft?.tags ?? note.tags);
   const [state, setState] = useState<SaveState>(draft ? "kept" : "open");
-  const current = useRef<Content>({ text: draft?.text ?? note.body, tags });
-  const sent = useRef<Content>({ text: note.body, tags: note.tags });
-  const base = useRef(draft?.base ?? note.hash);
+  const current = useRef<EditContent>({ text: draft?.text ?? note.body, tags });
+  const sent = useRef<EditContent>({ text: note.body, tags: note.tags });
+  const session = useRef<EditSession>({
+    start: { text: note.body, tags: note.tags },
+    base: draft?.base ?? note.hash,
+    reached: false,
+  });
+  const timer = useRef<number | undefined>(undefined);
+  const queue = useRef(Promise.resolve());
 
-  function update(change: Partial<Content>) {
+  function update(change: Partial<EditContent>) {
     const next = { ...current.current, ...change };
     current.current = next;
     setTags(next.tags);
     setState("saving");
-    saver.keep({ ...next, base: base.current }, () => {
+    saver.keep({ ...next, base: session.current.base }, () => {
       if (current.current === next) setState("kept");
     });
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => void send(), SEND_MS);
   }
 
-  async function send() {
+  async function sendNow() {
     const next = current.current;
-    saver.drop();
-    if (same(next, sent.current)) return;
+    const before = sent.current;
+    if (same(next, before)) return;
     sent.current = next;
-    let before = note;
-    const ok = await saveFlow(
-      async () => {
-        const fresh = (await getNote(note.path)) ?? note;
-        before = fresh;
-        await putNotes([{ ...fresh, body: next.text, tags: next.tags }]);
-        return queueEdit(note.path, next.text, base.current, next.tags);
-      },
-      async () =>
-        (await getConflict(note.path)) ? copy.toast.conflict : copy.toast.savedTo(note.title),
-      false,
-      async () => {
-        await putNotes([before]);
-        base.current = before.hash;
-      },
-    );
-    if (ok) base.current = (await getNote(note.path))?.hash ?? base.current;
-    else update(next);
+    const result = await sendNoteEdit(note.path, next, session.current);
+    if (result === "failed") {
+      sent.current = before;
+      return;
+    }
+    if (current.current !== next) return;
+    saver.drop();
+    setState(result);
   }
 
-  const saver = useDraft<EditDraft>(note.path, () => void send());
+  function send() {
+    queue.current = queue.current.then(sendNow);
+    return queue.current;
+  }
+
+  async function leave() {
+    window.clearTimeout(timer.current);
+    await send();
+    await finishNoteEdit(note, session.current);
+  }
+
+  const saver = useDraft<EditDraft>(note.path, () => void leave());
 
   return { tags, state, update };
 }

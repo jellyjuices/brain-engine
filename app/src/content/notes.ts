@@ -4,6 +4,7 @@ export const notes = {
     open: "Edit",
     saving: "Saving…",
     kept: "Saved on this device",
+    sent: "Saved",
   },
   insertDate: "Date",
   insertTodo: "To-do",
