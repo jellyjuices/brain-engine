@@ -108,11 +108,15 @@ export async function tapWhenFree(user: ReturnType<typeof userEvent.setup>, name
   await user.click(button);
 }
 
-export async function endScreenTest(): Promise<void> {
+export async function settleSync(): Promise<void> {
   const { flush } = await import("@/lib/sync/outbox.ts");
   const { syncNow } = await import("@/lib/sync/sync.ts");
   await flush();
   await syncNow();
+}
+
+export async function endScreenTest(): Promise<void> {
+  await settleSync();
   cleanup();
   document.body.style.pointerEvents = "";
   vi.unstubAllGlobals();

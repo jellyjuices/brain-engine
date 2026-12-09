@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { applyChange, resetChanges, undoChange } from "@/lib/sync/changes.ts";
 import { getConflict, keepMacCopy, keepMine, listConflicts } from "@/lib/sync/conflict.ts";
 import { flush, list } from "@/lib/sync/outbox.ts";
@@ -8,10 +8,20 @@ import { resetSyncState } from "@/lib/sync/sync.ts";
 import { hasPendingEdit, queueEdit } from "@/lib/sync/edit-send.ts";
 import { queueDecision, queueInbox, queueUndo, registerWrites } from "@/lib/sync/writes.ts";
 import type { EditPayload } from "@/lib/sync/write-payloads.ts";
-import { fixture, NOW, unlockTestVault } from "../../helpers.ts";
+import { fixture, NOW, settleSync, unlockTestVault } from "../../helpers.ts";
 
 function reply(status: number, body: unknown = {}) {
   return new Response(JSON.stringify(body), { status });
+}
+function offline() {
+  return vi.fn().mockRejectedValue(new TypeError("offline"));
+}
+function landsWrites(answer: unknown) {
+  return vi
+    .fn()
+    .mockImplementation(async (url: string) =>
+      url.startsWith("/api/notes") ? Promise.reject(new TypeError("offline")) : reply(200, answer),
+    );
 }
 function calls() {
   return (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls as [string, RequestInit][];
@@ -27,7 +37,12 @@ beforeEach(async () => {
   resetSyncState();
   resetChanges();
   registerWrites();
-  vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
+  vi.stubGlobal("fetch", offline());
+});
+
+afterEach(async () => {
+  vi.stubGlobal("fetch", offline());
+  await settleSync();
 });
 
 describe("outbox kinds", () => {
@@ -267,28 +282,22 @@ describe("a change, its Undo and the local copy", () => {
   });
 
   it("Undo after it landed queues /api/undo with the id of that change", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockImplementation(async () => reply(200, { undo_id: "5e1f0a7c", notes: [] })),
-    );
+    vi.stubGlobal("fetch", landsWrites({ undo_id: "5e1f0a7c" }));
     await putNotes(fixture());
     const change = await applyChange(todo, { kind: "move", when: "2026-11-20" }, NOW);
-    await flush();
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
+    await settleSync();
+    vi.stubGlobal("fetch", offline());
     expect(await undoChange(change)).toBe(true);
     expect((await list()).map((i) => [i.kind, i.payload])).toEqual([["undo", { id: "5e1f0a7c" }]]);
     expect((await getNote(todo.path))!.body).toContain("due 2026-11-05 · today");
   });
 
   it("Undo after a landed write with no undo id is too late and queues nothing", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockImplementation(async () => reply(200, { notes: [] })),
-    );
+    vi.stubGlobal("fetch", landsWrites({}));
     await putNotes(fixture());
     const change = await applyChange(todo, { kind: "move", when: "2026-11-20" }, NOW);
-    await flush();
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
+    await settleSync();
+    vi.stubGlobal("fetch", offline());
     expect(await undoChange(change)).toBe(false);
     expect(await list()).toEqual([]);
   });
