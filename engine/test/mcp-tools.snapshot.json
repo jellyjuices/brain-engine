@@ -531,6 +531,14 @@
           "minItems": 1,
           "description": "Instead of into and when, one entry per line."
         },
+        "done": {
+          "type": "boolean",
+          "description": "True to file the capture as a done to-do."
+        },
+        "happened": {
+          "type": "string",
+          "description": "With done: what happened, kept as a note line."
+        },
         "more": {
           "type": "boolean",
           "description": "True to add bits to a journal sorted before."

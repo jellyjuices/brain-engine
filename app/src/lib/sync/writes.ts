@@ -139,8 +139,9 @@ export function queueSubject(type: SubjectPayload["type"], name: string) {
   return enqueue<SubjectPayload>("subject", { type, name });
 }
 
-export function queueSort(path: string, into: string, when: string) {
-  return enqueue<SortPayload>("sort", { path, into, when });
+export function queueSort(path: string, into: string, when: string, happened?: string) {
+  const done = happened === undefined ? {} : { done: true, happened: happened.trim() || undefined };
+  return enqueue<SortPayload>("sort", { path, into, when, ...done });
 }
 
 export function queueInboxDrop(path: string) {

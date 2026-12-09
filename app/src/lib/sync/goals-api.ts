@@ -1,5 +1,7 @@
 import type { GoalSummary, GoalView } from "@shared/todos/index.ts";
 import { type GoalChip, goalSummariesOf, isGoalView } from "@/lib/notes/goals.ts";
+import { getMeta, setMeta } from "@/lib/storage/store.ts";
+import { META } from "@/lib/storage/keys.ts";
 import { api } from "./api.ts";
 import { failed, type Loaded } from "./loaded.ts";
 
@@ -7,10 +9,28 @@ function goalUrl(path: string) {
   return `/api/goals/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
 
-export async function fetchGoal(path: string): Promise<Loaded<GoalView>> {
-  const res = await api(goalUrl(path));
-  if (res.ok) return isGoalView(res.data) ? { kind: "ready", data: res.data } : { kind: "error" };
+async function keptOr<T>(
+  key: string,
+  res: { offline: boolean; status?: number },
+  valid: (data: unknown) => data is T,
+): Promise<Loaded<T>> {
+  if (res.offline) {
+    const kept = await getMeta<unknown>(key).catch(() => undefined);
+    if (valid(kept)) return { kind: "ready", data: kept };
+  }
   return failed(res);
+}
+
+async function keep<T>(key: string, data: T): Promise<Loaded<T>> {
+  await setMeta(key, data).catch(() => undefined);
+  return { kind: "ready", data };
+}
+
+export async function fetchGoal(path: string): Promise<Loaded<GoalView>> {
+  const key = META.goal + path;
+  const res = await api(goalUrl(path));
+  if (!res.ok) return keptOr(key, res, isGoalView);
+  return isGoalView(res.data) ? keep(key, res.data) : { kind: "error" };
 }
 
 export async function fetchNoteGoals(path: string): Promise<Loaded<GoalChip[]>> {
@@ -21,9 +41,13 @@ export async function fetchNoteGoals(path: string): Promise<Loaded<GoalChip[]>> 
     : { kind: "error" };
 }
 
+function isSummaries(data: unknown): data is GoalSummary[] {
+  return Array.isArray(data) && goalSummariesOf({ goals: data })?.length === data.length;
+}
+
 export async function fetchGoals(): Promise<Loaded<GoalSummary[]>> {
   const res = await api("/api/goals");
-  if (!res.ok) return failed(res);
+  if (!res.ok) return keptOr(META.goals, res, isSummaries);
   const goals = goalSummariesOf(res.data);
-  return goals ? { kind: "ready", data: goals } : { kind: "error" };
+  return goals ? keep(META.goals, goals) : { kind: "error" };
 }

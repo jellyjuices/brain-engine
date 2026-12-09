@@ -32,7 +32,7 @@ export async function openInboxItem(item: StoredNote, start?: InboxStep): Promis
     const text = captureText(item.body);
     const target = into ?? { path: r.into, title: r.into.slice(r.into.lastIndexOf("/") + 1, -3) };
     await saveFlow(
-      () => queueSort(item.path, r.into, r.when),
+      () => queueSort(item.path, r.into, r.when, r.done ? (r.happened ?? "") : undefined),
       filedToast(target, text, r.when),
       true,
     );

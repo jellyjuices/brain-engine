@@ -92,6 +92,16 @@ test('"Not a to-do" writes a dated note line', () => {
   assert.match(read(root, "topics/advil.md"), /# Notes\n\n- 2026-11-01 · Advil lasts 12 hours/);
 });
 
+test("sort with done files a ticked to-do and keeps what happened as a note line", () => withApi(async (api) => {
+  const cap = capture(api.root, { text: "Book the checkup", createdAt: "2026-11-01T09:00" });
+  writeFileSync(join(api.root, "people/omar.md"), "---\ntype: Person\ntitle: Omar\ndescription: A friend.\n---\n\n# To-dos\n\n# Notes\n");
+  const r = await api.call("POST", "/api/sort", { path: cap.path, into: "people/omar.md", when: "today", done: true, happened: "Booked for May" });
+  assert.equal(r.status, 200);
+  const body = read(api.root, "people/omar.md");
+  assert.match(body, /- \[x\] Book the checkup/);
+  assert.match(body, /# Notes\n\n- \d{4}-\d\d-\d\d · Book the checkup · Booked for May/);
+}));
+
 test("a resource added from a device has a description that says so", () => withApi(async (api) => {
   const made = await api.call("POST", "/api/files", { title: "Clinic letter", text: "Bring the MRI.\n" });
   const note = readNote(api.root, made.data.path);

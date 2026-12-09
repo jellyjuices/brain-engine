@@ -59,6 +59,7 @@ export interface FileOpts {
   feeling?: boolean;
   from?: string;
   check?: boolean;
+  done?: boolean;
 }
 
 export function fileInto(root: string, notes: Note[], into: string, text: string, when: When, opts: FileOpts = {}): string {
@@ -72,7 +73,7 @@ export function fileInto(root: string, notes: Note[], into: string, text: string
   }
   const [w, re] = [links(opts.with), links(opts.re)];
   const outcome = when.kind === "date" ? undefined : when.kind;
-  addLoop(root, into, { text, due: when.kind === "someday" || when.kind === "waiting" ? undefined : when.due, outcome, ...(w.length && { with: w }), ...(re.length && { re }), ...(about && { about }), ...(opts.check && { check: true }), ...(opts.from && { from: opts.from }) });
+  addLoop(root, into, { text, due: when.kind === "someday" || when.kind === "waiting" ? undefined : when.due, outcome, ...(w.length && { with: w }), ...(re.length && { re }), ...(about && { about }), ...(opts.check && { check: true }), ...(opts.from && { from: opts.from }), ...(opts.done && { done: true, doneAt: today() }) });
   return "to-do";
 }
 
@@ -86,6 +87,14 @@ export interface SortBit {
   re?: string[];
   kind?: (typeof BIT_KINDS)[number];
   about?: string;
+  done?: boolean;
+  happened?: string;
+}
+
+function fileBit(root: string, notes: Note[], b: SortBit, text: string, date: string): void {
+  fileInto(root, notes, b.into, text, b.when, { with: b.with, re: b.re, date, about: b.about, feeling: b.kind === "feeling", done: b.done });
+  const happened = b.done && b.happened?.trim();
+  if (happened) addNoteLine(root, b.into, `${text}${SEP}${happened}`, today());
 }
 
 export function sortBits(root: string, notes: Note[], capturePath: string, bits: SortBit[], made?: Draft): { into: string[]; deleted: string } {
@@ -96,7 +105,7 @@ export function sortBits(root: string, notes: Note[], capturePath: string, bits:
   const into = [...new Set(bits.map((b) => b.into))];
   changeFiles(root, [...into, capturePath], `sorted ${capturePath} into ${into.join(", ")}`, () => {
     if (made) writeAtomic(join(root, made.rel), dump(made.meta, made.body));
-    for (const b of bits) fileInto(root, notes, b.into, b.text?.trim() || captureText(cap), b.when, { with: b.with, re: b.re, date, about: b.about, feeling: b.kind === "feeling" });
+    for (const b of bits) fileBit(root, notes, b, b.text?.trim() || captureText(cap), date);
     unlinkSync(join(root, capturePath));
   });
   return { into, deleted: capturePath };

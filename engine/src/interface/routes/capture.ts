@@ -2,7 +2,7 @@ import { captureText } from "../../todos/absorb.ts";
 import { BIT_KINDS, type SortBit, sortBits, whenFrom } from "../../capture/file.ts";
 import { GENERAL } from "../../capture/picked.ts";
 import { isTagWord } from "../../../shared/tags/index.ts";
-import { guessItem, saveItem } from "../../capture/pull.ts";
+import { guessItem, hasTagAndWhen, saveItem } from "../../capture/pull.ts";
 import { routeEmbedder } from "../../core/search.ts";
 import { loadAll } from "../../core/files.ts";
 import { cachedGuess } from "../../sort/guess-cache.ts";
@@ -68,7 +68,7 @@ async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
     people: notePaths(c.body.people, "people"),
     by: writer(c),
   };
-  const holdIt = hold && !kind;
+  const holdIt = hold && !kind && !hasTagAndWhen(item);
   const guess = holdIt ? undefined : await guessItem(c.root, item, await routeEmbedder(c.root));
   const { saved, path } = afterWrite(c.root, () => saveItem(c.root, item, guess, holdIt));
   clearDraft(c.root, c.body.draft_id);
@@ -91,7 +91,8 @@ function bitsOf(c: Ctx): SortBit[] {
   const raw = c.body.bits;
   if (raw === undefined) {
     const picked = typeof c.body.into === "string" ? c.body.into.trim() : "";
-    return [{ into: picked ? safeNotePath(picked, true) : GENERAL, when: whenOf(c.body.when, "when") }];
+    if (c.body.done !== undefined && typeof c.body.done !== "boolean") throw new HttpError(400, `"done" must be true or false.`);
+    return [{ into: picked ? safeNotePath(picked, true) : GENERAL, when: whenOf(c.body.when, "when"), done: c.body.done === true, happened: text(c.body.happened, "happened", false) }];
   }
   if (!Array.isArray(raw) || !raw.length) throw new HttpError(400, `"bits" must be a list with at least one line.`);
   return raw.map((b: Record<string, unknown>, i) => {

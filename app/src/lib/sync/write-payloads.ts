@@ -56,6 +56,8 @@ export interface SortPayload {
   when: string;
   into?: string;
   new?: { type: string; name: string };
+  done?: boolean;
+  happened?: string;
 }
 export interface InboxDropPayload {
   path: string;

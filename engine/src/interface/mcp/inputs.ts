@@ -75,6 +75,8 @@ export const INPUTS: Record<string, Input> = {
     into: str(PATH),
     when: str(WHEN),
     bits: { type: "array", items: bit, minItems: 1, description: "Instead of into and when, one entry per line." },
+    done: bool("True to file the capture as a done to-do."),
+    happened: str("With done: what happened, kept as a note line."),
     more: bool("True to add bits to a journal sorted before."),
     draft_id: str(),
   }),

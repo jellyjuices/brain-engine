@@ -3,7 +3,8 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { capture } from "./actions.ts";
 import { fileInto, splitPrefix, subjectsNamed, whenFrom, type When } from "./file.ts";
-import { pickedHome, withoutTags, withPickedTags } from "./picked.ts";
+import { GENERAL, pickedHome, withoutTags, withPickedTags } from "./picked.ts";
+import { tagsInLine } from "../../shared/tags/index.ts";
 import { guessHome, type SortGuess } from "../../shared/sort/index.ts";
 import { guessFor, sortSubjects } from "../sort/guess.ts";
 import type { Embedder } from "../core/embed.ts";
@@ -114,6 +115,11 @@ function chosenHome(notes: Note[], item: PendingItem, picked: { target?: Note },
   return { target: filedNote(notes, sorted.into ?? undefined), check: !sorted.sure };
 }
 
+export function hasTagAndWhen(item: PendingItem): boolean {
+  const tagged = !!(item.tags?.length || tagsInLine(item.text).length);
+  return tagged && !!(item.when ? whenFrom(item.when) : splitPrefix(item.text).when);
+}
+
 export function saveItem(root: string, raw: PendingItem, guess?: SortGuess, hold = false): { saved: "filed" | "inbox" | "skipped"; path?: string } {
   const item = { ...raw, text: withPickedTags(raw.text, raw.tags), tags: undefined };
   const notes = loadAll(root);
@@ -121,7 +127,9 @@ export function saveItem(root: string, raw: PendingItem, guess?: SortGuess, hold
   if (existing) return { saved: "skipped", path: existing.path };
   if (alreadyFiled(root, item.client_id)) return { saved: "skipped" };
   const picked = pickedHome(notes, item);
-  const { target, check } = hold ? { target: undefined, check: false } : chosenHome(notes, item, picked, guess);
+  const ready = hasTagAndWhen(raw);
+  const home = hold && !ready ? { target: undefined, check: false } : chosenHome(notes, item, picked, guess);
+  const { target, check } = !home.target && ready ? { target: filedNote(notes, GENERAL), check: false } : home;
   if (target) {
     fileOnNote(root, notes, target, item, picked, check);
     return { saved: "filed", path: target.path };

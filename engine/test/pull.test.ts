@@ -112,9 +112,16 @@ test("pull holds an item that names a bad note, an inbox note or one outside the
   assert.deepEqual(fake.acks, [["m1", "m2", "m3"]]);
 });
 
-test("pull holds an item with tags in Unsorted", async (t) => {
+test("pull files an item with a tag and a date, skipping the inbox", async (t) => {
   const root = brainWithOmar();
   const fake = await fakeRelay(t, [{ ...item("t1", "tomorrow: renew the passport"), tags: ["general"] }]);
+  const r = await pull(root, { url: fake.url, token: TOKEN });
+  assert.deepEqual({ filed: r.filed, inbox: readdirSync(join(root, "inbox")).length }, { filed: 1, inbox: 0 });
+});
+
+test("pull holds an item with a tag and no date in Unsorted", async (t) => {
+  const root = brainWithOmar();
+  const fake = await fakeRelay(t, [{ ...item("t2", "renew the passport"), tags: ["general"] }]);
   const r = await pull(root, { url: fake.url, token: TOKEN });
   assert.deepEqual({ filed: r.filed, inbox: readdirSync(join(root, "inbox")).length }, { filed: 0, inbox: 1 });
 });

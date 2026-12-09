@@ -15,6 +15,8 @@ export const META = {
   draft: "draft:",
   groups: "groups",
   checkDraft: "check:",
+  goals: "goals",
+  goal: "goal:",
 } as const;
 
 export const VECTORS = {

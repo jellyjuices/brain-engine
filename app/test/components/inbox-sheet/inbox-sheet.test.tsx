@@ -20,4 +20,20 @@ describe("inbox sheet", () => {
     await tapWhenReady(user, copy.common.today);
     expect(await result).toEqual({ kind: "sort", into: "areas/fitness.md", when: "today" });
   });
+
+  it("marks a capture done, then asks where it goes", async () => {
+    const user = userEvent.setup({ delay: null });
+    const result = inboxSheet(capture);
+    await tapWhenReady(user, copy.todo.markDone);
+    await user.keyboard("Bought both");
+    await tapWhenReady(user, copy.todo.markDone);
+    await tapWhenReady(user, /Fitness/);
+    expect(await result).toEqual({
+      kind: "sort",
+      into: "areas/fitness.md",
+      when: "today",
+      done: true,
+      happened: "Bought both",
+    });
+  });
 });
