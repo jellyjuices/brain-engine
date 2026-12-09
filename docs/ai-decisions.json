@@ -453,7 +453,11 @@
       "why": "Each part read its own copy at its own time, so the Inbox count went up, then down, and sent rows vanished. One copy means every part agrees.",
       "rank": "high",
       "told_owner": true,
-      "links": ["app/src/lib/sync/live-state.ts", "app/src/lib/notes/inbox-view.ts", "app/src/hooks/use-inbox.ts"]
+      "links": [
+        "app/src/lib/sync/live-state.ts",
+        "app/src/lib/notes/inbox-view.ts",
+        "app/src/hooks/use-inbox.ts"
+      ]
     },
     {
       "id": 44,
@@ -464,7 +468,11 @@
       "why": "The owner wants to see an add in Inbox from the tap on Save, with a spinner, until it is saved.",
       "rank": "medium",
       "told_owner": false,
-      "links": ["app/src/lib/sync/landing.ts", "app/src/flows/add-flow.ts", "app/src/lib/sync/writes.ts"]
+      "links": [
+        "app/src/lib/sync/landing.ts",
+        "app/src/flows/add-flow.ts",
+        "app/src/lib/sync/writes.ts"
+      ]
     },
     {
       "id": 45,
@@ -475,7 +483,11 @@
       "why": "The order moves with the note and needs no hidden file. One change keeps one undo.",
       "rank": "high",
       "told_owner": true,
-      "links": ["engine/src/todos/goal-order.ts", "engine/src/interface/routes/goals.ts", "engine/src/reports/goals.ts"]
+      "links": [
+        "engine/src/todos/goal-order.ts",
+        "engine/src/interface/routes/goals.ts",
+        "engine/src/reports/goals.ts"
+      ]
     },
     {
       "id": 46,
@@ -497,7 +509,10 @@
       "why": "One part per idea, so every to-do row swipes the same way.",
       "rank": "low",
       "told_owner": false,
-      "links": ["app/src/components/todo-row/todo-ref-row.tsx", "app/src/components/reorder-list/reorder-list.tsx"]
+      "links": [
+        "app/src/components/todo-row/todo-ref-row.tsx",
+        "app/src/components/reorder-list/reorder-list.tsx"
+      ]
     },
     {
       "id": 48,
@@ -519,7 +534,11 @@
       "why": "The owner asked for save while you type with one Undo that reverts the whole edit.",
       "rank": "medium",
       "told_owner": false,
-      "links": ["app/src/flows/note-edit-flow.ts", "app/src/flows/save-flow.ts", "app/src/lib/sync/edit-send.ts"]
+      "links": [
+        "app/src/flows/note-edit-flow.ts",
+        "app/src/flows/save-flow.ts",
+        "app/src/lib/sync/edit-send.ts"
+      ]
     },
     {
       "id": 50,
@@ -531,6 +550,43 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["app/tokens/areas.ts", "app/tokens/semantic.ts"]
+    },
+    {
+      "id": 51,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, Q8 builder)",
+      "area": "Q: Ask the brain",
+      "decision": "`POST /api/ask/answer` takes `{ question, lines }`, where a line is `{ path, line }` like a digest line. The server reads each line's text from disk and a cite is `path:line`. At most 20 lines and 500 characters. `Ask` in `runner.ts` gets an optional `keepAlive`.",
+      "why": "The model reads only lines the server picks and checks, so a cite can be held to them.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/src/helper/answer.ts",
+        "engine/src/interface/routes/ask-answer.ts",
+        "engine/src/helper/runner.ts"
+      ]
+    },
+    {
+      "id": 52,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, H9 builder)",
+      "area": "H: Easy setup",
+      "decision": "`ops/phone.sh` finds which Worker secrets are set with `wrangler secret list`, writes a temporary wrangler config to run the schema, and reads the Worker password from stdin when there is no terminal.",
+      "why": "A second run then asks nothing and puts nothing, and `worker/` stays untouched.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["ops/phone.sh"]
+    },
+    {
+      "id": 53,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, I5 builder)",
+      "area": "I: Resources",
+      "decision": "Resource split rows in Inbox come from the app's `found-rows.ts`, not from the shared `toSort`. Step I9 moves them into `toSort` so the menu bar counts them too.",
+      "why": "I5 was scoped to the app. The gap is now a roadmap step.",
+      "rank": "low",
+      "told_owner": false,
+      "links": ["app/src/lib/notes/found-rows.ts", "engine/shared/inbox"]
     }
   ]
 }
