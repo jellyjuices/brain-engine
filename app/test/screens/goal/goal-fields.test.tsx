@@ -96,27 +96,45 @@ describe("goal page fields", () => {
     await vi.waitFor(() => expect(sent("/api/undo")).toEqual([{ id: UNDO_ID }]));
   });
 
-  it("a tap on the title opens the name and Save sends the new name", async () => {
+  async function typeTitle(user: ReturnType<typeof userEvent.setup>, keys: string) {
+    render(<GoalScreen />);
+    const title = await screen.findByRole("textbox", {
+      name: copy.goals.fields.edit(copy.goals.fields.name),
+    });
+    await user.click(title);
+    await user.keyboard("{Control>}a{/Control}{Backspace}");
+    await user.keyboard(keys);
+    return title;
+  }
+
+  it("the title edits in place and Enter sends the new name, with no sheet", async () => {
     const user = userEvent.setup({ delay: null });
-    await openRow(user, copy.goals.fields.name);
-    const box = await screen.findByRole("textbox", { name: copy.goals.fields.name });
-    await user.clear(box);
-    await user.type(box, "Hike the sample ridge");
-    await user.click(screen.getByRole("button", { name: copy.common.save }));
+    await typeTitle(user, "Hike the sample ridge{Enter}");
     await vi.waitFor(() =>
-      expect(sent("/api/goal-fields")).toEqual([
-        { path: "goals/sample-goal.md", base: SAMPLE_GOAL.hash, title: "Hike the sample ridge" },
+      expect([screen.queryByRole("dialog"), sent("/api/goal-fields")]).toEqual([
+        null,
+        [{ path: "goals/sample-goal.md", base: SAMPLE_GOAL.hash, title: "Hike the sample ridge" }],
       ]),
     );
   });
 
-  it("the name cannot be saved empty", async () => {
+  it("a typed target with Enter is added to the goal and the field clears", async () => {
     const user = userEvent.setup({ delay: null });
-    await openRow(user, copy.goals.fields.name);
-    await user.clear(await screen.findByRole("textbox", { name: copy.goals.fields.name }));
-    expect(screen.getByRole("button", { name: copy.common.save })).toBeDisabled();
-    await user.keyboard("{Escape}");
-    await tapWhenReady(user, copy.goals.fields.leave);
+    render(<GoalScreen />);
+    const field = await screen.findByRole("textbox", { name: copy.goals.addTarget });
+    await user.type(field, "Hike 20 km in one day{Enter}");
+    await vi.waitFor(() =>
+      expect([field, sent("/api/targets")]).toEqual([
+        expect.objectContaining({ value: "" }),
+        [{ path: "goals/sample-goal.md", texts: ["Hike 20 km in one day"] }],
+      ]),
+    );
+  });
+
+  it("an emptied title puts the old name back and sends nothing", async () => {
+    const user = userEvent.setup({ delay: null });
+    const title = await typeTitle(user, "{Enter}");
+    expect([title.textContent, sent("/api/goal-fields")]).toEqual([SAMPLE_GOAL.title, []]);
   });
 
   it("closing a field sheet with typed words asks first, and Keep editing brings the words back", async () => {

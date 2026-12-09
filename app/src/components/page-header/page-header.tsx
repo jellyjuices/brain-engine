@@ -5,6 +5,7 @@ import { mixGlow } from "@/lib/design/area-mix.ts";
 import { back } from "@/lib/platform/router.ts";
 import { copy } from "@/content/index.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
+import { PageTitle } from "./page-title.tsx";
 import styles from "./page-header.module.css";
 
 export type PageHeaderProps = {
@@ -18,7 +19,7 @@ export type PageHeaderProps = {
   fallback?: string;
   onBack?: () => void;
   backLabel?: string;
-  onTitle?: () => void;
+  onRename?: (title: string) => void;
   titleLabel?: string;
 };
 
@@ -33,7 +34,7 @@ export function PageHeader({
   fallback,
   onBack,
   backLabel = copy.common.back,
-  onTitle,
+  onRename,
   titleLabel,
 }: PageHeaderProps) {
   const hasBack = !!onBack || fallback !== undefined;
@@ -53,22 +54,7 @@ export function PageHeader({
         )}
         <div className={styles.main}>
           {kicker && <p className={styles.kicker}>{kicker}</p>}
-          {title && (
-            <h1 className={styles.title}>
-              {onTitle ? (
-                <button
-                  type="button"
-                  className={styles.titleButton}
-                  aria-label={titleLabel}
-                  onClick={onTitle}
-                >
-                  {title}
-                </button>
-              ) : (
-                title
-              )}
-            </h1>
-          )}
+          {title && <PageTitle title={title} label={titleLabel} onRename={onRename} />}
         </div>
         {action && <div className={styles.action}>{action}</div>}
       </div>

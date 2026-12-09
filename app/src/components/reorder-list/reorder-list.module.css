@@ -1,0 +1,37 @@
+.reorderList {
+  position: relative;
+}
+
+.item {
+  position: relative;
+  display: grid;
+}
+
+.isDragging {
+  z-index: 1;
+  scale: 1.02;
+  box-shadow: var(--shadow-raised);
+  border-radius: var(--radius-lg);
+  transition: scale var(--motion-fast) var(--motion-easing);
+}
+
+.handle {
+  position: absolute;
+  inset-block-start: var(--space-xs);
+  inset-inline-end: var(--space-xs);
+  display: grid;
+  place-items: center;
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: grab;
+  touch-action: none;
+}
+
+.isDragging .handle {
+  cursor: grabbing;
+}

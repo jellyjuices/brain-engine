@@ -3,6 +3,8 @@ import { Banner } from "@/components/banner/banner.tsx";
 import { Button } from "@/components/button/button.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
+import { ReorderList } from "@/components/reorder-list/reorder-list.tsx";
+import { orderGoals } from "@/flows/goal-fields-flow.ts";
 import { seeGoalIdeas } from "@/flows/goal-ideas-flow.ts";
 import { useLoaded } from "@/hooks/use-loaded.ts";
 import { go } from "@/lib/platform/router.ts";
@@ -47,8 +49,17 @@ export function GoalsScreen() {
         {goals.kind === "ready" && goals.data.length === 0 && (
           <EmptyState title={copy.goals.noGoalsTitle} body={copy.goals.noGoalsBody} />
         )}
-        {goals.kind === "ready" &&
-          goals.data.map((goal) => <GoalCard key={goal.path} goal={goal} />)}
+        {goals.kind === "ready" && (
+          <ReorderList
+            className={styles.cards}
+            items={goals.data}
+            keyOf={(goal) => goal.path}
+            labelOf={(goal) => goal.title}
+            onReorder={(paths) => void orderGoals(paths)}
+          >
+            {(goal) => <GoalCard goal={goal} />}
+          </ReorderList>
+        )}
       </div>
     </>
   );

@@ -12,7 +12,7 @@ import { areaLabel } from "@/lib/design/area-mix.ts";
 import { noteHref } from "@/lib/notes/model.ts";
 import { go } from "@/lib/platform/router.ts";
 import { fetchGoal } from "@/lib/sync/goals-api.ts";
-import { editGoalField } from "./edit-goal-field.ts";
+import { renameGoal } from "@/flows/goal-fields-flow.ts";
 import { GoalBody } from "./goal-body.tsx";
 import styles from "./goal.module.css";
 import { copy } from "@/content/index.ts";
@@ -29,7 +29,7 @@ export function GoalScreen() {
         kicker={ready?.parent ? copy.goals.subKicker : copy.goals.kicker}
         fallback="/goals"
         areas={ready?.areas}
-        onTitle={ready && (() => void editGoalField(ready, "title"))}
+        onRename={ready && ((title) => void renameGoal(ready, title))}
         titleLabel={copy.goals.fields.edit(copy.goals.fields.name)}
         action={
           ready && (

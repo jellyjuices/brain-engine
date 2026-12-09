@@ -52,6 +52,7 @@
 .main {
   flex: 1;
   min-width: 0;
+  container-type: inline-size;
 }
 
 .back {
@@ -71,43 +72,42 @@
   font-weight: 400;
   line-height: var(--font-leading-normal);
   color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--font-size-display-2xl);
+  font-size: clamp(
+    var(--font-size-display-lg),
+    calc(180cqi / var(--title-chars, 16)),
+    var(--font-size-display-2xl)
+  );
   font-weight: 400;
   line-height: var(--font-leading-tight);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
-.titleButton {
+.titleEdit {
+  display: inline-block;
   max-width: 100%;
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  text-overflow: inherit;
-  white-space: inherit;
-  cursor: pointer;
+  border-radius: var(--radius-sm);
+  outline-offset: var(--space-xs);
+  cursor: text;
 }
 
-.kicker,
-.title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.titleEdit:focus {
+  outline: 0.125rem solid var(--border-focus);
 }
 
 .wrap .top {
   padding-bottom: var(--space-lg);
 }
 
-.wrap .kicker,
-.wrap .title {
+.wrap .kicker {
   overflow: visible;
   text-overflow: clip;
   white-space: normal;

@@ -6,7 +6,7 @@ import { addFile, addPerson, addSubject, doneRoute, dropRoute, editNote, editTod
 import { cardRoute, changesRoute, intakeNext, intakeSave, intakeSkip, listRoute, notesSince, oneNote, report, todayRoute } from "../server-reads.ts";
 import { newAgentToken, revokeAgent } from "./agent.ts";
 import { addRoute, appAddRoute, sortRoute, unsortedRoute } from "./capture.ts";
-import { addTargetsRoute, crossOffRoute, decisionRoute, editGoalRoute, goalRoute, goalsRoute, noteGoalsRoute } from "./goals.ts";
+import { addTargetsRoute, crossOffRoute, decisionRoute, editGoalRoute, goalOrderRoute, goalRoute, goalsRoute, noteGoalsRoute } from "./goals.ts";
 import { addJournal } from "./journal.ts";
 import { addNoteEntryRoute } from "./note-entry.ts";
 import { dropDraft, listDrafts, oneDraft, saveDraft } from "./drafts.ts";
@@ -65,6 +65,7 @@ export const ROUTES: Route[] = [
   r("GET", "/api/note-goals", "note_goals", "The goals one note links to or is linked from.", "Use to show a note's goals.", noteGoalsRoute, HIDDEN),
   r("POST", "/api/cross-off", "cross_off", "Cross off a goal target, dated today.", "Use when the owner hits a target.", crossOffRoute, HIDDEN),
   r("POST", "/api/targets", "add_targets", "Add targets to the end of a goal's # Targets.", "Use for a new rung on a goal's ladder.", addTargetsRoute, HIDDEN),
+  r("POST", "/api/goal-order", "order_goals", "Set the order of goals that share one parent.", "Use to sort goals or subgoals.", goalOrderRoute, HIDDEN),
   r("POST", "/api/goal-fields", "edit_goal", "Change a goal's name, about, why, when, status, life areas or notes.", "Use to edit a goal's fields.", editGoalRoute, HIDDEN),
   r("GET", "/api/decisions/", "decision", "One decision: status, decide-by to-do, goals and what was decided.", "Use with a decision slug or path.", decisionRoute, { prefix: true }),
   r("POST", "/api/sort", "sort", "Sort a capture or journal note into subjects. A capture is deleted; a journal stays whole.", "Use on an item from unsorted.", sortRoute),

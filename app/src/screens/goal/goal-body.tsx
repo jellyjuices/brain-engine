@@ -5,6 +5,9 @@ import { GoalStepRow } from "@/components/goal-step-row/goal-step-row.tsx";
 import type { GoalStep, GoalView } from "@shared/todos/index.ts";
 import { openSteps, titleAt } from "@/lib/notes/goals.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
+import { ReorderList } from "@/components/reorder-list/reorder-list.tsx";
+import { orderGoals } from "@/flows/goal-fields-flow.ts";
+import { AddTargetField } from "./add-target-field.tsx";
 import { AddTodoButton } from "./add-todo-button.tsx";
 import { GoalFreeText } from "./goal-free-text.tsx";
 import { GoalLinks } from "./goal-links.tsx";
@@ -48,11 +51,15 @@ export function GoalBody({ goal, notes }: GoalBodyProps) {
       <GoalFreeText goal={goal} field="why" title={copy.goals.why} />
       {goal.subgoals.length > 0 && (
         <GoalSection title={copy.goals.subgoals} count={goal.subgoals.length}>
-          <div className={styles.subs}>
-            {goal.subgoals.map((sub) => (
-              <SubgoalCard key={sub.path} goal={sub} />
-            ))}
-          </div>
+          <ReorderList
+            className={styles.subs}
+            items={goal.subgoals}
+            keyOf={(sub) => sub.path}
+            labelOf={(sub) => sub.title}
+            onReorder={(paths) => void orderGoals(paths)}
+          >
+            {(sub) => <SubgoalCard goal={sub} />}
+          </ReorderList>
         </GoalSection>
       )}
       {steps.length > 0 ? (
@@ -63,10 +70,13 @@ export function GoalBody({ goal, notes }: GoalBodyProps) {
       ) : (
         <AddTodoButton path={goal.path} />
       )}
-      {goal.targets.length > 0 && (
+      {goal.targets.length > 0 ? (
         <GoalSection title={copy.goals.targets} count={goal.targets.length}>
           {rows(goal.targets)}
+          <AddTargetField goal={goal} />
         </GoalSection>
+      ) : (
+        <AddTargetField goal={goal} />
       )}
       <GoalLinks goal={goal} />
     </div>

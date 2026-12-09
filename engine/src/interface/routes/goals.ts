@@ -4,6 +4,7 @@ import { decisionView } from "../../reports/decisions.ts";
 import { goalList, goalView } from "../../reports/goals.ts";
 import { editGoal, type GoalFields } from "../../todos/goal-fields.ts";
 import { addTargets, crossOff } from "../../todos/goal-targets.ts";
+import { orderGoals } from "../../todos/goal-order.ts";
 import { goalsOfNote } from "../../reports/note-goals.ts";
 import type { DecisionResponse, GoalResponse, GoalsResponse, NoteGoalsResponse } from "../api-types.ts";
 import { HttpError } from "../server-auth.ts";
@@ -62,6 +63,13 @@ export function editGoalRoute(c: Ctx) {
   if (areas) fields.areas = areas;
   if (hash(fileText(c.root, path)) !== base) throw new HttpError(409, "This goal changed since you read it.");
   return afterWrite(c.root, () => asUserError(() => editGoal(c.root, path, fields)));
+}
+
+export function goalOrderRoute(c: Ctx) {
+  const raw = textList(c.body.paths, "paths");
+  if (!raw?.length) throw new HttpError(400, `Missing "paths".`);
+  const paths = raw.map((p) => goalPath(c.root, p, "paths"));
+  return afterWrite(c.root, () => asUserError(() => orderGoals(c.root, paths)));
 }
 
 export function addTargetsRoute(c: Ctx) {

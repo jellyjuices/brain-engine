@@ -60,6 +60,7 @@
 }
 
 .title {
+  padding-inline-end: var(--size-control-sm);
   font-size: var(--font-size-body-xl);
   font-weight: 600;
   line-height: var(--font-leading-snug);

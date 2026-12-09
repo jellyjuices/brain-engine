@@ -4,6 +4,11 @@
   padding: var(--space-md) var(--space-md) var(--space-3xl);
 }
 
+.cards {
+  display: grid;
+  gap: var(--space-lg);
+}
+
 .card {
   --glow-mid-mix: 35%;
   --glow-mid-stop: 40%;
@@ -24,6 +29,7 @@
 .title {
   margin: 0;
   font-family: var(--font-display);
+  padding-inline-end: var(--size-control-sm);
   font-size: var(--font-size-display-sm);
   font-weight: 400;
   line-height: var(--font-leading-snug);

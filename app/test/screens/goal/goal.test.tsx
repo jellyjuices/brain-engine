@@ -73,8 +73,15 @@ describe("goal page", () => {
     expect(screen.queryByText("Next step")).toBeNull();
   });
 
+  it("shows the name as a title you can type into", async () => {
+    open(SAMPLE_GOAL);
+    const title = await screen.findByRole("textbox", {
+      name: copy.goals.fields.edit(copy.goals.fields.name),
+    });
+    expect(title).toHaveTextContent("Sample goal");
+  });
+
   it.each([
-    [copy.goals.fields.name, "Sample goal"],
     [copy.goals.about, "Hike a whole sample trail."],
     [copy.goals.why, "Feel strong on hikes."],
   ])("shows %s as page text that opens its edit", async (label, value) => {

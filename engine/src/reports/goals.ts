@@ -7,13 +7,13 @@ import { TARGETS_HEADING, todoOrder, type GoalRef, type GoalStep, type GoalSumma
 import { relationsIn } from "../core/relations.ts";
 import { allLoops, type Loop } from "../todos/todos.ts";
 import { ref } from "../todos/day-list.ts";
+import { byGoalOrder } from "../todos/goal-order.ts";
 
 const RECENT_DAYS = 30;
 
 const percentOf = (done: number, total: number) => (total ? Math.round((100 * done) / total) : 0);
 const isGoal = (n: Note) => typeOf(n) === "Goal" && n.path.startsWith("goals/");
 const live = (n: Note) => folderOf(n) !== DIRS.archive;
-const byTitle = (a: Note, b: Note) => titleOf(a).localeCompare(titleOf(b));
 
 function targetsOf(n: Note): GoalStep[] {
   const lines = n.body.split("\n");
@@ -58,7 +58,7 @@ function subgoalMap(notes: Note[]): Map<string, Note[]> {
     const parent = isGoal(n) && live(n) ? parentSlug(n) : undefined;
     if (parent) out.set(parent, [...(out.get(parent) ?? []), n]);
   }
-  for (const list of out.values()) list.sort(byTitle);
+  for (const list of out.values()) list.sort(byGoalOrder);
   return out;
 }
 
@@ -163,6 +163,6 @@ export function goalList(notes: Note[]): GoalSummary[] {
   const s = scopeOf(notes);
   return notes
     .filter((n) => isGoal(n) && live(n) && !parentSlug(n))
-    .map((n) => summaryOf(s, n, progressOf(s, n)))
-    .sort((a, b) => a.title.localeCompare(b.title));
+    .sort(byGoalOrder)
+    .map((n) => summaryOf(s, n, progressOf(s, n)));
 }

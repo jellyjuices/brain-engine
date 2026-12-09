@@ -35,6 +35,7 @@ export const common = {
   nextMonth: "Next month",
   nextYear: "Next year",
   remove: (name: string) => `Remove ${name}`,
+  move: (name: string) => `Move ${name}`,
   addItem: (name: string) => `Add ${name}`,
   openTodos: (count: number) => `${count} open to-dos`,
   goesBy: (name: string) => `Goes by ${name}`,
