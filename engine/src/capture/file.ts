@@ -11,6 +11,7 @@ import { SEP } from "../../shared/line/index.ts";
 import { captureText, suggestTarget } from "../todos/absorb.ts";
 import { change } from "../todos/undo.ts";
 import { parseWhen } from "../todos/when-words.ts";
+import { typedDue, typedPeople } from "./typed.ts";
 
 export type When = { kind: "today" | "date" | "someday" | "waiting" | "note"; due?: string };
 
@@ -75,13 +76,15 @@ export function fileInto(root: string, notes: Note[], into: string, text: string
   const about = opts.about?.trim() || undefined;
   const byPath = new Map(notes.map((n) => [n.path, n]));
   const links = (paths: string[] = []) => paths.filter((p) => p !== into && byPath.has(p)).map((p) => linkFrom(into, byPath.get(p)!));
-  const [w, re] = [links(opts.with), links(opts.re)];
+  const typedWith = when.kind === "note" ? [] : typedPeople(notes, text).filter((p) => !opts.re?.includes(p));
+  const [w, re] = [links([...new Set([...(opts.with ?? []), ...typedWith])]), links(opts.re)];
   if (when.kind === "note") {
     addNoteLine(root, into, noteLine(text, about, w, re, opts), opts.date ?? today());
     return "note";
   }
   const outcome = when.kind === "date" ? undefined : when.kind;
-  const due = when.kind === "someday" || when.kind === "waiting" ? undefined : when.due;
+  const undated = when.kind === "someday" || when.kind === "waiting";
+  const due = undated ? undefined : when.due ?? (when.kind === "date" ? typedDue(text, today()) : undefined);
   addLoop(root, into, { text, due, outcome, ...loopExtras(about, w, re, opts) });
   return "to-do";
 }
