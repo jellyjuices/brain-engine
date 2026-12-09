@@ -12,3 +12,4 @@
 | --- | --- | --- | --- |
 | E11 | The goal page pencil still opens the whole goal note in the note editor. Decide with U6 | Small | U6 |
 | E16 | A capitalised word that is not a subject, in the middle of a sentence or never written in lower case in the notes, still gets a question, an offer and a `brain check` warning. A list of such words in `me/settings.yaml`, read by `namesIn` | Small | owner choice I |
+| E17 | Flaky: `test/screens/note/note-delete.test.tsx` "Undo brings the note back" fails in the full app run on 2026-12-09 (the toast region has `pointer-events: none` when the test taps Undo) and passes alone | Small | — |

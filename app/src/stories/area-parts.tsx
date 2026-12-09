@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { AREA_TONES, areaKeys } from "../../tokens/areas.ts";
 import { Chip } from "../components/chip/chip.tsx";
 import { AreaSwatch } from "../components/area-swatch/area-swatch.tsx";
-import { areaSurface, areaVar, mixGlow, mixGradient } from "@/lib/design/area-mix.ts";
+import { areaSurface, mixGlow, mixGradient } from "@/lib/design/area-mix.ts";
 
 export const label: CSSProperties = {
   margin: 0,
