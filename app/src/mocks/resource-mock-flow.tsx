@@ -1,9 +1,4 @@
-import { useRef, useState } from "react";
-import { FileTextIcon } from "@phosphor-icons/react";
-import { Button } from "@/components/button/button.tsx";
-import { TextArea } from "@/components/field/text-area.tsx";
-import { TextField } from "@/components/field/text-field.tsx";
-import { FilePicker } from "@/components/file-picker/file-picker.tsx";
+import { useState } from "react";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
@@ -13,6 +8,7 @@ import { kindLook } from "@/lib/notes/kinds.ts";
 import { copy } from "@/content/index.ts";
 import { MockFrame } from "./resource-mock-frame.tsx";
 import { TEXT, TITLE } from "./resource-mock-data.ts";
+import { ResourceText } from "./resource-mock-text.tsx";
 
 const MAX_BYTES = 60 * 1024;
 const WAYS = ["split", "enrich", "intake"] as const;
@@ -29,7 +25,6 @@ export function ResourceFlow({ start, text: startText = "" }: { start: FlowStep;
   const [title, setTitle] = useState(ways ? TITLE : "");
   const [text, setText] = useState(ways ? TEXT : startText);
   const [asks, setAsks] = useState(() => new Set<string>(["split"]));
-  const picker = useRef<HTMLInputElement>(null);
   const name = title.trim() || firstWords(text);
 
   function next() {
@@ -65,44 +60,14 @@ export function ResourceFlow({ start, text: startText = "" }: { start: FlowStep;
 
   if (step === "text")
     return (
-      <MockFrame>
-        <WizardStep
-          title={copy.sort.resource}
-          step={0}
-          count={2}
-          stepLabel={copy.sort.stepOf(1, 2)}
-          question="Paste or type the resource"
-          hint="Or pick a .txt or .md file from this device. 60 KB at most."
-          backLabel={copy.common.back}
-          nextLabel="Next"
-          onClose={() => setStep("list")}
-          onNext={next}
-        >
-          <div style={{ display: "grid", gap: "var(--space-md)" }}>
-            <TextField
-              label="Title"
-              value={title}
-              onChange={setTitle}
-              placeholder={firstWords(text) || "Its first 6 words"}
-            />
-            <TextArea
-              aria-label="Text"
-              placeholder="Paste or type here"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-            />
-            <Button
-              variant="outlined"
-              icon={FileTextIcon}
-              block
-              onClick={() => picker.current?.click()}
-            >
-              {copy.common.pickFromDevice}
-            </Button>
-            <FilePicker inputRef={picker} onFile={(file) => void file.text().then(setText)} />
-          </div>
-        </WizardStep>
-      </MockFrame>
+      <ResourceText
+        title={title}
+        text={text}
+        onTitle={setTitle}
+        onText={setText}
+        onClose={() => setStep("list")}
+        onNext={next}
+      />
     );
 
   return (

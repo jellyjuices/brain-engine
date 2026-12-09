@@ -23,7 +23,8 @@ import { TodoRow, type TodoRowProps } from "@/components/todo-row/todo-row.tsx";
 import metaStyles from "@/components/todo-row/todo-row-meta.module.css";
 import type { TodoRef } from "@/lib/sync/local-edit.ts";
 import { copy } from "@/content/index.ts";
-import { LOOK, ORDER, WORDS, type Priority } from "./priority-look.ts";
+import { ORDER, PRIORITY_ICON, WORDS, type Priority } from "./priority-look.ts";
+import { PriorityTag } from "./priority-tag.tsx";
 
 const NOW = "2026-12-09";
 
@@ -70,20 +71,6 @@ function todoOf(item: Item): TodoRef {
 
 function none() {}
 
-function PriorityMark({ priority }: { priority: Priority }) {
-  if (priority === "normal") return null;
-  const { icon: Glyph, color } = LOOK[priority];
-  return (
-    <span
-      role="img"
-      aria-label={WORDS.mark[priority]}
-      style={{ display: "inline-flex", order: -1, color }}
-    >
-      <Glyph weight="bold" style={{ width: "var(--font-size-body-md)", height: "auto" }} />
-    </span>
-  );
-}
-
 function MarkedRow({ item, onMenu }: { item: Item; onMenu: () => void }) {
   const [slot, setSlot] = useState<Element | null>(null);
   const [done, setDone] = useState(false);
@@ -96,7 +83,14 @@ function MarkedRow({ item, onMenu }: { item: Item; onMenu: () => void }) {
         onOpen={onMenu}
         onMenu={onMenu}
       />
-      {slot && createPortal(<PriorityMark priority={item.priority} />, slot)}
+      {slot &&
+        item.priority === "high" &&
+        createPortal(
+          <span style={{ display: "inline-flex", order: -1 }}>
+            <PriorityTag priority={item.priority} />
+          </span>,
+          slot,
+        )}
     </div>
   );
 }
@@ -117,7 +111,6 @@ function PriorityStep({ item, finish }: { item: Item; finish: Finish<Priority> }
           groups={[
             ORDER.map((p) => ({
               id: p,
-              icon: LOOK[p].icon,
               title: WORDS[p],
               selected: p === item.priority,
               onClick: () => finish(p),
@@ -143,7 +136,7 @@ function PriorityStep({ item, finish }: { item: Item; finish: Finish<Priority> }
           [
             row("day", CalendarDotsIcon, t.setDate),
             {
-              ...row("priority", LOOK[item.priority].icon, WORDS.priority),
+              ...row("priority", PRIORITY_ICON, WORDS.priority),
               sub: WORDS[item.priority],
               onClick: () => setStep("priority"),
             },
