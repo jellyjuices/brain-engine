@@ -15,7 +15,7 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 | [O: To-do order](roadmap/order.md)           | The owner gives a to-do a priority, and lists sort by it as well as by date                                                     | O4 to O7               | O4 mock is sent                                       |
 | [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X5 to X11              | X5 mock and X9 are sent                               |
 | [W: Voice](roadmap/voice.md)                 | The owner speaks into Hex or the app's mic, and the words become a journal entry                                                | W6, W7                 | W6 mock is sent                                       |
-| [H: Easy setup](roadmap/setup.md)            | A new owner pulls the repo and it sets itself up, with little tech knowledge                                                    | H10, H11               | H11 is sent. H10 waits on the owner                   |
+| [H: Easy setup](roadmap/setup.md)            | A new owner pulls the repo and it sets itself up, with little tech knowledge                                                    | H10                    | H10 waits on the owner                                |
 | [U: Screens](roadmap/screens.md)             | Each tab does what its intent says                                                                                              | U1 to U7               | After I, Q, O and X                                   |
 | [R: Remote work](roadmap/remote.md)          | Intake and long jobs from any device, no Claude                                                                                 | R1, R3c, R4, R5, R6    | Waits on A and G                                      |
 | [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N1 to N8               | Waits on B                                            |
@@ -24,7 +24,7 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. Sent: H11, X9, I6, I9, and the mocks I3, X5, O4, W6. H10 waits on the owner: `.claude/settings.json` blocks agent edits to `ops/go-live.sh`.
+1. Sent: X9, I6, I9, and the mocks I3, X5, O4, W6. H10 waits on the owner: `.claude/settings.json` blocks agent edits to `ops/go-live.sh`.
 2. The owner checks the mocks in Storybook (Q3 is on main now). Then the rest of I, Q, O, W and X.
 3. X9 to X11 after H12, then X5 and X6. The W6 mock, then W7. Then U1 to U5. U7, edit rethought, whenever the owner opens it with an agent. R1 on the owner's go. R4 after owner task A.
 4. N, after the owner answers B. U6, goals rethought, last. Then V2.

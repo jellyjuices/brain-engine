@@ -7,7 +7,7 @@ The code behind a second brain project: plain Markdown notes in a folder of your
 The home server is the one always-on machine that holds your notes. Setup runs on macOS today.
 
 ```
-git clone https://github.com/jellyjuices/brain-engine.git ~/Git/brain-engine
+git clone <your fork URL> ~/Git/brain-engine
 cd ~/Git/brain-engine
 ops/setup.sh
 ```
@@ -47,22 +47,22 @@ The home server holds the one copy of the notes. Your devices send adds to it.
 | Path       | What it is                                                                                                                                                                        |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `engine/`  | The `brain` command and `brain serve` (TypeScript on Node, `node:test`): `bin/`, `src/`, `test/`, `shared/` (code the app also reads) and `migrations/` (one-off note migrations) |
-| `app/`     | The phone and menu bar app (Vite, React), with its design tokens and Storybook                                                                                                    |
-| `worker/`  | The Cloudflare Worker: relay for phone adds, Mac proxy                                                                                                                            |
-| `ops/`     | Everything that sets up or runs on the Mac: `setup.sh`, `daily.sh`, `launchd/`, `swiftbar/`, `config/` templates, `scripts/` for the gates, `hooks/` for git                      |
+| `app/`     | The app for your devices and the menu bar (Vite, React), with its design tokens and Storybook                                                                                     |
+| `worker/`  | The Cloudflare Worker: relay for adds from your devices, proxy to the home server                                                                                                 |
+| `ops/`     | Everything that sets up or runs on the home server: `setup.sh`, `daily.sh`, `launchd/`, `swiftbar/`, `config/` templates, `scripts/` for the gates, `hooks/` for git              |
 | `starter/` | What a new brain folder gets                                                                                                                                                      |
 | `docs/`    | Intent, plan, design and setup docs                                                                                                                                               |
 
 ## Docs
 
 - What each part is for: [docs/intent/README.md](docs/intent/README.md)
-- Phone app and tunnel: [docs/phone-setup.md](docs/phone-setup.md)
+- The app on your devices and the tunnel: [docs/phone-setup.md](docs/phone-setup.md)
 - Rules for AI helpers working on this code: [AGENTS.md](AGENTS.md)
 
 ## Upkeep
 
-- Every day at 07:00 the daily job indexes and checks the notes, and commits the notes with `git add -A`. If the Mac is asleep, it runs on wake.
-- `ops/launchd/status.sh` shows which jobs are loaded and whether `brain serve` answers.
+- Every day at 07:00 the daily job indexes and checks the notes, and commits the notes with `git add -A`. If the home server is asleep, it runs on wake.
+- `ops/launchd/status.sh` runs `brain doctor`: each part of the setup as set, not set or broken, with the fix.
 - Logs: `~/Library/Logs/brain/`.
 - A push runs the gates first. The hook in `.git/hooks/pre-push` runs `npm run gates:full` and stops the push if a gate fails. `npm install` at the root copies it there from `ops/hooks/pre-push`.
 - `npm run gates` at the root is the quick set: every test, typecheck, lint, format and size gate, plus a fallow audit of the files changed since `main`.

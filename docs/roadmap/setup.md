@@ -23,4 +23,3 @@
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | H10 | `ops/go-live.sh`: replace `sed -i ''` (line 48) with a portable edit, create `relay.env` when missing, show the error from `npm run build` and `wrangler deploy` (lines 43, 44) not `/dev/null`, and check the tunnel with `awk` on the exact name (line 16) | Small | none |
-| H11 | `README.md` Start section and `docs/phone-setup.md`: a three-command start, a tool list with how to get each, the real clone line, and "you need a Cloudflare account and a domain" up front for the phone. Doc only, no version bump | Small | H1 to H9 |
