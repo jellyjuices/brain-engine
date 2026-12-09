@@ -42,11 +42,19 @@ config_value() {
 }
 
 expand_home() { case "$1" in "~"*) printf '%s' "$HOME${1#\~}" ;; *) printf '%s' "$1" ;; esac; }
-
-BRAIN_HOME="$(expand_home "${BRAIN_ARG:-${BRAIN_HOME:-$(config_value BRAIN_HOME)}}")"
-BRAIN_HOME="${BRAIN_HOME:-$HOME/brain}"
+if [ -n "$BRAIN_ARG" ]; then
+  BRAIN_HOME="$(expand_home "$BRAIN_ARG")"
+elif [ -n "${BRAIN_HOME:-}" ] || [ -n "$(config_value BRAIN_HOME)" ]; then
+  BRAIN_HOME="$(expand_home "${BRAIN_ARG:-${BRAIN_HOME:-$(config_value BRAIN_HOME)}}")"
+elif [ "$DRY" = 1 ] || [ ! -t 0 ]; then
+  BRAIN_HOME="$HOME/brain"
+else
+  answer=""
+  read -r -p "Where should your notes live? [~/brain] " answer || answer=""
+  if [ -z "$answer" ]; then answer="$HOME/brain"; fi
+  BRAIN_HOME="$(expand_home "$answer")"
+fi
 case "$BRAIN_HOME" in "$ENGINE"|"$ENGINE"/*) stop "The brain folder cannot be inside the engine." ;; esac
-
 check_tools() {
   if ! command -v git >/dev/null 2>&1; then
     stop "git is missing. Run: xcode-select --install   Then run this again."
@@ -137,6 +145,10 @@ ask_helper() {
   if [ "$DRY" = 1 ]; then would "ask about the home helper"; return; fi
   [ -t 0 ] || return 0
   local answer tag
+  if ! command -v ollama >/dev/null 2>&1; then
+    say "The home helper needs Ollama. It is optional. Get it with: brew install ollama"
+    return 0
+  fi
   read -r -p "Turn on the home helper? It needs Ollama and a model on this home server. [y/N] " answer || return 0
   case "$answer" in y|Y|yes|YES) ;; *) return 0 ;; esac
   read -r -p "Model tag (for example qwen3.6:35b-mlx) [qwen3.6:35b-mlx]: " tag || tag=""
@@ -144,7 +156,15 @@ ask_helper() {
   local kept
   kept="$(grep -v -E '^(BRAIN_HELPER_URL|BRAIN_HELPER_MODEL)=' "$CONFIG/env" || true)"
   { [ -z "$kept" ] || printf '%s\n' "$kept"; printf 'BRAIN_HELPER_URL=%q\nBRAIN_HELPER_MODEL=%q\n' "http://127.0.0.1:11434" "$tag"; } > "$CONFIG/env"
-  ok "Home helper is on. Run: ollama pull $tag"
+  read -r -p "Get the model $tag now? It is a large download. [y/N] " pull || pull=""
+  case "$pull" in y|Y|yes|YES)
+    if ollama pull "$tag"; then
+      ok "Home helper model $tag is ready"
+    else
+      say "The model did not download. Run later: ollama pull $tag"
+    fi
+    ;; *) ok "Home helper is on. Run: ollama pull $tag" ;;
+  esac
 }
 
 link_command() {
@@ -212,7 +232,7 @@ link_swiftbar() {
   local dir
   dir="$(defaults read com.ameba.SwiftBar PluginDirectory 2>/dev/null || true)"
   dir="$(expand_home "$dir")"
-  if [ -z "$dir" ] || [ ! -d "$dir" ]; then say "SwiftBar not found. Link swiftbar/brain.5m.sh into its plugin folder later."; return; fi
+  if [ -z "$dir" ] || [ ! -d "$dir" ]; then say "SwiftBar not found. It is optional and shows your to-dos in the menu bar. Get it with: brew install --cask swiftbar   Then run setup again."; return; fi
   if [ "$DRY" = 1 ]; then would "link the SwiftBar plugin into $dir"; return; fi
   ln -sfn "$ENGINE/ops/swiftbar/brain.5m.sh" "$dir/brain.5m.sh"
   open -g "swiftbar://refreshallplugins" 2>/dev/null || true
@@ -224,7 +244,6 @@ first_run() {
   BRAIN_HOME="$BRAIN_HOME" "$NODE_BIN" --disable-warning=ExperimentalWarning "$ENGINE/engine/bin/brain.ts" index
   BRAIN_HOME="$BRAIN_HOME" "$NODE_BIN" --disable-warning=ExperimentalWarning "$ENGINE/engine/bin/brain.ts" check || true
 }
-
 check_tools
 check_node
 install_packages
@@ -237,6 +256,25 @@ link_command
 init_git
 if [ "$JOBS" = 1 ]; then install_jobs; link_swiftbar; else say "Skipped jobs and SwiftBar (--no-jobs)"; fi
 first_run
-
+if [ "$DRY" != 1 ] && [ -t 0 ]; then
+  answer=""
+  read -r -p "Set up the phone app now? [y/N] " answer || answer=""
+  case "$answer" in
+    y|Y|yes|YES)
+      if [ -f "$ENGINE/ops/phone.sh" ]; then
+        bash "$ENGINE/ops/phone.sh" || say "The phone setup stopped. Run it again: ops/phone.sh"
+      else
+        say "The phone setup is not in this version yet. See docs/phone-setup.md."
+      fi
+      ;;
+  esac
+fi
 echo
-if [ "$DRY" = 1 ]; then ok "Dry run finished."; else ok "All set. Type: brain"; fi
+if [ "$DRY" = 1 ]; then
+  ok "Dry run finished."
+else
+  ok "All set. Type: brain"
+  say "Your app: http://127.0.0.1:8787"
+  say "The app holds your to-dos and notes. The menu bar shows what is due today."
+  [ "$JOBS" = 1 ] && open "http://127.0.0.1:8787" 2>/dev/null || true
+fi
