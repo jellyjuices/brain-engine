@@ -1,6 +1,6 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync, unlinkSync, existsSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer, type IncomingMessage, type Server, type IncomingHttpHeaders } from "node:http";
@@ -82,43 +82,30 @@ async function startServer(): Promise<{ port: number; close: () => void }> {
 }
 
 after(() => {
-  if (tmpDir) {
-    try {
-      if (existsSync(tokenFile)) {
-        unlinkSync(tokenFile);
-      }
-      if (existsSync(queueFile)) {
-        unlinkSync(queueFile);
-      }
-    } catch {
-      // ignore
-    }
-  }
+  if (tmpDir) rmSync(tmpDir, { recursive: true, force: true });
 });
 
-test("brain line sends journal entry and prints nothing", async () => {
-  setup();
+async function serve(t: { after: (fn: () => unknown) => void }): Promise<number> {
   const { port, close } = await startServer();
-  try {
-    const result = await runScript("Brain, call the dentist", port);
-    assert.equal(result.status, 0, "script exited with " + result.status + ": " + result.stderr);
-    assert.equal(result.stdout, "", "should print nothing for brain lines");
-    assert.equal(result.stderr, "", "no stderr expected");
-  } finally {
-    await close();
-  }
+  t.after(close);
+  return port;
+}
+
+test("brain line sends journal entry and prints nothing", async (t) => {
+  setup();
+  const port = await serve(t);
+  const result = await runScript("Brain, call the dentist", port);
+  assert.equal(result.status, 0, "script exited with " + result.status + ": " + result.stderr);
+  assert.equal(result.stdout, "", "should print nothing for brain lines");
+  assert.equal(result.stderr, "", "no stderr expected");
 });
 
-test("non-brain line passes through unchanged", async () => {
+test("non-brain line passes through unchanged", async (t) => {
   setup();
-  const { port, close } = await startServer();
-  try {
-    const result = await runScript("Call the dentist", port);
-    assert.equal(result.status, 0);
-    assert.equal(result.stdout, "Call the dentist", "non-brain text passes through");
-  } finally {
-    await close();
-  }
+  const port = await serve(t);
+  const result = await runScript("Call the dentist", port);
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, "Call the dentist", "non-brain text passes through");
 });
 
 test("non-brain line with no server lands in queue", async () => {
@@ -134,21 +121,17 @@ test("non-brain line with no server lands in queue", async () => {
   assert.ok(queued.created_at, "has created_at");
 });
 
-test("queued line is resent with same client_id when server is up", async () => {
+test("queued line is resent with same client_id when server is up", async (t) => {
   setup();
   const result1 = await runScript("Brain, call the dentist", 1);
   assert.equal(result1.status, 0);
   const lines1 = readFileSync(queueFile, "utf8").trim().split("\n").filter((l) => l.length > 0);
   const firstClient = JSON.parse(lines1[0]).client_id;
 
-  const { port, close } = await startServer();
-  try {
-    const result2 = await runScript("Brain, call the dentist", port);
-    assert.equal(result2.status, 0);
+  const port = await serve(t);
+  const result2 = await runScript("Brain, call the dentist", port);
+  assert.equal(result2.status, 0);
 
-    const content = readFileSync(queueFile, "utf8").trim();
-    assert.equal(content, "", "queue should be empty after resend");
-  } finally {
-    await close();
-  }
+  const content = readFileSync(queueFile, "utf8").trim();
+  assert.equal(content, "", "queue should be empty after resend");
 });

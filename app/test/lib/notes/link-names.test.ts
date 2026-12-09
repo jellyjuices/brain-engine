@@ -27,16 +27,21 @@ describe("links as names", () => {
     expect(namesAsLinks(shown.text, FROM, shown.names, notes)).toBe(body);
   });
 
-  it("does not turn @Mayaville into a link to Maya", () => {
-    expect(namesAsLinks("Visit @Mayaville and @Maya.", FROM, ["Maya"], notes)).toBe(
+  it.each([
+    [
+      "does not turn @Mayaville into a link to Maya",
+      "Visit @Mayaville and @Maya.",
+      "Maya",
       "Visit @Mayaville and [Maya](../people/maya.md).",
-    );
-  });
-
-  it("does not link a plain @Maya when only Maya Chen was picked", () => {
-    expect(namesAsLinks("@Maya met @Maya Chen", FROM, ["Maya Chen"], notes)).toBe(
+    ],
+    [
+      "does not link a plain @Maya when only Maya Chen was picked",
+      "@Maya met @Maya Chen",
+      "Maya Chen",
       "@Maya met [Maya Chen](../people/maya-chen.md)",
-    );
+    ],
+  ])("%s", (_name, text: string, picked: string, saved: string) => {
+    expect(namesAsLinks(text, FROM, [picked], notes)).toBe(saved);
   });
 
   it("writes a title with dollar signs exactly as it is", () => {

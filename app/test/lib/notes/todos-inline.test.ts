@@ -16,16 +16,23 @@ describe("a to-do typed with a date and names in its text", () => {
     expect(l.text).toBe("2026-11-23 Book a follow up with Robin @Acme");
   });
 
-  it("shows a trailing date and two names", () => {
-    const l = first("- [ ] Ask @Robin and @Omar 2026-12-01");
-    expect(l.due).toBe("2026-12-01");
-    expect(l.with).toEqual(["Robin", "Omar"]);
-  });
-
-  it("keeps a real due token and real links over the text", () => {
-    const l = first("- [ ] 2026-11-23 Call @Robin · due 2026-12-05 · with [Sam](../people/sam.md)");
-    expect(l.due).toBe("2026-12-05");
-    expect(l.with).toEqual(["[Sam](../people/sam.md)", "Robin"]);
+  it.each([
+    [
+      "shows a trailing date and two names",
+      "- [ ] Ask @Robin and @Omar 2026-12-01",
+      "2026-12-01",
+      ["Robin", "Omar"],
+    ],
+    [
+      "keeps a real due token and real links over the text",
+      "- [ ] 2026-11-23 Call @Robin · due 2026-12-05 · with [Sam](../people/sam.md)",
+      "2026-12-05",
+      ["[Sam](../people/sam.md)", "Robin"],
+    ],
+  ])("%s", (_name, line: string, due: string, names: string[]) => {
+    const l = first(line);
+    expect(l.due).toBe(due);
+    expect(l.with).toEqual(names);
   });
 
   it("leaves a plain line alone", () => {

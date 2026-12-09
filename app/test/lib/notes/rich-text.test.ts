@@ -49,14 +49,11 @@ describe("toggleStyle", () => {
     );
   });
 
-  it("takes bold off a selection that is all bold", () => {
-    const rich = parseRich("**Call mom**");
-    expect(richMarkdown(toggleStyle(rich, 5, 8, BOLD).rich)).toBe("**Call** mom");
-  });
-
-  it("bolds all of a selection that is only part bold", () => {
-    const rich = parseRich("**Call** mom");
-    expect(richMarkdown(toggleStyle(rich, 0, 8, BOLD).rich)).toBe("**Call mom**");
+  it.each([
+    ["takes bold off a selection that is all bold", "**Call mom**", 5, 8, "**Call** mom"],
+    ["bolds all of a selection that is only part bold", "**Call** mom", 0, 8, "**Call mom**"],
+  ])("%s", (_name, source: string, start: number, end: number, saved: string) => {
+    expect(richMarkdown(toggleStyle(parseRich(source), start, end, BOLD).rich)).toBe(saved);
   });
 
   it("leaves the text alone on a caret with no word", () => {

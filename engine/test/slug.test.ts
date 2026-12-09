@@ -5,11 +5,6 @@ import { join } from "node:path";
 import { withApi } from "./api-helpers.ts";
 import { slugify } from "../src/core/files.ts";
 
-test("slugify keeps Japanese letters", () => {
-  assert.equal(slugify("日本語の勉強"), "日本語の勉強");
-  assert.equal(slugify("東京 旅行 2027"), "東京-旅行-2027");
-});
-
 test("slugify keeps Japanese dakuten and stays stable", () => {
   const slug = slugify("がっこう ぱん");
   assert.equal(slug, "がっこう-ぱん");
@@ -17,20 +12,18 @@ test("slugify keeps Japanese dakuten and stays stable", () => {
   assert.equal(slugify("がっこう"), slugify("がっこう"));
 });
 
-test("slugify folds Latin accents", () => {
-  assert.equal(slugify("Canción de la Mañana"), "cancion-de-la-manana");
-  assert.equal(slugify("Crème brûlée"), "creme-brulee");
-});
+const SLUGS = [
+  { name: "keeps Japanese letters", pairs: [["日本語の勉強", "日本語の勉強"], ["東京 旅行 2027", "東京-旅行-2027"]] },
+  { name: "folds Latin accents", pairs: [["Canción de la Mañana", "cancion-de-la-manana"], ["Crème brûlée", "creme-brulee"]] },
+  { name: "keeps mixed scripts", pairs: [["Tokyo 東京 trip", "tokyo-東京-trip"], ["Привет, мир", "привет-мир"]] },
+  { name: "falls back to note when no letter or digit is left", pairs: [["🎉🎉", "note"], ["  --  ", "note"]] },
+];
 
-test("slugify keeps mixed scripts", () => {
-  assert.equal(slugify("Tokyo 東京 trip"), "tokyo-東京-trip");
-  assert.equal(slugify("Привет, мир"), "привет-мир");
-});
-
-test("slugify falls back to note when no letter or digit is left", () => {
-  assert.equal(slugify("🎉🎉"), "note");
-  assert.equal(slugify("  --  "), "note");
-});
+for (const c of SLUGS) {
+  test(`slugify ${c.name}`, () => {
+    assert.deepEqual(c.pairs.map(([input]) => [input, slugify(input)]), c.pairs);
+  });
+}
 
 test("slugify cuts on whole characters", () => {
   const slug = slugify("あ".repeat(100), 10);

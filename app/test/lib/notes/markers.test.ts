@@ -2,12 +2,11 @@ import { describe, expect, it } from "vitest";
 import { insertTrigger, prefixLines, pullTags } from "@/lib/notes/markers.ts";
 
 describe("prefixLines", () => {
-  it("adds a list mark to each selected line", () => {
-    expect(prefixLines("one\ntwo\nthree", 1, 6, "- ").value).toBe("- one\n- two\nthree");
-  });
-
-  it("removes the mark when every line has it", () => {
-    expect(prefixLines("- one\n- two", 0, 11, "- ").value).toBe("one\ntwo");
+  it.each([
+    ["adds a list mark to each selected line", "one\ntwo\nthree", 1, 6, "- one\n- two\nthree"],
+    ["removes the mark when every line has it", "- one\n- two", 0, 11, "one\ntwo"],
+  ])("%s", (_, value, start, end, result) => {
+    expect(prefixLines(value, start, end, "- ").value).toBe(result);
   });
 
   it("moves the caret with the line", () => {

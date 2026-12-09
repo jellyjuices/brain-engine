@@ -79,35 +79,22 @@ function twoNotes(first: string, second: string, third = ""): string[] {
   return Object.values(warns(root)).flat().filter((m) => /no note/.test(m));
 }
 
-test("a common word capitalised only at the start of a sentence is not a name", () => {
-  const found = twoNotes("Harvest went well.\nLearning helps.", "Harvest was late.\nLearning again.", "We should harvest early.");
-  assert.deepEqual(found, []);
-});
+const ASK_ONE = "shows in 2 notes, no note. Make one? Who, where, doing, have, or know?";
 
-test("a faith or nationality word is not a name", () => {
-  const found = twoNotes("- 2026-11-01 · Read about Buddhist art and Canadian food.", "- 2026-11-02 · More on the Buddhist calendar, Canadian dishes.");
-  assert.deepEqual(found, []);
-});
+const TWO_NOTES = [
+  { name: "a common word capitalised only at the start of a sentence is not a name", first: "Harvest went well.\nLearning helps.", second: "Harvest was late.\nLearning again.", third: "We should harvest early.", found: [] },
+  { name: "a faith or nationality word is not a name", first: "- 2026-11-01 · Read about Buddhist art and Canadian food.", second: "- 2026-11-02 · More on the Buddhist calendar, Canadian dishes.", third: "", found: [] },
+  { name: "a small leading word is trimmed from a name", first: "- 2026-11-01 · Off Gridwork is hard.", second: "- 2026-11-02 · we love Off Gridwork soon.", third: "", found: [`Gridwork ${ASK_ONE}`] },
+  { name: "a possessive name stays whole and its last word is not split off", first: "- 2026-11-01 · we bought Marlowe's Thistle tea.", second: "- 2026-11-02 · we want more Marlowe's Thistle tea, and Thistle again.", third: "", found: [`Marlowe's Thistle ${ASK_ONE}`] },
+  { name: "a name with no cue and no first name is not called a Person", first: "- 2026-11-01 · Zorbex is back.", second: "- 2026-11-02 · Zorbex again.", third: "", found: [`Zorbex ${ASK_ONE}`] },
+  { name: "a first name list hit is called a Person", first: "- 2026-11-01 · Fiona is back.", second: "- 2026-11-02 · Fiona again.", third: "", found: ["Fiona shows in 2 notes, no note. Make a Person?"] },
+];
 
-test("a small leading word is trimmed from a name", () => {
-  const found = twoNotes("- 2026-11-01 · Off Gridwork is hard.", "- 2026-11-02 · we love Off Gridwork soon.");
-  assert.deepEqual(found, ["Gridwork shows in 2 notes, no note. Make one? Who, where, doing, have, or know?"]);
-});
-
-test("a possessive name stays whole and its last word is not split off", () => {
-  const found = twoNotes("- 2026-11-01 · we bought Marlowe's Thistle tea.", "- 2026-11-02 · we want more Marlowe's Thistle tea, and Thistle again.");
-  assert.deepEqual(found, ["Marlowe's Thistle shows in 2 notes, no note. Make one? Who, where, doing, have, or know?"]);
-});
-
-test("a name with no cue and no first name is not called a Person", () => {
-  const found = twoNotes("- 2026-11-01 · Zorbex is back.", "- 2026-11-02 · Zorbex again.");
-  assert.deepEqual(found, ["Zorbex shows in 2 notes, no note. Make one? Who, where, doing, have, or know?"]);
-});
-
-test("a first name list hit is called a Person", () => {
-  const found = twoNotes("- 2026-11-01 · Fiona is back.", "- 2026-11-02 · Fiona again.");
-  assert.deepEqual(found, ["Fiona shows in 2 notes, no note. Make a Person?"]);
-});
+for (const c of TWO_NOTES) {
+  test(c.name, () => {
+    assert.deepEqual(twoNotes(c.first, c.second, c.third), c.found);
+  });
+}
 
 test("languages and place words are not guessed as a Person", () => {
   const root = makeBrain();

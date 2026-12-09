@@ -2,42 +2,45 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { originOf, buildChanges } from "../shared/ask/changes.ts";
 
-test("originOf returns helper for a line ending with · by <model>", () => {
-  assert.equal(originOf("some text · by qwen"), "helper");
-  assert.equal(originOf("more text · by gpt"), "helper");
-});
+const ORIGINS = [
+  { name: "helper for a line ending with · by <model>", lines: ["some text · by qwen", "more text · by gpt"], origin: "helper" },
+  { name: "file for a line with a Markdown link into sources/", lines: ["see [link](sources/foo.md)", "text [ref](sources/bar.md) more"], origin: "file" },
+  { name: "you for all other lines", lines: ["plain text", "no special markers here"], origin: "you" },
+];
 
-test("originOf returns file for a line with a Markdown link into sources/", () => {
-  assert.equal(originOf("see [link](sources/foo.md)"), "file");
-  assert.equal(originOf("text [ref](sources/bar.md) more"), "file");
-});
+for (const c of ORIGINS) {
+  test(`originOf returns ${c.name}`, () => {
+    assert.deepEqual(c.lines.map(originOf), [c.origin, c.origin]);
+  });
+}
 
-test("originOf returns you for all other lines", () => {
-  assert.equal(originOf("plain text"), "you");
-  assert.equal(originOf("no special markers here"), "you");
-});
+const BUILDS = [
+  {
+    name: "since and after from a mixed list",
+    entries: [
+      { date: "2026-12-05", text: "x · by qwen", path: "a.md" },
+      { date: "2026-12-01", text: "mine", path: "a.md" },
+    ],
+    since: "2026-12-01",
+    after: 1,
+    lines: 2,
+  },
+  { name: "empty since and after for an empty list", entries: [], since: "", after: 0, lines: 0 },
+  {
+    name: "empty since and after when there is no you line",
+    entries: [
+      { date: "2026-12-05", text: "x · by qwen", path: "a.md" },
+      { date: "2026-12-04", text: "y · by gpt", path: "a.md" },
+    ],
+    since: "",
+    after: 0,
+    lines: 2,
+  },
+];
 
-test("buildChanges returns since and after from a mixed list", () => {
-  const result = buildChanges([
-    { date: "2026-12-05", text: "x · by qwen", path: "a.md" },
-    { date: "2026-12-01", text: "mine", path: "a.md" },
-  ]);
-  assert.equal(result.since, "2026-12-01");
-  assert.equal(result.after, 1);
-});
-
-test("buildChanges returns empty since and after for an empty list", () => {
-  const result = buildChanges([]);
-  assert.equal(result.since, "");
-  assert.equal(result.after, 0);
-  assert.equal(result.lines.length, 0);
-});
-
-test("buildChanges returns empty since and after when there is no you line", () => {
-  const result = buildChanges([
-    { date: "2026-12-05", text: "x · by qwen", path: "a.md" },
-    { date: "2026-12-04", text: "y · by gpt", path: "a.md" },
-  ]);
-  assert.equal(result.since, "");
-  assert.equal(result.after, 0);
-});
+for (const c of BUILDS) {
+  test(`buildChanges returns ${c.name}`, () => {
+    const result = buildChanges(c.entries);
+    assert.deepEqual({ since: result.since, after: result.after, lines: result.lines.length }, { since: c.since, after: c.after, lines: c.lines });
+  });
+}

@@ -13,16 +13,13 @@ describe("undo steps", () => {
     expect(steps.past.map((s) => s.rich.text)).toEqual(["Call "]);
   });
 
-  it("starts a new step at a space", () => {
-    let steps = recordStep(NO_STEPS, step("Call"), "Call ");
-    steps = recordStep(steps, step("Call "), "Call m");
-    expect(steps.past.map((s) => s.rich.text)).toEqual(["Call", "Call "]);
-  });
-
-  it("starts a new step for a paste", () => {
-    let steps = recordStep(NO_STEPS, step("Call"), "Call m");
-    steps = recordStep(steps, step("Call m"), "Call mom and dad");
-    expect(steps.past.map((s) => s.rich.text)).toEqual(["Call", "Call m"]);
+  it.each([
+    ["at a space", "Call ", "Call m"],
+    ["for a paste", "Call m", "Call mom and dad"],
+  ])("starts a new step %s", (_name, middle: string, last: string) => {
+    let steps = recordStep(NO_STEPS, step("Call"), middle);
+    steps = recordStep(steps, step(middle), last);
+    expect(steps.past.map((s) => s.rich.text)).toEqual(["Call", middle]);
   });
 
   it("undo gives back the text and the caret before the step", () => {

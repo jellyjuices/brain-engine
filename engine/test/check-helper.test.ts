@@ -18,10 +18,13 @@ test("check says why the home helper is off when the address is not on this home
   assert.match(found[0].issues[0].message, /home helper is off/);
 });
 
-test("check is quiet when the home helper address is on this home server", () => {
-  assert.deepEqual(helperWarns("BRAIN_HELPER_URL=http://127.0.0.1:11434\nBRAIN_HELPER_MODEL=qwen3.6:35b-mlx\n"), []);
-});
+const QUIET = [
+  { name: "the home helper address is on this home server", env: "BRAIN_HELPER_URL=http://127.0.0.1:11434\nBRAIN_HELPER_MODEL=qwen3.6:35b-mlx\n" },
+  { name: "the home helper is not set", env: "NODE=x\n" },
+];
 
-test("check is quiet when the home helper is not set", () => {
-  assert.deepEqual(helperWarns("NODE=x\n"), []);
-});
+for (const c of QUIET) {
+  test(`check is quiet when ${c.name}`, () => {
+    assert.deepEqual(helperWarns(c.env), []);
+  });
+}

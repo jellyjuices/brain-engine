@@ -63,18 +63,15 @@ test("the care words match across curly and straight apostrophes and any case", 
   assert.deepEqual([needsCare("I DON’T WANT TO LIVE"), needsCare("I don't want to live"), needsCare("I want to live well")], [true, true, false]);
 });
 
-test("I want to die is a hit", () => {
-  assert.equal(needsCare("Some nights I want to die."), true);
-});
+const CARE_WORDS = [
+  { name: "I want to die is a hit", text: "Some nights I want to die.", hit: true },
+  { name: "want to diet is calm", text: "I want to diet before the wedding.", hit: false },
+  { name: "cut myself some slack is calm", text: "I should cut myself some slack this week.", hit: false },
+  { name: "cut myself alone is still a hit", text: "Lately I cut myself.", hit: true },
+];
 
-test("want to diet is calm", () => {
-  assert.equal(needsCare("I want to diet before the wedding."), false);
-});
-
-test("cut myself some slack is calm", () => {
-  assert.equal(needsCare("I should cut myself some slack this week."), false);
-});
-
-test("cut myself alone is still a hit", () => {
-  assert.equal(needsCare("Lately I cut myself."), true);
-});
+for (const c of CARE_WORDS) {
+  test(c.name, () => {
+    assert.equal(needsCare(c.text), c.hit);
+  });
+}

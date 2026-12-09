@@ -38,10 +38,19 @@ describe("inline", () => {
     ["trailing dot", "visit https://figma.com.", "visit ", "https://figma.com", "."],
     ["trailing comma", "see https://figma.com,", "see ", "https://figma.com", ","],
     ["trailing paren", "(https://figma.com)", "(", "https://figma.com", ")"],
+    ["bare http link", "go to http://example.com now", "go to ", "http://example.com", " now"],
+    [
+      "bare https link with path",
+      "see https://figma.com/file/123 end",
+      "see ",
+      "https://figma.com/file/123",
+      " end",
+    ],
   ])("handles %s", (_name, src, before: string, url: string, after: string) => {
     const tokens = inline(src, "a.md");
     const textParts = tokens.filter((t) => t.t === "text");
     expect(textParts.map((t) => t.text)).toEqual([before, after]);
+    expect(tokens.filter((t) => t.t === "link")).toHaveLength(1);
     expect(linkHref(tokens)).toBe(url);
     expect(linkExternal(tokens)).toBe(true);
   });
@@ -52,63 +61,30 @@ describe("inline", () => {
     expect((tokens[0] as { t: "code"; text: string }).text).toBe("https://figma.com/x");
   });
 
-  it("never treats javascript: as a link", () => {
-    const tokens = inline("javascript:alert(1)", "a.md");
+  it.each([
+    ["never treats javascript: as a link", "javascript:alert(1)"],
+    ["leaves plain text as text tokens", "just some words"],
+  ])("%s", (_name, src: string) => {
+    const tokens = inline(src, "a.md");
     expect(tokens.map((t) => t.t)).toEqual(["text"]);
-    expect(text(tokens)).toBe("javascript:alert(1)");
+    expect(text(tokens)).toBe(src);
   });
 
-  it("leaves plain text as text tokens", () => {
-    const tokens = inline("just some words", "a.md");
-    expect(tokens.map((t) => t.t)).toEqual(["text"]);
-    expect(text(tokens)).toBe("just some words");
-  });
-
-  it("handles bare http link", () => {
-    const tokens = inline("go to http://example.com now", "a.md");
-    const links = tokens.filter((t) => t.t === "link");
-    expect(links).toHaveLength(1);
-    expect(linkHref(tokens)).toBe("http://example.com");
-    expect(linkExternal(tokens)).toBe(true);
-    const textParts = tokens.filter((t) => t.t === "text");
-    expect(textParts.map((t) => t.text)).toEqual(["go to ", " now"]);
-  });
-
-  it("handles bare https link with path", () => {
-    const tokens = inline("see https://figma.com/file/123 end", "a.md");
-    const links = tokens.filter((t) => t.t === "link");
-    expect(links).toHaveLength(1);
-    expect(linkHref(tokens)).toBe("https://figma.com/file/123");
-    expect(linkExternal(tokens)).toBe(true);
-    const textParts = tokens.filter((t) => t.t === "text");
-    expect(textParts.map((t) => t.text)).toEqual(["see ", " end"]);
-  });
-
-  it("stops at a space in a bare url", () => {
-    const tokens = inline("https://a.com foo", "a.md");
+  it.each([
+    ["at a space", "https://a.com foo", " foo"],
+    ["before a comma", "https://a.com,done", ",done"],
+    ["before a semicolon", "https://a.com;end", ";end"],
+  ])("stops %s in a bare url", (_name, src: string, rest: string) => {
+    const tokens = inline(src, "a.md");
     expect(linkHref(tokens)).toBe("https://a.com");
     const textParts = tokens.filter((t) => t.t === "text");
-    expect(textParts.map((t) => t.text)).toEqual([" foo"]);
-  });
-
-  it("stops before a comma in a bare url", () => {
-    const tokens = inline("https://a.com,done", "a.md");
-    expect(linkHref(tokens)).toBe("https://a.com");
-    const textParts = tokens.filter((t) => t.t === "text");
-    expect(textParts.map((t) => t.text)).toEqual([",done"]);
+    expect(textParts.map((t) => t.text)).toEqual([rest]);
   });
 
   it("stops before a backtick in a bare url", () => {
     const tokens = inline("https://a.com`code`", "a.md");
     expect(linkHref(tokens)).toBe("https://a.com");
     expect(tokens.map((t) => t.t)).toEqual(["link", "code"]);
-  });
-
-  it("stops before a semicolon in a bare url", () => {
-    const tokens = inline("https://a.com;end", "a.md");
-    expect(linkHref(tokens)).toBe("https://a.com");
-    const textParts = tokens.filter((t) => t.t === "text");
-    expect(textParts.map((t) => t.text)).toEqual([";end"]);
   });
 
   it("handles multiple bare urls", () => {

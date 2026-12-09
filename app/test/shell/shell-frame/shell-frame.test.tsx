@@ -23,16 +23,12 @@ afterEach(() => {
 });
 
 describe("ShellFrame", () => {
-  it.each(PLACES)("the tab bar goes to $label at $path", async ({ label, path }) => {
+  it.each([
+    ...PLACES.map((p) => ({ ...p, nav: "tab bar", size: "phone" as const })),
+    ...PLACES.map((p) => ({ ...p, nav: "rail", size: "wide" as const })),
+  ])("the $nav goes to $label at $path", async ({ label, path, size }) => {
     const user = userEvent.setup({ delay: null });
-    renderShell("phone", "/settings");
-    await user.click(within(mainNav()).getByRole("link", { name: label }));
-    expect(location.pathname).toBe(path);
-  });
-
-  it.each(PLACES)("the rail goes to $label at $path", async ({ label, path }) => {
-    const user = userEvent.setup({ delay: null });
-    renderShell("wide", "/settings");
+    renderShell(size, "/settings");
     await user.click(within(mainNav()).getByRole("link", { name: label }));
     expect(location.pathname).toBe(path);
   });

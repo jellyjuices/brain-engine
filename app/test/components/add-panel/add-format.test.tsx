@@ -57,18 +57,25 @@ describe("rich formatting in the add box", () => {
     expect(screen.getByText("mom").className).toMatch(/liveBold/);
   });
 
-  it("words typed after a bolded word stay bold", async () => {
-    const { user, box } = await openAddBox("To-do", "Call mom");
+  it.each([
+    [
+      "words typed after a bolded word stay bold",
+      "Call mom",
+      "Call mom and dad",
+      "Call **mom and dad**",
+    ],
+    ["Bold on an empty spot makes the next typed words bold", "Call ", "Call mom", "Call **mom**"],
+    [
+      "deleting a letter in a bold word keeps the rest bold",
+      "Call moms",
+      "Call mom",
+      "Call **mom**",
+    ],
+  ])("%s", async (_name, start: string, typed: string, saved: string) => {
+    const { user, box } = await openAddBox("To-do", start);
     await user.click(screen.getByRole("button", { name: "Bold" }));
-    typeInto(box, "Call mom and dad");
-    expect(await save(user)).toBe("Call **mom and dad**");
-  });
-
-  it("Bold on an empty spot makes the next typed words bold", async () => {
-    const { user, box } = await openAddBox("To-do", "Call ");
-    await user.click(screen.getByRole("button", { name: "Bold" }));
-    typeInto(box, "Call mom");
-    expect(await save(user)).toBe("Call **mom**");
+    typeInto(box, typed);
+    expect(await save(user)).toBe(saved);
   });
 
   it("Bold on part of a bold word takes bold off that part only", async () => {
@@ -86,13 +93,6 @@ describe("rich formatting in the add box", () => {
     selectEditable(box, 6, 6);
     await user.click(screen.getByRole("button", { name: "Bold" }));
     expect(await save(user)).toBe("Call mom");
-  });
-
-  it("deleting a letter in a bold word keeps the rest bold", async () => {
-    const { user, box } = await openAddBox("To-do", "Call moms");
-    await user.click(screen.getByRole("button", { name: "Bold" }));
-    typeInto(box, "Call mom");
-    expect(await save(user)).toBe("Call **mom**");
   });
 
   it("Ctrl+B bolds the word at the caret", async () => {
