@@ -10,6 +10,7 @@ import { registerForceWrites } from "./force-writes.ts";
 import { registerGroupWrites } from "./group-writes.ts";
 import { registerNoteDeleteWrite } from "./note-delete-write.ts";
 import { registerVoiceWrite } from "./voice.ts";
+import { registerDraftWrites } from "./draft-writes.ts";
 import type {
   InboxPayload,
   DonePayload,
@@ -40,6 +41,7 @@ export function registerWrites() {
   registerGroupWrites();
   registerNoteDeleteWrite();
   registerVoiceWrite();
+  registerDraftWrites();
   registerHandler("inbox", (item) => {
     const { text, into, tags, priority } = item.payload as InboxPayload;
     return api("/api/inbox", {

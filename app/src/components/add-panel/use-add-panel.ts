@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { EditorSaved } from "./add-editor.tsx";
 import { useHoldToPick } from "./use-hold-to-pick.ts";
 import { onAddRequest, takeAddRequest, type AddRequest } from "./add-request.ts";
+import { useAddPanelDraft } from "./use-add-panel-draft.ts";
 import { useBackLayer } from "@/hooks/use-back-layer.ts";
 import { useEscape } from "@/hooks/use-escape.ts";
 import { keepCaretInView } from "@/lib/platform/caret.ts";
@@ -45,9 +46,12 @@ export function useAddPanel() {
     () => close(),
   );
 
+  const draft = useAddPanelDraft(editing, mode, target?.into ?? about?.path, Boolean(target?.text));
+  const { restored } = draft;
+
   useEffect(() => {
     if (editing) requestAnimationFrame(() => box.current?.focus());
-  }, [editing]);
+  }, [editing, restored]);
 
   useAddRequests((request) => {
     setTarget(request);
@@ -68,7 +72,10 @@ export function useAddPanel() {
     if (!saved?.text) return close();
     setBusy(true);
     try {
-      if (await write(saved)) close();
+      if (await write(saved)) {
+        draft.saved();
+        close();
+      }
     } finally {
       setBusy(false);
     }
@@ -96,6 +103,7 @@ export function useAddPanel() {
     setFull(false);
     setTarget(null);
     setAbout(null);
+    draft.closed();
     setMode("closed");
   }
 
@@ -134,6 +142,8 @@ export function useAddPanel() {
     about,
     box,
     reader,
+    restored,
+    keepDraft: draft.keep,
     editing,
     hold,
     close,

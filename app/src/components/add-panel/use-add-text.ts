@@ -18,8 +18,10 @@ export function useAddText(
   kind: AddKind,
   initial: string | undefined,
   onSubmit: () => void,
+  initialTags: string[] = [],
+  onChange?: (markdown: string) => void,
 ) {
-  const [tags, setTags] = useState<string[]>([]);
+  const [tags, setTags] = useState<string[]>(initialTags);
   const when = useAddDate();
   const live = useLiveText({
     box,
@@ -30,6 +32,7 @@ export function useAddText(
     setTags,
     pick: (s, picked) => pickedText(s, picked, when.set),
     onSubmit,
+    onChange,
   });
 
   function onInput(e: FormEvent) {
@@ -47,6 +50,7 @@ export function useAddText(
 
   return {
     ...live,
+    tags,
     when,
     events: { ...live.events, onInput },
     saved,
