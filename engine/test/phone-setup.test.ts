@@ -16,12 +16,28 @@ exit 0`,
 case "$1" in
   whoami) if [ -f "$HOME/.wrangler-in" ]; then echo "You are logged in with an OAuth Token"; else echo "You are not authenticated"; fi ;;
   login) touch "$HOME/.wrangler-in" ;;
+  d1)
+    if [ "$2" = create ]; then
+      [ -f "$HOME/.d1-fail" ] && { echo "A database with that name already exists"; exit 1; }
+      echo '{"d1_databases":[{"binding":"DB","database_id":"0a1b2c3d-1111-2222-3333-444455556666"}]}'
+    else
+      prev=""; for a in "$@"; do [ "$prev" = --config ] && cp "$a" "$HOME/.d1-config"; prev="$a"; done
+    fi ;;
+  secret)
+    mkdir -p "$HOME/.secrets"
+    if [ "$2" = put ]; then cat > "$HOME/.secrets/$3"; else ls "$HOME/.secrets" | sed 's/.*/{"name": "&"}/'; fi ;;
 esac`,
   openssl: `n=$(cat "$FAKE_LOG.n" 2>/dev/null || echo 0); n=$((n + 1)); echo "$n" > "$FAKE_LOG.n"
 printf '%064d\\n' "$n"`,
 };
 
-type Sandbox = { home: string; config: string; log: string; env: NodeJS.ProcessEnv };
+type Sandbox = {
+  home: string;
+  config: string;
+  log: string;
+  env: NodeJS.ProcessEnv;
+  input: string;
+};
 
 function sandbox(skip: string[] = []): Sandbox {
   const root = mkdtempSync(join(tmpdir(), "brain-phone-"));
@@ -44,11 +60,11 @@ function sandbox(skip: string[] = []): Sandbox {
     APP_HOST: "brain.example.com",
     MAC_HOST: "brain-home.example.com",
   };
-  return { home, config, log, env };
+  return { home, config, log, env, input: "app-password-for-tests\n" };
 }
 
 function runPhone(s: Sandbox, ...args: string[]) {
-  return spawnSync("bash", [PHONE, ...args], { env: s.env, input: "", encoding: "utf8" });
+  return spawnSync("bash", [PHONE, ...args], { env: s.env, input: s.input, encoding: "utf8" });
 }
 
 function runOk(s: Sandbox, ...args: string[]): string {
@@ -62,6 +78,8 @@ const mode = (s: Sandbox, name: string) => statSync(join(s.config, name)).mode &
 const calls = (s: Sandbox) => (existsSync(s.log) ? readFileSync(s.log, "utf8") : "");
 const keyLine = (text: string, key: string) =>
   text.split("\n").find((line) => line.startsWith(`${key}=`));
+const secret = (s: Sandbox, name: string) => readFileSync(join(s.home, ".secrets", name), "utf8");
+const count = (text: string, pattern: RegExp) => text.match(pattern)?.length ?? 0;
 
 test("the phone setup logs in once and writes web.env and relay.env", () => {
   const s = sandbox();
@@ -133,4 +151,76 @@ test("a phone setup dry run writes nothing and logs in nowhere", () => {
   assert.equal(existsSync(s.config), false);
   assert.equal(existsSync(join(s.home, ".cloudflared")), false);
   assert.doesNotMatch(calls(s), /login/);
+});
+
+test("the phone setup makes the D1 database once, saves D1_ID and adds the tables", () => {
+  const s = sandbox();
+  const out = runOk(s);
+  assert.equal(keyLine(read(s, "web.env"), "D1_ID"), "D1_ID=0a1b2c3d-1111-2222-3333-444455556666");
+  assert.equal(count(calls(s), /wrangler d1 create brain_inbox/g), 1);
+  assert.match(
+    calls(s),
+    /wrangler d1 execute brain_inbox --remote .*--file \S+\/worker\/schema\.sql/,
+  );
+  assert.match(
+    readFileSync(join(s.home, ".d1-config"), "utf8"),
+    /database_id = "0a1b2c3d-1111-2222-3333-444455556666"/,
+  );
+  assert.match(out, /Run ops\/go-live\.sh yourself to put the app online\./);
+});
+
+test("the phone setup sends the four Worker secrets on stdin and never deploys", () => {
+  const s = sandbox();
+  runOk(s);
+  const web = read(s, "web.env");
+  const relay = read(s, "relay.env");
+  assert.deepEqual(
+    ["PASSWORD", "SESSION_SECRET", "RELAY_TOKEN", "SERVER_TOKEN"].map((name) => secret(s, name)),
+    [
+      "app-password-for-tests",
+      keyLine(web, "SESSION_SECRET")?.split("=")[1],
+      keyLine(relay, "RELAY_TOKEN")?.split("=")[1],
+      "server-token-for-tests",
+    ],
+  );
+  assert.doesNotMatch(calls(s), /app-password-for-tests|server-token-for-tests|[0-9]{64}/);
+  assert.doesNotMatch(calls(s), /deploy/);
+});
+
+test("a second phone setup run makes no new D1, asks nothing and sets no secret", () => {
+  const s = sandbox();
+  runOk(s);
+  writeFileSync(s.log, "");
+  s.input = "";
+  runOk(s);
+  assert.doesNotMatch(calls(s), /d1 create|secret put/);
+});
+
+test("a failed D1 create stops with a plain line and saves no D1_ID", () => {
+  const s = sandbox();
+  writeFileSync(join(s.home, ".d1-fail"), "");
+  const run = runPhone(s);
+  assert.equal(run.status, 1);
+  assert.match(run.stdout, /wrangler could not make the D1 database brain_inbox/);
+  assert.equal(keyLine(read(s, "web.env"), "D1_ID"), "D1_ID=");
+});
+
+test("no app password without a terminal stops before any Worker secret is set", () => {
+  const s = sandbox();
+  s.input = "";
+  const run = runPhone(s);
+  assert.equal(run.status, 1);
+  assert.match(run.stdout, /The app password is not set/);
+  assert.doesNotMatch(calls(s), /secret put|d1 create/);
+});
+
+test("a phone setup dry run makes no D1, sets no secret and asks no password", () => {
+  const s = sandbox();
+  s.input = "";
+  const out = runOk(s, "--dry-run");
+  assert.match(out, /would: run wrangler d1 create brain_inbox/);
+  assert.match(out, /would: ask for the app password/);
+  assert.match(out, /would: set the Worker secret SERVER_TOKEN/);
+  assert.doesNotMatch(calls(s), /d1 create|d1 execute|secret put|deploy/);
+  assert.equal(existsSync(s.config), false);
 });

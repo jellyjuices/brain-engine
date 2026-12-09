@@ -11,23 +11,28 @@ Run `ops/phone.sh` on the home server. `ops/setup.sh` offers it at the end. It d
 3. It asks for `APP_HOST` and `MAC_HOST`, only when they are not set. To skip the questions, give them: `APP_HOST=brain.example.com MAC_HOST=brain-home.example.com ops/phone.sh`.
 4. It makes `SESSION_SECRET` and `RELAY_TOKEN` with `openssl rand -hex 32`, only when they are missing. It reads `SERVER_TOKEN` from the server token file (`~/.config/brain/token`). You never type a token.
 5. It writes `~/.config/brain/web.env` and `~/.config/brain/relay.env` (or the files in `$BRAIN_CONFIG`), mode 600, and keeps every other key.
+6. It asks the app password with a hidden prompt, only when the Worker does not have it yet. Without a terminal, it reads the password from stdin: `ops/phone.sh < password-file`.
+7. It runs `wrangler d1 create brain_inbox` and saves the id as `D1_ID` in `web.env`, only when `D1_ID` is not set.
+8. It adds the tables: `wrangler d1 execute brain_inbox --remote --file worker/schema.sql`. Each table uses `IF NOT EXISTS`, so this is safe on every run.
+9. It sets the four Worker secrets with `wrangler secret put`, only the ones the Worker does not have yet (`wrangler secret list`). Each value goes on stdin, never on the command line.
+10. It stops before the deploy and says: "Run ops/go-live.sh yourself to put the app online."
 
 `ops/phone.sh --dry-run` shows what it would do and changes nothing.
 
 `web.env` holds these keys. The engine never holds them.
 
-| Key | What it is |
-| --- | --- |
-| `APP_HOST` | The name your devices open, for example `brain.example.com` |
-| `MAC_HOST` | The tunnel name for the home server, for example `brain-home.example.com` |
-| `SESSION_SECRET` | The secret that signs the app session. `ops/phone.sh` makes it |
-| `D1_ID` | The id from `npx wrangler d1 create brain_inbox` |
+| Key              | What it is                                                                |
+| ---------------- | ------------------------------------------------------------------------- |
+| `APP_HOST`       | The name your devices open, for example `brain.example.com`               |
+| `MAC_HOST`       | The tunnel name for the home server, for example `brain-home.example.com` |
+| `SESSION_SECRET` | The secret that signs the app session. `ops/phone.sh` makes it            |
+| `D1_ID`          | The id of the D1 database `brain_inbox`. `ops/phone.sh` makes it          |
 
 `worker/write-config.sh` turns `worker/wrangler.example.toml` into `worker/wrangler.toml` (gitignored) from these values. `npm run worker:dev` and `npm run deploy` run it first.
 
 ## Worker secrets
 
-Set with `npx wrangler secret put <NAME>` in `worker`: `RELAY_TOKEN`, `SERVER_TOKEN`, `SESSION_SECRET` and `PASSWORD`. For `wrangler dev`, put them in `worker/.dev.vars` (gitignored).
+`ops/phone.sh` sets the four Worker secrets: `RELAY_TOKEN`, `SERVER_TOKEN`, `SESSION_SECRET` and `PASSWORD`. To change one later, run `npx wrangler secret put <NAME>` in `worker`. For `wrangler dev`, put them in `worker/.dev.vars` (gitignored).
 
 ## Calendar feed (optional)
 

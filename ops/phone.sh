@@ -10,6 +10,8 @@ Use: phone.sh [--dry-run]
 Gets the values for the app on your devices: checks cloudflared and wrangler, logs in to Cloudflare,
 and writes web.env and relay.env in ~/.config/brain/, or in $BRAIN_CONFIG when it is set.
 A value that is already set stays as it is. Give APP_HOST=... and MAC_HOST=... to skip the questions.
+Then it makes the D1 database brain_inbox, adds its tables, asks the app password once
+and sets the four Worker secrets. It never deploys: run ops/go-live.sh yourself after it.
 TXT
 }
 
@@ -140,6 +142,68 @@ set_relay_url() {
   [ "$DRY" = 1 ] || ok "RELAY_URL is https://$APP_HOST"
 }
 
+load_worker_secrets() {
+  WORKER_SECRETS="$(wrangler secret list --name brain </dev/null 2>/dev/null || true)"
+}
+
+has_secret() {
+  case "$WORKER_SECRETS" in *"\"$1\""*) return 0 ;; esac
+  return 1
+}
+
+ask_password() {
+  if has_secret PASSWORD; then ok "The app password is already set"; return; fi
+  if [ "$DRY" = 1 ]; then would "ask for the app password"; return; fi
+  local again=""
+  if [ -t 0 ]; then
+    read -r -s -p "App password for your devices (hidden): " PASSWORD || PASSWORD=""
+    echo
+    read -r -s -p "Type it again: " again || again=""
+    echo
+    [ "$PASSWORD" = "$again" ] || stop "The two passwords are not the same. Run ops/phone.sh again."
+  else
+    read -r -s PASSWORD || true
+  fi
+  [ -n "$PASSWORD" ] || stop "The app password is not set. Run ops/phone.sh in a terminal, or send it on stdin: ops/phone.sh < password-file"
+}
+
+make_d1() {
+  D1_ID="$(file_value "$WEB_ENV" D1_ID)"
+  if [ -n "$D1_ID" ]; then ok "D1_ID is already set: $D1_ID"; return; fi
+  if [ "$DRY" = 1 ]; then would "run wrangler d1 create brain_inbox and save D1_ID in $WEB_ENV"; return; fi
+  local out
+  out="$(wrangler d1 create brain_inbox </dev/null 2>&1)" \
+    || stop "wrangler could not make the D1 database brain_inbox. If it is there already, put its id from wrangler d1 list in D1_ID in $WEB_ENV, then run ops/phone.sh again."
+  D1_ID="$(printf '%s\n' "$out" | grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | head -n 1 || true)"
+  [ -n "$D1_ID" ] || stop "wrangler made brain_inbox but gave no id. Put its id from wrangler d1 list in D1_ID in $WEB_ENV, then run ops/phone.sh again."
+  set_value "$WEB_ENV" D1_ID "$D1_ID"
+  ok "Made the D1 database brain_inbox ($D1_ID)"
+}
+
+apply_schema() {
+  local schema="$ENGINE/worker/schema.sql" out
+  if [ "$DRY" = 1 ]; then would "apply $schema to brain_inbox"; return; fi
+  TMP_DIR="$(mktemp -d)"
+  printf 'name = "brain"\n\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "brain_inbox"\ndatabase_id = "%s"\n' "$D1_ID" > "$TMP_DIR/wrangler.toml"
+  if ! out="$(wrangler d1 execute brain_inbox --remote --config "$TMP_DIR/wrangler.toml" --file "$schema" </dev/null 2>&1)"; then
+    printf '%s\n' "$out" | tail -n 5
+    stop "wrangler could not apply worker/schema.sql to brain_inbox. Run ops/phone.sh again."
+  fi
+  ok "The tables in brain_inbox are ready"
+}
+
+put_secret() {
+  if has_secret "$1"; then ok "$1 is already set on the Worker"; return; fi
+  if [ "$DRY" = 1 ]; then would "set the Worker secret $1 with wrangler secret put"; return; fi
+  printf '%s' "$2" | wrangler secret put "$1" --name brain >/dev/null 2>&1 \
+    || stop "wrangler could not set the Worker secret $1. Run ops/phone.sh again."
+  ok "Set the Worker secret $1"
+}
+
+PASSWORD=""
+TMP_DIR=""
+trap '[ -z "$TMP_DIR" ] || rm -rf "$TMP_DIR"' EXIT
+
 check_tools
 read_server_token
 login_cloudflared
@@ -151,9 +215,18 @@ ask_host MAC_HOST "Web address that reaches the home server, for example brain-h
 make_secret "$WEB_ENV" SESSION_SECRET
 make_secret "$RELAY_ENV" RELAY_TOKEN
 set_relay_url
+load_worker_secrets
+ask_password
+make_d1
+apply_schema
+put_secret PASSWORD "$PASSWORD"
+put_secret SESSION_SECRET "$(file_value "$WEB_ENV" SESSION_SECRET)"
+put_secret RELAY_TOKEN "$(file_value "$RELAY_ENV" RELAY_TOKEN)"
+put_secret SERVER_TOKEN "$SERVER_TOKEN"
 echo
 if [ "$DRY" = 1 ]; then
   ok "Dry run finished."
 else
   ok "Your values are in $WEB_ENV and $RELAY_ENV."
 fi
+say "Run ops/go-live.sh yourself to put the app online."
