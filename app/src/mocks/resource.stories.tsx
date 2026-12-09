@@ -41,8 +41,8 @@ export const A1AddList: Story = {
   name: "A1 + list: Resource row",
   render: () => <ResourceFlow start="list" />,
 };
-export const A2PasteOrPick: Story = {
-  name: "A2 Paste, type or pick",
+export const A2TitleTextFile: Story = {
+  name: "A2 Untitled page: text or a file",
   render: () => <ResourceFlow start="text" />,
 };
 export const A3TooBig: Story = {
