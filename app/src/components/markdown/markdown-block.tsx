@@ -12,10 +12,12 @@ export function MarkdownBlock({
   block,
   path,
   renderTodo,
+  isRow,
 }: {
   block: Block;
   path: string;
   renderTodo?: MarkdownProps["renderTodo"];
+  isRow?: MarkdownProps["isRow"];
 }) {
   if (block.t === "heading") {
     const Tag = `h${Math.min(block.level + 1, 5)}` as "h2";
@@ -46,7 +48,7 @@ export function MarkdownBlock({
   if (block.t === "hr") return <hr />;
   return (
     <div className={styles.mdList}>
-      {checkGroups(block.items).map((group, i) =>
+      {checkGroups(block.items, isRow).map((group, i) =>
         group.kind === "checks" ? (
           <div key={i} className={styles.mdChecks}>
             <List>

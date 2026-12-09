@@ -2,8 +2,11 @@ import { fieldsOf, parseTodoLine } from "@shared/line/index.ts";
 import { tagsInLine } from "@shared/tags/index.ts";
 import { toast } from "@/components/toast/toast-store.ts";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
-import { getNote } from "@/lib/storage/store.ts";
-import { queueMoveLine, queueTags } from "@/lib/sync/line-writes.ts";
+import { clip } from "@/lib/notes/capture.ts";
+import { plainText } from "@/lib/notes/search.ts";
+import { filedLinesIn, withoutFiledLine } from "@/lib/notes/filed-line.ts";
+import { getNote, putNotes } from "@/lib/storage/store.ts";
+import { queueDeleteLine, queueMoveLine, queueTags } from "@/lib/sync/line-writes.ts";
 import type { TodoRef } from "@/lib/sync/local-edit.ts";
 import { saveFlow } from "./save-flow.ts";
 import { copy } from "@/content/index.ts";
@@ -27,6 +30,30 @@ export async function moveLineTo(todo: TodoRef, into: StoredNote): Promise<boole
     () => queueMoveLine(todo.path, line, into.path),
     { message: copy.line.moved(into.title), href: noteHref(into.path) },
     true,
+  );
+}
+
+export async function deleteFiledLine(path: string, line: string): Promise<boolean> {
+  const before = await getNote(path);
+  const body = before && withoutFiledLine(before.body, line);
+  const text = before && filedLinesIn(before.body).get(line)?.text;
+  if (!before || body === undefined || text === undefined) {
+    toast(copy.line.noRoom, { tone: "error" });
+    return false;
+  }
+  await putNotes([{ ...before, body }]);
+  return saveFlow(
+    async () => {
+      try {
+        return await queueDeleteLine(path, line);
+      } catch (error) {
+        await putNotes([before]);
+        throw error;
+      }
+    },
+    { message: copy.toast.changeDropped(clip(plainText(text))), tone: "deleted" },
+    true,
+    () => putNotes([before]),
   );
 }
 
