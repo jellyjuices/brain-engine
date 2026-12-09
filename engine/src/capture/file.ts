@@ -7,7 +7,7 @@ import { sortSubjects, toSortSubject } from "../sort/guess.ts";
 import { readNote, writeAtomic } from "../core/files.ts";
 import { changeFiles } from "../core/log.ts";
 import { addLoop, addNoteLine } from "../todos/todos.ts";
-import { isPriority, type Priority, SEP } from "../../shared/line/index.ts";
+import { isPriority, splitPriorityToken, type Priority, SEP } from "../../shared/line/index.ts";
 import { captureText, suggestTarget } from "../todos/absorb.ts";
 import { change } from "../todos/undo.ts";
 import { parseWhen } from "../todos/when-words.ts";
@@ -73,7 +73,9 @@ function loopExtras(about: string | undefined, w: string[], re: string[], opts: 
   return { ...(w.length && { with: w }), ...(re.length && { re }), ...(about && { about }), ...(opts.check && { check: true }), ...(opts.from && { from: opts.from }), ...(opts.priority && { priority: opts.priority }), ...(opts.done && { done: true, doneAt: today() }) };
 }
 
-export function fileInto(root: string, notes: Note[], into: string, text: string, when: When, opts: FileOpts = {}): string {
+export function fileInto(root: string, notes: Note[], into: string, sent: string, when: When, sentOpts: FileOpts = {}): string {
+  const { text, priority } = splitPriorityToken(sent);
+  const opts = { ...sentOpts, priority: sentOpts.priority ?? priority };
   const about = opts.about?.trim() || undefined;
   const byPath = new Map(notes.map((n) => [n.path, n]));
   const links = (paths: string[] = []) => paths.filter((p) => p !== into && byPath.has(p)).map((p) => linkFrom(into, byPath.get(p)!));

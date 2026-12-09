@@ -1,4 +1,4 @@
-import type { Priority } from "@shared/line/index.ts";
+import { withPriorityToken, type Priority } from "@shared/line/index.ts";
 import { api } from "./api.ts";
 import { sendEdit } from "./edit-send.ts";
 import type { Decision } from "./local-edit.ts";
@@ -42,7 +42,7 @@ export function registerWrites() {
     return api("/api/inbox", {
       body: {
         client_id: item.id,
-        text,
+        text: withPriorityToken(text, priority),
         created_at: item.created_at,
         ...(into && { into }),
         ...(tags?.length && { tags }),

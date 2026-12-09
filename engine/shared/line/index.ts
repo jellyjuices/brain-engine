@@ -12,6 +12,7 @@ export {
 } from "./fields.ts";
 export { inlineParts } from "./inline.ts";
 export { formatTodoLine, parseTodoLine, type TodoLine } from "./line.ts";
+export { splitPriorityToken, withPriorityToken } from "./priority-text.ts";
 export { dropDoneTodoIn, reopenTodoIn, retextTodoIn } from "./reopen.ts";
 export { doneHistoryLine, nextDue, rollTodo, rollTodoIn, stopRepeatIn } from "./repeat.ts";
 export {
