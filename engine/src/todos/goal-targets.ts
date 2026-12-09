@@ -5,6 +5,7 @@ import { extractLinks, titleOf, today, typeOf, type Note } from "../core/notes.t
 import { appendToSection, fieldsOf, formatTodoLine, newTodoLine, parseTodoLine, sectionRange, tickTodo, tidyText, updateTodo } from "../../shared/line/index.ts";
 import { TARGETS_HEADING } from "../../shared/todos/index.ts";
 import { splitRef } from "./reopen.ts";
+import { openTodoAt } from "./priority.ts";
 
 interface Written {
   path: string;
@@ -54,12 +55,7 @@ const goalLink = (from: string, goal: Note) => `[${titleOf(goal).replace(/[[\]]/
 
 export function towardGoal(root: string, ref: string, goal: string): Written & { text: string } {
   const target = goalNote(root, goal);
-  const { path, text } = splitRef(root, ref);
-  const note = readNote(root, path);
-  const lines = note.body.split("\n");
-  const at = openLines(lines, text)[0];
-  if (at === undefined) throw new Error(`"${text}" is not an open to-do in ${path}.`);
-  const todo = parseTodoLine(lines[at])!;
+  const { path, text, note, lines, at, todo } = openTodoAt(root, ref);
   const have = fieldsOf(todo).toward ?? [];
   const line = `Toward ${titleOf(target)}: ${text} · undo`;
   if (have.some((v) => extractLinks(path, v).includes(goal))) return { path, text, line };

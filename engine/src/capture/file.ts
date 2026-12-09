@@ -62,18 +62,27 @@ export interface FileOpts {
   done?: boolean;
 }
 
+function noteLine(text: string, about: string | undefined, w: string[], re: string[], opts: FileOpts): string {
+  const parts = [opts.feeling && "feeling", text, about && `about ${about}`, ...w.map((v) => `with ${v}`), ...re.map((v) => `re ${v}`), opts.check && "check", opts.from && `from ${opts.from}`];
+  return parts.filter(Boolean).join(SEP);
+}
+
+function loopExtras(about: string | undefined, w: string[], re: string[], opts: FileOpts) {
+  return { ...(w.length && { with: w }), ...(re.length && { re }), ...(about && { about }), ...(opts.check && { check: true }), ...(opts.from && { from: opts.from }), ...(opts.done && { done: true, doneAt: today() }) };
+}
+
 export function fileInto(root: string, notes: Note[], into: string, text: string, when: When, opts: FileOpts = {}): string {
   const about = opts.about?.trim() || undefined;
   const byPath = new Map(notes.map((n) => [n.path, n]));
   const links = (paths: string[] = []) => paths.filter((p) => p !== into && byPath.has(p)).map((p) => linkFrom(into, byPath.get(p)!));
+  const [w, re] = [links(opts.with), links(opts.re)];
   if (when.kind === "note") {
-    const parts = [opts.feeling && "feeling", text, about && `about ${about}`, ...links(opts.with).map((v) => `with ${v}`), ...links(opts.re).map((v) => `re ${v}`), opts.check && "check", opts.from && `from ${opts.from}`];
-    addNoteLine(root, into, parts.filter(Boolean).join(SEP), opts.date ?? today());
+    addNoteLine(root, into, noteLine(text, about, w, re, opts), opts.date ?? today());
     return "note";
   }
-  const [w, re] = [links(opts.with), links(opts.re)];
   const outcome = when.kind === "date" ? undefined : when.kind;
-  addLoop(root, into, { text, due: when.kind === "someday" || when.kind === "waiting" ? undefined : when.due, outcome, ...(w.length && { with: w }), ...(re.length && { re }), ...(about && { about }), ...(opts.check && { check: true }), ...(opts.from && { from: opts.from }), ...(opts.done && { done: true, doneAt: today() }) });
+  const due = when.kind === "someday" || when.kind === "waiting" ? undefined : when.due;
+  addLoop(root, into, { text, due, outcome, ...loopExtras(about, w, re, opts) });
   return "to-do";
 }
 

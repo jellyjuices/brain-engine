@@ -15,17 +15,21 @@ function openLines(lines: string[], text: string): number[] {
   });
 }
 
-export function priorityTodo(
-  root: string,
-  ref: string,
-  level: "high" | "normal" | "low",
-): Written & { text: string } {
+export function openTodoAt(root: string, ref: string) {
   const { path, text } = splitRef(root, ref);
   const note = readNote(root, path);
   const lines = note.body.split("\n");
   const at = openLines(lines, text)[0];
   if (at === undefined) throw new Error(`"${text}" is not an open to-do in ${path}.`);
-  const todo = parseTodoLine(lines[at])!;
+  return { path, text, note, lines, at, todo: parseTodoLine(lines[at])! };
+}
+
+export function priorityTodo(
+  root: string,
+  ref: string,
+  level: "high" | "normal" | "low",
+): Written & { text: string } {
+  const { path, text, note, lines, at, todo } = openTodoAt(root, ref);
   const patch =
     level === "normal" ? { priority: undefined } : { priority: level as "high" | "low" };
   lines[at] = formatTodoLine(updateTodo(todo, patch));

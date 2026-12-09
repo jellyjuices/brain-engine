@@ -117,28 +117,9 @@
 }
 
 .open {
+  composes: open from "../timeline-entry/timeline-entry.module.css";
   display: block;
   height: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: start;
-  cursor: pointer;
-}
-
-.open::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.open:focus-visible {
-  outline: none;
-}
-
-.open:focus-visible::after {
-  outline: 0.125rem solid var(--border-focus);
-  outline-offset: calc(0.125rem * -1);
 }
 
 .isDragging .content,
