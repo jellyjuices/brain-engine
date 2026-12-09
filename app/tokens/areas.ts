@@ -26,7 +26,7 @@ const areaRamp = ({ hue, chroma: scale = 1 }: AreaKey) =>
   Object.fromEntries(
     lightness.map((l, i) => [
       String((i + 1) * 100),
-      toHex(lchToSrgb({ l, c: chroma[i] * scale, h: hue })),
+      toHex(lchToSrgb({ l, c: chroma[i]! * scale, h: hue })),
     ]),
   ) as Record<string, string>;
 
