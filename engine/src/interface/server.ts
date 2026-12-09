@@ -35,10 +35,15 @@ async function handle(root: string, token: string, req: IncomingMessage, agentFi
   const method = req.method ?? "GET";
   const { route, rest } = matchRoute(method, url.pathname);
   if (route.owner && caller !== "owner") throw new HttpError(403, "Only the owner can do that.");
+  if (route.raw) return route.handler({ root, url, body: {}, caller, agentFile, req }, rest);
   const body = hasBody(method) ? await readBody(req) : {};
+  return withWriteCheck(root, method, () => route.handler({ root, url, body, caller, agentFile }, rest));
+}
+
+async function withWriteCheck(root: string, method: string, run: () => unknown): Promise<unknown> {
   const before = WRITES.has(method) ? snapshot(root) : undefined;
   const mark = logMark(root);
-  const result = await route.handler({ root, url, body, caller, agentFile }, rest);
+  const result = await run();
   return before ? withUndoId(root, mark, withCheck(root, before, result)) : result;
 }
 
