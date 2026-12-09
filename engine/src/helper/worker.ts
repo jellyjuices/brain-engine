@@ -72,7 +72,9 @@ async function runOne(root: string, w: Worker, waiting: Job, model: string): Pro
   try {
     const out = await KINDS[job.kind](root, job, ctl.signal);
     if (ctl.signal.aborted || !stillAsked(root, job)) return "ran";
-    finish(root, job, { state: "done", ...("items" in out ? held(root, job, out) : writePlan(root, out)) });
+    const done = "items" in out ? held(root, job, out) : writePlan(root, out);
+    finish(root, job, { state: "done", ...done });
+    if (job.kind === "pull") for (const path of done.result?.paths ?? []) queueJob(root, path, "split");
     return "ran";
   } catch (e) {
     if (ctl.signal.aborted) return "ran";
