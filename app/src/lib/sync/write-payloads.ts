@@ -30,6 +30,7 @@ export interface EditPayload {
   body: string;
   base: string;
   tags?: string[];
+  title?: string;
 }
 
 export interface PersonPayload {

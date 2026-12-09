@@ -6,7 +6,13 @@ import { birthdayFact, findPartner, str } from "@/lib/notes/facts.ts";
 import { hasDateFacts, introDates, introNames } from "@/lib/notes/note-intro.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 
-export function NoteIntro({ note, notes }: { note: StoredNote; notes: StoredNote[] }) {
+interface NoteIntroProps {
+  note: StoredNote;
+  notes: StoredNote[];
+  onRename?: (title: string) => void;
+}
+
+export function NoteIntro({ note, notes, onRename }: NoteIntroProps) {
   const isPerson = note.type === "Person";
   const birthday = birthdayFact(str(note.meta?.birthday));
   const partner = isPerson ? findPartner(note, notes) : null;
@@ -15,7 +21,7 @@ export function NoteIntro({ note, notes }: { note: StoredNote; notes: StoredNote
 
   return (
     <div className={styles.noteIntro}>
-      <NoteHeader note={note} names={introNames(note)} />
+      <NoteHeader note={note} names={introNames(note)} onRename={onRename} />
       {hasFacts && (
         <dl className={styles.facts}>
           <PersonFacts note={note} birthday={birthday} partner={partner} />

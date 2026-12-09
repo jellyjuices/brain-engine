@@ -2,7 +2,8 @@ import "fake-indexeddb/auto";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { queueKeep } from "@/lib/sync/group-writes.ts";
 import { enqueue, flush, list } from "@/lib/sync/outbox.ts";
-import { queueEdit, registerWrites } from "@/lib/sync/writes.ts";
+import { queueEdit } from "@/lib/sync/edit-send.ts";
+import { registerWrites } from "@/lib/sync/writes.ts";
 import { unlockTestVault } from "../../helpers.ts";
 import { SPLIT_ID, TODO_ID } from "../../found-helpers.ts";
 

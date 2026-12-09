@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { getConflict, onConflictChange, type Conflict } from "@/lib/sync/conflict.ts";
 import { onOutboxChange } from "@/lib/sync/outbox.ts";
-import { hasPendingEdit } from "@/lib/sync/writes.ts";
+import { hasPendingEdit } from "@/lib/sync/edit-send.ts";
 
 export interface NoteStatus {
   loaded: boolean;

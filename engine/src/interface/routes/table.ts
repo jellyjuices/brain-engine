@@ -77,7 +77,7 @@ export const ROUTES: Route[] = [
   r("GET", "/api/tags", "tags", "Every tag in use, with how many things name it.", "Read before you tag, to reuse a tag.", tagListRoute),
   r("POST", "/api/notes", "make_note", "Make a note from a type and a title.", "Use for a new goal, decision or project.", makeNote),
   r("DELETE", "/api/notes/", "delete_note", "Delete a note. It moves to the archive.", "Use only when asked.", deleteNote, { prefix: true, ...HIDDEN }),
-  r("PUT", "/api/notes/", "edit_note", "Save an edited note body. Needs the hash it was read at.", "Read the note first.", editNote, { prefix: true }),
+  r("PUT", "/api/notes/", "edit_note", "Save an edited note body or title. Needs the hash it was read at.", "Read the note first.", editNote, { prefix: true }),
   r("POST", "/api/force-push", "force_push", "Write a device's version of a note in. It replaces the note, or adds it again if it is gone.", "Use for a change the server refused.", forcePushRoute, HIDDEN),
   r("GET", "/api/relations", "relations", "The relations of one note, both ways.", "Use to see who or what a note links to.", relationsRoute),
   r("POST", "/api/relations", "add_relation", "Link two notes, with an optional role and time.", "Use when the owner names a tie between two notes.", addRelation),

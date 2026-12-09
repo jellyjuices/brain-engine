@@ -13,6 +13,8 @@ vi.mock("@/components/person-sheet/person-sheet.tsx", () => ({
 vi.mock("@/components/picker-sheet/picker-sheet.tsx", () => ({ pickNote: sheets.pickNote }));
 vi.mock("@/lib/sync/writes.ts", () => ({
   queueBirthday: vi.fn(() => Promise.resolve(queued)),
+}));
+vi.mock("@/lib/sync/edit-send.ts", () => ({
   queueEdit: vi.fn(() => Promise.resolve(queued)),
 }));
 vi.mock("@/lib/sync/outbox.ts", () => ({

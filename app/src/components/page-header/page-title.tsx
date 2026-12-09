@@ -4,6 +4,7 @@ import styles from "./page-header.module.css";
 export interface PageTitleProps {
   title: string;
   label?: string;
+  className?: string;
   onRename?: (title: string) => void;
 }
 
@@ -22,11 +23,11 @@ function settle(el: HTMLElement, title: string, onRename: (title: string) => voi
   onRename(typed);
 }
 
-export function PageTitle({ title, label, onRename }: PageTitleProps) {
+export function PageTitle({ title, label, className = styles.title, onRename }: PageTitleProps) {
   const style = { "--title-chars": Math.max(title.length, 8) } as CSSProperties;
   if (!onRename)
     return (
-      <h1 className={styles.title} style={style}>
+      <h1 className={className} style={style}>
         {title}
       </h1>
     );
@@ -43,7 +44,7 @@ export function PageTitle({ title, label, onRename }: PageTitleProps) {
   }
 
   return (
-    <h1 className={styles.title} style={style}>
+    <h1 className={className} style={style}>
       <span
         className={styles.titleEdit}
         role="textbox"

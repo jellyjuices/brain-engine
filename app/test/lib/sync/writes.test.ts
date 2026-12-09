@@ -5,14 +5,8 @@ import { getConflict, keepMacCopy, keepMine, listConflicts } from "@/lib/sync/co
 import { flush, list } from "@/lib/sync/outbox.ts";
 import { clearStore, getNote, putNotes } from "@/lib/storage/store.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
-import {
-  hasPendingEdit,
-  queueDecision,
-  queueEdit,
-  queueInbox,
-  queueUndo,
-  registerWrites,
-} from "@/lib/sync/writes.ts";
+import { hasPendingEdit, queueEdit } from "@/lib/sync/edit-send.ts";
+import { queueDecision, queueInbox, queueUndo, registerWrites } from "@/lib/sync/writes.ts";
 import type { EditPayload } from "@/lib/sync/write-payloads.ts";
 import { fixture, NOW, unlockTestVault } from "../../helpers.ts";
 

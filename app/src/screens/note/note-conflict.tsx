@@ -8,7 +8,7 @@ import { back } from "@/lib/platform/router.ts";
 import { keepMacCopy, keepMine, type Conflict } from "@/lib/sync/conflict.ts";
 import { flush } from "@/lib/sync/outbox.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
-import { queueEdit } from "@/lib/sync/writes.ts";
+import { queueEdit } from "@/lib/sync/edit-send.ts";
 import { VersionCopy } from "./version-copy.tsx";
 import { copy } from "@/content/index.ts";
 

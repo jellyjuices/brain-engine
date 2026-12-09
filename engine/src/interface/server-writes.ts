@@ -135,7 +135,7 @@ function withTags(meta: Meta, tags: string[] | undefined): Meta {
 function editTitle(raw: unknown, current: Note): string | undefined {
   const title = text(raw, "title", false)?.trim().replace(/\s+/g, " ");
   if (title === undefined) return undefined;
-  if (typeOf(current) !== "Journal") throw new HttpError(400, "Only a journal title can be changed here.");
+  if (typeOf(current) === "Capture") throw new HttpError(400, "An Inbox add has no title. Sort it first.");
   if (title.length > 120) throw new HttpError(400, `"title" must be 1 to 120 characters.`);
   return title;
 }

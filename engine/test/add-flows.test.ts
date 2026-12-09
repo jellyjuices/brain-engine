@@ -55,8 +55,18 @@ test("edit_note changes a journal title and keeps the path", () => withApi(async
   assert.equal(edit.status, 200);
   assert.equal(edit.data.path, j.data.path);
   assert.equal(parse(file(a.root, j.data.path)).meta.title, "Shed day");
+}));
+
+test("edit_note changes a project title in the file and keeps the file name", () => withApi(async (a) => {
   const proj = await a.call("GET", `/api/notes/${SHED}`);
-  assert.equal((await a.call("PUT", `/api/notes/${SHED}`, { base: proj.data.hash, title: "Other" })).status, 400);
+  const edit = await a.call("PUT", `/api/notes/${SHED}`, { base: proj.data.hash, title: "Tool shed" });
+  assert.deepEqual([edit.status, edit.data.path, edit.data.title, parse(file(a.root, SHED)).meta.title], [200, SHED, "Tool shed", "Tool shed"]);
+}));
+
+test("edit_note refuses a title on an Inbox add", () => withApi(async (a) => {
+  const add = await a.call("POST", "/api/inbox", { client_id: "c1", text: "Buy a rake" });
+  const read = await a.call("GET", `/api/notes/${add.data.path}`);
+  assert.equal((await a.call("PUT", `/api/notes/${add.data.path}`, { base: read.data.hash, title: "Rake" })).status, 400);
 }));
 
 test("add_journal with a client_id makes no copy on a retry, even with edited text", () => withApi(async (a) => {

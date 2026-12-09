@@ -4,7 +4,7 @@ import { getNote, putNotes } from "@/lib/storage/store.ts";
 import { getConflict } from "@/lib/sync/conflict.ts";
 import { has } from "@/lib/sync/outbox.ts";
 import { queuedText } from "@/lib/sync/queued-text.ts";
-import { queueEdit } from "@/lib/sync/writes.ts";
+import { queueEdit } from "@/lib/sync/edit-send.ts";
 import { quietSave, saveFlow } from "./save-flow.ts";
 import { undoSaved } from "./undo-flow.ts";
 import { copy } from "@/content/index.ts";
@@ -50,6 +50,23 @@ async function revertNoteEdit(path: string, session: EditSession) {
       return queueEdit(path, session.start.text, fresh?.hash ?? session.base, session.start.tags);
     },
     { message: copy.toast.undone, undo: false },
+  );
+}
+
+export function canRename(note: StoredNote) {
+  return note.type !== "Capture" && !note.meta.full_name;
+}
+
+export async function renameNote(note: StoredNote, title: string) {
+  const before = (await getNote(note.path)) ?? note;
+  return saveFlow(
+    async () => {
+      await putNotes([{ ...before, title }]);
+      return queueEdit(note.path, before.body, before.hash, before.tags, title);
+    },
+    copy.notes.renamed(title),
+    false,
+    () => putNotes([before]),
   );
 }
 

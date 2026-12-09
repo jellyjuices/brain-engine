@@ -1,7 +1,8 @@
 import { appendToSection } from "@shared/line/index.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { getNote, putNotes } from "@/lib/storage/store.ts";
-import { queueBirthday, queueEdit } from "@/lib/sync/writes.ts";
+import { queueEdit } from "@/lib/sync/edit-send.ts";
+import { queueBirthday } from "@/lib/sync/writes.ts";
 import { pickNote } from "@/components/picker-sheet/picker-sheet.tsx";
 import { birthdaySheet } from "@/components/person-sheet/person-sheet.tsx";
 import { saveFlow } from "./save-flow.ts";

@@ -6,6 +6,8 @@ export const notes = {
     kept: "Saved on this device",
     sent: "Saved",
   },
+  editTitle: "Edit name",
+  renamed: (title: string) => `Changed name to ${title}`,
   insertDate: "Date",
   insertTodo: "To-do",
   mentionList: "Subjects and dates",

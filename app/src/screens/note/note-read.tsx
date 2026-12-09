@@ -18,6 +18,7 @@ import { backlinksOf, buildCard, cardHasContent, isSubject } from "@/lib/notes/s
 import { back } from "@/lib/platform/router.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
 import { openNoteOptions } from "@/flows/note-tags-flow.ts";
+import { canRename, renameNote } from "@/flows/note-edit-flow.ts";
 import { NoteBody } from "./note-body.tsx";
 import { NoteTags } from "./note-tags.tsx";
 import { RelatedGoals } from "./related-goals.tsx";
@@ -65,7 +66,11 @@ export function NoteRead({ path }: { path: string }) {
           />
         }
       />
-      <NoteIntro note={note} notes={notes} />
+      <NoteIntro
+        note={note}
+        notes={notes}
+        onRename={canRename(note) ? (title) => void renameNote(note, title) : undefined}
+      />
       <NoteTags note={note} />
       <RelatedGoals goals={goals} />
       {status.waiting && <p className={styles.pending}>{copy.notes.editWaiting}</p>}

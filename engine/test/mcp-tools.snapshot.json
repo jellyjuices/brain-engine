@@ -795,7 +795,7 @@
   },
   {
     "name": "edit_note",
-    "description": "Save an edited note body. Needs the hash it was read at. Read the note first.",
+    "description": "Save an edited note body or title. Needs the hash it was read at. Read the note first.",
     "inputSchema": {
       "type": "object",
       "properties": {

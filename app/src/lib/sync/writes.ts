@@ -1,7 +1,7 @@
 import { api } from "./api.ts";
 import { sendEdit } from "./edit-send.ts";
 import type { Decision } from "./local-edit.ts";
-import { enqueue, list, registerHandler, remove } from "./outbox.ts";
+import { enqueue, registerHandler } from "./outbox.ts";
 import { registerLineWrites } from "./line-writes.ts";
 import { registerRelationWrites } from "./relation-writes.ts";
 import { registerGoalWrites } from "./goal-writes.ts";
@@ -168,19 +168,4 @@ export function queueIntakeSkip(question: string) {
 
 export function queueUndo(id: string) {
   return enqueue<UndoPayload>("undo", { id });
-}
-
-export async function queueEdit(path: string, body: string, base: string, tags?: string[]) {
-  const waiting = (await list()).filter(
-    (i) => i.kind === "edit" && i.refused === undefined && (i.payload as EditPayload).path === path,
-  );
-  const oldest = waiting[0] ? (waiting[0].payload as EditPayload).base : base;
-  for (const w of waiting) await remove(w.id);
-  return enqueue<EditPayload>("edit", { path, body, base: oldest, tags });
-}
-
-export async function hasPendingEdit(path: string): Promise<boolean> {
-  return (await list()).some(
-    (i) => i.kind === "edit" && i.refused === undefined && (i.payload as EditPayload).path === path,
-  );
 }
