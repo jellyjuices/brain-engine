@@ -16,6 +16,7 @@ const facts = (n: Note) => ({
   type: typeof n.meta.type === "string" ? n.meta.type : undefined,
   sorted: n.meta.sorted,
   status: typeof n.meta.status === "string" ? n.meta.status : undefined,
+  asks: n.meta.asks,
 });
 
 export function inboxCount(root: string): number {

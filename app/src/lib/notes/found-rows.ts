@@ -1,10 +1,9 @@
-import { splitsByNote, type Group, type GroupItemKind } from "@shared/groups/index.ts";
+import type { Group, GroupItemKind } from "@shared/groups/index.ts";
 import { toSort, type InboxFacts, type ToSort } from "@shared/inbox/index.ts";
 import type { GroupsSnapshot } from "@/lib/sync/groups.ts";
 import type { Counts, Section } from "@/content/found.ts";
 import { inboxItems } from "./capture.ts";
-import { fileAsks } from "./file-results.ts";
-import { isLive, type StoredNote } from "./model.ts";
+import type { StoredNote } from "./model.ts";
 
 export const READ_POLL_MS = 5000;
 
@@ -77,30 +76,6 @@ function noteRow(
   };
 }
 
-function isResourceSplit(n: StoredNote): boolean {
-  return n.path.startsWith("resources/") && isLive(n) && fileAsks(n).includes("split");
-}
-
-function splitShown(g: Group | undefined, hidden: ReadonlySet<string>): boolean {
-  if (!g) return true;
-  if (hidden.has(g.id)) return false;
-  return g.state !== "ready" || !!g.items?.length || !!g.care;
-}
-
-function resourceRows(
-  notes: StoredNote[],
-  view: GroupsSnapshot | null,
-  hidden: ReadonlySet<string>,
-  helperOn: boolean,
-): Found[] {
-  const splits = splitsByNote(view?.groups ?? []);
-  return notes
-    .filter((n) => isResourceSplit(n) && !hidden.has(n.path))
-    .map((n) => ({ n, g: splits.get(n.path) }))
-    .filter(({ g }) => splitShown(g, hidden))
-    .map(({ n, g }) => noteRow(n, g, helperOn, "resource"));
-}
-
 function groupRow(g: Group, source: "answer" | "resource"): Found {
   const title = source === "answer" ? (g.source.question ?? g.source.title) : g.source.title;
   return {
@@ -115,7 +90,7 @@ function groupRow(g: Group, source: "answer" | "resource"): Found {
 }
 
 function noteFacts(n: StoredNote): InboxFacts {
-  return { path: n.path, type: n.type, sorted: n.meta.sorted, status: n.status };
+  return { path: n.path, type: n.type, sorted: n.meta.sorted, status: n.status, asks: n.meta.asks };
 }
 
 function toSortOf(
@@ -136,7 +111,7 @@ export function foundRows(
   const t = toSortOf(notes, view, hidden);
   return [
     ...t.journals.map((j) => noteRow(j.note, j.group, helperOn, "journal")),
-    ...resourceRows(notes, view, hidden, helperOn),
+    ...t.resourceSplits.map((j) => noteRow(j.note, j.group, helperOn, "resource")),
     ...t.answers.map((g) => groupRow(g, "answer")),
     ...t.resources.map((g) => groupRow(g, "resource")),
   ];
