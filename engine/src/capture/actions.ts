@@ -5,6 +5,7 @@ import { loadAll, moveNote, readNote, slugify, uniquePath, writeAtomic, writeNot
 import { changeFiles, log } from "../core/log.ts";
 import { loadSchema, type Schema } from "../core/schema.ts";
 import { isOwnerWriter } from "../core/owner.ts";
+import type { Priority } from "../../shared/line/index.ts";
 
 
 export interface CaptureInput {
@@ -14,6 +15,7 @@ export interface CaptureInput {
   clientId?: string;
   createdAt?: string;
   by?: string;
+  priority?: Priority;
 }
 
 export function capture(root: string, input: CaptureInput): Note {
@@ -28,6 +30,7 @@ export function capture(root: string, input: CaptureInput): Note {
   if (input.clientId) meta.client_id = input.clientId;
   if (input.tags?.length) meta.tags = input.tags;
   if (input.area) meta.area = input.area;
+  if (input.priority) meta.priority = input.priority;
   if (input.by && !isOwnerWriter(input.by)) meta.generated = { by: input.by, at: created };
   const note = writeNote(root, rel, meta, input.text);
   log(root, `added ${rel}`);

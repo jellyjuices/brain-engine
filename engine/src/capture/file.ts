@@ -7,7 +7,7 @@ import { sortSubjects, toSortSubject } from "../sort/guess.ts";
 import { readNote, writeAtomic } from "../core/files.ts";
 import { changeFiles } from "../core/log.ts";
 import { addLoop, addNoteLine } from "../todos/todos.ts";
-import { SEP } from "../../shared/line/index.ts";
+import { isPriority, type Priority, SEP } from "../../shared/line/index.ts";
 import { captureText, suggestTarget } from "../todos/absorb.ts";
 import { change } from "../todos/undo.ts";
 import { parseWhen } from "../todos/when-words.ts";
@@ -61,6 +61,7 @@ export interface FileOpts {
   from?: string;
   check?: boolean;
   done?: boolean;
+  priority?: Priority;
 }
 
 function noteLine(text: string, about: string | undefined, w: string[], re: string[], opts: FileOpts): string {
@@ -69,7 +70,7 @@ function noteLine(text: string, about: string | undefined, w: string[], re: stri
 }
 
 function loopExtras(about: string | undefined, w: string[], re: string[], opts: FileOpts) {
-  return { ...(w.length && { with: w }), ...(re.length && { re }), ...(about && { about }), ...(opts.check && { check: true }), ...(opts.from && { from: opts.from }), ...(opts.done && { done: true, doneAt: today() }) };
+  return { ...(w.length && { with: w }), ...(re.length && { re }), ...(about && { about }), ...(opts.check && { check: true }), ...(opts.from && { from: opts.from }), ...(opts.priority && { priority: opts.priority }), ...(opts.done && { done: true, doneAt: today() }) };
 }
 
 export function fileInto(root: string, notes: Note[], into: string, text: string, when: When, opts: FileOpts = {}): string {
@@ -103,8 +104,13 @@ export interface SortBit {
   happened?: string;
 }
 
-function fileBit(root: string, notes: Note[], b: SortBit, text: string, date: string): void {
-  fileInto(root, notes, b.into, text, b.when, { with: b.with, re: b.re, date, about: b.about, feeling: b.kind === "feeling", done: b.done });
+function priorityOf(cap: Note): Priority | undefined {
+  const value = String(cap.meta.priority ?? "");
+  return isPriority(value) ? value : undefined;
+}
+
+function fileBit(root: string, notes: Note[], b: SortBit, text: string, date: string, priority?: Priority): void {
+  fileInto(root, notes, b.into, text, b.when, { with: b.with, re: b.re, date, about: b.about, feeling: b.kind === "feeling", done: b.done, priority });
   const happened = b.done && b.happened?.trim();
   if (happened) addNoteLine(root, b.into, `${text}${SEP}${happened}`, today());
 }
@@ -117,7 +123,7 @@ export function sortBits(root: string, notes: Note[], capturePath: string, bits:
   const into = [...new Set(bits.map((b) => b.into))];
   changeFiles(root, [...into, capturePath], `sorted ${capturePath} into ${into.join(", ")}`, () => {
     if (made) writeAtomic(join(root, made.rel), dump(made.meta, made.body));
-    for (const b of bits) fileBit(root, notes, b, b.text?.trim() || captureText(cap), date);
+    for (const b of bits) fileBit(root, notes, b, b.text?.trim() || captureText(cap), date, priorityOf(cap));
     unlinkSync(join(root, capturePath));
   });
   return { into, deleted: capturePath };

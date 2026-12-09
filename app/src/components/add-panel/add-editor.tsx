@@ -8,11 +8,18 @@ import { AddToolbar } from "./add-toolbar.tsx";
 import { AddExpandButton } from "./add-expand-button.tsx";
 import { AddChips } from "./add-chips.tsx";
 import { AddDrawer } from "./add-drawer.tsx";
+import { AddToolbarButton } from "./add-toolbar-button.tsx";
+import { PriorityPicker } from "./priority-picker.tsx";
 import { toolPressed } from "./tool-pressed.ts";
+import { useAddPriority } from "./use-add-priority.ts";
 import { useAddText, type AddKind, type Saved } from "./use-add-text.ts";
+import { PRIORITY_ICON } from "@/lib/notes/priority.ts";
+import type { Priority } from "@shared/line/index.ts";
+import { copy } from "@/content/index.ts";
 
 export interface EditorSaved extends Saved {
   home: Suggestion | null;
+  priority?: Priority;
 }
 
 export function AddEditor({
@@ -44,15 +51,42 @@ export function AddEditor({
   const [home, setHome] = useState<Suggestion | null>(null);
   const guesses = kind === "todo" && notes ? homeGuesses(notes, words.text) : [];
   const shown = home && !guesses.some((g) => g.key === home.key) ? [home, ...guesses] : guesses;
-  useImperativeHandle(reader, () => () => ({ ...words.saved(), home }));
+  const priority = useAddPriority(when.close);
+  useImperativeHandle(reader, () => () => ({
+    ...words.saved(),
+    home,
+    ...(kind === "todo" && priority.value !== "normal" && { priority: priority.value }),
+  }));
 
   const bar = (
     <AddToolbar
       list={kind === "journal"}
-      actions={words}
+      actions={{
+        ...words,
+        tag: priority.closeBefore(words.tag),
+        date: priority.closeBefore(words.date),
+        link: priority.closeBefore(words.link),
+      }}
       pressed={toolPressed(words, when.open)}
-      drawer={<AddDrawer mentions={mentions} when={when} journal={kind === "journal"} />}
-      end={kind === "journal" && <AddExpandButton full={full} onToggle={onToggleFull} />}
+      drawer={
+        priority.open ? (
+          <PriorityPicker value={priority.value} onPick={priority.pick} />
+        ) : (
+          <AddDrawer mentions={mentions} when={when} journal={kind === "journal"} />
+        )
+      }
+      end={
+        kind === "journal" ? (
+          <AddExpandButton full={full} onToggle={onToggleFull} />
+        ) : (
+          <AddToolbarButton
+            icon={PRIORITY_ICON}
+            label={copy.priority.title}
+            pressed={priority.open || priority.value !== "normal"}
+            onClick={priority.toggle}
+          />
+        )
+      }
     />
   );
 
@@ -62,12 +96,24 @@ export function AddEditor({
         <AddChips
           date={when.date}
           onClearDate={when.clear}
+          priority={priority.value}
+          onClearPriority={priority.clear}
           homes={shown}
           picked={home?.key ?? null}
           onPick={setHome}
         />
       )}
-      <AddInput ref={box} kind={kind} about={about} full={full} {...words.events} />
+      <AddInput
+        ref={box}
+        kind={kind}
+        about={about}
+        full={full}
+        {...words.events}
+        onInput={(e) => {
+          priority.close();
+          words.events.onInput(e);
+        }}
+      />
       {host && showBar && createPortal(bar, host)}
     </>
   );

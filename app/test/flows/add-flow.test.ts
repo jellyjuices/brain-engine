@@ -34,20 +34,26 @@ describe("addTodo", () => {
     {
       name: "a picked subject home becomes the into path",
       home: { kind: "subject", value: "people/chantal.md", title: "Chantal" },
-      want: [text, "people/chantal.md", ["summer"]],
+      want: [text, "people/chantal.md", ["summer"], undefined],
     },
     {
       name: "a picked tag home is added to the tags once",
       home: { kind: "tag", value: "cottage", title: "cottage" },
-      want: [text, undefined, ["summer", "cottage"]],
+      want: [text, undefined, ["summer", "cottage"], undefined],
     },
     {
       name: "no home sends no into",
       home: null,
-      want: [text, undefined, ["summer"]],
+      want: [text, undefined, ["summer"], undefined],
     },
-  ])("$name", async ({ home, want }) => {
-    await addTodo({ text, tags: ["summer"], home } as Parameters<typeof addTodo>[0]);
+    {
+      name: "a picked priority is sent with the to-do",
+      home: null,
+      priority: "high",
+      want: [text, undefined, ["summer"], "high"],
+    },
+  ])("$name", async ({ home, priority, want }) => {
+    await addTodo({ text, tags: ["summer"], home, priority } as Parameters<typeof addTodo>[0]);
 
     expect(queueInbox).toHaveBeenCalledWith(...want);
   });

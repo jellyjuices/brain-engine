@@ -2,6 +2,7 @@ import { captureText } from "../../todos/absorb.ts";
 import { BIT_KINDS, type SortBit, sortBits, whenFrom } from "../../capture/file.ts";
 import { GENERAL } from "../../capture/picked.ts";
 import { isTagWord } from "../../../shared/tags/index.ts";
+import { isPriority, type Priority } from "../../../shared/line/index.ts";
 import { guessItem, hasTagAndWhen, saveItem } from "../../capture/pull.ts";
 import { routeEmbedder } from "../../core/search.ts";
 import { loadAll } from "../../core/files.ts";
@@ -30,6 +31,12 @@ function writer(c: Ctx): string | undefined {
 
 const notePaths = (v: unknown, name: string) => textList(v, name)?.map((p) => safeNotePath(p, true));
 
+function priorityOf(raw: unknown): Priority | undefined {
+  const value = text(raw, "priority", false);
+  if (value === undefined || isPriority(value)) return value;
+  throw new HttpError(400, `"priority" must be high or low.`);
+}
+
 export const addRoute = (c: Ctx) => add(c, false);
 
 export const appAddRoute = (c: Ctx) => add(c, true);
@@ -51,6 +58,7 @@ async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
   const when = text(c.body.when, "when", false);
   if (when && !whenFrom(when)) throw new HttpError(400, `"when" is not a day I know.`);
   const into = text(c.body.into, "into", false);
+  const priority = priorityOf(c.body.priority);
   if (kind === "fact" || kind === "feeling") {
     if (!into) throw new HttpError(400, `A ${kind} needs "into".`);
     existingNote(c.root, safeNotePath(into, true));
@@ -70,6 +78,7 @@ async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
     about: side ? undefined : notePaths(c.body.about, "about"),
     people: notePaths(c.body.people, "people"),
     by: writer(c),
+    priority,
   };
   const holdIt = hold && !kind && !hasTagAndWhen(item);
   const guess = holdIt ? undefined : await guessItem(c.root, item, await routeEmbedder(c.root));

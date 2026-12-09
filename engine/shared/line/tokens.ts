@@ -45,7 +45,7 @@ function isRule(value: string) {
   return parseEvery(`every ${value}`) !== null;
 }
 
-function isPriority(value: string): value is Priority {
+export function isPriority(value: string): value is Priority {
   return value === "high" || value === "low";
 }
 
