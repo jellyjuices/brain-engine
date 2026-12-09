@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { NOT_READ, type OutsideLink, outsideLinks } from "../../shared/outside.ts";
 import { draftNote } from "../capture/actions.ts";
 import { loadAll, readNote } from "../core/files.ts";
-import { dump, nowStamp } from "../core/notes.ts";
+import { dump, type Note, nowStamp } from "../core/notes.ts";
 import type { Job } from "../interface/api-types-jobs.ts";
 import { linkBack } from "./group-file.ts";
 import type { Schema } from "./guard.ts";
@@ -75,12 +75,21 @@ function resourceFile(root: string, job: Job, link: OutsideLink, reach: Reach, s
   return { path: d.rel, text: dump(d.meta, `\n${body}\n`) };
 }
 
+function refreshedFile(job: Job, had: Note, said: Said): Plan["files"][number] {
+  const head = had.body.split(/^# Summary$/m)[0].trim();
+  const lines = said.summary.slice(0, MAX_LINES).map((l) => `- ${oneLine(l)}`);
+  const meta = { ...had.meta, generated: { by: job.by ?? "helper", at: nowStamp() } };
+  return { path: had.path, text: dump(meta, `\n${[head, "# Summary", lines.join("\n")].join("\n\n")}\n`) };
+}
+
 export async function runPull(root: string, job: Job, signal: AbortSignal): Promise<Plan> {
   const link = pullLink(job);
   const reach = link && reachFor(link.tool, link.url);
   if (!link || !reach) throw new PullError(NOT_READ);
-  if (loadAll(root).some((n) => n.meta.link === link.url)) return { msg: `pull ${job.id}: already read`, files: [], counts: {} };
+  const had = loadAll(root).find((n) => n.meta.link === link.url);
+  if (had && !job.refresh) return { msg: `pull ${job.id}: already read`, files: [], counts: {} };
   const said = await summarise(link, await readLink(reach, signal), signal);
+  if (had) return { msg: `pull ${job.id}: read ${link.tool} link again into ${had.path}`, files: [refreshedFile(job, had, said)], counts: { refreshed: 1 } };
   const file = resourceFile(root, job, link, reach, said);
   return { msg: `pull ${job.id}: read ${link.tool} link into ${file.path}`, files: [file], counts: { resources: 1 } };
 }
