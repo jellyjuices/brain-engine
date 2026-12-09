@@ -24,5 +24,5 @@
 | --- | --- | --- | --- |
 | O4 | Mock with `design-mock`: the Priority step in the to-do sheet, the row mark, and the choice in the Add panel | Small | owner approves |
 | O5 | App sheet. `todo-priority-step.tsx`, a row in `todo-menu.tsx`, a `priority` Step in `todo-sheet.tsx`, a `priority` Decision in `local-edit.ts`, and the queued write in `writes.ts`. Words go in `app/src/content/todo.ts` | Medium | O3, O4 |
-| O6 | App row. Show the mark in `todo-row-meta.tsx`. Check the offline order matches the server | Small | O2, O4 |
+| O6 | App row. Add a real `priority` prop to `TodoRowMeta` and show the mark (the mock places it through a portal). Check the offline order matches the server | Small | O4 |
 | O7 | Add. `/api/inbox` and `/api/add` take `priority` and write it with `newTodoLine`. The Add panel gets the approved choice | Medium | O1, O4 |

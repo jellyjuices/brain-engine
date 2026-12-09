@@ -12,9 +12,9 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 | [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E11, E16               | E11 waits on U6. E16 waits on I                       |
 | [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I3, I4, I6, I7, I9     | I3 mock, I6 and I9 are sent                           |
 | [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3 to Q7, Q9, Q10      | The Q3 mock waits for the owner's check               |
-| [O: To-do order](roadmap/order.md)           | The owner gives a to-do a priority, and lists sort by it as well as by date                                                     | O4 to O7               | O4 mock is sent                                       |
+| [O: To-do order](roadmap/order.md)           | The owner gives a to-do a priority, and lists sort by it as well as by date                                                     | O4 to O7               | The O4 mock waits for the owner's check               |
 | [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X5 to X11              | X5 mock and X9 are sent                               |
-| [W: Voice](roadmap/voice.md)                 | The owner speaks into Hex or the app's mic, and the words become a journal entry                                                | W6, W7                 | W6 mock is sent                                       |
+| [W: Voice](roadmap/voice.md)                 | The owner speaks into Hex or the app's mic, and the words become a journal entry                                                | W6, W7                 | The W6 mock waits for the owner's check               |
 | [H: Easy setup](roadmap/setup.md)            | A new owner pulls the repo and it sets itself up, with little tech knowledge                                                    | H10                    | H10 waits on the owner                                |
 | [U: Screens](roadmap/screens.md)             | Each tab does what its intent says                                                                                              | U1 to U7               | After I, Q, O and X                                   |
 | [R: Remote work](roadmap/remote.md)          | Intake and long jobs from any device, no Claude                                                                                 | R1, R3c, R4, R5, R6    | Waits on A and G                                      |
@@ -24,8 +24,8 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. Sent: X9, I6, I9, and the mocks I3, X5, O4, W6. H10 waits on the owner: `.claude/settings.json` blocks agent edits to `ops/go-live.sh`.
-2. The owner checks the mocks in Storybook (Q3 is on main now). Then the rest of I, Q, O, W and X.
+1. Sent: X9, I6, I9, and the mocks I3 and X5. H10 waits on the owner: `.claude/settings.json` blocks agent edits to `ops/go-live.sh`.
+2. The owner checks the mocks in Storybook: Mocks/Ask (Q3), Mocks/Priority and Mocks/Priority in Add (O4, pick B1 or B2), Mocks/Voice (W6). Then the rest of I, Q, O, W and X.
 3. X9 to X11 after H12, then X5 and X6. The W6 mock, then W7. Then U1 to U5. U7, edit rethought, whenever the owner opens it with an agent. R1 on the owner's go. R4 after owner task A.
 4. N, after the owner answers B. U6, goals rethought, last. Then V2.
 
