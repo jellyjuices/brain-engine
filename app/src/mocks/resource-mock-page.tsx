@@ -14,7 +14,6 @@ import { TodoRow } from "@/components/todo-row/todo-row.tsx";
 import { checkHref, sectionCounts } from "@/lib/notes/found-rows.ts";
 import { kindLook } from "@/lib/notes/kinds.ts";
 import { FileBody } from "@/screens/note/file-body.tsx";
-import { FileSplitRow } from "@/screens/note/file-split-row.tsx";
 import page from "@/screens/note/note.module.css";
 import { copy } from "@/content/index.ts";
 import { MockFrame } from "./resource-mock-frame.tsx";
@@ -63,7 +62,14 @@ function ReadyAsks() {
     <>
       <section>
         <SectionHeader title={copy.sort.todosFound} />
-        <FileSplitRow group={SPLIT} />
+        <List>
+          <ListRow
+            {...kindLook("resource")}
+            title={copy.found.summary(sectionCounts(SPLIT.items ?? []))}
+            mark={copy.found.ready}
+            href={checkHref(SPLIT.id)}
+          />
+        </List>
       </section>
       <section>
         <SectionHeader title={copy.sort.notesAdded} />

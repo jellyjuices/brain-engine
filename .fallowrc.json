@@ -1,3 +1,12 @@
 {
-  "ignorePatterns": ["!app/src/screens/build/**", "!app/test/screens/build/**", "docs/design/brand/lab/**"]
+  "ignorePatterns": ["!app/src/screens/build/**", "!app/test/screens/build/**", "docs/design/brand/lab/**"],
+  "health": {
+    "thresholdOverrides": [
+      {
+        "files": ["app/src/mocks/**"],
+        "maxCrap": 1000,
+        "reason": "Mock stories are sandboxes with no tests by design. They are deleted when the screen is built."
+      }
+    ]
+  }
 }

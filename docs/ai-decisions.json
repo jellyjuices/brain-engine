@@ -587,6 +587,32 @@
       "rank": "low",
       "told_owner": false,
       "links": ["app/src/lib/notes/found-rows.ts", "engine/shared/inbox"]
+    },
+    {
+      "id": 54,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, X9 builder)",
+      "area": "X: Outside sources",
+      "decision": "A new helper job kind `pull` holds `url` and `line`. An add queues one per outside link, and a link that already has a `pull` job never queues again. With no token, the job is done at once with the reason \"Not read\", and the line itself is not changed.",
+      "why": "Keying on the URL stops repeat reads. Keeping \"Not read\" on the job leaves the owner's line as they wrote it.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/src/helper/queue.ts",
+        "engine/src/helper/pull.ts",
+        "engine/src/interface/api-types-jobs.ts"
+      ]
+    },
+    {
+      "id": 55,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, X9 builder)",
+      "area": "X: Outside sources",
+      "decision": "The helper talks to each tool's MCP server with plain `fetch` (JSON-RPC over HTTP), with no new dependency. Each server address can be changed with `FIGMA_MCP_URL`, `SLACK_MCP_URL` or `GOOGLE_MCP_URL` in `outside.env`.",
+      "why": "No new package, and the server addresses are not yet checked against the real services (step X12).",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/helper/pull-mcp.ts", "engine/src/helper/pull-tools.ts"]
     }
   ]
 }
