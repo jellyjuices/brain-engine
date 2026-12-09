@@ -19,7 +19,7 @@ const lchToRgb = ({ l, c, h }: Lch) => {
 const inGamut = (rgb: number[]) => rgb.every((v) => v >= -0.0005 && v <= 1.0005);
 
 export const rgbToLch = (rgb: number[]): Lch => {
-  const [r, g, b] = rgb.map((v) => toLinear(v / 255));
+  const [r = 0, g = 0, b = 0] = rgb.map((v) => toLinear(v / 255));
   const L = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const M = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const S = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);

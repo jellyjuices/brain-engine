@@ -16,7 +16,7 @@ export const resolve = (token: Value, mode: Mode): Rgba => {
   const v: Value = (typeof token === "string" && themed[token]?.[mode]) || token;
   if (typeof v === "string") {
     if (themed[v]) return resolve(v, mode);
-    return { rgb: hex(primitiveNames[v]), alpha: 1 };
+    return { rgb: hex(primitiveNames[v]!), alpha: 1 };
   }
   const base = resolve(v.mix, mode);
   return { rgb: base.rgb, alpha: parseFloat(v.amount) / 100 };
@@ -26,7 +26,7 @@ export const flatten = (layers: Value[], mode: Mode) =>
   layers.reduce<number[]>(
     (under, token) => {
       const { rgb, alpha } = resolve(token, mode);
-      return rgb.map((c, i) => c * alpha + under[i] * (1 - alpha));
+      return rgb.map((c, i) => c * alpha + under[i]! * (1 - alpha));
     },
     [0, 0, 0],
   );
