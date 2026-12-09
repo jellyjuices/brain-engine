@@ -15,6 +15,7 @@ import { storeCheckDraft } from "@/lib/storage/check-drafts.ts";
 import { api } from "@/lib/sync/api.ts";
 import { queueKeep } from "@/lib/sync/group-writes.ts";
 import { groupsState, hideGroup, loadGroups, markReading, showGroup } from "@/lib/sync/groups.ts";
+import { loadNoteJobs, type NoteJob } from "@/lib/sync/note-jobs.ts";
 import { flush } from "@/lib/sync/outbox.ts";
 import { sameSubject } from "./inbox-flow.ts";
 import { saveFlow } from "./save-flow.ts";
@@ -26,19 +27,39 @@ function failed(res: { offline: boolean; error?: string }) {
   });
 }
 
-export async function retryFound(group: Group): Promise<void> {
-  const res = await api("/api/jobs/retry", { body: { id: group.id } });
-  if (!res.ok) return failed(res);
-  markReading(group.id);
+async function sendJob(action: "retry" | "stop", id: string): Promise<boolean> {
+  const res = await api(`/api/jobs/${action}`, { body: { id } });
+  if (!res.ok) failed(res);
+  return res.ok;
+}
+
+async function warnIfNotRunning(): Promise<void> {
   const fresh = await loadGroups();
   if (fresh?.helper === "not answering") toast(copy.found.notRunning, { tone: "error" });
 }
 
+export async function retryFound(group: Group): Promise<void> {
+  if (!(await sendJob("retry", group.id))) return;
+  markReading(group.id);
+  await warnIfNotRunning();
+}
+
 export async function stopFound(group: Group): Promise<void> {
-  const res = await api("/api/jobs/stop", { body: { id: group.id } });
-  if (!res.ok) return failed(res);
+  if (!(await sendJob("stop", group.id))) return;
   toast(copy.found.stopped);
   await loadGroups();
+}
+
+export async function retryNoteJob(job: NoteJob): Promise<void> {
+  if (!(await sendJob("retry", job.id))) return;
+  await loadNoteJobs(job.note);
+  await warnIfNotRunning();
+}
+
+export async function stopNoteJob(job: NoteJob): Promise<void> {
+  if (!(await sendJob("stop", job.id))) return;
+  toast(copy.found.stopped);
+  await loadNoteJobs(job.note);
 }
 
 export async function findOlder(): Promise<void> {
