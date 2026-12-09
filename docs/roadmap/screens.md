@@ -11,7 +11,7 @@
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | U1 | Page, decision page, Connections | Large | none |
-| U2 | Brain tab, Settings | Small | none |
+| U2 | Brain tab, Settings | Small | `design-mock` first |
 | U3 | Saved own views and the Edit view sheet | Medium | an API for saved views |
 | U4 | Drafts kept on the device, synced with `save_draft`, the Add boxes included ([one-editor-spec.md](../design/one-editor-spec.md)) | Small | none |
 | U5 | Delete old screens: `today`, `report`, `write`, `new`. `inbox` stays: it is the live Inbox | Small | U1, U2 |
