@@ -33,7 +33,6 @@
 - One small model by default (`base.en` or `small.en`); the owner can pick another in setup.
 - Audio files are deleted after the text is made. Only the text is kept.
 
-| #   | Step                                                                                                                                                                                                                      | Size   | Needs        |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------ |
-| W6  | `design-mock`: the mic button in the Add panel, recording, working and fix-the-text states                                                                                                                                | Small  | owner checks |
-| W7  | App: build the mic from the approved mock. `MediaRecorder`, send to `/api/voice`, keep the audio offline and send it later. whisper reads wav, mp3, ogg and flac only, not webm or mp4: record or convert to one of those | Medium | W6           |
+| #   | Step                                                                                                                                                                                                                                                                | Size   | Needs                               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----------------------------------- |
+| W7  | App: build the mic from the approved mock `Mocks/Voice` (owner approved 2026-12-09). `MediaRecorder`, send to `/api/voice`, keep the audio offline and send it later. whisper reads wav, mp3, ogg and flac only, not webm or mp4: record or convert to one of those | Medium | O7 lands (both touch the Add panel) |

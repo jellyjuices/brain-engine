@@ -11,7 +11,7 @@
 - A to-do with no date never shows on Today, whatever its priority.
 - A subject page keeps the note's order.
 - The to-do sheet has a Priority row with High, Normal and Low. The write is logged, has Undo, and queues offline.
-- A row shows a mark for High and for Low, and none for normal. Colour sits on the shape, never on words.
+- A High to-do shows a small "High" tag on its row. Low and normal show no mark. (Owner, 2026-12-09.)
 - The Add panel can set a priority on a to-do.
 - An agent can set a priority through `edit_todo`.
 - Every screen word for this is "priority", "High" or "Low".
