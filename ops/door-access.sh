@@ -101,5 +101,11 @@ else
   [ "$APPLY" = 1 ] && say "The service token rule made"
 fi
 
+if [ "$APPLY" = 1 ]; then
+  bash "$(dirname "$0")/scripts/door-token.sh"
+else
+  echo "would: make the agent token"
+fi
+
 [ "$APPLY" = 1 ] || echo "Dry run. Nothing changed. Run with --apply to make these calls."
 exit 0
