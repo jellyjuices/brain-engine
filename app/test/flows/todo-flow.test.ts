@@ -2,7 +2,6 @@ import "fake-indexeddb/auto";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { openTodo } from "@/flows/todo-flow.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
-import { list, remove } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
@@ -27,7 +26,6 @@ beforeAll(unlockTestVault);
 beforeEach(async () => {
   await clearStore();
   await putNotes([garden]);
-  for (const item of await list()) await remove(item.id);
   resetSyncState();
   registerWrites();
   vi.stubGlobal(

@@ -377,6 +377,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["app/src/lib/sync/goals-api.ts"]
+    },
+    {
+      "id": 37,
+      "date": "2026-12-08",
+      "by": "Claude Opus (test cleanup)",
+      "area": "app tests",
+      "decision": "The app test setup empties the outbox store before every test that has IndexedDB. The 22 copies of that reset in single test files are gone.",
+      "why": "One reset in one place keeps every test independent, and a new test file cannot forget it.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/test/setup.ts"]
     }
   ]
 }

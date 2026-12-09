@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { clearToasts } from "@/components/toast/toast-store.ts";
 import { Toasts } from "@/components/toast/toasts.tsx";
 import { saveFlow } from "@/flows/save-flow.ts";
-import { list, remove } from "@/lib/sync/outbox.ts";
+import { list } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { queueInbox, registerWrites } from "@/lib/sync/writes.ts";
 import { unlockTestVault } from "../../helpers.ts";
@@ -20,7 +20,6 @@ beforeEach(async () => {
     disconnect() {}
   };
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
-  for (const item of await list()) await remove(item.id);
   clearToasts();
   resetSyncState();
   registerWrites();

@@ -1,16 +1,8 @@
 import "fake-indexeddb/auto";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { ApiResult } from "@/lib/sync/api.ts";
 import { unlockTestVault } from "../../helpers.ts";
-import {
-  count,
-  countWaiting,
-  enqueue,
-  flush,
-  list,
-  registerHandler,
-  remove,
-} from "@/lib/sync/outbox.ts";
+import { count, countWaiting, enqueue, flush, list, registerHandler } from "@/lib/sync/outbox.ts";
 import { runStore } from "@/lib/storage/db.ts";
 import { STORE } from "@/lib/storage/keys.ts";
 import { retryRefused } from "@/lib/sync/outbox-refused.ts";
@@ -23,10 +15,6 @@ function fail(status: number): ApiResult {
 }
 
 beforeAll(unlockTestVault);
-
-beforeEach(async () => {
-  for (const item of await list()) await remove(item.id);
-});
 
 describe("outbox", () => {
   it("stores writes oldest first with id, kind, payload and created_at", async () => {

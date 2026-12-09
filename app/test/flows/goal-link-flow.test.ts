@@ -3,7 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { linkTodos } from "@/flows/goal-link-flow.ts";
 import { clearStore, getNote, putNotes } from "@/lib/storage/store.ts";
-import { list, remove } from "@/lib/sync/outbox.ts";
+import { list } from "@/lib/sync/outbox.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { fixture, note, unlockTestVault } from "../helpers.ts";
 
@@ -12,7 +12,6 @@ const goal = note("goals/sample-goal.md", "# Why\n", { type: "Goal", title: "Sam
 beforeAll(unlockTestVault);
 
 beforeEach(async () => {
-  for (const item of await list()) await remove(item.id);
   registerWrites();
   vi.stubGlobal(
     "fetch",

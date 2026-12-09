@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { saveFlow } from "@/flows/save-flow.ts";
-import { flush, list, remove } from "@/lib/sync/outbox.ts";
+import { flush, list } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { queueInbox, registerWrites } from "@/lib/sync/writes.ts";
 import { unlockTestVault } from "../helpers.ts";
@@ -11,7 +11,6 @@ beforeAll(unlockTestVault);
 
 beforeEach(async () => {
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
-  for (const item of await list()) await remove(item.id);
   clearToasts();
   resetSyncState();
   registerWrites();

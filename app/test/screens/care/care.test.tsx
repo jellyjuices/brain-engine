@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { copy } from "@/content/index.ts";
 import { useRoute } from "@/hooks/use-route.ts";
 import { startRouter, stopRouter } from "@/lib/platform/router.ts";
-import { flush, list, remove } from "@/lib/sync/outbox.ts";
+import { flush, list } from "@/lib/sync/outbox.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { CareRow } from "@/screens/settings/care-row.tsx";
 import { SCREENS } from "@/shell/screens.ts";
@@ -66,7 +66,6 @@ beforeAll(unlockTestVault);
 
 beforeEach(async () => {
   localStorage.clear();
-  for (const item of await list()) await remove(item.id);
   registerWrites();
 });
 

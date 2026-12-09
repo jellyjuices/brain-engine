@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { moveLineTo } from "@/flows/line-flow.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
-import { flush, list, remove } from "@/lib/sync/outbox.ts";
+import { flush } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
@@ -22,7 +22,6 @@ beforeAll(unlockTestVault);
 beforeEach(async () => {
   await clearStore();
   await putNotes([garden, shed]);
-  for (const item of await list()) await remove(item.id);
   clearToasts();
   resetSyncState();
   registerWrites();

@@ -6,21 +6,13 @@ import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { resetGroups } from "@/lib/sync/groups.ts";
 import { copy } from "@/content/index.ts";
 import { unlockTestVault } from "../../helpers.ts";
-import {
-  answerGroup,
-  capture,
-  emptyOutbox,
-  groupsServer,
-  journal,
-  splitGroup,
-} from "../../found-helpers.ts";
+import { answerGroup, capture, groupsServer, journal, splitGroup } from "../../found-helpers.ts";
 
 beforeAll(unlockTestVault);
 
 beforeEach(async () => {
   resetGroups();
   await clearStore();
-  await emptyOutbox();
 });
 
 afterEach(() => {

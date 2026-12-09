@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { applyChange, resetChanges, undoChange } from "@/lib/sync/changes.ts";
 import { getConflict, keepMacCopy, keepMine, listConflicts } from "@/lib/sync/conflict.ts";
-import { flush, list, remove } from "@/lib/sync/outbox.ts";
+import { flush, list } from "@/lib/sync/outbox.ts";
 import { clearStore, getNote, putNotes } from "@/lib/storage/store.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import {
@@ -29,7 +29,6 @@ function bodyOf(i: number) {
 beforeAll(unlockTestVault);
 
 beforeEach(async () => {
-  for (const item of await list()) await remove(item.id);
   await clearStore();
   resetSyncState();
   resetChanges();

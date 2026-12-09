@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { clearToasts } from "@/components/toast/toast-store.ts";
 import { Toasts } from "@/components/toast/toasts.tsx";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
-import { list, remove } from "@/lib/sync/outbox.ts";
+import { list } from "@/lib/sync/outbox.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { BuildScreen } from "@/screens/build/build.tsx";
 import { copy } from "@/content/index.ts";
@@ -17,7 +17,6 @@ const words = copy.goals.build;
 beforeAll(unlockTestVault);
 
 beforeEach(async () => {
-  for (const item of await list()) await remove(item.id);
   clearToasts();
   registerWrites();
   vi.stubGlobal(

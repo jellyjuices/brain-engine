@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { flush, has, list, remove } from "@/lib/sync/outbox.ts";
+import { flush, has, list } from "@/lib/sync/outbox.ts";
 import { queueInbox, registerWrites } from "@/lib/sync/writes.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { unlockTestVault } from "../helpers.ts";
@@ -43,7 +43,6 @@ beforeAll(unlockTestVault);
 beforeEach(async () => {
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
   await flush();
-  for (const item of await list()) await remove(item.id);
   resetSyncState();
   registerWrites();
   toast.mockClear();

@@ -8,7 +8,6 @@ import { resetGroups } from "@/lib/sync/groups.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { copy } from "@/content/index.ts";
 import { unlockTestVault } from "../../helpers.ts";
-import { emptyOutbox } from "../../found-helpers.ts";
 
 beforeAll(unlockTestVault);
 
@@ -16,7 +15,6 @@ beforeEach(async () => {
   resetSyncState();
   resetGroups();
   await clearStore();
-  await emptyOutbox();
 });
 
 afterEach(() => {

@@ -14,7 +14,6 @@ import { unlockTestVault } from "../../helpers.ts";
 import {
   answerGroup,
   capture,
-  emptyOutbox,
   ENRICH_ID,
   enrichGroup,
   ENTRY,
@@ -34,7 +33,6 @@ beforeEach(async () => {
   resetGroups();
   clearToasts();
   await clearStore();
-  await emptyOutbox();
 });
 
 afterEach(() => {

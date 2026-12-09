@@ -22,7 +22,6 @@ import { copy } from "@/content/index.ts";
 import { unlockTestVault } from "../helpers.ts";
 import {
   answerGroup,
-  emptyOutbox,
   FACT_ID,
   groupsServer,
   home,
@@ -49,7 +48,6 @@ beforeEach(async () => {
   resetGroups();
   clearToasts();
   await clearStore();
-  await emptyOutbox();
   await putNotes(notes);
   told = [];
   onRefusal((text) => told.push(text));

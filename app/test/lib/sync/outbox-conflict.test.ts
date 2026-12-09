@@ -4,7 +4,7 @@ import { queueKeep } from "@/lib/sync/group-writes.ts";
 import { enqueue, flush, list } from "@/lib/sync/outbox.ts";
 import { queueEdit, registerWrites } from "@/lib/sync/writes.ts";
 import { unlockTestVault } from "../../helpers.ts";
-import { emptyOutbox, SPLIT_ID, TODO_ID } from "../../found-helpers.ts";
+import { SPLIT_ID, TODO_ID } from "../../found-helpers.ts";
 
 beforeAll(async () => {
   await unlockTestVault();
@@ -12,7 +12,6 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await emptyOutbox();
   vi.stubGlobal("fetch", async () =>
     Response.json(
       { error: "The helper read this again since you opened it. Look again." },

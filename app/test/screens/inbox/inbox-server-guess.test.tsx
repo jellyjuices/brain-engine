@@ -11,7 +11,7 @@ import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { copy } from "@/content/index.ts";
 import { unlockTestVault, note, tapWhenReady } from "../../helpers.ts";
-import { capture, emptyOutbox } from "../../found-helpers.ts";
+import { capture } from "../../found-helpers.ts";
 
 const WAX_PATH = "inbox/2026-11-25-0910-wax-the-old-frame.md";
 const WAX = "Cycling: wax the old frame";
@@ -36,7 +36,6 @@ beforeEach(async () => {
   resetServerGuesses();
   clearToasts();
   await clearStore();
-  await emptyOutbox();
   await putNotes([cycling, garage, wax]);
 });
 

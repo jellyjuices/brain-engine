@@ -6,7 +6,6 @@ import { resetSyncState } from "@/lib/sync/sync.ts";
 import { queueInbox, registerWrites } from "@/lib/sync/writes.ts";
 import { copy } from "@/content/index.ts";
 import { unlockTestVault } from "../helpers.ts";
-import { emptyOutbox } from "../found-helpers.ts";
 
 beforeAll(async () => {
   await unlockTestVault();
@@ -14,7 +13,6 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await emptyOutbox();
   clearToasts();
   resetSyncState();
   vi.stubGlobal("fetch", async (path: string) =>

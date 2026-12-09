@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { archiveInboxItem } from "@/flows/inbox-flow.ts";
 import { clearStore, getNote } from "@/lib/storage/store.ts";
-import { flush, list, remove } from "@/lib/sync/outbox.ts";
+import { flush, list } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { note, unlockTestVault } from "../helpers.ts";
@@ -15,7 +15,6 @@ beforeAll(unlockTestVault);
 beforeEach(async () => {
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
   await clearStore();
-  for (const item of await list()) await remove(item.id);
   clearToasts();
   resetSyncState();
   registerWrites();

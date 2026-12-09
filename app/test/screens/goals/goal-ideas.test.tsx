@@ -7,7 +7,7 @@ import { Toasts } from "@/components/toast/toasts.tsx";
 import { startRouter, stopRouter } from "@/lib/platform/router.ts";
 import { showGoalIdea } from "@/lib/sync/goal-ideas.ts";
 import { clearStore } from "@/lib/storage/store.ts";
-import { list, remove } from "@/lib/sync/outbox.ts";
+import { list } from "@/lib/sync/outbox.ts";
 import { queuedText } from "@/lib/sync/queued-text.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { GoalsScreen } from "@/screens/goals/goals.tsx";
@@ -67,7 +67,6 @@ beforeAll(unlockTestVault);
 
 beforeEach(async () => {
   await clearStore();
-  for (const item of await list()) await remove(item.id);
   clearToasts();
   registerWrites();
   waiting = [FIRST, SECOND];

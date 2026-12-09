@@ -13,7 +13,6 @@ import { unlockTestVault } from "../../helpers.ts";
 import {
   ANSWER_ID,
   answerGroup,
-  emptyOutbox,
   ENRICH_ID,
   enrichGroup,
   FACT_ID,
@@ -44,7 +43,6 @@ beforeEach(async () => {
   resetGroups();
   clearToasts();
   await clearStore();
-  await emptyOutbox();
   await putNotes([journal(), sam, park, money, home]);
 });
 

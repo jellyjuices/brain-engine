@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { go } from "@/lib/platform/router.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
-import { list, remove } from "@/lib/sync/outbox.ts";
+import { list } from "@/lib/sync/outbox.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { GoalTodosScreen } from "@/screens/goal-todos/goal-todos.tsx";
 import { copy } from "@/content/index.ts";
@@ -18,7 +18,6 @@ const goal = note("goals/sample-goal.md", "# Why\n\nSample reason.\n", {
 beforeAll(unlockTestVault);
 
 beforeEach(async () => {
-  for (const item of await list()) await remove(item.id);
   registerWrites();
   vi.stubGlobal(
     "fetch",

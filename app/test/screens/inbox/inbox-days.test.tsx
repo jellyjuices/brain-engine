@@ -7,7 +7,7 @@ import { resetGroups } from "@/lib/sync/groups.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { unlockTestVault } from "../../helpers.ts";
-import { capture, emptyOutbox } from "../../found-helpers.ts";
+import { capture } from "../../found-helpers.ts";
 import { niceDate } from "@/lib/notes/model.ts";
 import { within } from "@testing-library/react";
 
@@ -33,7 +33,6 @@ beforeEach(async () => {
   resetSyncState();
   resetGroups();
   await clearStore();
-  await emptyOutbox();
   await putNotes([wax, bike, cottage]);
 });
 

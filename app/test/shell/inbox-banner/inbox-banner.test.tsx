@@ -8,7 +8,7 @@ import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { resetGroups } from "@/lib/sync/groups.ts";
 import { copy } from "@/content/index.ts";
 import { unlockTestVault } from "../../helpers.ts";
-import { capture, emptyOutbox } from "../../found-helpers.ts";
+import { capture } from "../../found-helpers.ts";
 
 beforeAll(unlockTestVault);
 
@@ -16,7 +16,6 @@ beforeEach(async () => {
   vi.stubGlobal("fetch", () => Promise.reject(new TypeError("offline")));
   resetGroups();
   await clearStore();
-  await emptyOutbox();
   history.replaceState(null, "", HOME);
   startRouter();
 });

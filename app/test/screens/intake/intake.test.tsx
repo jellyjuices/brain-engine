@@ -2,7 +2,6 @@ import "fake-indexeddb/auto";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { list, remove } from "@/lib/sync/outbox.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { IntakeScreen } from "@/screens/intake/intake.tsx";
 import { unlockTestVault } from "../../helpers.ts";
@@ -34,7 +33,6 @@ beforeAll(unlockTestVault);
 afterEach(cleanup);
 
 beforeEach(async () => {
-  for (const item of await list()) await remove(item.id);
   registerWrites();
   vi.unstubAllGlobals();
   vi.stubGlobal(

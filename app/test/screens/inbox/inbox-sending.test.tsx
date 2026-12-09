@@ -4,7 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { InboxScreen } from "@/screens/inbox/inbox.tsx";
 import { InboxBanner } from "@/shell/inbox-banner/inbox-banner.tsx";
 import { addTodo } from "@/flows/add-flow.ts";
-import { list, remove } from "@/lib/sync/outbox.ts";
+import { list } from "@/lib/sync/outbox.ts";
 import { resetSyncState, syncNow } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { clearStore } from "@/lib/storage/store.ts";
@@ -73,7 +73,6 @@ beforeAll(async () => {
 beforeEach(async () => {
   resetSyncState();
   await clearStore();
-  for (const item of await list()) await remove(item.id);
 });
 
 afterEach(() => {

@@ -2,13 +2,8 @@ import { screen } from "@testing-library/react";
 import type userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import type { Group, GroupsResponse } from "@shared/groups/index.ts";
-import { list, remove } from "@/lib/sync/outbox.ts";
 import { copy } from "@/content/index.ts";
 import { note } from "./helpers.ts";
-
-export async function emptyOutbox() {
-  for (const item of await list()) await remove(item.id);
-}
 
 export function keepBox(text: string): HTMLElement {
   return screen.getByRole("checkbox", { name: copy.found.keep(text) });

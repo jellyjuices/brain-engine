@@ -6,7 +6,7 @@ import { clearToasts } from "@/components/toast/toast-store.ts";
 import { Toasts } from "@/components/toast/toasts.tsx";
 import { TodosScreen } from "@/screens/todos/todos.tsx";
 import { UnsyncedScreen } from "@/screens/unsynced/unsynced.tsx";
-import { count, flush, list, remove } from "@/lib/sync/outbox.ts";
+import { count, flush, list } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { queueEdit, queueInbox, registerWrites } from "@/lib/sync/writes.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
@@ -45,7 +45,6 @@ beforeAll(async () => {
 beforeEach(async () => {
   resetSyncState();
   await clearStore();
-  for (const item of await list()) await remove(item.id);
 });
 
 afterEach(() => {

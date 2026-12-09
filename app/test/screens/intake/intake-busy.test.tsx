@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { toastSnapshot } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
-import { list, remove } from "@/lib/sync/outbox.ts";
+import { list } from "@/lib/sync/outbox.ts";
 import * as writes from "@/lib/sync/writes.ts";
 import { IntakeScreen } from "@/screens/intake/intake.tsx";
 import { unlockTestVault } from "../../helpers.ts";
@@ -33,7 +33,6 @@ function writeCalls() {
 beforeAll(unlockTestVault);
 
 beforeEach(async () => {
-  for (const item of await list()) await remove(item.id);
   writes.registerWrites();
   holdWrites();
   fetchMock = vi.fn().mockImplementation(async (url: string) => {
