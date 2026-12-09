@@ -1,6 +1,7 @@
 export const goals = {
   title: "Goals",
   kicker: "Goal",
+  subKicker: "Subgoal",
   thisMonth: "this month",
   count: (done: number, total: number) => `${done} of ${total} done`,
   targets: "Targets",

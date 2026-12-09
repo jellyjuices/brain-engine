@@ -11,7 +11,6 @@
   padding: var(--space-lg);
   isolation: isolate;
   overflow: hidden;
-  border: 0.0625rem solid color-mix(in oklch, var(--text-primary) 8%, transparent);
   border-radius: var(--radius-lg);
   background: var(--background-secondary);
 }
@@ -26,27 +25,19 @@
 }
 
 .card::before {
-  background: var(
-    --card-glow,
-    conic-gradient(
-      from 200deg at 100% 0%,
-      var(--glow-corner-start),
-      var(--glow-corner-end),
-      var(--glow-corner-start)
-    )
-  );
+  background: var(--card-mix, var(--glow-corner-start));
   mask-image: radial-gradient(
-    circle at 100% 0%,
+    circle at 0% 100%,
     var(--color-neutral-900) 0%,
-    color-mix(in oklch, var(--color-neutral-900) 40%, transparent) 40%,
+    color-mix(in oklch, var(--color-neutral-900) 35%, transparent) 40%,
     transparent 75%
   );
-  opacity: var(--glow-corner-opacity);
+  opacity: 0.55;
 }
 
 .card::after {
   background-image: var(--texture-noise);
-  mask-image: radial-gradient(circle at 100% 0%, var(--color-neutral-900), transparent 75%);
+  mask-image: radial-gradient(circle at 0% 100%, var(--color-neutral-900), transparent 75%);
 }
 
 .card > section,

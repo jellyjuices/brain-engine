@@ -6,7 +6,7 @@ import { ListRow } from "@/components/list/list-row.tsx";
 import type { GoalSummary } from "@shared/todos/index.ts";
 import { noteHref } from "@/lib/notes/model.ts";
 import type { CSSProperties } from "react";
-import { mixGlow } from "@/lib/design/area-mix.ts";
+import { mixGradient } from "@/lib/design/area-mix.ts";
 import styles from "./goals.module.css";
 import { copy } from "@/content/index.ts";
 
@@ -20,7 +20,9 @@ export function GoalCard({ goal }: GoalCardProps) {
       className={styles.card}
       aria-label={goal.title}
       style={
-        goal.areas?.length ? ({ "--card-glow": mixGlow(goal.areas) } as CSSProperties) : undefined
+        goal.areas?.length
+          ? ({ "--card-mix": mixGradient(goal.areas) } as CSSProperties)
+          : undefined
       }
     >
       <h2 className={styles.title}>

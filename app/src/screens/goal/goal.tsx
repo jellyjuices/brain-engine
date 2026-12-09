@@ -26,7 +26,7 @@ export function GoalScreen() {
     <>
       <PageHeader
         title={ready?.title}
-        kicker={copy.goals.kicker}
+        kicker={ready?.parent ? copy.goals.subKicker : copy.goals.kicker}
         fallback="/goals"
         areas={ready?.areas}
         onTitle={ready && (() => void editGoalField(ready, "title"))}
