@@ -1,12 +1,11 @@
 import { randomBytes } from "node:crypto";
 import { needsCare } from "../../shared/care/index.ts";
-import { type OutsideLink, outsideLinks } from "../../shared/outside.ts";
+import { NOT_READ, type OutsideLink, outsideLinks } from "../../shared/outside.ts";
 import { nowStamp } from "../core/notes.ts";
 import { lensPath } from "../intake/lenses.ts";
 import type { Job } from "../interface/api-types-jobs.ts";
 import { answersOf, savedAnswers } from "./answers.ts";
 import { helperConfig } from "./config.ts";
-import { NOT_READ } from "./pull.ts";
 import { reachFor } from "./pull-tools.ts";
 import { listJobs, queueJob, saveJob } from "./store.ts";
 import { kickJobs } from "./worker.ts";

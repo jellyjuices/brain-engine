@@ -71,7 +71,7 @@ export function pairJob(root: string, note: string, kind: JobKind, answer?: stri
 }
 
 function fresh(job: Job): Job {
-  return { id: job.id, kind: job.kind, note: job.note, state: "waiting", tries: job.tries, made: job.made, ...(job.session && { session: job.session }), ...(job.answer && { answer: job.answer }), ...(job.care && { care: true }) };
+  return { id: job.id, kind: job.kind, note: job.note, state: "waiting", tries: job.tries, made: job.made, ...(job.session && { session: job.session }), ...(job.answer && { answer: job.answer }), ...(job.care && { care: true }), ...(job.url && { url: job.url }), ...(job.line && { line: job.line }) };
 }
 
 export function queueJob(root: string, note: string, kind: JobKind, answer?: string): Job {

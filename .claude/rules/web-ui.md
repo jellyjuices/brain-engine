@@ -44,6 +44,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Pick a note or person: `SearchList`. In a sheet: `pickNote()`. In another sheet: `PickField`.
 - Pick many tags for a line, with ticks and an "Add <words> as a tag" row: `TagPicker`. Each picker has its own search words in `content/line.ts`.
 - Pick a day: `DateField` in a form, `Calendar` alone. Say when: `WhenPicker`. Ask for a birthday: `birthdaySheet()`.
+- A link to an outside tool (Figma, Slack, Meet, Calendar): find it with `outsideLinks()` from `@shared/outside.ts`, never a second host list. "From <tool>" in a to-do line comes from `outsideFrom()`, the Open and Refresh rows from `outsideItems()`, and a link alone opens `outsideSheet()`, all in `components/outside/`. Tool words: `copy.outside`. Tool icon: `toolIcon()` in `lib/notes/outside.ts`.
 - Change a to-do or sort a capture: `todoSheet()`, `inboxSheet()`. Sort the Inbox row after row in one sheet: `sortRunSheet()` through `sortInbox()` in `flows/sort-run-flow.ts`.
 - Suggest a note while typing `@` or `#`: `MentionSuggestions` with `useMentions()`. A person named in text: `Mention`.
 - Note text: `Markdown`. Subject summary on a note: `SubjectCard`. Fact on a note: `Fact`, `AddFact`.

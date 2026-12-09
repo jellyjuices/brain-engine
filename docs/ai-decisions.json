@@ -624,6 +624,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": [".fallowrc.json"]
+    },
+    {
+      "id": 57,
+      "date": "2026-12-09",
+      "by": "Claude Opus (X6 builder)",
+      "area": "Track X",
+      "decision": "`POST /api/jobs/retry` now queues a done `pull` job again, and a queued-again job keeps its `url` and `line`. The app reads pull jobs from `GET /api/jobs` and matches them to a line by `url`. `NOT_READ` moved to `engine/shared/outside.ts` so the app reads the same words.",
+      "why": "Refresh needs to queue the read again by job id. Before, retry only took failed jobs, and a retried pull job lost its link, so it could never be read.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/helper/worker.ts", "engine/src/helper/store.ts", "engine/shared/outside.ts", "app/src/lib/sync/pull-jobs.ts"]
     }
   ]
 }

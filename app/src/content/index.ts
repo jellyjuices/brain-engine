@@ -8,6 +8,7 @@ import { intake } from "./intake.ts";
 import { lock } from "./lock.ts";
 import { nav } from "./nav.ts";
 import { notes } from "./notes.ts";
+import { outside } from "./outside.ts";
 import { priority } from "./priority.ts";
 import { report } from "./report.ts";
 import { toast } from "./toast.ts";
@@ -31,6 +32,7 @@ export const copy = {
   lock,
   nav,
   notes,
+  outside,
   priority,
   report,
   toast,
