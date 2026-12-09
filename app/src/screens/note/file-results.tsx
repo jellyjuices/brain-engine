@@ -4,6 +4,9 @@ import { Button } from "@/components/button/button.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { TodoRefRow } from "@/components/todo-row/todo-ref-row.tsx";
+import { useGroups } from "@/hooks/use-groups.ts";
+import { usePoll } from "@/hooks/use-poll.ts";
+import { askRow, type AskRow } from "@/lib/notes/ask-state.ts";
 import { typeLook } from "@/lib/notes/kinds.ts";
 import {
   fileAsks,
@@ -12,32 +15,47 @@ import {
   intakeQuestions,
   type FileAsk,
 } from "@/lib/notes/file-results.ts";
+import { READ_POLL_MS } from "@/lib/notes/found-rows.ts";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
 import { go } from "@/lib/platform/router.ts";
+import { loadGroups } from "@/lib/sync/groups.ts";
+import { FileAskRow } from "./file-ask-row.tsx";
 import { FileSection } from "./file-section.tsx";
-import { FileSplitRow } from "./file-split-row.tsx";
-import { useReadySplit } from "./use-ready-split.ts";
 import { copy } from "@/content/index.ts";
 
+const READING: Record<FileAsk, string> = {
+  split: copy.found.reading,
+  enrich: copy.found.reading,
+  intake: copy.sort.writingQuestions,
+};
+
+function pendingRow(row: AskRow | undefined) {
+  if (!row || row.state === "done") return undefined;
+  return <FileAskRow row={row} reading={READING[row.ask]} />;
+}
+
 export function FileResults({ note, notes }: { note: StoredNote; notes: StoredNote[] }) {
-  const asks = new Set<FileAsk>(fileAsks(note));
+  const groups = useGroups();
+  const rows = new Map(fileAsks(note).map((a) => [a, askRow(groups, note.path, a)]));
+  usePoll(
+    loadGroups,
+    READ_POLL_MS,
+    [...rows.values()].some((r) => r.state === "reading"),
+  );
   const todos = fileTodos(notes, note);
   const added = fileNotes(notes, note);
   const questions = intakeQuestions(note);
-  const split = useReadySplit(note.path);
   const none = <p className={styles.pending}>{copy.sort.noneFound}</p>;
   return (
     <>
-      {(asks.has("split") || todos.length > 0) && (
+      {(rows.has("split") || todos.length > 0) && (
         <FileSection
           title={copy.sort.todosFound}
-          count={split ? undefined : todos.length}
-          busy={asks.has("split") && !split && copy.sort.findingTodos}
+          count={todos.length}
+          pending={pendingRow(rows.get("split"))}
         >
-          {split ? (
-            <FileSplitRow group={split} />
-          ) : todos.length === 0 ? (
+          {todos.length === 0 ? (
             none
           ) : (
             <List variant="plain">
@@ -57,11 +75,11 @@ export function FileResults({ note, notes }: { note: StoredNote; notes: StoredNo
           )}
         </FileSection>
       )}
-      {(asks.has("enrich") || added.length > 0) && (
+      {(rows.has("enrich") || added.length > 0) && (
         <FileSection
           title={copy.sort.notesAdded}
           count={added.length}
-          busy={asks.has("enrich") && copy.sort.addingNotes}
+          pending={pendingRow(rows.get("enrich"))}
         >
           {added.length === 0 ? (
             none
@@ -81,11 +99,8 @@ export function FileResults({ note, notes }: { note: StoredNote; notes: StoredNo
           )}
         </FileSection>
       )}
-      {(asks.has("intake") || questions.length > 0) && (
-        <FileSection
-          title={copy.sort.intake}
-          busy={asks.has("intake") && copy.sort.writingQuestions}
-        >
+      {(rows.has("intake") || questions.length > 0) && (
+        <FileSection title={copy.sort.intake} pending={pendingRow(rows.get("intake"))}>
           <List>
             <ListRow
               icon={ChatCircleDotsIcon}

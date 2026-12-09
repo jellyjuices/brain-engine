@@ -34,6 +34,13 @@ export async function retryFound(group: Group): Promise<void> {
   if (fresh?.helper === "not answering") toast(copy.found.notRunning, { tone: "error" });
 }
 
+export async function stopFound(group: Group): Promise<void> {
+  const res = await api("/api/jobs/stop", { body: { id: group.id } });
+  if (!res.ok) return failed(res);
+  toast(copy.found.stopped);
+  await loadGroups();
+}
+
 export async function findOlder(): Promise<void> {
   const res = await api("/api/groups/queue", { body: {} });
   if (!res.ok) return failed(res);

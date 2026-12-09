@@ -31,6 +31,8 @@ export const found = {
   waits: "Waits for a helper",
   ready: "Ready to sort",
   notRunning: "The helper is not running on your home server.",
+  stop: "Stop",
+  stopped: "Stopped",
   older: (n: number) => `Find to-dos and notes in ${n} older ${n === 1 ? "answer" : "answers"}`,
   summary: summed,
   forResource: (counts: Counts) => `Found ${summed(counts)} for this resource`,
