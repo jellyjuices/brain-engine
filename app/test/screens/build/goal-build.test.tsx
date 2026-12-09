@@ -160,7 +160,7 @@ describe("Goal builder", () => {
     expect(screen.getByLabelText(words.name)).toHaveValue("Sample goal");
   });
 
-  it("stays on the last step and says so when the Mac turns the goal down", async () => {
+  it("stays on the last step and says so when the home server turns the goal down", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn((url: string) =>
@@ -172,12 +172,14 @@ describe("Goal builder", () => {
     render(<Toasts />);
     const user = await reachAreas();
     await user.click(screen.getByRole("button", { name: /Fitness/ }));
-    await user.click(screen.getByRole("button", { name: words.addTo("Sample goal", ["Fitness"]) }));
+    const add = screen.getByRole("button", { name: words.addTo("Sample goal", ["Fitness"]) });
+    await user.click(add);
     expect(await screen.findByText(copy.toast.rejected)).toBeVisible();
+    await vi.waitFor(() => expect(add).toBeEnabled());
     expect(location.pathname).toBe("/build/goal");
   });
 
-  it("goes to Goals with the goal waiting to send when the Mac is out of reach", async () => {
+  it("goes to Goals with the goal waiting to send when the home server is out of reach", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(() => Promise.reject(new TypeError("offline"))),

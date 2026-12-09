@@ -7,12 +7,13 @@ import { Toasts } from "@/components/toast/toasts.tsx";
 import { startRouter, stopRouter } from "@/lib/platform/router.ts";
 import { showGoalIdea } from "@/lib/sync/goal-ideas.ts";
 import { clearStore } from "@/lib/storage/store.ts";
-import { list } from "@/lib/sync/outbox.ts";
+import { flush, list } from "@/lib/sync/outbox.ts";
 import { queuedText } from "@/lib/sync/queued-text.ts";
+import { syncNow } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { GoalsScreen } from "@/screens/goals/goals.tsx";
 import { copy } from "@/content/index.ts";
-import { unlockTestVault } from "../../helpers.ts";
+import { tapWhenReady, unlockTestVault } from "../../helpers.ts";
 import { reply } from "../../shell/shell-setup.tsx";
 
 const FIRST = {
@@ -77,7 +78,9 @@ beforeEach(async () => {
   startRouter();
 });
 
-afterEach(() => {
+afterEach(async () => {
+  await flush();
+  await syncNow();
   cleanup();
   stopRouter();
   document.body.style.pointerEvents = "";
@@ -99,7 +102,7 @@ async function openList() {
 
 async function openFirstIdea() {
   const user = await openList();
-  await user.click(await screen.findByText(FIRST.text));
+  await tapWhenReady(user, new RegExp(FIRST.text, "u"));
   return user;
 }
 
@@ -162,11 +165,12 @@ describe("Goal ideas on the Goals tab", () => {
     await vi.waitFor(() => expect(banner()).toHaveTextContent("2 goal ideas"));
   });
 
-  it("Decline of the last idea closes the sheet and removes the banner", async () => {
+  it("Decline of the last idea closes the sheet, says it is removed and removes the banner", async () => {
     waiting = [FIRST];
     const user = await openFirstIdea();
     await user.click(await screen.findByRole("button", { name: words.decline }));
-    await vi.waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(await screen.findByText(words.removed)).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: words.see })).not.toBeInTheDocument();
   });
 
