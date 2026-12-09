@@ -2,6 +2,7 @@ import type { StoredNote } from "@/lib/notes/model.ts";
 import { onLock } from "@/lib/lock/vault.ts";
 import { allNotes, onStoreChange } from "@/lib/storage/store.ts";
 import { forgetLanded, landing, onLandingChange, type Landing } from "./landing.ts";
+import { isDraftItem } from "./draft-writes.ts";
 import { list, onOutboxChange, type OutboxItem } from "./outbox.ts";
 
 export interface LiveState {
@@ -51,7 +52,7 @@ async function readOutbox() {
   const ticket = ++reads.outbox;
   const items = await list().catch(() => []);
   if (ticket !== reads.outbox || !listeners.size) return;
-  outbox = items;
+  outbox = items.filter((i) => !isDraftItem(i));
   compose(state.notes);
 }
 

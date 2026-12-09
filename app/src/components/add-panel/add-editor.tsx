@@ -1,8 +1,6 @@
-import { useImperativeHandle, useState, type Ref, type RefObject } from "react";
+import { useImperativeHandle, type Ref, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { AddInput } from "@/components/add-input/add-input.tsx";
-import { useNotes } from "@/hooks/use-notes.ts";
-import { homeGuesses } from "@/lib/notes/home-guess.ts";
 import type { Suggestion } from "@/lib/notes/mention.ts";
 import { AddToolbar } from "./add-toolbar.tsx";
 import { AddExpandButton } from "./add-expand-button.tsx";
@@ -10,9 +8,12 @@ import { AddChips } from "./add-chips.tsx";
 import { AddDrawer } from "./add-drawer.tsx";
 import { AddToolbarButton } from "./add-toolbar-button.tsx";
 import { PriorityPicker } from "./priority-picker.tsx";
+import type { AddDraft } from "./add-draft.ts";
 import { toolPressed } from "./tool-pressed.ts";
+import { useAddBox } from "./use-add-box.ts";
+import { useAddHomes } from "./use-add-homes.ts";
 import { useAddPriority } from "./use-add-priority.ts";
-import { useAddText, type AddKind, type Saved } from "./use-add-text.ts";
+import type { AddKind, Saved } from "./use-add-text.ts";
 import { useVoice, type VoiceState } from "./use-voice.ts";
 import { VoiceButton } from "./voice-button.tsx";
 import { PRIORITY_ICON } from "@/lib/notes/priority.ts";
@@ -41,6 +42,8 @@ export function AddEditor({
   host,
   showBar,
   voice = false,
+  restored,
+  onDraft,
   onToggleFull,
   onSubmit,
 }: {
@@ -53,15 +56,14 @@ export function AddEditor({
   host: HTMLElement | null;
   showBar: boolean;
   voice?: boolean;
+  restored: AddDraft | null;
+  onDraft: (draft: AddDraft | null) => void;
   onToggleFull: () => void;
   onSubmit: () => void;
 }) {
-  const words = useAddText(box, kind, initial, onSubmit);
+  const words = useAddBox(box, kind, initial, onSubmit, restored, onDraft);
   const { mentions, when } = words;
-  const notes = useNotes();
-  const [home, setHome] = useState<Suggestion | null>(null);
-  const guesses = kind === "todo" && notes ? homeGuesses(notes, words.text) : [];
-  const shown = home && !guesses.some((g) => g.key === home.key) ? [home, ...guesses] : guesses;
+  const { home, setHome, shown } = useAddHomes(kind, words.text);
   const priority = useAddPriority(when.close);
   const speech = useVoice(voice, (said) => words.insert({ text: said }));
   useImperativeHandle(reader, () => () => ({

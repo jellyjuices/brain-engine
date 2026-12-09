@@ -108,7 +108,7 @@ export async function remove(id: string) {
   changed();
 }
 
-function isPermanent(status: number) {
+export function isPermanent(status: number) {
   return status >= 400 && status < 500 && ![401, 408, 429].includes(status);
 }
 

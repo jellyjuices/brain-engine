@@ -38,7 +38,7 @@ export function AddSurface({ panel, host }: AddSurfaceProps) {
       )}
       {kind && (
         <AddEditor
-          key={`${mode}:${target?.into ?? ""}:${target?.text ?? ""}`}
+          key={`${mode}:${target?.into ?? ""}:${target?.text ?? ""}:${panel.restored ? "kept" : ""}`}
           initial={target?.text}
           about={mode === "note" ? panel.about?.title : undefined}
           box={panel.box}
@@ -48,6 +48,8 @@ export function AddSurface({ panel, host }: AddSurfaceProps) {
           host={host}
           showBar={!closing}
           voice={mode === "journal"}
+          restored={panel.restored}
+          onDraft={panel.keepDraft}
           onToggleFull={panel.toggleFull}
           onSubmit={panel.submit}
         />
