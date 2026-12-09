@@ -18,9 +18,7 @@ export function FoundRow({ found }: { found: Found }) {
       <ListRow
         {...look}
         title={found.title}
-        sub={
-          found.source === "resource" ? copy.found.forResource(counts) : copy.found.summary(counts)
-        }
+        sub={group.kind === "enrich" ? copy.found.forResource(counts) : copy.found.summary(counts)}
         mark={copy.found.ready}
         href={checkHref(group.id)}
       />

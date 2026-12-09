@@ -201,14 +201,21 @@ describe("the 9-8-8 line on the check screen", () => {
   });
 });
 
-describe("the check screen for an enrich group", () => {
-  it("says the facts were found in the file", async () => {
-    groupsServer({ helper: "on", groups: [enrichGroup()] });
+describe("the check screen for a resource", () => {
+  it.each([
+    ["an enrich group", enrichGroup(), "Thu Nov 26"],
+    [
+      "a break-up of the resource",
+      splitGroup({ source: { note: "resources/shed-plan.md", title: "Shed plan" } }),
+      "Mon Nov 23",
+    ],
+  ])("says %s was found in your resource", async (_case, group, day) => {
+    groupsServer({ helper: "on", groups: [group] });
 
-    await open(ENRICH_ID);
+    await open(group.id);
 
     expect(screen.getByText(/Found in/).textContent).toBe(
-      "Found in “Shed plan”, Thu Nov 26. Each goes to the subject shown.",
+      `Found in your resource “Shed plan”, ${day}. Each goes to the subject shown.`,
     );
   });
 
