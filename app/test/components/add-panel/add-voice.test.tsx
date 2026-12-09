@@ -1,0 +1,142 @@
+import "fake-indexeddb/auto";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { AddPanel } from "@/components/add-panel/add-panel.tsx";
+import { clearToasts } from "@/components/toast/toast-store.ts";
+import { Toasts } from "@/components/toast/toasts.tsx";
+import { editableText } from "@/lib/platform/editable.ts";
+import { list } from "@/lib/sync/outbox.ts";
+import { unlockTestVault } from "../../helpers.ts";
+import { SAID, fakeMic, fakeServer, headerOf, type FakeServer } from "../../voice-fakes.ts";
+
+vi.mock("@/lib/platform/router.ts", () => ({ go: vi.fn(), navigate: vi.fn() }));
+
+beforeAll(unlockTestVault);
+beforeEach(() => localStorage.clear());
+afterEach(() => {
+  cleanup();
+  clearToasts();
+  vi.unstubAllGlobals();
+});
+
+async function openJournal(server: FakeServer) {
+  const opened = await openPanel("Journal");
+  await waitFor(() => expect(server.sent.map((s) => s.path)).toContain("/api/voice"));
+  return opened;
+}
+
+async function openPanel(kind: "Journal" | "To-do") {
+  const user = userEvent.setup({ delay: null });
+  render(
+    <>
+      <AddPanel />
+      <Toasts />
+    </>,
+  );
+  await user.click(screen.getByRole("button", { name: "Add" }));
+  await user.click(screen.getByRole("menuitem", { name: kind }));
+  const box = await screen.findByRole("textbox", { name: kind });
+  return { user, box };
+}
+
+async function speak(server: FakeServer) {
+  const opened = await openJournal(server);
+  await opened.user.click(await screen.findByRole("button", { name: "Speak" }));
+  await opened.user.click(await screen.findByRole("button", { name: "Stop" }));
+  return opened;
+}
+
+describe("the mic in the Add panel", () => {
+  beforeEach(() => fakeMic());
+
+  it("shows right before full screen in a journal when voice is set up", async () => {
+    await openJournal(fakeServer({ ready: true }));
+    await screen.findByRole("button", { name: "Speak" });
+    const tools = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"));
+    expect(tools.slice(tools.indexOf("Speak"), tools.indexOf("Speak") + 2)).toEqual([
+      "Speak",
+      "Full screen",
+    ]);
+  });
+
+  it("goes away when the home server says voice is not set up", async () => {
+    localStorage.setItem("brain:voice-ready", "true");
+    await openJournal(fakeServer({ ready: false }));
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Speak" })).not.toBeInTheDocument(),
+    );
+  });
+
+  it("does not show for a to-do", async () => {
+    localStorage.setItem("brain:voice-ready", "true");
+    fakeServer({ ready: true });
+    await openPanel("To-do");
+    expect(screen.queryByRole("button", { name: "Speak" })).not.toBeInTheDocument();
+  });
+});
+
+describe("recording", () => {
+  beforeEach(() => fakeMic());
+
+  it("shows Stop, the timer chip and Speak now while it records", async () => {
+    const server = fakeServer();
+    const { user, box } = await openJournal(server);
+    await user.click(await screen.findByRole("button", { name: "Speak" }));
+    expect([
+      screen.getByRole("button", { name: "Stop" }).getAttribute("aria-pressed"),
+      screen.getByRole("status").textContent,
+      box.dataset.placeholder,
+    ]).toEqual(["true", "0:00", "Speak now"]);
+  });
+
+  it("puts the text in the box after Stop and saves nothing", async () => {
+    const server = fakeServer();
+    const { box } = await speak(server);
+    await waitFor(() => expect(editableText(box)).toBe(SAID));
+    expect(await list()).toEqual([]);
+  });
+
+  it("sends the recording as a wav file", async () => {
+    const server = fakeServer();
+    const { box } = await speak(server);
+    await waitFor(() => expect(editableText(box)).toBe(SAID));
+    const sent = server.sent.find((s) => s.method === "POST" && s.path === "/api/voice");
+    expect([sent?.type, await headerOf(sent?.body)]).toEqual(["audio/wav", ["RIFF", "WAVE"]]);
+  });
+
+  it("shows one plain toast when the server fails, and the panel keeps working", async () => {
+    const server = fakeServer({ voice: { status: 500, data: { error: "whisper failed" } } });
+    const { box } = await speak(server);
+    expect(
+      await screen.findByText("Could not make text from that recording. Try again or type it."),
+    ).toBeInTheDocument();
+    expect([
+      editableText(box),
+      screen.getByRole("button", { name: "Speak" }).getAttribute("aria-pressed"),
+    ]).toEqual(["", "false"]);
+  });
+
+  it("keeps the recording when offline and tells the owner", async () => {
+    const server = fakeServer({ voice: "offline" });
+    await speak(server);
+    expect(
+      await screen.findByText("Recording kept. Its text goes to your journal once you are online."),
+    ).toBeInTheDocument();
+    expect((await list()).map((item) => item.kind)).toEqual(["voice"]);
+  });
+});
+
+describe("a denied mic", () => {
+  it("shows one plain toast and the mic stays ready", async () => {
+    fakeMic(false);
+    const { user } = await openJournal(fakeServer());
+    await user.click(await screen.findByRole("button", { name: "Speak" }));
+    expect(
+      await screen.findByText(
+        "The mic is off for this app. Allow it in your device settings to speak.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Speak" })).toHaveAttribute("aria-pressed", "false");
+  });
+});

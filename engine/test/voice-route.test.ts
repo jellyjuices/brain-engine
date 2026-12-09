@@ -126,7 +126,21 @@ test("health says voice true when ready, else false", () =>
     assert.equal((await a.call("GET", "/api/health", undefined, null)).data.voice, true);
   }));
 
-test("the voice route is not an MCP tool", () => {
-  const route = ROUTES.find((r) => r.path === "/api/voice");
-  assert.equal(route?.mcp, false);
+test("GET voice says ready false, then true once whisper is set up", () =>
+  withApi(async (a) => {
+    const before = (await a.call("GET", "/api/voice")).data.ready;
+    fakeWhisper("");
+    const after = (await a.call("GET", "/api/voice")).data.ready;
+    assert.deepEqual([before, after], [false, true]);
+  }));
+
+test("the voice routes are not MCP tools", () => {
+  const routes = ROUTES.filter((r) => r.path === "/api/voice");
+  assert.deepEqual(
+    routes.map((r) => [r.method, r.mcp]),
+    [
+      ["POST", false],
+      ["GET", false],
+    ],
+  );
 });

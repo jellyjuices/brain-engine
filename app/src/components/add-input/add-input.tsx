@@ -9,6 +9,7 @@ export interface AddInputProps {
   kind?: "todo" | "journal";
   about?: string;
   words?: { label: string; hint: string };
+  hint?: string;
   full?: boolean;
   onInput: (e: FormEvent) => void;
   onPaste: (e: ClipboardEvent) => void;
@@ -28,6 +29,7 @@ export function AddInput({
   kind,
   about,
   words = inputWords(kind, about),
+  hint = words.hint,
   full = false,
   onInput,
   onPaste,
@@ -46,7 +48,7 @@ export function AddInput({
       tabIndex={0}
       aria-multiline="true"
       aria-label={words.label}
-      data-placeholder={words.hint}
+      data-placeholder={hint}
       contentEditable="plaintext-only"
       spellCheck
       autoCapitalize="sentences"

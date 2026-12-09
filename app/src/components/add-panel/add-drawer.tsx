@@ -5,12 +5,17 @@ import { todayIso } from "@/lib/notes/model.ts";
 import { DateChip } from "./date-chip.tsx";
 import { keepFocus } from "./keep-focus.ts";
 import type { useAddText } from "./use-add-text.ts";
+import type { useVoice } from "./use-voice.ts";
+import { VoiceChip } from "./voice-chip.tsx";
 
 type AddDrawerProps = Pick<ReturnType<typeof useAddText>, "mentions" | "when"> & {
   journal: boolean;
+  voice?: ReturnType<typeof useVoice>;
 };
 
-export function AddDrawer({ mentions, when, journal }: AddDrawerProps) {
+export function AddDrawer({ mentions, when, journal, voice }: AddDrawerProps) {
+  if (voice?.live)
+    return <VoiceChip recording={voice.state === "recording"} seconds={voice.seconds} />;
   if (mentions.kind && mentions.suggestions.length > 0) {
     return (
       <MentionSuggestions

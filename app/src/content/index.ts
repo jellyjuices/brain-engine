@@ -20,6 +20,7 @@ import { todo } from "./todo.ts";
 import { todos } from "./todos.ts";
 import { line } from "./line.ts";
 import { sort } from "./sort.ts";
+import { voice } from "./voice.ts";
 
 export const copy = {
   add,
@@ -44,4 +45,5 @@ export const copy = {
   todos,
   sort,
   line,
+  voice,
 };

@@ -23,6 +23,10 @@ async function readAudio(req: IncomingMessage): Promise<Buffer> {
   return Buffer.concat(chunks);
 }
 
+export function voiceStatusRoute(): { ready: boolean } {
+  return { ready: voiceReady() };
+}
+
 export async function voiceRoute(c: Ctx): Promise<{ text: string }> {
   if (!voiceReady()) throw new HttpError(503, "Voice is not set up on the home server.");
   if (!c.req) throw new HttpError(400, "Send the recording as the body.");

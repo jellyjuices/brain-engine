@@ -9,6 +9,7 @@ import { registerGoalWrites } from "./goal-writes.ts";
 import { registerForceWrites } from "./force-writes.ts";
 import { registerGroupWrites } from "./group-writes.ts";
 import { registerNoteDeleteWrite } from "./note-delete-write.ts";
+import { registerVoiceWrite } from "./voice.ts";
 import type {
   InboxPayload,
   DonePayload,
@@ -37,6 +38,7 @@ export function registerWrites() {
   registerForceWrites();
   registerGroupWrites();
   registerNoteDeleteWrite();
+  registerVoiceWrite();
   registerHandler("inbox", (item) => {
     const { text, into, tags, priority } = item.payload as InboxPayload;
     return api("/api/inbox", {

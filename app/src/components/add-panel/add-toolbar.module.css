@@ -27,6 +27,7 @@
 }
 
 .end {
+  display: flex;
   margin-inline-start: auto;
 }
 
