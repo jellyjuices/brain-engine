@@ -6,7 +6,8 @@ paths:
 
 # brain command code
 
-- The `brain` command holds only what jobs, hooks and intake run: index, check, serve, kill, pull, migrate, swiftbar, intake, thread. Add new features as `brain serve` routes, not new commands. Intake and thread leave once MCP has tools for them.
+- The `brain` command holds only what jobs, hooks and intake run: index, check, serve, kill, pull, migrate, swiftbar, intake, thread, doctor. Add new features as `brain serve` routes, not new commands. Intake and thread leave once MCP has tools for them.
+- `brain doctor` (`src/core/doctor.ts`) lists each part of the home server setup as set, not set or broken, with one fix line for each part that is not set. It exits 1 only when a required part is not set: Node, git, the brain folder, `env` or `brain serve`. Jobs, SwiftBar, the home helper, relay, tunnel, `web.env` and voice are optional. Each check is a pure function. The shell calls and the health fetch go through one `Runner`, so tests fake them. `bin/brain.ts` runs it before `main`, because it must work when no brain folder is set. `ops/launchd/status.sh` calls it.
 - Run the checks from the repo root: `npm run test:engine`, `npm run check`. Paths below are inside `engine/`.
 - `npm run size` fails on any file over 200 lines. Split the file. Never raise the limit. Some old files are still over. If you touch one, split it, or at least do not make it longer.
 - Tests never read or copy real notes. Build blank notes with `test/fixture.ts`. Reason: notes are private and other agents change them.
