@@ -1,10 +1,20 @@
 # Phone setup
 
+You need a Cloudflare account and a domain. The domain must be on your Cloudflare account.
+
 The app on your devices is a Cloudflare Worker with a D1 inbox. It reaches the home server through a Cloudflare Tunnel. All of this is optional: the `brain` command, the daily job and `brain serve` work without it.
+
+## The two commands
+
+1. Run `ops/setup.sh` first (see the README). It makes the server token that step 2 needs.
+2. Run `ops/phone.sh` on the home server. It gets your values and sets up Cloudflare. It never puts the app online.
+3. Run `ops/go-live.sh` yourself. It puts the app online and is public. See "The home server" below.
+
+Before step 2, get `cloudflared` (`brew install cloudflared`), `wrangler` (`npm i -g wrangler`) and `openssl` (`brew install openssl`). The script checks for them and prints the same commands.
 
 ## Your values live outside the engine
 
-Run `ops/phone.sh` on the home server. `ops/setup.sh` offers it at the end. It does these steps, and a second run changes nothing:
+`ops/setup.sh` offers `ops/phone.sh` at the end. `ops/phone.sh` does these steps, and a second run changes nothing:
 
 1. It checks for `cloudflared` and `wrangler`. When one is missing, it gives the command to get it (`brew install cloudflared`, `npm i -g wrangler`).
 2. It runs `cloudflared tunnel login` and `wrangler login`, only when you are not logged in yet.
@@ -40,7 +50,7 @@ The Worker can serve your to-dos with a due date, and your events, as a calendar
 
 1. Make a long random secret: `openssl rand -hex 32`.
 2. Set it: `npx wrangler secret put CAL_TOKEN` in `worker`. It must be 32 characters or more, or the feed stays off.
-3. Run `worker/write-config.sh` again, so `wrangler.toml` sends `/cal/*` to the Worker. Then deploy.
+3. Run `worker/write-config.sh` again, so `wrangler.toml` sends `/cal/*` to the Worker. Then run `ops/go-live.sh` yourself.
 4. In Google Calendar, open Other calendars, then From URL. Paste `https://<your app host>/cal/<secret>.ics`.
 
 Anyone with the URL can read your to-do titles. Keep it private. To turn it off, change or delete `CAL_TOKEN`. Google checks the feed only every few hours, and the home server must be on when it does. The feed is read only: marking an entry done in Google does not change your brain.

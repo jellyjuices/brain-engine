@@ -2,33 +2,56 @@
 
 The code behind a second brain project: plain Markdown notes in a folder of your own, and the tools that add, find and sort them. The notes live in a separate folder with its own git.
 
-## Start on a Mac
+## Start on the home server
 
-Needs Node 22.18 or later (`brew install node`) and git.
+The home server is the one always-on machine that holds your notes. Setup runs on macOS today.
 
 ```
-git clone <this repo> ~/Git/brain-engine
-~/Git/brain-engine/ops/setup.sh --brain ~/brain
+git clone https://github.com/jellyjuices/brain-engine.git ~/Git/brain-engine
+cd ~/Git/brain-engine
+ops/setup.sh
 ```
 
-Setup fills an empty folder from `starter/`, writes `~/.config/brain/env`, puts `brain` on your PATH, makes the brain folder a git repo, and loads the background jobs. Run `ops/setup.sh --help` for options. Run it again after you move or update the engine, so the jobs find the right paths. It never overwrites a file in your brain folder unless you pass `--force-agent-files`.
+Setup asks where your notes live (the default is `~/brain`). To skip that question, run `ops/setup.sh --brain <folder>`. Run `brain doctor` to see each part of the setup as set, not set or broken, with the fix.
 
-Secrets and machine settings live outside the repo, in `~/.config/brain/`. Templates for each file are in `ops/config/`: `env.example`, `relay.env.example` (phone captures) and `web.env.example` (deploys). For the Worker, copy `worker/.dev.vars.example` to `.dev.vars`.
+Setup fills an empty folder from `starter/`, writes `~/.config/brain/env`, puts `brain` on your PATH, makes the brain folder a git repo, and loads the background jobs. It then offers the optional parts below, one question each. Run `ops/setup.sh --help` for options. Run it again after you move or update the engine, so the jobs find the right paths. It never overwrites a file in your brain folder unless you pass `--force-agent-files`.
+
+### Tools
+
+Setup checks these tools and prints the command to get a missing one. Run `ops/setup.sh --dry-run` to see the checks and what setup would do, with no change outside this repo.
+
+| Tool                | For                               | Needed                                              | Get it                                                          |
+| ------------------- | --------------------------------- | --------------------------------------------------- | --------------------------------------------------------------- |
+| git                 | Everything                        | Required                                            | `xcode-select --install`                                        |
+| Node 22.18 or later | The engine and the app            | Required                                            | `brew install node`                                             |
+| Homebrew            | The `brew` commands in this table | Optional                                            | [brew.sh](https://brew.sh)                                      |
+| Ollama              | The home helper (a local model)   | Optional                                            | `brew install ollama`, then `ollama pull qwen3.6:35b-mlx`       |
+| whisper.cpp         | Voice                             | Optional                                            | Setup runs `brew install whisper-cpp` when you say yes to voice |
+| SwiftBar            | To-dos in the menu bar            | Optional                                            | `brew install --cask swiftbar`, then run setup again            |
+| cloudflared         | The app on your devices           | Only for [docs/phone-setup.md](docs/phone-setup.md) | `brew install cloudflared`                                      |
+| wrangler            | The app on your devices           | Only for [docs/phone-setup.md](docs/phone-setup.md) | `npm i -g wrangler`                                             |
+| openssl             | The app on your devices           | Only for [docs/phone-setup.md](docs/phone-setup.md) | `brew install openssl`                                          |
+
+The app on your devices also needs a Cloudflare account and a domain. See [docs/phone-setup.md](docs/phone-setup.md).
+
+### Where settings live
+
+Secrets and machine settings live outside the repo, in `~/.config/brain/`. Templates for each file are in `ops/config/`: `env.example`, `relay.env.example` (adds from your devices) and `web.env.example` (deploys). For the Worker, copy `worker/.dev.vars.example` to `.dev.vars`.
 
 Add, find and tick to-dos in the app. AI helpers use the MCP server at `/mcp`, inside `brain serve`. The `brain` command is for upkeep and intake only; `brain help` lists what it does.
 
-The brain is meant to run on one always-on Mac, such as a Mac mini. It holds the one copy of the notes. A laptop and a phone send adds to it.
+The home server holds the one copy of the notes. Your devices send adds to it.
 
 ## What is here
 
-| Path | What it is |
-| --- | --- |
-| `engine/` | The `brain` command and `brain serve` (TypeScript on Node, `node:test`): `bin/`, `src/`, `test/`, `shared/` (code the app also reads) and `migrations/` (one-off note migrations) |
-| `app/` | The phone and menu bar app (Vite, React), with its design tokens and Storybook |
-| `worker/` | The Cloudflare Worker: relay for phone adds, Mac proxy |
-| `ops/` | Everything that sets up or runs on the Mac: `setup.sh`, `daily.sh`, `launchd/`, `swiftbar/`, `config/` templates, `scripts/` for the gates, `hooks/` for git |
-| `starter/` | What a new brain folder gets |
-| `docs/` | Intent, plan, design and setup docs |
+| Path       | What it is                                                                                                                                                                        |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `engine/`  | The `brain` command and `brain serve` (TypeScript on Node, `node:test`): `bin/`, `src/`, `test/`, `shared/` (code the app also reads) and `migrations/` (one-off note migrations) |
+| `app/`     | The phone and menu bar app (Vite, React), with its design tokens and Storybook                                                                                                    |
+| `worker/`  | The Cloudflare Worker: relay for phone adds, Mac proxy                                                                                                                            |
+| `ops/`     | Everything that sets up or runs on the Mac: `setup.sh`, `daily.sh`, `launchd/`, `swiftbar/`, `config/` templates, `scripts/` for the gates, `hooks/` for git                      |
+| `starter/` | What a new brain folder gets                                                                                                                                                      |
+| `docs/`    | Intent, plan, design and setup docs                                                                                                                                               |
 
 ## Docs
 
