@@ -39,6 +39,8 @@
 
 .swipe[data-dir="right"] .swipeBg {
   background: var(--background-accent);
+  border-start-start-radius: var(--radius-md);
+  border-end-start-radius: var(--radius-md);
   clip-path: inset(0 calc(100% - var(--dx)) 0 0);
 }
 
@@ -46,6 +48,8 @@
   background: var(--action-drop);
   color: var(--action-ink);
   justify-content: flex-end;
+  border-start-end-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
   clip-path: inset(0 0 0 calc(100% + var(--dx)));
 }
 
@@ -85,9 +89,8 @@
 
 .swipeMain::before {
   position: absolute;
-  inset: 0 var(--space-xs);
+  inset: 0;
   z-index: -1;
-  border-radius: var(--radius-md);
   content: "";
   pointer-events: none;
 }
