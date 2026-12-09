@@ -1,5 +1,4 @@
 import { NOTES_HEADING, SEP, sectionRange } from "@shared/line/index.ts";
-import { plainText } from "./search.ts";
 
 const FILED = /^- (\d{4}-\d{2}-\d{2})( · .+)$/u;
 
@@ -14,7 +13,7 @@ function describe(line: string): FiledLine | undefined {
   if (!match) return undefined;
   const parts = match[2]!.slice(SEP.length).split(SEP);
   const shown = parts[0] === "feeling" ? parts.slice(1) : parts;
-  return { line, date: match[1]!, text: plainText(shown.join(SEP)) };
+  return { line, date: match[1]!, text: shown.join(SEP) };
 }
 
 export function filedLinesIn(body: string): Map<string, FiledLine> {

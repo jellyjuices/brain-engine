@@ -3,11 +3,19 @@ import { deleteAction } from "./todo-row-actions.tsx";
 import { niceDate } from "@/lib/notes/model.ts";
 
 export interface FiledLineRowProps {
+  path: string;
   date: string;
   text: string;
   onDelete: () => void;
 }
 
-export function FiledLineRow({ date, text, onDelete }: FiledLineRowProps) {
-  return <TodoRow title={text} tag={niceDate(date)} actions={[deleteAction(onDelete)]} />;
+export function FiledLineRow({ path, date, text, onDelete }: FiledLineRowProps) {
+  return (
+    <TodoRow
+      title={text}
+      linksFrom={path}
+      tag={niceDate(date)}
+      actions={[deleteAction(onDelete)]}
+    />
+  );
 }

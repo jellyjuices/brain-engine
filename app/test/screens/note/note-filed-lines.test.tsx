@@ -10,6 +10,7 @@ import { list } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { NoteRead } from "@/screens/note/note-read.tsx";
+import { noteHref } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
 import { note, unlockTestVault } from "../../helpers.ts";
 
@@ -128,5 +129,26 @@ describe("filed fact and feeling lines on a note page", () => {
     await tapUndo(user);
     await waitFor(async () => expect(await list()).toEqual([]));
     await waitFor(async () => expect(await bodyNow()).toBe(BODY));
+  });
+});
+
+describe("links in a filed line", () => {
+  it("a fact keeps its re and with links in the row", async () => {
+    const line =
+      "- 2026-11-02 · Slept badly · re [Sleep](../topics/sleep.md) · with [Alex](../people/alex-sample.md)";
+    await putNotes([
+      note("projects/garden-shed.md", `# Notes\n\n${line}\n`, {
+        title: "Garden shed",
+        type: "Project",
+      }),
+    ]);
+    serve(true);
+    render(<NoteRead path="projects/garden-shed.md" />);
+    const row = within((await screen.findByText(/^Slept badly/u, ROW)).closest("li")!);
+    expect(row.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      noteHref("topics/sleep.md"),
+      noteHref("people/alex-sample.md"),
+    ]);
+    expect(screen.queryByText(/\]\(/u)).toBeNull();
   });
 });

@@ -27,6 +27,7 @@ export function NoteBody({ note }: { note: StoredNote }) {
     if (line)
       return (
         <FiledLineRow
+          path={note.path}
           date={line.date}
           text={line.text}
           onDelete={() => void deleteFiledLine(note.path, line.line)}

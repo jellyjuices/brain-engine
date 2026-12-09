@@ -1,4 +1,6 @@
 import { LinkText } from "@/components/link-text/link-text.tsx";
+import { InlineText } from "@/components/markdown/inline-text.tsx";
+import { inline } from "@/lib/notes/markdown.ts";
 import clsx from "clsx";
 import {
   useCallback,
@@ -17,6 +19,7 @@ import styles from "./todo-row.module.css";
 
 export type TodoRowProps = {
   title: string;
+  linksFrom?: string;
   tag?: string;
   areas?: string[];
   when?: WhenChipProps;
@@ -44,7 +47,7 @@ function isMenuKey(e: KeyboardEvent) {
 }
 
 export function TodoRow(props: TodoRowProps) {
-  const { title, start, actions = noActions, checked, disabled } = props;
+  const { title, linksFrom, start, actions = noActions, checked, disabled } = props;
   const { pressed, defaultSwiped, onOpen, onMenu } = props;
   const startTray = useRef<HTMLDivElement>(null);
   const endTray = useRef<HTMLDivElement>(null);
@@ -155,7 +158,11 @@ export function TodoRow(props: TodoRowProps) {
             />
           )}
           <span className={styles.title}>
-            <LinkText text={title} />
+            {linksFrom ? (
+              <InlineText tokens={inline(title, linksFrom)} />
+            ) : (
+              <LinkText text={title} />
+            )}
           </span>
           {hasMeta(props) && <TodoRowMeta {...props} />}
         </div>

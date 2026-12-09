@@ -3,6 +3,7 @@ import { tagsInLine } from "@shared/tags/index.ts";
 import { toast } from "@/components/toast/toast-store.ts";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { clip } from "@/lib/notes/capture.ts";
+import { plainText } from "@/lib/notes/search.ts";
 import { filedLinesIn, withoutFiledLine } from "@/lib/notes/filed-line.ts";
 import { getNote, putNotes } from "@/lib/storage/store.ts";
 import { queueDeleteLine, queueMoveLine, queueTags } from "@/lib/sync/line-writes.ts";
@@ -50,7 +51,7 @@ export async function deleteFiledLine(path: string, line: string): Promise<boole
         throw error;
       }
     },
-    { message: copy.toast.changeDropped(clip(text)), tone: "deleted" },
+    { message: copy.toast.changeDropped(clip(plainText(text))), tone: "deleted" },
     true,
     () => putNotes([before]),
   );
