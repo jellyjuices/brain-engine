@@ -1,13 +1,9 @@
-import {
-  splitsByNote,
-  waitsForSort,
-  type Group,
-  type GroupItemKind,
-} from "@shared/groups/index.ts";
+import type { Group, GroupItemKind } from "@shared/groups/index.ts";
+import { toSort, type InboxFacts, type ToSort } from "@shared/inbox/index.ts";
 import type { GroupsSnapshot } from "@/lib/sync/groups.ts";
 import type { Counts, Section } from "@/content/found.ts";
 import { inboxItems } from "./capture.ts";
-import { isLive, type StoredNote } from "./model.ts";
+import type { StoredNote } from "./model.ts";
 
 export const READ_POLL_MS = 5000;
 
@@ -50,10 +46,6 @@ export function checkHref(groupId: string): string {
   return `/check/${encodeURIComponent(groupId)}`;
 }
 
-function isWaitingJournal(n: StoredNote): boolean {
-  return isLive(n) && waitsForSort({ path: n.path, type: n.type, sorted: n.meta.sorted });
-}
-
 function stateOf(g: Group): FoundState {
   if (g.state === "ready") return "ready";
   return g.state === "failed" ? "failed" : "reading";
@@ -92,10 +84,17 @@ function groupRow(g: Group, source: "answer" | "resource"): Found {
   };
 }
 
-function shown(row: Found, hidden: ReadonlySet<string>): boolean {
-  if (row.group && hidden.has(row.group.id)) return false;
-  if (row.source === "journal" && hidden.has(row.path)) return false;
-  return !row.group || row.group.state !== "ready" || !!row.group.items?.length || !!row.group.care;
+function noteFacts(n: StoredNote): InboxFacts {
+  return { path: n.path, type: n.type, sorted: n.meta.sorted, status: n.status };
+}
+
+function toSortOf(
+  notes: StoredNote[],
+  view: GroupsSnapshot | null,
+  hidden: ReadonlySet<string> = new Set(),
+): ToSort<StoredNote> {
+  const groupsView = view && { groups: view.groups, helperOn: view.helper !== "off" };
+  return toSort(notes, noteFacts, groupsView, hidden);
 }
 
 export function foundRows(
@@ -103,18 +102,13 @@ export function foundRows(
   view: GroupsSnapshot | null,
   hidden: ReadonlySet<string>,
 ): Found[] {
-  const groups = view?.groups ?? [];
   const helperOn = !!view && view.helper !== "off";
-  const splits = splitsByNote(groups);
-  const journals = notes
-    .filter(isWaitingJournal)
-    .map((n) => journalRow(n, splits.get(n.path), helperOn));
-  const live = groups.filter((g) => helperOn || g.state === "ready");
-  const answers = live
-    .filter((g) => g.kind === "intake_summary" && g.source.line !== undefined)
-    .map((g) => groupRow(g, "answer"));
-  const resources = live.filter((g) => g.kind === "enrich").map((g) => groupRow(g, "resource"));
-  return [...journals, ...answers, ...resources].filter((row) => shown(row, hidden));
+  const t = toSortOf(notes, view, hidden);
+  return [
+    ...t.journals.map((j) => journalRow(j.note, j.group, helperOn)),
+    ...t.answers.map((g) => groupRow(g, "answer")),
+    ...t.resources.map((g) => groupRow(g, "resource")),
+  ];
 }
 
 export function inboxRows(notes: StoredNote[], found: Found[]): InboxRow[] {

@@ -322,6 +322,28 @@
       "rank": "high",
       "told_owner": true,
       "links": ["docs/intent/voice.md", "docs/roadmap/voice.md"]
+    },
+    {
+      "id": 32,
+      "date": "2026-12-08",
+      "by": "Claude Opus (lead)",
+      "area": "inbox count",
+      "decision": "The to sort count has one home, engine/shared/inbox. SwiftBar and the app both use it. It counts live inbox captures, journals waiting to be sorted and found groups.",
+      "why": "SwiftBar counted inbox files only, so it showed a different number from the app.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/shared/inbox/index.ts", "engine/src/interface/swiftbar.ts"]
+    },
+    {
+      "id": 33,
+      "date": "2026-12-08",
+      "by": "Claude Opus (lead)",
+      "area": "app sync",
+      "decision": "A sent add stays counted until the notes on the device show it. A pull no longer clears it. It is dropped after three pulls if it never shows.",
+      "why": "The pull cleared it before the notes reloaded, so the inbox count went up, down, then up.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/lib/sync/landing.ts", "app/src/hooks/use-sending-adds.ts"]
     }
   ]
 }

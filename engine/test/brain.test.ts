@@ -284,3 +284,11 @@ test("swiftbar: the icon shows the inbox count and opens the web app in a popove
   assert.match(menu, /^2 \| sfimage=scribble href=http:\/\/127\.0\.0\.1:8787\/todos webview=true /);
   assert.ok(!menu.includes("\n"), "one line: no dropdown menu");
 });
+
+test("swiftbar: a journal waiting to be sorted counts, the same as the app's to sort count", async () => {
+  const { inboxCount } = await import("../src/interface/swiftbar.ts");
+  const root = fixture();
+  capture(root, { text: "Call the plumber about the shed tap" });
+  writeFileSync(join(root, "journal", "2026-12-08.md"), dump({ type: "Journal", title: "Long walk", sorted: false }, "Walked by the river.\n"));
+  assert.equal(inboxCount(root), 2);
+});

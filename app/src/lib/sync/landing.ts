@@ -35,10 +35,18 @@ export function beginPull(): number {
   return ++epoch;
 }
 
+const MISSED_PULLS = 2;
+
+export function forgetLanded(ids: ReadonlySet<string>) {
+  let any = false;
+  for (const id of ids) any = entries.delete(id) || any;
+  if (any) changed();
+}
+
 export function endPull(began: number) {
   let any = false;
   for (const [id, e] of entries)
-    if (began > e.epoch) {
+    if (began - e.epoch > MISSED_PULLS) {
       entries.delete(id);
       any = true;
     }

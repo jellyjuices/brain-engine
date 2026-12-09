@@ -1,3 +1,4 @@
+import { isCapture } from "@shared/inbox/index.ts";
 import { isLive, type StoredNote } from "./model.ts";
 import { splitWhen } from "./when.ts";
 
@@ -35,7 +36,7 @@ export function isFiled(n: StoredNote): boolean {
 
 export function inboxItems(notes: StoredNote[]): StoredNote[] {
   return notes
-    .filter((n) => isLive(n) && n.path.startsWith("inbox/"))
+    .filter((n) => isCapture({ path: n.path, status: n.status }))
     .sort((a, b) => b.modified.localeCompare(a.modified));
 }
 
