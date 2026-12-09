@@ -30,6 +30,7 @@ export interface Ask {
   schema: Schema;
   maxTokens: number;
   temperature: number;
+  keepAlive?: string;
   signal?: AbortSignal;
 }
 
@@ -90,7 +91,7 @@ function request(cfg: HelperConfig, a: Ask): object {
     max_tokens: a.maxTokens,
     temperature: a.temperature,
     stream: false,
-    keep_alive: isSummary(a.kind) ? INTAKE_KEEP : JOB_KEEP,
+    keep_alive: a.keepAlive ?? (isSummary(a.kind) ? INTAKE_KEEP : JOB_KEEP),
     think: false,
     reasoning_effort: "none",
     response_format: { type: "json_schema", json_schema: { name: a.kind, strict: true, schema: a.schema } },
