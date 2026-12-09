@@ -4,12 +4,23 @@ The app on your devices is a Cloudflare Worker with a D1 inbox. It reaches the h
 
 ## Your values live outside the engine
 
-Put these in `~/.config/brain/web.env`. The engine never holds them.
+Run `ops/phone.sh` on the home server. `ops/setup.sh` offers it at the end. It does these steps, and a second run changes nothing:
+
+1. It checks for `cloudflared` and `wrangler`. When one is missing, it gives the command to get it (`brew install cloudflared`, `npm i -g wrangler`).
+2. It runs `cloudflared tunnel login` and `wrangler login`, only when you are not logged in yet.
+3. It asks for `APP_HOST` and `MAC_HOST`, only when they are not set. To skip the questions, give them: `APP_HOST=brain.example.com MAC_HOST=brain-home.example.com ops/phone.sh`.
+4. It makes `SESSION_SECRET` and `RELAY_TOKEN` with `openssl rand -hex 32`, only when they are missing. It reads `SERVER_TOKEN` from the server token file (`~/.config/brain/token`). You never type a token.
+5. It writes `~/.config/brain/web.env` and `~/.config/brain/relay.env` (or the files in `$BRAIN_CONFIG`), mode 600, and keeps every other key.
+
+`ops/phone.sh --dry-run` shows what it would do and changes nothing.
+
+`web.env` holds these keys. The engine never holds them.
 
 | Key | What it is |
 | --- | --- |
 | `APP_HOST` | The name your devices open, for example `brain.example.com` |
-| `MAC_HOST` | The tunnel name for the home server, for example `brain-mac.example.com` |
+| `MAC_HOST` | The tunnel name for the home server, for example `brain-home.example.com` |
+| `SESSION_SECRET` | The secret that signs the app session. `ops/phone.sh` makes it |
 | `D1_ID` | The id from `npx wrangler d1 create brain_inbox` |
 
 `worker/write-config.sh` turns `worker/wrangler.example.toml` into `worker/wrangler.toml` (gitignored) from these values. `npm run worker:dev` and `npm run deploy` run it first.
@@ -47,8 +58,8 @@ To turn it off, delete one of the two lines. The helper stays off when the addre
 
 ## The home server
 
-1. `~/.config/brain/relay.env` holds `RELAY_URL=https://<APP_HOST>` and `RELAY_TOKEN=<the same token>`. With it, `ops/setup.sh` loads the 5-minute pull job.
-2. Install `cloudflared` and log in with `cloudflared tunnel login`.
+1. `~/.config/brain/relay.env` holds `RELAY_URL=https://<APP_HOST>` and `RELAY_TOKEN=<the same token>`. `ops/phone.sh` writes it. With it, `ops/setup.sh` loads the 5-minute pull job.
+2. `ops/phone.sh` checks `cloudflared` and logs it in.
 3. Run `ops/go-live.sh` yourself. It makes the tunnel, points `MAC_HOST` at it, writes `~/.config/brain/cloudflared.yml`, builds the app, deploys the Worker and re-runs `ops/setup.sh`.
 
 A deploy is public. Agents never run `go-live.sh` or `npm run deploy`.
