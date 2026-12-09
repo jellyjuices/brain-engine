@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts } from "@/components/toast/toast-store.ts";
@@ -7,6 +7,8 @@ import { Toasts } from "@/components/toast/toasts.tsx";
 import { resetChanges } from "@/lib/sync/changes.ts";
 import { clearStore, getNote, putNotes } from "@/lib/storage/store.ts";
 import { NoteRead } from "@/screens/note/note-read.tsx";
+import { doneHistoryLine, parseTodoLine } from "@shared/line/index.ts";
+import { noteHref } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
 import { NOW, note, unlockTestVault } from "../../helpers.ts";
 
@@ -89,5 +91,38 @@ describe("to-dos on a note page", () => {
     await waitFor(async () =>
       expect(await bodyNow()).toContain("- [ ] Call the roofer about tiles · due 2026-11-20\n"),
     );
+  });
+
+  it("a repeat history line draws its re, with and toward as links", async () => {
+    const repeat = parseTodoLine(
+      "- [ ] Oil the hinges · with [Alex](../people/alex-sample.md) · re [Sleep](../topics/sleep.md) · toward [Sample goal](../goals/sample-goal.md) · every week",
+    )!;
+    const history = doneHistoryLine(repeat, "2026-11-04");
+    await putNotes([
+      note(PATH, `# To-dos\n\n${history}\n`, { title: "Garden shed", type: "Project" }),
+    ]);
+    draw();
+    const line = within(await screen.findByRole("listitem"));
+    expect(line.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      noteHref("people/alex-sample.md"),
+      noteHref("topics/sleep.md"),
+      noteHref("goals/sample-goal.md"),
+    ]);
+    expect(line.getByRole("link", { name: "Sleep" })).toBeInTheDocument();
+    expect(line.getByRole("link", { name: "Sample goal" })).toBeInTheDocument();
+    expect(line.getByRole("link", { name: /Alex/u })).toBeInTheDocument();
+    expect(screen.queryByText(/\]\(/u)).toBeNull();
+  });
+
+  it("a history line with no links stays plain text", async () => {
+    await putNotes([
+      note(PATH, "# To-dos\n\n- 2026-11-04 · Done: Oil the hinges\n", {
+        title: "Garden shed",
+        type: "Project",
+      }),
+    ]);
+    draw();
+    expect(await screen.findByText("2026-11-04 · Done: Oil the hinges")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).toBeNull();
   });
 });
