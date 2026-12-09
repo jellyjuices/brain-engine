@@ -634,7 +634,27 @@
       "why": "Refresh needs to queue the read again by job id. Before, retry only took failed jobs, and a retried pull job lost its link, so it could never be read.",
       "rank": "medium",
       "told_owner": false,
-      "links": ["engine/src/helper/worker.ts", "engine/src/helper/store.ts", "engine/shared/outside.ts", "app/src/lib/sync/pull-jobs.ts"]
+      "links": [
+        "engine/src/helper/worker.ts",
+        "engine/src/helper/store.ts",
+        "engine/shared/outside.ts",
+        "app/src/lib/sync/pull-jobs.ts"
+      ]
+    },
+    {
+      "id": 58,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, O7 builder)",
+      "area": "O: To-do order",
+      "decision": "`POST /api/add` and `/api/inbox` take `priority: high | low`. An Inbox capture keeps it in its frontmatter, and the sort writes it onto each to-do line. The shared type lives in `engine/shared/line/tokens.ts`, and the app words in `content/priority.ts`.",
+      "why": "One home for the values, and a capture holds the pick until it becomes to-do lines.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/shared/line/tokens.ts",
+        "engine/src/interface/routes/capture.ts",
+        "app/src/lib/notes/priority.ts"
+      ]
     }
   ]
 }

@@ -8,7 +8,8 @@
 - Intake asks "What is X?" only about a name: never about a common word or a feeling word. The second-mention offer and the `brain check` warning follow the same rule.
 - No intent doc names a command that `brain` does not have.
 
-| # | Step | Size | Needs |
-| --- | --- | --- | --- |
-| E11 | The goal page pencil still opens the whole goal note in the note editor. Decide with U6 | Small | U6 |
+| #   | Step                                                                                                                                                                                                                                          | Size  | Needs          |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | -------------- |
+| E11 | The goal page pencil still opens the whole goal note in the note editor. Decide with U6                                                                                                                                                       | Small | U6             |
+| E18 | Flaky: `app/test/lib/sync/writes.test.ts` "Undo after it landed queues /api/undo with the id of that change" failed once in the full run on 2026-12-09 and passes alone                                                                       | Small | none           |
 | E16 | A capitalised word that is not a subject, in the middle of a sentence or never written in lower case in the notes, still gets a question, an offer and a `brain check` warning. A list of such words in `me/settings.yaml`, read by `namesIn` | Small | owner choice I |
