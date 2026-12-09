@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { deleteCapture, sortedInto, sortedIntoPick } from "@/flows/inbox-flow.ts";
 import { toast } from "@/components/toast/toast-store.ts";
+import { rememberLanded } from "@/lib/sync/landed-paths.ts";
 import { rememberUndoId } from "@/lib/sync/undo-ids.ts";
 import { note } from "../helpers.ts";
 
@@ -48,6 +49,62 @@ describe("sorting one capture", () => {
       "Added to Sam Lee",
       expect.objectContaining({ actions: [expect.objectContaining({ label: "Undo" })] }),
     );
+  });
+
+  it("a new subject's toast links to the note the home server made, with View to-do", async () => {
+    rememberLanded("s1", { into: "people/sam-lee.md" });
+
+    await sortedIntoPick(capture, [chantal], { type: "Person", name: "Sam Lee" });
+
+    expect(toast).toHaveBeenCalledWith(
+      "Added to Sam Lee",
+      expect.objectContaining({
+        href: "/note/people/sam-lee.md",
+        actions: expect.arrayContaining([expect.objectContaining({ label: "View to-do" })]),
+      }),
+    );
+  });
+
+  it("a new subject's toast has no link before the home server answers", async () => {
+    queueSortNew.mockResolvedValueOnce({ id: "s9", kind: "sort", payload: {}, created_at: "now" });
+
+    await sortedIntoPick(capture, [chantal], { type: "Person", name: "Sam Lee" });
+
+    expect(toast).toHaveBeenCalledWith("Added to Sam Lee", {});
+  });
+
+  it("two sorts into the same new subject in a row each link to the path of their own answer", async () => {
+    queueSortNew
+      .mockResolvedValueOnce({ id: "s1", kind: "sort", payload: {}, created_at: "now" })
+      .mockResolvedValueOnce({ id: "s2", kind: "sort", payload: {}, created_at: "now" });
+    rememberLanded("s1", { into: "people/sam-lee.md" });
+    rememberLanded("s2", { into: "people/sam-lee.md" });
+
+    await sortedIntoPick(capture, [chantal], { type: "Person", name: "Sam Lee" });
+    await sortedIntoPick(capture, [chantal], { type: "Person", name: "Sam Lee" });
+
+    expect(toast).toHaveBeenCalledTimes(2);
+    expect(toast).toHaveBeenNthCalledWith(
+      1,
+      "Added to Sam Lee",
+      expect.objectContaining({ href: "/note/people/sam-lee.md" }),
+    );
+    expect(toast).toHaveBeenNthCalledWith(
+      2,
+      "Added to Sam Lee",
+      expect.objectContaining({ href: "/note/people/sam-lee.md" }),
+    );
+  });
+
+  it("a refused sort into a new subject shows the error toast and no link", async () => {
+    const { flush } = await import("@/lib/sync/outbox.ts");
+    vi.mocked(flush).mockResolvedValueOnce({ sent: [], dropped: ["s1"], left: 0 });
+    rememberLanded("s1", { into: "people/sam-lee.md" });
+
+    await sortedIntoPick(capture, [chantal], { type: "Person", name: "Sam Lee" });
+
+    expect(toast).toHaveBeenCalledTimes(1);
+    expect(toast).toHaveBeenCalledWith(expect.any(String), { tone: "error" });
   });
 
   it.each([["chantal"], ["Chantál"]])(

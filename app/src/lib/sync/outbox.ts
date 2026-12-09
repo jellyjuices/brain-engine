@@ -5,6 +5,7 @@ import { startLanding } from "./landing.ts";
 import { changed, onOutboxChange, run, type Row } from "./outbox-db.ts";
 import { markRefused } from "./outbox-refused.ts";
 import { showCareFrom } from "@/lib/platform/care.ts";
+import { rememberLanded } from "./landed-paths.ts";
 import { rememberUndoId } from "./undo-ids.ts";
 
 export { onOutboxChange };
@@ -144,6 +145,7 @@ async function doFlush(): Promise<FlushResult> {
     const res = await handler(item).finally(() => (sendingId = null));
     if (res.ok) {
       rememberUndoId(item.id, res.data);
+      rememberLanded(item.id, res.data);
       showCareFrom(res.data);
       if (item.kind === "inbox") startLanding(item);
       await remove(item.id);
