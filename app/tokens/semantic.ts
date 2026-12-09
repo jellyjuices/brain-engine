@@ -1,4 +1,4 @@
-import { areaSlugs } from "./areas.ts";
+import { areaKeys, areaSlugs, BRIGHT_MIN } from "./areas.ts";
 import { noise } from "./primitives.ts";
 
 export type Mix = { mix: string; amount: string };
@@ -141,12 +141,17 @@ export const contrastPairs: Check[] = [
   ...areaSlugs.flatMap((a) => [
     c(`${a}: body text on its surface`, "text-primary", ["background-secondary", surface(a)]),
     c(`${a}: muted text on its surface`, "text-secondary", ["background-secondary", surface(a)]),
-    c(`${a}: accent on card`, `area-${a}-accent`, "background-secondary", 3),
+    c(
+      `${a}: accent on card`,
+      `area-${a}-accent`,
+      "background-secondary",
+      areaKeys[a]?.bright ? BRIGHT_MIN.accent : 3,
+    ),
     c(
       `${a}: ring fill on track`,
       `area-${a}-fill`,
       ["background-secondary", tint("text-primary", "10%")],
-      3,
+      areaKeys[a]?.bright ? BRIGHT_MIN.ring : 3,
     ),
   ]),
 ];
