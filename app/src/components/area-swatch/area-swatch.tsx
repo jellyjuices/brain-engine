@@ -9,7 +9,7 @@ export type AreaSwatchProps = {
   label?: string;
 };
 
-export const AreaSwatch = ({ areas, shape = "cookie", size = "md", label }: AreaSwatchProps) => (
+export const AreaSwatch = ({ areas, shape = "swatch", size = "md", label }: AreaSwatchProps) => (
   <span
     className={clsx(styles.areaSwatch, size !== "md" && styles[size])}
     role={label ? "img" : undefined}

@@ -129,11 +129,14 @@ export const space = {
   "3xl": "48px",
 } as const;
 
+const scaled = (px: number) => `calc(${px}px * var(--radius-scale))`;
+
 export const radius = {
-  sm: "8px",
-  md: "16px",
-  lg: "20px",
-  xl: "26px",
+  scale: "1",
+  sm: scaled(8),
+  md: scaled(16),
+  lg: scaled(20),
+  xl: scaled(26),
   full: "999px",
 } as const;
 
