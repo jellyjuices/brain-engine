@@ -1,8 +1,21 @@
 import type { Env } from "./auth.ts";
 import { json } from "./headers.ts";
 
-const TIMEOUT_MS = 8000;
+export interface WaitLimits {
+  readonly homeServerMs: number;
+  readonly voiceMs: number;
+}
+
+export const WAIT_LIMITS: WaitLimits = { homeServerMs: 8000, voiceMs: 60000 };
+
+const VOICE_PATH = "/api/voice";
 const TUNNEL_DOWN = new Set([502, 503, 504, 530]);
+
+function waitLimitMs(request: Request, pathname: string, limits: WaitLimits): number {
+  return request.method === "POST" && pathname === VOICE_PATH
+    ? limits.voiceMs
+    : limits.homeServerMs;
+}
 
 function offline() {
   return json({ error: "Your home server is offline", offline: true }, 503);
@@ -17,7 +30,11 @@ function forwardHeaders(request: Request, env: Env): Headers {
   return headers;
 }
 
-export async function proxyToMac(request: Request, env: Env): Promise<Response> {
+export async function proxyToMac(
+  request: Request,
+  env: Env,
+  limits: WaitLimits = WAIT_LIMITS,
+): Promise<Response> {
   if (!env.MAC_ORIGIN || !env.SERVER_TOKEN) return offline();
   const { pathname, search } = new URL(request.url);
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
@@ -26,7 +43,7 @@ export async function proxyToMac(request: Request, env: Env): Promise<Response> 
       method: request.method,
       headers: forwardHeaders(request, env),
       body: hasBody ? await request.arrayBuffer() : undefined,
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(waitLimitMs(request, pathname, limits)),
     });
     if (TUNNEL_DOWN.has(res.status)) return offline();
     return new Response(res.body, {
