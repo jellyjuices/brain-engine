@@ -2,6 +2,8 @@ import styles from "./note.module.css";
 import { useEffect, useRef, useState } from "react";
 import { CheckSquareIcon } from "@phosphor-icons/react";
 import { AddInput } from "@/components/add-input/add-input.tsx";
+import { Button } from "@/components/button/button.tsx";
+import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { AddToolbar } from "@/components/add-panel/add-toolbar.tsx";
 import { toolPressed } from "@/components/add-panel/tool-pressed.ts";
 import { Chip } from "@/components/chip/chip.tsx";
@@ -54,6 +56,16 @@ export function NoteEditor({
 
   return (
     <>
+      <PageHeader
+        title={note.title}
+        kicker={copy.notes.saveState[save.state]}
+        onBack={onClose}
+        action={
+          <Button size="sm" onClick={onClose}>
+            {copy.common.done}
+          </Button>
+        }
+      />
       <AddInput
         ref={box}
         variant="secondary"

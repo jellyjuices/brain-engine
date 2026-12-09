@@ -20,8 +20,11 @@ function same(a: Content, b: Content) {
   return a.text === b.text && a.tags.join("\n") === b.tags.join("\n");
 }
 
+export type SaveState = "open" | "saving" | "kept";
+
 export function useNoteSave(note: StoredNote, draft: EditDraft | null) {
   const [tags, setTags] = useState(draft?.tags ?? note.tags);
+  const [state, setState] = useState<SaveState>(draft ? "kept" : "open");
   const current = useRef<Content>({ text: draft?.text ?? note.body, tags });
   const sent = useRef<Content>({ text: note.body, tags: note.tags });
   const base = useRef(draft?.base ?? note.hash);
@@ -30,7 +33,10 @@ export function useNoteSave(note: StoredNote, draft: EditDraft | null) {
     const next = { ...current.current, ...change };
     current.current = next;
     setTags(next.tags);
-    saver.keep({ ...next, base: base.current });
+    setState("saving");
+    saver.keep({ ...next, base: base.current }, () => {
+      if (current.current === next) setState("kept");
+    });
   }
 
   async function send() {
@@ -60,5 +66,5 @@ export function useNoteSave(note: StoredNote, draft: EditDraft | null) {
 
   const saver = useDraft<EditDraft>(note.path, () => void send());
 
-  return { tags, update };
+  return { tags, state, update };
 }

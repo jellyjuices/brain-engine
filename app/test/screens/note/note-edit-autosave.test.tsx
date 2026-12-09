@@ -7,6 +7,16 @@ import { list, remove } from "@/lib/sync/outbox.ts";
 import { NoteEdit } from "@/screens/note/note-edit.tsx";
 import { fakeTimeouts, fixture, unlockTestVault } from "../../helpers.ts";
 import { typeMore } from "../../live-box.ts";
+import userEvent from "@testing-library/user-event";
+import { go } from "@/lib/platform/router.ts";
+import { noteHref } from "@/lib/notes/model.ts";
+import { copy } from "@/content/index.ts";
+
+vi.mock("@/lib/platform/router.ts", async (original) => ({
+  ...(await original<object>()),
+  go: vi.fn(),
+  back: vi.fn(),
+}));
 
 const FITNESS = { ...fixture()[0]!, body: "Sample text three times a week." };
 const SAM = { ...fixture()[2]!, body: "Sample fact." };
@@ -42,9 +52,32 @@ async function editWith(text: string, note = FITNESS) {
 }
 
 describe("note edit autosave", () => {
-  it("has no save or cancel button", () => {
+  it("has a Done button and no save or cancel button", async () => {
     render(<NoteEdit note={FITNESS} />);
-    expect(screen.queryByRole("button", { name: /Save|Cancel/ })).toBeNull();
+    expect([
+      (await screen.findByRole("button", { name: copy.common.done })).textContent,
+      screen.queryByRole("button", { name: /Save|Cancel/ }),
+    ]).toEqual([copy.common.done, null]);
+  });
+
+  it("Done leaves the editor", async () => {
+    const user = userEvent.setup({ delay: null });
+    const view = await editWith(" More text on Sunday.");
+    await user.click(screen.getByRole("button", { name: copy.common.done }));
+    expect(go).toHaveBeenCalledWith(noteHref(FITNESS.path));
+    view.unmount();
+  });
+
+  it("the header says Saving while you type, then Saved on this device", async () => {
+    fakeTimeouts();
+    await editWith(" More text on Sunday.");
+    const saving = screen.getByText(copy.notes.saveState.saving).textContent;
+    await vi.advanceTimersByTimeAsync(DRAFT_MS);
+    vi.useRealTimers();
+    expect([saving, (await screen.findByText(copy.notes.saveState.kept)).textContent]).toEqual([
+      copy.notes.saveState.saving,
+      copy.notes.saveState.kept,
+    ]);
   });
 
   it("keeps the edit on the phone after a pause", async () => {

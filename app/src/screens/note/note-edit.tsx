@@ -23,12 +23,7 @@ export function NoteEdit({ note: opened }: { note: StoredNote }) {
     else go(noteHref(note.path));
   }
 
-  return (
-    <>
-      <PageHeader title={note.title} kicker={copy.common.edit} onBack={close} />
-      {notes && draft !== undefined && (
-        <NoteEditor note={note} notes={notes} draft={draft} onClose={close} />
-      )}
-    </>
-  );
+  if (notes && draft !== undefined)
+    return <NoteEditor note={note} notes={notes} draft={draft} onClose={close} />;
+  return <PageHeader title={note.title} kicker={copy.common.edit} onBack={close} />;
 }

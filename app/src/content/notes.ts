@@ -1,5 +1,10 @@
 export const notes = {
   editNote: "Edit note",
+  saveState: {
+    open: "Edit",
+    saving: "Saving…",
+    kept: "Saved on this device",
+  },
   insertDate: "Date",
   insertTodo: "To-do",
   mentionList: "Subjects and dates",

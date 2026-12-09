@@ -9,9 +9,12 @@ export function useDraft<T>(id: string, onLeave: () => void) {
     onLeave();
   });
   return {
-    keep(value: T) {
+    keep(value: T, onKept?: () => void) {
       window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => void storeDraft(id, value), DRAFT_MS);
+      timer.current = window.setTimeout(
+        () => void storeDraft(id, value).then(() => onKept?.()),
+        DRAFT_MS,
+      );
     },
     drop() {
       window.clearTimeout(timer.current);
