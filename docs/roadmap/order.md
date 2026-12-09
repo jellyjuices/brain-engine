@@ -20,9 +20,8 @@
 
 **Now:** every list sorts with `byDue` in `engine/shared/todos/views.ts`. It runs in `todosRoute` (`engine/src/interface/routes/reads.ts`), `localView` (`app/src/lib/notes/todo-views.ts`) and the goal steps (`engine/src/reports/goals.ts`). `dayList` has its own sort. A token the reader does not know stays in the line as raw text, so an older app keeps a `· priority` token safe.
 
-| # | Step | Size | Needs |
-| --- | --- | --- | --- |
-| O4 | Mock with `design-mock`: the Priority step in the to-do sheet, the row mark, and the choice in the Add panel | Small | owner approves |
-| O5 | App sheet. `todo-priority-step.tsx`, a row in `todo-menu.tsx`, a `priority` Step in `todo-sheet.tsx`, a `priority` Decision in `local-edit.ts`, and the queued write in `writes.ts`. Words go in `app/src/content/todo.ts` | Medium | O3, O4 |
-| O6 | App row. Add a real `priority` prop to `TodoRowMeta` and show the mark (the mock places it through a portal). Check the offline order matches the server | Small | O4 |
-| O7 | Add. `/api/inbox` and `/api/add` take `priority` and write it with `newTodoLine`. The Add panel gets the approved choice | Medium | O1, O4 |
+| #   | Step                                                                                                                                                                                                                                                    | Size   | Needs |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----- |
+| O5  | App sheet, as mock `Mocks/Priority` A1. `todo-priority-step.tsx`, a row in `todo-menu.tsx`, a `priority` Step in `todo-sheet.tsx`, a `priority` Decision in `local-edit.ts`, and the queued write in `writes.ts`. Words go in `app/src/content/todo.ts` | Medium | O3    |
+| O6  | App row. Add a real `priority` prop to `TodoRowMeta` and show the mark (the mock places it through a portal). Check the offline order matches the server                                                                                                | Small  | none  |
+| O7  | Add. `/api/inbox` and `/api/add` take `priority` and write it with `newTodoLine`. The Add panel gets the owner's pick, mock `Mocks/Priority in Add` B1: a button opens a drawer, the pick shows as a chip                                               | Medium | O1    |

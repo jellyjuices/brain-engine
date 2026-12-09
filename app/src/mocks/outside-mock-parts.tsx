@@ -23,7 +23,14 @@ import { todayIso } from "@/lib/notes/model.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
 import { copy } from "@/content/index.ts";
 import { MockFrame } from "./resource-mock-frame.tsx";
-import { LINKS, SUBJECT, fromLabel, readLabel, type OutsideLink } from "./outside-mock-data.ts";
+import {
+  LINKS,
+  SUBJECT,
+  fromLabel,
+  keyLabel,
+  readLabel,
+  type OutsideLink,
+} from "./outside-mock-data.ts";
 
 export type ChipSlot = "from" | "tag" | "none";
 
@@ -40,11 +47,10 @@ function linkRows(link: OutsideLink, finish: (id: string | null) => void): MenuI
           {
             id: "again",
             icon: ArrowClockwiseIcon,
-            title: "Read again",
-            sub: readLabel(link),
+            title: `Refresh · ${link.read}`,
             onClick: () => {
               finish("again");
-              toast(`The helper reads “${link.title}” again`);
+              toast(`Refreshing “${link.title}”`);
             },
           },
         ]
@@ -103,10 +109,11 @@ function openLinkSheet(link: OutsideLink) {
 
 function OutsideTodo({ link, slot }: { link: OutsideLink; slot: ChipSlot }) {
   const from = fromLabel(link);
-  const muted = link.read ? undefined : "Not read";
+  const muted = keyLabel(link);
   return (
     <TodoRow
       title={link.line}
+      linksFrom={SUBJECT.path}
       tag={slot === "tag" ? (from ?? SUBJECT.title) : SUBJECT.title}
       from={slot === "from" ? [from, muted].filter(Boolean).join(" · ") || undefined : muted}
       start={<Checkbox label={link.line} onCheckedChange={() => {}} />}

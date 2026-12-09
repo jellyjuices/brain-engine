@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
 import type { Icon } from "@phosphor-icons/react";
-import { ArrowBendUpLeftIcon, TargetIcon, UsersIcon } from "@phosphor-icons/react";
+import { ArrowBendDownRightIcon, TargetIcon, UsersIcon } from "@phosphor-icons/react";
 import { AreaIndicator } from "../area-indicator/area-indicator.tsx";
 import { Chip } from "../chip/chip.tsx";
 import { WhenChip } from "../when-chip/when-chip.tsx";
@@ -78,7 +78,7 @@ export function TodoRowMeta({
       )}
       {check && <Chip label={checkLabel} variant="check" disabled={disabled} />}
       {from && (
-        <Extra glyph={ArrowBendUpLeftIcon} hidden={markLabels?.from}>
+        <Extra glyph={ArrowBendDownRightIcon} hidden={markLabels?.from}>
           {from}
         </Extra>
       )}

@@ -1,7 +1,7 @@
 import { LinkText } from "@/components/link-text/link-text.tsx";
 import styles from "./timeline-entry.module.css";
 import clsx from "clsx";
-import { ArrowBendUpLeftIcon } from "@phosphor-icons/react";
+import { ArrowBendDownRightIcon } from "@phosphor-icons/react";
 import { AreaIndicator } from "../area-indicator/area-indicator.tsx";
 
 export type TimelineEntryProps = {
@@ -39,7 +39,7 @@ export const TimelineEntry = (props: TimelineEntryProps) => {
           <>
             <span aria-hidden> · </span>
             <span className={styles.about}>
-              <ArrowBendUpLeftIcon aria-hidden className={styles.glyph} />
+              <ArrowBendDownRightIcon aria-hidden className={styles.glyph} />
               {from}
             </span>
           </>

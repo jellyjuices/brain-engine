@@ -70,6 +70,12 @@ export function fromLabel(link: OutsideLink): string | undefined {
   return KNOWN.has(link.tool) ? `From ${link.tool}` : undefined;
 }
 
+export function keyLabel(link: OutsideLink): string | undefined {
+  if (link.read || !KNOWN.has(link.tool)) return undefined;
+  return `Needs a ${link.tool} key to read`;
+}
+
 export function readLabel(link: OutsideLink): string {
-  return link.read ? `Read ${link.read}` : "Not read";
+  if (link.read) return link.read;
+  return keyLabel(link) ?? "Web page";
 }

@@ -19,11 +19,11 @@ export const A2FromChip: Story = {
   render: () => <TodoList slot="tag" links={[FIGMA, MEET]} />,
 };
 export const B1NotRead: Story = {
-  name: "B1 Not read",
+  name: "B1 Needs a key",
   render: () => <TodoList slot="from" links={[FIGMA, SLACK, PLAIN]} />,
 };
 export const C1ReadAgain: Story = {
-  name: "C1 Read again: tap a line",
+  name: "C1 Refresh: tap a line",
   render: () => <TodoList slot="from" links={[FIGMA, SLACK]} />,
 };
 export const D1OutsideLinks: Story = {

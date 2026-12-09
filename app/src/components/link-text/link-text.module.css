@@ -1,17 +1,9 @@
 .link {
-  position: relative;
-  z-index: 1;
   padding: 0 var(--space-2xs);
+  border-radius: var(--radius-sm);
+  background: var(--background-accent-soft);
   color: var(--text-accent);
   text-decoration: none;
   overflow-wrap: anywhere;
-}
-
-.link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-sm);
-  background: var(--background-accent-soft);
-  pointer-events: none;
+  box-decoration-break: clone;
 }
