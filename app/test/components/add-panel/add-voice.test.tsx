@@ -6,6 +6,7 @@ import { AddPanel } from "@/components/add-panel/add-panel.tsx";
 import { clearToasts } from "@/components/toast/toast-store.ts";
 import { Toasts } from "@/components/toast/toasts.tsx";
 import { editableText } from "@/lib/platform/editable.ts";
+import { clearStore } from "@/lib/storage/store.ts";
 import { list } from "@/lib/sync/outbox.ts";
 import { unlockTestVault } from "../../helpers.ts";
 import { SAID, fakeMic, fakeServer, headerOf, type FakeServer } from "../../voice-fakes.ts";
@@ -13,7 +14,10 @@ import { SAID, fakeMic, fakeServer, headerOf, type FakeServer } from "../../voic
 vi.mock("@/lib/platform/router.ts", () => ({ go: vi.fn(), navigate: vi.fn() }));
 
 beforeAll(unlockTestVault);
-beforeEach(() => localStorage.clear());
+beforeEach(async () => {
+  localStorage.clear();
+  await clearStore();
+});
 afterEach(() => {
   cleanup();
   clearToasts();
