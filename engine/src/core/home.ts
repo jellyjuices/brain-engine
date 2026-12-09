@@ -2,12 +2,15 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-function configDir(): string {
+export function configDir(): string {
   return expandHome(process.env.BRAIN_CONFIG || join(homedir(), ".config", "brain"));
 }
 
 export function configValue(key: string): string | undefined {
-  const file = join(configDir(), "env");
+  return envFileValue(join(configDir(), "env"), key);
+}
+
+export function envFileValue(file: string, key: string): string | undefined {
   if (!existsSync(file)) return undefined;
   const line = readFileSync(file, "utf8")
     .split("\n")

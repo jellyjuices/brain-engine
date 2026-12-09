@@ -13,7 +13,7 @@ export type {
   QueueGroupsResponse,
 } from "../../shared/groups/index.ts";
 
-const JOB_KINDS = ["split", "enrich", "questions", "intake_summary"] as const;
+const JOB_KINDS = ["split", "enrich", "questions", "intake_summary", "pull"] as const;
 export type JobKind = (typeof JOB_KINDS)[number];
 export type JobState = "waiting" | "working" | "done" | "failed";
 
@@ -41,6 +41,8 @@ export interface Job {
   care?: boolean;
   closed?: string;
   goal_ideas?: string[];
+  url?: string;
+  line?: string;
 }
 
 export interface JobsResponse {
