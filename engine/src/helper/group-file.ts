@@ -15,7 +15,7 @@ function whenPatch(word: string | undefined): TodoPatch {
   return { due: when.due ?? today() };
 }
 
-function linkBack(into: string, source: Note): string {
+export function linkBack(into: string, source: Note): string {
   return `[${oneLine(titleOf(source)).replace(/[[\]]/g, "")}](${posix.relative(posix.dirname(into), source.path)})`;
 }
 

@@ -8,6 +8,8 @@ import type { Proposal } from "./group.ts";
 import { runEnrich } from "./enrich.ts";
 import { closeEmpty } from "./keep.ts";
 import { type Plan, writePlan } from "./plan.ts";
+import { runPull } from "./pull.ts";
+import { PullError } from "./pull-mcp.ts";
 import { runQuestions } from "./questions.ts";
 import { HelperError, REASONS, unload } from "./runner.ts";
 import { runSplit } from "./split.ts";
@@ -16,7 +18,7 @@ import { runSummary } from "./summary.ts";
 
 export type KindRun = (root: string, job: Job, signal: AbortSignal) => Promise<Plan | Proposal>;
 
-export const KINDS: Record<JobKind, KindRun> = { split: runSplit, enrich: runEnrich, questions: runQuestions, intake_summary: runSummary };
+export const KINDS: Record<JobKind, KindRun> = { split: runSplit, enrich: runEnrich, questions: runQuestions, intake_summary: runSummary, pull: runPull };
 
 interface Worker {
   started: boolean;
@@ -52,7 +54,7 @@ function stillAsked(root: string, job: Job): boolean {
 }
 
 function reasonOf(e: unknown): string {
-  if (e instanceof HelperError) return e.message;
+  if (e instanceof HelperError || e instanceof PullError) return e.message;
   return "Something went wrong.";
 }
 

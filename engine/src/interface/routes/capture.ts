@@ -8,6 +8,7 @@ import { loadAll } from "../../core/files.ts";
 import { cachedGuess } from "../../sort/guess-cache.ts";
 import { helperConfig } from "../../helper/config.ts";
 import { withGroups } from "../../helper/groups.ts";
+import { jobsForLinks } from "../../helper/queue.ts";
 import type { Embedder } from "../../core/embed.ts";
 import { folderOf, type Note, str } from "../../core/notes.ts";
 import { isOwnerWriter } from "../../core/owner.ts";
@@ -71,6 +72,7 @@ async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
   const holdIt = hold && !kind && !hasTagAndWhen(item);
   const guess = holdIt ? undefined : await guessItem(c.root, item, await routeEmbedder(c.root));
   const { saved, path } = afterWrite(c.root, () => saveItem(c.root, item, guess, holdIt));
+  jobsForLinks(c.root, path, t);
   clearDraft(c.root, c.body.draft_id);
   return { path, client_id: clientId, saved };
 }
