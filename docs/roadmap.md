@@ -11,7 +11,7 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4                  | Waits on C                                   |
 | [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E11, E16            | E11 waits on U6. E16 waits on I              |
 | [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I3, I4, I7          | The I3 mock waits for the owner's check      |
-| [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3 to Q7, Q9, Q10   | The Q3 mock waits for the owner's check      |
+| [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3 to Q7, Q9, Q10   | The Q3 mock round 2 waits for the owner      |
 | [O: To-do order](roadmap/order.md)           | The owner gives a to-do a priority, and lists sort by it as well as by date                                                     | O5 to O7            | Mock approved (B1). O6 and O7 are ready      |
 | [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X6, X12             | Mock approved (A1). X6 ready. X12 needs keys |
 | [W: Voice](roadmap/voice.md)                 | The owner speaks into Hex or the app's mic, and the words become a journal entry                                                | W6, W7              | The W6 mock waits for the owner's check      |
@@ -24,7 +24,7 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. Sent: the Q3 mock round 2 (Find, Ask page, Timeline). Ready: X6, O6, O7. H10 waits on the owner: `.claude/settings.json` blocks agent edits to `ops/go-live.sh`.
+1. Sent: X6, O7. Ready after X6: O6 (both touch the to-do row). H10 waits on the owner: `.claude/settings.json` blocks agent edits to `ops/go-live.sh`.
 2. The owner checks the mocks in Storybook: Mocks/Ask (Q3, round 2), Mocks/Voice (W6), Mocks/Resource (I3). Then the rest of I, Q and W.
 3. X12 when the owner has real keys. The W6 mock, then W7. Then U1 to U5. U7, edit rethought, whenever the owner opens it with an agent. R1 on the owner's go. R4 after owner task A.
 4. N, after the owner answers B. U6, goals rethought, last. Then V2.

@@ -9,14 +9,16 @@
 
 ## Outcomes
 
-1. A word search shows matching notes and to-dos in under a second.
+1. Find is a quick search first. A word search shows matching notes and to-dos in under a second. The results do not move when an answer comes.
 2. Search also finds entries that mean the same thing in other words. Words and meaning work together in one list.
-3. A plain question ("when is Sam's party?") gets a short answer at the top, with links to its sources.
-   When the search names a subject, such as a person, that subject's card comes first. The answer comes below it.
-4. To-do results can be ticked from the result list.
-5. Find works anywhere, offline too, even when the home server cannot be reached.
-6. Before and while the owner types, Find offers smart suggestions: recent items, likely subjects, likely kinds.
-7. With no model, a question shows what the notes say: the subject card first, then the dated lines that match, newest first.
+3. A plain question ("when is Sam's party?") gets a short answer in large type, right under the results, then the notes it came from. A query that ends in "?" starts the answer by itself.
+   When the search names a subject, such as a person, that subject's card comes first.
+4. An Ask page, reached from Find and Brain, takes any question and gives the same answer.
+5. A subject's timeline lists every dated line about it, newest first. It opens from a person's page and from Find.
+6. To-do results can be ticked from the result list.
+7. Find works anywhere, offline too, even when the home server cannot be reached.
+8. Before and while the owner types, Find offers smart suggestions: recent items, likely subjects, likely kinds.
+9. With no model, a question shows what the notes say: the subject card first, then the dated lines that match, newest first.
 
 ## User
 
@@ -34,4 +36,4 @@ The owner, when they need one fact fast, often on a small screen and away from h
 - The device fetches the model on its own, the first time it is on Wi-Fi. Until it loads, word search still works.
 - The app installs to the home screen of a device. It asks the browser for lasting storage, so the browser does not clear it.
 - No AI service is needed for search.
-- A plain question always gets the lines it matched, each linked to its note and line. The local model add-on, when on, adds one short answer on the owner's tap, with each claim linked to a line it used. It never runs by itself. With it off, a Claude chat the owner starts can answer the same question.
+- A plain question always gets the lines it matched, each linked to its note and line. The local model add-on, when on, adds one short answer when the owner taps "Get an answer", asks on the Ask page, or types a query that ends in "?". Each claim links to a line it used. A plain word search never calls the model. With it off, a Claude chat the owner starts can answer the same question.
