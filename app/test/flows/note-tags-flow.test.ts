@@ -74,7 +74,7 @@ describe("openNoteOptions menu answers", () => {
   it.each([
     ["edit", openEditor, [shed.path]],
     ["add", requestAdd, [{ into: shed.path }]],
-    ["delete", deleteNote, [shed]],
+    ["delete", deleteNote, [shed, true]],
   ])("the %s answer calls its action", async (kind, action, args) => {
     noteOptionsSheet.mockResolvedValue({ kind });
 

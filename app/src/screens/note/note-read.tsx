@@ -25,7 +25,7 @@ import { FileBody } from "./file-body.tsx";
 import { FileResults } from "./file-results.tsx";
 import { isFileNote } from "@/lib/notes/file-results.ts";
 import { NoteConflict } from "./note-conflict.tsx";
-import { NoteMissing } from "./note-missing.tsx";
+import { NoteAbsent } from "./note-absent.tsx";
 import { NoteLoading } from "./note-loading.tsx";
 import { useNoteStatus } from "./use-note-status.ts";
 import { copy } from "@/content/index.ts";
@@ -41,7 +41,7 @@ export function NoteRead({ path }: { path: string }) {
 
   if (!notes || !status.loaded) return <NoteLoading />;
   const note = notes.find((n) => n.path === path);
-  if (!note) return <NoteMissing path={path} />;
+  if (!note) return <NoteAbsent path={path} />;
   if (status.conflict) return <NoteConflict note={note} conflict={status.conflict} />;
 
   const goals = goalsLoaded.kind === "ready" ? goalsLoaded.data : [];

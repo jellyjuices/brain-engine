@@ -23,5 +23,5 @@ export async function openNoteOptions(note: StoredNote): Promise<void> {
   if (result.kind === "edit") openEditor(note.path);
   if (result.kind === "add") requestAdd({ into: note.path });
   if (result.kind === "tags") await tagNoteTo(note, result.picked);
-  if (result.kind === "delete" && (await deleteNote(note))) back();
+  if (result.kind === "delete" && (await deleteNote(note, true))) back();
 }
