@@ -10,6 +10,7 @@ export const common = {
   done: "Done",
   edit: "Edit",
   undo: "Undo",
+  current: "Current",
   nothingFound: "No matches",
   optional: "(optional)",
   pickDay: "Pick a day",

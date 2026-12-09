@@ -58,12 +58,8 @@ describe("the Priority step", () => {
     await user.click(screen.getByRole("button", { name: /^Priority/ }));
     const rows = screen
       .getAllByRole("button")
-      .filter((b) => /^(High|Normal|Low)$/.test(b.textContent));
-    expect(rows.map((b) => [b.textContent, b.querySelector("svg") !== null])).toEqual([
-      ["High", true],
-      ["Normal", false],
-      ["Low", false],
-    ]);
+      .filter((b) => /^(High|Normal|Low)(Current)?$/.test(b.textContent));
+    expect(rows.map((b) => b.textContent)).toEqual(["HighCurrent", "Normal", "Low"]);
   });
 
   it("the back arrow returns to the menu", async () => {
@@ -81,7 +77,7 @@ describe("the Priority step", () => {
   ])("tapping %s closes the sheet with that level", async (name, level) => {
     const { user, finish } = open(stakes);
     await user.click(screen.getByRole("button", { name: /^Priority/ }));
-    await user.click(screen.getByRole("button", { name }));
+    await user.click(screen.getByRole("button", { name: new RegExp(`^${name}`) }));
     expect(finish.mock.calls).toEqual([[{ kind: "priority", level }]]);
   });
 });
