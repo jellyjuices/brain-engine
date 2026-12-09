@@ -13,6 +13,7 @@ import type { Finish } from "@/components/sheet/open-sheet.tsx";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
 import { outsideItems } from "@/components/outside/outside-items.ts";
 import { useOutsideLink } from "@/components/outside/use-outside-link.ts";
+import { PRIORITY_ICON } from "@/lib/notes/priority.ts";
 import type { TodoRef } from "@/lib/sync/local-edit.ts";
 import type { SheetResult, Step } from "./todo-sheet.tsx";
 import { TodoSheetHeader } from "./todo-sheet-header.tsx";
@@ -51,6 +52,14 @@ export function TodoMenu({ todo, now, finish, show }: TodoStepProps) {
               title: copy.todo.setDate,
               chevron: true,
               onClick: () => show("day"),
+            },
+            isTodo && {
+              id: "priority",
+              icon: PRIORITY_ICON,
+              title: copy.priority.title,
+              sub: copy.priority[todo.priority ?? "normal"],
+              chevron: true,
+              onClick: () => show("priority"),
             },
             isTodo && {
               id: "edit",

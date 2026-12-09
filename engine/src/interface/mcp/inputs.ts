@@ -12,7 +12,7 @@ interface Journal { date: string; text: string; about?: string; title?: string; 
 interface Subject { type: string; name: string }
 interface TextFile { title: string; text: string }
 interface Birthday { path: string; birthday: string }
-interface TodoWords { ref: string; text: string }
+interface TodoWords { ref: string; text?: string; priority?: "high" | "normal" | "low" }
 interface IntakeSave { lens: string; question: string; line: string; by?: string; raw?: string }
 
 const REF = "A to-do ref from todos or today.";
@@ -57,7 +57,11 @@ export const INPUTS: Record<string, Input> = {
   done: obj<DoneRequest>({ ref: req(str(REF)), happened: str("What happened."), follow_up: str("The next to-do.") }),
   move: obj<MoveRequest>({ ref: req(str(REF)), when: req(str(WHEN)), who: str("Who it waits on."), what: str() }),
   delete_todo: obj<DeleteTodoRequest>({ ref: req(str(REF)), why: str() }),
-  edit_todo: obj<TodoWords>({ ref: req(str(REF)), text: req(str("The new words, with no date or tags.")) }),
+  edit_todo: obj<TodoWords>({
+    ref: req(str(REF)),
+    text: str("The new words, with no date or tags."),
+    priority: oneOf(["high", "normal", "low"], "The priority. normal removes it."),
+  }),
   reopen: obj<{ ref: string }>({ ref: req(str(REF)) }),
   fix_file_names: obj<{ write?: boolean }>({ write: bool("true changes the files. Without it, only the plan comes back.") }),
   skip: obj<{ ref: string }>({ ref: req(str(REF)) }),

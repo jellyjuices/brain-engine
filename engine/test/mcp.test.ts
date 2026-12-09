@@ -113,3 +113,15 @@ test("T4: a too-large result is cut at 4 KB with a note to narrow the query", ()
   assert.equal(text.endsWith(CUT_NOTE), true, `missing ${CUT_NOTE}`);
   assert.equal(capText({ small: true }), `{"small":true}`);
 }));
+
+test("O5: edit_todo sets a priority with no text, and normal removes it", () => withApi(async (a) => {
+  const agent = issueAgentToken(a.agentFile);
+  const ref = "projects/garden-shed.md::Pick a roof colour";
+  const call = (priority: string) => rpc(a, { id: 1, method: "tools/call", params: { name: "edit_todo", arguments: { ref, priority } } }, agent);
+  const shed = () => readFileSync(join(a.root, "projects/garden-shed.md"), "utf8");
+  assert.equal((await call("high")).data.result.isError, false);
+  assert.match(shed(), /- \[ \] Pick a roof colour · priority high/);
+  assert.equal((await call("normal")).data.result.isError, false);
+  assert.doesNotMatch(shed(), /priority/);
+  assert.equal((await call("top")).data.result.isError, true);
+}));
