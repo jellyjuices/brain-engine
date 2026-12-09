@@ -17,6 +17,16 @@ describe("TodoRow", () => {
     expect((container.firstChild as HTMLElement).className).toMatch(/secondary/);
   });
 
+  it("shows a link in brackets as a short link that opens the site", () => {
+    const url = "https://www.figma.com/board/5lyH4GW?node-id=254-865";
+    render(<TodoRow title={`Sort the board in Figma (${url})`} onOpen={vi.fn()} />);
+    const link = screen.getByRole("link", { name: "figma.com/board/…" });
+    expect([link.getAttribute("href"), link.parentElement?.textContent]).toEqual([
+      url,
+      "Sort the board in Figma figma.com/board/…",
+    ]);
+  });
+
   it("offers Do now and Delete in the trays and runs them", async () => {
     const onNow = vi.fn();
     const onDelete = vi.fn();

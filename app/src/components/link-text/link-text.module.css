@@ -1,4 +1,7 @@
 .link {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--space-2xs);
   color: var(--text-accent);
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -6,12 +9,9 @@
 
 .link::after {
   content: "";
-  display: inline-block;
-  width: var(--space-xs);
-  height: var(--space-xs);
-  margin-left: var(--space-2xs);
-  vertical-align: middle;
-  border-radius: 50%;
-  background: var(--status-done);
-  box-shadow: 0 0 var(--space-xs) var(--status-done);
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  background: var(--background-accent-soft);
+  pointer-events: none;
 }

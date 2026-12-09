@@ -1,3 +1,4 @@
+import { LinkText } from "@/components/link-text/link-text.tsx";
 import styles from "./timeline-entry.module.css";
 import clsx from "clsx";
 import { ArrowBendUpLeftIcon } from "@phosphor-icons/react";
@@ -49,7 +50,9 @@ export const TimelineEntry = (props: TimelineEntryProps) => {
           {body}
         </button>
       ) : (
-        <p className={styles.text}>{body}</p>
+        <p className={styles.text}>
+          <LinkText text={body} inert={!!onOpen} />
+        </p>
       )}
       {before && <p className={styles.beforeText}>{before}</p>}
     </div>

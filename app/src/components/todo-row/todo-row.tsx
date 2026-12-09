@@ -149,20 +149,18 @@ export function TodoRow(props: TodoRowProps) {
       >
         {start && <span className={styles.start}>{start}</span>}
         <div className={styles.body}>
-          {onOpen ? (
+          {onOpen && (
             <button
               type="button"
-              className={clsx(styles.title, styles.open)}
+              className={styles.open}
+              aria-label={title}
               onClick={onOpen}
               disabled={disabled}
-            >
-              <LinkText text={title} inert />
-            </button>
-          ) : (
-            <span className={styles.title}>
-              <LinkText text={title} />
-            </span>
+            />
           )}
+          <span className={styles.title}>
+            <LinkText text={title} />
+          </span>
           {hasMeta(props) && <TodoRowMeta {...props} />}
         </div>
       </div>

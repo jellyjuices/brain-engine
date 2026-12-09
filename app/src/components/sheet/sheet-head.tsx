@@ -1,6 +1,7 @@
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
+import { LinkText } from "@/components/link-text/link-text.tsx";
 import { copy } from "@/content/index.ts";
 import styles from "./sheet-head.module.css";
 
@@ -27,8 +28,14 @@ export function SheetHead({ title, context, quote, onBack }: SheetHeadProps) {
           {context}
         </div>
       )}
-      <h2 className={styles.title}>{title}</h2>
-      {quote && <p className={styles.quote}>{quote}</p>}
+      <h2 className={styles.title}>
+        <LinkText text={title} />
+      </h2>
+      {quote && (
+        <p className={styles.quote}>
+          <LinkText text={quote} />
+        </p>
+      )}
     </div>
   );
 }

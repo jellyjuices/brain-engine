@@ -1,3 +1,4 @@
+import { LinkText } from "@/components/link-text/link-text.tsx";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import type { MouseEvent, ReactNode } from "react";
 import clsx from "clsx";
@@ -60,7 +61,13 @@ export function ListRow({
         </span>
       )}
       <span className={styles.main}>
-        <span className={clsx(styles.title, clamp && styles.clamp)}>{title}</span>
+        <span className={clsx(styles.title, clamp && styles.clamp)}>
+          {typeof title === "string" ? (
+            <LinkText text={title} inert={!!(href || onClick)} />
+          ) : (
+            title
+          )}
+        </span>
         {sub && <span className={styles.sub}>{sub}</span>}
       </span>
       <ListRowEnd end={end} mark={mark} busy={busy} chevron={chevron} />
