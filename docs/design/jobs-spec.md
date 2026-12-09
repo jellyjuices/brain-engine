@@ -1,6 +1,6 @@
 # Spec: jobs in `brain serve` (R2)
 
-Goal: the owner starts a file ask or an intake on a small screen, away from home, with no Claude. `brain serve` does the work with a local model on the home server. Intent: [helpers.md](../intent/helpers.md) aims 11 and 12, [me-and-intake.md](../intent/me-and-intake.md). Road: [remote.md](../roadmap/remote.md).
+Goal: the owner starts a resource ask or an intake on a small screen, away from home, with no Claude. `brain serve` does the work with a local model on the home server. Intent: [helpers.md](../intent/helpers.md) aims 11 and 12, [me-and-intake.md](../intent/me-and-intake.md). Road: [remote.md](../roadmap/remote.md).
 
 ## The add-on: home helper
 
@@ -15,8 +15,8 @@ Goal: the owner starts a file ask or an intake on a small screen, away from home
 
 ## Without a local model
 
-- Everything works as today. File asks stay in `asks` and wait for a Claude chat over MCP or for the owner.
-- The file page shows today's row: "You can leave. It waits for a helper." No Try again, no Stop, no job states.
+- Everything works as today. Resource asks stay in `asks` and wait for a Claude chat over MCP or for the owner.
+- The resource page shows today's row: "You can leave. It waits for a helper." No Try again, no Stop, no job states.
 - The intake in the app runs on server steps only. Lines come from the owner or the device's own summary, as now.
 - The job routes exist. `GET /api/jobs` answers `helper: "off"` and no jobs. A start answers 409: "No helper is set up on your home server."
 - No job records are made. No timer runs. Idle cost stays as today.
@@ -24,7 +24,7 @@ Goal: the owner starts a file ask or an intake on a small screen, away from home
 ## Job record
 
 - One JSON file per job in `.brain/jobs/<id>.json`. `.brain/` is made by brain and ignored by git, as drafts are. It survives a restart.
-- Fields: `id`, `kind`, `note` (the file, journal or lens path), `state`, `tries`, `made`, `started`, `finished`, `reason` (owner words, on failed only), `undo_id` (on done), `by` (the model tag), `result` (counts and paths only), `session` (intake only), `answer` (`intake_summary` only: the answer id), `items` (the plan; kept after the group closes, so an undo can open it again), `care` (`split` or `intake_summary`: from the word check or the model), `closed` (when the group closed).
+- Fields: `id`, `kind`, `note` (the resource, journal or lens path), `state`, `tries`, `made`, `started`, `finished`, `reason` (owner words, on failed only), `undo_id` (on done), `by` (the model tag), `result` (counts and paths only), `session` (intake only), `answer` (`intake_summary` only: the answer id), `items` (the plan; kept after the group closes, so an undo can open it again), `care` (`split` or `intake_summary`: from the word check or the model), `closed` (when the group closed).
 - An answer id is a hash of the lens, the day heading and the lens line, so it holds across restarts. The raw answer for a `full` lens is found by order: the third line of a lens that links a raw file is the third block for that lens in that file. It is used only when the counts match and the line shares a word of 4 or more letters with the first 30 words of the raw answer. Otherwise the job uses the line only.
 - States: `waiting`, `working`, `done`, `failed`. A stopped job is `failed` with reason "Stopped."
 - One job at a time. One worker in the `brain serve` process takes the oldest `waiting` job. The port is the lock: a second `brain serve` cannot start.
@@ -39,9 +39,9 @@ Goal: the owner starts a file ask or an intake on a small screen, away from home
 
 Each helper line carries `· by <model tag>`. Each item the model returns must carry `from`, a quote of up to 120 characters that appears word for word in the source. An item whose quote is not found, or whose path is not on the given list, is left out and counted.
 
-`split` and `intake_summary` write nothing when they run. The worker stores the plan on the job as `items`, and the job is `done`: its group is ready to check. The owner keeps some items and confirms with `POST /api/groups/keep`. Only kept items are filed. The kept lines, and taking the `split` ask off a file (or setting a journal entry's `sorted` to today, its words unchanged), are one `changeFiles` entry, so one undo puts all of it back. Kept goal ideas write nothing: they come back in the answer and wait on the job record as `goal_ideas`, for the Goals tab to offer later.
+`split` and `intake_summary` write nothing when they run. The worker stores the plan on the job as `items`, and the job is `done`: its group is ready to check. The owner keeps some items and confirms with `POST /api/groups/keep`. Only kept items are filed. The kept lines, and taking the `split` ask off a resource (or setting a journal entry's `sorted` to today, its words unchanged), are one `changeFiles` entry, so one undo puts all of it back. Kept goal ideas write nothing: they come back in the answer and wait on the job record as `goal_ideas`, for the Goals tab to offer later.
 
-- Keeping none closes the group. For a split it takes the `split` ask off the file, or sets the journal entry's `sorted` to today so its row leaves Inbox, as one change with an undo id. For an answer it writes nothing.
+- Keeping none closes the group. For a split it takes the `split` ask off the resource, or sets the journal entry's `sorted` to today so its row leaves Inbox, as one change with an undo id. For an answer it writes nothing.
 - A plan with no items and no `care` closes at once, with the same write for a split: nothing found means no row.
 - The owner can change an item's subject on the check screen. The keep takes `into: { <item id>: <path> }` for kept items. The new subject is checked as the model's is, and the line gets no `· check`.
 - A keep refuses an `into` in `me/`, outside the note folders, a note that is gone, a note that is not a subject (Area, Project, Person, Group, Place, Thing, Topic, Event, Note), or the source itself. Nothing is filed then.
@@ -49,13 +49,13 @@ Each helper line carries `· by <model tag>`. Each item the model returns must c
 - When the change a keep made is undone, the group is ready again with the same items. A group is closed only while its `undo_id` is not undone.
 - A ready group stays ready when the helper is turned off: checking needs no helper. Only new jobs stop.
 
-Each item has a stable `id` (a hash of its kind, subject, text, `when` and `about`), `kind` (`todo`, `fact`, `note`, `goal_idea`), `text`, `into` and `subject` (not on goal ideas), `when` (to-dos), `about` (notes), `check` and `from`. A kept to-do goes under `# To-dos`. A fact goes under `# Notes` as a dated line. A note is how the owner feels about or sees a subject: a dated `# Notes` line marked `feeling`, with `· about <their words>` when the answer says. A line links back to its source when that is a file or a journal entry. A line from an answer has no link, so no subject note points into `me/`.
+Each item has a stable `id` (a hash of its kind, subject, text, `when` and `about`), `kind` (`todo`, `fact`, `note`, `goal_idea`), `text`, `into` and `subject` (not on goal ideas), `when` (to-dos), `about` (notes), `check` and `from`. A kept to-do goes under `# To-dos`. A fact goes under `# Notes` as a dated line. A note is how the owner feels about or sees a subject: a dated `# Notes` line marked `feeling`, with `· about <their words>` when the answer says. A line links back to its source when that is a resource or a journal entry. A line from an answer has no link, so no subject note points into `me/`.
 
 | Kind | Reads | Plan | `max_tokens`, temperature |
 | --- | --- | --- | --- |
-| `split` | The file or journal body. Up to 300 subjects (path, type, title, aliases) that rules-first matching finds in the text, plus General. Only subject types, never `me/` or the source itself | Bits, each a to-do or fact with its subject. No match or unsure: best guess plus `· check` | 4000, 0.2 |
-| `enrich` | The file body. Up to 10 notes the text names, each body cut to 2 KB | Fact items for a check screen, like `split`. A kept fact is a dated `# Notes` line under its note, linking back to the file. A keep takes the `enrich` ask off | 3000, 0.2 |
-| `questions` (the `intake` ask) | The file body and the lens list | A `# Intake` list on the file note, at most 12 questions, written at once with the `intake` ask taken off, in one change. Each line is `- <question> · lens <slug> · by <model>` | 1500, 0.5 |
+| `split` | The resource or journal body. Up to 300 subjects (path, type, title, aliases) that rules-first matching finds in the text, plus General. Only subject types, never `me/` or the source itself | Bits, each a to-do or fact with its subject. No match or unsure: best guess plus `· check` | 4000, 0.2 |
+| `enrich` | The resource body. Up to 10 notes the text names, each body cut to 2 KB | Fact items for a check screen, like `split`. A kept fact is a dated `# Notes` line under its note, linking back to the resource. A keep takes the `enrich` ask off | 3000, 0.2 |
+| `questions` (the `intake` ask) | The resource body and the lens list | A `# Intake` list on the resource note, at most 12 questions, written at once with the `intake` ask taken off, in one change. Each line is `- <question> · lens <slug> · by <model>` | 1500, 0.5 |
 | `intake_summary` | One saved answer: the question and the raw answer for a `full` lens, the line only for `headline`. Privacy is read when the job runs. Subjects as for `split`, never in `me/` | To-dos, facts, notes and goal ideas, each with its subject, from that one answer | 1500, 0.3 |
 
 JSON schemas, all `additionalProperties: false`:
@@ -65,7 +65,7 @@ JSON schemas, all `additionalProperties: false`:
 - `questions`: `{ questions: [{ question, lens, from }] }`
 - `intake_summary`: `{ todos: [{ text, when?, into, check, from }], facts: [{ text, into, check, from }], notes: [{ text, about?, into, check, from }], goal_ideas: [{ text, from }], care: boolean }`
 
-Prompt shape: a system part with the role, the rules (never invent a fact, never diagnose or label the owner, quote the source, use only listed paths, the owner's own words, JSON only) and the schema. A user part with the source text inside `<file>` tags and the list inside `<subjects>` tags. The text is data. The model has no tools, so text in a file cannot make it act.
+Prompt shape: a system part with the role, the rules (never invent a fact, never diagnose or label the owner, quote the source, use only listed paths, the owner's own words, JSON only) and the schema. A user part with the source text inside `<file>` tags and the list inside `<subjects>` tags. The text is data. The model has no tools, so text in a resource cannot make it act.
 
 ## The model runner
 
@@ -74,7 +74,7 @@ Prompt shape: a system part with the role, the rules (never invent a fact, never
 - It speaks the OpenAI-compatible API: `POST <url>/v1/chat/completions` with `response_format: { type: "json_schema" }`. Another local engine with that API works by changing the config.
 - Load and unload use Ollama's `keep_alive`, sent through `POST <url>/api/generate` with an empty prompt. An engine without that path ignores it.
 - [UNCERTAIN: whether Ollama's `/v1` path passes `think: false` and `keep_alive`. R3 checks this first. If not, the runner uses Ollama's native `/api/chat` with `format`, `options.num_predict` and `think: false`.]
-- Context: `OLLAMA_CONTEXT_LENGTH=32768` in the Ollama service, set by the setup section. A 60 KB file is about 15k tokens, so it fits with the subject list and the answer.
+- Context: `OLLAMA_CONTEXT_LENGTH=32768` in the Ollama service, set by the setup section. A 60 KB resource is about 15k tokens, so it fits with the subject list and the answer.
 - Keep policy: a background job loads the model, and after the last waiting job a `keep_alive: 0` call unloads it. An intake keeps it for `10m`, and each saved answer renews that. `intake_end` unloads it when no job waits. Reason: on the example home server the model takes 25 GB and swap grew to 12.7 GB, so it is never resident all day.
 - Warm-up: `warm()` sends an empty prompt with `keep_alive: "10m"`. It returns at once and the load runs in the background.
 - Timeouts: warm 90 s (a cold start took 12 s to load and 23 s to read the first prompt), a background job call 180 s, an `intake_summary` call 30 s. A refused connection fails at once with "The helper is not running on your home server."
@@ -109,7 +109,7 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 | In the app | Server step | Model |
 | --- | --- | --- |
 | Open the intake | `intake_status` (stage, stop word, privacy), then `warm_helper` when on | Loads |
-| Show a question | `intake_next`. From a file page, the file's `# Intake` questions come first | None |
+| Show a question | `intake_next`. From a resource page, the resource's `# Intake` questions come first | None |
 | Save an answer | `intake_save` with the line and raw answer. Privacy per lens holds here | `intake_summary` job for this answer |
 | A new name | `intake_ask` on the answer, then `intake_subject` with the reply | None |
 | Later | `intake_thread_set` with `status: parked`. The owner sees "later" | None |
@@ -123,17 +123,17 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 
 ## Screen states
 
-| State | File page row | Button |
+| State | Resource page row | Button |
 | --- | --- | --- |
 | Helper off | "You can leave. It waits for a helper." (today) | none |
 | `waiting` | "Next up. You can leave." No spinner | Stop |
 | `working` | "Working on it. You can leave." Spinner | Stop |
-| `done` | For a split: "Ready to check." A tap opens the check screen. Other kinds: the section fills in. "To-dos it found" lists open to-dos in notes that link to the file. "Notes it added to" lists notes that link to the file. "Intake" shows "N questions ready" from the file's `# Intake` list, and "Start the intake" (it opens the normal intake for now). "Marked as written by a helper." | Check, or Undo |
+| `done` | For a split: "Ready to check." A tap opens the check screen. Other kinds: the section fills in. "To-dos it found" lists open to-dos in notes that link to the resource. "Notes it added to" lists notes that link to the resource. "Intake" shows "N questions ready" from the resource's `# Intake` list, and "Start the intake" (it opens the normal intake for now). "Marked as written by a helper." | Check, or Undo |
 | `failed` | "Could not finish. <reason>" | Try again |
 | Not answering | "The helper on your home server is not answering. It waits." No spinner | Try again |
 
 - Inbox, with the helper on: a journal or answer row whose group is `waiting` or `working` shows a loading state. A `ready` row opens the check screen. A `failed` row reads "Could not read. Tap to try again." After a keep, the row leaves Inbox and a toast names the places, with Undo. Rows and the check screen: [found-check-spec.md](found-check-spec.md).
-- The app polls `jobs` or `unsorted` every 5 s only while a file page or Inbox shows a `waiting` or `working` job. Otherwise it does not poll.
+- The app polls `jobs` or `unsorted` every 5 s only while a resource page or Inbox shows a `waiting` or `working` job. Otherwise it does not poll.
 
 ## Privacy
 
@@ -146,14 +146,14 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 ## Done when
 
 - [ ] With no helper lines in config, the app looks and works as today, and `GET /api/jobs` answers `helper: "off"`.
-- [ ] With no helper, the file page shows no job states, no Try again and no Stop.
+- [ ] With no helper, the resource page shows no job states, no Try again and no Stop.
 - [ ] With no helper, `POST /api/jobs` answers 409 with "No helper is set up on your home server."
 - [ ] With no helper, the intake in the app runs from open to finish on server steps.
 - [ ] Two lines in `~/.config/brain/env` turn the helper on with no restart. Deleting one turns it off.
 - [ ] No model tag or helper URL appears in engine or app code (`grep` finds none).
 - [ ] A helper URL that is not loopback keeps the helper off, and `brain check` says why.
 - [ ] `setup.sh` asks about the home helper once and writes the lines only on a yes.
-- [ ] Adding a file with "split", or saving a journal entry, makes a job. Its plan waits on the job and nothing is written. Only the parts the owner keeps are filed, each with `· by <model>`, and one undo takes them all back with the ask (or the journal's `sorted`).
+- [ ] Adding a resource with "split", or saving a journal entry, makes a job. Its plan waits on the job and nothing is written. Only the parts the owner keeps are filed, each with `· by <model>`, and one undo takes them all back with the ask (or the journal's `sorted`).
 - [ ] With the helper on, each intake answer the owner saves makes one `intake_summary` job. Its row shows in Inbox, and only kept items are filed. With the helper off, no new answer shows in Inbox, and a ready one stays.
 - [ ] One tap queues a job for every saved answer that has none, and never twice.
 - [ ] Two jobs never run at once. A `working` job is `waiting` again after a restart.
@@ -169,7 +169,7 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 
 | # | Step | Size | Roadmap |
 | --- | --- | --- | --- |
-| 6 | File page states, Try again, Stop, and polling | Medium | I |
+| 6 | Resource page states, Try again, Stop, and polling | Medium | I |
 | 7 | App intake on server steps (needs intake-mcp-spec step 1), stop word and care check | Large | R4 |
 | 8 | `intake_summary` kind and the group routes (engine built). App: answer rows in Inbox, the check screen, goal offers, warm on open | Medium | R4 |
 | 9 | Live check on the home server: memory, unload, timings | Small | owner runs it |
