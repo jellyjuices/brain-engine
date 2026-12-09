@@ -452,7 +452,7 @@
       "decision": "One shared store (`lib/sync/live-state.ts`) holds the notes, the outbox and the sent adds. `useNotes`, `useOutboxItems`, `useOutboxCount` and the new `useInbox` all read it. `useSendingAdds` and `useInboxCount` are deleted. Late reads are dropped by a ticket number.",
       "why": "Each part read its own copy at its own time, so the Inbox count went up, then down, and sent rows vanished. One copy means every part agrees.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["app/src/lib/sync/live-state.ts", "app/src/lib/notes/inbox-view.ts", "app/src/hooks/use-inbox.ts"]
     },
     {
@@ -474,7 +474,7 @@
       "decision": "Goal order is `order: N` in each goal's frontmatter. `POST /api/goal-order` (not an MCP tool) sets it for goals that share one parent, as one undoable change. Goals and subgoals list by order, then by title.",
       "why": "The order moves with the note and needs no hidden file. One change keeps one undo.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["engine/src/todos/goal-order.ts", "engine/src/interface/routes/goals.ts", "engine/src/reports/goals.ts"]
     },
     {
@@ -485,7 +485,7 @@
       "decision": "Each area has 2 values, an accent and a contrast value, each with a light and a dark hex. They replace the 9-step area ramps. `area-<slug>-accent` and `-fill` use the accent. `-glow` uses the contrast value. The unused `-text` role is deleted.",
       "why": "The owner asked for 2 values per area. The old ramps topped out at low chroma, so areas looked dull on the light theme.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["app/tokens/areas.ts", "app/tokens/semantic.ts"]
     },
     {
