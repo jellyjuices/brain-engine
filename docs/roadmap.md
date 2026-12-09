@@ -14,19 +14,19 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 | [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3 to Q10              | Q6 waits on the Q3 mock                               |
 | [O: To-do order](roadmap/order.md)           | The owner gives a to-do a priority, and lists sort by it as well as by date                                                     | O4 to O7               | O4 goes to the owner as a mock                        |
 | [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X5 to X11              | X9 waits on H12                                       |
-| [W: Voice](roadmap/voice.md)                 | The owner speaks into Hex or the app's mic, and the words become a journal entry                                                | W2, W5 to W7           | W5 is sent. W2 waits on H7. W6 goes to the owner      |
-| [H: Easy setup](roadmap/setup.md)            | A new owner pulls the repo and it sets itself up, with little tech knowledge                                                    | H6 to H12              | H6 and H7 are sent. H8 waits on H6                    |
+| [W: Voice](roadmap/voice.md)                 | The owner speaks into Hex or the app's mic, and the words become a journal entry                                                | W6, W7                 | W6 goes to the owner as a mock                        |
+| [H: Easy setup](roadmap/setup.md)            | A new owner pulls the repo and it sets itself up, with little tech knowledge                                                    | H8 to H12              | H8 is sent. H9 waits on H8                            |
 | [U: Screens](roadmap/screens.md)             | Each tab does what its intent says                                                                                              | U1 to U7               | After I, Q, O and X                                   |
 | [R: Remote work](roadmap/remote.md)          | Intake and long jobs from any device, no Claude                                                                                 | R1, R3c, R4, R5, R6    | Waits on A and G                                      |
 | [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N1 to N8               | Waits on B                                            |
-| [L: Looks](roadmap/looks.md)                 | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L3, L4, L6 to L10b     | L3 is sent. L6 and L10a wait on J                     |
+| [L: Looks](roadmap/looks.md)                 | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L4, L6 to L10b         | L4 is sent. L6 and L10a wait on J                     |
 | [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M4, M5                 | M4 waits on K                                         |
 
 ## Next, in order
 
-1. Sent: S8, E13, H6, H7, L3, W5. Next: W2 after H7 (both change `setup.sh`), H8 after H6, then H9, H10, H11.
+1. Sent: S8, E13, H8, L4. Next: H9 after H8, then H10, H11.
 2. The mock steps I3, Q3 and O4 go to the owner. Then the rest of I, Q and O.
-3. X9 to X11 after H12, then X5 and X6. The W6 mock after W5, then W7. Then U1 to U5. U7, edit rethought, whenever the owner opens it with an agent. R1 on the owner's go. R4 after owner task A.
+3. X9 to X11 after H12, then X5 and X6. The W6 mock, then W7. Then U1 to U5. U7, edit rethought, whenever the owner opens it with an agent. R1 on the owner's go. R4 after owner task A.
 4. N, after the owner answers B. U6, goals rethought, last. Then V2.
 
 H and L run alongside the rest. L3 and L4 make no change on screen.

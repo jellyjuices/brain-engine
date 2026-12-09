@@ -1,19 +1,12 @@
-.card {
+.glow {
   position: relative;
   isolation: isolate;
-  display: grid;
-  align-content: space-between;
-  gap: var(--space-sm);
-  padding: var(--space-md);
   overflow: hidden;
-  border-radius: var(--radius-md);
   background: var(--background-secondary);
-  color: var(--text-primary);
-  text-decoration: none;
 }
 
-.card::before,
-.card::after {
+.glow::before,
+.glow::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -21,20 +14,35 @@
   pointer-events: none;
 }
 
-.card::before {
+.glow::before {
   background: var(--card-mix, var(--glow-corner-start));
   mask-image: radial-gradient(
     circle at 0% 100%,
     var(--color-neutral-900) 0%,
-    color-mix(in oklch, var(--color-neutral-900) 30%, transparent) 25%,
-    transparent 50%
+    color-mix(in oklch, var(--color-neutral-900) var(--glow-mid-mix, 30%), transparent)
+      var(--glow-mid-stop, 25%),
+    transparent var(--glow-end, 50%)
   );
-  opacity: 0.5;
+  opacity: var(--glow-opacity, 0.5);
 }
 
-.card::after {
+.glow::after {
   background-image: var(--texture-noise);
-  mask-image: radial-gradient(circle at 0% 100%, var(--color-neutral-900), transparent 50%);
+  mask-image: radial-gradient(
+    circle at 0% 100%,
+    var(--color-neutral-900),
+    transparent var(--glow-end, 50%)
+  );
+}
+
+.card {
+  display: grid;
+  align-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  text-decoration: none;
 }
 
 .meter {

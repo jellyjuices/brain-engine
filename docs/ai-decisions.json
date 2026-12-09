@@ -399,6 +399,28 @@
       "rank": "low",
       "told_owner": false,
       "links": ["app/test/lib", "app/vite.config.ts"]
+    },
+    {
+      "id": 39,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, W5 builder)",
+      "area": "W: Voice",
+      "decision": "A route can set `raw: true`. The server then skips the JSON body read and the write check, and gives the handler the request. `POST /api/voice` is the first such route.",
+      "why": "The server read every body as JSON before the handler ran, so an audio body could not reach it. One flag keeps every other route the same.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/interface/server.ts", "engine/src/interface/routes/voice.ts"]
+    },
+    {
+      "id": 40,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, H6 builder)",
+      "area": "H: Easy setup",
+      "decision": "`brain doctor` runs in `engine/bin/brain.ts` before the normal command start, and the launchd jobs count as optional parts: a job that is not loaded never makes doctor exit 1.",
+      "why": "The normal start needs a brain folder, and doctor must work when none is set. A brain can run with no jobs, by hand.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/bin/brain.ts", "engine/src/core/doctor.ts"]
     }
   ]
 }

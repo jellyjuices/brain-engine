@@ -5,8 +5,10 @@ import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import type { GoalSummary } from "@shared/todos/index.ts";
 import { noteHref } from "@/lib/notes/model.ts";
+import clsx from "clsx";
 import type { CSSProperties } from "react";
 import { mixGradient } from "@/lib/design/area-mix.ts";
+import glowStyles from "@/components/subgoal-card/subgoal-card.module.css";
 import styles from "./goals.module.css";
 import { copy } from "@/content/index.ts";
 
@@ -17,7 +19,7 @@ export interface GoalCardProps {
 export function GoalCard({ goal }: GoalCardProps) {
   return (
     <article
-      className={styles.card}
+      className={clsx(glowStyles.glow, styles.card)}
       aria-label={goal.title}
       style={
         goal.areas?.length
