@@ -42,25 +42,19 @@ config_value() {
 }
 
 expand_home() { case "$1" in "~"*) printf '%s' "$HOME${1#\~}" ;; *) printf '%s' "$1" ;; esac; }
-
 if [ -n "$BRAIN_ARG" ]; then
   BRAIN_HOME="$(expand_home "$BRAIN_ARG")"
 elif [ -n "${BRAIN_HOME:-}" ] || [ -n "$(config_value BRAIN_HOME)" ]; then
   BRAIN_HOME="$(expand_home "${BRAIN_ARG:-${BRAIN_HOME:-$(config_value BRAIN_HOME)}}")"
+elif [ "$DRY" = 1 ] || [ ! -t 0 ]; then
+  BRAIN_HOME="$HOME/brain"
 else
-  if [ "$DRY" = 1 ] || [ ! -t 0 ]; then
-    BRAIN_HOME="$HOME/brain"
-  else
-    answer=""
-    read -r -p "Where should your notes live? [~/brain] " answer || answer=""
-    if [ -z "$answer" ]; then
-      answer="$HOME/brain"
-    fi
-    BRAIN_HOME="$(expand_home "$answer")"
-  fi
+  answer=""
+  read -r -p "Where should your notes live? [~/brain] " answer || answer=""
+  if [ -z "$answer" ]; then answer="$HOME/brain"; fi
+  BRAIN_HOME="$(expand_home "$answer")"
 fi
 case "$BRAIN_HOME" in "$ENGINE"|"$ENGINE"/*) stop "The brain folder cannot be inside the engine." ;; esac
-
 check_tools() {
   if ! command -v git >/dev/null 2>&1; then
     stop "git is missing. Run: xcode-select --install   Then run this again."
@@ -250,7 +244,6 @@ first_run() {
   BRAIN_HOME="$BRAIN_HOME" "$NODE_BIN" --disable-warning=ExperimentalWarning "$ENGINE/engine/bin/brain.ts" index
   BRAIN_HOME="$BRAIN_HOME" "$NODE_BIN" --disable-warning=ExperimentalWarning "$ENGINE/engine/bin/brain.ts" check || true
 }
-
 check_tools
 check_node
 install_packages
@@ -263,10 +256,7 @@ link_command
 init_git
 if [ "$JOBS" = 1 ]; then install_jobs; link_swiftbar; else say "Skipped jobs and SwiftBar (--no-jobs)"; fi
 first_run
-
-if [ "$DRY" = 1 ] || [ ! -t 0 ]; then
-  :
-else
+if [ "$DRY" != 1 ] && [ -t 0 ]; then
   answer=""
   read -r -p "Set up the phone app now? [y/N] " answer || answer=""
   case "$answer" in
@@ -279,7 +269,6 @@ else
       ;;
   esac
 fi
-
 echo
 if [ "$DRY" = 1 ]; then
   ok "Dry run finished."
@@ -287,7 +276,5 @@ else
   ok "All set. Type: brain"
   say "Your app: http://127.0.0.1:8787"
   say "The app holds your to-dos and notes. The menu bar shows what is due today."
-  if [ "$JOBS" = 1 ]; then
-    open "http://127.0.0.1:8787" 2>/dev/null || true
-  fi
+  [ "$JOBS" = 1 ] && open "http://127.0.0.1:8787" 2>/dev/null || true
 fi
