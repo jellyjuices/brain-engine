@@ -1,9 +1,10 @@
-import type { Group, GroupItemKind } from "@shared/groups/index.ts";
+import { splitsByNote, type Group, type GroupItemKind } from "@shared/groups/index.ts";
 import { toSort, type InboxFacts, type ToSort } from "@shared/inbox/index.ts";
 import type { GroupsSnapshot } from "@/lib/sync/groups.ts";
 import type { Counts, Section } from "@/content/found.ts";
 import { inboxItems } from "./capture.ts";
-import type { StoredNote } from "./model.ts";
+import { fileAsks } from "./file-results.ts";
+import { isLive, type StoredNote } from "./model.ts";
 
 export const READ_POLL_MS = 5000;
 
@@ -57,18 +58,47 @@ function journalState(g: Group | undefined, helperOn: boolean): FoundState {
   return g ? stateOf(g) : "reading";
 }
 
-function journalRow(n: StoredNote, g: Group | undefined, helperOn: boolean): Found {
+function noteRow(
+  n: StoredNote,
+  g: Group | undefined,
+  helperOn: boolean,
+  source: "journal" | "resource",
+): Found {
   const state = journalState(g, helperOn);
   const at = typeof n.meta.date === "string" ? n.meta.date : n.modified;
   return {
     key: n.path,
-    source: "journal",
+    source,
     title: n.title,
     path: n.path,
     at,
     state,
     ...(g && { group: g }),
   };
+}
+
+function isResourceSplit(n: StoredNote): boolean {
+  return n.path.startsWith("resources/") && isLive(n) && fileAsks(n).includes("split");
+}
+
+function splitShown(g: Group | undefined, hidden: ReadonlySet<string>): boolean {
+  if (!g) return true;
+  if (hidden.has(g.id)) return false;
+  return g.state !== "ready" || !!g.items?.length || !!g.care;
+}
+
+function resourceRows(
+  notes: StoredNote[],
+  view: GroupsSnapshot | null,
+  hidden: ReadonlySet<string>,
+  helperOn: boolean,
+): Found[] {
+  const splits = splitsByNote(view?.groups ?? []);
+  return notes
+    .filter((n) => isResourceSplit(n) && !hidden.has(n.path))
+    .map((n) => ({ n, g: splits.get(n.path) }))
+    .filter(({ g }) => splitShown(g, hidden))
+    .map(({ n, g }) => noteRow(n, g, helperOn, "resource"));
 }
 
 function groupRow(g: Group, source: "answer" | "resource"): Found {
@@ -105,7 +135,8 @@ export function foundRows(
   const helperOn = !!view && view.helper !== "off";
   const t = toSortOf(notes, view, hidden);
   return [
-    ...t.journals.map((j) => journalRow(j.note, j.group, helperOn)),
+    ...t.journals.map((j) => noteRow(j.note, j.group, helperOn, "journal")),
+    ...resourceRows(notes, view, hidden, helperOn),
     ...t.answers.map((g) => groupRow(g, "answer")),
     ...t.resources.map((g) => groupRow(g, "resource")),
   ];

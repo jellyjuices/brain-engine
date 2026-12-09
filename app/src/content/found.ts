@@ -40,7 +40,8 @@ export const found = {
       : "Nothing to add",
   journalSource: (title: string, day: string) =>
     `Found in your journal entry “${title}”, ${day}. ${EACH_GOES}`,
-  resourceSource: (title: string, day: string) => `Found in “${title}”, ${day}. ${EACH_GOES}`,
+  resourceSource: (title: string, day: string) =>
+    `Found in your resource “${title}”, ${day}. ${EACH_GOES}`,
   answerSource: (question: string, day: string) =>
     `Found in your answer to “${question}”, ${day}. ${EACH_GOES}`,
   sections: { todo: "To-dos", note: "Notes", goal: "Goal ideas" } satisfies Record<Section, string>,
