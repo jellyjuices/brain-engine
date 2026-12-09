@@ -175,6 +175,46 @@ ask_helper() {
   esac
 }
 
+send_hex_test() {
+  local url="$1" queue="${BRAIN_HEX_QUEUE:-$HOME/.config/brain/hex-queue.jsonl}" tmp
+  if ! printf 'brain setup test entry' | BRAIN_URL="$url" PATH="$NODE_DIR:$PATH" bash "$ENGINE/ops/scripts/hex-to-brain.sh" >/dev/null 2>&1; then
+    say "The test entry did not send. The agent token may be missing. Run setup again to retry."
+    return 0
+  fi
+  if [ -f "$queue" ] && grep -q 'setup test entry' "$queue"; then
+    tmp="$(mktemp)"
+    grep -v 'setup test entry' "$queue" > "$tmp" || true
+    mv "$tmp" "$queue"
+    say "The test entry did not send. Nothing answered at $url. Start the home server, then run setup again to retry."
+    return 0
+  fi
+  ok "The test entry reached the brain"
+}
+
+ask_hex() {
+  if [ "$DRY" = 1 ]; then would "ask about sending voice notes from Hex to the brain"; return; fi
+  [ -t 0 ] || return 0
+  local answer url
+  read -r -p "Send voice notes from Hex to the brain? [y/N] " answer || return 0
+  case "$answer" in y|Y|yes|YES) ;; *) return 0 ;; esac
+  PATH="$NODE_DIR:$PATH" bash "$ENGINE/ops/scripts/door-token.sh" || { say "The agent token was not made. Run later: ops/scripts/door-token.sh"; return 0; }
+  url="$(config_value BRAIN_URL)"
+  if [ -n "$url" ]; then
+    ok "Hex address is already set: $url"
+  else
+    say "On a device that is not the home server, use the door address."
+    read -r -p "Address of the brain [http://127.0.0.1:8787]: " url || url=""
+    url="${url:-http://127.0.0.1:8787}"
+    local kept
+    kept="$(grep -v -E '^BRAIN_URL=' "$CONFIG/env" || true)"
+    { [ -z "$kept" ] || printf '%s\n' "$kept"; printf 'BRAIN_URL=%q\n' "$url"; } > "$CONFIG/env"
+    ok "Hex address saved in $CONFIG/env"
+  fi
+  say "Paste this into Hex, in the command that runs after a dictation:"
+  printf '  BRAIN_URL=%s bash %s\n' "$url" "$ENGINE/ops/scripts/hex-to-brain.sh"
+  send_hex_test "$url"
+}
+
 link_command() {
   if [ "$DRY" = 1 ]; then would "link brain to ~/.local/bin/brain and the global npm bin"; return; fi
   mkdir -p "$HOME/.local/bin"
@@ -264,6 +304,7 @@ link_command
 init_git
 if [ "$JOBS" = 1 ]; then install_jobs; link_swiftbar; else say "Skipped jobs and SwiftBar (--no-jobs)"; fi
 first_run
+ask_hex
 if [ "$DRY" != 1 ] && [ -t 0 ]; then
   answer=""
   read -r -p "Set up the phone app now? [y/N] " answer || answer=""
