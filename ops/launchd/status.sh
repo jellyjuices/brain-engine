@@ -1,13 +1,5 @@
 #!/bin/bash
-UID_NOW=$(id -u)
-for label in com.brain.daily com.brain.pull com.brain.serve com.brain.tunnel; do
-  if launchctl print "gui/$UID_NOW/$label" >/dev/null 2>&1; then
-    printf '%-18s loaded\n' "$label"
-  else
-    printf '%-18s not loaded\n' "$label"
-  fi
-done
-echo
-printf 'serve: '
-curl -s --max-time 3 127.0.0.1:8787/api/health || printf 'no answer'
-echo
+CONFIG_ENV="${BRAIN_CONFIG:-$HOME/.config/brain}/env"
+[ -f "$CONFIG_ENV" ] && . "$CONFIG_ENV"
+ENGINE="${BRAIN_ENGINE:-$(cd "$(dirname "$0")/../.." && pwd)}"
+exec "${NODE:-node}" --disable-warning=ExperimentalWarning "$ENGINE/engine/bin/brain.ts" doctor
