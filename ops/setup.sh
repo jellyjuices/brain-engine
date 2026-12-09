@@ -45,7 +45,7 @@ expand_home() { case "$1" in "~"*) printf '%s' "$HOME${1#\~}" ;; *) printf '%s' 
 
 if [ -n "$BRAIN_ARG" ]; then
   BRAIN_HOME="$(expand_home "$BRAIN_ARG")"
-elif [ -n "$BRAIN_HOME" ] || [ -n "$(config_value BRAIN_HOME)" ]; then
+elif [ -n "${BRAIN_HOME:-}" ] || [ -n "$(config_value BRAIN_HOME)" ]; then
   BRAIN_HOME="$(expand_home "${BRAIN_ARG:-${BRAIN_HOME:-$(config_value BRAIN_HOME)}}")"
 else
   if [ "$DRY" = 1 ] || [ ! -t 0 ]; then
