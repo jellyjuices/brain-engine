@@ -1,15 +1,28 @@
 # Tools reference
 
-Read this file for the tool you are working with. It tells you what to read and keep.
+Read this file for the tool you are working with. It tells you how to find the link and its title. The helper reads what is behind the link. Never copy it into the add.
+
+The tools are the hosts the engine knows. A link on any other host is not read.
+
+| Tool     | Host                  | Key on the home server |
+| -------- | --------------------- | ---------------------- |
+| Figma    | `figma.com`           | `FIGMA_TOKEN`          |
+| Slack    | `slack.com`           | `SLACK_TOKEN`          |
+| Meet     | `meet.google.com`     | `GOOGLE_TOKEN`         |
+| Calendar | `calendar.google.com` | `GOOGLE_TOKEN`         |
 
 ## Figma
 
-Read the file name and frame name from `get_metadata`. Read the link the owner gave. Write a to-do like "Review <frame>".
+Use the link the owner gave. For a pick, use the file's link and its file name as the title: `[Figma: Title](url)`.
 
 ## Slack
 
-Read the thread's first line as title. Write a 3 line summary. Read the permalink the tool returned. If the tool did not return a permalink, ask the owner for it.
+Use the thread's permalink as the link and the first words of the thread as the title: `[Slack: Title](url)`. If the tool did not return a permalink, ask the owner for it.
 
-## Meet or Calendar
+## Meet
 
-Read the event title and time. Read the `htmlLink`. Write a 5 line summary from the transcript. Write each action item as its own to-do with the same link. Add them after one yes on the full list.
+Use the call's link and its title: `[Meet: Title](url)`.
+
+## Calendar
+
+Use the event's `htmlLink` and its title: `[Calendar: Title](url)`. For "from my calendar", take at most 5 events and add each as its own line.
