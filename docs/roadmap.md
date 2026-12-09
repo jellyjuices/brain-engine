@@ -7,7 +7,7 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 | Track                                        | Goal                                                                                                                            | Open steps             | State                                                 |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------- |
 | [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P5, P22                | P5 and P22 wait on D and E                            |
-| [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5, S7, S8             | S8 is sent. S5 and S7 wait on F and H                 |
+| [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5, S7                 | S5 and S7 wait on F and H                             |
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4                     | Waits on C                                            |
 | [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E11, E13, E16          | E13 is sent. E16 waits on I                           |
 | [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I3 to I8               | I3 goes to the owner as a mock                        |
@@ -24,7 +24,7 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. Sent: S8, E13, H8, L4. Next: H9 after H8, then H10, H11.
+1. Sent: E13, H8, L4. Next: H9 after H8, then H10, H11.
 2. The mock steps I3, Q3 and O4 go to the owner. Then the rest of I, Q and O.
 3. X9 to X11 after H12, then X5 and X6. The W6 mock, then W7. Then U1 to U5. U7, edit rethought, whenever the owner opens it with an agent. R1 on the owner's go. R4 after owner task A.
 4. N, after the owner answers B. U6, goals rethought, last. Then V2.
