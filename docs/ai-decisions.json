@@ -655,6 +655,36 @@
         "engine/src/interface/routes/capture.ts",
         "app/src/lib/notes/priority.ts"
       ]
+    },
+    {
+      "id": 59,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, X14 builder)",
+      "area": "X: Outside sources",
+      "decision": "A retried `pull` job carries `refresh: true` and rewrites the same stack note in one logged write. A Refresh never queues a new `split`; only a pull that makes a new note does.",
+      "why": "A done split may hold items the owner has not checked, so a new split could file them twice.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/src/helper/pull.ts",
+        "engine/src/helper/worker.ts",
+        "engine/src/interface/api-types-jobs.ts"
+      ]
+    },
+    {
+      "id": 60,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, O8 builder)",
+      "area": "O: To-do order",
+      "decision": "An Inbox add from your devices carries its priority as the `· priority high` token in the text, so the Worker relay needs no new column. The engine strips the token on capture, and the `priority` field wins when both are there.",
+      "why": "No D1 schema change and no deploy step for the owner.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/shared/line/priority-text.ts",
+        "engine/src/capture/actions.ts",
+        "app/src/lib/sync/writes.ts"
+      ]
     }
   ]
 }
