@@ -14,9 +14,16 @@ export interface TodoRefRowProps {
   showSubject?: boolean;
   done?: boolean;
   tickNow?: boolean;
+  goal?: string;
+  waiting?: boolean;
+  now?: string;
+  onTick?: () => void;
+  onOpen?: () => void;
 }
 
-export function TodoRefRow({ todo, showSubject = true, done, tickNow }: TodoRefRowProps) {
+export function TodoRefRow(props: TodoRefRowProps) {
+  const { todo, showSubject = true, done, tickNow, goal, waiting, onTick, onOpen } = props;
+  const now = props.now ?? todayIso();
   const title = plainText(todo.text);
   const tag = showSubject && todo.kind !== "event" ? todo.subject : undefined;
   function doneMenu() {
@@ -39,19 +46,19 @@ export function TodoRefRow({ todo, showSubject = true, done, tickNow }: TodoRefR
   const tickAtOnce = tickNow || todo.every !== undefined;
   const typed = inlineParts(todo.text);
   const shown = todoTitle(todo.text);
+  function tick() {
+    if (onTick) return onTick();
+    void (tickAtOnce ? tickTodo(todo, goal) : openTodo(todo, "done"));
+  }
   return (
     <TodoRow
       title={shown}
       tag={tag}
-      when={whenLabel({ ...todo, due: todo.due ?? typed.due }, todayIso())}
+      when={whenLabel({ ...todo, due: todo.due ?? typed.due, waiting }, now)}
       people={typed.names}
-      start={
-        <Checkbox
-          label={shown}
-          onCheckedChange={() => void (tickAtOnce ? tickTodo(todo) : openTodo(todo, "done"))}
-        />
-      }
-      onOpen={menu}
+      goal={goal}
+      start={<Checkbox label={shown} onCheckedChange={tick} />}
+      onOpen={onOpen ?? menu}
       onMenu={menu}
       actions={[
         doNowAction(() => void doNow(todo)),

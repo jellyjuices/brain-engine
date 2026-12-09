@@ -1,12 +1,7 @@
-import { Checkbox } from "@/components/checkbox/checkbox.tsx";
-import { TodoRow } from "@/components/todo-row/todo-row.tsx";
-import { deleteAction, doNowAction } from "@/components/todo-row/todo-row-actions.tsx";
-import { doNow, openTodo, tickTodo } from "@/flows/todo-flow.ts";
+import { TodoRefRow } from "@/components/todo-row/todo-ref-row.tsx";
 import { noteHref } from "@/lib/notes/model.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
-import { todoTitle } from "@/lib/notes/todo-title.ts";
-import { goalOf, linkLabel, type ViewTodo } from "@/lib/notes/todo-views.ts";
-import { whenLabel } from "@/lib/notes/when-label.ts";
+import { goalOf, type ViewTodo } from "@/lib/notes/todo-views.ts";
 import { go } from "@/lib/platform/router.ts";
 
 export interface TodoListRowProps {
@@ -24,22 +19,15 @@ export function TodoListRow({ todo, now, showSubject }: TodoListRowProps) {
     due: todo.due,
     every: todo.every,
   });
-  const goal = goalOf(todo);
-  const title = todoTitle(todo.text);
   return (
-    <TodoRow
-      title={title}
-      start={<Checkbox label={title} onCheckedChange={() => void tickTodo(ref, goal)} />}
-      tag={showSubject ? todo.noteTitle : undefined}
-      when={whenLabel(
-        { due: todo.due, every: todo.every, waiting: todo.outcome === "waiting" },
-        now,
-      )}
-      people={todo.with?.map(linkLabel)}
-      goal={goal}
+    <TodoRefRow
+      todo={ref}
+      showSubject={showSubject}
+      now={now}
+      tickNow
+      goal={goalOf(todo)}
+      waiting={todo.outcome === "waiting"}
       onOpen={() => go(noteHref(todo.path))}
-      onMenu={() => void openTodo(ref, "menu")}
-      actions={[doNowAction(() => void doNow(ref)), deleteAction(() => void openTodo(ref, "drop"))]}
     />
   );
 }
