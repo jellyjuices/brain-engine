@@ -24,7 +24,7 @@
 
 | #   | Step                                                                                                                                                                        | Size   | Needs                    |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------ |
-| X9  | Helper `pull` ask: an MCP client per tool from `outside.env`, reads one link, writes the stack (summary and link) as a resource. Queued from an add that holds a known link | Medium | H12                      |
+| X9  | Helper `pull` ask: an MCP client per tool from `outside.env`, reads one link, writes the stack (summary and link) as a resource. Queued from an add that holds a known link. Keys in `outside.env`: `FIGMA_TOKEN`, `SLACK_TOKEN`, `GOOGLE_TOKEN` (from `ops/scripts/setup-keys.sh`) | Medium | none                     |
 | X10 | A done `pull` queues `split` on the stack, so the Inbox row and check screen of Track I show it                                                                             | Small  | X9, I track check screen |
 | X11 | The `outside` skill sends a link or a pick ("from Slack", "from my calendar", at most 5 items) to `pull`, not to `add`                                                      | Small  | X9                       |
 | X5  | `design-mock` skill: a "From Figma" chip, a "Not read" word, "Read again", and an "Outside links" group on a subject page. Mock stories only                                | Small  | X4, owner approves mock  |
