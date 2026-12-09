@@ -1,17 +1,24 @@
 import type { OutboxItem } from "./outbox.ts";
 
-interface Entry {
+export interface Landing {
   item: OutboxItem;
+  path?: string;
+}
+
+interface Entry extends Landing {
   epoch: number;
 }
 
+export const LANDS_IN_INBOX: ReadonlySet<string> = new Set(["inbox", "journal"]);
+
 const entries = new Map<string, Entry>();
+const filed = new Map<string, string>();
 const listeners = new Set<() => void>();
 let epoch = 0;
-let snapshot: OutboxItem[] = [];
+let snapshot: Landing[] = [];
 
 function changed() {
-  snapshot = [...entries.values()].map((e) => e.item);
+  snapshot = [...entries.values()].map(({ item, path }) => ({ item, ...(path && { path }) }));
   listeners.forEach((fn) => fn());
 }
 
@@ -22,13 +29,28 @@ export function onLandingChange(fn: () => void) {
   };
 }
 
-export function landing(): OutboxItem[] {
+export function landing(): Landing[] {
   return snapshot;
 }
 
-export function startLanding(item: OutboxItem) {
-  entries.set(item.id, { item, epoch });
+function answerOf(data: unknown): { saved?: unknown; path?: unknown } {
+  return data && typeof data === "object" ? data : {};
+}
+
+export function startLanding(item: OutboxItem, data?: unknown) {
+  if (!LANDS_IN_INBOX.has(item.kind)) return;
+  const { saved, path } = answerOf(data);
+  const where = typeof path === "string" ? path : undefined;
+  if (saved === "filed") {
+    if (where) filed.set(item.id, where);
+    return;
+  }
+  entries.set(item.id, { item, epoch, ...(where && { path: where }) });
   changed();
+}
+
+export function filedPath(itemId: string): string | undefined {
+  return filed.get(itemId);
 }
 
 export function beginPull(): number {
@@ -55,6 +77,7 @@ export function endPull(began: number) {
 
 export function resetLanding() {
   entries.clear();
+  filed.clear();
   epoch = 0;
   changed();
 }

@@ -133,13 +133,13 @@ describe("a sent to-do in Inbox", () => {
     expect(await list()).toHaveLength(0);
   });
 
-  it("after the server took it, a row not yet listed shows without a waiting label", async () => {
+  it("after the server took it, a row not yet listed stays busy as saving", async () => {
     server({ inbox: "ok", notes: "hang" });
     draw();
     await send();
     expect(await list()).toHaveLength(0);
-    expect(await screen.findByText(text)).toBeVisible();
-    expect(screen.queryByText(copy.inbox.sending)).toBeNull();
+    const row = await screen.findByText(text);
+    expect(row.closest("[aria-busy]")).toHaveTextContent(copy.inbox.saving);
     expect(screen.queryByText(copy.inbox.waiting)).toBeNull();
     expect(screen.getByRole("status")).toHaveTextContent(copy.nav.toSort(1));
   });

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   beginPull,
   endPull,
+  filedPath,
   forgetLanded,
   landing,
   resetLanding,
@@ -21,7 +22,25 @@ describe("landing", () => {
   it("keeps a sent add after the pull ends, until the notes show it", () => {
     startLanding(add);
     endPull(beginPull());
-    expect(landing().map((i) => i.id)).toEqual([add.id]);
+    expect(landing().map((l) => l.item.id)).toEqual([add.id]);
+  });
+
+  it("keeps the path the server answered so a journal can be matched by it", () => {
+    startLanding(
+      { ...add, kind: "journal" },
+      { saved: "journal", path: "journal/2026-12-08-0930.md" },
+    );
+    expect(landing().map((l) => l.path)).toEqual(["journal/2026-12-08-0930.md"]);
+  });
+
+  it("does not land an add the server filed outside the Inbox, and remembers where", () => {
+    startLanding(add, { saved: "filed", path: "areas/health.md" });
+    expect([landing(), filedPath(add.id)]).toEqual([[], "areas/health.md"]);
+  });
+
+  it("ignores a change that never shows in the Inbox", () => {
+    startLanding({ ...add, kind: "done" }, { ok: true });
+    expect(landing()).toEqual([]);
   });
 
   it("forgets a sent add once the notes show it", () => {

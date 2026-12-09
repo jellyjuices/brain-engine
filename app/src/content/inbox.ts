@@ -3,6 +3,7 @@ export const inbox = {
   capture: "Capture",
   sending: "Sending",
   waiting: "Waiting for a signal",
+  saving: "Saving",
   sortTitle: "Sort",
   sort: "Sort",
   getDetails: "Get details",

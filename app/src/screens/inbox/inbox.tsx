@@ -3,12 +3,10 @@ import { SyncStatus } from "@/components/sync-status/sync-status.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
 import { NotesEmptyState } from "@/components/empty-state/notes-empty-state.tsx";
-import { useFoundRows } from "@/hooks/use-found-rows.ts";
+import { useInbox } from "@/hooks/use-inbox.ts";
 import { usePoll } from "@/hooks/use-poll.ts";
 import { useServerGuesses } from "@/hooks/use-server-guesses.ts";
-import { useSendingAdds } from "@/hooks/use-sending-adds.ts";
-import { useSyncState } from "@/hooks/use-sync-state.ts";
-import { inboxRows, READ_POLL_MS } from "@/lib/notes/found-rows.ts";
+import { READ_POLL_MS } from "@/lib/notes/found-rows.ts";
 import { back } from "@/lib/platform/router.ts";
 import { loadGroups } from "@/lib/sync/groups.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
@@ -23,33 +21,23 @@ export function InboxScreen() {
   useEffect(() => {
     void syncNow({ full: true });
   }, []);
-  const found = useFoundRows(notes);
+  const { pending, rows, older } = useInbox();
   const serverGuesses = useServerGuesses();
   usePoll(
     loadGroups,
     READ_POLL_MS,
-    found.rows.some((r) => r.state === "reading"),
+    rows.some((r) => r.kind === "found" && r.found.state === "reading"),
   );
-  const rows = notes ? inboxRows(notes, found.rows) : [];
-  const older = found.older;
-  const sending = useSendingAdds(notes);
-  const offline = useSyncState().offline;
-  const sendingCount = sending.waiting.length + sending.landed.length;
   const days = byAddedDay(rows, todayIso());
   return (
     <>
       <PageHeader title={copy.nav.inbox} onBack={() => back()} />
       <SyncStatus />
-      {state !== "ready" && !sendingCount ? (
+      {state !== "ready" && !pending.length ? (
         <NotesEmptyState state={state} onRetry={retry} />
-      ) : notes && !rows.length && !sendingCount && !older ? null : (
+      ) : notes && !rows.length && !pending.length && !older ? null : (
         <>
-          <InboxPendingList
-            older={older}
-            waiting={sending.waiting}
-            landed={sending.landed}
-            offline={offline}
-          />
+          <InboxPendingList older={older} pending={pending} />
           {days.map((d) => (
             <InboxDayList
               key={d.day}

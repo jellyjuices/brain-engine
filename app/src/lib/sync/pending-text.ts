@@ -13,8 +13,15 @@ function isChange(kind: string): kind is keyof typeof CHANGE_WORD {
 }
 
 export function pendingText(item: OutboxItem): string {
-  const p = item.payload as { text?: string; path?: string; ref?: string; question?: string };
+  const p = item.payload as {
+    text?: string;
+    title?: string;
+    path?: string;
+    ref?: string;
+    question?: string;
+  };
   if (item.kind === "inbox") return p.text?.trim() || copy.toast.emptyAdd;
+  if (item.kind === "journal") return p.title?.trim() || p.text?.trim() || copy.toast.emptyAdd;
   if (p.question) return p.question;
   const what = p.path ?? p.ref;
   if (item.kind === "undo") return copy.toast.changeUndo;

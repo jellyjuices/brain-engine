@@ -147,7 +147,7 @@ async function doFlush(): Promise<FlushResult> {
       rememberUndoId(item.id, res.data);
       rememberLanded(item.id, res.data);
       showCareFrom(res.data);
-      if (item.kind === "inbox") startLanding(item);
+      startLanding(item, res.data);
       await remove(item.id);
       result.sent.push(item.id);
     } else if (!res.offline && isPermanent(res.status)) {

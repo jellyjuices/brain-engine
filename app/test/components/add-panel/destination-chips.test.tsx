@@ -16,8 +16,8 @@ const sent: { done: unknown }[] = [];
 vi.mock("@/lib/platform/router.ts", () => ({ go: vi.fn() }));
 vi.mock("@/flows/save-flow.ts", () => ({
   saveFlow: async (write: () => Promise<OutboxItem>, done: unknown) => {
-    await write();
-    sent.push({ done });
+    const item = await write();
+    sent.push({ done: typeof done === "function" ? await done(item) : done });
     return true;
   },
 }));

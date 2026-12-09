@@ -61,7 +61,9 @@ export function registerWrites() {
   );
   registerHandler("person", (item) => api("/api/people", { body: item.payload as PersonPayload }));
   registerHandler("journal", (item) =>
-    api("/api/journal", { body: item.payload as JournalPayload }),
+    api("/api/journal", {
+      body: { ...(item.payload as JournalPayload), client_id: item.id },
+    }),
   );
   registerHandler("note-entry", (item) =>
     api("/api/note-entry", { body: { ...(item.payload as NoteEntryPayload), client_id: item.id } }),
