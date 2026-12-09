@@ -4,31 +4,27 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 
 ## Tracks
 
-| Track                                        | Goal                                                                                                                            | Open steps          | State                                   |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------- | --------------------------------------- |
-| [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P5, P22             | P5 and P22 wait on D and E              |
-| [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5, S7              | S5 and S7 wait on F and H               |
-| [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4                  | Waits on C                              |
-| [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E11, E16            | E11 waits on U6. E16 waits on I         |
-| [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I3, I4, I7          | The I3 mock waits for the owner's check |
-| [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3 to Q7, Q9, Q10   | The Q3 mock round 2 waits for the owner |
-| [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X12                 | X12 needs real keys                     |
-| [W: Voice](roadmap/voice.md)                 | The owner speaks into Hex or the app's mic, and the words become a journal entry                                                | W8 check            | Built. Owner: deploy, then record 30 s  |
-| [H: Easy setup](roadmap/setup.md)            | A new owner pulls the repo and it sets itself up, with little tech knowledge                                                    | H10                 | H10 waits on the owner                  |
-| [U: Screens](roadmap/screens.md)             | Each tab does what its intent says                                                                                              | U1 to U7            | After I, Q and X                        |
-| [R: Remote work](roadmap/remote.md)          | Intake and long jobs from any device, no Claude                                                                                 | R1, R3c, R4, R5, R6 | Waits on A and G                        |
-| [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N1 to N8            | Waits on B                              |
-| [L: Looks](roadmap/looks.md)                 | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L6 to L10b          | L6 and L10a wait on J                   |
-| [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M4, M5              | M4 waits on K                           |
+| Track                                        | Goal                                                                                                                            | Open steps                   | State                                          |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------- |
+| [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P5, P22                      | Wait on D and E                                |
+| [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5, S7                       | Wait on F and H                                |
+| [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4                           | Waits on C                                     |
+| [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E11, E16                     | E11 waits on U6. E16 waits on I                |
+| [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I3, I4, I7                   | The I3 mock waits on O                         |
+| [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3, Q4, Q6, Q7, Q9, Q10, Q12 | The Q3 mock waits on N                         |
+| [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X12                          | Waits on P                                     |
+| [H: Easy setup](roadmap/setup.md)            | A new owner pulls the repo and it sets itself up, with little tech knowledge                                                    | H10                          | Waits on M                                     |
+| [U: Screens](roadmap/screens.md)             | Each tab does what its intent says                                                                                              | U1 to U7                     | U2 and U4 are ready. The rest after I, Q and X |
+| [R: Remote work](roadmap/remote.md)          | Intake and long jobs from any device, no Claude                                                                                 | R1, R3c, R4, R5, R6          | Waits on A and G                               |
+| [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N1 to N8                     | Waits on B                                     |
+| [L: Looks](roadmap/looks.md)                 | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L6 to L10b                   | L6 and L10a wait on J                          |
+| [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M4, M5                       | M4 waits on K                                  |
 
 ## Next, in order
 
-1. Nothing is sent. The owner deploys the Worker for W8 and records 30 s of voice to check it. H10 waits on the owner: `.claude/settings.json` blocks agent edits to `ops/go-live.sh`.
-2. The owner checks the mocks in Storybook: Mocks/Ask (Q3, round 2), Mocks/Resource A2 (I3, round 2). Then the rest of I and Q.
-3. X12 when the owner has real keys. Then U1 to U5. U7, edit rethought, whenever the owner opens it with an agent. R1 on the owner's go. R4 after owner task A.
-4. N, after the owner answers B. U6, goals rethought, last. Then V2.
-
-H and L run alongside the rest. L3 and L4 make no change on screen.
+1. The owner's quick ones: L (deploy, then a 30 s voice check), N and O (the two mocks), M (H10).
+2. Ready with no owner input: U2 and U4 (Small).
+3. After N and O: the rest of Q and I. X12 after P. Then U1, U3 and U5. U7 whenever the owner opens it with an agent. R1 after G. R4 after A. Track N after B. U6, goals rethought, last. Then V2.
 
 ## For the owner
 
@@ -45,6 +41,11 @@ H and L run alongside the rest. L3 and L4 make no change on screen.
 | I   | A list in `me/settings.yaml` of words that are never subjects: yes or no                                                                                                                              | E16               |
 | J   | Review [lab.html](design/brand/lab.html) and [setup-helper.html](design/brand/setup-helper.html): the shape sets and softness, the five looks, the setup helper, and yes or no to 3 new font packages | L6 to L10b        |
 | K   | Run the door setup script, then connect one AI app to the door                                                                                                                                        | M4, M5            |
+| L   | Deploy the Worker, then record 30 s of voice in the app. Voice is built ([voice.md](intent/voice.md)); this checks the 60 s wait                                                                      | Voice check       |
+| M   | Make the H10 fix to `ops/go-live.sh` with an agent, or let one edit it: `.claude/settings.json` blocks agent edits to it                                                                              | H10               |
+| N   | Check Mocks/Ask (round 2) in Storybook                                                                                                                                                                | Q3, then Q        |
+| O   | Check Mocks/Resource A2 (round 2) in Storybook                                                                                                                                                        | I3, then I4, I7   |
+| P   | Give real keys for Figma, Slack and Google                                                                                                                                                            | X12               |
 
 ## V2
 

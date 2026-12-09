@@ -20,6 +20,6 @@
 
 **Now:** setup.sh works on macOS only (launchd, SwiftBar). It checks Node and SQLite, never git or Homebrew. The phone part is a hand-written doc (`docs/phone-setup.md`) and `ops/go-live.sh`.
 
-| # | Step | Size | Needs |
-| --- | --- | --- | --- |
-| H10 | `ops/go-live.sh`: replace `sed -i ''` (line 48) with a portable edit, create `relay.env` when missing, show the error from `npm run build` and `wrangler deploy` (lines 43, 44) not `/dev/null`, and check the tunnel with `awk` on the exact name (line 16) | Small | none |
+| #   | Step                                                                                                                                                                                                                                                         | Size  | Needs        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- | ------------ |
+| H10 | `ops/go-live.sh`: replace `sed -i ''` (line 48) with a portable edit, create `relay.env` when missing, show the error from `npm run build` and `wrangler deploy` (lines 43, 44) not `/dev/null`, and check the tunnel with `awk` on the exact name (line 16) | Small | owner task M |
