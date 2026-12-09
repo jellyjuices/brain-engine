@@ -3,11 +3,12 @@ set -euo pipefail
 
 usage() {
   cat <<'TXT'
-Use: setup.sh [--brain PATH] [--no-jobs] [--no-install] [--force-agent-files] [--dry-run]
+Use: setup.sh [--brain PATH] [--no-jobs] [--no-install] [--no-keys] [--force-agent-files] [--dry-run]
 
   --brain PATH          the brain folder (default: BRAIN_HOME, then the one in your config, then ~/brain)
   --no-jobs             skip the launchd jobs and the SwiftBar plugin
   --no-install          skip npm install and the app build
+  --no-keys             skip the optional keys (outside tool tokens and the Cloudflare token)
   --force-agent-files   replace the agent files (AGENTS.md, .claude/) in the brain folder with the starter ones
   --dry-run             check and print, but change nothing outside this repo
 
@@ -15,12 +16,13 @@ Settings go to ~/.config/brain/env, or $BRAIN_CONFIG/env when BRAIN_CONFIG is se
 TXT
 }
 
-DRY=0 JOBS=1 INSTALL=1 FORCE_AGENT=0 BRAIN_ARG=""
+DRY=0 JOBS=1 INSTALL=1 KEYS=1 FORCE_AGENT=0 BRAIN_ARG=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --brain) BRAIN_ARG="${2:?--brain needs a path}"; shift 2 ;;
     --no-jobs) JOBS=0; shift ;;
     --no-install) INSTALL=0; shift ;;
+    --no-keys) KEYS=0; shift ;;
     --force-agent-files) FORCE_AGENT=1; shift ;;
     --dry-run) DRY=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -305,6 +307,10 @@ init_git
 if [ "$JOBS" = 1 ]; then install_jobs; link_swiftbar; else say "Skipped jobs and SwiftBar (--no-jobs)"; fi
 first_run
 ask_hex
+. "$ENGINE/ops/scripts/setup-keys.sh"
+if [ "$KEYS" = 0 ]; then say "Skipped the optional keys (--no-keys)"
+elif [ "$DRY" = 1 ]; then would "ask for the optional keys"
+elif [ -t 0 ]; then ask_keys; fi
 if [ "$DRY" != 1 ] && [ -t 0 ]; then
   answer=""
   read -r -p "Set up the phone app now? [y/N] " answer || answer=""
