@@ -8,7 +8,8 @@ import { getNote, putNotes } from "@/lib/storage/store.ts";
 import { go } from "@/lib/platform/router.ts";
 import { queueSortNew } from "@/lib/sync/sort-writes.ts";
 import { queueInboxDrop, queueSort } from "@/lib/sync/writes.ts";
-import { saveFlow } from "./save-flow.ts";
+import { landedPath } from "@/lib/sync/landed-paths.ts";
+import { saveFlow, type DoneToast } from "./save-flow.ts";
 import { copy } from "@/content/index.ts";
 import { filedToast } from "./sort-open.ts";
 
@@ -69,11 +70,19 @@ export function sortedIntoPick(
   if ("note" in pick) return sortedInto(item, pick.note, when);
   const same = sameSubject(notes, pick.type, pick.name);
   if (same) return sortedInto(item, same, when);
+  const text = captureText(item.body);
   return saveFlow(
     () => queueSortNew(item.path, pick.type, pick.name, when ?? "someday"),
-    copy.sort.addedTo(pick.name),
+    (written) => Promise.resolve(newSubjectToast(written.id, pick.name, text, when)),
     true,
   );
+}
+
+function newSubjectToast(itemId: string, name: string, text: string, when?: string): DoneToast {
+  const path = landedPath(itemId);
+  return path
+    ? filedToast({ path, title: name }, text, when)
+    : { message: copy.sort.addedTo(name) };
 }
 
 export function sortedInto(item: StoredNote, into: StoredNote, when?: string): Promise<boolean> {

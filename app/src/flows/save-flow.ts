@@ -12,12 +12,11 @@ export interface DoneToast extends ToastOptions {
   undo?: boolean;
 }
 
-type Done = string | DoneToast | (() => Promise<string>);
+type Done = string | DoneToast | ((item: OutboxItem) => Promise<string | DoneToast>);
 
-async function doneToast(done: Done): Promise<DoneToast> {
-  if (typeof done === "string") return { message: done };
-  if (typeof done === "function") return { message: await done() };
-  return done;
+async function doneToast(done: Done, item: OutboxItem): Promise<DoneToast> {
+  const made = typeof done === "function" ? await done(item) : done;
+  return typeof made === "string" ? { message: made } : made;
 }
 
 function withUndo(opts: ToastOptions, itemId: string, restore?: () => Promise<void>) {
@@ -56,7 +55,7 @@ export async function saveFlow(
     else if (await has(item.id))
       toast(queuedText(), withUndo({ tone: "offline", ms: 5000 }, item.id, restore));
     else {
-      const { message, undo = true, ...opts } = await doneToast(done);
+      const { message, undo = true, ...opts } = await doneToast(done, item);
       toast(message, undo && hasUndoId(item.id) ? withUndo(opts, item.id, restore) : opts);
     }
     return true;
