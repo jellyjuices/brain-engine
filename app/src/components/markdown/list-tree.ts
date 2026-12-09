@@ -14,27 +14,27 @@ function noRows(): boolean {
   return false;
 }
 
+function nest(stack: ListNode[], nodes: ListNode[], node: ListNode) {
+  while (stack.length > 1 && stack[stack.length - 1]!.item.level >= node.item.level) stack.pop();
+  const parent = stack[stack.length - 1]!;
+  if (node.item.level > parent.item.level) parent.children.push(node);
+  else nodes.push(node);
+  stack.push(node);
+}
+
 function listRuns(items: ListItem[], isRow: IsRow): ListRun[] {
   const runs: ListRun[] = [];
   let stack: ListNode[] = [];
   for (const item of items) {
+    const last = runs[runs.length - 1];
+    const node: ListNode = { item, children: [] };
     if (item.checked !== undefined || isRow(item)) {
       runs.push({ kind: "check", item });
       stack = [];
-      continue;
-    }
-    const last = runs[runs.length - 1];
-    const node: ListNode = { item, children: [] };
-    if (!stack.length || last?.kind !== "list") {
+    } else if (!stack.length || last?.kind !== "list") {
       runs.push({ kind: "list", ordered: item.ordered, nodes: [node] });
       stack = [node];
-      continue;
-    }
-    while (stack.length > 1 && stack[stack.length - 1]!.item.level >= item.level) stack.pop();
-    const parent = stack[stack.length - 1]!;
-    if (item.level > parent.item.level) parent.children.push(node);
-    else last.nodes.push(node);
-    stack.push(node);
+    } else nest(stack, last.nodes, node);
   }
   return runs;
 }

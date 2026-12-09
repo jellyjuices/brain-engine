@@ -11,5 +11,4 @@
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | E11 | The goal page pencil still opens the whole goal note in the note editor. Decide with U6 | Small | U6 |
-| E13 | Flaky under load: "when offline the change waits" in `goal-fields.test.tsx` and the offline decline in `goal-ideas.test.tsx`. Cause not found. Also "stays on the last step..." in `goal-build.test.tsx` (about 1 run in 7): `go("/goals")` races the path check. Rename that test: it says "the Mac" | Small | none |
 | E16 | A capitalised word that is not a subject, in the middle of a sentence or never written in lower case in the notes, still gets a question, an offer and a `brain check` warning. A list of such words in `me/settings.yaml`, read by `namesIn` | Small | owner choice I |

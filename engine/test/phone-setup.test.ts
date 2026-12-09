@@ -112,7 +112,7 @@ test("a missing wrangler gives the fix line and stops", () => {
   const run = runPhone(s);
   assert.equal(run.status, 1);
   assert.match(run.stdout, /wrangler is missing\. Get it with: npm i -g wrangler/);
-  assert.match(run.stdout, /The phone setup stopped/);
+  assert.match(run.stdout, /The device setup stopped/);
   assert.equal(existsSync(join(s.config, "web.env")), false);
 });
 

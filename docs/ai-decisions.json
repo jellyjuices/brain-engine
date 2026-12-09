@@ -421,6 +421,28 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["engine/bin/brain.ts", "engine/src/core/doctor.ts"]
+    },
+    {
+      "id": 41,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, E13 builder)",
+      "area": "E: Engine upkeep",
+      "decision": "A goal the home server refuses keeps the goal builder open and the idea shown. New `isWaiting(id)` in the outbox means the row exists and is not refused.",
+      "why": "A refused goal stayed in the outbox, so the builder went to Goals as if it had saved. That was the real cause of a flaky test.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/lib/sync/outbox.ts", "app/src/flows/goal-build-flow.ts"]
+    },
+    {
+      "id": 42,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, H8 builder)",
+      "area": "H: Easy setup",
+      "decision": "`ops/phone.sh` takes each value from its file first, then from the environment, then asks. With no terminal and no value it stops in plain words. It stores `SESSION_SECRET` in `web.env` and reads `SERVER_TOKEN` from the token file each time, never copying it.",
+      "why": "A second run must change nothing, and the server token keeps one home.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["ops/phone.sh"]
     }
   ]
 }

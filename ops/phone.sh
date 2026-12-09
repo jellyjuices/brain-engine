@@ -45,7 +45,7 @@ check_tools() {
   command -v cloudflared >/dev/null 2>&1 || { say "cloudflared is missing. Get it with: brew install cloudflared"; missing=1; }
   command -v wrangler >/dev/null 2>&1 || { say "wrangler is missing. Get it with: npm i -g wrangler"; missing=1; }
   command -v openssl >/dev/null 2>&1 || { say "openssl is missing. Get it with: brew install openssl"; missing=1; }
-  [ "$missing" = 0 ] || stop "The phone setup stopped. Get the tools above, then run ops/phone.sh again."
+  [ "$missing" = 0 ] || stop "The device setup stopped. Get the tools above, then run ops/phone.sh again."
   ok "cloudflared, wrangler and openssl"
 }
 
@@ -146,8 +146,8 @@ login_cloudflared
 login_wrangler
 ensure_file "$WEB_ENV" "$ENGINE/ops/config/web.env.example"
 ensure_file "$RELAY_ENV" "$ENGINE/ops/config/relay.env.example"
-ask_host APP_HOST "Name your devices open, for example brain.example.com:"
-ask_host MAC_HOST "Name for the home server, for example brain-home.example.com:"
+ask_host APP_HOST "Web address your devices open for the app, for example brain.example.com:"
+ask_host MAC_HOST "Web address that reaches the home server, for example brain-home.example.com:"
 make_secret "$WEB_ENV" SESSION_SECRET
 make_secret "$RELAY_ENV" RELAY_TOKEN
 set_relay_url
