@@ -45,6 +45,28 @@ describe("goal page", () => {
     expect(within(part).getByText(text, { exact: false })).toBeInTheDocument();
   });
 
+  it("keeps a subgoal's to-dos in its card, not in To-dos", async () => {
+    open({
+      ...SAMPLE_GOAL,
+      toward: [
+        ...SAMPLE_GOAL.toward,
+        { text: "Run 3 km", done: false, path: "goals/run-more.md", goal: "goals/run-more.md" },
+      ],
+    });
+    const todos = await screen.findByRole("region", { name: copy.goals.todos });
+    expect(within(todos).queryByText("Run 3 km")).toBeNull();
+    const subs = screen.getByRole("region", { name: copy.goals.subgoals });
+    expect(within(subs).getByRole("link", { name: /Run more/ })).toHaveAttribute(
+      "href",
+      expect.stringContaining("run-more"),
+    );
+  });
+
+  it("says Subgoal above a subgoal's title", async () => {
+    open({ ...SAMPLE_GOAL, parent: "goals/get-fit.md" });
+    expect(await screen.findByText(copy.goals.subKicker)).toBeInTheDocument();
+  });
+
   it("shows no Next step line", async () => {
     open(SAMPLE_GOAL);
     await screen.findByRole("region", { name: copy.goals.todos });

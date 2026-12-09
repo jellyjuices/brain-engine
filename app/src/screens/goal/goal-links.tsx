@@ -1,6 +1,5 @@
 import { List } from "@/components/list/list.tsx";
 import { Markdown } from "@/components/markdown/markdown.tsx";
-import { SubgoalLink } from "@/components/subgoal-link/subgoal-link.tsx";
 import { TimelineEntry } from "@/components/timeline-entry/timeline-entry.tsx";
 import type { GoalView } from "@shared/todos/index.ts";
 import { decisionLinks } from "@/lib/notes/goals.ts";
@@ -15,15 +14,6 @@ import { copy } from "@/content/index.ts";
 export function GoalLinks({ goal }: { goal: GoalView }) {
   return (
     <>
-      {goal.subgoals.length > 0 && (
-        <GoalSection title={copy.goals.subgoals}>
-          <div className={styles.subs}>
-            {goal.subgoals.map((sub) => (
-              <SubgoalLink key={sub.path} goal={sub} />
-            ))}
-          </div>
-        </GoalSection>
-      )}
       {goal.wins.length > 0 && (
         <GoalSection title={copy.goals.wins} count={goal.wins.length}>
           <List variant="plain">

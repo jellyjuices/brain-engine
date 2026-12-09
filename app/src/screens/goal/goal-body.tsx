@@ -1,5 +1,6 @@
 import { List } from "@/components/list/list.tsx";
 import { GoalProgress } from "@/components/goal-progress/goal-progress.tsx";
+import { SubgoalCard } from "@/components/subgoal-card/subgoal-card.tsx";
 import { GoalStepRow } from "@/components/goal-step-row/goal-step-row.tsx";
 import type { GoalStep, GoalView } from "@shared/todos/index.ts";
 import { openSteps, titleAt } from "@/lib/notes/goals.ts";
@@ -19,7 +20,8 @@ export interface GoalBodyProps {
 }
 
 export function GoalBody({ goal, notes }: GoalBodyProps) {
-  const steps = openSteps(goal);
+  const subPaths = new Set(goal.subgoals.map((sub) => sub.path));
+  const steps = openSteps(goal).filter((step) => !subPaths.has(step.path));
   function rows(list: GoalStep[]) {
     return (
       <List variant="plain">
@@ -61,6 +63,15 @@ export function GoalBody({ goal, notes }: GoalBodyProps) {
           >
             {goal.why}
           </GoalText>
+        </GoalSection>
+      )}
+      {goal.subgoals.length > 0 && (
+        <GoalSection title={copy.goals.subgoals} count={goal.subgoals.length}>
+          <div className={styles.subs}>
+            {goal.subgoals.map((sub) => (
+              <SubgoalCard key={sub.path} goal={sub} />
+            ))}
+          </div>
         </GoalSection>
       )}
       {steps.length > 0 ? (

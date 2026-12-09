@@ -39,6 +39,12 @@
 
 .subs {
   display: grid;
-  gap: var(--space-md);
-  padding-inline: var(--space-lg);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--space-sm);
+  padding-inline: var(--space-md);
+}
+
+.subs > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
