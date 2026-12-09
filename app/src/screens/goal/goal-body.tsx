@@ -25,7 +25,6 @@ export function GoalBody({ goal, notes }: GoalBodyProps) {
       <List variant="plain">
         {list.map((step) => (
           <GoalStepRow
-            surface="primary"
             key={`${step.path}::${step.text}`}
             step={step}
             goal={goal.title}

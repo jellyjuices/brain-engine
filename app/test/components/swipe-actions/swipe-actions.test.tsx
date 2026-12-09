@@ -62,4 +62,14 @@ describe("Swipe", () => {
     expect(right).not.toHaveBeenCalled();
     expect(left).not.toHaveBeenCalled();
   });
+
+  it("sizes the action layer to the swipe and closes it on release", () => {
+    const { item } = setup();
+    const wrap = item.closest("[data-dir], div > div")?.parentElement as HTMLElement;
+    fireEvent.pointerDown(item, { clientX: 200, clientY: 10, pointerType: "touch" });
+    fireEvent.pointerMove(item, { clientX: 240, clientY: 10, pointerType: "touch" });
+    const during = wrap.style.getPropertyValue("--dx");
+    fireEvent.pointerUp(item, { clientX: 240, clientY: 10, pointerType: "touch" });
+    expect([during, wrap.style.getPropertyValue("--dx")]).toEqual(["40px", "0px"]);
+  });
 });

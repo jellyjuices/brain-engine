@@ -47,12 +47,12 @@ export function SwipeActions({ right, left, onTap, children }: SwipeActionsProps
 
   function move(x: number | string) {
     if (main.current) main.current.style.transform = x ? `translateX(${x})` : "";
+    wrap.current?.style.setProperty("--dx", x ? String(x) : "0px");
   }
 
   function reset() {
     setSettling(true);
     move(0);
-    setDir(null);
     setArmed(false);
     drag.current.armed = false;
   }

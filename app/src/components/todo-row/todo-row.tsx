@@ -15,8 +15,6 @@ import { useLongPress } from "@/hooks/use-long-press.ts";
 import { useSwipe } from "./use-swipe.ts";
 import styles from "./todo-row.module.css";
 
-export type TodoRowSurface = "primary" | "secondary";
-
 export type TodoRowProps = {
   title: string;
   tag?: string;
@@ -31,7 +29,6 @@ export type TodoRowProps = {
   markLabels?: { people?: string; goal?: string; from?: string };
   start?: ReactNode;
   actions?: TodoRowAction[];
-  surface?: TodoRowSurface;
   checked?: boolean;
   disabled?: boolean;
   pressed?: boolean;
@@ -47,7 +44,7 @@ function isMenuKey(e: KeyboardEvent) {
 }
 
 export function TodoRow(props: TodoRowProps) {
-  const { title, start, actions = noActions, surface = "primary", checked, disabled } = props;
+  const { title, start, actions = noActions, checked, disabled } = props;
   const { pressed, defaultSwiped, onOpen, onMenu } = props;
   const startTray = useRef<HTMLDivElement>(null);
   const endTray = useRef<HTMLDivElement>(null);
@@ -94,7 +91,6 @@ export function TodoRow(props: TodoRowProps) {
     <div
       className={clsx(
         styles.row,
-        styles[surface],
         checked && styles.isDone,
         disabled && styles.isDisabled,
         swipe.dragging && styles.isDragging,

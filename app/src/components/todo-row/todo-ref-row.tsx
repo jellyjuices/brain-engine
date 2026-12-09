@@ -1,4 +1,4 @@
-import { TodoRow, type TodoRowSurface } from "./todo-row.tsx";
+import { TodoRow } from "./todo-row.tsx";
 import { deleteAction, doNowAction } from "./todo-row-actions.tsx";
 import { Checkbox } from "@/components/checkbox/checkbox.tsx";
 import { doNow, openTodo, tickTodo } from "@/flows/todo-flow.ts";
@@ -14,10 +14,9 @@ export interface TodoRefRowProps {
   showSubject?: boolean;
   done?: boolean;
   tickNow?: boolean;
-  surface?: TodoRowSurface;
 }
 
-export function TodoRefRow({ todo, showSubject = true, done, tickNow, surface }: TodoRefRowProps) {
+export function TodoRefRow({ todo, showSubject = true, done, tickNow }: TodoRefRowProps) {
   const title = plainText(todo.text);
   const tag = showSubject && todo.kind !== "event" ? todo.subject : undefined;
   function doneMenu() {
@@ -32,7 +31,6 @@ export function TodoRefRow({ todo, showSubject = true, done, tickNow, surface }:
         title={title}
         tag={tag}
         checked
-        surface={surface}
         start={<Checkbox checked label={title} onCheckedChange={doneMenu} />}
         onOpen={doneMenu}
         onMenu={doneMenu}
@@ -45,7 +43,6 @@ export function TodoRefRow({ todo, showSubject = true, done, tickNow, surface }:
     <TodoRow
       title={shown}
       tag={tag}
-      surface={surface}
       when={whenLabel({ ...todo, due: todo.due ?? typed.due }, todayIso())}
       people={typed.names}
       start={

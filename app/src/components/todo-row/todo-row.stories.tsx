@@ -94,7 +94,7 @@ export const Pressed: Story = { args: { pressed: true } };
 export const Swiped: Story = { args: { defaultSwiped: true } };
 export const Disabled: Story = { args: { disabled: true } };
 export const OnSecondary: Story = {
-  args: { surface: "secondary", defaultSwiped: true },
+  args: { defaultSwiped: true },
   decorators: [
     (Story) => (
       <div style={{ background: "var(--background-secondary)" }}>
@@ -104,7 +104,7 @@ export const OnSecondary: Story = {
   ],
 };
 export const OnPrimary: Story = {
-  args: { surface: "primary", defaultSwiped: true },
+  args: { defaultSwiped: true },
   decorators: [
     (Story) => (
       <div style={{ background: "var(--background-primary)" }}>

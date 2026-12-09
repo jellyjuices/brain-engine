@@ -10,11 +10,13 @@ import { WhenChip } from "@/components/when-chip/when-chip.tsx";
 afterEach(cleanup);
 
 describe("TodoRow", () => {
-  it("puts the surface on the row", () => {
-    const { container, rerender } = render(<TodoRow title="Call Ana" />);
-    expect((container.firstChild as HTMLElement).className).toMatch(/primary/);
-    rerender(<TodoRow title="Call Ana" surface="secondary" />);
-    expect((container.firstChild as HTMLElement).className).toMatch(/secondary/);
+  it("keeps the trays closed at rest", () => {
+    const { container } = render(<TodoRow title="Call Ana" actions={[deleteAction(vi.fn())]} />);
+    const row = container.firstChild as HTMLElement;
+    expect([row.className.includes("isSwiped"), row.style.getPropertyValue("--offset")]).toEqual([
+      false,
+      "0px",
+    ]);
   });
 
   it("shows a link in brackets as a short link that opens the site", () => {

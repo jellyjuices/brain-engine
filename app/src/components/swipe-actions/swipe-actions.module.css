@@ -1,4 +1,5 @@
 .swipe {
+  --dx: 0%;
   position: relative;
   overflow: hidden;
   transition:
@@ -25,6 +26,11 @@
   font-size: var(--font-size-body-md);
   color: var(--text-on-accent);
   visibility: hidden;
+  clip-path: inset(0 100% 0 0);
+}
+
+.swipe:has(.isSettling) .swipeBg {
+  transition: clip-path var(--motion-slow) var(--motion-easing);
 }
 
 .swipe[data-dir] .swipeBg {
@@ -33,12 +39,14 @@
 
 .swipe[data-dir="right"] .swipeBg {
   background: var(--background-accent);
+  clip-path: inset(0 calc(100% - var(--dx)) 0 0);
 }
 
 .swipe[data-dir="left"] .swipeBg {
   background: var(--action-drop);
   color: var(--action-ink);
   justify-content: flex-end;
+  clip-path: inset(0 0 0 calc(100% + var(--dx)));
 }
 
 .swipeBgRight,
@@ -64,7 +72,7 @@
 
 .swipeMain {
   position: relative;
-  background: var(--background-secondary);
+  isolation: isolate;
   touch-action: pan-y;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -75,6 +83,28 @@
   transition: transform var(--motion-slow) var(--motion-easing);
 }
 
-.swipeMain > *:active {
-  background: color-mix(in srgb, var(--background-secondary) 92%, var(--text-primary));
+.swipeMain::before {
+  position: absolute;
+  inset: 0 var(--space-xs);
+  z-index: -1;
+  border-radius: var(--radius-md);
+  content: "";
+  pointer-events: none;
+}
+
+.swipeMain:active::before {
+  background: var(--background-pressed);
+}
+
+@media (hover: hover) {
+  .swipeMain:hover::before {
+    background: var(--background-hover);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swipeMain.isSettling,
+  .swipe:has(.isSettling) .swipeBg {
+    transition: none;
+  }
 }

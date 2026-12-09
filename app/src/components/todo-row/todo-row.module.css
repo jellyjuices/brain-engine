@@ -1,15 +1,6 @@
 .row {
-  --row-surface: var(--background-primary);
   position: relative;
   overflow: hidden;
-}
-
-.primary {
-  --row-surface: var(--background-primary);
-}
-
-.secondary {
-  --row-surface: var(--background-secondary);
 }
 
 .actions {
@@ -87,10 +78,24 @@
   align-items: flex-start;
   gap: var(--space-md);
   padding: var(--space-sm) var(--space-lg);
-  background: var(--row-surface);
+  isolation: isolate;
   touch-action: pan-y;
   translate: var(--offset) 0;
   transition: translate var(--motion-slow) var(--motion-easing);
+}
+
+.content::before {
+  position: absolute;
+  inset: 0 var(--space-xs);
+  border-radius: var(--radius-md);
+  content: "";
+  z-index: -1;
+  pointer-events: none;
+  transition: background var(--motion-fast) var(--motion-easing);
+}
+
+.content:focus-within:has(:focus-visible)::before {
+  background: var(--background-hover);
 }
 
 .start {
@@ -99,9 +104,9 @@
   margin-top: var(--space-2xs);
 }
 
-.content:has(button[role="checkbox"]:active),
-.isPressed .content {
-  background: color-mix(in srgb, var(--background-pressed), var(--row-surface));
+.content:has(button[role="checkbox"]:active)::before,
+.isPressed .content::before {
+  background: var(--background-pressed);
 }
 
 .body {
@@ -123,6 +128,7 @@
 }
 
 .isDragging .content,
+.isDragging .content::before,
 .isDragging .actions,
 .isDragging .actionInner {
   transition: none;
@@ -143,13 +149,14 @@
 }
 
 @media (hover: hover) {
-  .content:hover {
-    background: color-mix(in srgb, var(--background-hover), var(--row-surface));
+  .content:hover::before {
+    background: var(--background-hover);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .content,
+  .content::before,
   .actions,
   .actionInner {
     transition: none;
