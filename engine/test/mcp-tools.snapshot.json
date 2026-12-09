@@ -439,6 +439,25 @@
     }
   },
   {
+    "name": "fix_file_names",
+    "description": "Give each note the file name of its title and fix every link to it. Use in a clean-up. Dry run first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "write": {
+          "type": "boolean",
+          "description": "true changes the files. Without it, only the plan comes back."
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
     "name": "decision",
     "description": "One decision: status, decide-by to-do, goals and what was decided. Use with a decision slug or path.",
     "inputSchema": {
@@ -819,7 +838,7 @@
         },
         "title": {
           "type": "string",
-          "description": "A new title. Journal notes only. The path stays."
+          "description": "A new title. Not for an Inbox add. The path stays."
         },
         "status": {
           "type": "string",

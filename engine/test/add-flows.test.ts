@@ -63,6 +63,18 @@ test("edit_note changes a project title in the file and keeps the file name", ()
   assert.deepEqual([edit.status, edit.data.path, edit.data.title, parse(file(a.root, SHED)).meta.title], [200, SHED, "Tool shed", "Tool shed"]);
 }));
 
+test("after a rename, fix_file_names moves the file only when write is true", () => withApi(async (a) => {
+  const proj = await a.call("GET", `/api/notes/${SHED}`);
+  await a.call("PUT", `/api/notes/${SHED}`, { base: proj.data.hash, title: "Tool shed" });
+  const plan = await a.call("POST", "/api/file-names", {});
+  const done = await a.call("POST", "/api/file-names", { write: true });
+  const moved = { from: SHED, to: "projects/tool-shed.md" };
+  assert.deepEqual(
+    [plan.data.wrote, plan.data.moves, done.data.wrote, existsSync(join(a.root, SHED)), existsSync(join(a.root, moved.to))],
+    [false, [moved], true, false, true],
+  );
+}));
+
 test("edit_note refuses a title on an Inbox add", () => withApi(async (a) => {
   const add = await a.call("POST", "/api/inbox", { client_id: "c1", text: "Buy a rake" });
   const read = await a.call("GET", `/api/notes/${add.data.path}`);
