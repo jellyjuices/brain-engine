@@ -7,7 +7,7 @@ import { allNotes, putNotes } from "@/lib/storage/store.ts";
 import { queueNoteDelete } from "@/lib/sync/note-delete-write.ts";
 import { saveFlow } from "./save-flow.ts";
 
-const DELETABLE_TYPES = ["Person", "Place", "Thing"];
+const DELETABLE_TYPES = ["Person", "Place", "Thing", "Journal"];
 
 export function canDeleteNote(note: StoredNote): boolean {
   return DELETABLE_TYPES.includes(note.type ?? "");

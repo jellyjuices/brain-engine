@@ -39,8 +39,9 @@ function calls() {
 }
 
 describe("deleting a person, place or thing", () => {
-  it("only offers it for a person, a place or a thing", () => {
+  it("only offers it for a person, a place, a thing or a journal", () => {
     expect(canDeleteNote(sam)).toBe(true);
+    expect(canDeleteNote(note("journal/day.md", "", { type: "Journal" }))).toBe(true);
     expect(canDeleteNote(note("goals/x.md", "", { type: "Goal" }))).toBe(false);
   });
 
