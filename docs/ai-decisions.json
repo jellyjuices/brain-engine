@@ -344,6 +344,39 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["app/src/lib/sync/landing.ts", "app/src/hooks/use-sending-adds.ts"]
+    },
+    {
+      "id": 34,
+      "date": "2026-12-08",
+      "by": "Claude Opus (lead)",
+      "area": "engine capture",
+      "decision": "An add with a tag and a date skips the inbox. With no subject it files to areas/general.md.",
+      "why": "The owner asked for it. The inbox sort route already uses general as the home when nothing is picked.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["engine/src/capture/pull.ts", "engine/src/interface/routes/capture.ts"]
+    },
+    {
+      "id": 35,
+      "date": "2026-12-08",
+      "by": "Claude Opus (lead)",
+      "area": "engine API",
+      "decision": "POST /api/sort takes done and happened. done writes a ticked to-do. happened adds a dated note line.",
+      "why": "Mark done from the inbox sheet needs one write, so one undo takes it all back.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["engine/src/capture/file.ts", "engine/src/interface/mcp/inputs.ts"]
+    },
+    {
+      "id": 36,
+      "date": "2026-12-08",
+      "by": "Claude Opus (lead)",
+      "area": "app sync",
+      "decision": "The goals list and each goal page are kept, sealed, in the meta store. Offline, the app shows the last copy.",
+      "why": "Goals were not available offline.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["app/src/lib/sync/goals-api.ts"]
     }
   ]
 }
