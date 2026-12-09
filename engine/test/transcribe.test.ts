@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync, chmodSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { voiceReady, transcribe } from "../src/voice/transcribe.js";
+import { voiceReady, transcribe } from "../src/voice/transcribe.ts";
 
 const savedEnv = {
   BRAIN_WHISPER_BIN: process.env.BRAIN_WHISPER_BIN,

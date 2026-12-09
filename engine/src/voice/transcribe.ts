@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { promisify } from "node:util";
-import { configValue } from "../core/home.js";
+import { configValue } from "../core/home.ts";
 
 const execFileAsync = promisify(execFile);
 
