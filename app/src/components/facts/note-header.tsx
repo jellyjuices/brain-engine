@@ -1,4 +1,5 @@
 import styles from "./facts.module.css";
+import type { CSSProperties } from "react";
 import { Chip } from "@/components/chip/chip.tsx";
 import { sentence } from "@/lib/notes/facts.ts";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
@@ -24,7 +25,12 @@ export function NoteHeader({ note, names }: { note: StoredNote; names: IntroName
           )}
         </p>
       )}
-      <h1 className={styles.noteTitle}>{title}</h1>
+      <h1
+        className={styles.noteTitle}
+        style={{ "--title-chars": Math.max(title.length, 8) } as CSSProperties}
+      >
+        {title}
+      </h1>
       {(nick || pronouns) && (
         <p className={styles.noteWho}>
           {nick && <span className={styles.noteNick}>{nick}</span>}
