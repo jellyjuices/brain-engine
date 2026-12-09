@@ -11,6 +11,18 @@ const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url),
   version: string;
 };
 
+function dropWasm(): Plugin {
+  return {
+    name: "brain-drop-wasm",
+    apply: "build",
+    generateBundle(_options, bundle) {
+      for (const file of Object.keys(bundle)) {
+        if (file.endsWith(".wasm")) delete bundle[file];
+      }
+    },
+  };
+}
+
 function serviceWorker(): Plugin {
   return {
     name: "brain-sw",
@@ -81,7 +93,7 @@ export default defineConfig({
       "@shared": fileURLToPath(new URL("../engine/shared", import.meta.url)),
     },
   },
-  plugins: [react(), serviceWorker()],
+  plugins: [react(), dropWasm(), serviceWorker()],
   server: {
     proxy: apiProxy,
     fs: {

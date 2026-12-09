@@ -36,6 +36,13 @@ When to run each, how steps commit and merge, and what waits for the owner: `~/.
 | What's next, status, plan or wrap up the work       | `roadmap` skill                                        |
 | Search or read across many files                    | `Explore` agent, or pass `model: "sonnet"`             |
 
+## Roadmap
+
+Facts for the global `roadmap` skill:
+
+- The map also has a "V2" section in place of "Later".
+- After a server change, restart it: `launchctl kickstart -k gui/$(id -u)/com.brain.serve`.
+
 ## Reading code: small outputs only
 
 Reason: big tool output stays in the chat and is read again on every call.
