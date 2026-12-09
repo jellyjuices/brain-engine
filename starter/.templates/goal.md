@@ -9,8 +9,6 @@ areas: [general]
 tags: []
 ---
 
-# Why
-
 # Targets
 
 # To-dos

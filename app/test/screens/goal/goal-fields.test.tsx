@@ -11,7 +11,7 @@ import { GoalScreen } from "@/screens/goal/goal.tsx";
 import { copy } from "@/content/index.ts";
 import { unlockTestVault } from "../../helpers.ts";
 import { reply } from "../../shell/shell-setup.tsx";
-import { SAMPLE_GOAL } from "../goals/goal-fixture.ts";
+import { BARE_GOAL, SAMPLE_GOAL } from "../goals/goal-fixture.ts";
 
 const UNDO_ID = "7b2d4e90";
 
@@ -150,6 +150,29 @@ describe("goal page fields", () => {
       "This goal changed since you read it.",
       0,
     ]);
+  });
+});
+
+describe("goal page with no about or why", () => {
+  it("shows Add why, and Save sends the typed why", async () => {
+    server.mockImplementation((url: string) =>
+      Promise.resolve(url.startsWith("/api/goals/") ? reply(200, BARE_GOAL) : answer(url)),
+    );
+    const user = userEvent.setup({ delay: null });
+    render(<GoalScreen />);
+    await user.click(
+      await screen.findByRole("button", { name: copy.goals.fields.addField(copy.goals.why) }),
+    );
+    await user.type(
+      await screen.findByRole("textbox", { name: copy.goals.why }),
+      "Keep up with my kids.",
+    );
+    await user.click(screen.getByRole("button", { name: copy.common.save }));
+    await vi.waitFor(() =>
+      expect(sent("/api/goal-fields")).toEqual([
+        { path: "goals/sample-goal.md", base: BARE_GOAL.hash, why: "Keep up with my kids." },
+      ]),
+    );
   });
 });
 

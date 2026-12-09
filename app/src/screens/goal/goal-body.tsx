@@ -6,10 +6,9 @@ import type { GoalStep, GoalView } from "@shared/todos/index.ts";
 import { openSteps, titleAt } from "@/lib/notes/goals.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { AddTodoButton } from "./add-todo-button.tsx";
-import { editGoalField } from "./edit-goal-field.ts";
+import { GoalFreeText } from "./goal-free-text.tsx";
 import { GoalLinks } from "./goal-links.tsx";
 import { GoalSection } from "./goal-section.tsx";
-import { GoalText } from "./goal-text.tsx";
 import { GoalWhen } from "./goal-when.tsx";
 import styles from "./goal.module.css";
 import { copy } from "@/content/index.ts";
@@ -44,27 +43,9 @@ export function GoalBody({ goal, notes }: GoalBodyProps) {
           <GoalProgress goal={goal} />
         </div>
       )}
-      {goal.description.trim() && (
-        <GoalSection title={copy.goals.about}>
-          <GoalText
-            label={copy.goals.fields.edit(copy.goals.about)}
-            onEdit={() => void editGoalField(goal, "description")}
-          >
-            {goal.description}
-          </GoalText>
-        </GoalSection>
-      )}
+      <GoalFreeText goal={goal} field="description" title={copy.goals.about} />
       <GoalWhen goal={goal} />
-      {goal.why.trim() && (
-        <GoalSection title={copy.goals.why}>
-          <GoalText
-            label={copy.goals.fields.edit(copy.goals.why)}
-            onEdit={() => void editGoalField(goal, "why")}
-          >
-            {goal.why}
-          </GoalText>
-        </GoalSection>
-      )}
+      <GoalFreeText goal={goal} field="why" title={copy.goals.why} />
       {goal.subgoals.length > 0 && (
         <GoalSection title={copy.goals.subgoals} count={goal.subgoals.length}>
           <div className={styles.subs}>
