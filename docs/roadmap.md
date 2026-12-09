@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-07. The map of what is left to build. Each track has one file in [roadmap/](roadmap/) with its "Done when" checks and its steps. Open a track file only when you work on that track. The intent for every part is in [intent/](intent/README.md). When the roadmap and the intent disagree, the intent wins.
+Updated 2026-12-08. The map of what is left to build. Each track has one file in [roadmap/](roadmap/) with its "Done when" checks and its steps. Open a track file only when you work on that track. The intent for every part is in [intent/](intent/README.md). When the roadmap and the intent disagree, the intent wins.
 
 ## Tracks
 
@@ -14,7 +14,7 @@ Updated 2026-12-07. The map of what is left to build. Each track has one file in
 | [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3 to Q10              | Q6 waits on the Q3 mock                                |
 | [O: To-do order](roadmap/order.md)           | The owner gives a to-do a priority, and lists sort by it as well as by date                                                     | O4 to O7               | O4 goes to the owner as a mock                         |
 | [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X5 to X11              | X9 waits on H12                                        |
-| [W: Voice](roadmap/voice.md)                 | The owner speaks into Hex or the app's mic, and the words become a journal entry                                                | W1 to W7               | W3 is ready. W2 waits on M3. W6 goes to the owner      |
+| [W: Voice](roadmap/voice.md)                 | The owner speaks into Hex or the app's mic, and the words become a journal entry                                                | W2, W4 to W7           | W4 is sent. W2 waits on M3. W6 goes to the owner       |
 | [H: Easy setup](roadmap/setup.md)            | A new owner pulls the repo and it sets itself up, with little tech knowledge                                                    | H4 to H12              | H4 and H5 are ready                                    |
 | [U: Screens](roadmap/screens.md)             | Each tab does what its intent says                                                                                              | U1 to U6               | After I, Q, O and X                                    |
 | [R: Remote work](roadmap/remote.md)          | Intake and long jobs from any device, no Claude                                                                                 | R1, R3c, R4, R5, R6    | Waits on A and G                                       |
@@ -24,9 +24,9 @@ Updated 2026-12-07. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. Ready, no owner input: M3, W3. Then the small ones: P16, P17, P21, S8, E12, E13.
+1. Sent: M3, W4. Ready next, no owner input: P16, P17, P21, S8, E12, E13.
 2. The mock steps I3, Q3 and O4 go to the owner. Then the rest of I, Q and O.
-3. X9 to X11 after H12, then X5 and X6. W2 after M3. W3 to W5, then the W6 mock, then W7. Then U1 to U5. R1 on the owner's go. R4 after owner task A.
+3. X9 to X11 after H12, then X5 and X6. W2 after M3. W5, then the W6 mock, then W7. Then U1 to U5. R1 on the owner's go. R4 after owner task A.
 4. N, after the owner answers B. U6, goals rethought, last. Then V2.
 
 H runs alongside: H4 and H5 first (Small, `ops/` only), whenever the queue is free. L2 and L3 run alongside too (Small, no change on screen).
