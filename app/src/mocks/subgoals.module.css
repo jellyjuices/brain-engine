@@ -1,0 +1,41 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--space-sm);
+  padding: 0 var(--space-md);
+}
+
+.grid > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: space-between;
+  gap: var(--space-sm);
+  min-height: 6.5rem;
+  padding: var(--space-md);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--background-secondary);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  width: var(--space-2xs);
+  background: var(--card-mix);
+}
+
+.title {
+  font-size: var(--font-size-body-md);
+  font-weight: 600;
+  line-height: var(--font-leading-snug);
+}
