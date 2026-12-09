@@ -1,4 +1,5 @@
 import { Mention } from "@/components/mention/mention.tsx";
+import { ShortLink } from "@/components/link-text/short-link.tsx";
 import styles from "./markdown.module.css";
 import type { InlineToken } from "@/lib/notes/markdown.ts";
 
@@ -13,6 +14,9 @@ export function InlineText({ tokens }: { tokens: InlineToken[] }) {
     }
     if (!tok.href) return <span key={i}>{children}</span>;
     if (tok.person) return <Mention key={i} name={children} href={tok.href} />;
+    const only = tok.children[0];
+    if (tok.external && tok.children.length === 1 && only?.t === "text" && only.text === tok.href)
+      return <ShortLink key={i} href={tok.href} />;
     return (
       <a
         key={i}

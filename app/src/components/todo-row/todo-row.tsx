@@ -1,3 +1,4 @@
+import { LinkText } from "@/components/link-text/link-text.tsx";
 import clsx from "clsx";
 import {
   useCallback,
@@ -155,10 +156,12 @@ export function TodoRow(props: TodoRowProps) {
               onClick={onOpen}
               disabled={disabled}
             >
-              {title}
+              <LinkText text={title} inert />
             </button>
           ) : (
-            <span className={styles.title}>{title}</span>
+            <span className={styles.title}>
+              <LinkText text={title} />
+            </span>
           )}
           {hasMeta(props) && <TodoRowMeta {...props} />}
         </div>

@@ -1,0 +1,17 @@
+.link {
+  color: var(--text-accent);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.link::after {
+  content: "";
+  display: inline-block;
+  width: var(--space-xs);
+  height: var(--space-xs);
+  margin-left: var(--space-2xs);
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--status-done);
+  box-shadow: 0 0 var(--space-xs) var(--status-done);
+}
