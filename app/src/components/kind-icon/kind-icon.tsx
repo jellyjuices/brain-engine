@@ -6,28 +6,6 @@ import type { KindName } from "@/lib/notes/kinds.ts";
 
 export type KindIconName = "add" | KindName;
 
-const KIND_SHAPE: Record<string, string> = {
-  add: "cookie",
-  todo: "scallop",
-  journal: "blossom",
-  person: "egg",
-  place: "clover",
-  thing: "puff",
-  resource: "hexagon",
-  intake: "flower",
-  other: "circle",
-  area: "pebble",
-  project: "squircle",
-  group: "house",
-  topic: "triad",
-  event: "burst",
-  note: "diamond",
-  goal: "star",
-  decision: "octagon",
-  capture: "shield",
-  lens: "arch",
-};
-
 export interface KindIconProps {
   name: KindIconName;
   icon?: PhosphorIcon;
@@ -48,7 +26,7 @@ export function KindIcon({ name, icon, size = "md", variant = "default" }: KindI
     >
       <span
         className={styles.shapeBg}
-        style={{ clipPath: `var(--shape-${KIND_SHAPE[name] ?? "circle"})` }}
+        style={{ clipPath: `var(--shape-kind-${name}, var(--shape-kind-other))` }}
       />
       {icon && <Icon icon={icon} />}
     </span>

@@ -1,4 +1,5 @@
 import { color, font, layout, motion, radius, shape, size, space } from "./primitives.ts";
+import { shapeRoleTree } from "./shape-roles.ts";
 
 type Tree = { [key: string]: string | Tree };
 
@@ -20,7 +21,7 @@ export const primitiveNames: Record<string, string> = flatten(
     font: { ...family, ...fontScales },
     space,
     radius,
-    shape,
+    shape: { ...shape, ...shapeRoleTree },
     size,
     layout,
     motion,

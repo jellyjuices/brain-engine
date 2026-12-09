@@ -101,7 +101,7 @@
   position: absolute;
   inset: 0;
   background: var(--background-accent);
-  clip-path: var(--shape-cookie);
+  clip-path: var(--shape-kind-add);
   animation: add-spin 40s linear infinite;
   transition: var(--motion-slow) var(--motion-easing);
   transition-property: clip-path, inset;
@@ -125,7 +125,7 @@
 }
 
 .addSurfaceTodo::before {
-  clip-path: var(--shape-scallop);
+  clip-path: var(--shape-kind-todo);
 }
 
 .addSurfaceTodo:has([role="group"])::before {
@@ -149,12 +149,12 @@
 }
 
 .addSurfaceJournal::before {
-  clip-path: var(--shape-blossom-square);
+  clip-path: var(--shape-journal-sheet);
   animation: none;
 }
 
 .addSurfaceJournal.isFull::before {
-  clip-path: var(--shape-blossom-full);
+  clip-path: var(--shape-journal-full);
 }
 
 @keyframes add-morph {
