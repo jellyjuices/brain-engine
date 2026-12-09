@@ -4,7 +4,7 @@
 
 **Done when:**
 
-- - offers "Resource", not "File". No line in `app/src/content/*.ts` says "upload", and none names a resource a "file".
+- The add menu offers "Resource", not "File". No line in `app/src/content/*.ts` says "upload", and none names a resource a "file".
 - A resource screen offers two ways in: pick a text file from this device, or paste or type into one box.
 - A pasted, typed or picked text of 60 KB or less is saved whole as `resources/<slug>.md`, type Note, tag `reference`. Its title is its first 6 words unless the owner types one.
 - An empty text or one over 60 KB is refused with a toast, and nothing is saved.
