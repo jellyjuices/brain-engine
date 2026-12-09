@@ -152,7 +152,8 @@ export function stopJob(root: string, job: Job): Job {
 export function retryJob(root: string, id: string): Job | undefined {
   const job = findJob(root, id);
   if (!job) return undefined;
-  const next = job.state === "failed" ? requeueJob(root, job) : job;
+  const again = job.state === "failed" || (job.kind === "pull" && job.state === "done");
+  const next = again ? requeueJob(root, job) : job;
   kickJobs(root);
   return next;
 }

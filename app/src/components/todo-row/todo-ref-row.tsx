@@ -1,6 +1,8 @@
 import { TodoRow } from "./todo-row.tsx";
 import { deleteAction, doNowAction } from "./todo-row-actions.tsx";
 import { Checkbox } from "@/components/checkbox/checkbox.tsx";
+import { outsideFrom } from "@/components/outside/outside-items.ts";
+import { useOutsideLink } from "@/components/outside/use-outside-link.ts";
 import { doNow, openTodo, tickTodo } from "@/flows/todo-flow.ts";
 import { todayIso } from "@/lib/notes/model.ts";
 import { plainText } from "@/lib/notes/search.ts";
@@ -26,6 +28,7 @@ export function TodoRefRow(props: TodoRefRowProps) {
   const now = props.now ?? todayIso();
   const title = plainText(todo.text);
   const tag = showSubject && todo.kind !== "event" ? todo.subject : undefined;
+  const outside = useOutsideLink(todo.text);
   function doneMenu() {
     void openTodo(todo, "doneMenu");
   }
@@ -57,6 +60,7 @@ export function TodoRefRow(props: TodoRefRowProps) {
       when={whenLabel({ ...todo, due: todo.due ?? typed.due, waiting }, now)}
       people={typed.names}
       goal={goal}
+      from={outsideFrom(outside.link, outside.job)}
       start={<Checkbox label={shown} onCheckedChange={tick} />}
       onOpen={onOpen ?? menu}
       onMenu={menu}

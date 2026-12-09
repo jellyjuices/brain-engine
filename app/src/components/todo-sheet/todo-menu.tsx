@@ -11,6 +11,8 @@ import {
 } from "@phosphor-icons/react";
 import type { Finish } from "@/components/sheet/open-sheet.tsx";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
+import { outsideItems } from "@/components/outside/outside-items.ts";
+import { useOutsideLink } from "@/components/outside/use-outside-link.ts";
 import type { TodoRef } from "@/lib/sync/local-edit.ts";
 import type { SheetResult, Step } from "./todo-sheet.tsx";
 import { TodoSheetHeader } from "./todo-sheet-header.tsx";
@@ -25,6 +27,7 @@ export interface TodoStepProps {
 
 export function TodoMenu({ todo, now, finish, show }: TodoStepProps) {
   const isTodo = todo.kind !== "event";
+  const { link, job } = useOutsideLink(todo.text);
   return (
     <>
       <TodoSheetHeader todo={todo} now={now} />
@@ -40,6 +43,7 @@ export function TodoMenu({ todo, now, finish, show }: TodoStepProps) {
               onClick: () => show("done"),
             },
           ],
+          link ? outsideItems(link, job, () => finish(null)) : [],
           [
             {
               id: "day",

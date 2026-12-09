@@ -12,6 +12,7 @@ import { cardWithout } from "@/lib/notes/goals.ts";
 import { fetchNoteGoals } from "@/lib/sync/goals-api.ts";
 import { buildCard, cardHasContent, isSubject } from "@/lib/notes/subject-card.ts";
 import { NoteLinkedFrom } from "./note-linked-from.tsx";
+import { NoteOutsideLinks } from "./note-outside-links.tsx";
 import { back } from "@/lib/platform/router.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
 import { openNoteOptions } from "@/flows/note-tags-flow.ts";
@@ -93,6 +94,7 @@ export function NoteRead({ path, editing = false }: { path: string; editing?: bo
       ) : (
         <>
           <NoteBody note={note} onEdit={() => openEditor(path)} />
+          <NoteOutsideLinks note={note} />
           <NoteLinkedFrom notes={notes} path={path} skip={goalPaths} />
         </>
       )}

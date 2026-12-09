@@ -4,6 +4,8 @@ export interface OutsideLink {
   url: string;
 }
 
+export const NOT_READ = "Not read";
+
 export const OUTSIDE_HOSTS: Record<string, string> = {
   "figma.com": "figma",
   "slack.com": "slack",
@@ -41,8 +43,7 @@ export function outsideLinks(text: string): OutsideLink[] {
   let mdMatch: RegExpExecArray | null;
 
   while ((mdMatch = mdLinkRe.exec(text)) !== null) {
-    const title = mdMatch[1];
-    const url = mdMatch[2];
+    const [, title = "", url = ""] = mdMatch;
     const tool = matchHost(url);
     if (tool && !seen.has(url)) {
       seen.add(url);
@@ -54,7 +55,7 @@ export function outsideLinks(text: string): OutsideLink[] {
   let bareMatch: RegExpExecArray | null;
 
   while ((bareMatch = bareLinkRe.exec(text)) !== null) {
-    let url = stripTrailingPunct(bareMatch[1]);
+    const url = stripTrailingPunct(bareMatch[1] ?? "");
     const tool = matchHost(url);
     if (tool && !seen.has(url)) {
       seen.add(url);

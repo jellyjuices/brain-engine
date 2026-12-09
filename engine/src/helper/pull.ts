@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { type OutsideLink, outsideLinks } from "../../shared/outside.ts";
+import { NOT_READ, type OutsideLink, outsideLinks } from "../../shared/outside.ts";
 import { draftNote } from "../capture/actions.ts";
 import { loadAll, readNote } from "../core/files.ts";
 import { dump, nowStamp } from "../core/notes.ts";
@@ -14,7 +14,6 @@ import { type Reach, reachFor } from "./pull-tools.ts";
 import { ask } from "./runner.ts";
 import { fenced, isPrivate } from "./subjects.ts";
 
-export const NOT_READ = "Not read";
 const MAX_LINES = 5;
 const MAX_TITLE = 80;
 const TAGS = ["link", "page"];

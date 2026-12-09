@@ -172,3 +172,19 @@ test("a retry puts a failed job back to waiting", async (t) => {
   const retry = await api.call("POST", "/api/jobs/retry", { id: job.id });
   assert.deepEqual([retry.data.job.state, retry.data.job.reason], ["waiting", undefined]);
 });
+
+test("a retry queues a read link again and keeps its link and line", async (t) => {
+  const api = await apiWithHelper(t, true);
+  const url = "https://www.figma.com/design/k3Xa9/Checkout-flow";
+  const line = `Check the address step in [Figma: Checkout flow](${url})`;
+  const job = seedJob(api.root, { kind: "pull", state: "done", finished: "2026-12-02T10:00:00", url, line });
+  const retry = await api.call("POST", "/api/jobs/retry", { id: job.id });
+  assert.deepEqual([retry.data.job.state, retry.data.job.url, retry.data.job.line], ["waiting", url, line]);
+});
+
+test("a retry leaves a done file job as it is", async (t) => {
+  const api = await apiWithHelper(t, true);
+  const job = seedJob(api.root, { state: "done", finished: "2026-12-02T10:00:00" });
+  const retry = await api.call("POST", "/api/jobs/retry", { id: job.id });
+  assert.equal(retry.data.job.state, "done");
+});
