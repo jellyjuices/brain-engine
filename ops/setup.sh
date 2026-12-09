@@ -3,10 +3,11 @@ set -euo pipefail
 
 usage() {
   cat <<'TXT'
-Use: setup.sh [--brain PATH] [--no-jobs] [--force-agent-files] [--dry-run]
+Use: setup.sh [--brain PATH] [--no-jobs] [--no-install] [--force-agent-files] [--dry-run]
 
   --brain PATH          the brain folder (default: BRAIN_HOME, then the one in your config, then ~/brain)
   --no-jobs             skip the launchd jobs and the SwiftBar plugin
+  --no-install          skip npm install and the app build
   --force-agent-files   replace the agent files (AGENTS.md, .claude/) in the brain folder with the starter ones
   --dry-run             check and print, but change nothing outside this repo
 
@@ -14,11 +15,12 @@ Settings go to ~/.config/brain/env, or $BRAIN_CONFIG/env when BRAIN_CONFIG is se
 TXT
 }
 
-DRY=0 JOBS=1 FORCE_AGENT=0 BRAIN_ARG=""
+DRY=0 JOBS=1 INSTALL=1 FORCE_AGENT=0 BRAIN_ARG=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --brain) BRAIN_ARG="${2:?--brain needs a path}"; shift 2 ;;
     --no-jobs) JOBS=0; shift ;;
+    --no-install) INSTALL=0; shift ;;
     --force-agent-files) FORCE_AGENT=1; shift ;;
     --dry-run) DRY=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -88,13 +90,19 @@ check_node() {
 }
 
 install_packages() {
-  say "Installing packages"
   mkdir -p "$HOME/Library/Logs/brain"
   local log="$HOME/Library/Logs/brain/setup.log"
-  (cd "$ENGINE" && PATH="$NODE_DIR:$PATH" npm install --silent 2>&1 | tee -a "$log") || {
-    stop "$(tail -n 10 "$log") $log"
-  }
+  if [ "$INSTALL" = 1 ]; then
+    say "Installing packages"
+    (cd "$ENGINE" && PATH="$NODE_DIR:$PATH" npm install --silent 2>&1 | tee -a "$log") || {
+      stop "$(tail -n 10 "$log") $log"
+    }
+  fi
   chmod +x "$ENGINE/engine/bin/brain.ts" "$ENGINE/ops/daily.sh" "$ENGINE/ops/launchd/status.sh" "$ENGINE/ops/swiftbar/brain.5m.sh"
+  if [ "$INSTALL" = 0 ]; then
+    say "Skipped npm install and the build (--no-install)"
+    return 0
+  fi
   if [ ! -f "$ENGINE/app/dist/index.html" ]; then
     if [ "$DRY" = 1 ]; then would "build the app"; else
       say "Building the app"
