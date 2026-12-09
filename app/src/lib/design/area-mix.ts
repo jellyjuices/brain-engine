@@ -1,6 +1,6 @@
 import { sentence } from "@/lib/notes/facts.ts";
 
-export type AreaRole = "accent" | "fill" | "text" | "glow";
+export type AreaRole = "accent" | "fill" | "glow";
 
 export const areaLabel = (slug: string) => sentence(slug.replaceAll("-", " "));
 

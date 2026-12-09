@@ -63,12 +63,12 @@ export const themed: Record<string, Pair> = {
 };
 
 const areaRoles = (slug: string): Record<string, Pair> => {
-  const step = (n: number) => `color-area-${slug}-${n}`;
+  const tone = (name: string) => `color-area-${slug}-${name}`;
+  const accent = pair(tone("accent-dark"), tone("accent-light"));
   return {
-    [`area-${slug}-accent`]: pair(step(300), step(700)),
-    [`area-${slug}-fill`]: pair(step(400), step(600)),
-    [`area-${slug}-text`]: pair(step(200), step(800)),
-    [`area-${slug}-glow`]: pair(step(600), step(300)),
+    [`area-${slug}-accent`]: accent,
+    [`area-${slug}-fill`]: accent,
+    [`area-${slug}-glow`]: pair(tone("contrast-dark"), tone("contrast-light")),
   };
 };
 
@@ -139,7 +139,6 @@ export const contrastPairs: Check[] = [
     3,
   ),
   ...areaSlugs.flatMap((a) => [
-    c(`${a}: area text on its surface`, `area-${a}-text`, ["background-secondary", surface(a)]),
     c(`${a}: body text on its surface`, "text-primary", ["background-secondary", surface(a)]),
     c(`${a}: muted text on its surface`, "text-secondary", ["background-secondary", surface(a)]),
     c(`${a}: accent on card`, `area-${a}-accent`, "background-secondary", 3),

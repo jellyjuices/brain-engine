@@ -16,22 +16,30 @@ export const areaKeys: Record<string, AreaKey> = {
   relationships: { hue: 328, label: "Relationships" },
   "love-life": { hue: 355, label: "Love life" },
   "sense-of-self": { hue: 10, label: "Sense of self" },
-  general: { hue: 190, chroma: 0.12, label: "General" },
+  general: { hue: 190, chroma: 0.5, label: "General" },
 };
 
-const lightness = [0.965, 0.915, 0.85, 0.77, 0.68, 0.58, 0.47, 0.37, 0.25];
-const chroma = [0.03, 0.06, 0.09, 0.11, 0.12, 0.115, 0.1, 0.08, 0.045];
+type Tone = { l: number; c: number };
 
-const areaRamp = ({ hue, chroma: scale = 1 }: AreaKey) =>
+export const AREA_TONES = {
+  "accent-light": { l: 0.58, c: 0.22 },
+  "accent-dark": { l: 0.74, c: 0.18 },
+  "contrast-light": { l: 0.86, c: 0.1 },
+  "contrast-dark": { l: 0.5, c: 0.14 },
+} satisfies Record<string, Tone>;
+
+export type AreaTone = keyof typeof AREA_TONES;
+
+const areaPair = ({ hue, chroma: scale = 1 }: AreaKey) =>
   Object.fromEntries(
-    lightness.map((l, i) => [
-      String((i + 1) * 100),
-      toHex(lchToSrgb({ l, c: chroma[i]! * scale, h: hue })),
+    Object.entries(AREA_TONES).map(([name, { l, c }]) => [
+      name,
+      toHex(lchToSrgb({ l, c: c * scale, h: hue })),
     ]),
-  ) as Record<string, string>;
+  ) as Record<AreaTone, string>;
 
 export const areaColours = Object.fromEntries(
-  Object.entries(areaKeys).map(([slug, key]) => [slug, areaRamp(key)]),
+  Object.entries(areaKeys).map(([slug, key]) => [slug, areaPair(key)]),
 );
 
 export const areaSlugs = Object.keys(areaKeys);

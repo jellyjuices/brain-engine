@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { areaKeys } from "../../tokens/areas.ts";
+import { AREA_TONES, areaKeys } from "../../tokens/areas.ts";
 import { Chip } from "../components/chip/chip.tsx";
 import { AreaSwatch } from "../components/area-swatch/area-swatch.tsx";
 import { areaSurface, areaVar, mixGlow, mixGradient } from "@/lib/design/area-mix.ts";
@@ -21,15 +21,15 @@ export const KeyRow = ({ slug }: { slug: string }) => (
       <span style={label}>hue {areaKeys[slug].hue}</span>
     </div>
     <div style={{ display: "flex", gap: "var(--space-2xs)" }}>
-      {[100, 200, 300, 400, 500, 600, 700, 800, 900].map((step) => (
+      {Object.keys(AREA_TONES).map((tone) => (
         <div
-          key={step}
-          title={`--color-area-${slug}-${step}`}
+          key={tone}
+          title={`--color-area-${slug}-${tone}`}
           style={{
             flex: 1,
             height: "var(--space-xl)",
             borderRadius: "var(--radius-sm)",
-            background: `var(--color-area-${slug}-${step})`,
+            background: `var(--color-area-${slug}-${tone})`,
           }}
         />
       ))}
@@ -44,7 +44,6 @@ export const KeyRow = ({ slug }: { slug: string }) => (
         background: `linear-gradient(${areaSurface(slug)}, ${areaSurface(slug)}), var(--background-secondary)`,
       }}
     >
-      <span style={{ color: areaVar(slug, "text"), fontWeight: "600" }}>Area text</span>
       <span>Body text</span>
       <Chip label={areaKeys[slug].label} areas={[slug]} />
     </div>
