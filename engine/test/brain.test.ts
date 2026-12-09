@@ -292,3 +292,12 @@ test("swiftbar: a journal waiting to be sorted counts, the same as the app's to 
   writeFileSync(join(root, "journal", "2026-12-08.md"), dump({ type: "Journal", title: "Long walk", sorted: false }, "Walked by the river.\n"));
   assert.equal(inboxCount(root), 2);
 });
+
+test("swiftbar: a resource with a split ask counts", async () => {
+  const { inboxCount } = await import("../src/interface/swiftbar.ts");
+  const root = fixture();
+  writeFileSync(join(root, "resources", "tips.md"), dump({ type: "Note", title: "Tips", asks: ["split"] }, "A page of tips.\n"));
+  assert.equal(inboxCount(root), 1);
+  writeFileSync(join(root, "resources", "tips.md"), dump({ type: "Note", title: "Tips", asks: ["enrich"] }, "A page of tips.\n"));
+  assert.equal(inboxCount(root), 0);
+});

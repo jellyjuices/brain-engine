@@ -40,3 +40,33 @@ test("to sort: hidden ids and empty ready groups do not count", () => {
   assert.equal(toSortCount(toSort(notes, same, view, new Set(["g1", "journal/2026-12-08.md"]))), 0);
   assert.equal(toSortCount(toSort(notes, same, null)), 1);
 });
+
+test("to sort: a live resource that asks for split counts, shown by the journal rules", () => {
+  const notes: InboxFacts[] = [
+    { path: "resources/a.md", asks: ["split", "enrich"] },
+    { path: "resources/b.md", asks: ["enrich"] },
+    { path: "resources/c.md" },
+    { path: "resources/d.md", asks: ["split"], status: "deprecated" },
+    { path: ".archive/resources/e.md", asks: ["split"] },
+    { path: "projects/f.md", asks: ["split"] },
+    { path: "resources/g.md", asks: ["split"] },
+  ];
+  const t = toSort(notes, same, { groups: [], helperOn: false });
+  assert.deepEqual(
+    t.resourceSplits.map((j) => j.note.path),
+    ["resources/a.md", "resources/g.md"],
+  );
+  assert.equal(toSortCount(t), 2);
+  const hidden = toSort(notes, same, null, new Set(["resources/g.md"]));
+  assert.deepEqual(
+    hidden.resourceSplits.map((j) => j.note.path),
+    ["resources/a.md"],
+  );
+  const empty = group({
+    id: "s1",
+    kind: "split",
+    source: { note: "resources/a.md", title: "A" },
+    items: [],
+  });
+  assert.equal(toSort(notes, same, { groups: [empty], helperOn: true }).resourceSplits.length, 1);
+});
