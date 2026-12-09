@@ -24,8 +24,10 @@ export {
 } from "./sections.ts";
 export {
   formatToken,
+  isPriority,
   parseToken,
   SEP,
   toOutcome,
   type Outcome,
+  type Priority,
 } from "./tokens.ts";

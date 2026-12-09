@@ -1,3 +1,4 @@
+import type { Priority } from "@shared/line/index.ts";
 import type { Suggestion } from "@/lib/notes/mention.ts";
 import { longDate, noteHref, slugOf, todayIso } from "@/lib/notes/model.ts";
 import { dayInText } from "@/lib/notes/when-word.ts";
@@ -14,6 +15,7 @@ export interface TodoAdd {
   tags: string[];
   into?: string;
   home: Suggestion | null;
+  priority?: Priority;
 }
 
 export async function addTodo(add: TodoAdd): Promise<boolean> {
@@ -38,5 +40,5 @@ export async function addTodo(add: TodoAdd): Promise<boolean> {
       ],
     };
   }
-  return saveFlow(() => queueInbox(add.text, into, tags), done);
+  return saveFlow(() => queueInbox(add.text, into, tags, add.priority), done);
 }

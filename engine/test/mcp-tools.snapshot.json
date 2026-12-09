@@ -73,6 +73,14 @@
         "title": {
           "type": "string",
           "description": "A journal note's title. With none, the first words."
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "high",
+            "low"
+          ],
+          "description": "A to-do's priority. Leave it out for normal."
         }
       },
       "required": [

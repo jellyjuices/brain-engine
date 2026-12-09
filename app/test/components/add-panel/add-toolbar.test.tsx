@@ -52,7 +52,7 @@ describe("quick add tool bar", () => {
     await user.click(screen.getByRole("button", { name: "Tag" }));
     await user.click(await screen.findByRole("button", { name: /^#money/ }));
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(queueInbox).toHaveBeenCalledWith("Pay rent", undefined, ["money"]);
+    expect(queueInbox).toHaveBeenCalledWith("Pay rent", undefined, ["money"], undefined);
   });
 
   it("Escape closes the suggestions and keeps the box open", async () => {

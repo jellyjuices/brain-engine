@@ -77,7 +77,7 @@ describe("AddPanel suggested home", () => {
     await user.click(await screen.findByRole("button", { name: "Sort to Depot" }));
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect([queueInbox.mock.calls[0], sent[0]?.done]).toMatchObject([
-      ["pay the depot fee fri", "places/depot.md", []],
+      ["pay the depot fee fri", "places/depot.md", [], undefined],
       { message: "Added to Inbox", detail: "Fri Nov 20" },
     ]);
   });

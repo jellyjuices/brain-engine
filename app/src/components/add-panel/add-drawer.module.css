@@ -2,3 +2,7 @@
   composes: mentionSuggestions from "../mention-suggestions/mention-suggestions.module.css";
   max-height: none;
 }
+
+.priorityPicker {
+  composes: mentionSuggestions from "../mention-suggestions/mention-suggestions.module.css";
+}

@@ -1,7 +1,10 @@
+import type { Priority } from "@shared/line/index.ts";
+
 export interface InboxPayload {
   text: string;
   into?: string;
   tags?: string[];
+  priority?: Priority;
 }
 export interface DonePayload {
   ref: string;

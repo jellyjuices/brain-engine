@@ -44,6 +44,21 @@ describe("outbox kinds", () => {
     expect(bodyOf(1)).toMatchObject({ text: "tomorrow: ask", into: "people/alex.md" });
   });
 
+  it("a queued add keeps its priority until it is sent, and normal sends none", async () => {
+    await queueInbox("Call the roofer", undefined, [], "high");
+    await queueInbox("Sweep the porch");
+    await flush();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(async () => reply(200, {})),
+    );
+    await flush();
+    expect([bodyOf(0).priority, bodyOf(1)]).toMatchObject([
+      "high",
+      expect.not.objectContaining({ priority: expect.anything() }),
+    ]);
+  });
+
   it("done, move and drop post to their routes with the stable ref and the answers", async () => {
     vi.stubGlobal(
       "fetch",

@@ -5,6 +5,7 @@ import { capture } from "./actions.ts";
 import { fileInto, splitPrefix, subjectsNamed, whenFrom, type When } from "./file.ts";
 import { GENERAL, pickedHome, withoutTags, withPickedTags } from "./picked.ts";
 import { tagsInLine } from "../../shared/tags/index.ts";
+import type { Priority } from "../../shared/line/index.ts";
 import { guessHome, type SortGuess } from "../../shared/sort/index.ts";
 import { guessFor, sortSubjects } from "../sort/guess.ts";
 import type { Embedder } from "../core/embed.ts";
@@ -30,6 +31,7 @@ export interface PendingItem {
   kind?: "todo" | "fact" | "feeling";
   when?: string;
   side?: string;
+  priority?: Priority;
 }
 
 export interface PullResult {
@@ -102,7 +104,7 @@ function fileOnNote(root: string, notes: Note[], target: Note, item: PendingItem
   const re = [...new Set([...picked.re, ...hits.filter((n) => typeOf(n) !== "Person").map((n) => n.path)])].filter((p) => p !== target.path);
   const date = (item.created_at ?? "").slice(0, 10) || undefined;
   change(root, target.path, `added to ${target.path}: ${text} ${phoneMark(item.client_id)}`, () => {
-    fileInto(root, notes, target.path, text, w, { with: people, re, date, check, ...(item.kind === "feeling" && { feeling: true, about: item.side }) });
+    fileInto(root, notes, target.path, text, w, { with: people, re, date, check, priority: item.priority, ...(item.kind === "feeling" && { feeling: true, about: item.side }) });
   });
 }
 
@@ -134,7 +136,7 @@ export function saveItem(root: string, raw: PendingItem, guess?: SortGuess, hold
     fileOnNote(root, notes, target, item, picked, check);
     return { saved: "filed", path: target.path };
   }
-  const note = capture(root, { text: item.text, clientId: item.client_id, createdAt: item.created_at, by: item.by });
+  const note = capture(root, { text: item.text, clientId: item.client_id, createdAt: item.created_at, by: item.by, priority: item.priority });
   return { saved: "inbox", path: note.path };
 }
 
