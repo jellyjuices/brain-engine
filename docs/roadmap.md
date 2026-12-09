@@ -9,13 +9,13 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 | [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P5, P22                | P5 and P22 wait on D and E                            |
 | [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5, S7                 | S5 and S7 wait on F and H                             |
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4                     | Waits on C                                            |
-| [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E11, E16               | E11 waits on U6. E16 waits on I                       |
-| [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I3 to I8               | I3 goes to the owner as a mock                        |
-| [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3 to Q10              | Q6 waits on the Q3 mock                               |
-| [O: To-do order](roadmap/order.md)           | The owner gives a to-do a priority, and lists sort by it as well as by date                                                     | O4 to O7               | O4 goes to the owner as a mock                        |
-| [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X5 to X11              | X9 waits on H12                                       |
-| [W: Voice](roadmap/voice.md)                 | The owner speaks into Hex or the app's mic, and the words become a journal entry                                                | W6, W7                 | W6 goes to the owner as a mock                        |
-| [H: Easy setup](roadmap/setup.md)            | A new owner pulls the repo and it sets itself up, with little tech knowledge                                                    | H9 to H12              | H9 and H10 are ready. H11 waits on H9                 |
+| [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E11, E16, E17          | E17 is sent. E11 waits on U6. E16 waits on I          |
+| [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I3 to I8               | I3 mock, I5 and I8 are sent                           |
+| [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3 to Q10              | Q3 mock and Q8 are sent                               |
+| [O: To-do order](roadmap/order.md)           | The owner gives a to-do a priority, and lists sort by it as well as by date                                                     | O4 to O7               | O4 mock is sent                                       |
+| [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X5 to X11              | X5 mock is sent. X9 waits on H12                      |
+| [W: Voice](roadmap/voice.md)                 | The owner speaks into Hex or the app's mic, and the words become a journal entry                                                | W6, W7                 | W6 mock is sent                                       |
+| [H: Easy setup](roadmap/setup.md)            | A new owner pulls the repo and it sets itself up, with little tech knowledge                                                    | H9 to H12              | H9, H10 and H12 are sent. H11 waits on H9             |
 | [U: Screens](roadmap/screens.md)             | Each tab does what its intent says                                                                                              | U1 to U7               | After I, Q, O and X                                   |
 | [R: Remote work](roadmap/remote.md)          | Intake and long jobs from any device, no Claude                                                                                 | R1, R3c, R4, R5, R6    | Waits on A and G                                      |
 | [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N1 to N8               | Waits on B                                            |
@@ -24,8 +24,8 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. Ready, no owner input: H9 and H10 (both `ops/`, different files), then H11.
-2. The mock steps I3, Q3 and O4 go to the owner. Then the rest of I, Q and O.
+1. Sent: H9, H10, H12, E17, I5, I8, Q8, and the mocks I3, X5, Q3, O4, W6. Next: H11 after H9, X9 after H12, I6 after I5.
+2. The owner checks the five mocks in Storybook. Then the rest of I, Q, O, W and X.
 3. X9 to X11 after H12, then X5 and X6. The W6 mock, then W7. Then U1 to U5. U7, edit rethought, whenever the owner opens it with an agent. R1 on the owner's go. R4 after owner task A.
 4. N, after the owner answers B. U6, goals rethought, last. Then V2.
 
