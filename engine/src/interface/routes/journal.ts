@@ -2,7 +2,7 @@ import { addJournalNote, journalFor, sortJournal, waitingJournals } from "../../
 import type { SortBit } from "../../capture/file.ts";
 import { alreadyFiled, phoneMark } from "../../capture/pull.ts";
 import { loadAll } from "../../core/files.ts";
-import { jobForJournal } from "../../helper/queue.ts";
+import { jobForJournal, jobsForLinks } from "../../helper/queue.ts";
 import { needsCare } from "../../../shared/care/index.ts";
 import { str, titleOf, type Note } from "../../core/notes.ts";
 import type { UnsortedItem } from "../api-types.ts";
@@ -19,6 +19,7 @@ export function addJournalEntry(c: Ctx, body: { text: string; client_id: string;
 function helperFor(c: Ctx, r: { created: boolean; path: string }, said: string): { job?: string; care?: true } {
   const care = needsCare(said);
   const job = r.created ? jobForJournal(c.root, r.path, care) : undefined;
+  if (r.created) jobsForLinks(c.root, r.path, said);
   return { ...(job && { job }), ...(care && { care: true }) };
 }
 

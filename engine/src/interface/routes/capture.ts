@@ -36,7 +36,6 @@ export const appAddRoute = (c: Ctx) => add(c, true);
 
 function addJournalKind(c: Ctx, t: string, clientId: string): AddResponse {
   const r = addJournalEntry(c, { text: t, client_id: clientId, created_at: text(c.body.created_at, "created_at", false), title: text(c.body.title, "title", false), by: writer(c) });
-  if (r.saved === "journal") jobsForLinks(c.root, r.path, t);
   clearDraft(c.root, c.body.draft_id);
   return { ...r, client_id: clientId };
 }

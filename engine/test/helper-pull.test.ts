@@ -193,6 +193,16 @@ test("a journal add with a known link queues one pull job with the journal note 
   assert.deepEqual(pullJobs(api.root).map((j) => [j.url, j.note, j.line]), [[LINK, data.path, LINE]]);
 });
 
+test("a journal entry saved from the app with a known link queues one pull job", async (t) => {
+  await servers(t);
+  const api = await apiFor(t);
+
+  const { data } = await api.call("POST", "/api/journal", { date: "2026-12-09", text: LINE, created_at: "2026-12-09T08:15:00" });
+  await idleJobs(api.root);
+
+  assert.deepEqual(pullJobs(api.root).map((j) => [j.url, j.note]), [[LINK, data.path]]);
+});
+
 test("a journal add of a link that already has a pull job queues no second pull job", async (t) => {
   await servers(t);
   const api = await apiFor(t);
