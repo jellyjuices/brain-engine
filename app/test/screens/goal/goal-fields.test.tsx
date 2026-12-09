@@ -1,16 +1,15 @@
 import "fake-indexeddb/auto";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { go } from "@/lib/platform/router.ts";
 import { clearStore } from "@/lib/storage/store.ts";
-import { flush, list, remove } from "@/lib/sync/outbox.ts";
-import { syncNow } from "@/lib/sync/sync.ts";
+import { list, remove } from "@/lib/sync/outbox.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { GoalScreen } from "@/screens/goal/goal.tsx";
 import { copy } from "@/content/index.ts";
-import { tapWhenReady, unlockTestVault } from "../../helpers.ts";
+import { endScreenTest, tapWhenReady, unlockTestVault } from "../../helpers.ts";
 import { reply } from "../../shell/shell-setup.tsx";
 import { BARE_GOAL, SAMPLE_GOAL } from "../goals/goal-fixture.ts";
 
@@ -39,12 +38,8 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await flush();
-  await syncNow();
-  cleanup();
   clearToasts();
-  document.body.style.pointerEvents = "";
-  vi.unstubAllGlobals();
+  await endScreenTest();
 });
 
 function sent(path: string) {

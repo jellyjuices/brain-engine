@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { cleanup, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts } from "@/components/toast/toast-store.ts";
@@ -7,13 +7,12 @@ import { Toasts } from "@/components/toast/toasts.tsx";
 import { startRouter, stopRouter } from "@/lib/platform/router.ts";
 import { showGoalIdea } from "@/lib/sync/goal-ideas.ts";
 import { clearStore } from "@/lib/storage/store.ts";
-import { flush, list } from "@/lib/sync/outbox.ts";
+import { list } from "@/lib/sync/outbox.ts";
 import { queuedText } from "@/lib/sync/queued-text.ts";
-import { syncNow } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { GoalsScreen } from "@/screens/goals/goals.tsx";
 import { copy } from "@/content/index.ts";
-import { tapWhenReady, unlockTestVault } from "../../helpers.ts";
+import { endScreenTest, tapWhenReady, unlockTestVault } from "../../helpers.ts";
 import { reply } from "../../shell/shell-setup.tsx";
 
 const FIRST = {
@@ -79,12 +78,8 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await flush();
-  await syncNow();
-  cleanup();
   stopRouter();
-  document.body.style.pointerEvents = "";
-  vi.unstubAllGlobals();
+  await endScreenTest();
 });
 
 async function openList() {
