@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, vi } from "vitest";
 import type { StoredNote } from "@/lib/notes/model.ts";
@@ -100,4 +100,20 @@ export async function tapWhenReady(
   const button = await screen.findByRole("button", { name });
   await waitFor(() => expect(screen.getByRole("dialog")).toHaveStyle({ pointerEvents: "auto" }));
   await user.click(button);
+}
+
+export async function tapWhenFree(user: ReturnType<typeof userEvent.setup>, name: string | RegExp) {
+  const button = await screen.findByRole("button", { name });
+  await waitFor(() => expect(document.body.style.pointerEvents).not.toBe("none"));
+  await user.click(button);
+}
+
+export async function endScreenTest(): Promise<void> {
+  const { flush } = await import("@/lib/sync/outbox.ts");
+  const { syncNow } = await import("@/lib/sync/sync.ts");
+  await flush();
+  await syncNow();
+  cleanup();
+  document.body.style.pointerEvents = "";
+  vi.unstubAllGlobals();
 }

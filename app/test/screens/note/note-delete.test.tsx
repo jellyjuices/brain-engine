@@ -10,7 +10,7 @@ import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { NoteRead } from "@/screens/note/note-read.tsx";
 import { copy } from "@/content/index.ts";
-import { note, unlockTestVault } from "../../helpers.ts";
+import { endScreenTest, note, tapWhenFree, unlockTestVault } from "../../helpers.ts";
 
 const SAM = note("people/sam-lee.md", "Sam.", { title: "Sam Lee", type: "Person" });
 const GONE = "people/nobody.md";
@@ -33,9 +33,8 @@ beforeEach(async () => {
 afterEach(async () => {
   await userEvent.keyboard("{Escape}");
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  cleanup();
   clearToasts();
-  vi.unstubAllGlobals();
+  await endScreenTest();
 });
 
 function watchMissingWords() {
@@ -83,7 +82,7 @@ describe("deleting a note from its page", () => {
 
   it("Undo brings the note back and its page works again", async () => {
     const user = await deleteFromPage(SAM.path);
-    await user.click(await screen.findByRole("button", { name: UNDO }));
+    await tapWhenFree(user, UNDO);
     await waitFor(async () => expect(await getNote(SAM.path)).toBeDefined());
     cleanup();
     render(<NoteRead path={SAM.path} />);
