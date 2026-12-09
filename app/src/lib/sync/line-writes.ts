@@ -7,6 +7,11 @@ interface LinePayload {
   into: string;
 }
 
+interface DeleteLinePayload {
+  path: string;
+  line: string;
+}
+
 interface TagsPayload {
   path: string;
   line?: string;
@@ -18,7 +23,14 @@ export function registerLineWrites() {
   registerHandler("move-line", (item) =>
     api("/api/move-line", { body: item.payload as LinePayload }),
   );
+  registerHandler("delete-line", (item) =>
+    api("/api/delete-line", { body: item.payload as DeleteLinePayload }),
+  );
   registerHandler("tags", (item) => api("/api/tags", { body: item.payload as TagsPayload }));
+}
+
+export function queueDeleteLine(path: string, line: string) {
+  return enqueue<DeleteLinePayload>("delete-line", { path, line });
 }
 
 export function queueMoveLine(path: string, line: string, into: string) {

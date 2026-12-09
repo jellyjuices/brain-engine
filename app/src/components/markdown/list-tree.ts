@@ -8,11 +8,17 @@ export interface ListNode {
 type ListRun =
   { kind: "check"; item: ListItem } | { kind: "list"; ordered: boolean; nodes: ListNode[] };
 
-function listRuns(items: ListItem[]): ListRun[] {
+export type IsRow = (item: ListItem) => boolean;
+
+function noRows(): boolean {
+  return false;
+}
+
+function listRuns(items: ListItem[], isRow: IsRow): ListRun[] {
   const runs: ListRun[] = [];
   let stack: ListNode[] = [];
   for (const item of items) {
-    if (item.checked !== undefined) {
+    if (item.checked !== undefined || isRow(item)) {
       runs.push({ kind: "check", item });
       stack = [];
       continue;
@@ -36,9 +42,9 @@ function listRuns(items: ListItem[]): ListRun[] {
 export type CheckGroup =
   { kind: "checks"; items: ListItem[] } | { kind: "list"; ordered: boolean; nodes: ListNode[] };
 
-export function checkGroups(items: ListItem[]): CheckGroup[] {
+export function checkGroups(items: ListItem[], isRow: IsRow = noRows): CheckGroup[] {
   const groups: CheckGroup[] = [];
-  for (const run of listRuns(items)) {
+  for (const run of listRuns(items, isRow)) {
     const last = groups[groups.length - 1];
     if (run.kind === "list") groups.push(run);
     else if (last?.kind === "checks") last.items.push(run.item);

@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
-import { moveLineTo, tagLineTo } from "@/flows/line-flow.ts";
+import { deleteFiledLine, moveLineTo, tagLineTo } from "@/flows/line-flow.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { flush } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
@@ -95,6 +95,15 @@ describe("tagging a filed line", () => {
   it("toasts an error when the line is gone", async () => {
     await tagLineTo({ ...todo, text: "Gone" }, ["garden"]);
     expect(bodies("/api/tags")).toEqual([]);
+    expect(toastSnapshot()[0]?.tone).toBe("error");
+  });
+});
+
+describe("deleting a filed line", () => {
+  it("says so and sends nothing when the line is gone", async () => {
+    await putNotes([note("topics/sleep.md", "# Notes\n\n- 2026-11-02 · Slept badly\n")]);
+    await deleteFiledLine("topics/sleep.md", "- 2026-11-02 · Slept well");
+    expect(bodies("/api/delete-line")).toEqual([]);
     expect(toastSnapshot()[0]?.tone).toBe("error");
   });
 });
