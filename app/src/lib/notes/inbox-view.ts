@@ -18,7 +18,7 @@ export interface InboxView {
   count: number;
 }
 
-export function skipsInbox(text: string, tags: readonly string[] = []): boolean {
+function skipsInbox(text: string, tags: readonly string[] = []): boolean {
   const tagged = tags.length > 0 || tagsInLine(text).length > 0;
   return tagged && !!splitWhen(text).when;
 }

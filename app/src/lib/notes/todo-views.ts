@@ -46,7 +46,7 @@ export function fromTodosResponse(data: unknown): { date: string; items: ViewTod
   return { date: d.date, items: d.items.filter(isViewTodo) };
 }
 
-export function linkLabel(token: string): string {
+function linkLabel(token: string): string {
   return /\[([^\]]+)\]/.exec(token)?.[1] ?? token;
 }
 

@@ -7,6 +7,7 @@ export const notes = {
     sent: "Saved",
   },
   editTitle: "Edit name",
+  tapToAdd: "Tap to add notes",
   renamed: (title: string) => `Changed name to ${title}`,
   insertDate: "Date",
   insertTodo: "To-do",

@@ -1,5 +1,5 @@
 import styles from "./note.module.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CheckSquareIcon } from "@phosphor-icons/react";
 import { AddInput } from "@/components/add-input/add-input.tsx";
 import { Button } from "@/components/button/button.tsx";
@@ -19,17 +19,15 @@ import { pickLink } from "@/lib/notes/pick-link.ts";
 import { useNoteSave, type EditDraft } from "./use-note-save.ts";
 import { copy } from "@/content/index.ts";
 
-export function NoteEditor({
-  note,
-  notes,
-  draft,
-  onClose,
-}: {
+interface NoteEditorProps {
   note: StoredNote;
   notes: StoredNote[];
   draft: EditDraft | null;
   onClose: () => void;
-}) {
+  children?: ReactNode;
+}
+
+export function NoteEditor({ note, notes, draft, onClose, children }: NoteEditorProps) {
   const box = useRef<HTMLDivElement>(null);
   const [seed] = useState(() => linksAsNames(draft?.text ?? note.body, note.path, notes));
   const save = useNoteSave(note, draft);
@@ -57,7 +55,6 @@ export function NoteEditor({
   return (
     <>
       <PageHeader
-        title={note.title}
         kicker={copy.notes.saveState[save.state]}
         onBack={onClose}
         action={
@@ -66,6 +63,7 @@ export function NoteEditor({
           </Button>
         }
       />
+      {children}
       <AddInput
         ref={box}
         variant="secondary"

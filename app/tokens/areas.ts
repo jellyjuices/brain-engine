@@ -28,7 +28,7 @@ export const AREA_TONES = {
   "contrast-dark": { l: 0.5, c: 0.14 },
 } satisfies Record<string, Tone>;
 
-export type AreaTone = keyof typeof AREA_TONES;
+type AreaTone = keyof typeof AREA_TONES;
 
 const BRIGHT_ACCENT_LIGHT = 0.7;
 export const BRIGHT_MIN = { accent: 2.2, ring: 1.8 };

@@ -1,3 +1,5 @@
+import styles from "./note.module.css";
+import type { MouseEvent } from "react";
 import { Markdown } from "@/components/markdown/markdown.tsx";
 import { FiledLineRow } from "@/components/todo-row/filed-line-row.tsx";
 import { TodoRefRow } from "@/components/todo-row/todo-ref-row.tsx";
@@ -8,13 +10,22 @@ import { withoutGoalSection } from "@/lib/notes/goals.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
 import type { ListItem } from "@/lib/notes/markdown.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
+import { copy } from "@/content/index.ts";
 
 function isDropped(line: string) {
   const todo = parseTodoLine(line);
   return !!todo && !!fieldsOf(todo).dropped;
 }
 
-export function NoteBody({ note }: { note: StoredNote }) {
+const CONTROLS = "a, button, input, label, [role='button'], [role='checkbox'], [role='textbox']";
+
+function tapToEdit(e: MouseEvent<HTMLDivElement>, onEdit: () => void) {
+  if (e.target instanceof Element && e.target.closest(CONTROLS)) return;
+  if (window.getSelection()?.toString()) return;
+  onEdit();
+}
+
+export function NoteBody({ note, onEdit }: { note: StoredNote; onEdit: () => void }) {
   const filed = filedLinesIn(note.body);
   function filedOf(item: ListItem) {
     const plain = item.checked === undefined && item.level === 0 && !item.ordered;
@@ -57,11 +68,17 @@ export function NoteBody({ note }: { note: StoredNote }) {
     .filter((line) => !isDropped(line))
     .join("\n");
   return (
-    <Markdown
-      src={shown}
-      path={note.path}
-      renderTodo={renderTodo}
-      isRow={(item) => filedOf(item) !== undefined}
-    />
+    <div className={styles.bodyTap} onClick={(e) => tapToEdit(e, onEdit)}>
+      {shown.trim() ? (
+        <Markdown
+          src={shown}
+          path={note.path}
+          renderTodo={renderTodo}
+          isRow={(item) => filedOf(item) !== undefined}
+        />
+      ) : (
+        <p className={styles.bodyEmpty}>{copy.notes.tapToAdd}</p>
+      )}
+    </div>
   );
 }

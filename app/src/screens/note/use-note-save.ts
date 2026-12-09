@@ -18,7 +18,7 @@ function same(a: EditContent, b: EditContent) {
   return a.text === b.text && a.tags.join("\n") === b.tags.join("\n");
 }
 
-export type SaveState = "open" | "saving" | "kept" | "sent";
+type SaveState = "open" | "saving" | "kept" | "sent";
 
 export function useNoteSave(note: StoredNote, draft: EditDraft | null) {
   const [tags, setTags] = useState(draft?.tags ?? note.tags);

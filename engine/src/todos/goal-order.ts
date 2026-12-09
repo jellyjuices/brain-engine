@@ -3,7 +3,7 @@ import { changeFiles } from "../core/log.ts";
 import { titleOf, typeOf, type Note } from "../core/notes.ts";
 import { parentSlug } from "../core/schema-kinds.ts";
 
-export function orderOf(n: Note): number | undefined {
+function orderOf(n: Note): number | undefined {
   const raw = n.meta.order;
   return typeof raw === "number" && Number.isFinite(raw) ? raw : undefined;
 }

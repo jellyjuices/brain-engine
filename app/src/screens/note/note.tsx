@@ -3,9 +3,6 @@ import { useNotes } from "@/hooks/use-notes.ts";
 import { useRoute } from "@/hooks/use-route.ts";
 import { isGoalPath, noteHref } from "@/lib/notes/model.ts";
 import { go } from "@/lib/platform/router.ts";
-import { NoteEdit } from "./note-edit.tsx";
-import { NoteLoading } from "./note-loading.tsx";
-import { NoteMissing } from "./note-missing.tsx";
 import { NoteRead } from "./note-read.tsx";
 
 export function NoteScreen() {
@@ -20,8 +17,6 @@ export function NoteScreen() {
     if (leave) go(noteHref(path), true);
   }, [leave, path]);
 
-  if (goal) return null;
-  if (!editing) return <NoteRead path={path} />;
-  if (note) return <NoteEdit key={path} note={note} />;
-  return notes ? <NoteMissing path={path} /> : <NoteLoading />;
+  if (goal || leave) return null;
+  return <NoteRead path={path} editing={editing} />;
 }

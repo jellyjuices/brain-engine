@@ -8,6 +8,9 @@ import { list, remove } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { NoteRead } from "@/screens/note/note-read.tsx";
+import { NoteScreen } from "@/screens/note/note.tsx";
+import { noteHref } from "@/lib/notes/model.ts";
+import { go } from "@/lib/platform/router.ts";
 import { copy } from "@/content/index.ts";
 import { note, unlockTestVault } from "../../helpers.ts";
 import { reply } from "../../shell/shell-setup.tsx";
@@ -73,6 +76,29 @@ describe("rename a page in place", () => {
         [copy.notes.renamed("Tool shed")],
       ]),
     );
+  });
+
+  it("a tap on the body text opens the editor on the same page, under the title", async () => {
+    const user = userEvent.setup({ delay: null });
+    go(noteHref(SHED.path));
+    const view = render(<NoteScreen />);
+    await user.click(await screen.findByText("Paint the door."));
+    await screen.findByRole("textbox", { name: copy.notes.editNote });
+    expect([
+      location.search,
+      screen.getByRole("textbox", { name: copy.notes.editTitle }).textContent,
+      screen.getByRole("button", { name: copy.common.done }).textContent,
+    ]).toEqual(["?edit=1", SHED.title, copy.common.done]);
+    view.unmount();
+  });
+
+  it("a tap on a link in the body opens the link, not the editor", async () => {
+    const user = userEvent.setup({ delay: null });
+    await putNotes([{ ...SHED, body: "# Notes\n\nAsk [Jo](../people/jo-sample.md).\n" }]);
+    go(noteHref(SHED.path));
+    render(<NoteScreen />);
+    await user.click(await screen.findByRole("link", { name: "Jo" }));
+    expect(screen.queryByRole("textbox", { name: copy.notes.editNote })).toBeNull();
   });
 
   it("a person with a full name shows the name as plain text", async () => {

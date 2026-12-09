@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
@@ -9,7 +9,7 @@ import { NoteEditor } from "./note-editor.tsx";
 import type { EditDraft } from "./use-note-save.ts";
 import { copy } from "@/content/index.ts";
 
-export function NoteEdit({ note: opened }: { note: StoredNote }) {
+export function NoteEdit({ note: opened, children }: { note: StoredNote; children?: ReactNode }) {
   const [note] = useState(opened);
   const notes = useNotes();
   const [draft, setDraft] = useState<EditDraft | null | undefined>(undefined);
@@ -24,6 +24,15 @@ export function NoteEdit({ note: opened }: { note: StoredNote }) {
   }
 
   if (notes && draft !== undefined)
-    return <NoteEditor note={note} notes={notes} draft={draft} onClose={close} />;
-  return <PageHeader title={note.title} kicker={copy.common.edit} onBack={close} />;
+    return (
+      <NoteEditor note={note} notes={notes} draft={draft} onClose={close}>
+        {children}
+      </NoteEditor>
+    );
+  return (
+    <>
+      <PageHeader kicker={copy.common.edit} onBack={close} />
+      {children}
+    </>
+  );
 }

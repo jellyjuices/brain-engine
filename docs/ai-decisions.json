@@ -498,6 +498,39 @@
       "rank": "low",
       "told_owner": false,
       "links": ["app/src/components/todo-row/todo-ref-row.tsx", "app/src/components/reorder-list/reorder-list.tsx"]
+    },
+    {
+      "id": 48,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, pages)",
+      "area": "Engine routes",
+      "decision": "New route `POST /api/file-names` and agent tool `fix_file_names`. It moves each note to the file name of its title and fixes every link and goal parent, in one undoable change. It is a dry run unless `write` is true. Journals, Inbox adds, areas, resources and the me and threads folders keep their names. A name already taken is skipped.",
+      "why": "The owner wants titles to change without moving files, and a separate clean-up for file names. An agent tool lets a helper run it in a clean-up.",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["engine/src/core/file-names.ts", "engine/src/interface/routes/file-names.ts"]
+    },
+    {
+      "id": 49,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, pages)",
+      "area": "App sync",
+      "decision": "Page edits send after a 3 second pause with `quietSave` (no toast). Undo on close sends one new edit with the text from before the editor opened, not one server undo per send. Edit queue code moves from `writes.ts` to `edit-send.ts`.",
+      "why": "The owner asked for save while you type with one Undo that reverts the whole edit.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/flows/note-edit-flow.ts", "app/src/flows/save-flow.ts", "app/src/lib/sync/edit-send.ts"]
+    },
+    {
+      "id": 50,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, area colours)",
+      "area": "Design tokens",
+      "decision": "Home, Money and Fitness have a lighter accent on the light theme (OKLCH L 0.70). Their contrast floor is 2.2:1 for the accent on a card and 1.8:1 for a ring fill, set by `BRIGHT_MIN` in `areas.ts`.",
+      "why": "The owner accepts a small contrast miss for brighter yellow and green.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/tokens/areas.ts", "app/tokens/semantic.ts"]
     }
   ]
 }

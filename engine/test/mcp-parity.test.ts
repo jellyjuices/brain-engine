@@ -48,6 +48,7 @@ const STEPS: Step[] = [
   ["intake_save", () => ({ lens: "now", question: "What fills your week?", line: "Building a shed." })],
   ["intake_skip", () => ({ question: "What made-up place calms you?" })],
   ["jobs", () => ({})],
+  ["fix_file_names", () => ({})],
 ];
 
 const normal = (x: unknown) =>

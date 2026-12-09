@@ -5,20 +5,19 @@ import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { SubjectCard } from "@/components/subject-card/subject-card.tsx";
 import { NoteIntro } from "@/components/facts/note-intro.tsx";
-import { SectionHeader } from "@/components/section-header/section-header.tsx";
-import { List } from "@/components/list/list.tsx";
-import { ListRow } from "@/components/list/list-row.tsx";
 import { useNotes } from "@/hooks/use-notes.ts";
-import { typeLook } from "@/lib/notes/kinds.ts";
-import { noteHref, todayIso } from "@/lib/notes/model.ts";
+import { todayIso } from "@/lib/notes/model.ts";
 import { useLoaded } from "@/hooks/use-loaded.ts";
 import { cardWithout } from "@/lib/notes/goals.ts";
 import { fetchNoteGoals } from "@/lib/sync/goals-api.ts";
-import { backlinksOf, buildCard, cardHasContent, isSubject } from "@/lib/notes/subject-card.ts";
+import { buildCard, cardHasContent, isSubject } from "@/lib/notes/subject-card.ts";
+import { NoteLinkedFrom } from "./note-linked-from.tsx";
 import { back } from "@/lib/platform/router.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
 import { openNoteOptions } from "@/flows/note-tags-flow.ts";
 import { canRename, renameNote } from "@/flows/note-edit-flow.ts";
+import { openEditor } from "@/flows/edit-flow.ts";
+import { NoteEdit } from "./note-edit.tsx";
 import { NoteBody } from "./note-body.tsx";
 import { NoteTags } from "./note-tags.tsx";
 import { RelatedGoals } from "./related-goals.tsx";
@@ -31,7 +30,7 @@ import { NoteLoading } from "./note-loading.tsx";
 import { useNoteStatus } from "./use-note-status.ts";
 import { copy } from "@/content/index.ts";
 
-export function NoteRead({ path }: { path: string }) {
+export function NoteRead({ path, editing = false }: { path: string; editing?: boolean }) {
   const notes = useNotes();
   const status = useNoteStatus(path);
   const { loaded: goalsLoaded } = useLoaded(() => fetchNoteGoals(path), path);
@@ -50,9 +49,24 @@ export function NoteRead({ path }: { path: string }) {
   const card = isSubject(note)
     ? cardWithout(buildCard(notes, note, todayIso()), goalPaths)
     : undefined;
-  const showCard = !!card && cardHasContent(card);
-  const links = backlinksOf(notes, path).filter((l) => !goalPaths.has(l.path));
+  const cardPart = card && cardHasContent(card) && <SubjectCard card={card} />;
   const file = isFileNote(note);
+  const intro = (
+    <NoteIntro
+      note={note}
+      notes={notes}
+      onRename={canRename(note) ? (title) => void renameNote(note, title) : undefined}
+    />
+  );
+
+  if (editing && !file)
+    return (
+      <NoteEdit key={path} note={note}>
+        {intro}
+        <RelatedGoals goals={goals} />
+        {cardPart}
+      </NoteEdit>
+    );
 
   return (
     <>
@@ -66,38 +80,21 @@ export function NoteRead({ path }: { path: string }) {
           />
         }
       />
-      <NoteIntro
-        note={note}
-        notes={notes}
-        onRename={canRename(note) ? (title) => void renameNote(note, title) : undefined}
-      />
+      {intro}
       <NoteTags note={note} />
       <RelatedGoals goals={goals} />
       {status.waiting && <p className={styles.pending}>{copy.notes.editWaiting}</p>}
-      {showCard && <SubjectCard card={card} />}
+      {cardPart}
       {file ? (
         <>
           <FileBody note={note} />
           <FileResults note={note} notes={notes} />
         </>
       ) : (
-        <NoteBody note={note} />
-      )}
-      {!file && links.length > 0 && (
-        <section>
-          <SectionHeader title={copy.notes.linkedFrom} />
-          <List>
-            {links.map((l) => (
-              <ListRow
-                key={l.path}
-                {...typeLook(l.type)}
-                href={noteHref(l.path)}
-                title={l.title}
-                end={l.type}
-              />
-            ))}
-          </List>
-        </section>
+        <>
+          <NoteBody note={note} onEdit={() => openEditor(path)} />
+          <NoteLinkedFrom notes={notes} path={path} skip={goalPaths} />
+        </>
       )}
     </>
   );
