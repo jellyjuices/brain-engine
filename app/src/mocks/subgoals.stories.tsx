@@ -53,13 +53,16 @@ function SubgoalCard({ goal }: { goal: GoalRef }) {
       style={{ "--card-mix": mixGradient(goal.areas) } as CSSProperties}
     >
       <span className={styles.title}>{goal.title}</span>
-      <ProgressBar
-        label={goal.title}
-        done={goal.done}
-        total={goal.total}
-        areas={goal.areas}
-        size="step"
-      />
+      <span className={styles.meter}>
+        <span className={styles.percent}>{goal.percent}%</span>
+        <ProgressBar
+          label={goal.title}
+          done={goal.done}
+          total={goal.total}
+          areas={goal.areas}
+          size="step"
+        />
+      </span>
     </a>
   );
 }
