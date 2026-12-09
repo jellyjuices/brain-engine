@@ -1,15 +1,16 @@
 import "fake-indexeddb/auto";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { go } from "@/lib/platform/router.ts";
 import { clearStore } from "@/lib/storage/store.ts";
-import { list, remove } from "@/lib/sync/outbox.ts";
+import { flush, list, remove } from "@/lib/sync/outbox.ts";
+import { syncNow } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { GoalScreen } from "@/screens/goal/goal.tsx";
 import { copy } from "@/content/index.ts";
-import { unlockTestVault } from "../../helpers.ts";
+import { tapWhenReady, unlockTestVault } from "../../helpers.ts";
 import { reply } from "../../shell/shell-setup.tsx";
 import { BARE_GOAL, SAMPLE_GOAL } from "../goals/goal-fixture.ts";
 
@@ -37,9 +38,12 @@ beforeEach(async () => {
   go("/goal/goals/sample-goal.md");
 });
 
-afterEach(() => {
+afterEach(async () => {
+  await flush();
+  await syncNow();
   cleanup();
   clearToasts();
+  document.body.style.pointerEvents = "";
   vi.unstubAllGlobals();
 });
 
@@ -49,9 +53,14 @@ function sent(path: string) {
     .map(([, init]) => JSON.parse(String(init?.body)) as unknown);
 }
 
+async function openSheet(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(await screen.findByRole("button", { name }));
+  await waitFor(() => expect(screen.getByRole("dialog")).toHaveStyle({ pointerEvents: "auto" }));
+}
+
 async function openRow(user: ReturnType<typeof userEvent.setup>, label: string) {
   render(<GoalScreen />);
-  await user.click(await screen.findByRole("button", { name: copy.goals.fields.edit(label) }));
+  await openSheet(user, copy.goals.fields.edit(label));
 }
 
 describe("goal page fields", () => {
@@ -107,7 +116,7 @@ describe("goal page fields", () => {
     await user.clear(await screen.findByRole("textbox", { name: copy.goals.fields.name }));
     expect(screen.getByRole("button", { name: copy.common.save })).toBeDisabled();
     await user.keyboard("{Escape}");
-    await user.click(await screen.findByRole("button", { name: copy.goals.fields.leave }));
+    await tapWhenReady(user, copy.goals.fields.leave);
   });
 
   it("closing a field sheet with typed words asks first, and Keep editing brings the words back", async () => {
@@ -115,11 +124,11 @@ describe("goal page fields", () => {
     await openRow(user, copy.goals.why);
     await user.type(await screen.findByRole("textbox", { name: copy.goals.why }), " Always.");
     await user.keyboard("{Escape}");
-    await user.click(await screen.findByRole("button", { name: copy.goals.fields.keepEditing }));
+    await tapWhenReady(user, copy.goals.fields.keepEditing);
     const box = await screen.findByRole("textbox", { name: copy.goals.why });
     expect(box).toHaveValue("Feel strong on hikes. Always.");
     await user.keyboard("{Escape}");
-    await user.click(await screen.findByRole("button", { name: copy.goals.fields.leave }));
+    await tapWhenReady(user, copy.goals.fields.leave);
     expect(sent("/api/goal-fields")).toEqual([]);
   });
 
@@ -151,6 +160,24 @@ describe("goal page fields", () => {
       0,
     ]);
   });
+
+  it("when offline the change waits in the queue and the toast still offers Undo", async () => {
+    server.mockImplementation((url: string) =>
+      url === "/api/goal-fields"
+        ? Promise.reject(new TypeError("offline"))
+        : Promise.resolve(answer(url)),
+    );
+    const user = userEvent.setup({ delay: null });
+    await openRow(user, copy.goals.about);
+    await user.type(await screen.findByRole("textbox", { name: copy.goals.about }), " Often.");
+    await user.click(screen.getByRole("button", { name: copy.common.save }));
+    await vi.waitFor(() => expect(toastSnapshot()).toHaveLength(1));
+    const [shown] = toastSnapshot();
+    expect([(await list()).map((item) => item.kind), shown?.actions.map((a) => a.label)]).toEqual([
+      ["goal-fields"],
+      [copy.common.undo],
+    ]);
+  });
 });
 
 describe("goal page with no about or why", () => {
@@ -160,9 +187,7 @@ describe("goal page with no about or why", () => {
     );
     const user = userEvent.setup({ delay: null });
     render(<GoalScreen />);
-    await user.click(
-      await screen.findByRole("button", { name: copy.goals.fields.addField(copy.goals.why) }),
-    );
+    await openSheet(user, copy.goals.fields.addField(copy.goals.why));
     await user.type(
       await screen.findByRole("textbox", { name: copy.goals.why }),
       "Keep up with my kids.",
@@ -180,9 +205,7 @@ describe("goal page when", () => {
   it("a goal with no when shows Add when, and Save sends the typed when", async () => {
     const user = userEvent.setup({ delay: null });
     render(<GoalScreen />);
-    await user.click(
-      await screen.findByRole("button", { name: copy.goals.fields.addField("When") }),
-    );
+    await openSheet(user, copy.goals.fields.addField("When"));
     const box = await screen.findByRole("textbox", { name: copy.goals.fields.when });
     await user.type(box, "next spring");
     await user.click(screen.getByRole("button", { name: copy.common.save }));

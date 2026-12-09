@@ -3,7 +3,7 @@ import { noteHref } from "@/lib/notes/model.ts";
 import { go } from "@/lib/platform/router.ts";
 import { queueGoal } from "@/lib/sync/goal-writes.ts";
 import { hideGoalIdea } from "@/lib/sync/goal-ideas.ts";
-import { has } from "@/lib/sync/outbox.ts";
+import { isWaiting } from "@/lib/sync/outbox.ts";
 import type { TodoPick } from "@/lib/notes/goal-link.ts";
 import { noteAfterSync } from "./build-flow.ts";
 import { linkTodos } from "./goal-link-flow.ts";
@@ -25,10 +25,9 @@ export async function saveGoal(draft: GoalDraft, linked: TodoPick[] = []): Promi
       return copy.sort.addedTo(copy.goals.title);
     },
   );
-  if (!ok) return false;
+  if (!ok || (!sent && !(await isWaiting(id)))) return false;
   if (draft.idea) hideGoalIdea(draft.idea);
   if (!sent) {
-    if (!(await has(id))) return false;
     go("/goals", true);
     return true;
   }
