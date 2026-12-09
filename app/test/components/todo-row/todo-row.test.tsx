@@ -44,6 +44,29 @@ describe("TodoRow", () => {
     expect(screen.getByText("On hold").textContent).toBe("On hold");
   });
 
+  it("shows a High tag first on the meta line, before the subject", () => {
+    render(<TodoRow title="Call Ana" priority="high" tag="Health" />);
+    const meta = screen.getByText("High").closest("div");
+    expect(meta?.textContent).toBe("HighHealth");
+  });
+
+  it("shows the meta line for High alone", () => {
+    render(<TodoRow title="Call Ana" priority="high" />);
+    expect(screen.getByText("High")).toBeTruthy();
+  });
+
+  it("shows a Low tag first on the meta line, and the meta line for Low alone", () => {
+    const { rerender } = render(<TodoRow title="Call Ana" priority="low" tag="Health" />);
+    const withTag = screen.getByText("Low").closest("div")?.textContent;
+    rerender(<TodoRow title="Call Ana" priority="low" />);
+    expect([withTag, screen.getByText("Low").textContent]).toEqual(["LowHealth", "Low"]);
+  });
+
+  it("shows no priority tag for a normal to-do", () => {
+    render(<TodoRow title="Call Ana" tag="Health" />);
+    expect([screen.queryByText("High"), screen.queryByText("Low")]).toEqual([null, null]);
+  });
+
   it("draws no tray without actions", () => {
     render(<TodoRow title="Call Ana" />);
     expect(screen.queryByRole("button")).toBeNull();

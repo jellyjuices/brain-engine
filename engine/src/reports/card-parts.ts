@@ -16,12 +16,13 @@ export const notArchived = (n: Note) => folderOf(n) !== DIRS.archive;
 const DATED = /^- (\d{4}-\d{2}-\d{2}) · (.+)$/;
 
 function todoOf(l: Loop): CardTodo {
-  return { text: l.text, path: l.path, noteTitle: l.noteTitle, ...(l.due && { due: l.due }), ...(l.every && { every: l.every }) };
+  return { text: l.text, path: l.path, noteTitle: l.noteTitle, ...(l.due && { due: l.due }), ...(l.every && { every: l.every }), ...(l.priority && { priority: l.priority }) };
 }
 
 function namingTodo(holder: Note | undefined, text: string, path: string): CardTodo[] {
   if (!holder || !notArchived(holder)) return [];
-  return [{ text, path, noteTitle: titleOf(holder), due: loopsIn(holder).find((l) => l.text === text)?.due }];
+  const found = loopsIn(holder).find((l) => l.text === text);
+  return [{ text, path, noteTitle: titleOf(holder), due: found?.due, ...(found?.priority && { priority: found.priority }) }];
 }
 
 function unique(todos: CardTodo[]): CardTodo[] {

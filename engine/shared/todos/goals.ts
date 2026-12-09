@@ -1,9 +1,12 @@
+import type { Priority } from "../line/index.ts";
+
 export interface GoalStep {
   text: string;
   done: boolean;
   doneAt?: string;
   due?: string;
   every?: string;
+  priority?: Priority;
   path: string;
   goal: string;
   ref?: string;

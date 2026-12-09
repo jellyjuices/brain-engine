@@ -34,7 +34,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Group of rows: `List` (`outlined` on a screen, `plain` for to-do lines, `ghost` in a sheet, `menu` for a sheet menu). It wraps each child in an `<li>`. Rows never draw `<li>`.
 - Line between menu groups: `ListDivider` inside `List variant="menu"`.
 - Menu of actions in a sheet, with steps or a tick (`selected`): `MenuGroups`. It draws the `List`, the rows and the dividers, and focuses the first row.
-- Tag, count, removable value: `Chip` (`tag`, `check`, `accent`). Row of chips: `Chips`.
+- Tag, count, removable value: `Chip` (`tag`, `check`, `accent`). Row of chips: `Chips`. A to-do's priority mark (High accent, Low quiet, Normal none): `PriorityChip`.
 - Screen header: `PageHeader`. Group header or group label with a count: `SectionHeader`. A field or fact label keeps its own style in its part.
 - Notice with one action: `Banner`.
 - Sheet: `openSheet()`, `confirmSheet()`. Sheet top: `SheetHead`. Sheet buttons: `SheetActions`, primary last.

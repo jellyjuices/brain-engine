@@ -30,6 +30,13 @@ test("a goal's own to-dos are steps", () => {
   assert.deepEqual([view(root).done, view(root).total, view(root).percent], [1, 2, 50]);
 });
 
+test("a step carries its priority to the app", () => {
+  const root = makeBrain();
+  goal(root, "run-far", "- [ ] Book the race · priority high\n- [ ] Plan a route");
+  const steps = view(root).toward.map((s) => [s.text, s.priority]);
+  assert.deepEqual(steps, [["Book the race", "high"], ["Plan a route", undefined]]);
+});
+
 test("a project linked from the project side counts", () => {
   const root = makeBrain();
   goal(root, "run-far", "");

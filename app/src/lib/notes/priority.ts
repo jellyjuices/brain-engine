@@ -7,6 +7,6 @@ export const PRIORITY_ORDER: PriorityPick[] = ["high", "normal", "low"];
 
 export const PRIORITY_ICON = FlagIcon;
 
-export function hasPriorityMark(priority: PriorityPick | undefined): boolean {
-  return priority === "high";
+export function hasPriorityMark(priority: PriorityPick | undefined): priority is Priority {
+  return priority === "high" || priority === "low";
 }

@@ -39,6 +39,28 @@ describe("Today from the local copy", () => {
     expect(t.doneToday).toBe(1);
   });
 
+  it("carries a to-do's priority, from the local copy and from the server reply", () => {
+    const local = computeToday(
+      [note("areas/x.md", "# To-dos\n\n- [ ] Pay the bill · due 2026-11-05 · priority high")],
+      NOW,
+    );
+    const server = fromServer({
+      date: NOW,
+      items: [
+        {
+          group: "today",
+          kind: "todo",
+          text: "Pay the bill",
+          path: "areas/x.md",
+          subject: "x",
+          priority: "low",
+          ref: "areas/x.md::Pay the bill",
+        },
+      ],
+    });
+    expect([local.items[0]?.priority, server?.items[0]?.priority]).toEqual(["high", "low"]);
+  });
+
   it("is empty when nothing is due", () => {
     expect(
       computeToday([note("areas/x.md", "# To-dos\n\n- [ ] Later · due 2027-01-01")], NOW).items,

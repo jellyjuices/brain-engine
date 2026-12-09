@@ -1,4 +1,10 @@
-import { fieldsOf, parseTodoLine, sectionRange, type TodoLine } from "@shared/line/index.ts";
+import {
+  fieldsOf,
+  parseTodoLine,
+  sectionRange,
+  type Priority,
+  type TodoLine,
+} from "@shared/line/index.ts";
 import { isLive, type StoredNote } from "./model.ts";
 
 export const FILE_ASKS = ["split", "intake", "enrich"] as const;
@@ -12,6 +18,7 @@ export interface FoundTodo {
   text: string;
   due?: string;
   every?: string;
+  priority?: Priority;
 }
 
 export function fileAsks(note: StoredNote): FileAsk[] {
@@ -46,7 +53,7 @@ export function fileTodos(notes: StoredNote[], file: StoredNote): FoundTodo[] {
       .filter((t): t is TodoLine => t !== null && !t.done)
       .map((t) => {
         const f = fieldsOf(t);
-        return { note, text: f.text, due: f.due, every: f.every };
+        return { note, text: f.text, due: f.due, every: f.every, priority: f.priority };
       }),
   );
 }

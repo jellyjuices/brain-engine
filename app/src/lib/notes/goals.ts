@@ -55,8 +55,8 @@ export function titleAt(notes: StoredNote[] | null, path: string): string {
 
 export function stepTodo(step: GoalStep, subject: string): TodoRef | undefined {
   if (!step.ref) return undefined;
-  const { text, path, ref, due, every } = step;
-  return makeTodo({ text, path, subject, ref, due, every });
+  const { text, path, ref, due, every, priority } = step;
+  return makeTodo({ text, path, subject, ref, due, every, priority });
 }
 
 export interface GoalChip {

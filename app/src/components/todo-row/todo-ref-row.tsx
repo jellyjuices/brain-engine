@@ -59,6 +59,7 @@ export function TodoRefRow(props: TodoRefRowProps) {
       tag={tag}
       when={whenLabel({ ...todo, due: todo.due ?? typed.due, waiting }, now)}
       people={typed.names}
+      priority={todo.priority}
       goal={goal}
       from={outsideFrom(outside.link, outside.job)}
       start={<Checkbox label={shown} onCheckedChange={tick} />}

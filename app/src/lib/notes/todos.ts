@@ -3,6 +3,7 @@ import {
   inlineParts,
   parseTodoLine,
   todoSectionRange,
+  type Priority,
   type TodoFields,
 } from "@shared/line/index.ts";
 import type { TodoRef } from "@/lib/sync/local-edit.ts";
@@ -61,9 +62,19 @@ export interface TodoSource {
   ref?: string;
   due?: string | null;
   every?: string;
+  priority?: Priority;
 }
 
-export function makeTodo({ text, path, subject, kind, ref, due, every }: TodoSource): TodoRef {
+export function makeTodo({
+  text,
+  path,
+  subject,
+  kind,
+  ref,
+  due,
+  every,
+  priority,
+}: TodoSource): TodoRef {
   return {
     text,
     path,
@@ -72,5 +83,6 @@ export function makeTodo({ text, path, subject, kind, ref, due, every }: TodoSou
     ref: ref ?? todoRef(path, text),
     ...(due && { due }),
     ...(every && { every }),
+    ...(priority && { priority }),
   };
 }

@@ -71,6 +71,7 @@ export function FileResults({ note, notes }: { note: StoredNote; notes: StoredNo
                     text: t.text,
                     due: t.due,
                     every: t.every,
+                    priority: t.priority,
                     path: t.note.path,
                     subject: t.note.title,
                   })}

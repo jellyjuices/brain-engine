@@ -1,5 +1,5 @@
 import styles from "./add-chips.module.css";
-import { Chip } from "@/components/chip/chip.tsx";
+import { PriorityChip } from "@/components/chip/priority-chip.tsx";
 import type { Suggestion } from "@/lib/notes/mention.ts";
 import { hasPriorityMark, type PriorityPick } from "@/lib/notes/priority.ts";
 import { DateChip } from "./date-chip.tsx";
@@ -31,12 +31,7 @@ export function AddChips({
       {date && <DateChip date={date} onRemove={onClearDate} />}
       {marked && (
         <div onPointerDown={keepFocus} onMouseDown={keepFocus}>
-          <Chip
-            label={copy.priority[priority]}
-            variant="accent"
-            onRemove={onClearPriority}
-            removeLabel={copy.priority.remove}
-          />
+          <PriorityChip priority={priority} onRemove={onClearPriority} />
         </div>
       )}
       {homes.length > 0 && <DestinationChips suggestions={homes} picked={picked} onPick={onPick} />}
