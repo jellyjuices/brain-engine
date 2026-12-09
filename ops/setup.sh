@@ -148,19 +148,15 @@ ask_helper() {
   local kept
   kept="$(grep -v -E '^(BRAIN_HELPER_URL|BRAIN_HELPER_MODEL)=' "$CONFIG/env" || true)"
   { [ -z "$kept" ] || printf '%s\n' "$kept"; printf 'BRAIN_HELPER_URL=%q\nBRAIN_HELPER_MODEL=%q\n' "http://127.0.0.1:11434" "$tag"; } > "$CONFIG/env"
-  if command -v ollama >/dev/null 2>&1; then
-    read -r -p "Get the model $tag now? It is a large download. [y/N] " pull || pull=""
-    case "$pull" in y|Y|yes|YES)
-      if ollama pull "$tag"; then
-        ok "Home helper model $tag is ready"
-      else
-        say "The model did not download. Run later: ollama pull $tag"
-      fi
-      ;; *) ok "Home helper is on. Run: ollama pull $tag" ;;
-    esac
-  else
-    ok "Home helper is on. Run: ollama pull $tag"
-  fi
+  read -r -p "Get the model $tag now? It is a large download. [y/N] " pull || pull=""
+  case "$pull" in y|Y|yes|YES)
+    if ollama pull "$tag"; then
+      ok "Home helper model $tag is ready"
+    else
+      say "The model did not download. Run later: ollama pull $tag"
+    fi
+    ;; *) ok "Home helper is on. Run: ollama pull $tag" ;;
+  esac
 }
 
 link_command() {
