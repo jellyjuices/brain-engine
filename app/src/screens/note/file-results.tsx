@@ -5,6 +5,7 @@ import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { TodoRefRow } from "@/components/todo-row/todo-ref-row.tsx";
 import { useGroups } from "@/hooks/use-groups.ts";
+import { useNoteJobs } from "@/hooks/use-note-jobs.ts";
 import { usePoll } from "@/hooks/use-poll.ts";
 import { askRow, type AskRow } from "@/lib/notes/ask-state.ts";
 import { typeLook } from "@/lib/notes/kinds.ts";
@@ -20,6 +21,7 @@ import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
 import { go } from "@/lib/platform/router.ts";
 import { loadGroups } from "@/lib/sync/groups.ts";
+import { loadNoteJobs } from "@/lib/sync/note-jobs.ts";
 import { FileAskRow } from "./file-ask-row.tsx";
 import { FileSection } from "./file-section.tsx";
 import { copy } from "@/content/index.ts";
@@ -37,9 +39,12 @@ function pendingRow(row: AskRow | undefined) {
 
 export function FileResults({ note, notes }: { note: StoredNote; notes: StoredNote[] }) {
   const groups = useGroups();
-  const rows = new Map(fileAsks(note).map((a) => [a, askRow(groups, note.path, a)]));
+  const asks = fileAsks(note);
+  const asksIntake = asks.includes("intake");
+  const noteJobs = useNoteJobs(note.path, asksIntake);
+  const rows = new Map(asks.map((a) => [a, askRow(groups, note.path, a, noteJobs)]));
   usePoll(
-    loadGroups,
+    () => Promise.all([loadGroups(), asksIntake && loadNoteJobs(note.path)]),
     READ_POLL_MS,
     [...rows.values()].some((r) => r.state === "reading"),
   );

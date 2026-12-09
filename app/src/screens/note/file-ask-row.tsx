@@ -3,7 +3,7 @@ import styles from "./note.module.css";
 import { Button } from "@/components/button/button.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
-import { retryFound, stopFound } from "@/flows/found-flow.ts";
+import { retryFound, retryNoteJob, stopFound, stopNoteJob } from "@/flows/found-flow.ts";
 import { useGuarded } from "@/hooks/use-guarded.ts";
 import type { AskRow } from "@/lib/notes/ask-state.ts";
 import { checkHref, sectionCounts } from "@/lib/notes/found-rows.ts";
@@ -18,9 +18,16 @@ function foundWords(group: Group): string {
   return group.kind === "enrich" ? copy.found.forResource(counts) : copy.found.summary(counts);
 }
 
+function actionsOf({ group, job }: AskRow) {
+  if (group) return { retry: () => retryFound(group), stop: () => stopFound(group) };
+  if (job) return { retry: () => retryNoteJob(job), stop: () => stopNoteJob(job) };
+  return undefined;
+}
+
 export function FileAskRow({ row, reading }: { row: AskRow; reading: string }) {
   const { run, doing } = useGuarded();
   const group = row.group;
+  const actions = actionsOf(row);
   if (row.state === "ready" && group)
     return (
       <List>
@@ -32,14 +39,10 @@ export function FileAskRow({ row, reading }: { row: AskRow; reading: string }) {
         />
       </List>
     );
-  if (row.state === "failed" && group)
+  if (row.state === "failed" && actions)
     return (
       <List>
-        <ListRow
-          {...look}
-          title={copy.found.failed}
-          onClick={() => void run(() => retryFound(group))}
-        />
+        <ListRow {...look} title={copy.found.failed} onClick={() => void run(actions.retry)} />
       </List>
     );
   if (row.state === "waits")
@@ -53,13 +56,13 @@ export function FileAskRow({ row, reading }: { row: AskRow; reading: string }) {
       <List>
         <ListRow {...look} title={reading} busy />
       </List>
-      {group && (
+      {actions && (
         <div className={styles.addHere}>
           <Button
             variant="outlined"
             block
             busy={doing !== null}
-            onClick={() => void run(() => stopFound(group))}
+            onClick={() => void run(actions.stop)}
           >
             {copy.found.stop}
           </Button>
