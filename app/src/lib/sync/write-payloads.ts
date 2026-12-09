@@ -1,4 +1,5 @@
 import type { Priority } from "@shared/line/index.ts";
+import type { PriorityPick } from "@/lib/notes/priority.ts";
 
 export interface InboxPayload {
   text: string;
@@ -27,6 +28,10 @@ export interface RefPayload {
 export interface TodoTextPayload {
   ref: string;
   text: string;
+}
+export interface TodoPriorityPayload {
+  ref: string;
+  priority: PriorityPick;
 }
 export interface EditPayload {
   path: string;

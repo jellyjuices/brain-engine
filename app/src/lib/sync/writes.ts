@@ -17,6 +17,7 @@ import type {
   DropPayload,
   RefPayload,
   TodoTextPayload,
+  TodoPriorityPayload,
   EditPayload,
   PersonPayload,
   JournalPayload,
@@ -61,7 +62,7 @@ export function registerWrites() {
     api("/api/stop-repeat", { body: item.payload as RefPayload }),
   );
   registerHandler("edit-todo", (item) =>
-    api("/api/edit-todo", { body: item.payload as TodoTextPayload }),
+    api("/api/edit-todo", { body: item.payload as TodoTextPayload | TodoPriorityPayload }),
   );
   registerHandler("person", (item) => api("/api/people", { body: item.payload as PersonPayload }));
   registerHandler("journal", (item) =>
@@ -127,6 +128,8 @@ export async function queueDecision(ref: string, d: Decision): Promise<string> {
   if (d.kind === "stopRepeat") return (await enqueue<RefPayload>("stop-repeat", { ref })).id;
   if (d.kind === "edit")
     return (await enqueue<TodoTextPayload>("edit-todo", { ref, text: d.text.trim() })).id;
+  if (d.kind === "priority")
+    return (await enqueue<TodoPriorityPayload>("edit-todo", { ref, priority: d.level })).id;
   return (await enqueue<DropPayload>("drop", clean({ ref, why: d.why?.trim() }))).id;
 }
 

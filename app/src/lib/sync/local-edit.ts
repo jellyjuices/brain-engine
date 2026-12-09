@@ -21,6 +21,7 @@ import {
   type TodoLine,
 } from "@shared/line/index.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
+import { hasPriorityMark, type PriorityPick } from "@/lib/notes/priority.ts";
 import { splitWhen } from "@/lib/notes/when.ts";
 
 export type Decision =
@@ -30,7 +31,8 @@ export type Decision =
   | { kind: "reopen" }
   | { kind: "skip" }
   | { kind: "stopRepeat" }
-  | { kind: "edit"; text: string };
+  | { kind: "edit"; text: string }
+  | { kind: "priority"; level: PriorityPick };
 
 export interface TodoRef {
   text: string;
@@ -85,6 +87,10 @@ function rewriteRef(body: string, text: string, d: Decision, now: string): strin
   if (d.kind === "reopen") return reopenTodoIn(body, text);
   if (d.kind === "edit") return retextTodoIn(body, text, d.text);
   if (d.kind === "skip") return rollTodoIn(body, text, now, false);
+  if (d.kind === "priority")
+    return editLine(body, text, (l) => [
+      formatTodoLine(updateTodo(l, { priority: hasPriorityMark(d.level) ? d.level : undefined })),
+    ]);
   return stopRepeatIn(body, text);
 }
 
@@ -100,7 +106,7 @@ function doneLines(l: TodoLine, now: string, happened: string | undefined): stri
 type LineDecision = Extract<Decision, { kind: "done" | "drop" | "move" }>;
 type RefDecision = Exclude<Decision, LineDecision>;
 
-const REF_KINDS = new Set<Decision["kind"]>(["reopen", "edit", "skip", "stopRepeat"]);
+const REF_KINDS = new Set<Decision["kind"]>(["reopen", "edit", "skip", "stopRepeat", "priority"]);
 
 function isRefDecision(d: Decision): d is RefDecision {
   return REF_KINDS.has(d.kind);

@@ -197,11 +197,19 @@
         "text": {
           "type": "string",
           "description": "The new words, with no date or tags."
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "high",
+            "normal",
+            "low"
+          ],
+          "description": "The priority. normal removes it."
         }
       },
       "required": [
-        "ref",
-        "text"
+        "ref"
       ],
       "additionalProperties": false
     },

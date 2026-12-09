@@ -30,6 +30,7 @@ export const toast = {
     move: "Moved",
     drop: "Deleted",
     edit: "Edited",
+    priority: "Priority changed",
     reopen: "Not done",
     skip: "Skipped",
     stopRepeat: "Stopped repeating",

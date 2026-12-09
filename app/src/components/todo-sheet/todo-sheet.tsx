@@ -9,6 +9,7 @@ import { TodoEditStep } from "./todo-edit-step.tsx";
 import { TodoHoldStep } from "./todo-hold-step.tsx";
 import { TodoMenu } from "./todo-menu.tsx";
 import { TodoMoveStep } from "./todo-move-step.tsx";
+import { TodoPriorityStep } from "./todo-priority-step.tsx";
 import { TodoRepeatMenu } from "./todo-repeat-menu.tsx";
 import { TodoTagsStep } from "./todo-tags-step.tsx";
 import { TodoWaitingStep } from "./todo-waiting-step.tsx";
@@ -31,7 +32,8 @@ export type Step =
   | "someone"
   | "something"
   | "move"
-  | "tags";
+  | "tags"
+  | "priority";
 
 export interface TodoSheetProps {
   todo: TodoRef;
@@ -44,6 +46,7 @@ const STEPS: Record<Step, (p: TodoStepProps, start: Step) => ReactNode> = {
   menu: (p) => <TodoMenu {...p} />,
   move: (p) => <TodoMoveStep {...p} />,
   tags: (p) => <TodoTagsStep {...p} />,
+  priority: (p) => <TodoPriorityStep {...p} />,
   doneMenu: (p) => <TodoDoneMenu {...p} />,
   edit: (p, start) => <TodoEditStep {...p} back={start === "doneMenu" ? "doneMenu" : "menu"} />,
   day: (p) => <TodoDateStep {...p} />,
