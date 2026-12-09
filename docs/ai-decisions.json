@@ -613,6 +613,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["engine/src/helper/pull-mcp.ts", "engine/src/helper/pull-tools.ts"]
+    },
+    {
+      "id": 56,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead)",
+      "area": "Gates",
+      "decision": "`.fallowrc.json` sets no CRAP limit for `app/src/mocks/**`. Cyclomatic and cognitive limits still apply there.",
+      "why": "Mock stories have no tests by design, so each new mock failed the health gate. Before, each one went into the baseline by hand.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [".fallowrc.json"]
     }
   ]
 }

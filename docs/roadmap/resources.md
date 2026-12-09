@@ -4,7 +4,7 @@
 
 **Done when:**
 
-- + offers "Resource", not "File". No line in `app/src/content/*.ts` says "upload", and none names a resource a "file".
+- - offers "Resource", not "File". No line in `app/src/content/*.ts` says "upload", and none names a resource a "file".
 - A resource screen offers two ways in: pick a text file from this device, or paste or type into one box.
 - A pasted, typed or picked text of 60 KB or less is saved whole as `resources/<slug>.md`, type Note, tag `reference`. Its title is its first 6 words unless the owner types one.
 - An empty text or one over 60 KB is refused with a toast, and nothing is saved.
@@ -23,9 +23,8 @@
 
 **Now:** `/file` is a wizard step with three ways (`split`, `enrich`, `intake`). `saveFile` queues `{ title, text, asks }`. `addFile` in `server-writes.ts` writes the note and queues one job per ask. Inbox and the menu bar show `split` and `enrich` rows of a resource (`toSort` in `engine/shared/inbox`). The resource page shows one row per ask with the Inbox words and a Stop button (`file-ask-row.tsx`, `askRow` in `lib/notes/ask-state.ts`).
 
-| # | Step | Size | Needs |
-| --- | --- | --- | --- |
-| I3 | `design-mock`: the resource screen (two ways in), the Inbox row, the resource page states, the by-hand add. Story in `app/src/mocks/resource.stories.tsx` | Medium | owner approves |
-| I4 | Paste or type. New `screens/resource/resource.tsx` as step one, with `TextArea` and an optional title. `addResourceText(text, title?)` in `flows/create-flow.ts` checks size and empty, then calls `holdFile`. The ways step follows. Test in `app/test/flows/` | Medium | I1, I2, I3 |
-| I10 | The intake ask on the resource page has no group, so its row has no Stop and no failed state. Read `GET /api/jobs?note=` in `askRow` to give it both | Small | none |
-| I7 | Add by hand. A resource page action opens the add panel, and the saved to-do or note links back to the resource, as `linkBack` does in `engine/src/helper/group-file.ts`. Read `addRoute` in `engine/src/interface/routes/capture.ts` first: if it has no link-back field, add one | Medium | I3 |
+| #   | Step                                                                                                                                                                                                                                                                               | Size   | Needs          |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------- |
+| I3  | `design-mock`: the resource screen (two ways in), the Inbox row, the resource page states, the by-hand add. Story in `app/src/mocks/resource.stories.tsx`                                                                                                                          | Medium | owner approves |
+| I4  | Paste or type. New `screens/resource/resource.tsx` as step one, with `TextArea` and an optional title. `addResourceText(text, title?)` in `flows/create-flow.ts` checks size and empty, then calls `holdFile`. The ways step follows. Test in `app/test/flows/`                    | Medium | I1, I2, I3     |
+| I7  | Add by hand. A resource page action opens the add panel, and the saved to-do or note links back to the resource, as `linkBack` does in `engine/src/helper/group-file.ts`. Read `addRoute` in `engine/src/interface/routes/capture.ts` first: if it has no link-back field, add one | Medium | I3             |
