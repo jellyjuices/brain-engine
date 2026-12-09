@@ -17,7 +17,7 @@
 **Limits:**
 
 - Local model only. No paid AI.
-- The helper only reads outside tools. One read per link, plus "Read again" on the owner's tap.
+- The helper only reads outside tools. One read per link, plus "Refresh" on the owner's tap.
 - Use only the words in the README list on any screen and in the skill.
 
 **Now:** `InlineText` in `app/src/components/markdown/` already renders Markdown links. The helper queue (`engine/src/helper/queue.ts`, `jobForJournal`) and `runSplit` in `split.ts` run the journal split. The `outside` skill (`starter/.claude/skills/outside/`) adds one line through `add`, with `tools.md` per tool.
@@ -25,4 +25,4 @@
 | #   | Step                                                                                                                                                                                                                                                                   | Size   | Needs      |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------- |
 | X12 | Check each tool's MCP server and read call against the real service: Figma (`mcp.figma.com/mcp`, `get_metadata`, may need OAuth, not a token), Slack (`slack_read_thread`) and Google (no default server; `GOOGLE_MCP_URL`). Fix `pull-tools.ts` to match              | Small  | owner keys |
-| X6  | App: build from mock `Mocks/Outside` (the owner picked A1 on 2026-12-09): "From Figma" in the link-back slot, "Needs a Slack key to read" when no key, "Refresh · 2 Dec" in the line sheet, and the "Outside links" group on a subject page, reading `@shared/outside` | Medium | X5         |
+| X6  | App: build from mock `Mocks/Outside` (the owner picked A1 on 2026-12-09): "From Figma" in the link-back slot, "Needs a Slack key to read" when no key, "Refresh · 2 Dec" in the line sheet, and the "Outside links" group on a subject page, reading `@shared/outside` | Medium | none       |
