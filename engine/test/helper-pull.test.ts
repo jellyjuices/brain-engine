@@ -10,6 +10,8 @@ import { jobsForLinks } from "../src/helper/queue.ts";
 import { listJobs } from "../src/helper/store.ts";
 import { readLink } from "../src/helper/pull-mcp.ts";
 import { reachFor } from "../src/helper/pull-tools.ts";
+import { parse } from "../src/core/notes.ts";
+import { toSort, toSortCount, type InboxFacts } from "../shared/inbox/index.ts";
 import type { Job } from "../src/interface/api-types-jobs.ts";
 
 const SHED = "projects/garden-shed.md";
@@ -135,4 +137,46 @@ test("the same link read again writes no second resource", async (t) => {
   await idleJobs(root);
 
   assert.deepEqual([resources(root), pullJobs(root).length, existsSync(join(root, "resources/figma-checkout-flow-2.md"))], [["figma-checkout-flow.md"], 1, false]);
+});
+
+const splitJobs = (root: string) => listJobs(root).filter((j) => j.kind === "split");
+const metaOf = (root: string, path: string) => parse(read(root, path)).meta;
+
+test("a good read marks the resource as waiting to be split and queues one split job for it", async (t) => {
+  const { root, job } = await pull(t);
+
+  const path = job.result!.paths[0];
+
+  assert.deepEqual([metaOf(root, path).asks, splitJobs(root).map((j) => j.note)], [["split"], [path]]);
+});
+
+test("a Not read pull queues no split job", async (t) => {
+  const { root, job } = await pull(t, "json", "");
+
+  assert.deepEqual([job.reason, splitJobs(root)], ["Not read", []]);
+});
+
+test("a failed pull queues no split job", async (t) => {
+  const { root, job } = await pull(t, "refuse");
+
+  assert.deepEqual([job.state, splitJobs(root)], ["failed", []]);
+});
+
+test("the same link read again queues no second split job", async (t) => {
+  const { root } = await pull(t);
+
+  jobsForLinks(root, "people/alex-sample.md", `See ${LINK}`);
+  await idleJobs(root);
+
+  assert.equal(splitJobs(root).length, 1);
+});
+
+test("the inbox counts the read resource as one resource split row", async (t) => {
+  const { root, job } = await pull(t);
+  const path = job.result!.paths[0];
+  const notes: InboxFacts[] = [{ path, type: "Note", asks: metaOf(root, path).asks }];
+
+  const sort = toSort(notes, (n) => n, { groups: [], helperOn: true });
+
+  assert.deepEqual([sort.resourceSplits.map((r) => r.note.path), toSortCount(sort)], [[path], 1]);
 });
