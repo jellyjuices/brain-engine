@@ -5,6 +5,8 @@ import { ArrowBendDownRightIcon, TargetIcon, UsersIcon } from "@phosphor-icons/r
 import { AreaIndicator } from "../area-indicator/area-indicator.tsx";
 import { Chip } from "../chip/chip.tsx";
 import { WhenChip } from "../when-chip/when-chip.tsx";
+import { PriorityChip } from "../chip/priority-chip.tsx";
+import { hasPriorityMark } from "@/lib/notes/priority.ts";
 import type { TodoRowProps } from "./todo-row.tsx";
 import visually from "../visually-hidden/visually-hidden.module.css";
 import styles from "./todo-row-meta.module.css";
@@ -15,6 +17,7 @@ type MetaProps = Pick<
   | "areas"
   | "when"
   | "people"
+  | "priority"
   | "goal"
   | "goalAreas"
   | "check"
@@ -25,7 +28,15 @@ type MetaProps = Pick<
 >;
 
 export function hasMeta(p: MetaProps) {
-  return Boolean(p.tag || p.when || p.people?.length || p.goal || p.check || p.from);
+  return Boolean(
+    hasPriorityMark(p.priority) ||
+    p.tag ||
+    p.when ||
+    p.people?.length ||
+    p.goal ||
+    p.check ||
+    p.from,
+  );
 }
 
 interface ExtraProps {
@@ -45,11 +56,16 @@ function Extra({ glyph: Glyph, mark, hidden, children }: ExtraProps) {
   );
 }
 
+function goalMark(areas: string[] | undefined) {
+  return areas?.length ? <AreaIndicator areas={areas} /> : undefined;
+}
+
 export function TodoRowMeta({
   tag,
   areas,
   when,
   people,
+  priority,
   goal,
   goalAreas,
   check,
@@ -60,6 +76,7 @@ export function TodoRowMeta({
 }: MetaProps) {
   return (
     <div className={clsx(styles.meta, disabled && styles.disabled)}>
+      <PriorityChip priority={priority} disabled={disabled} />
       {tag && <Chip label={tag} areas={areas} disabled={disabled} />}
       {when && <WhenChip {...when} />}
       {people && people.length > 0 && (
@@ -68,11 +85,7 @@ export function TodoRowMeta({
         </Extra>
       )}
       {goal && (
-        <Extra
-          glyph={TargetIcon}
-          hidden={markLabels?.goal}
-          mark={goalAreas?.length ? <AreaIndicator areas={goalAreas} /> : undefined}
-        >
+        <Extra glyph={TargetIcon} hidden={markLabels?.goal} mark={goalMark(goalAreas)}>
           {goal}
         </Extra>
       )}

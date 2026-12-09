@@ -18,6 +18,7 @@ export function TodoListRow({ todo, now, showSubject }: TodoListRowProps) {
     ref: todo.ref,
     due: todo.due,
     every: todo.every,
+    priority: todo.priority,
   });
   return (
     <TodoRefRow

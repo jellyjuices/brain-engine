@@ -1,10 +1,11 @@
 import { summary, titleOf, typeOf, type Note, type Summary } from "../core/notes.ts";
+import type { Priority } from "../../shared/line/index.ts";
 import { cardHistory, cardRelated, cardRelations, cardTodos, nextDated, notArchived, type CardScope } from "./card-parts.ts";
 
 export const SUBJECT_TYPES = ["Area", "Project", "Person", "Group", "Place", "Thing", "Topic", "Event", "Note", "Lens"];
 const NOT_LINKED = ["Area", "Lens", "Journal", "Capture"];
 
-export interface CardTodo { text: string; path: string; noteTitle: string; due?: string; every?: string }
+export interface CardTodo { text: string; path: string; noteTitle: string; due?: string; every?: string; priority?: Priority }
 export interface CardLine { date: string; text: string; path: string }
 export interface CardRelation { direction: "out" | "in"; path: string; title: string; role?: string; heading: string; time?: string }
 

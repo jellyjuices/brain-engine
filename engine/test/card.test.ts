@@ -52,3 +52,11 @@ test("the card names partners and parents by role and the other person's pronoun
     [["Rory", "daughter"]],
   ]);
 });
+
+test("a card to-do carries its priority to the app", () => {
+  const root = makeBrain();
+  note(root, "topics/sleep.md", "type: Topic\ntitle: Sleep\ndescription: Sleep.", "# To-dos\n\n- [ ] Book the sleep test · priority high\n- [ ] Buy a pillow\n");
+  const notes = loadAll(root);
+  const card = buildCard(root, notes, notes.find((x) => x.path === "topics/sleep.md")!);
+  assert.deepEqual(card.todo.map((t) => [t.text, t.priority]), [["Book the sleep test", "high"], ["Buy a pillow", undefined]]);
+});

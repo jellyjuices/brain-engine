@@ -1,3 +1,4 @@
+import { isPriority, type Priority } from "@shared/line/index.ts";
 import { allLoops, todoRef } from "./todos.ts";
 import { eventDue, isArchived, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
@@ -17,6 +18,7 @@ export interface TodayItem {
   subject: string;
   due?: string;
   every?: string;
+  priority?: Priority;
   ref: string;
 }
 
@@ -61,6 +63,7 @@ export function computeToday(notes: StoredNote[], now: string): TodayData {
         subject: l.noteTitle,
         ...(l.due && { due: l.due }),
         ...(l.every && { every: l.every }),
+        ...(l.priority && { priority: l.priority }),
         ref: todoRef(l.path, l.text),
       });
   }
@@ -96,6 +99,7 @@ export function fromServer(data: unknown): { date: string; items: TodayItem[] } 
     subject: String(x.subject),
     ...(typeof x.due === "string" && { due: x.due }),
     ...(typeof x.every === "string" && { every: x.every }),
+    ...(typeof x.priority === "string" && isPriority(x.priority) && { priority: x.priority }),
     ref: String(x.ref),
   }));
   return { date: d.date, items: sortItems(items) };

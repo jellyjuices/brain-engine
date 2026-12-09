@@ -64,13 +64,17 @@ function subgoalMap(notes: Note[]): Map<string, Note[]> {
 
 const scopeOf = (notes: Note[]): Scope => ({ notes, links: projectLinks(notes), loops: allLoops(notes), subs: subgoalMap(notes) });
 
+function stepOf(l: Loop, goal: string): GoalStep {
+  return { text: l.text, done: l.done, ...(l.doneAt && { doneAt: l.doneAt }), ...(l.due && { due: l.due }), ...(l.every && { every: l.every }), ...(l.priority && { priority: l.priority }), path: l.path, goal, ref: ref(l.path, l.text) };
+}
+
 function stepsOf(s: Scope, goal: string): GoalStep[] {
   const projects = s.links.get(goal);
   const out: GoalStep[] = [];
   for (const l of s.loops) {
     const mine = l.path === goal || projects?.has(l.path) || l.toward?.some((v) => extractLinks(l.path, v).includes(goal));
     if (l.dropped || !mine) continue;
-    out.push({ text: l.text, done: l.done, ...(l.doneAt && { doneAt: l.doneAt }), ...(l.due && { due: l.due }), ...(l.every && { every: l.every }), path: l.path, goal, ref: ref(l.path, l.text) });
+    out.push(stepOf(l, goal));
   }
   return out;
 }

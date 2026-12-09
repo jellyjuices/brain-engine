@@ -20,6 +20,37 @@ function titles(view: TodoView) {
   ]);
 }
 
+const RANKED = [
+  ...fixture(),
+  note(
+    "projects/sample-project.md",
+    "# To-dos\n\n- [ ] Pay the bill · due 2026-11-09 · priority low\n- [ ] Order the parts · due 2026-11-09\n- [ ] Book the venue · due 2026-11-09 · priority high\n- [ ] Plan the trip · priority low\n- [ ] Pack the bags\n- [ ] Renew the pass · priority high\n",
+    { type: "Project", title: "Sample project" },
+  ),
+];
+
+describe("to-do order from the local copy", () => {
+  it("puts High, then normal, then Low inside one date, as the server does", () => {
+    const soon = localView(RANKED, "soon", NOW).filter((t) => t.due === "2026-11-09");
+    expect(soon.map((t) => t.text)).toEqual([
+      "Book the venue",
+      "Buy a sample item",
+      "Order the parts",
+      "Pay the bill",
+    ]);
+  });
+
+  it("sorts a view with no date group by priority first", () => {
+    const noDate = localView(RANKED, "no-date", NOW).map((t) => [t.text, t.priority]);
+    expect(noDate).toEqual([
+      ["Renew the pass", "high"],
+      ["Call back", undefined],
+      ["Pack the bags", undefined],
+      ["Plan the trip", "low"],
+    ]);
+  });
+});
+
 describe("to-do views from the local copy", () => {
   it("Today holds only real dates, overdue first", () => {
     expect(titles("today")).toEqual([

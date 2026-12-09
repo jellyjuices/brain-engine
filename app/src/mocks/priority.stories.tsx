@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import {
   type Icon as PhosphorIcon,
   ArrowsLeftRightIcon,
@@ -20,11 +19,9 @@ import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { openSheet, type Finish } from "@/components/sheet/open-sheet.tsx";
 import { TodoSheetHeader } from "@/components/todo-sheet/todo-sheet-header.tsx";
 import { TodoRow, type TodoRowProps } from "@/components/todo-row/todo-row.tsx";
-import metaStyles from "@/components/todo-row/todo-row-meta.module.css";
 import type { TodoRef } from "@/lib/sync/local-edit.ts";
 import { copy } from "@/content/index.ts";
 import { ORDER, PRIORITY_ICON, WORDS, type Priority } from "./priority-look.ts";
-import { PriorityTag } from "./priority-tag.tsx";
 
 const NOW = "2026-12-09";
 
@@ -72,26 +69,16 @@ function todoOf(item: Item): TodoRef {
 function none() {}
 
 function MarkedRow({ item, onMenu }: { item: Item; onMenu: () => void }) {
-  const [slot, setSlot] = useState<Element | null>(null);
   const [done, setDone] = useState(false);
   return (
-    <div ref={(el) => setSlot(el?.querySelector(`.${metaStyles.meta}`) ?? null)}>
-      <TodoRow
-        {...item}
-        checked={done}
-        start={<Checkbox checked={done} label={item.title} onCheckedChange={setDone} />}
-        onOpen={onMenu}
-        onMenu={onMenu}
-      />
-      {slot &&
-        item.priority === "high" &&
-        createPortal(
-          <span style={{ display: "inline-flex", order: -1 }}>
-            <PriorityTag priority={item.priority} />
-          </span>,
-          slot,
-        )}
-    </div>
+    <TodoRow
+      {...item}
+      priority={item.priority === "normal" ? undefined : item.priority}
+      checked={done}
+      start={<Checkbox checked={done} label={item.title} onCheckedChange={setDone} />}
+      onOpen={onMenu}
+      onMenu={onMenu}
+    />
   );
 }
 

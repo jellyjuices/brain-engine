@@ -17,6 +17,7 @@ import {
   tickTodo,
   updateTodo,
   type Outcome,
+  type Priority,
   type TodoLine,
 } from "@shared/line/index.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
@@ -39,6 +40,7 @@ export interface TodoRef {
   ref: string;
   due?: string;
   every?: string;
+  priority?: Priority;
 }
 
 function oneLine(t: string | undefined) {

@@ -80,9 +80,18 @@ describe("AddPanel priority", () => {
     expect(screen.queryByText("High")).toBeNull();
   });
 
-  it("a pick of Low shows no chip", async () => {
+  it("a pick of Low shows a Low chip with its x", async () => {
     const user = await typeTodo("Call the roofer");
     await pick(user, "Low");
+    expect([
+      within(details()).getByText("Low"),
+      screen.getByRole("button", { name: "Remove priority" }),
+    ]).toEqual([expect.anything(), expect.anything()]);
+  });
+
+  it("a pick of Normal shows no chip", async () => {
+    const user = await typeTodo("Call the roofer");
+    await pick(user, "Normal");
     expect(screen.queryByRole("group", { name: "Details" })).toBeNull();
   });
 

@@ -56,6 +56,7 @@ export function NoteBody({ note, onEdit }: { note: StoredNote; onEdit: () => voi
           subject: note.title,
           due: loop.due,
           every: loop.every,
+          priority: loop.priority,
         })}
         showSubject={false}
         done={loop.done}

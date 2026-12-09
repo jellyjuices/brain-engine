@@ -1,6 +1,7 @@
 import { LinkText } from "@/components/link-text/link-text.tsx";
 import { InlineText } from "@/components/markdown/inline-text.tsx";
 import { inline } from "@/lib/notes/markdown.ts";
+import type { Priority } from "@shared/line/index.ts";
 import clsx from "clsx";
 import {
   useCallback,
@@ -24,6 +25,7 @@ export type TodoRowProps = {
   areas?: string[];
   when?: WhenChipProps;
   people?: string[];
+  priority?: Priority;
   goal?: string;
   goalAreas?: string[];
   check?: boolean;
