@@ -30,7 +30,7 @@ export function FolderView({ folder }: { folder: Folder }) {
         fallback="/brain"
         action={
           add && (
-            <Button variant="outlined" icon={PlusIcon} onClick={() => void add()}>
+            <Button variant="secondary" icon={PlusIcon} onClick={() => void add()}>
               {addLabel}
             </Button>
           )

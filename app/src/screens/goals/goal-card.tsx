@@ -5,6 +5,8 @@ import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import type { GoalSummary } from "@shared/todos/index.ts";
 import { noteHref } from "@/lib/notes/model.ts";
+import type { CSSProperties } from "react";
+import { mixGlow } from "@/lib/design/area-mix.ts";
 import styles from "./goals.module.css";
 import { copy } from "@/content/index.ts";
 
@@ -14,7 +16,13 @@ export interface GoalCardProps {
 
 export function GoalCard({ goal }: GoalCardProps) {
   return (
-    <article className={styles.card} aria-label={goal.title}>
+    <article
+      className={styles.card}
+      aria-label={goal.title}
+      style={
+        goal.areas?.length ? ({ "--card-glow": mixGlow(goal.areas) } as CSSProperties) : undefined
+      }
+    >
       <h2 className={styles.title}>
         <a href={noteHref(goal.path)}>{goal.title}</a>
       </h2>

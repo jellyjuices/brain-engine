@@ -20,7 +20,7 @@ export function GoalsScreen() {
       <PageHeader
         title={copy.goals.title}
         action={
-          <Button variant="outlined" icon={PlusIcon} onClick={() => go("/build/goal")}>
+          <Button variant="secondary" icon={PlusIcon} onClick={() => go("/build/goal")}>
             {copy.goals.addGoal}
           </Button>
         }

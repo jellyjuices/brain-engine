@@ -60,8 +60,9 @@
 }
 
 .secondary {
-  background: var(--background-accent-soft);
-  color: var(--text-accent);
+  border-color: color-mix(in oklch, var(--text-primary) 18%, transparent);
+  background: color-mix(in oklch, var(--text-primary) 8%, transparent);
+  backdrop-filter: blur(0.75rem);
 }
 
 .outlined {
