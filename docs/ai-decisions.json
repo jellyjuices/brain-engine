@@ -726,6 +726,28 @@
         "engine/src/reports/card.ts",
         "app/src/lib/notes/card-types.ts"
       ]
+    },
+    {
+      "id": 64,
+      "date": "2026-12-09",
+      "by": "Claude Sonnet (U4 builder), logged by the project cycle lead",
+      "area": "U: Screens",
+      "decision": "Add box drafts go to the home server as two new outbox kinds, `draft-save` and `draft-drop`. A new one replaces the waiting one for the same draft, and they never count as waiting writes. A saved add drops its draft with `DELETE /api/drafts/<id>`, not with `draft_id` on the add.",
+      "why": "Only the latest text matters, and a lost signal must queue it. The delete keeps the add payloads and flows unchanged.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/lib/sync/draft-writes.ts", "app/src/hooks/use-draft.ts"]
+    },
+    {
+      "id": 65,
+      "date": "2026-12-09",
+      "by": "Claude Sonnet (U4 builder), logged by the project cycle lead",
+      "area": "U: Screens",
+      "decision": "An Add box draft id is `add-todo`, `add-journal` or `add-note`, plus a slug and hash of the destination, plus `-ask` for a box opened with text. It keeps only the text and tags. A box opened with text never reads the kept draft. The app sends drafts but does not read them back from the server yet.",
+      "why": "One draft per box and destination keeps two boxes apart. Text the owner opened the box with must win over an old draft.",
+      "rank": "low",
+      "told_owner": false,
+      "links": ["app/src/components/add-panel/add-draft.ts"]
     }
   ]
 }
