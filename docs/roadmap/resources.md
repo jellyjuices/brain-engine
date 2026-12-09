@@ -21,11 +21,11 @@
 
 **Limits:** text only (.txt, .md), 60 KB at most. `resources/`, the `reference` tag, `asks`, the queue kind `file` and `POST /api/files` keep their names, so items queued before the change still save. Never edit `sources/`. No new dependency.
 
-**Now:** `/file` is a wizard step with three ways (`split`, `enrich`, `intake`). `saveFile` queues `{ title, text, asks }`. `addFile` in `server-writes.ts` writes the note and queues one job per ask. Inbox shows only `enrich` groups of a resource (`foundRows` in `found-rows.ts`). A `split` group shows only on the resource page (`FileSplitRow`).
+**Now:** `/file` is a wizard step with three ways (`split`, `enrich`, `intake`). `saveFile` queues `{ title, text, asks }`. `addFile` in `server-writes.ts` writes the note and queues one job per ask. Inbox and the menu bar show `split` and `enrich` rows of a resource (`toSort` in `engine/shared/inbox`). The resource page shows one row per ask with the Inbox words and a Stop button (`file-ask-row.tsx`, `askRow` in `lib/notes/ask-state.ts`).
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | I3 | `design-mock`: the resource screen (two ways in), the Inbox row, the resource page states, the by-hand add. Story in `app/src/mocks/resource.stories.tsx` | Medium | owner approves |
 | I4 | Paste or type. New `screens/resource/resource.tsx` as step one, with `TextArea` and an optional title. `addResourceText(text, title?)` in `flows/create-flow.ts` checks size and empty, then calls `holdFile`. The ways step follows. Test in `app/test/flows/` | Medium | I1, I2, I3 |
-| I6 | Resource page states. `file-results.tsx` reads `useGroups()` for each ask. Replace `file-working.tsx` with waiting, working, failed (Try again through `retryFound`) and ready rows with the same words as Inbox. Add `stopFound` in `flows/found-flow.ts` for `POST /api/jobs/stop`. Show `enrich` groups too | Medium | none |
+| I10 | The intake ask on the resource page has no group, so its row has no Stop and no failed state. Read `GET /api/jobs?note=` in `askRow` to give it both | Small | none |
 | I7 | Add by hand. A resource page action opens the add panel, and the saved to-do or note links back to the resource, as `linkBack` does in `engine/src/helper/group-file.ts`. Read `addRoute` in `engine/src/interface/routes/capture.ts` first: if it has no link-back field, add one | Medium | I3 |
