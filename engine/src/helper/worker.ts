@@ -64,6 +64,11 @@ function held(root: string, job: Job, p: Proposal): Partial<Job> {
   return p.items.length || care ? plan : { ...plan, ...closeEmpty(root, job) };
 }
 
+function splitMade(root: string, job: Job, result: Job["result"]): void {
+  if (job.kind !== "pull" || !result?.counts.resources) return;
+  for (const path of result.paths) queueJob(root, path, "split");
+}
+
 async function runOne(root: string, w: Worker, waiting: Job, model: string): Promise<"ran" | "skipped" | "down"> {
   if (!stillAsked(root, waiting)) return "skipped";
   const job = saveJob(root, { ...waiting, state: "working", tries: waiting.tries + 1, started: nowStamp(), by: model });
@@ -74,7 +79,7 @@ async function runOne(root: string, w: Worker, waiting: Job, model: string): Pro
     if (ctl.signal.aborted || !stillAsked(root, job)) return "ran";
     const done = "items" in out ? held(root, job, out) : writePlan(root, out);
     finish(root, job, { state: "done", ...done });
-    if (job.kind === "pull") for (const path of done.result?.paths ?? []) queueJob(root, path, "split");
+    splitMade(root, job, done.result);
     return "ran";
   } catch (e) {
     if (ctl.signal.aborted) return "ran";

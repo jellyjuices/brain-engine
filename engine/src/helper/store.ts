@@ -83,7 +83,7 @@ export function queueJob(root: string, note: string, kind: JobKind, answer?: str
 }
 
 export function requeueJob(root: string, job: Job): Job {
-  return saveJob(root, fresh(job));
+  return saveJob(root, { ...fresh(job), ...(job.kind === "pull" && { refresh: true }) });
 }
 
 export function nextJob(root: string): Job | undefined {

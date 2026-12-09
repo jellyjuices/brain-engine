@@ -43,6 +43,7 @@ export interface Job {
   goal_ideas?: string[];
   url?: string;
   line?: string;
+  refresh?: boolean;
 }
 
 export interface JobsResponse {
