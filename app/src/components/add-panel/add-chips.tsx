@@ -31,7 +31,7 @@ export function AddChips({
       {date && <DateChip date={date} onRemove={onClearDate} />}
       {marked && (
         <div onPointerDown={keepFocus} onMouseDown={keepFocus}>
-          <PriorityChip priority={priority} onRemove={onClearPriority} />
+          <PriorityChip priority={priority} onRemove={onClearPriority} accentOnly />
         </div>
       )}
       {homes.length > 0 && <DestinationChips suggestions={homes} picked={picked} onPick={onPick} />}

@@ -6,14 +6,15 @@ export type PriorityChipProps = {
   priority?: PriorityPick;
   onRemove?: () => void;
   disabled?: boolean;
+  accentOnly?: boolean;
 };
 
-export function PriorityChip({ priority, onRemove, disabled }: PriorityChipProps) {
+export function PriorityChip({ priority, onRemove, disabled, accentOnly }: PriorityChipProps) {
   if (!hasPriorityMark(priority)) return null;
   return (
     <Chip
       label={copy.priority[priority]}
-      variant={priority === "high" ? "accent" : "tag"}
+      variant={accentOnly || priority === "high" ? "accent" : "tag"}
       onRemove={onRemove}
       removeLabel={copy.priority.remove}
       disabled={disabled}
