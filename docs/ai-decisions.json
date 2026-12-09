@@ -507,7 +507,7 @@
       "decision": "New route `POST /api/file-names` and agent tool `fix_file_names`. It moves each note to the file name of its title and fixes every link and goal parent, in one undoable change. It is a dry run unless `write` is true. Journals, Inbox adds, areas, resources and the me and threads folders keep their names. A name already taken is skipped.",
       "why": "The owner wants titles to change without moving files, and a separate clean-up for file names. An agent tool lets a helper run it in a clean-up.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["engine/src/core/file-names.ts", "engine/src/interface/routes/file-names.ts"]
     },
     {
