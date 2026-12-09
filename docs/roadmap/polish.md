@@ -20,7 +20,4 @@
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
 | P5 | Visual sweep: the owner lists what looks off on a small screen, and agents fix it with `build-ui` | Small each | owner task E |
-| P16 | A to-do typed with a date or `@Name` in its words is saved as plain text. The app reads them for show (`inlineParts`), but the save path should write real `· due` and `· with` tokens. Find which path keeps them raw | Small | none |
-| P17 | After Delete on a note page, "Note not on this device yet" may flash while the app goes back | Small | none |
-| P21 | A sort into a new subject (`sortedIntoPick` with `queueSortNew`) shows a plain toast with no "View to-do", because the new note has no path until the server answers | Small | none |
 | P22 | Move a note: a "Move" row in the note options menu (after Add note). No route moves a whole note today, so it needs an engine route and a mock of where a note can go | Medium | owner choice D |

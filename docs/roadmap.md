@@ -6,30 +6,30 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 
 | Track                                        | Goal                                                                                                                            | Open steps             | State                                                 |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------- |
-| [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P5, P16, P17, P21, P22 | P16, P17 and P21 are sent. P5 and P22 wait on D and E |
-| [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5, S7, S8             | S8 is ready. S5 and S7 wait on F and H                |
+| [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P5, P22                | P5 and P22 wait on D and E                            |
+| [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5, S7, S8             | S8 is sent. S5 and S7 wait on F and H                 |
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4                     | Waits on C                                            |
-| [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E11, E12, E13, E16     | E12 is sent. E13 is ready. E16 waits on I             |
+| [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E11, E13, E16          | E13 is sent. E16 waits on I                           |
 | [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I3 to I8               | I3 goes to the owner as a mock                        |
 | [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3 to Q10              | Q6 waits on the Q3 mock                               |
 | [O: To-do order](roadmap/order.md)           | The owner gives a to-do a priority, and lists sort by it as well as by date                                                     | O4 to O7               | O4 goes to the owner as a mock                        |
 | [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X5 to X11              | X9 waits on H12                                       |
-| [W: Voice](roadmap/voice.md)                 | The owner speaks into Hex or the app's mic, and the words become a journal entry                                                | W2, W4 to W7           | W4 is sent. W2 waits on M3. W6 goes to the owner      |
-| [H: Easy setup](roadmap/setup.md)            | A new owner pulls the repo and it sets itself up, with little tech knowledge                                                    | H4 to H12              | H4 and H5 are sent. H6 is ready                       |
+| [W: Voice](roadmap/voice.md)                 | The owner speaks into Hex or the app's mic, and the words become a journal entry                                                | W2, W5 to W7           | W5 is sent. W2 waits on H7. W6 goes to the owner      |
+| [H: Easy setup](roadmap/setup.md)            | A new owner pulls the repo and it sets itself up, with little tech knowledge                                                    | H6 to H12              | H6 and H7 are sent. H8 waits on H6                    |
 | [U: Screens](roadmap/screens.md)             | Each tab does what its intent says                                                                                              | U1 to U7               | After I, Q, O and X                                   |
 | [R: Remote work](roadmap/remote.md)          | Intake and long jobs from any device, no Claude                                                                                 | R1, R3c, R4, R5, R6    | Waits on A and G                                      |
 | [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N1 to N8               | Waits on B                                            |
-| [L: Looks](roadmap/looks.md)                 | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L2 to L4, L6 to L10b   | L2 is sent. L3 waits on L2. L6 and L10a wait on J     |
-| [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M3 to M5               | M3 is sent. M4 waits on K                             |
+| [L: Looks](roadmap/looks.md)                 | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L3, L4, L6 to L10b     | L3 is sent. L6 and L10a wait on J                     |
+| [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M4, M5                 | M4 waits on K                                         |
 
 ## Next, in order
 
-1. Sent: M3, W4, H4, H5, P16, P17, P21, E12, L2. Ready next, no owner input: S8, E13, H6, then L3.
+1. Sent: S8, E13, H6, H7, L3, W5. Next: W2 after H7 (both change `setup.sh`), H8 after H6, then H9, H10, H11.
 2. The mock steps I3, Q3 and O4 go to the owner. Then the rest of I, Q and O.
-3. X9 to X11 after H12, then X5 and X6. W2 after M3. W5, then the W6 mock, then W7. Then U1 to U5. U7, edit rethought, whenever the owner opens it with an agent. R1 on the owner's go. R4 after owner task A.
+3. X9 to X11 after H12, then X5 and X6. The W6 mock after W5, then W7. Then U1 to U5. U7, edit rethought, whenever the owner opens it with an agent. R1 on the owner's go. R4 after owner task A.
 4. N, after the owner answers B. U6, goals rethought, last. Then V2.
 
-H runs alongside: H4 and H5 first (Small, `ops/` only), whenever the queue is free. L2 and L3 run alongside too (Small, no change on screen).
+H and L run alongside the rest. L3 and L4 make no change on screen.
 
 ## For the owner
 

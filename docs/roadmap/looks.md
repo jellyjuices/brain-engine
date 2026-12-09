@@ -16,12 +16,11 @@
 
 **Limits:** a look never changes layout, parts, body text, sizes, spacing, motion or words. Status and area colours stay the same in every look. The setup helper is desktop only and runs once. Owner words only: the screen never says theme, preset or token.
 
-**Now:** one fixed look. 14 roles in `app/tokens/semantic.ts` and `add-input.module.css` name seafoam. `KIND_SHAPE` in `kind-icon.tsx` and four other parts name a shape. The shapes are fixed polygons. The app icon is a serif "b". Setup asks its questions in the terminal.
+**Now:** one fixed look. 14 roles in `app/tokens/semantic.ts` and `add-input.module.css` name seafoam. Kind shapes and part shapes are roles in `app/tokens/shape-roles.ts`. Radii follow `--radius-scale`. The shapes are fixed polygons. The app icon is a serif "b". Setup asks its questions in the terminal.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| L2 | Shape roles and corners: `KIND_SHAPE` becomes `--shape-kind-<kind>` tokens that point at today's shapes. `add-panel`, `toast` and `area-swatch` use roles. `--radius-scale: 1` and each `radius-*` as `calc(<px> * var(--radius-scale))`. Check: the app tests pass and the built CSS resolves to the same values | Small | none |
-| L3 | Shape generator: `app/tokens/shape-gen.ts` from [lab/shape-gen.ts](../design/brand/lab/shape-gen.ts), with the recipes and the three sets. Test `app/tokens/shape-gen.test.ts`: every polygon stays inside 0 to 100%, softness 0 gives the raw corners, and today's set is not used by Seafoam | Small | L2 |
+| L3 | Shape generator: `app/tokens/shape-gen.ts` from [lab/shape-gen.ts](../design/brand/lab/shape-gen.ts), with the recipes and the three sets. Test `app/tokens/shape-gen.test.ts`: every polygon stays inside 0 to 100%, softness 0 gives the raw corners, and today's set is not used by Seafoam | Small | none |
 | L4 | `app/tokens/look.ts`: the `Look` type, the five looks, `lookVars(look)` from [lab/looks.ts](../design/brand/lab/looks.ts), and the contrast guard. `check-contrast.ts` checks every look. Test `app/tokens/look.test.ts` | Medium | L1, L3 |
 | L6 | App applies a look: read `localStorage`, then `/api/look`, set the variables on `:root` before the first paint. Load only the chosen display font. `mode` light or dark overrides the device. Update `.claude/rules/design-system.md` (it says there is no theme switch) | Medium | L4, L5, owner task J |
 | L7 | `BrandMark` part: the glyph in the look's Add shape, plus the wordmark in the display font. Used in the app header. Stories for the five looks | Small | L6 |

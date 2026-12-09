@@ -22,8 +22,6 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| H4 | `ops/setup.sh` `link_swiftbar` (line 177) and `ask_helper` (lines 116 to 123): say `brew install --cask swiftbar` and `brew install ollama` as optional. After a yes, offer to run `ollama pull <tag>` when `ollama` exists | Small | none |
-| H5 | `ops/setup.sh` lines 46 and 201: with no `--brain` and a terminal, ask "Where should your notes live? [~/brain]". End with the app address, `open http://127.0.0.1:8787`, and one line on what the app and the menu bar do. Before that, `setup.sh` asks "Set up the phone app now? [y/N]", default no, and calls `ops/phone.sh` on yes | Small | none |
 | H6 | `brain doctor`: new `engine/src/core/doctor.ts` and a case in `engine/bin/brain.ts`. Checks Node, git, brain folder, `env`, serve health, each job (`launchctl print`), SwiftBar, helper, relay, tunnel, `web.env` keys. Test `engine/test/doctor.test.ts` with a temp config folder. Update `.claude/rules/brain-cli.md` and `ops/launchd/status.sh` to call it | Medium | none |
 | H7 | `ops/setup.sh --no-install` flag (skips `npm install` and the build) and `engine/test/setup-rerun.test.ts`: runs setup twice with a temp `HOME`, `--no-jobs`, a temp brain. The second run adds 0 starter files and leaves `env` and the tree unchanged | Medium | H1 to H5 |
 | H8 | `ops/phone.sh` part 1: checks `cloudflared` and `wrangler` (names `brew install cloudflared` and `npm i -g wrangler` style fixes), runs the logins, asks for `APP_HOST` and `MAC_HOST`, writes `web.env` and `relay.env`. Makes `RELAY_TOKEN` and `SESSION_SECRET` with `openssl rand -hex 32`. Reads `SERVER_TOKEN` from the server token file. Skips values already set | Medium | H6 |

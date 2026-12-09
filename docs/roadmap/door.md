@@ -15,8 +15,7 @@
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| M3 | The setup script makes a new agent token in `~/.config/brain/agent-token` and prints it once | Small | M2 |
-| M4 | The owner runs the script and connects one AI app. Check OAuth sign-in and the service token | Small | M3, owner go K |
+| M4 | The owner runs the script and connects one AI app. Check OAuth sign-in and the service token | Small | owner go K |
 | M5 | Setup helper: the new steps 2 and 3 and the "Add <name> to your AI app" part of the last screen. In L10b | Medium | M4, J |
 
 Links: setup is track [H](setup.md), the tunnel check is R1 in [R](remote.md), the setup helper is L10b in [L](looks.md).
