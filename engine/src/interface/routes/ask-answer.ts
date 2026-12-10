@@ -18,7 +18,7 @@ interface Slot extends AnswerState {
 
 const SLOTS = new Map<string, Slot>();
 
-function needHelper(): void {
+export function needHelper(): void {
   if (!helperConfig()) throw new HttpError(503, REASONS.off);
 }
 
@@ -40,19 +40,23 @@ function settle(root: string, id: string, out: AnswerState): void {
   if (SLOTS.get(root)?.id === id) SLOTS.set(root, { id, ...out });
 }
 
+export function beginAnswer(root: string, question: string, lines: AskedLine[]): { id: string } {
+  if (SLOTS.get(root)?.state === "working") throw new HttpError(409, "The helper is still answering a question. Try again soon.");
+  const id = randomUUID();
+  SLOTS.set(root, { id, state: "working" });
+  void answerQuestion(root, question, lines).then(
+    (a) => settle(root, id, { state: "done", ...a }),
+    (e: unknown) => settle(root, id, { state: "failed", error: answerFailure(e) }),
+  );
+  return { id };
+}
+
 export function startAnswer(c: Ctx): { id: string } {
   needHelper();
   const question = text(c.body.question, "question")!.trim();
   if (question.length > MAX_QUESTION) throw new HttpError(400, `"question" must be at most ${MAX_QUESTION} characters.`);
   const lines = askedLines(c);
-  if (SLOTS.get(c.root)?.state === "working") throw new HttpError(409, "The helper is still answering a question. Try again soon.");
-  const id = randomUUID();
-  SLOTS.set(c.root, { id, state: "working" });
-  void answerQuestion(c.root, question, lines).then(
-    (a) => settle(c.root, id, { state: "done", ...a }),
-    (e: unknown) => settle(c.root, id, { state: "failed", error: answerFailure(e) }),
-  );
-  return { id };
+  return beginAnswer(c.root, question, lines);
 }
 
 export function readAnswer(c: Ctx): AnswerState {
