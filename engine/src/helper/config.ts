@@ -3,6 +3,7 @@ import { configValue } from "../core/home.ts";
 export interface HelperConfig {
   url: string;
   model: string;
+  token?: string;
 }
 
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
@@ -23,5 +24,7 @@ export function helperConfig(): HelperConfig | null {
   const model = configValue("BRAIN_HELPER_MODEL")?.trim();
   if (!rawUrl || !model) return null;
   const url = loopbackUrl(rawUrl);
-  return url ? { url, model } : null;
+  if (!url) return null;
+  const token = configValue("BRAIN_HELPER_TOKEN")?.trim();
+  return token ? { url, model, token } : { url, model };
 }

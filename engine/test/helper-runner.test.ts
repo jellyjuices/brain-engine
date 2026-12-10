@@ -45,6 +45,23 @@ test("ask returns the checked answer and sends the cap, the keep and no thinking
   assert.deepEqual([value, sent.model, sent.max_tokens, sent.keep_alive, sent.think, sent.response_format.type], [answer, MODEL, 4000, "5m", false, "json_schema"]);
 });
 
+const DOOR_TOKEN = "jd_6f1c2a9e4b7d40c8a3e5f2b1d9c7e6a4";
+const tokenCases: [string, Record<string, string>, string[]][] = [
+  ["a helper token sends it as a bearer token", { BRAIN_HELPER_TOKEN: DOOR_TOKEN }, [`Bearer ${DOOR_TOKEN}`]],
+  ["no helper token sends no authorization", {}, []],
+];
+
+for (const [name, extra, expected] of tokenCases) {
+  test(`ask with ${name}`, async (t) => {
+    const fake = await fakeHelper();
+    t.after(fake.close);
+    setHelperLines({ BRAIN_HELPER_URL: fake.url, BRAIN_HELPER_MODEL: MODEL, ...extra });
+    fake.replies.push(good(answer));
+    await ask(split);
+    assert.deepEqual(fake.seen.flatMap((s) => (s.auth ? [s.auth] : [])), expected);
+  });
+}
+
 test("ask retries once when the first reply ends on length", async (t) => {
   const fake = await fakeHelper();
   t.after(fake.close);

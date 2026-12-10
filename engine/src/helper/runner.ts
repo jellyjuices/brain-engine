@@ -65,7 +65,7 @@ async function post(cfg: HelperConfig, path: string, body: object, ms: number, s
   try {
     const res = await fetch(`${cfg.url}${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: cfg.token ? { "Content-Type": "application/json", Authorization: `Bearer ${cfg.token}` } : { "Content-Type": "application/json" },
       body: JSON.stringify(body),
       redirect: "error",
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,

@@ -10,6 +10,7 @@ export const MODEL = "sample-model:7b";
 export interface Seen {
   path: string;
   body: Record<string, any>;
+  auth?: string;
 }
 
 export interface FakeHelper {
@@ -34,7 +35,8 @@ export async function fakeHelper(): Promise<FakeHelper> {
   const server: Server = createServer(async (req, res) => {
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c as Buffer);
-    seen.push({ path: req.url ?? "", body: JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}") });
+    const auth = req.headers.authorization;
+    seen.push({ path: req.url ?? "", body: JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"), ...(auth ? { auth } : {}) });
     const body = req.url === "/v1/chat/completions" ? replies.shift() : { done: true };
     if (body === HOLD) return heard();
     if (body === REDIRECT) return void res.writeHead(307, { Location: "http://192.0.2.10/v1/chat/completions" }).end();

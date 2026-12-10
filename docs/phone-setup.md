@@ -69,6 +69,16 @@ BRAIN_HELPER_MODEL=qwen3.6:35b-mlx
 
 An example setup is in [docs/design/local-models.md](design/local-models.md): one large model, `qwen3.6:35b-mlx`, and one small model, `qwen3.5:9b-mlx`.
 
+A local model server that needs a token, such as the jelly door (`jelly serve`), takes a third line. The helper sends it as `Authorization: Bearer <token>`. Set the model to a jelly preset name:
+
+```
+BRAIN_HELPER_URL=http://127.0.0.1:8797
+BRAIN_HELPER_MODEL=fast-general
+BRAIN_HELPER_TOKEN=<the token from jelly serve --add-device brain-helper>
+```
+
+The jelly door sends each job's own messages and JSON schema to the model, with no tools and no thinking.
+
 To turn it off, delete one of the two lines. The helper stays off when the address is not on the home server itself, such as `127.0.0.1` or `localhost`. `brain check` says so.
 
 ## The home server

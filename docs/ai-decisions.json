@@ -807,6 +807,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/roadmap/query.md", "engine/src/interface/routes/ask-answer.ts"]
+    },
+    {
+      "id": 71,
+      "date": "2026-12-10",
+      "by": "Claude Opus (lead, thread)",
+      "area": "Helpers",
+      "decision": "The home helper reads an optional `BRAIN_HELPER_TOKEN` from the config and sends it as a bearer token. This lets the helper use the jelly door (`jelly serve`) as its model server, so helper jobs share jelly's memory guard with the build queue.",
+      "why": "The door refuses every request with no device token. A token line in the config matches how the URL and model are set, and with no line the helper works as before.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/helper/config.ts", "engine/src/helper/runner.ts", "docs/phone-setup.md"]
     }
   ]
 }
