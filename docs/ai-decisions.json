@@ -829,6 +829,17 @@
       "rank": "high",
       "told_owner": true,
       "links": ["engine/src/helper/runner.ts", "engine/src/helper/worker.ts", "ops/setup.sh", "docs/intent/helpers.md", "docs/design/jobs-spec.md", "docs/phone-setup.md"]
+    },
+    {
+      "id": 73,
+      "date": "2026-12-10",
+      "by": "Claude Opus (lead, thread)",
+      "area": "Helpers",
+      "decision": "When a background job finds the model server down, the worker tries again each 60 seconds, and the failed attempt does not count as a try.",
+      "why": "Before, waiting jobs stayed still until the next add or a server restart. On 2026-12-10, 155 jobs waited with no progress, and one job showed 157 tries.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["engine/src/helper/worker.ts", "engine/test/jobs-retry.test.ts", "docs/design/jobs-spec.md"]
     }
   ]
 }

@@ -20,8 +20,11 @@ export type KindRun = (root: string, job: Job, signal: AbortSignal) => Promise<P
 
 export const KINDS: Record<JobKind, KindRun> = { split: runSplit, enrich: runEnrich, questions: runQuestions, intake_summary: runSummary, pull: runPull };
 
+export const DOWN_RETRY = { ms: 60_000 };
+
 interface Worker {
   started: boolean;
+  retry?: NodeJS.Timeout;
   running?: Promise<void>;
   again?: boolean;
   current?: { id: string; ctl: AbortController };
@@ -84,7 +87,7 @@ async function runOne(root: string, w: Worker, waiting: Job, model: string): Pro
   } catch (e) {
     if (ctl.signal.aborted) return "ran";
     if (e instanceof HelperError && e.reason === "down") {
-      saveJob(root, { ...job, state: "waiting" });
+      saveJob(root, { ...job, state: "waiting", tries: waiting.tries });
       return "down";
     }
     finish(root, job, { state: "failed", reason: reasonOf(e) });
@@ -100,8 +103,18 @@ async function drain(root: string, w: Worker): Promise<void> {
     const job = cfg && nextJob(root);
     if (!cfg || !job) break;
     const step = await runOne(root, w, job, cfg.model);
-    if (step === "down") return;
+    if (step === "down") return retryLater(root, w);
   }
+}
+
+function retryLater(root: string, w: Worker): void {
+  w.again = false;
+  if (w.retry) clearTimeout(w.retry);
+  w.retry = setTimeout(() => {
+    w.retry = undefined;
+    kickJobs(root);
+  }, DOWN_RETRY.ms);
+  w.retry.unref();
 }
 
 export function kickJobs(root: string): void {
