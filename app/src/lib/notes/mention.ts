@@ -1,7 +1,7 @@
 import { quickChoices } from "./due.ts";
 import { referenceText } from "./insert.ts";
 import { isLive, type StoredNote } from "./model.ts";
-import { SUBJECT_TYPES } from "./types.ts";
+import { isPickable, SUBJECT_TYPES } from "./types.ts";
 
 export type TriggerKind = "mention" | "tag";
 
@@ -68,7 +68,7 @@ export function mentionSuggestions(
   const subjects: Suggestion[] = notes
     .filter(
       (n) =>
-        (kinds === null || kinds.includes(n.type ?? "")) &&
+        (kinds === null || kinds.includes(n.type ?? "") || (kinds === SUBJECT_TYPES && isPickable(n))) &&
         isLive(n) &&
         n.path !== from &&
         matches(n.title, query),
