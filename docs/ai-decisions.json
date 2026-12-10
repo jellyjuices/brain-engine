@@ -1105,6 +1105,17 @@
         "engine/src/helper/plan.ts",
         "docs/intent/me-and-intake.md"
       ]
+    },
+    {
+      "id": 82,
+      "date": "2026-12-10",
+      "by": "Claude Opus (lead, thread)",
+      "area": "Helpers",
+      "decision": "An answer of 429, 502, 503 or 504 from the model server counts as the helper being down: the job goes back to waiting and the worker tries again in 60 seconds. A 500 and a 4xx still fail the job.",
+      "why": "On 2026-12-10 the model server restarted during a run of 143 jobs. It answered not ready for a moment, and 131 jobs failed in one second.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["engine/src/helper/runner.ts", "engine/test/helper-runner.test.ts", "docs/design/jobs-spec.md"]
     }
   ]
 }

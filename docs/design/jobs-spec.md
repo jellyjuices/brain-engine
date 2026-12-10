@@ -76,7 +76,7 @@ Prompt shape: a system part with the role, the rules (never invent a fact, never
 - The model server owns loading and unloading. The brain never asks it to unload.
 - Warm-up: `warm()` sends a chat of one token on the same path. It returns at once and the load runs in the background.
 - Timeouts: warm 90 s (a cold start took 12 s to load and 23 s to read the first prompt), each job call 180 s. An `intake_summary` call has the same cap: with the full subject list in the prompt, a 30 s cap failed 9 of 12 calls on 2026-12-10. A refused connection fails at once with "The helper is not running on your home server."
-- Helper down during a background job: the job goes back to waiting, with no try counted. The worker tries again each 60 s until the model server answers.
+- Helper down during a background job: the job goes back to waiting, with no try counted. An answer of 429, 502, 503 or 504 from the model server counts as down, because the server is starting, loading or busy. The worker tries again each 60 s until the model server answers.
 - JSON check (a model can print blank space until the cap): always send `max_tokens`. A `json` code fence around the answer is taken off. Reject a reply that ends on `length`, does not parse, or fails the kind's guard. Retry once. A second bad reply fails the job with "The helper's answer could not be read." Each kind has a small type guard. No new package.
 
 ## Routes

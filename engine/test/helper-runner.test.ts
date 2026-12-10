@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BAD_REQUEST, cut, fakeHelper, fenced, good, helperOff, helperOn, MODEL, REDIRECT, setHelperLines } from "./helper-fake.ts";
+import { BAD_REQUEST, cut, fakeHelper, fenced, good, helperOff, helperOn, MODEL, notReady, REDIRECT, setHelperLines } from "./helper-fake.ts";
 import { helperConfig } from "../src/helper/config.ts";
 import { ask, type Ask, HelperError, warm } from "../src/helper/runner.ts";
 
@@ -127,6 +127,24 @@ test("a refused connection fails at once as not running", async () => {
   fake.close();
   helperOn(fake.url);
   await assert.rejects(ask(split), (e: unknown) => e instanceof HelperError && e.message === "The helper is not running on your home server.");
+});
+
+for (const status of [429, 502, 503, 504]) {
+  test(`a model server that answers ${status} counts as not running, so the job waits`, async (t) => {
+    const fake = await fakeHelper();
+    t.after(fake.close);
+    helperOn(fake.url);
+    fake.replies.push(notReady(status));
+    await assert.rejects(ask(split), { reason: "down", status });
+  });
+}
+
+test("a model server that answers 500 fails the call as could not answer", async (t) => {
+  const fake = await fakeHelper();
+  t.after(fake.close);
+  helperOn(fake.url);
+  fake.replies.push(notReady(500));
+  await assert.rejects(ask(split), { reason: "refused", status: 500 });
 });
 
 test("a redirect from the helper fails the call and is not followed", async (t) => {

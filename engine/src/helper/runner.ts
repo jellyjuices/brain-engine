@@ -48,6 +48,7 @@ export function helperAnswering(): boolean {
 }
 
 const SLOW_NAMES = new Set(["TimeoutError", "AbortError"]);
+const NOT_READY = new Set([429, 502, 503, 504]);
 
 function fetchFailure(e: unknown): HelperError {
   const err = (e ?? {}) as Error;
@@ -72,7 +73,7 @@ async function post(cfg: HelperConfig, body: object, ms: number, signal?: AbortS
       redirect: "error",
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
-    if (!res.ok) throw new HelperError("refused", res.status);
+    if (!res.ok) throw new HelperError(NOT_READY.has(res.status) ? "down" : "refused", res.status);
     const data: unknown = await res.json().catch(() => undefined);
     answering = true;
     return data;
