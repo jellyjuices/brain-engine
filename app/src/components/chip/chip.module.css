@@ -85,6 +85,14 @@ button.labelSlot:active,
   color: var(--text-accent);
 }
 
+.tinted {
+  color: var(--text-primary);
+}
+
+.tinted svg {
+  color: var(--chip-tint);
+}
+
 .chip.disabled {
   background: var(--background-disabled);
   color: var(--text-disabled);

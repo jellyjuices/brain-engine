@@ -1,8 +1,11 @@
 import { sentence } from "@/lib/notes/facts.ts";
+import { areaKeys } from "../../../tokens/areas.ts";
 
 export type AreaRole = "accent" | "fill" | "glow";
 
 export const areaLabel = (slug: string) => sentence(slug.replaceAll("-", " "));
+
+export const hasAreaColour = (slug: string) => Object.hasOwn(areaKeys, slug);
 
 const MAX_MIXED_AREAS = 3;
 

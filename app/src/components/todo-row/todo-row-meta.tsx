@@ -14,6 +14,8 @@ import styles from "./todo-row-meta.module.css";
 type MetaProps = Pick<
   TodoRowProps,
   | "tag"
+  | "tagIcon"
+  | "tagTint"
   | "areas"
   | "when"
   | "people"
@@ -60,30 +62,29 @@ function goalMark(areas: string[] | undefined) {
   return areas?.length ? <AreaIndicator areas={areas} /> : undefined;
 }
 
-export function TodoRowMeta({
-  tag,
-  areas,
-  when,
-  people,
-  priority,
-  goal,
-  goalAreas,
-  check,
-  checkLabel = "Not sure where",
-  from,
-  markLabels,
-  disabled,
-}: MetaProps) {
+function tagChip({ tag, tagIcon, tagTint, areas, disabled }: MetaProps) {
+  if (!tag) return null;
+  return <Chip label={tag} icon={tagIcon} tint={tagTint} areas={areas} disabled={disabled} />;
+}
+
+function peopleExtra(people: string[] | undefined, label: string | undefined) {
+  if (!people?.length) return null;
+  return (
+    <Extra glyph={UsersIcon} hidden={label}>
+      {people.join(", ")}
+    </Extra>
+  );
+}
+
+export function TodoRowMeta(props: MetaProps) {
+  const { when, people, priority, goal, goalAreas, check, from, markLabels, disabled } = props;
+  const checkLabel = props.checkLabel ?? "Not sure where";
   return (
     <div className={clsx(styles.meta, disabled && styles.disabled)}>
       <PriorityChip priority={priority} disabled={disabled} />
-      {tag && <Chip label={tag} areas={areas} disabled={disabled} />}
+      {tagChip(props)}
       {when && <WhenChip {...when} />}
-      {people && people.length > 0 && (
-        <Extra glyph={UsersIcon} hidden={markLabels?.people}>
-          {people.join(", ")}
-        </Extra>
-      )}
+      {peopleExtra(people, markLabels?.people)}
       {goal && (
         <Extra glyph={TargetIcon} hidden={markLabels?.goal} mark={goalMark(goalAreas)}>
           {goal}

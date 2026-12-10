@@ -16,7 +16,8 @@ export function FoundItem({ item, onMove }: { item: CheckItem; onMove: () => voi
       <TodoRow
         title={item.text}
         tag={place}
-        areas={item.areas}
+        tagIcon={item.tag.look.icon}
+        tagTint={item.tag.tint}
         when={whenOfWord(item.when, today)}
         check={item.check || !!item.repeat}
         checkLabel={item.repeat ? copy.found.repeat(item.repeat) : copy.found.unsure}
@@ -30,7 +31,8 @@ export function FoundItem({ item, onMove }: { item: CheckItem; onMove: () => voi
       kind={copy.found.noteKind}
       text={item.text}
       about={place}
-      areas={item.areas}
+      aboutIcon={item.tag.look.icon}
+      aboutTint={item.tag.tint}
       quote={item.kind === "note"}
       before={item.repeat && copy.found.repeat(item.repeat)}
       onOpen={onMove}

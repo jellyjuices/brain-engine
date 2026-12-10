@@ -1,12 +1,19 @@
 import type { Group, GroupItem, NewSubject } from "@shared/groups/index.ts";
 import type { KeepPayload } from "@/lib/sync/group-writes.ts";
 import { copy } from "@/content/index.ts";
+import { hasAreaColour } from "@/lib/design/area-mix.ts";
 import { areasOf } from "./goals.ts";
+import { kindLook, typeLook, type KindLook } from "./kinds.ts";
 import { longDate, slugOf, type StoredNote } from "./model.ts";
 import { splitWhen } from "./when.ts";
 import { whenLabel, type WhenLabel } from "./when-label.ts";
 
-export type Move = { path: string; title: string; areas: string[] } | NewSubject;
+export type Move = { path: string; title: string } | NewSubject;
+
+export interface PlaceTag {
+  look: KindLook;
+  tint?: string;
+}
 
 export interface CheckDraft {
   run: number;
@@ -16,7 +23,7 @@ export interface CheckDraft {
 
 export interface CheckItem extends GroupItem {
   place?: string;
-  areas: string[];
+  tag: PlaceTag;
   kept: boolean;
   fresh?: boolean;
 }
@@ -25,13 +32,15 @@ export function freshDraft(run: number, items: readonly GroupItem[] = []): Check
   return { run, removed: items.filter((i) => i.repeat).map((i) => i.id), moved: {} };
 }
 
-function subjectAreas(n: StoredNote | undefined): string[] {
-  if (!n) return [];
-  return n.type === "Area" ? [slugOf(n.path)] : areasOf(n);
+function subjectTag(n: StoredNote | undefined): PlaceTag {
+  if (!n) return { look: kindLook("note") };
+  const areas = n.type === "Area" ? [slugOf(n.path)] : areasOf(n);
+  const tint = areas.find(hasAreaColour);
+  return { look: typeLook(n.type), ...(tint && { tint }) };
 }
 
 export function subjectMove(n: StoredNote): Move {
-  return { path: n.path, title: n.title, areas: subjectAreas(n) };
+  return { path: n.path, title: n.title };
 }
 
 export function toggled(draft: CheckDraft, id: string): CheckDraft {
@@ -50,26 +59,28 @@ export function movedTo(draft: CheckDraft, id: string, move: Move): CheckDraft {
 }
 
 function placeOf(item: GroupItem, move: Move | undefined, notes: Map<string, StoredNote>) {
-  if (item.kind === "goal_idea") return { place: copy.found.goals, areas: [] };
+  if (item.kind === "goal_idea")
+    return { place: copy.found.goals, tag: { look: kindLook("goal") } };
   if (move)
     return "path" in move
-      ? { place: move.title, areas: move.areas }
-      : { place: move.name, areas: [], fresh: true };
-  if (item.new) return { place: item.new.name, areas: [], fresh: true };
+      ? { place: move.title, tag: subjectTag(notes.get(move.path)) }
+      : { place: move.name, tag: { look: typeLook(move.type) }, fresh: true };
+  if (item.new)
+    return { place: item.new.name, tag: { look: typeLook(item.new.type) }, fresh: true };
   const into = item.into ? notes.get(item.into) : undefined;
-  return { place: item.subject ?? into?.title, areas: subjectAreas(into) };
+  return { place: item.subject ?? into?.title, tag: subjectTag(into) };
 }
 
 export function checkItems(group: Group, draft: CheckDraft, notes: StoredNote[]): CheckItem[] {
   const byPath = new Map(notes.map((n) => [n.path, n]));
   return (group.items ?? []).map((item) => {
     const move = draft.moved[item.id];
-    const { place, areas, fresh } = placeOf(item, move, byPath);
+    const { place, tag, fresh } = placeOf(item, move, byPath);
     return {
       ...item,
       ...(place && { place }),
       ...(fresh && { fresh }),
-      areas,
+      tag,
       check: move ? false : item.check,
       kept: !draft.removed.includes(item.id),
     };

@@ -1,6 +1,7 @@
 import clsx from "clsx";
+import type { CSSProperties } from "react";
 import { XIcon, type Icon } from "@phosphor-icons/react";
-import { areaVar, splitAreas } from "@/lib/design/area-mix.ts";
+import { areaSurface, areaVar, splitAreas } from "@/lib/design/area-mix.ts";
 import { copy } from "@/content/index.ts";
 import hit from "../hit-area/hit-area.module.css";
 import styles from "./chip.module.css";
@@ -15,7 +16,14 @@ export type ChipProps = {
   removeLabel?: string;
   disabled?: boolean;
   areas?: string[];
+  tint?: string;
 };
+
+function tintLook(tint: string | undefined, disabled: boolean | undefined) {
+  if (!tint || disabled) return {};
+  const style = { "--chip-tint": areaVar(tint, "accent"), background: areaSurface(tint) };
+  return { className: styles.tinted, style: style as CSSProperties };
+}
 
 export function Chip({
   label,
@@ -27,11 +35,16 @@ export function Chip({
   removeLabel,
   disabled,
   areas,
+  tint,
 }: ChipProps) {
   const Body = onClick ? "button" : "span";
   const shownDots = splitAreas(areas);
+  const look = tintLook(tint, disabled);
   return (
-    <span className={clsx(styles.chip, styles[variant], disabled && styles.disabled)}>
+    <span
+      className={clsx(styles.chip, styles[variant], look.className, disabled && styles.disabled)}
+      style={look.style}
+    >
       <Body
         className={clsx(styles.slot, styles.labelSlot, onClick && hit.area)}
         aria-label={ariaLabel}

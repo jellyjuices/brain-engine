@@ -1,8 +1,9 @@
 import { LinkText } from "@/components/link-text/link-text.tsx";
 import styles from "./timeline-entry.module.css";
 import clsx from "clsx";
-import { ArrowBendDownRightIcon } from "@phosphor-icons/react";
+import { ArrowBendDownRightIcon, type Icon } from "@phosphor-icons/react";
 import { AreaIndicator } from "../area-indicator/area-indicator.tsx";
+import { Chip } from "../chip/chip.tsx";
 
 export type TimelineEntryProps = {
   date: string;
@@ -10,6 +11,8 @@ export type TimelineEntryProps = {
   kind: string;
   text: string;
   about?: string;
+  aboutIcon?: Icon;
+  aboutTint?: string;
   areas?: string[];
   quote?: boolean;
   before?: string;
@@ -29,10 +32,14 @@ export const TimelineEntry = (props: TimelineEntryProps) => {
         {props.about && (
           <>
             <span aria-hidden> · </span>
-            <span className={styles.about}>
-              {areas && <AreaIndicator areas={areas} />}
-              {props.about}
-            </span>
+            {props.aboutIcon ? (
+              <Chip label={props.about} icon={props.aboutIcon} tint={props.aboutTint} />
+            ) : (
+              <span className={styles.about}>
+                {areas && <AreaIndicator areas={areas} />}
+                {props.about}
+              </span>
+            )}
           </>
         )}
         {from && (
