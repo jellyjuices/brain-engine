@@ -882,7 +882,7 @@
       "decision": "Before a split, enrich or intake summary is stored, the engine compares each item with the open lines of its subject, the other items in the batch and items waiting on other Sort cards. It uses plain word overlap, no model. Exact repeats and near repeats in the batch are dropped. Others that look alike get a new optional `repeat` field on the group item, and the check screen shows them unticked.",
       "why": "The owner saw the same idea proposed as two notes and a to-do. A word check works with any helper model and costs no extra call.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["engine/src/helper/repeats.ts", "engine/shared/groups/types.ts"]
     }
   ]
