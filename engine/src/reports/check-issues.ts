@@ -33,7 +33,7 @@ function helperIssues(): Found[] {
   const url = configValue("BRAIN_HELPER_URL")?.trim();
   const model = configValue("BRAIN_HELPER_MODEL")?.trim();
   if (!url || !model || helperConfig()) return [];
-  return [["BRAIN_HELPER_URL", { level: "warn", message: "The home helper is off. Its address must be on this home server, like http://127.0.0.1:11434." }]];
+  return [["BRAIN_HELPER_URL", { level: "warn", message: "The home helper is off. Its address must be on this home server, like http://127.0.0.1:8080." }]];
 }
 
 export function allIssues(root: string, notes: Note[]): Found[] {

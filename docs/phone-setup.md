@@ -59,25 +59,25 @@ Anyone with the URL can read your to-do titles. Keep it private. To turn it off,
 
 The home helper runs jobs on a local model on your home server, so the work stays on your own hardware. Nothing needs it. Without it, the app says "It waits for a helper".
 
-1. Install Ollama on the home server and run `ollama pull <tag>`, for example `ollama pull qwen3.6:35b-mlx`.
+The helper works with any model server that speaks the OpenAI chat format (`POST /v1/chat/completions`). Examples: llama.cpp, LM Studio, Ollama, vLLM, MLX, or your own server. The brain has no code for one brand.
+
+1. Start your model server on the home server.
 2. Put two lines in `~/.config/brain/env`, or `ops/setup.sh` writes them when you say yes to "Turn on the home helper?":
 
 ```
-BRAIN_HELPER_URL=http://127.0.0.1:11434
-BRAIN_HELPER_MODEL=qwen3.6:35b-mlx
+BRAIN_HELPER_URL=http://127.0.0.1:8080
+BRAIN_HELPER_MODEL=<the model name your server knows>
 ```
 
-An example setup is in [docs/design/local-models.md](design/local-models.md): one large model, `qwen3.6:35b-mlx`, and one small model, `qwen3.5:9b-mlx`.
-
-A local model server that needs a token, such as the jelly door (`jelly serve`), takes a third line. The helper sends it as `Authorization: Bearer <token>`. Set the model to a jelly preset name:
+3. If your model server needs a token, add a third line. The helper sends it as `Authorization: Bearer <token>`:
 
 ```
-BRAIN_HELPER_URL=http://127.0.0.1:8797
-BRAIN_HELPER_MODEL=fast-general
-BRAIN_HELPER_TOKEN=<the token from jelly serve --add-device brain-helper>
+BRAIN_HELPER_TOKEN=<your token>
 ```
 
-The jelly door sends each job's own messages and JSON schema to the model, with no tools and no thinking.
+What the helper sends: `model`, `messages`, `max_tokens`, `temperature`, `stream: false`, `reasoning_effort: "none"` and a JSON schema in `response_format`. The schema is also in the system message. A server that answers 400 to `response_format` gets the same request with no `response_format`. The helper checks every answer against the schema and tries once more when it does not fit. Your model server decides when it loads and unloads the model.
+
+An example setup is in [docs/design/local-models.md](design/local-models.md).
 
 To turn it off, delete one of the two lines. The helper stays off when the address is not on the home server itself, such as `127.0.0.1` or `localhost`. `brain check` says so.
 

@@ -818,6 +818,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["engine/src/helper/config.ts", "engine/src/helper/runner.ts", "docs/phone-setup.md"]
+    },
+    {
+      "id": 72,
+      "date": "2026-12-10",
+      "by": "Claude Opus (lead, thread)",
+      "area": "Helpers",
+      "decision": "The owner said the helper must not be tied to one model server. The helper now sends only OpenAI chat fields. The Ollama-only parts are gone: `keep_alive`, `think`, the `/api/generate` warm-up and the unload call after the last job. The schema is also in the system message, a 400 on `response_format` gets one retry with no format, and a `json` code fence is taken off. `ops/setup.sh` asks for an address, a model name and a token, and installs nothing.",
+      "why": "Any local model server with the OpenAI chat format now works with 2 or 3 config lines. The model server owns loading and unloading, so a server that keeps a 25 GB model loaded must unload it by its own setting.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["engine/src/helper/runner.ts", "engine/src/helper/worker.ts", "ops/setup.sh", "docs/intent/helpers.md", "docs/design/jobs-spec.md", "docs/phone-setup.md"]
     }
   ]
 }

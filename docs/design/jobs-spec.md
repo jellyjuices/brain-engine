@@ -6,10 +6,10 @@ Goal: the owner starts a resource ask or an intake on a small screen, away from 
 
 - The owner-facing name is **home helper**: a helper that runs on your home server. The app already says "It waits for a helper", so the word is known.
 - It is optional, like the calendar feed. The engine is for anyone. Nobody needs a model to use the brain.
-- Two lines in `~/.config/brain/env` turn it on: `BRAIN_HELPER_URL=http://127.0.0.1:11434` and `BRAIN_HELPER_MODEL=<model tag>`. Both must be set, or it stays off.
-- `ops/setup.sh` asks once: "Turn on the home helper? It needs Ollama and a model on this home server." A yes writes the two lines. A no writes nothing. The owner can also add or delete the lines by hand.
+- Two lines in `~/.config/brain/env` turn it on: `BRAIN_HELPER_URL=http://127.0.0.1:8080` and `BRAIN_HELPER_MODEL=<model name>`. Both must be set, or it stays off. A third line, `BRAIN_HELPER_TOKEN`, is for a model server that needs a bearer token.
+- `ops/setup.sh` asks once: "Turn on the home helper?" A yes asks for the address, the model name and a token, then writes the lines. A no writes nothing. The owner can also add or delete the lines by hand.
 - The server reads the lines on each job, as it reads the agent token. A change works with no restart.
-- No model name and no URL live in code. [local-models.md](local-models.md) is one example setup: `qwen3.6:35b-mlx` on a home server with 32 GB of memory and Apple silicon.
+- No model name, no URL and no model server brand live in code. Any server that speaks the OpenAI chat format works. [local-models.md](local-models.md) is one example setup: `qwen3.6:35b-mlx` on a home server with 32 GB of memory and Apple silicon.
 - `docs/phone-setup.md` gets a "Home helper (optional)" section, shaped like "Calendar feed (optional)".
 - The URL must be loopback (`127.0.0.1`, `localhost`, `::1`). Any other host keeps the helper off and `brain check` says why. Reason: notes never leave the home server.
 
@@ -71,14 +71,12 @@ Prompt shape: a system part with the role, the rules (never invent a fact, never
 
 - One module, `engine/src/helper/runner.ts`, with one call: `ask({ kind, system, user, schema, maxTokens, temperature })`. It returns checked JSON or throws a `HelperError` with an owner-words reason.
 - `helperConfig()` reads the two config lines each call and returns `null` when the helper is off.
-- It speaks the OpenAI-compatible API: `POST <url>/v1/chat/completions` with `response_format: { type: "json_schema" }`. Another local engine with that API works by changing the config.
-- Load and unload use Ollama's `keep_alive`, sent through `POST <url>/api/generate` with an empty prompt. An engine without that path ignores it.
-- [UNCERTAIN: whether Ollama's `/v1` path passes `think: false` and `keep_alive`. R3 checks this first. If not, the runner uses Ollama's native `/api/chat` with `format`, `options.num_predict` and `think: false`.]
-- Context: `OLLAMA_CONTEXT_LENGTH=32768` in the Ollama service, set by the setup section. A 60 KB resource is about 15k tokens, so it fits with the subject list and the answer.
-- Keep policy: a background job loads the model, and after the last waiting job a `keep_alive: 0` call unloads it. An intake keeps it for `10m`, and each saved answer renews that. `intake_end` unloads it when no job waits. Reason: on the example home server the model takes 25 GB and swap grew to 12.7 GB, so it is never resident all day.
-- Warm-up: `warm()` sends an empty prompt with `keep_alive: "10m"`. It returns at once and the load runs in the background.
+- It speaks only the OpenAI chat format: `POST <url>/v1/chat/completions` with `model`, `messages`, `max_tokens`, `temperature`, `stream: false`, `reasoning_effort: "none"` and `response_format: { type: "json_schema" }`. It sends no field of one brand.
+- The schema is also at the end of the system message. A server that answers 400 to `response_format` gets the same request with no `response_format`, and later asks to that server leave it out.
+- The model server owns loading and unloading. The brain never asks it to unload.
+- Warm-up: `warm()` sends a chat of one token on the same path. It returns at once and the load runs in the background.
 - Timeouts: warm 90 s (a cold start took 12 s to load and 23 s to read the first prompt), a background job call 180 s, an `intake_summary` call 30 s. A refused connection fails at once with "The helper is not running on your home server."
-- JSON check (Ollama MLX bug #18567 can print blank space until the cap): always send `max_tokens`. Reject a reply that ends on `length`, does not parse, or fails the kind's guard. Retry once. A second bad reply fails the job with "The helper's answer could not be read." Each kind has a small type guard. No new package.
+- JSON check (a model can print blank space until the cap): always send `max_tokens`. A `json` code fence around the answer is taken off. Reject a reply that ends on `length`, does not parse, or fails the kind's guard. Retry once. A second bad reply fails the job with "The helper's answer could not be read." Each kind has a small type guard. No new package.
 
 ## Routes
 
@@ -113,7 +111,7 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 | Save an answer | `intake_save` with the line and raw answer. Privacy per lens holds here | `intake_summary` job for this answer |
 | A new name | `intake_ask` on the answer, then `intake_subject` with the reply | None |
 | Later | `intake_thread_set` with `status: parked`. The owner sees "later" | None |
-| Stop, or finish | `intake_end`. It waits up to 30 s for summary jobs. Nothing is made here: the answers wait in Inbox | Unloads |
+| Stop, or finish | `intake_end`. It waits up to 30 s for summary jobs. Nothing is made here: the answers wait in Inbox | None |
 
 - The model only adds the summary step. With the helper off, every step above still runs, and only answers whose groups are already ready show in Inbox.
 - A saved answer works like a journal entry: one row in Inbox, loading while its job waits or works, and a tap on a ready row opens the check screen. The intake screen shows no groups.
@@ -159,7 +157,6 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 - [ ] Two jobs never run at once. A `working` job is `waiting` again after a restart.
 - [ ] A reply that ends on `length` or fails the guard is retried once, then the job fails with an owner-words reason and offers Try again.
 - [ ] An item whose `from` quote is not in the source is never written.
-- [ ] After the last job, the model is unloaded (`ollama ps` shows none).
 - [ ] Opening the intake warms the model. The first summary after warm-up takes under 5 s.
 - [ ] A `headline` lens answer never reaches the model raw (a test with a fake runner checks the prompt).
 - [ ] With no job running, `brain serve` sits near 0% CPU and about 115 MB.

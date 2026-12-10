@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cut, fakeHelper, good, helperOff, helperOn, MODEL, REDIRECT, setHelperLines } from "./helper-fake.ts";
+import { BAD_REQUEST, cut, fakeHelper, fenced, good, helperOff, helperOn, MODEL, REDIRECT, setHelperLines } from "./helper-fake.ts";
 import { helperConfig } from "../src/helper/config.ts";
-import { ask, type Ask, HelperError, unload } from "../src/helper/runner.ts";
+import { ask, type Ask, HelperError, warm } from "../src/helper/runner.ts";
 
 const schema = {
   type: "object",
@@ -35,14 +35,50 @@ test("helperConfig reads a change in the config with no restart", () => {
   assert.deepEqual([before, helperConfig()], [{ url: "http://127.0.0.1:5050", model: MODEL }, null]);
 });
 
-test("ask returns the checked answer and sends the cap, the keep and no thinking", async (t) => {
+test("ask sends only OpenAI chat fields: the cap, no thinking and the schema", async (t) => {
   const fake = await fakeHelper();
   t.after(fake.close);
   helperOn(fake.url);
   fake.replies.push(good(answer));
   const value = await ask(split);
   const sent = fake.seen[0].body;
-  assert.deepEqual([value, sent.model, sent.max_tokens, sent.keep_alive, sent.think, sent.response_format.type], [answer, MODEL, 4000, "5m", false, "json_schema"]);
+  assert.deepEqual([value, Object.keys(sent).sort(), sent.max_tokens, sent.response_format.type], [answer, ["max_tokens", "messages", "model", "reasoning_effort", "response_format", "stream", "temperature"], 4000, "json_schema"]);
+});
+
+test("ask puts the schema in the system message, for servers with no response_format", async (t) => {
+  const fake = await fakeHelper();
+  t.after(fake.close);
+  helperOn(fake.url);
+  fake.replies.push(good(answer));
+  await ask(split);
+  assert.match(fake.seen[0].body.messages[0].content, /^Sort the file\.\n\nAnswer with only one JSON object[^\n]*\n\{"type":"object"/);
+});
+
+test("a server that refuses response_format with 400 gets the same ask with no format", async (t) => {
+  const fake = await fakeHelper();
+  t.after(fake.close);
+  helperOn(fake.url);
+  fake.replies.push(BAD_REQUEST, good(answer));
+  const value = await ask(split);
+  assert.deepEqual([value, fake.seen.map((s) => "response_format" in s.body)], [answer, [true, false]]);
+});
+
+test("after one 400 on response_format, later asks to that server leave it out", async (t) => {
+  const fake = await fakeHelper();
+  t.after(fake.close);
+  helperOn(fake.url);
+  fake.replies.push(BAD_REQUEST, good(answer), good(answer));
+  await ask(split);
+  await ask(split);
+  assert.deepEqual(fake.seen.map((s) => "response_format" in s.body), [true, false, false]);
+});
+
+test("ask reads an answer wrapped in a json code fence", async (t) => {
+  const fake = await fakeHelper();
+  t.after(fake.close);
+  helperOn(fake.url);
+  fake.replies.push(fenced(answer));
+  assert.deepEqual(await ask(split), answer);
 });
 
 const DOOR_TOKEN = "jd_6f1c2a9e4b7d40c8a3e5f2b1d9c7e6a4";
@@ -106,10 +142,11 @@ test("ask with no helper set up fails as off", async () => {
   await assert.rejects(ask(split), { message: "No helper is set up on your home server." });
 });
 
-test("unload asks the helper to drop the model at once", async (t) => {
+test("warm loads the model with a one-token chat on the standard path", async (t) => {
   const fake = await fakeHelper();
   t.after(fake.close);
   helperOn(fake.url);
-  await unload();
-  assert.deepEqual(fake.seen, [{ path: "/api/generate", body: { model: MODEL, prompt: "", keep_alive: 0 } }]);
+  fake.replies.push(good("Hi"));
+  await warm();
+  assert.deepEqual(fake.seen, [{ path: "/v1/chat/completions", body: { model: MODEL, messages: [{ role: "user", content: "Hi" }], max_tokens: 1, stream: false } }]);
 });

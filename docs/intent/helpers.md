@@ -32,6 +32,7 @@ The owner, a moment after they add something, and when they tap the "N to sort" 
 - Local and free. No paid AI.
 - No background Claude runs. Claude works only in a chat the owner starts.
 - A question answer is the one live call the model makes outside the job list. It starts on the owner's tap, reads lines the server picks, and writes nothing.
+- The local model can be any model on any model server that speaks the OpenAI chat format. The brain has no code for one brand of model server, and it sends only fields of that format. The owner gives the address, the model name and, when needed, a token.
 - A local model is an add-on, never a need. When the owner turns it on, it helps sort journal entries and rants. When it is off, they wait for a Claude chat or the owner.
 - The sort runs on the home server, inside the brain server.
 - Never invent a fact. When unsure, file to the best guess and add `· check` to the line.

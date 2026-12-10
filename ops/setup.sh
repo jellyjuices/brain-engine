@@ -154,31 +154,22 @@ ask_helper() {
   if [ -n "$(config_value BRAIN_HELPER_URL)" ] && [ -n "$(config_value BRAIN_HELPER_MODEL)" ]; then ok "Home helper is already set"; return; fi
   if [ "$DRY" = 1 ]; then would "ask about the home helper"; return; fi
   [ -t 0 ] || return 0
-  local answer tag ollama_found=0
-  if command -v ollama >/dev/null 2>&1; then ollama_found=1; fi
-  if [ "$ollama_found" = 0 ]; then
-    say "The home helper needs Ollama. It is optional. Get it with: brew install ollama"
-  fi
-  read -r -p "Turn on the home helper? It needs Ollama and a model on this home server. [y/N] " answer || return 0
+  local answer url model token kept
+  say "The home helper is optional. It works with any local model server on this home server that speaks the OpenAI chat format."
+  read -r -p "Turn on the home helper? [y/N] " answer || return 0
   case "$answer" in y|Y|yes|YES) ;; *) return 0 ;; esac
-  read -r -p "Model tag (for example qwen3.6:35b-mlx) [qwen3.6:35b-mlx]: " tag || tag=""
-  tag="${tag:-qwen3.6:35b-mlx}"
-  local kept
-  kept="$(grep -v -E '^(BRAIN_HELPER_URL|BRAIN_HELPER_MODEL)=' "$CONFIG/env" || true)"
-  { [ -z "$kept" ] || printf '%s\n' "$kept"; printf 'BRAIN_HELPER_URL=%q\nBRAIN_HELPER_MODEL=%q\n' "http://127.0.0.1:11434" "$tag"; } > "$CONFIG/env"
-  if [ "$ollama_found" = 1 ]; then
-    read -r -p "Get the model $tag now? It is a large download. [y/N] " pull || pull=""
-    case "$pull" in y|Y|yes|YES)
-      if ollama pull "$tag"; then
-        ok "Home helper model $tag is ready"
-      else
-        say "The model did not download. Run later: ollama pull $tag"
-      fi
-      ;; *) ok "Home helper is on. Run: ollama pull $tag" ;;
-    esac
-  else
-    ok "Home helper is on. Run: ollama pull $tag"
-  fi
+  read -r -p "Address of your model server (for example http://127.0.0.1:8080): " url || url=""
+  read -r -p "Model name, as your model server knows it: " model || model=""
+  if [ -z "$url" ] || [ -z "$model" ]; then say "The home helper stays off. It needs an address and a model name."; return 0; fi
+  read -r -s -p "Token, only if your model server needs one (Enter for none): " token || token=""
+  printf '\n'
+  kept="$(grep -v -E '^(BRAIN_HELPER_URL|BRAIN_HELPER_MODEL|BRAIN_HELPER_TOKEN)=' "$CONFIG/env" || true)"
+  {
+    [ -z "$kept" ] || printf '%s\n' "$kept"
+    printf 'BRAIN_HELPER_URL=%q\nBRAIN_HELPER_MODEL=%q\n' "$url" "$model"
+    [ -z "$token" ] || printf 'BRAIN_HELPER_TOKEN=%q\n' "$token"
+  } > "$CONFIG/env"
+  ok "Home helper is on. Start your model server before you use it."
 }
 
 send_hex_test() {

@@ -11,7 +11,7 @@ import { type Plan, writePlan } from "./plan.ts";
 import { runPull } from "./pull.ts";
 import { PullError } from "./pull-mcp.ts";
 import { runQuestions } from "./questions.ts";
-import { HelperError, REASONS, unload } from "./runner.ts";
+import { HelperError, REASONS } from "./runner.ts";
 import { runSplit } from "./split.ts";
 import { ASK_KIND, askOf, asksAt, findJob, nextJob, noteAsks, pairJob, pruneJobs, queueJob, recoverJobs, requeueJob, saveJob } from "./store.ts";
 import { runSummary } from "./summary.ts";
@@ -95,16 +95,13 @@ async function runOne(root: string, w: Worker, waiting: Job, model: string): Pro
 }
 
 async function drain(root: string, w: Worker): Promise<void> {
-  let ran = false;
   for (;;) {
     const cfg = helperConfig();
     const job = cfg && nextJob(root);
     if (!cfg || !job) break;
     const step = await runOne(root, w, job, cfg.model);
     if (step === "down") return;
-    ran ||= step === "ran";
   }
-  if (ran) await unload();
 }
 
 export function kickJobs(root: string): void {

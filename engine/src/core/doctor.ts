@@ -87,7 +87,7 @@ function checkSwiftBar(result: RunResult, exists: (path: string) => boolean): Pa
 function checkHelper(rawUrl: string | undefined, valid: boolean): Part {
   if (valid) return set("home helper", false);
   if (!rawUrl) return notSet("home helper", false, `${SETUP_FIX} It asks about the home helper.`);
-  return broken("home helper", false, "Set BRAIN_HELPER_URL to an address on this home server, like http://127.0.0.1:11434.");
+  return broken("home helper", false, "Set BRAIN_HELPER_URL to an address on this home server, like http://127.0.0.1:8080.");
 }
 
 function checkRelay(fileExists: boolean, valid: boolean): Part {

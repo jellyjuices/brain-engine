@@ -37,7 +37,7 @@ test("a good answer is done with its cites", async (t) => {
   assert.equal(start.status, 200);
   assert.deepEqual(await settled(api, start.data.id), { state: "done", answer: "Cedar boards.", cites: [cite] });
   const sent = fake.seen.find((s) => s.path === "/v1/chat/completions")!.body;
-  assert.deepEqual([sent.temperature, sent.think, sent.keep_alive], [0.2, false, "2m"]);
+  assert.deepEqual([sent.temperature, sent.reasoning_effort, "keep_alive" in sent], [0.2, "none", false]);
   assert.match(sent.messages[1].content, new RegExp(`${cite} \\| - \\[ \\] Buy cedar boards`));
 });
 

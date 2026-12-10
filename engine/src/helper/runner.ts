@@ -16,10 +16,12 @@ export type Reason = keyof typeof REASONS;
 
 export class HelperError extends Error {
   readonly reason: Reason;
+  readonly status?: number;
 
-  constructor(reason: Reason) {
+  constructor(reason: Reason, status?: number) {
     super(REASONS[reason]);
     this.reason = reason;
+    this.status = status;
   }
 }
 
@@ -30,18 +32,17 @@ export interface Ask {
   schema: Schema;
   maxTokens: number;
   temperature: number;
-  keepAlive?: string;
   signal?: AbortSignal;
 }
 
+const CHAT = "/v1/chat/completions";
 const WARM_MS = 90_000;
 const JOB_MS = 180_000;
 const SUMMARY_MS = 30_000;
-const UNLOAD_MS = 10_000;
-const INTAKE_KEEP = "10m";
-const JOB_KEEP = "5m";
+const JSON_ONLY = "Answer with only one JSON object, with no other text. It must fit this JSON schema:";
 
 let answering = true;
+const noFormat = new Set<string>();
 
 export function helperAnswering(): boolean {
   return answering;
@@ -60,17 +61,17 @@ function failure(e: unknown, signal?: AbortSignal): HelperError {
   return new HelperError(typeof code === "string" ? "down" : "refused");
 }
 
-async function post(cfg: HelperConfig, path: string, body: object, ms: number, signal?: AbortSignal): Promise<unknown> {
+async function post(cfg: HelperConfig, body: object, ms: number, signal?: AbortSignal): Promise<unknown> {
   const timeout = AbortSignal.timeout(ms);
   try {
-    const res = await fetch(`${cfg.url}${path}`, {
+    const res = await fetch(`${cfg.url}${CHAT}`, {
       method: "POST",
       headers: cfg.token ? { "Content-Type": "application/json", Authorization: `Bearer ${cfg.token}` } : { "Content-Type": "application/json" },
       body: JSON.stringify(body),
       redirect: "error",
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
-    if (!res.ok) throw new HelperError("refused");
+    if (!res.ok) throw new HelperError("refused", res.status);
     const data: unknown = await res.json().catch(() => undefined);
     answering = true;
     return data;
@@ -81,21 +82,32 @@ async function post(cfg: HelperConfig, path: string, body: object, ms: number, s
   }
 }
 
-function request(cfg: HelperConfig, a: Ask): object {
-  return {
+function request(cfg: HelperConfig, a: Ask, withFormat: boolean): object {
+  const body = {
     model: cfg.model,
     messages: [
-      { role: "system", content: a.system },
+      { role: "system", content: `${a.system}\n\n${JSON_ONLY}\n${JSON.stringify(a.schema)}` },
       { role: "user", content: a.user },
     ],
     max_tokens: a.maxTokens,
     temperature: a.temperature,
     stream: false,
-    keep_alive: a.keepAlive ?? (isSummary(a.kind) ? INTAKE_KEEP : JOB_KEEP),
-    think: false,
     reasoning_effort: "none",
-    response_format: { type: "json_schema", json_schema: { name: a.kind, strict: true, schema: a.schema } },
   };
+  return withFormat ? { ...body, response_format: { type: "json_schema", json_schema: { name: a.kind, strict: true, schema: a.schema } } } : body;
+}
+
+async function send(cfg: HelperConfig, a: Ask, ms: number): Promise<unknown> {
+  const key = `${cfg.url} ${cfg.model}`;
+  if (!noFormat.has(key)) {
+    try {
+      return await post(cfg, request(cfg, a, true), ms, a.signal);
+    } catch (e) {
+      if (!(e instanceof HelperError && e.status === 400)) throw e;
+      noFormat.add(key);
+    }
+  }
+  return post(cfg, request(cfg, a, false), ms, a.signal);
 }
 
 interface Choice {
@@ -109,7 +121,7 @@ function readReply(reply: unknown, schema: Schema): { value: unknown } | undefin
   const content = choice.message?.content;
   if (typeof content !== "string") return undefined;
   try {
-    const value: unknown = JSON.parse(content);
+    const value: unknown = JSON.parse(content.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
     return fits(value, schema) ? { value } : undefined;
   } catch {
     return undefined;
@@ -126,7 +138,7 @@ export async function ask(a: Ask): Promise<unknown> {
   const cfg = config();
   const ms = isSummary(a.kind) ? SUMMARY_MS : JOB_MS;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const read = readReply(await post(cfg, "/v1/chat/completions", request(cfg, a), ms, a.signal), a.schema);
+    const read = readReply(await send(cfg, a, ms), a.schema);
     if (read) return read.value;
   }
   throw new HelperError("unreadable");
@@ -134,13 +146,8 @@ export async function ask(a: Ask): Promise<unknown> {
 
 export async function warm(): Promise<void> {
   const cfg = config();
-  await post(cfg, "/api/generate", { model: cfg.model, prompt: "", keep_alive: INTAKE_KEEP }, WARM_MS).catch((e: HelperError) => {
+  const body = { model: cfg.model, messages: [{ role: "user", content: "Hi" }], max_tokens: 1, stream: false };
+  await post(cfg, body, WARM_MS).catch((e: HelperError) => {
     if (e.reason !== "refused") throw e;
   });
-}
-
-export async function unload(): Promise<void> {
-  const cfg = helperConfig();
-  if (!cfg) return;
-  await post(cfg, "/api/generate", { model: cfg.model, prompt: "", keep_alive: 0 }, UNLOAD_MS).catch(() => undefined);
 }

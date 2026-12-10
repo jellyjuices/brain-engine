@@ -62,7 +62,7 @@ export const answerFailure = (e: unknown) => (e instanceof HelperError || e inst
 
 export async function answerQuestion(root: string, question: string, lines: readonly AskedLine[]): Promise<Answer> {
   const user = answerUser(root, question, lines);
-  const reply = (await ask({ kind: "ask_answer", system: ANSWER_SYSTEM, user, schema: ANSWER_SCHEMA, maxTokens: 400, temperature: 0.2, keepAlive: "2m" })) as Answer;
+  const reply = (await ask({ kind: "ask_answer", system: ANSWER_SYSTEM, user, schema: ANSWER_SCHEMA, maxTokens: 400, temperature: 0.2 })) as Answer;
   const refs = new Set(lines.map(lineRef));
   if (reply.cites.some((cite) => !refs.has(cite))) throw new MiscitedError();
   return { answer: reply.answer, cites: [...new Set(reply.cites)] };

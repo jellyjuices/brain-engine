@@ -25,7 +25,9 @@ const reply = (content: string, finish = "stop") => ({ choices: [{ index: 0, mes
 export const good = (value: unknown) => reply(JSON.stringify(value));
 export const REDIRECT = Symbol("redirect");
 export const HOLD = Symbol("hold");
+export const BAD_REQUEST = Symbol("bad-request");
 export const cut =(content: string) => reply(content, "length");
+export const fenced = (value: unknown) => reply("```json\n" + JSON.stringify(value) + "\n```");
 
 export async function fakeHelper(): Promise<FakeHelper> {
   const seen: Seen[] = [];
@@ -39,6 +41,7 @@ export async function fakeHelper(): Promise<FakeHelper> {
     seen.push({ path: req.url ?? "", body: JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"), ...(auth ? { auth } : {}) });
     const body = req.url === "/v1/chat/completions" ? replies.shift() : { done: true };
     if (body === HOLD) return heard();
+    if (body === BAD_REQUEST) return void res.writeHead(400, { "Content-Type": "application/json" }).end('{"error":{"message":"response_format is not supported"}}');
     if (body === REDIRECT) return void res.writeHead(307, { Location: "http://192.0.2.10/v1/chat/completions" }).end();
     res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(body));
   });
