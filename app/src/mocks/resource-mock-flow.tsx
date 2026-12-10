@@ -31,7 +31,7 @@ export function ResourceFlow({ start, text: startText = "" }: { start: FlowStep;
     if (!text.trim()) return toast(copy.toast.resourceEmpty, { tone: "error" });
     if (new Blob([text]).size > MAX_BYTES)
       return toast(copy.toast.resourceTooBig, { tone: "error" });
-    setStep("ways");
+    void toast(copy.sort.resourceAddedTo(name));
   }
 
   function tick(id: string) {

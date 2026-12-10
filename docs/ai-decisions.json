@@ -917,6 +917,20 @@
         "app/src/shell/tab-bar/tab-bar-screens.ts",
         "app/src/shell/shell-frame/shell-frame.tsx"
       ]
+    },
+    {
+      "id": 79,
+      "date": "2026-12-10",
+      "by": "Claude, builder",
+      "area": "Resources",
+      "decision": "The resource page is one live text box with the note editor's tools and a paperclip. Done adds at once with only the break-up ask. The ways step and the held-file store (pending-file.ts) are deleted. Tags picked in the box are added to the text as #tag words.",
+      "why": "The owner approved mock A2 with no confirm step. A tag has no field on a resource, so a #tag word keeps what the owner picked.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "app/src/screens/resource/resource.tsx",
+        "app/src/flows/create-flow.ts"
+      ]
     }
   ]
 }

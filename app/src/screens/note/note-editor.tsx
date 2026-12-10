@@ -8,7 +8,7 @@ import { AddToolbar } from "@/components/add-panel/add-toolbar.tsx";
 import { toolPressed } from "@/components/add-panel/tool-pressed.ts";
 import { Chip } from "@/components/chip/chip.tsx";
 import { useLiveText } from "@/components/live-input/use-live-text.ts";
-import { MentionSuggestions } from "@/components/mention-suggestions/mention-suggestions.tsx";
+import { MentionDrawer } from "@/components/mention-suggestions/mention-drawer.tsx";
 import { ToolbarButton } from "@/components/toolbar/toolbar-button.tsx";
 import { useEscape } from "@/hooks/use-escape.ts";
 import { todoText } from "@/lib/notes/insert.ts";
@@ -74,16 +74,7 @@ export function NoteEditor({ note, notes, draft, onClose, children }: NoteEditor
         variant="secondary"
         actions={{ ...words, date: () => words.insertFrom(pickDate) }}
         pressed={toolPressed(words)}
-        drawer={
-          mentions.kind &&
-          mentions.suggestions.length > 0 && (
-            <MentionSuggestions
-              kind={mentions.kind}
-              suggestions={mentions.suggestions}
-              onPick={mentions.pick}
-            />
-          )
-        }
+        drawer={<MentionDrawer mentions={mentions} />}
         details={
           save.tags.length > 0 && (
             <div className={styles.noteEditTags} aria-label={copy.notes.tagList}>

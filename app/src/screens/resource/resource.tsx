@@ -1,73 +1,92 @@
 import styles from "./resource.module.css";
-import { useEffect, useState } from "react";
-import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
+import { useRef, useState } from "react";
+import { PaperclipIcon } from "@phosphor-icons/react";
+import { AddInput } from "@/components/add-input/add-input.tsx";
+import { AddToolbar } from "@/components/add-panel/add-toolbar.tsx";
+import { toolPressed } from "@/components/add-panel/tool-pressed.ts";
+import { Button } from "@/components/button/button.tsx";
+import { pickDate } from "@/components/calendar/pick-date.tsx";
+import { FilePicker } from "@/components/file-picker/file-picker.tsx";
+import { useLiveText } from "@/components/live-input/use-live-text.ts";
+import { MentionDrawer } from "@/components/mention-suggestions/mention-drawer.tsx";
+import { PageHeader } from "@/components/page-header/page-header.tsx";
+import { ToolbarButton } from "@/components/toolbar/toolbar-button.tsx";
+import { addResourceText, fileTitle, readTextFile, resourceName } from "@/flows/create-flow.ts";
 import { useGuarded } from "@/hooks/use-guarded.ts";
-import { List } from "@/components/list/list.tsx";
-import { ListRow } from "@/components/list/list-row.tsx";
-import { saveFile } from "@/flows/create-flow.ts";
-import { dropHeldFile, heldFile } from "@/flows/pending-file.ts";
-import { FILE_ASKS } from "@/lib/notes/file-results.ts";
-import { toggled } from "@/lib/notes/toggled.ts";
-import { back, go } from "@/lib/platform/router.ts";
+import { useNotes } from "@/hooks/use-notes.ts";
+import { namesAsLinks } from "@/lib/notes/link-names.ts";
+import { pickLink } from "@/lib/notes/pick-link.ts";
 import { copy } from "@/content/index.ts";
 
 export function ResourceScreen() {
-  const [held] = useState(heldFile);
-  const [asks, setAsks] = useState<Set<string>>(() => new Set(["split"]));
+  const box = useRef<HTMLDivElement>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  const notes = useNotes();
+  const [title, setTitle] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const { busy, run } = useGuarded();
+  const words = useLiveText({
+    box,
+    from: "resources/new.md",
+    blocks: "note",
+    tags,
+    setTags,
+    pick: pickLink,
+    kinds: null,
+  });
+  const { mentions } = words;
 
-  useEffect(() => {
-    if (!held) go("/add", true);
-  }, [held]);
-
-  if (!held) return null;
+  function onFile(file: File) {
+    void readTextFile(file).then((text) => {
+      if (text === null) return;
+      if (!title) setTitle(fileTitle(file.name));
+      words.insert({ text, ownLine: true });
+    });
+  }
 
   function add() {
-    if (!held) return;
-    void run(
-      () =>
-        saveFile(
-          held,
-          FILE_ASKS.filter((a) => asks.has(a)),
-        ),
-      { stayBusy: Boolean },
-    );
+    const body = namesAsLinks(words.read(), "resources/new.md", words.names(), notes ?? []);
+    const tagLine = tags.map((t) => `#${t}`).join(" ");
+    const text = tagLine ? `${body}\n\n${tagLine}` : body;
+    void run(() => addResourceText(text, title), { stayBusy: Boolean });
   }
 
   return (
-    <WizardStep
-      title={copy.sort.resource}
-      step={0}
-      count={1}
-      stepLabel={copy.sort.stepOf(1, 1)}
-      question={copy.sort.resourceHow(held.title)}
-      hint={copy.sort.resourceHint}
-      backLabel={copy.common.back}
-      nextLabel={copy.sort.addResource(held.title)}
-      nextBusy={busy}
-      onClose={() => {
-        dropHeldFile();
-        back();
-      }}
-      onNext={() => void add()}
-    >
-      <div className={styles.fill}>
-        <List variant="ghost">
-          {FILE_ASKS.map((id) => {
-            const [title, sub] = copy.sort.ways[id];
-            return (
-              <ListRow
-                key={id}
-                checked={asks.has(id)}
-                title={title}
-                sub={sub}
-                onClick={() => setAsks(toggled(asks, id))}
-              />
-            );
-          })}
-        </List>
-        <p className={styles.helper}>{copy.sort.resourceKept}</p>
-      </div>
-    </WizardStep>
+    <div className={styles.page}>
+      <PageHeader title={resourceName(title, words.text)} fallback="/add" />
+      <input
+        className={styles.title}
+        aria-label={copy.add.resourceTitle}
+        placeholder={copy.add.untitled}
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
+      <AddInput
+        ref={box}
+        variant="secondary"
+        words={{ label: copy.add.resourceText, hint: copy.add.resourcePlaceholder }}
+        {...words.events}
+      />
+      <AddToolbar
+        variant="secondary"
+        list={false}
+        actions={{ ...words, date: () => words.insertFrom(pickDate) }}
+        pressed={toolPressed(words)}
+        drawer={<MentionDrawer mentions={mentions} />}
+        end={
+          <ToolbarButton
+            icon={PaperclipIcon}
+            label={copy.add.attach}
+            onClick={() => picker.current?.click()}
+          />
+        }
+      />
+      <FilePicker inputRef={picker} onFile={onFile} />
+      <footer className={styles.foot}>
+        <Button size="lg" block busy={busy} onClick={add}>
+          {copy.common.done}
+        </Button>
+      </footer>
+    </div>
   );
 }

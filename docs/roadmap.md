@@ -10,7 +10,7 @@ Updated 2026-12-10. The map of what is left to build. Each track has one file in
 | [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5, S7                       | Wait on F and H                            |
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4                           | Waits on C                                 |
 | [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E11, E16, E17                | E17 ready. E11 waits on U6. E16 on I       |
-| [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I3, I4, I7                   | The I3 mock waits on O                     |
+| [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I3, I4, I7                   | I3 and I4 built; I7 next                   |
 | [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3, Q4, Q6, Q7, Q9, Q10b, Q12 | The Q3 mock waits on N                    |
 | [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X12                          | Waits on P                                 |
 | [U: Screens](roadmap/screens.md)             | Each tab does what its intent says                                                                                              | U1 to U3, U5 to U7           | U2 needs a mock. The rest after I, Q and X |
@@ -42,7 +42,6 @@ Updated 2026-12-10. The map of what is left to build. Each track has one file in
 | K   | Run the door setup script, then connect one AI app to the door                                                                                                                                        | M4, M5            |
 | L   | Deploy the Worker, then record 30 s of voice in the app. Voice is built ([voice.md](intent/voice.md)); this checks the 60 s wait                                                                      | Voice check       |
 | N   | Check Mocks/Ask (round 2) in Storybook                                                                                                                                                                | Q3, then Q        |
-| O   | Check Mocks/Resource A2 (round 2) in Storybook                                                                                                                                                        | I3, then I4, I7   |
 | P   | Give real keys for Figma, Slack and Google                                                                                                                                                            | X12               |
 
 ## V2
