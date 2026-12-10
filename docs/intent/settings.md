@@ -24,7 +24,8 @@ The owner, when something seems off or out of date, or about once a month.
 
 ## Constraints
 
-- Settings shows statuses. It has no toggles for how the brain works.
+- Settings shows statuses. Its only switches are one for each plugin: on or off, with its setup and its state (on, off or not set up).
+- A switch works at once, with no config file and no terminal step.
 - Not in the tab bar.
 - The look is the one style setting. It changes how the app looks, never how the brain works. No sorting settings: they are fixed in code.
 - No settings for things that should just work.

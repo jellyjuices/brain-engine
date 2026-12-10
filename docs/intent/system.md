@@ -26,7 +26,9 @@ The owner, on any device. Also the agents that read and write the brain for them
 
 - Local and free. No paid AI.
 - The engine is for anyone who wants a second brain. Every part works with no AI at all.
-- A local model on the home server is an add-on, like the calendar. It is off until the owner sets it up in config. With it on, `brain serve` works through helper jobs on its own. With it off, nothing looks broken. Example setup: [local-models.md](../design/local-models.md).
+- A local model on the home server is an add-on. It is off until the owner sets it up in config. With it on, `brain serve` works through helper jobs on its own. With it off, nothing looks broken. Example setup: [local-models.md](../design/local-models.md).
+- The calendar feed and Hex are plugins: optional tools with one standard shape that anyone can add their own to, turned on and set up in Settings.
+- A plugin never writes to the brain except through `brain serve` routes. Its state lives in one place that the engine owns.
 - Claude works only in chats the owner starts. No background Claude runs.
 - Embeddings run inside brain with Transformers.js, on the server and in the app, with the same small model (see [find.md](find.md)).
 - Your devices are any phone, tablet or computer with a modern browser. The home server is any always-on machine. It runs macOS today because the jobs use `launchd`.

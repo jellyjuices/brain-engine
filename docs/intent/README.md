@@ -75,7 +75,7 @@ The tab bar is **To-dos · Goals · + · Find · Brain**.
 
 ### Words the owner sees
 
-add, done, move, delete, find, to-do, note, subject, goal, decision, sort, view, priority, journal, intake, resource, Inbox, When, About what.
+add, done, move, delete, find, to-do, note, subject, goal, decision, sort, view, priority, journal, intake, resource, plugin, Inbox, When, About what.
 
 A resource is a file or a long pasted text the owner adds. Never call it an upload or a file on screen.
 
