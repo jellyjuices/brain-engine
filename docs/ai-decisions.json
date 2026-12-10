@@ -851,6 +851,28 @@
       "rank": "high",
       "told_owner": true,
       "links": ["engine/src/helper/summary-ask.ts", "engine/src/helper/group-file.ts", "docs/intent/me-and-intake.md"]
+    },
+    {
+      "id": 75,
+      "date": "2026-12-10",
+      "by": "Claude Opus (lead, thread)",
+      "area": "Helpers",
+      "decision": "A split or intake summary item may carry `new: {type, name}` in place of `into`. The model sets `into` to \"new\" with `new_name` and `new_type`. The subject is made only when the owner keeps the item. The model now sees every area, topic, project, thing and group, not only the subjects the text names.",
+      "why": "The helper could only file into subjects named in the text, or General, so most items fell into General. A proposed subject waits for the owner, so nothing is made on its own.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["engine/src/helper/new-subject.ts", "engine/src/helper/subjects.ts", "engine/shared/groups/types.ts"]
+    },
+    {
+      "id": 76,
+      "date": "2026-12-10",
+      "by": "Claude Opus (lead, thread)",
+      "area": "Helpers",
+      "decision": "`/api/jobs/retry` also requeues a split, enrich or intake summary job that is done but not kept yet. A kept one stays done.",
+      "why": "The owner wants to read a source again from the check screen. The run number check already refuses a keep from a stale screen.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/helper/worker.ts"]
     }
   ]
 }
