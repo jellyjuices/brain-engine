@@ -224,9 +224,9 @@ The point of each answer is what the brain can do with it later.
 - "Purposefully plan the day" and "the impact I want to leave": merged into the ideal day values check and Legacy.
 - "Never too old to dream", "daily habits equal change": encouragement with no question in it.
 
-## Until the mindset lens exists
+## Older mindset lines
 
-Every mindset line in this spec saves to future, in the same format. When the mindset lens lands (N1), those old lines stay where they are, and new lines go to mindset.
+Mindset lines saved before the mindset lens existed stay in future. New lines go to mindset.
 
 ## Engine and app ideas, not on the roadmap yet
 
