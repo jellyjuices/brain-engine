@@ -47,13 +47,19 @@ export function helperAnswering(): boolean {
   return answering;
 }
 
+const SLOW_NAMES = new Set(["TimeoutError", "AbortError"]);
+
+function fetchFailure(e: unknown): HelperError {
+  const err = (e ?? {}) as Error;
+  if (SLOW_NAMES.has(err.name)) return new HelperError("slow");
+  const code = (err.cause as { code?: unknown } | undefined)?.code;
+  return new HelperError(typeof code === "string" ? "down" : "refused");
+}
+
 function failure(e: unknown, signal?: AbortSignal): HelperError {
   if (e instanceof HelperError) return e;
   if (signal?.aborted) return new HelperError("stopped");
-  const name = (e as Error)?.name;
-  if (name === "TimeoutError" || name === "AbortError") return new HelperError("slow");
-  const code = ((e as Error)?.cause as { code?: unknown } | undefined)?.code;
-  return new HelperError(typeof code === "string" ? "down" : "refused");
+  return fetchFailure(e);
 }
 
 async function post(cfg: HelperConfig, body: object, ms: number, signal?: AbortSignal): Promise<unknown> {

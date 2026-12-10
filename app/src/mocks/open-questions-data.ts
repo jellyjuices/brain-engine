@@ -1,6 +1,6 @@
 export const NOW = "2026-12-10";
 export const SUBJECT = "Garden shed";
-const GOAL ="Build a cabin";
+const GOAL = "Build a cabin";
 export const ASKED = "What takes up room in your head right now?";
 
 export const WORDS = {

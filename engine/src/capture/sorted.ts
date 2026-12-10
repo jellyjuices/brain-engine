@@ -48,21 +48,24 @@ function filedLines(root: string): Filed[] {
   return filed;
 }
 
-function readFiled(root: string): Filed[] {
-  const entries = readLog(root);
+type LogEntry = ReturnType<typeof readLog>[number];
+type UndoStep = NonNullable<LogEntry["undo"]>[number];
+
+function filedSteps(entries: LogEntry[]): UndoStep[] {
   const undone = new Set(entries.flatMap((e) => (e.undoes ? [e.undoes] : [])));
+  const kept = entries.filter((e) => e.undo && FILED_BY.test(e.msg) && !(e.id && undone.has(e.id)));
+  return kept.flatMap((e) => e.undo!).filter((s) => s.file !== "gone" && !s.path.startsWith("inbox/"));
+}
+
+function readFiled(root: string): Filed[] {
   const seen = new Set<string>();
-  const out: { path: string; line: string }[] = [];
-  for (const e of entries) {
-    if (!e.undo || !FILED_BY.test(e.msg) || (e.id && undone.has(e.id))) continue;
-    for (const step of e.undo) {
-      if (step.file === "gone" || step.path.startsWith("inbox/")) continue;
-      for (const line of step.added) {
-        const key = `${step.path}\n${line}`;
-        if (seen.has(key) || !describeLine(line)) continue;
-        seen.add(key);
-        out.push({ path: step.path, line });
-      }
+  const out: Filed[] = [];
+  for (const step of filedSteps(readLog(root))) {
+    for (const line of step.added.filter((l) => describeLine(l))) {
+      const key = `${step.path}\n${line}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ path: step.path, line });
     }
   }
   return out;
