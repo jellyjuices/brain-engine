@@ -20,6 +20,7 @@ export async function pullCommand(c: CliContext): Promise<number> {
 
 const MIGRATIONS: Record<string, () => Promise<(root: string, write: boolean, say: (s: string) => void) => number>> = {
   "areas-general": async () => (await import("../../migrations/2026-11-14-areas-general.ts")).runAreasGeneral,
+  mindset: async () => (await import("../../migrations/2026-12-10-mindset.ts")).runMindset,
 };
 
 export async function migrateCommand(c: CliContext): Promise<number> {

@@ -1030,7 +1030,22 @@
       "why": "Sort proposed 'Mother (new)' and 'Father (new)' though both parents have notes. Their notes use real names, so neither the prompt list nor the name match found them.",
       "rank": "medium",
       "told_owner": false,
-      "links": ["engine/src/helper/reuse.ts", "engine/src/helper/kin.ts", "engine/test/helper-reuse.test.ts"]
+      "links": [
+        "engine/src/helper/reuse.ts",
+        "engine/src/helper/kin.ts",
+        "engine/test/helper-reuse.test.ts"
+      ]
+    },
+    {
+      "id": 88,
+      "date": "2026-12-10",
+      "by": "Claude Opus (project thread)",
+      "area": "Intake",
+      "decision": "A new migration, `brain migrate mindset`, adds the mindset lens to a brain made before it. It edits only the lens line in .schema/types.yaml and adds the lens row to rules/lenses.md. It replaces the intake stages.md and SKILL.md only when they match an older starter copy in git; a file with the owner's edits is listed for a hand fix.",
+      "why": "setup.sh never replaces files already in the brain, so the owner's brain kept the old lens list: no mindset stage in the intake and a schema check that rejects a mindset lens note.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/migrations/2026-12-10-mindset.ts", "engine/test/migrate-mindset.test.ts"]
     }
   ]
 }
