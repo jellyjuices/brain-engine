@@ -828,7 +828,14 @@
       "why": "Any local model server with the OpenAI chat format now works with 2 or 3 config lines. The model server owns loading and unloading, so a server that keeps a 25 GB model loaded must unload it by its own setting.",
       "rank": "high",
       "told_owner": true,
-      "links": ["engine/src/helper/runner.ts", "engine/src/helper/worker.ts", "ops/setup.sh", "docs/intent/helpers.md", "docs/design/jobs-spec.md", "docs/phone-setup.md"]
+      "links": [
+        "engine/src/helper/runner.ts",
+        "engine/src/helper/worker.ts",
+        "ops/setup.sh",
+        "docs/intent/helpers.md",
+        "docs/design/jobs-spec.md",
+        "docs/phone-setup.md"
+      ]
     },
     {
       "id": 73,
@@ -839,7 +846,11 @@
       "why": "Before, waiting jobs stayed still until the next add or a server restart. On 2026-12-10, 155 jobs waited with no progress, and one job showed 157 tries.",
       "rank": "medium",
       "told_owner": true,
-      "links": ["engine/src/helper/worker.ts", "engine/test/jobs-retry.test.ts", "docs/design/jobs-spec.md"]
+      "links": [
+        "engine/src/helper/worker.ts",
+        "engine/test/jobs-retry.test.ts",
+        "docs/design/jobs-spec.md"
+      ]
     },
     {
       "id": 74,
@@ -850,7 +861,11 @@
       "why": "The owner asked for more open questions and goal to-dos from an intake, filed under the subject, marked open. A note line with a head word reuses the feeling line format, so no new section or file is needed.",
       "rank": "high",
       "told_owner": true,
-      "links": ["engine/src/helper/summary-ask.ts", "engine/src/helper/group-file.ts", "docs/intent/me-and-intake.md"]
+      "links": [
+        "engine/src/helper/summary-ask.ts",
+        "engine/src/helper/group-file.ts",
+        "docs/intent/me-and-intake.md"
+      ]
     },
     {
       "id": 75,
@@ -861,7 +876,11 @@
       "why": "The helper could only file into subjects named in the text, or General, so most items fell into General. A proposed subject waits for the owner, so nothing is made on its own.",
       "rank": "high",
       "told_owner": true,
-      "links": ["engine/src/helper/new-subject.ts", "engine/src/helper/subjects.ts", "engine/shared/groups/types.ts"]
+      "links": [
+        "engine/src/helper/new-subject.ts",
+        "engine/src/helper/subjects.ts",
+        "engine/shared/groups/types.ts"
+      ]
     },
     {
       "id": 76,
@@ -884,6 +903,20 @@
       "rank": "high",
       "told_owner": true,
       "links": ["engine/src/helper/repeats.ts", "engine/shared/groups/types.ts"]
+    },
+    {
+      "id": 78,
+      "date": "2026-12-10",
+      "by": "Claude, builder",
+      "area": "App shell",
+      "decision": "The bottom tab bar now shows only on screens that a table lists as \"show\" in tab-bar-screens.ts. Edit and create screens hide it, and a new screen must pick a rule or the build fails.",
+      "why": "The owner wants the bar hidden on every edit and create page. A required table makes a new screen decide, so none forgets.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "app/src/shell/tab-bar/tab-bar-screens.ts",
+        "app/src/shell/shell-frame/shell-frame.tsx"
+      ]
     }
   ]
 }

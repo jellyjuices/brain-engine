@@ -2,6 +2,7 @@ import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { copy } from "@/content/index.ts";
+import { TAB_BAR_RULES } from "@/shell/tab-bar/tab-bar-screens.ts";
 import { renderShell, resetShell, stubUnsorted } from "../shell-setup.tsx";
 
 const PLACES = [
@@ -95,5 +96,48 @@ describe("ShellFrame", () => {
     await user.tab();
     await user.tab();
     expect(document.activeElement).toHaveAccessibleName(copy.nav.add);
+  });
+});
+
+describe("ShellFrame bottom nav on edit and create screens", () => {
+  it.each([
+    "/add",
+    "/build/goal",
+    "/goal-todos",
+    "/intake",
+    "/resource",
+    "/check",
+    "/note/people/sample-person.md?edit=1",
+  ])("hides the tab bar at %s", (path) => {
+    renderShell("phone", path);
+    expect(screen.queryByRole("navigation", { name: copy.nav.main })).toBeNull();
+  });
+
+  it.each(["/todos", "/goals", "/brain", "/note/people/sample-person.md"])(
+    "shows the tab bar at %s",
+    (path) => {
+      renderShell("phone", path);
+      expect(mainNav()).toBeTruthy();
+    },
+  );
+
+  it("shows the tab bar only on the listed browse screens", () => {
+    const shown = Object.entries(TAB_BAR_RULES).filter(([, rule]) => rule === "show");
+    expect(shown.map(([name]) => name).sort()).toEqual(
+      [
+        "brain",
+        "care",
+        "find",
+        "goal",
+        "goals",
+        "inbox",
+        "journal",
+        "report",
+        "settings",
+        "today",
+        "todos",
+        "unsynced",
+      ].sort(),
+    );
   });
 });
