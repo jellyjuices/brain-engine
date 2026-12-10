@@ -148,7 +148,7 @@ test("a file that holds a closing file tag cannot end the file part early or add
 test("an item whose quote is not in the file is left out of the plan and counted", async (t) => {
   const madeUp = { ...forms, from: "Alex Sample signed the permit yesterday" };
   const { job } = await runSplit(t, [good({ care: false, items: [boards, madeUp] })]);
-  assert.deepEqual([job.result?.counts, job.items?.map((i) => i.into)], [{ todos: 1, facts: 0, check: 0, new: 0, no_quote: 1, off_list: 0 }, [SHED]]);
+  assert.deepEqual([job.result?.counts, job.items?.map((i) => i.into)], [{ todos: 1, facts: 0, check: 0, new: 0, no_quote: 1, off_list: 0, repeats: 1 }, [SHED]]);
 });
 
 test("an item whose path is not on the list is left out of the plan and counted", async (t) => {

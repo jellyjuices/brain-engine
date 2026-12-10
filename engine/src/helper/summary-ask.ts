@@ -51,6 +51,7 @@ export const SUMMARY_SYSTEM = [
   '- "notes" are how the owner feels about or sees a subject, in their words. Give "about" only when the answer says what the feeling is about.',
   '- "questions" are things the answer leaves open: what the owner is not sure of, has not decided yet, or wants to find out. Write each as one short question in the owner\'s words, in the subject it is about.',
   '- Look for questions and for to-dos toward a goal as carefully as for plain to-dos and notes.',
+  "- Give each idea once, in the one list that fits it best. When a to-do says it, do not give it again as a note or a fact.",
   '- "goal_ideas" are things the owner wants to reach over time. They are only ideas.',
   '- Set "care" to true only when the answer speaks of hurting themselves or of not wanting to live.',
   "- Leave a list empty when the answer holds nothing for it.",

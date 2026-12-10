@@ -15,6 +15,7 @@ export interface GroupItem {
   goal?: string;
   check: boolean;
   from: string;
+  repeat?: string;
 }
 
 export interface GroupSource {

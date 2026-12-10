@@ -51,6 +51,7 @@ export const found = {
   goals: "Goals",
   newSubject: (name: string) => `${name} (new)`,
   unsure: "Not sure where",
+  repeat: (text: string) => `Looks like “${text}”`,
   readAgain: "Read again",
   keep: (text: string) => `Keep “${text}”`,
   button: (count: number, place: string | undefined) => {

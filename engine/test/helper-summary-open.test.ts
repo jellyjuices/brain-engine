@@ -29,7 +29,7 @@ function goal(root: string, path: string, title: string, status: string): void {
 }
 
 const BOARDS = {
-  text: "Buy cedar boards",
+  text: "Order lumber on Friday",
   into: SHED,
   check: false,
   from: "I need to buy cedar boards on Friday.",
@@ -85,7 +85,7 @@ test("keeping a to-do toward a goal and an open question files both in the subje
   assert.deepEqual(
     [lineWith(api.root, SHED, "toward"), dayless(lineWith(api.root, SHED, "workbench"))],
     [
-      `- [ ] Buy cedar boards · toward [Build a cabin](../goals/build-a-cabin.md) · ${BY}`,
+      `- [ ] Order lumber on Friday · toward [Build a cabin](../goals/build-a-cabin.md) · ${BY}`,
       `- DAY · open · Should the shed hold a workbench? · ${BY}`,
     ],
   );
@@ -100,6 +100,6 @@ test("a to-do whose goal is not on the list keeps its text and loses the goal", 
   const [job] = listJobs(api.root);
   assert.deepEqual(
     job.items?.map((i) => [i.text, i.toward]),
-    [["Buy cedar boards", undefined]],
+    [["Order lumber on Friday", undefined]],
   );
 });

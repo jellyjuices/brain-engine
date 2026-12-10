@@ -80,7 +80,7 @@ test("keep files only the kept items in one change with one undo id, and the gro
   const todo = group.items.find((i: { kind: string }) => i.kind === "todo");
   const kept = await keep(api, { id: group.id, keep: [todo.id] });
   assert.deepEqual(
-    [kept.data.kept, kept.data.goal_ideas, kept.data.undo_id, readLog(api.root, 1)[0].id, !!lineWith(api.root, SHED, "cedar boards · someday"), lineWith(api.root, ALEX, "permit"), (await groupsOf(api)).data.groups],
+    [kept.data.kept, kept.data.goal_ideas, kept.data.undo_id, readLog(api.root, 1)[0].id, !!lineWith(api.root, SHED, "lumber on Friday · someday"), lineWith(api.root, ALEX, "permit"), (await groupsOf(api)).data.groups],
     [1, [], readLog(api.root, 1)[0].id, kept.data.undo_id, true, undefined, []],
   );
 });

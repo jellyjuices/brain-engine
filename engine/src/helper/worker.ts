@@ -12,6 +12,7 @@ import { type Plan, writePlan } from "./plan.ts";
 import { runPull } from "./pull.ts";
 import { PullError } from "./pull-mcp.ts";
 import { runQuestions } from "./questions.ts";
+import { withoutRepeats } from "./repeats.ts";
 import { HelperError, REASONS } from "./runner.ts";
 import { runSplit } from "./split.ts";
 import { ASK_KIND, askOf, asksAt, findJob, isClosed, nextJob, noteAsks, pairJob, pruneJobs, queueJob, recoverJobs, requeueJob, saveJob, undoneIds } from "./store.ts";
@@ -64,8 +65,9 @@ function reasonOf(e: unknown): string {
 
 function held(root: string, job: Job, p: Proposal): Partial<Job> {
   const care = p.care || job.care;
-  const plan = { items: p.items, result: { counts: p.counts, paths: [] }, ...(care && { care: true }) };
-  return p.items.length || care ? plan : { ...plan, ...closeEmpty(root, job) };
+  const { items, dropped, repeats } = withoutRepeats(root, job.id, loadAll(root), p.items);
+  const plan = { items, result: { counts: { ...p.counts, ...(dropped && { dropped }), ...(repeats && { repeats }) }, paths: [] }, ...(care && { care: true }) };
+  return items.length || care ? plan : { ...plan, ...closeEmpty(root, job) };
 }
 
 function splitMade(root: string, job: Job, result: Job["result"]): void {

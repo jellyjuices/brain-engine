@@ -21,8 +21,8 @@ export interface CheckItem extends GroupItem {
   fresh?: boolean;
 }
 
-export function freshDraft(run: number): CheckDraft {
-  return { run, removed: [], moved: {} };
+export function freshDraft(run: number, items: readonly GroupItem[] = []): CheckDraft {
+  return { run, removed: items.filter((i) => i.repeat).map((i) => i.id), moved: {} };
 }
 
 function subjectAreas(n: StoredNote | undefined): string[] {

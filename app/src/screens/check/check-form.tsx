@@ -15,7 +15,7 @@ import { CheckSection } from "./check-section.tsx";
 import { useCheckDraft } from "./use-check-draft.ts";
 
 export function CheckForm({ group, notes }: { group: Group; notes: StoredNote[] }) {
-  const [draft, setDraft] = useCheckDraft(group.id, group.run);
+  const [draft, setDraft] = useCheckDraft(group);
   const { busy, run } = useGuarded();
   const items = checkItems(group, draft, notes);
   const kept = items.filter((i) => i.kept);

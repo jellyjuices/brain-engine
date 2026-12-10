@@ -103,8 +103,8 @@ test("kept summary items are filed with the model and no link to me/, and me/ an
   const kept = keepItems(api.root, job, job.items!.map((i) => i.id));
   const changed = readLog(api.root, 1)[0].undo?.map((s) => s.path).sort();
   assert.deepEqual(
-    [lineWith(api.root, SHED, "cedar boards · someday"), dayless(lineWith(api.root, SHED, "calm")), dayless(lineWith(api.root, ALEX, "permit")), kept.goal_ideas, read(api.root, LENS) === lens, read(api.root, rawFile()) === raw, changed],
-    [`- [ ] Buy cedar boards · someday · ${BY}`, `- DAY · feeling · I feel calm when I work on the shed · about working on it · ${BY}`, `- DAY · Alex has the permit forms · ${BY}`, ["Build a cabin"], true, true, [ALEX, SHED]],
+    [lineWith(api.root, SHED, "lumber on Friday · someday"), dayless(lineWith(api.root, SHED, "calm")), dayless(lineWith(api.root, ALEX, "permit")), kept.goal_ideas, read(api.root, LENS) === lens, read(api.root, rawFile()) === raw, changed],
+    [`- [ ] Order lumber on Friday · someday · ${BY}`, `- DAY · feeling · I feel calm when I work on the shed · about working on it · ${BY}`, `- DAY · Alex has the permit forms · ${BY}`, ["Build a cabin"], true, true, [ALEX, SHED]],
   );
 });
 

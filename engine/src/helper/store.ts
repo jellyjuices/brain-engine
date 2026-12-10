@@ -112,7 +112,7 @@ export function pruneJobs(root: string, asksOf: (note: string) => string[]): voi
 export function redactJobs(root: string, has: (text: string) => boolean): number {
   let count = 0;
   for (const job of listJobs(root)) {
-    const items = job.items?.filter((i) => ![i.text, i.from, i.about ?? ""].some(has));
+    const items = job.items?.filter((i) => ![i.text, i.from, i.about ?? "", i.repeat ?? ""].some(has));
     if (!items || items.length === job.items!.length) continue;
     count += job.items!.length - items.length;
     const goal_ideas = job.goal_ideas?.filter((g) => !has(g));

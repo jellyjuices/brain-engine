@@ -18,8 +18,8 @@ export function FoundItem({ item, onMove }: { item: CheckItem; onMove: () => voi
         tag={place}
         areas={item.areas}
         when={whenOfWord(item.when, today)}
-        check={item.check}
-        checkLabel={copy.found.unsure}
+        check={item.check || !!item.repeat}
+        checkLabel={item.repeat ? copy.found.repeat(item.repeat) : copy.found.unsure}
         onOpen={onMove}
       />
     );
@@ -32,6 +32,7 @@ export function FoundItem({ item, onMove }: { item: CheckItem; onMove: () => voi
       about={place}
       areas={item.areas}
       quote={item.kind === "note"}
+      before={item.repeat && copy.found.repeat(item.repeat)}
       onOpen={onMove}
     />
   );
