@@ -126,6 +126,27 @@ function writeSettings(root: string, meta: Meta): void {
   writeAtomic(join(root, SETTINGS_PATH), head + YAML.stringify(meta, { lineWidth: 0 }));
 }
 
+export const TRACKS = ["self", "work"] as const;
+export type Track = (typeof TRACKS)[number];
+
+export function trackOf(meta: Meta): Track {
+  if (meta.track === "work" || meta.track === "self") return meta.track;
+  return "self";
+}
+
+export function tracksDone(meta: Meta): Record<string, string> {
+  const d = meta.tracks_done;
+  return d && typeof d === "object" && !Array.isArray(d) ? (d as Record<string, string>) : {};
+}
+
+export function setTrack(root: string, q: string): Track {
+  if (q !== "work" && q !== "self") throw new Error(`unknown track ${q}. Use work or self.`);
+  const meta = readSettings(root);
+  writeSettings(root, { ...meta, track: q });
+  log(root, `intake track set to ${q}`);
+  return q;
+}
+
 export function stagesDone(meta: Meta): Record<string, string> {
   const d = meta.stages_done;
   return d && typeof d === "object" && !Array.isArray(d) ? (d as Record<string, string>) : {};

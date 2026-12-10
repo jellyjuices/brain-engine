@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import pc from "picocolors";
 import { brainDump } from "../capture/actions.ts";
 import { summary } from "../core/notes.ts";
-import { markStageDone, setLensPrivacy } from "../intake/lenses.ts";
+import { markStageDone, setLensPrivacy, setTrack } from "../intake/lenses.ts";
 import { redact, saveLensAnswer } from "../intake/lens-answers.ts";
 import { intakeStatus, intakeStatusMarkdown } from "../intake/intake-status.ts";
 import { addSubjectFact, intakePrompts, setRole } from "../intake/subjects.ts";
@@ -114,6 +114,17 @@ function done(c: CliContext): number {
   return 0;
 }
 
+function track(c: CliContext): number {
+  if (!c.args[1]) return fail("Use: brain intake track work|self");
+  try {
+    const t = setTrack(c.root, c.args[1]);
+    c.report({ track: t }, `${pc.green("Track:")} ${t}`);
+    return 0;
+  } catch (e) {
+    return fail((e as Error).message);
+  }
+}
+
 function status(c: CliContext): number {
   const st = intakeStatus(c.root);
   c.report(st, intakeStatusMarkdown(st));
@@ -132,13 +143,13 @@ function stage(c: CliContext): number {
 }
 
 function dump(c: CliContext): number {
-  if (c.args[0] || process.stdin.isTTY) return fail("Use: brain intake <status|stage|save|ask|subject|fact|role|todo|end|redact|privacy|done>, or pipe text in: one line is one note.");
+  if (c.args[0] || process.stdin.isTTY) return fail("Use: brain intake <status|stage|save|ask|subject|fact|role|todo|end|redact|privacy|done|track>, or pipe text in: one line is one note.");
   const notes = brainDump(c.root, readFileSync(0, "utf8"), { single: c.flags.single, area: c.flags.area });
   c.report(notes.map(summary), `${pc.green("Saved")} ${plural(notes.length, "note")} to inbox/.`);
   return 0;
 }
 
-const INTAKE: Record<string, Handler> = { status, stage, save, ask, subject, fact, role, todo, end, redact: redactWords, privacy, done };
+const INTAKE: Record<string, Handler> = { status, stage, save, ask, subject, fact, role, todo, end, redact: redactWords, privacy, done, track };
 
 export async function intakeCommand(c: CliContext): Promise<number> {
   return (INTAKE[c.args[0] ?? ""] ?? dump)(c);

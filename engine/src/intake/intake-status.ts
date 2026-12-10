@@ -1,6 +1,6 @@
 import { folderOf, type Note, str, typeOf } from "../core/notes.ts";
 import { loadAll } from "../core/files.ts";
-import { lensPath, lensPrivacy, readSettings, STAGES, stagesDone, THREAD_STATUS, type ThreadStatus } from "./lenses.ts";
+import { lensPath, lensPrivacy, readSettings, STAGES, stagesDone, THREAD_STATUS, trackOf, tracksDone, type ThreadStatus, type Track } from "./lenses.ts";
 import { intakeBlocks } from "./lens-answers.ts";
 import { type LastQuestion, lastQuestion } from "./intake-resume.ts";
 import { listThreads } from "./threads.ts";
@@ -21,6 +21,8 @@ export interface IntakeStatus {
   stages: StageStatus[];
   next?: StageStatus;
   current?: { n: number; name: string };
+  track: Track;
+  tracksDone: string[];
   openThreads: number;
   lastQuestion?: LastQuestion;
   threads: Record<ThreadStatus, number>;
@@ -30,6 +32,8 @@ export interface IntakeStatus {
 export function intakeStatus(root: string, notes = loadAll(root)): IntakeStatus {
   const settings = readSettings(root);
   const done = stagesDone(settings);
+  const track = trackOf(settings);
+  const tracksDoneMap = tracksDone(settings);
   const byPath = new Map(notes.map((n) => [n.path, n]));
   const intake = notes.filter((n) => typeOf(n) === "Capture" && (Array.isArray(n.meta.tags) ? n.meta.tags.map(String) : []).includes("intake") && n.meta.outcome !== "drop");
   const stages = STAGES.map((s): StageStatus => {
@@ -58,6 +62,8 @@ export function intakeStatus(root: string, notes = loadAll(root)): IntakeStatus 
     lastQuestion: lastQuestion(root),
     threads,
     openLoops: { captured: intake.length, inInbox, sorted: intake.length - inInbox },
+    track,
+    tracksDone: Object.keys(tracksDoneMap),
   };
 }
 
@@ -67,6 +73,8 @@ export function intakeStatusMarkdown(s: IntakeStatus): string {
   const rows = s.stages.map((x) => `| ${x.n} | ${x.name} | ${label(x)} | ${x.privacy ?? ""} |`);
   return [
     "# Intake status",
+    "",
+    `**Track:** ${s.track}`,
     "",
     "| Stage | Name | State | Privacy |",
     "| --- | --- | --- | --- |",
