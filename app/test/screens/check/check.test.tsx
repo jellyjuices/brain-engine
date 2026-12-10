@@ -158,7 +158,7 @@ describe("the check screen", () => {
     expect([
       within(todoRow()).queryByText("Sam"),
       within(todoRow()).getByText("Riverside Park").isConnected,
-      within(todoRow()).queryByText("check"),
+      within(todoRow()).queryByText(copy.found.unsure),
     ]).toEqual([null, true, null]);
   });
 

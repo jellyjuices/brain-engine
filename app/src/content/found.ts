@@ -49,6 +49,9 @@ export const found = {
   sections: { todo: "To-dos", note: "Notes", goal: "Goal ideas" } satisfies Record<Section, string>,
   noteKind: "note",
   goals: "Goals",
+  newSubject: (name: string) => `${name} (new)`,
+  unsure: "Not sure where",
+  readAgain: "Read again",
   keep: (text: string) => `Keep “${text}”`,
   button: (count: number, place: string | undefined) => {
     if (count === 0) return "Done";

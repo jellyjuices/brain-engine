@@ -3,6 +3,7 @@ import type { Job } from "../interface/api-types-jobs.ts";
 import { countOf, groupItems, type Proposal } from "./group.ts";
 import { keepQuoted } from "./guard.ts";
 import { oneLine } from "./mark.ts";
+import { placeOf } from "./new-subject.ts";
 import { ask } from "./runner.ts";
 import { SPLIT_SCHEMA, SPLIT_SYSTEM, type SplitReply, splitUser } from "./split-ask.ts";
 import { isPrivate, subjectsFor } from "./subjects.ts";
@@ -14,7 +15,7 @@ export async function runSplit(root: string, job: Job, signal: AbortSignal): Pro
   const subjects = subjectsFor(notes, file.body, file.path);
   const reply = (await ask({ kind: "split", system: SPLIT_SYSTEM, user: splitUser(file.body, subjects), schema: SPLIT_SCHEMA, maxTokens: 4000, temperature: 0.2, signal })) as SplitReply;
   const { kept, no_quote, off_list } = keepQuoted(file.body, reply.items.filter((i) => oneLine(i.text)), new Set(subjects.map((s) => s.path)));
-  const items = groupItems(notes, kept.map(({ kind, text, when, into, check, from }) => ({ kind, text, into, check, from, ...(when && { when }) })));
-  const counts = { todos: countOf(items, "todo"), facts: countOf(items, "fact"), check: items.filter((i) => i.check).length, no_quote, off_list };
+  const items = groupItems(notes, kept.map(({ kind, text, when, into, check, from, new_name, new_type }) => ({ kind, text, ...placeOf({ into, new_name, new_type }), check, from, ...(when && { when }) })));
+  const counts = { todos: countOf(items, "todo"), facts: countOf(items, "fact"), check: items.filter((i) => i.check).length, new: items.filter((i) => i.new).length, no_quote, off_list };
   return { items, counts, ...(reply.care && { care: true }) };
 }

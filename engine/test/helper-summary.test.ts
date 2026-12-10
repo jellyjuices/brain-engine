@@ -85,7 +85,7 @@ test("an item aimed at a private note or off the subject list is left out and co
   const { api, fake } = await helperApi(t);
   askAbout(api.root, "now", "full");
   await saveAnswer(api);
-  const aimed = { ...EMPTY, todos: [{ ...SUMMARY.todos[0], into: LENS }], facts: [{ ...SUMMARY.facts[0], into: "areas/fitness.md" }] };
+  const aimed = { ...EMPTY, todos: [{ ...SUMMARY.todos[0], into: LENS }], facts: [{ ...SUMMARY.facts[0], into: "people/jordan-sample.md" }] };
   fake.replies.push(good(aimed));
   await runJobs(api.root);
   const [job] = listJobs(api.root);

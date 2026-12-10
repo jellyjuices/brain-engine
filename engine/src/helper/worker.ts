@@ -4,6 +4,7 @@ import { loadAll } from "../core/files.ts";
 import { nowStamp } from "../core/notes.ts";
 import type { Job, JobKind } from "../interface/api-types-jobs.ts";
 import { helperConfig } from "./config.ts";
+import { isGroupJob } from "./groups.ts";
 import type { Proposal } from "./group.ts";
 import { runEnrich } from "./enrich.ts";
 import { closeEmpty } from "./keep.ts";
@@ -13,7 +14,7 @@ import { PullError } from "./pull-mcp.ts";
 import { runQuestions } from "./questions.ts";
 import { HelperError, REASONS } from "./runner.ts";
 import { runSplit } from "./split.ts";
-import { ASK_KIND, askOf, asksAt, findJob, nextJob, noteAsks, pairJob, pruneJobs, queueJob, recoverJobs, requeueJob, saveJob } from "./store.ts";
+import { ASK_KIND, askOf, asksAt, findJob, isClosed, nextJob, noteAsks, pairJob, pruneJobs, queueJob, recoverJobs, requeueJob, saveJob, undoneIds } from "./store.ts";
 import { runSummary } from "./summary.ts";
 
 export type KindRun = (root: string, job: Job, signal: AbortSignal) => Promise<Plan | Proposal>;
@@ -167,7 +168,7 @@ export function stopJob(root: string, job: Job): Job {
 export function retryJob(root: string, id: string): Job | undefined {
   const job = findJob(root, id);
   if (!job) return undefined;
-  const again = job.state === "failed" || (job.kind === "pull" && job.state === "done");
+  const again = job.state === "failed" || (job.state === "done" && (job.kind === "pull" || (isGroupJob(job) && !isClosed(job, undoneIds(root)))));
   const next = again ? requeueJob(root, job) : job;
   kickJobs(root);
   return next;

@@ -10,6 +10,7 @@ import { sortSubjects } from "../sort/guess.ts";
 
 const MAX_SUBJECTS = 300;
 const GENERAL = "areas/general.md";
+const BROAD = ["Area", "Topic", "Project", "Thing", "Group"];
 
 export const isPrivate = (path: string) => path.startsWith("me/");
 
@@ -33,8 +34,11 @@ export const namedSubjects = (notes: readonly Note[], text: string, except: stri
 export function subjectsFor(notes: readonly Note[], text: string, except?: string): SortSubject[] {
   const open = openSubjects(notes, except);
   const named = subjectsNamed(open, text).slice(0, MAX_SUBJECTS);
+  const seen = new Set(named.map((s) => s.path));
+  const broad = open.filter((s) => BROAD.includes(s.type) && !seen.has(s.path)).slice(0, Math.max(0, MAX_SUBJECTS - named.length));
+  const both = [...named, ...broad];
   const general = open.find((s) => s.path === GENERAL);
-  return general && !named.includes(general) ? [...named, general] : named;
+  return general && !both.includes(general) ? [...both, general] : both;
 }
 
 function subjectLine(s: SortSubject): string {

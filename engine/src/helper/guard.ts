@@ -1,3 +1,5 @@
+import { isNewOk, type NewFields } from "./new-subject.ts";
+
 export type Schema = Record<string, unknown>;
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -37,11 +39,11 @@ export interface Kept<T> {
   off_list: number;
 }
 
-export function keepQuoted<T extends { from: string; into: string }>(source: string, items: readonly T[], paths: ReadonlySet<string>): Kept<T> {
+export function keepQuoted<T extends NewFields & { from: string }>(source: string, items: readonly T[], paths: ReadonlySet<string>): Kept<T> {
   const out: Kept<T> = { kept: [], no_quote: 0, off_list: 0 };
   for (const item of items) {
     if (!quoted(source, item.from)) out.no_quote++;
-    else if (!paths.has(item.into)) out.off_list++;
+    else if (!paths.has(item.into) && !isNewOk(item)) out.off_list++;
     else out.kept.push(item);
   }
   return out;

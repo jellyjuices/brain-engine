@@ -1,7 +1,9 @@
+import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import type { Group } from "@shared/groups/index.ts";
+import { Button } from "@/components/button/button.tsx";
 import { CarePanel } from "@/components/care-panel/care-panel.tsx";
 import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
-import { keepFound, pickFoundSubject } from "@/flows/found-flow.ts";
+import { keepFound, pickFoundSubject, readAgain } from "@/flows/found-flow.ts";
 import { useGuarded } from "@/hooks/use-guarded.ts";
 import { checkItems, movedTo, onePlace, sourceLine, toggled } from "@/lib/notes/found-check.ts";
 import { SECTIONS, sectionCounts, sectionOf } from "@/lib/notes/found-rows.ts";
@@ -31,6 +33,16 @@ export function CheckForm({ group, notes }: { group: Group; notes: StoredNote[] 
       stepLabel=""
       question={copy.found.title(sectionCounts(items))}
       hint={sourceLine(group, notes)}
+      action={
+        <Button
+          variant="secondary"
+          icon={ArrowClockwiseIcon}
+          disabled={busy}
+          onClick={() => void run(() => readAgain(group))}
+        >
+          {copy.found.readAgain}
+        </Button>
+      }
       backLabel={copy.common.back}
       nextLabel={copy.found.button(kept.length, onePlace(items))}
       nextBusy={busy}

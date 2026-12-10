@@ -44,6 +44,14 @@ export async function retryFound(group: Group): Promise<void> {
   await warnIfNotRunning();
 }
 
+export async function readAgain(group: Group): Promise<void> {
+  if (!(await sendJob("retry", group.id))) return;
+  markReading(group.id);
+  await storeCheckDraft(group.id, null);
+  back();
+  await warnIfNotRunning();
+}
+
 export async function stopFound(group: Group): Promise<void> {
   if (!(await sendJob("stop", group.id))) return;
   toast(copy.found.stopped);

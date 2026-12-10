@@ -69,7 +69,7 @@ export function TodoRowMeta({
   goal,
   goalAreas,
   check,
-  checkLabel = "check",
+  checkLabel = "Not sure where",
   from,
   markLabels,
   disabled,

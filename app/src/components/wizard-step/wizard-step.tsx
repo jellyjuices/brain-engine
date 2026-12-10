@@ -13,6 +13,7 @@ export type WizardStepProps = {
   stepLabel: string;
   question: string;
   hint?: string;
+  action?: ReactNode;
   children?: ReactNode;
   backLabel: string;
   nextLabel: string;
@@ -56,10 +57,12 @@ export const WizardStep = (props: WizardStepProps) => {
         onBack={onClose}
         backLabel={backLabel}
         action={
-          count > 1 && (
+          count > 1 ? (
             <p className={styles.countText} aria-live="polite">
               {stepLabel}
             </p>
+          ) : (
+            props.action
           )
         }
       />

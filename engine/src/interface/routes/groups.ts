@@ -56,11 +56,13 @@ function movesOf(c: Ctx, keep: readonly string[]): Moves {
   return Object.fromEntries(keptMap(c.body.into ?? {}, keep, "into").map(([id, path]) => [id, safeNotePath(text(path, `into.${id}`)!, true)]));
 }
 
-function freshOf(c: Ctx, keep: readonly string[], moves: Moves): Fresh {
+function freshOf(c: Ctx, job: Job, keep: readonly string[], moves: Moves): Fresh {
   const pairs = keptMap(c.body.new ?? {}, keep, "new");
   const both = pairs.find(([id]) => Object.hasOwn(moves, id));
   if (both) throw new HttpError(400, `Pass "into" or "new" for item ${both[0]}, not both.`);
-  return newSubjects(c.root, pairs);
+  const asked = new Set([...Object.keys(moves), ...pairs.map(([id]) => id)]);
+  const proposed = (job.items ?? []).filter((i) => i.new && keep.includes(i.id) && !asked.has(i.id)).map((i): [string, unknown] => [i.id, i.new]);
+  return newSubjects(c.root, [...pairs, ...proposed]);
 }
 
 export function keepGroupRoute(c: Ctx): KeepResponse {
@@ -68,7 +70,7 @@ export function keepGroupRoute(c: Ctx): KeepResponse {
   checkRun(c, job);
   const keep = keptIds(c, job);
   const moves = movesOf(c, keep);
-  const fresh = freshOf(c, keep, moves);
+  const fresh = freshOf(c, job, keep, moves);
   return { group: job.id, ...asUserError(() => keepItems(c.root, job, keep, { ...moves, ...fresh.moves }, fresh.drafts)) };
 }
 

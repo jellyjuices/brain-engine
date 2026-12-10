@@ -7,6 +7,7 @@ export interface GroupItem {
   kind: GroupItemKind;
   text: string;
   into?: string;
+  new?: NewSubject;
   subject?: string;
   when?: string;
   about?: string;

@@ -182,9 +182,9 @@ test("a retry queues a read link again and keeps its link and line", async (t) =
   assert.deepEqual([retry.data.job.state, retry.data.job.url, retry.data.job.line], ["waiting", url, line]);
 });
 
-test("a retry leaves a done file job as it is", async (t) => {
+test("a retry leaves a done file job that was kept as it is", async (t) => {
   const api = await apiWithHelper(t, true);
-  const job = seedJob(api.root, { state: "done", finished: "2026-12-02T10:00:00" });
+  const job = seedJob(api.root, { state: "done", finished: "2026-12-02T10:00:00", closed: "2026-12-02T10:05:00" });
   const retry = await api.call("POST", "/api/jobs/retry", { id: job.id });
   assert.equal(retry.data.job.state, "done");
 });

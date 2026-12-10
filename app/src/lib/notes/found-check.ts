@@ -18,6 +18,7 @@ export interface CheckItem extends GroupItem {
   place?: string;
   areas: string[];
   kept: boolean;
+  fresh?: boolean;
 }
 
 export function freshDraft(run: number): CheckDraft {
@@ -53,7 +54,8 @@ function placeOf(item: GroupItem, move: Move | undefined, notes: Map<string, Sto
   if (move)
     return "path" in move
       ? { place: move.title, areas: move.areas }
-      : { place: move.name, areas: [] };
+      : { place: move.name, areas: [], fresh: true };
+  if (item.new) return { place: item.new.name, areas: [], fresh: true };
   const into = item.into ? notes.get(item.into) : undefined;
   return { place: item.subject ?? into?.title, areas: subjectAreas(into) };
 }
@@ -62,10 +64,11 @@ export function checkItems(group: Group, draft: CheckDraft, notes: StoredNote[])
   const byPath = new Map(notes.map((n) => [n.path, n]));
   return (group.items ?? []).map((item) => {
     const move = draft.moved[item.id];
-    const { place, areas } = placeOf(item, move, byPath);
+    const { place, areas, fresh } = placeOf(item, move, byPath);
     return {
       ...item,
       ...(place && { place }),
+      ...(fresh && { fresh }),
       areas,
       check: move ? false : item.check,
       kept: !draft.removed.includes(item.id),

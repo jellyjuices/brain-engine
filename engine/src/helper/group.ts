@@ -14,7 +14,7 @@ export interface Proposal {
 
 const idOf = (item: ItemDraft) =>
   createHash("sha256")
-    .update([item.kind, item.into ?? "", item.text, item.when ?? "", item.about ?? "", item.toward ?? ""].join("\n"))
+    .update([item.kind, item.into ?? (item.new ? `new:${item.new.type}:${item.new.name}` : ""), item.text, item.when ?? "", item.about ?? "", item.toward ?? ""].join("\n"))
     .digest("hex")
     .slice(0, 8);
 

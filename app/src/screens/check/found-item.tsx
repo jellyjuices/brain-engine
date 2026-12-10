@@ -8,16 +8,18 @@ import { copy } from "@/content/index.ts";
 
 export function FoundItem({ item, onMove }: { item: CheckItem; onMove: () => void }) {
   const today = todayIso();
+  const place = item.fresh && item.place ? copy.found.newSubject(item.place) : item.place;
   if (item.kind === "goal_idea")
     return <ListRow {...kindLook("goal")} title={item.text} sub={copy.found.goals} />;
   if (item.kind === "todo")
     return (
       <TodoRow
         title={item.text}
-        tag={item.place}
+        tag={place}
         areas={item.areas}
         when={whenOfWord(item.when, today)}
         check={item.check}
+        checkLabel={copy.found.unsure}
         onOpen={onMove}
       />
     );
@@ -27,7 +29,7 @@ export function FoundItem({ item, onMove }: { item: CheckItem; onMove: () => voi
       dateLabel={niceDate(today)}
       kind={copy.found.noteKind}
       text={item.text}
-      about={item.place}
+      about={place}
       areas={item.areas}
       quote={item.kind === "note"}
       onOpen={onMove}
