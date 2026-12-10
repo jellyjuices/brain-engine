@@ -30,9 +30,9 @@ describe("When chip", () => {
     expect(previewWhen("2026-12-01: pay rent", NOW)?.label).toBe("Tue, Dec 1");
     expect(previewWhen("2026-02-31: nope", NOW)?.kind).toBe("inbox");
   });
-  it("needs text after the prefix, like the Mac", () => {
+  it("needs text after the prefix, with or without a space", () => {
     expect(previewWhen("tomorrow:", NOW)?.kind).toBe("inbox");
-    expect(previewWhen("tomorrow:call", NOW)?.kind).toBe("inbox");
+    expect(previewWhen("tomorrow:call", NOW)?.kind).toBe("date");
   });
   it("an unknown word is just text", () => {
     expect(previewWhen("re: lunch", NOW)?.kind).toBe("inbox");

@@ -9,7 +9,7 @@ export function shareToText(params: URLSearchParams): string {
 
 export function setWhenWord(text: string, word: string): string {
   const body = splitWhen(text).when
-    ? text.replace(/^\s*[\p{L}\d-]+:\s+/u, "")
+    ? text.replace(/^\s*[\p{L}\d-]+:\s*/u, "")
     : text.replace(/^\s+/, "");
   return word ? `${word}: ${body}` : body;
 }

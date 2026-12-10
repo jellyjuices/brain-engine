@@ -45,7 +45,7 @@ export function whenFrom(word: string, now = today()): When | undefined {
 }
 
 export function splitPrefix(input: string, now = today()): { when?: When; text: string } {
-  const match = input.match(/^\s*([\p{L}\d-]+):\s+(.+)$/su);
+  const match = input.match(/^\s*([\p{L}\d-]+):\s*(.+)$/su);
   const when = match ? whenFrom(match[1], now) : undefined;
   return when ? { when, text: match![2].trim() } : { text: input.trim() };
 }
@@ -125,7 +125,11 @@ export function sortBits(root: string, notes: Note[], capturePath: string, bits:
   const into = [...new Set(bits.map((b) => b.into))];
   changeFiles(root, [...into, capturePath], `sorted ${capturePath} into ${into.join(", ")}`, () => {
     if (made) writeAtomic(join(root, made.rel), dump(made.meta, made.body));
-    for (const b of bits) fileBit(root, notes, b, b.text?.trim() || captureText(cap), date, priorityOf(cap));
+    const asked = typeof cap.meta.due === "string" ? cap.meta.due : undefined;
+    for (const b of bits) {
+      const dated = asked && b.when.kind === "date" ? { ...b, when: { ...b.when, due: asked } } : b;
+      fileBit(root, notes, dated, b.text?.trim() || captureText(cap), date, priorityOf(cap));
+    }
     unlinkSync(join(root, capturePath));
   });
   return { into, deleted: capturePath };

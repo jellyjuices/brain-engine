@@ -85,14 +85,14 @@ export function splitWhen(
   input: string,
   now = iso(new Date()),
 ): { when?: WhenPreview; text: string } {
-  const m = input.match(/^\s*([\p{L}\d-]+):\s+(.+)$/su);
+  const m = input.match(/^\s*([\p{L}\d-]+):\s*(.+)$/su);
   const when = m ? whenFrom(m[1]!, now) : undefined;
   return when ? { when, text: m![2]!.trim() } : { text: input.trim() };
 }
 
 export function previewWhen(input: string, now = iso(new Date())): WhenPreview | null {
   if (!input.trim()) return null;
-  const m = input.match(/^\s*([\p{L}\d-]+):\s+(.+)$/su);
+  const m = input.match(/^\s*([\p{L}\d-]+):\s*(.+)$/su);
   const when = m ? whenFrom(m[1]!, now) : undefined;
   return when ? { kind: when.kind, label: when.label } : { kind: "inbox", label: "Inbox" };
 }

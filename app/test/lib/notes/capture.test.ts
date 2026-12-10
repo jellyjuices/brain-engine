@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { clip, inboxText, setWhenWord, tagsInUse } from "@/lib/notes/capture.ts";
+import { previewWhen } from "@/lib/notes/when.ts";
 
 describe("clip", () => {
   it("cuts a long line to 40 letters ending in an ellipsis", () => {
@@ -28,6 +29,10 @@ describe("setWhenWord", () => {
     expect(setWhenWord("call Alex", "tomorrow")).toBe("tomorrow: call Alex");
     expect(setWhenWord("tomorrow: call Alex", "2026-11-20")).toBe("2026-11-20: call Alex");
     expect(setWhenWord("today: call Alex", "")).toBe("call Alex");
+  });
+  it("swaps and reads a When word with no space after the colon", () => {
+    expect(setWhenWord("tomorrow:call Alex", "2026-11-20")).toBe("2026-11-20: call Alex");
+    expect(previewWhen("tomorrow:call Alex", "2026-11-05")).toMatchObject({ kind: "date" });
   });
   it("leaves a colon that is not a When word", () => {
     expect(setWhenWord("Idea: a shed", "someday")).toBe("someday: Idea: a shed");

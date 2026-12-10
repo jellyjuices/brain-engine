@@ -6,6 +6,7 @@ import { changeFiles, log } from "../core/log.ts";
 import { loadSchema, type Schema } from "../core/schema.ts";
 import { isOwnerWriter } from "../core/owner.ts";
 import { splitPriorityToken, type Priority } from "../../shared/line/index.ts";
+import { splitPrefix } from "./file.ts";
 
 
 export interface CaptureInput {
@@ -23,7 +24,9 @@ export function capture(root: string, input: CaptureInput): Note {
     const existing = loadAll(root).find((n) => n.meta.client_id === input.clientId);
     if (existing) return existing;
   }
-  const { text, priority: inText } = splitPriorityToken(input.text);
+  const dayPrefix = splitPrefix(input.text);
+  const due = /^\s*\d{4}-\d{2}-\d{2}:/.test(input.text) ? dayPrefix.when?.due : undefined;
+  const { text, priority: inText } = splitPriorityToken(due ? dayPrefix.text : input.text);
   const priority = input.priority ?? inText;
   const created = (input.createdAt ?? nowStamp()).slice(0, 16);
   const stamp = created.replace(":", "").replace("T", "-");
@@ -33,6 +36,7 @@ export function capture(root: string, input: CaptureInput): Note {
   if (input.tags?.length) meta.tags = input.tags;
   if (input.area) meta.area = input.area;
   if (priority) meta.priority = priority;
+  if (due) meta.due = due;
   if (input.by && !isOwnerWriter(input.by)) meta.generated = { by: input.by, at: created };
   const note = writeNote(root, rel, meta, text);
   log(root, `added ${rel}`);
