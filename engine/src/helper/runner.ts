@@ -38,7 +38,6 @@ export interface Ask {
 const CHAT = "/v1/chat/completions";
 const WARM_MS = 90_000;
 const JOB_MS = 180_000;
-const SUMMARY_MS = 30_000;
 const JSON_ONLY = "Answer with only one JSON object, with no other text. It must fit this JSON schema:";
 
 let answering = true;
@@ -46,10 +45,6 @@ const noFormat = new Set<string>();
 
 export function helperAnswering(): boolean {
   return answering;
-}
-
-function isSummary(kind: string): boolean {
-  return kind === "intake_summary";
 }
 
 function failure(e: unknown, signal?: AbortSignal): HelperError {
@@ -136,9 +131,8 @@ function config(): HelperConfig {
 
 export async function ask(a: Ask): Promise<unknown> {
   const cfg = config();
-  const ms = isSummary(a.kind) ? SUMMARY_MS : JOB_MS;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const read = readReply(await send(cfg, a, ms), a.schema);
+    const read = readReply(await send(cfg, a, JOB_MS), a.schema);
     if (read) return read.value;
   }
   throw new HelperError("unreadable");
