@@ -931,6 +931,20 @@
         "app/src/screens/resource/resource.tsx",
         "app/src/flows/create-flow.ts"
       ]
+    },
+    {
+      "id": 80,
+      "date": "2026-12-10",
+      "by": "Claude, builder",
+      "area": "Sort",
+      "decision": "A new subject made on a Sort card, or proposed by the helper, goes into one pending list in the app (pending-subjects.ts). The subject picker shows it on every Sort card. The same type and name count as one subject. The note is still made once, on keep.",
+      "why": "Before this, other items could not pick a subject made a moment ago. The engine already joins repeats of one name in a keep and finds a stored subject by name.",
+      "rank": "low",
+      "told_owner": true,
+      "links": [
+        "app/src/lib/notes/pending-subjects.ts",
+        "app/src/flows/found-flow.ts"
+      ]
     }
   ]
 }

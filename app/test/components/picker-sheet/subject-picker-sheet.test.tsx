@@ -127,3 +127,15 @@ describe("note picker", () => {
     );
   });
 });
+
+describe("subject picker with made subjects", () => {
+  it("lists a subject made earlier and picks it", async () => {
+    let answer: Promise<SubjectPick | null> = Promise.resolve(null);
+    await act(async () => {
+      answer = pickSortSubject(copy.sort.pickSubject, [{ type: "Topic", name: "Fanfiction" }]);
+    });
+    const user = userEvent.setup({ delay: null });
+    await user.click(await screen.findByRole("button", { name: /Fanfiction/ }));
+    expect(await answer).toEqual({ type: "Topic", name: "Fanfiction" });
+  });
+});

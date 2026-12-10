@@ -217,3 +217,21 @@ describe("Undo after a keep", () => {
     expect(await list()).toEqual([]);
   });
 });
+
+describe("new subject made while sorting", () => {
+  it("is offered to the next pick and never made twice", async () => {
+    const { pickFoundSubject } = await import("@/flows/found-flow.ts");
+    const { resetPending } = await import("@/lib/notes/pending-subjects.ts");
+    const picker = await import("@/components/picker-sheet/subject-picker-sheet.tsx");
+    resetPending();
+    const spy = vi
+      .spyOn(picker, "pickSortSubject")
+      .mockResolvedValueOnce({ type: "Topic", name: "Fanfiction" })
+      .mockResolvedValueOnce(null);
+    const first = await pickFoundSubject(notes);
+    expect(first).toEqual({ type: "Topic", name: "Fanfiction" });
+    await pickFoundSubject(notes);
+    expect(spy.mock.calls[1]?.[1]).toEqual([{ type: "Topic", name: "Fanfiction" }]);
+    spy.mockRestore();
+  });
+});

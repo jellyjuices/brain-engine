@@ -1,4 +1,4 @@
-import type { Group } from "@shared/groups/index.ts";
+import type { Group, NewSubject } from "@shared/groups/index.ts";
 import { pickSortSubject } from "@/components/picker-sheet/subject-picker-sheet.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import {
@@ -10,6 +10,7 @@ import {
   type Move,
 } from "@/lib/notes/found-check.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
+import { addPending, dropPending, pendingSubjects } from "@/lib/notes/pending-subjects.ts";
 import { back } from "@/lib/platform/router.ts";
 import { storeCheckDraft } from "@/lib/storage/check-drafts.ts";
 import { api } from "@/lib/sync/api.ts";
@@ -77,11 +78,27 @@ export async function findOlder(): Promise<void> {
 }
 
 export async function pickFoundSubject(notes: StoredNote[]): Promise<Move | null> {
-  const pick = await pickSortSubject(copy.sort.pickSubject);
+  const pick = await pickSortSubject(copy.sort.pickSubject, openProposals(notes));
   if (!pick) return null;
   if ("note" in pick) return subjectMove(pick.note);
   const same = sameSubject(notes, pick.type, pick.name);
-  return same ? subjectMove(same) : { type: pick.type, name: pick.name };
+  if (same) return subjectMove(same);
+  addPending(pick);
+  return { type: pick.type, name: pick.name };
+}
+
+function openProposals(notes: StoredNote[]): NewSubject[] {
+  const proposed = (groupsState().data?.groups ?? []).flatMap((g) =>
+    g.state === "ready" ? (g.items ?? []).flatMap((i) => (i.new ? [i.new] : [])) : [],
+  );
+  return pendingSubjects(proposed).filter((s) => !sameSubject(notes, s.type, s.name));
+}
+
+function madeBy(items: CheckItem[], draft: CheckDraft): NewSubject[] {
+  return items.flatMap((i) => {
+    const move = draft.moved[i.id];
+    return i.kept && move && !("path" in move) ? [move] : [];
+  });
 }
 
 function isOpenHere(id: string): boolean {
@@ -97,6 +114,7 @@ async function reopen(group: Group): Promise<void> {
 
 export async function keepFound(group: Group, draft: CheckDraft, items: CheckItem[]) {
   const places = keptPlaces(items);
+  const made = madeBy(items, draft);
   await saveFlow(
     async () => {
       const item = await queueKeep(keepPayload(group, draft, items));
@@ -109,6 +127,7 @@ export async function keepFound(group: Group, draft: CheckDraft, items: CheckIte
   );
   await loadGroups();
   if (isOpenHere(group.id)) return;
+  dropPending(made);
   await storeCheckDraft(group.id, null);
   back();
 }
