@@ -44,9 +44,9 @@ Before step 2, get `cloudflared` (`brew install cloudflared`), `wrangler` (`npm 
 
 `ops/phone.sh` sets the four Worker secrets: `RELAY_TOKEN`, `SERVER_TOKEN`, `SESSION_SECRET` and `PASSWORD`. To change one later, run `npx wrangler secret put <NAME>` in `worker`. For `wrangler dev`, put them in `worker/.dev.vars` (gitignored).
 
-## Calendar feed (optional)
+## Calendar plugin (optional)
 
-The Worker can serve your to-dos with a due date, and your events, as a calendar feed. Each one shows as an all-day entry.
+The calendar plugin lets the Worker serve your to-dos with a due date, and your events, as a calendar feed. Each one shows as an all-day entry.
 
 1. Make a long random secret: `openssl rand -hex 32`.
 2. Set it: `npx wrangler secret put CAL_TOKEN` in `worker`. It must be 32 characters or more, or the feed stays off.
