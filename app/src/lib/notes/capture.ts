@@ -48,6 +48,15 @@ export function inboxText(n: StoredNote): string {
   return text || n.title;
 }
 
+export function inboxDay(n: StoredNote): { text: string; day?: string } {
+  const text = inboxText(n);
+  const kept = typeof n.meta.day === "string" ? n.meta.day : undefined;
+  if (kept) return { text, day: kept };
+  const prefixed = splitWhen(text);
+  const day = /^\d{4}-\d{2}-\d{2}:/.test(text) ? prefixed.when?.due : undefined;
+  return day ? { text: prefixed.text, day } : { text };
+}
+
 export function mentionName(n: { title: string; type?: string }): string {
   return n.type === "Person" ? n.title.split(/[\s,]+/)[0]! : n.title.split(",")[0]!;
 }

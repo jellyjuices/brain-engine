@@ -25,13 +25,19 @@ const LIMIT = 6;
 const TAG_QUERY = /^[\w-]*$/;
 const MENTION_QUERY = /^(?! )(?!.* {2})[^\n@#]*$/;
 
+function inChain(value: string, at: number): boolean {
+  let start = at;
+  while (start > 0 && !/\s/.test(value[start - 1]!)) start--;
+  return /^[@#]/.test(value.slice(start, at));
+}
+
 export function findTrigger(value: string, caret: number): Trigger | null {
   for (let i = caret - 1; i >= Math.max(0, caret - REACH); i--) {
     const ch = value[i];
     if (ch === "\n") return null;
     if (ch !== "@" && ch !== "#") continue;
     const prev = value[i - 1];
-    if (prev !== undefined && !/\s/.test(prev)) return null;
+    if (prev !== undefined && !/\s/.test(prev) && !inChain(value, i)) return null;
     const query = value.slice(i + 1, caret);
     const kind: TriggerKind = ch === "@" ? "mention" : "tag";
     const fits = kind === "tag" ? TAG_QUERY : MENTION_QUERY;

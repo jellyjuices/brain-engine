@@ -4,8 +4,8 @@ import { sortInbox } from "@/flows/sort-run-flow.ts";
 import { bestHome } from "@/lib/notes/home-guess.ts";
 import { SwipeActions } from "@/components/swipe-actions/swipe-actions.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
-import { inboxText } from "@/lib/notes/capture.ts";
-import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
+import { inboxDay } from "@/lib/notes/capture.ts";
+import { longDate, noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
 
 interface CaptureRowProps {
@@ -15,7 +15,7 @@ interface CaptureRowProps {
 }
 
 export function CaptureRow({ note, notes, guesses }: CaptureRowProps) {
-  const text = inboxText(note);
+  const { text, day } = inboxDay(note);
   return (
     <SwipeActions
       right={{
@@ -34,6 +34,7 @@ export function CaptureRow({ note, notes, guesses }: CaptureRowProps) {
       <ListRow
         href={noteHref(note.path)}
         title={text}
+        sub={day && longDate(day)}
         mark={bestHome(notes, text, guesses.get(note.path)) ? copy.sort.hasGuess : undefined}
       />
     </SwipeActions>

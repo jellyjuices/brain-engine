@@ -36,7 +36,7 @@ export function capture(root: string, input: CaptureInput): Note {
   if (input.tags?.length) meta.tags = input.tags;
   if (input.area) meta.area = input.area;
   if (priority) meta.priority = priority;
-  if (due) meta.due = due;
+  if (due) meta.day = due;
   if (input.by && !isOwnerWriter(input.by)) meta.generated = { by: input.by, at: created };
   const note = writeNote(root, rel, meta, text);
   log(root, `added ${rel}`);

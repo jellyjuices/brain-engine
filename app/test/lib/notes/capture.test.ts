@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import type { StoredNote } from "@/lib/notes/model.ts";
-import { clip, inboxText, setWhenWord, tagsInUse } from "@/lib/notes/capture.ts";
+import { note } from "../../helpers.ts";
+import { clip, inboxDay, inboxText, setWhenWord, tagsInUse } from "@/lib/notes/capture.ts";
 import { previewWhen } from "@/lib/notes/when.ts";
 
 describe("clip", () => {
@@ -36,6 +37,15 @@ describe("setWhenWord", () => {
   });
   it("leaves a colon that is not a When word", () => {
     expect(setWhenWord("Idea: a shed", "someday")).toBe("someday: Idea: a shed");
+  });
+});
+
+describe("inboxDay", () => {
+  it("reads the kept day, or a day prefix on an older capture", () => {
+    const kept = note("inbox/a.md", "Call the roofer", { meta: { day: "2026-12-12" } });
+    const old = note("inbox/b.md", "2026-12-12:Call the roofer");
+    expect(inboxDay(kept)).toEqual({ text: "Call the roofer", day: "2026-12-12" });
+    expect(inboxDay(old)).toEqual({ text: "Call the roofer", day: "2026-12-12" });
   });
 });
 

@@ -19,6 +19,10 @@ describe("findTrigger", () => {
     expect(findTrigger("#mon", 4)).toEqual({ kind: "tag", start: 0, query: "mon" });
     expect(findTrigger("see @", 5)).toEqual({ kind: "mention", start: 4, query: "" });
   });
+  it("finds a second @ or # that follows a mention with no space", () => {
+    expect(findTrigger("@Alex@Sa", 8)).toEqual({ kind: "mention", start: 5, query: "Sa" });
+    expect(findTrigger("@Alex#mo", 8)).toEqual({ kind: "tag", start: 5, query: "mo" });
+  });
   it("lets a name have one space", () => {
     expect(findTrigger("@Alex Ph", 8)?.query).toBe("Alex Ph");
   });

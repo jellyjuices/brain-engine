@@ -125,7 +125,7 @@ export function sortBits(root: string, notes: Note[], capturePath: string, bits:
   const into = [...new Set(bits.map((b) => b.into))];
   changeFiles(root, [...into, capturePath], `sorted ${capturePath} into ${into.join(", ")}`, () => {
     if (made) writeAtomic(join(root, made.rel), dump(made.meta, made.body));
-    const asked = typeof cap.meta.due === "string" ? cap.meta.due : undefined;
+    const asked = typeof cap.meta.day === "string" ? cap.meta.day : undefined;
     for (const b of bits) {
       const dated = asked && b.when.kind === "date" ? { ...b, when: { ...b.when, due: asked } } : b;
       fileBit(root, notes, dated, b.text?.trim() || captureText(cap), date, priorityOf(cap));
