@@ -50,9 +50,9 @@ The state check is a pure function over the plugin setup values and one `Runner`
 | State | When | Fix |
 | --- | --- | --- |
 | `on` | The plugin is on and set up. | None. |
-| `off` | The plugin is on but not set up. | Fill in the setup fields. |
-| `not set up` | The plugin is off. | Turn it on in Settings. |
-| `broken` | The plugin is on and set up but something is wrong. | Run the fix line below. |
+| `off` | The plugin is off. | Turn it on in Settings. |
+| `not set up` | The plugin is on but not set up. | Fill in the setup fields. |
+| `broken` | The plugin is on and set up but something is wrong. | The check returns a fix line to show. |
 
 The `Runner` has `run(cmd, args)` and `health(url)`. Tests fake it. `brain doctor` and `ops/setup.sh` read the same state.
 
@@ -60,7 +60,7 @@ The `Runner` has `run(cmd, args)` and `health(url)`. Tests fake it. `brain docto
 
 Built-in plugins live in `engine/src/plugins/<name>/`.
 
-Custom plugins live in `~/.config/brain/plugins/<name>/` or `$BRAIN_CONFIG/plugins/<name>/`. A custom plugin dropped into its folder shows up in Settings with no code change.
+Custom plugins live in `~/.config/brain/plugins/<name>/` or `$BRAIN_CONFIG/plugins/<name>/`. A custom plugin put into its folder shows up in Settings with no code change.
 
 The state of every plugin (on or off, and setup values that are not secrets) lives in one file `~/.config/brain/plugins.json`. The engine writes this file only.
 
