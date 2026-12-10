@@ -7,6 +7,7 @@ export interface GoalChoice {
 }
 import { isSubject } from "../reports/card.ts";
 import { sortSubjects } from "../sort/guess.ts";
+import { withKin } from "./kin.ts";
 
 const MAX_SUBJECTS = 300;
 const GENERAL = "areas/general.md";
@@ -34,9 +35,12 @@ export const goalsFor = (notes: readonly Note[]): GoalChoice[] =>
 
 export const subjectPaths = (notes: readonly Note[]) => notes.filter(isFileable).map((n) => n.path);
 
-function openSubjects(notes: readonly Note[], except?: string): SortSubject[] {
+export function openSubjects(notes: readonly Note[], except?: string): SortSubject[] {
   const real = new Set(subjectPaths(notes));
-  return sortSubjects(notes).filter((s) => s.path !== except && real.has(s.path));
+  return withKin(
+    sortSubjects(notes).filter((s) => s.path !== except && real.has(s.path)),
+    notes,
+  );
 }
 
 export const namedSubjects = (notes: readonly Note[], text: string, except: string, limit: number) => subjectsNamed(openSubjects(notes, except), text).slice(0, limit);

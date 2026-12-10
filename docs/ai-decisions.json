@@ -1020,6 +1020,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["app/src/lib/lock/lock-after.ts", "app/src/screens/settings/lock-after-row.tsx"]
+    },
+    {
+      "id": 87,
+      "date": "2026-12-10",
+      "by": "Claude Opus (project thread)",
+      "area": "Sorting",
+      "decision": "Before Sort keeps a proposed new subject, it looks the name up: subject names and aliases first, then search (exact name hits). One match files the item there. The owner's family gets kin words as aliases (mother, mom, parent), read from 'My [mom](...)' links and relation lines in me/ notes and from a Person description that starts 'My father'.",
+      "why": "Sort proposed 'Mother (new)' and 'Father (new)' though both parents have notes. Their notes use real names, so neither the prompt list nor the name match found them.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/helper/reuse.ts", "engine/src/helper/kin.ts", "engine/test/helper-reuse.test.ts"]
     }
   ]
 }

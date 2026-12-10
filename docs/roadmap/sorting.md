@@ -13,7 +13,7 @@
 
 **Limits:** no AI needed to sort. A sort writes one log entry. An unsure filing carries `· check`.
 
-**Now:** core in `engine/shared/sort/`. Every device add waits in Inbox (`hold`). Move is on the to-do sheet through `POST /api/move-line`, and a move teaches the sorter (`.sort-learned`). A near guess sums each subject's 3 best hits. `POST /api/sort` with `more: true` adds bits to a journal sorted before.
+**Now:** core in `engine/shared/sort/`. Every device add waits in Inbox (`hold`). Move is on the to-do sheet through `POST /api/move-line`, and a move teaches the sorter (`.sort-learned`). A near guess sums each subject's 3 best hits. `POST /api/sort` with `more: true` adds bits to a journal sorted before. The helper's Sort files a proposed new subject into an existing one when names, kin words (mother, dad) or search find exactly one (`engine/src/helper/reuse.ts`).
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
