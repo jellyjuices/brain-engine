@@ -19,6 +19,7 @@ Lenses (`me/`) are about who the owner is and how they feel. Areas (`areas/`) ar
 | wellbeing | How their body and head feel, how they cope | Appointments: `events/`. Health facts: `resources/health-history.md`. Providers: `people/`. Training: `areas/fitness.md` |
 | future | The picture in 1 and 5 years, and what blocks it | Goals: `goals/`. Career steps: `areas/career.md`. Projects: `projects/` |
 | values, story, identity | Who they are, what they stand for, how they got here | Things to do for their sense of self: `areas/sense-of-self.md` |
+| mindset | The thoughts that come up most, what sets them off, the beliefs being rewritten (`belief → reframe · from: <origin>`) | Things to do for their sense of self: `areas/sense-of-self.md` |
 | profile | A short summary that links out | Nothing |
 
 - Write to lens notes only through `brain intake save` and `brain thread add`. Reason: they apply the privacy level in `me/settings.yaml`.

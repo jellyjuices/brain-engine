@@ -1,6 +1,6 @@
 # Intake stages
 
-Lenses: now, day, people, values, wellbeing, story, identity, future, profile. A lens note is made the first time an answer is saved to it. Mark a stage done with `brain intake done <stage>` (0 to 11, a name or a lens).
+Lenses: now, day, people, values, wellbeing, story, identity, mindset, future, profile. A lens note is made the first time an answer is saved to it. Mark a stage done with `brain intake done <stage>` (0 to 12, a name or a lens).
 
 | Stage | Lens | Starts with | Branches to watch |
 | --- | --- | --- | --- |
@@ -15,7 +15,8 @@ Lenses: now, day, people, values, wellbeing, story, identity, future, profile. A
 | 8 | story | "If your life were a book, what would the chapters be?" | Per chapter: where, who mattered, the key event and what it changed. A high point, a turning point. A low point only if they want it, as a headline. "What theme runs through it?" "Three lessons life taught you so far? How does each show up now?" "What did you want 5 years ago? What do you want now?" Recent growth in four parts: good changes, hard things, wins, inner work. For change and growth, first read back the owner's older lens lines with their dates. Ask only about what those do not cover. |
 | 9 | identity | "Which parts of who you are matter most to you day to day?" | Identity module. "Where do two of these meet?" "Which part makes things easier or harder, and where?" |
 | 10 | future | "Picture life a year from now, going well. What do you see?" Then 5 years. | What is in the way, what they keep putting off, what they want to leave behind. Fears and wants as two lists, then: "Where does a fear sit right next to a want?" Follow the overlap. "If fear and other people's opinions did not count, what would you do, be and have?" Then the Vision module. |
-| 11 | profile | Read all lens notes. Propose "the owner at a glance" and links between lenses. Start from the top 3 values, the calling and the dream, when they exist. | The owner approves each line. Only links they agree with go in. Then they add `verified`. |
+| 11 | mindset | "What do you tell yourself on a hard day? On a good day?" | Sort the thoughts into ones that open doors and ones that limit. What sets each off. For a limiting one: where it started, only if the owner names it. The owner writes the reframe; you never offer one first. Never name a belief as limiting. A belief tied to hurt or self-worth: ask if they want it on record, headline only. A belief that keeps coming back with distress: suggest a therapist and save it as a to-do. Line format: `belief → reframe · from: <origin>`. |
+| 12 | profile | Read all lens notes. Propose "the owner at a glance" and links between lenses. Start from the top 3 values, the calling and the dream, when they exist. | The owner approves each line. Only links they agree with go in. Then they add `verified`. |
 
 Story and identity come late on purpose: they go best once trust is there. "Across" branches can touch identity from stage 2 on.
 
@@ -32,7 +33,7 @@ Coverage lists, not forms. At the end of a lens, ask only about what has not com
 
 ## Short exercises
 
-The owner can start one any time by name, apart from the stages. Each takes 5 to 15 minutes (ideal day longer) and ends with "What do you take from this?" Read back what the brain already has first; with nothing to read back, ask more. Steps, changes and goal ideas are filed only on their yes. Mindset lines go to future until the mindset lens exists. Full spec: `docs/design/intake-exercises.md` in the brain engine.
+The owner can start one any time by name, apart from the stages. Each takes 5 to 15 minutes (ideal day longer) and ends with "What do you take from this?" Read back what the brain already has first; with nothing to read back, ask more. Steps, changes and goal ideas are filed only on their yes. Full spec: `docs/design/intake-exercises.md` in the brain engine.
 
 Three groups, to offer by name: **How I think** (resistance compass, challenges into chances, second look, gratitude). **Who I am** (reminders for a hard day, calling, your story retold, things that feel like me). **Where I'm going** (best possible self, ideal day, legacy, letter to your future self).
 
