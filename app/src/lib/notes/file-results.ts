@@ -7,7 +7,7 @@ import {
 } from "@shared/line/index.ts";
 import { isLive, type StoredNote } from "./model.ts";
 
-export const FILE_ASKS = ["split", "intake", "enrich"] as const;
+const FILE_ASKS = ["split", "intake", "enrich"] as const;
 export type FileAsk = (typeof FILE_ASKS)[number];
 
 const INTAKE = "# Intake";

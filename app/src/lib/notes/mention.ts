@@ -68,7 +68,9 @@ export function mentionSuggestions(
   const subjects: Suggestion[] = notes
     .filter(
       (n) =>
-        (kinds === null || kinds.includes(n.type ?? "") || (kinds === SUBJECT_TYPES && isPickable(n))) &&
+        (kinds === null ||
+          kinds.includes(n.type ?? "") ||
+          (kinds === SUBJECT_TYPES && isPickable(n))) &&
         isLive(n) &&
         n.path !== from &&
         matches(n.title, query),

@@ -16,13 +16,13 @@ export const isPrivate = (path: string) => path.startsWith("me/");
 
 const NOT_FILED_INTO = ["profile"];
 
-export function isOpenLens(n: Note): boolean {
+function isOpenLens(n: Note): boolean {
   const slug = /^me\/([a-z]+)\.md$/.exec(n.path)?.[1];
   if (!slug || n.meta.type !== "Lens" || NOT_FILED_INTO.includes(slug)) return false;
   return n.meta.privacy !== "skip";
 }
 
-export const isFileable = (n: Note) => isSubject(n) && (!isPrivate(n.path) || isOpenLens(n));
+const isFileable = (n: Note) => isSubject(n) && (!isPrivate(n.path) || isOpenLens(n));
 
 const MAX_GOALS = 60;
 

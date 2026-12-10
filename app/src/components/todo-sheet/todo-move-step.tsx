@@ -7,10 +7,7 @@ import { copy } from "@/content/index.ts";
 
 export function TodoMoveStep({ todo, finish, show }: TodoStepProps) {
   const notes = useNotes();
-  const items = noteItemsOf(
-    notes ?? [],
-    (n) => isPickable(n) && n.path !== todo.path,
-  );
+  const items = noteItemsOf(notes ?? [], (n) => isPickable(n) && n.path !== todo.path);
   return (
     <SubjectPickerBody
       title={copy.line.pickSubject}
