@@ -154,10 +154,10 @@ ask_helper() {
   if [ -n "$(config_value BRAIN_HELPER_URL)" ] && [ -n "$(config_value BRAIN_HELPER_MODEL)" ]; then ok "Home helper is already set"; return; fi
   if [ "$DRY" = 1 ]; then would "ask about the home helper"; return; fi
   [ -t 0 ] || return 0
-  local answer tag
-  if ! command -v ollama >/dev/null 2>&1; then
+  local answer tag ollama_found=0
+  if command -v ollama >/dev/null 2>&1; then ollama_found=1; fi
+  if [ "$ollama_found" = 0 ]; then
     say "The home helper needs Ollama. It is optional. Get it with: brew install ollama"
-    return 0
   fi
   read -r -p "Turn on the home helper? It needs Ollama and a model on this home server. [y/N] " answer || return 0
   case "$answer" in y|Y|yes|YES) ;; *) return 0 ;; esac
@@ -166,15 +166,19 @@ ask_helper() {
   local kept
   kept="$(grep -v -E '^(BRAIN_HELPER_URL|BRAIN_HELPER_MODEL)=' "$CONFIG/env" || true)"
   { [ -z "$kept" ] || printf '%s\n' "$kept"; printf 'BRAIN_HELPER_URL=%q\nBRAIN_HELPER_MODEL=%q\n' "http://127.0.0.1:11434" "$tag"; } > "$CONFIG/env"
-  read -r -p "Get the model $tag now? It is a large download. [y/N] " pull || pull=""
-  case "$pull" in y|Y|yes|YES)
-    if ollama pull "$tag"; then
-      ok "Home helper model $tag is ready"
-    else
-      say "The model did not download. Run later: ollama pull $tag"
-    fi
-    ;; *) ok "Home helper is on. Run: ollama pull $tag" ;;
-  esac
+  if [ "$ollama_found" = 1 ]; then
+    read -r -p "Get the model $tag now? It is a large download. [y/N] " pull || pull=""
+    case "$pull" in y|Y|yes|YES)
+      if ollama pull "$tag"; then
+        ok "Home helper model $tag is ready"
+      else
+        say "The model did not download. Run later: ollama pull $tag"
+      fi
+      ;; *) ok "Home helper is on. Run: ollama pull $tag" ;;
+    esac
+  else
+    ok "Home helper is on. Run: ollama pull $tag"
+  fi
 }
 
 send_hex_test() {
