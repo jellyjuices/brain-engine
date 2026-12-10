@@ -37,7 +37,7 @@ outcome: [today, date, someday, waiting, keep, drop]
 # Intake: thread states (threads are lines in lens notes), how much to write down per lens, and the lens names.
 thread_status: [open, talked, parked, closed]
 privacy: [full, headline, skip]
-lenses: [now, day, people, values, wellbeing, story, identity, future, profile]
+lenses: [now, day, people, values, wellbeing, story, identity, mindset, future, profile]
 
 # A filed note (anywhere but inbox/) must have these fields.
 filed_required: [title, description]

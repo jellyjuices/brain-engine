@@ -27,6 +27,7 @@ export const LENSES: Lens[] = [
   { slug: "wellbeing", title: "Wellbeing", description: "How my body and head are doing: sleep, energy, stress, moods, what calms me, how I cope.", privacy: "headline", boundary: "How I feel and cope. Appointments go in areas/health.md; training goes in areas/fitness.md." },
   { slug: "story", title: "Story", description: "My life as chapters, with a high point, a turning point and a theme.", privacy: "full", boundary: "Lens only. No area holds this." },
   { slug: "identity", title: "Identity", description: "The parts of who I am that matter day to day, and where they meet.", privacy: "headline", boundary: "Lens only. No area holds this." },
+  { slug: "mindset", title: "Mindset", description: "The thoughts that come up most, what sets them off, and the beliefs I am rewriting.", privacy: "headline", boundary: "Thoughts and beliefs. How the body and mood feel goes in wellbeing. To-dos for change go in areas/sense-of-self.md." },
   { slug: "future", title: "Future", description: "Life going well in 1 and 5 years, and what is in the way.", privacy: "full", boundary: "The picture and what blocks it. Career steps go in areas/career.md; projects go in projects/." },
   { slug: "profile", title: "At a glance", description: "A short summary built from the other lens notes. The owner verifies every line.", privacy: "full", boundary: "Summary only. It links to other notes and repeats nothing at length." },
 ];
@@ -50,7 +51,8 @@ export const STAGES: Stage[] = [
   { n: 8, key: "story", name: "Story", lenses: ["story"] },
   { n: 9, key: "identity", name: "Identity", lenses: ["identity"] },
   { n: 10, key: "future", name: "Future", lenses: ["future"] },
-  { n: 11, key: "synthesis", name: "Synthesis", lenses: ["profile"] },
+  { n: 11, key: "mindset", name: "Mindset", lenses: ["mindset"] },
+  { n: 12, key: "synthesis", name: "Synthesis", lenses: ["profile"] },
 ];
 
 const SETTINGS_PATH = "me/settings.yaml";
@@ -131,7 +133,7 @@ export function stagesDone(meta: Meta): Record<string, string> {
 
 export function markStageDone(root: string, q: string, _by = "claude"): Stage {
   const stage = findStage(q);
-  if (!stage) throw new Error(`unknown stage ${q}. Use a number 0 to 11, a stage name or a lens.`);
+  if (!stage) throw new Error(`unknown stage ${q}. Use a number 0 to ${STAGES.length - 1}, a stage name or a lens.`);
   const meta = readSettings(root);
   writeSettings(root, { ...meta, stages_done: { ...stagesDone(meta), [stage.key]: today() } });
   log(root, `intake stage ${stage.n} (${stage.name}) done`);

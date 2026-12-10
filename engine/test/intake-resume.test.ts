@@ -54,14 +54,14 @@ for (const bad of ["99", "x", "2.5"]) {
   test(`stage ${bad} errors with the valid range`, () => {
     const r = run(fixture(), "intake", "stage", bad);
     assert.notEqual(r.status, 0);
-    assert.match(r.stderr, /0 to 11/);
+    assert.match(r.stderr, /0 to 12/);
   });
 }
 
 test("stage with no n errors with the valid range", () => {
   const r = run(fixture(), "intake", "stage");
   assert.notEqual(r.status, 0);
-  assert.match(r.stderr, /0 to 11/);
+  assert.match(r.stderr, /0 to 12/);
 });
 
 test("thread list caps at 10 and says how many more; --all shows all", () => {
