@@ -1116,6 +1116,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["engine/src/helper/runner.ts", "engine/test/helper-runner.test.ts", "docs/design/jobs-spec.md"]
+    },
+    {
+      "id": 83,
+      "date": "2026-12-10",
+      "by": "Claude Opus (lead, thread)",
+      "area": "Helpers",
+      "decision": "Changes 72 and 82. The helper never puts a raw JSON schema in the prompt: the runner adds no schema text, and the intake summary prompt ends with an example of the answer shape (`shapeRule`), not the schema. Only 429 and 503 from the model server count as down. A 500, 502 or 504 fails the job.",
+      "why": "The model server of the owner has no grammar, so the prompt alone shapes the answer. With the raw schema in the prompt the model copied the schema back: 0 of 7 hand tests were valid, and the queue stood still for an hour. With the example shape, 21 of 21 hand tests on 7 answers were valid and 3 to 4 times faster. A 502 from the door hid an error that could never fix itself, so the job retried with no message.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["engine/src/helper/shape.ts", "engine/src/helper/summary-ask.ts", "engine/src/helper/runner.ts", "engine/test/helper-shape.test.ts", "docs/design/jobs-spec.md"]
     }
   ]
 }

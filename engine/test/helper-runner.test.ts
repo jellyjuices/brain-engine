@@ -45,13 +45,22 @@ test("ask sends only OpenAI chat fields: the cap, no thinking and the schema", a
   assert.deepEqual([value, Object.keys(sent).sort(), sent.max_tokens, sent.response_format.type], [answer, ["max_tokens", "messages", "model", "reasoning_effort", "response_format", "stream", "temperature"], 4000, "json_schema"]);
 });
 
-test("ask puts the schema in the system message, for servers with no response_format", async (t) => {
+test("ask with response_format sends the schema once, and never in the system message", async (t) => {
   const fake = await fakeHelper();
   t.after(fake.close);
   helperOn(fake.url);
   fake.replies.push(good(answer));
   await ask(split);
-  assert.match(fake.seen[0].body.messages[0].content, /^Sort the file\.\n\nAnswer with only one JSON object[^\n]*\n\{"type":"object"/);
+  assert.deepEqual([fake.seen[0].body.messages[0].content, fake.seen[0].body.response_format.json_schema.schema], ["Sort the file.", schema]);
+});
+
+test("a server that refuses response_format gets the kind's own system text, with no schema text added", async (t) => {
+  const fake = await fakeHelper();
+  t.after(fake.close);
+  helperOn(fake.url);
+  fake.replies.push(BAD_REQUEST, good(answer));
+  await ask(split);
+  assert.deepEqual(fake.seen.map((s) => s.body.messages[0].content), ["Sort the file.", "Sort the file."]);
 });
 
 test("a server that refuses response_format with 400 gets the same ask with no format", async (t) => {
@@ -129,7 +138,7 @@ test("a refused connection fails at once as not running", async () => {
   await assert.rejects(ask(split), (e: unknown) => e instanceof HelperError && e.message === "The helper is not running on your home server.");
 });
 
-for (const status of [429, 502, 503, 504]) {
+for (const status of [429, 503]) {
   test(`a model server that answers ${status} counts as not running, so the job waits`, async (t) => {
     const fake = await fakeHelper();
     t.after(fake.close);
@@ -139,13 +148,15 @@ for (const status of [429, 502, 503, 504]) {
   });
 }
 
-test("a model server that answers 500 fails the call as could not answer", async (t) => {
-  const fake = await fakeHelper();
-  t.after(fake.close);
-  helperOn(fake.url);
-  fake.replies.push(notReady(500));
-  await assert.rejects(ask(split), { reason: "refused", status: 500 });
-});
+for (const status of [500, 502, 504]) {
+  test(`a model server that answers ${status} fails the job in the open, with no silent retry`, async (t) => {
+    const fake = await fakeHelper();
+    t.after(fake.close);
+    helperOn(fake.url);
+    fake.replies.push(notReady(status));
+    await assert.rejects(ask(split), { reason: "refused", status });
+  });
+}
 
 test("a redirect from the helper fails the call and is not followed", async (t) => {
   const fake = await fakeHelper();

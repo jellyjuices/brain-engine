@@ -38,7 +38,6 @@ export interface Ask {
 const CHAT = "/v1/chat/completions";
 const WARM_MS = 90_000;
 const JOB_MS = 180_000;
-const JSON_ONLY = "Answer with only one JSON object, with no other text. It must fit this JSON schema:";
 
 let answering = true;
 const noFormat = new Set<string>();
@@ -48,7 +47,7 @@ export function helperAnswering(): boolean {
 }
 
 const SLOW_NAMES = new Set(["TimeoutError", "AbortError"]);
-const NOT_READY = new Set([429, 502, 503, 504]);
+const NOT_READY = new Set([429, 503]);
 
 function fetchFailure(e: unknown): HelperError {
   const err = (e ?? {}) as Error;
@@ -88,7 +87,7 @@ function request(cfg: HelperConfig, a: Ask, withFormat: boolean): object {
   const body = {
     model: cfg.model,
     messages: [
-      { role: "system", content: `${a.system}\n\n${JSON_ONLY}\n${JSON.stringify(a.schema)}` },
+      { role: "system", content: a.system },
       { role: "user", content: a.user },
     ],
     max_tokens: a.maxTokens,

@@ -75,7 +75,7 @@ BRAIN_HELPER_MODEL=<the model name your server knows>
 BRAIN_HELPER_TOKEN=<your token>
 ```
 
-What the helper sends: `model`, `messages`, `max_tokens`, `temperature`, `stream: false`, `reasoning_effort: "none"` and a JSON schema in `response_format`. The schema is also in the system message. A server that answers 400 to `response_format` gets the same request with no `response_format`. The helper checks every answer against the schema and tries once more when it does not fit. Your model server decides when it loads and unloads the model.
+What the helper sends: `model`, `messages`, `max_tokens`, `temperature`, `stream: false`, `reasoning_effort: "none"` and a JSON schema in `response_format`. The prompt shows the model an example of the answer shape. A server that answers 400 to `response_format` gets the same request with no `response_format`. The helper checks every answer against the schema and tries once more when it does not fit. Your model server decides when it loads and unloads the model.
 
 An example setup is in [docs/design/local-models.md](design/local-models.md).
 
