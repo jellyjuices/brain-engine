@@ -20,5 +20,6 @@
 | #   | Step                                                                                                                                 | Size                      | Needs                 |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- | --------------------- |
 | Y3  | `design-mock`: a Plugins part in Settings, each plugin's switch, state and setup sheet                                               | Medium                    | owner checks the mock |
-| Y4  | Engine: the plugin loader and `GET` and `PUT /api/plugins`, read by `setup.sh` and `brain doctor`. The calendar and Hex move onto it | Large, split before brief | none                  |
+| Y4  | **Plugin engine.** In the Qwen queue as `y4a` (loader), `y4b` (state check), `y4c` (`GET` and `PUT /api/plugins`), `y4d` (`brain doctor`)  | Medium each               | none                  |
+| Y4e | **Calendar and Hex on it.** The copy values (feed link, Hex line), the feed answers 404 when the calendar is off, an owner with `CAL_TOKEN` or a Hex address starts with that plugin on, and `setup.sh` reads the same state | Medium                    | Y4                    |
 | Y5  | App: build the Plugins part from the mock                                                                                            | Medium                    | Y3, Y4                |

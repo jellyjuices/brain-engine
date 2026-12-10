@@ -1127,6 +1127,28 @@
       "rank": "high",
       "told_owner": true,
       "links": ["engine/src/helper/shape.ts", "engine/src/helper/summary-ask.ts", "engine/src/helper/runner.ts", "engine/test/helper-shape.test.ts", "docs/design/jobs-spec.md"]
+    },
+    {
+      "id": 84,
+      "date": "2026-12-10",
+      "by": "Claude Opus (lead, project cycle)",
+      "area": "Process",
+      "decision": "A Claude builder runs on Opus, not Sonnet. Qwen stays the first builder.",
+      "why": "The owner asked for Opus from now on.",
+      "rank": "low",
+      "told_owner": true,
+      "links": ["docs/roadmap.md"]
+    },
+    {
+      "id": 85,
+      "date": "2026-12-10",
+      "by": "Claude Opus (lead, project cycle)",
+      "area": "I: Resources, Y: Plugins",
+      "decision": "I7 splits in two: `from` on `POST /api/add` first (I7a), then the app action and the relay path (I7b), which needs a new `from_path` column in the Worker inbox. Y4 splits into loader, state check, routes and doctor (Y4a to Y4d); the calendar and Hex move onto it after (Y4e), and an owner who already has the feed or a Hex address starts with that plugin on.",
+      "why": "Each part fits a Qwen run. The relay column and the start state for an owner who already uses a plugin touch stored data, so they come after the engine parts land and can be checked.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/roadmap/resources.md", "docs/roadmap/plugins.md"]
     }
   ]
 }
