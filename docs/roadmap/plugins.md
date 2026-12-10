@@ -15,13 +15,11 @@
 
 **Limits:** owner words only. Plugin state lives in one place that the engine owns. No secret shows in the app except where the owner copies it on purpose. A plugin never writes to the brain except through `brain serve` routes. Easy setup holds: a new owner gets each plugin as an optional step.
 
-**Now:** the calendar feed is `GET /api/cal.ics`, served outside through the Worker at `/cal/<token>` (`CAL_TOKEN`). Hex sends through `ops/scripts/hex-to-brain.sh`, set up only in `ops/setup.sh`. Settings shows statuses only.
+**Now:** the intent and the words call the calendar and Hex plugins. The calendar feed is `GET /api/cal.ics`, served outside through the Worker at `/cal/<token>` (`CAL_TOKEN`). Hex sends through `ops/scripts/hex-to-brain.sh`, set up only in `ops/setup.sh`. Settings shows statuses only.
 
-| #   | Step                                                                                                                                               | Size                      | Needs                     |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------- |
-| Y1  | Intent: the plugin change in `settings.md`, `system.md`, `voice.md`, and "plugin" in the word list                                                 | Small                     | none                      |
-| Y2  | Spec: `docs/design/plugins-spec.md`, the plugin interface (manifest, setup fields, state check, where custom plugins live, what a plugin may call) | Medium                    | Y1                        |
-| Y3  | `design-mock`: a Plugins part in Settings, each plugin's switch, state and setup sheet                                                             | Medium                    | Y1, owner checks the mock |
-| Y4  | Engine: the plugin loader and `GET` and `PUT /api/plugins`, read by `setup.sh` and `brain doctor`. The calendar and Hex move onto it               | Large, split before brief | Y2                        |
-| Y5  | App: build the Plugins part from the mock                                                                                                          | Medium                    | Y3, Y4                    |
-| Y6  | Words: call the calendar and Hex plugins in setup, help text, `starter/` and the docs                                                              | Small                     | Y1                        |
+| #   | Step                                                                                                                                               | Size                      | Needs                 |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | --------------------- |
+| Y2  | Spec: `docs/design/plugins-spec.md`, the plugin interface (manifest, setup fields, state check, where custom plugins live, what a plugin may call) | Medium                    | none                  |
+| Y3  | `design-mock`: a Plugins part in Settings, each plugin's switch, state and setup sheet                                                             | Medium                    | owner checks the mock |
+| Y4  | Engine: the plugin loader and `GET` and `PUT /api/plugins`, read by `setup.sh` and `brain doctor`. The calendar and Hex move onto it               | Large, split before brief | Y2                    |
+| Y5  | App: build the Plugins part from the mock                                                                                                          | Medium                    | Y3, Y4                |

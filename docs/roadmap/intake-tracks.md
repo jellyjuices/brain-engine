@@ -19,17 +19,16 @@
 
 **Limits:** no new lens for work. Old settings files read unchanged. Owner words only.
 
-**Now:** the starter skill already has the deeper self-track questions and the stance list (landed with the specs). The engine has one stage list (`STAGES` in `engine/src/intake/lenses.ts`) and nine lenses. The owner said yes to a mindset lens (choice B, 2026-12-09). The starter skill also has the second workbook batch as short exercises ([intake-exercises.md](../design/intake-exercises.md)); their mindset lines save to future until N1 lands.
+**Now:** the starter skill already has the deeper self-track questions and the stance list (landed with the specs). The engine has one stage list (`STAGES` in `engine/src/intake/lenses.ts`) and ten lenses, with mindset as stage 11 before the profile. The short exercises ([intake-exercises.md](../design/intake-exercises.md)) save their mindset lines to the mindset lens.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| N1 | Mindset lens. Add `mindset` to `LENSES` (privacy `headline`) and a `mindset` stage to `STAGES` before profile. Add it to `starter/.schema` lens names, `lenses.md` and stages.md. Test status with the new stage and an old settings file. In stages.md, point the short exercises' mindset lines at the new lens | Medium | Ready |
-| N2 | Track value. `track` and `tracks_done` in `me/settings.yaml`. `brain intake track work\|self`. Status shows the track. No value means self | Medium | N1 |
+| N2 | Track value. `track` and `tracks_done` in `me/settings.yaml`. `brain intake track work\|self`. Status shows the track. No value means self | Medium | none |
 | N3 | Work stages. A `track` field on each `STAGES` entry, W1 to W11 with `work-` keys. `findStage` takes `W3` and `work-day`. Status picks the next stage by track | Medium | N2 |
 | N4 | Scoped checks. `brain intake done work-scoped` runs the 7 lines in the work spec. The self check (stages 1 to 7 done or skipped) hands back to work | Medium | N3 |
 | N5 | `--frame work` on `brain intake save`. Starter skill: stage 0 asks the track; add `stages-work.md` from the work spec | Small | N3 |
 | N6a | A new `GET /api/intake/status` route (and so an `intake_status` MCP tool) returns the status with the track | Small | N3 |
 | N6b | The app's intake screen shows the track and its stages. Mock first with `design-mock` | Medium | N6a, owner approves the mock |
-| N7 | Look back. `brain intake save --revisits <line id> --held\|--changed` saves a line linked to an old one. `brain thread add --revisits <line id>` saves a look-back thread. Each lens line keeps its look-back state (last looked at, times held, `settled`). `brain intake related "<answer>" --lens <lens> --json` returns old lines in that lens and about the same subjects, 6 months old or more, for the helper to check for a contradiction or shift. The session file records whether a look back happened, so the next session knows. Test the session caps, `settled`, and that hard lines never come back | Medium | N1 |
+| N7 | Look back. `brain intake save --revisits <line id> --held\|--changed` saves a line linked to an old one. `brain thread add --revisits <line id>` saves a look-back thread. Each lens line keeps its look-back state (last looked at, times held, `settled`). `brain intake related "<answer>" --lens <lens> --json` returns old lines in that lens and about the same subjects, 6 months old or more, for the helper to check for a contradiction or shift. The session file records whether a look back happened, so the next session knows. Test the session caps, `settled`, and that hard lines never come back | Medium | none |
 | N7b | Yearly look back. Status shows "A yearly look back is ready" when lines pass the yearly table in the tracks spec. `brain intake look-back --json` lists look-back threads, then old lines, lens by lens | Small | N7 |
 | N8 | Growth view. A lens note shows a revisiting line under the old one. A view lists every changed pair, newest first. Mock first with `design-mock` | Medium | N7, owner approves the mock |

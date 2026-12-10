@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-09. The map of what is left to build. Each track has one file in [roadmap/](roadmap/) with its "Done when" checks and its steps. Open a track file only when you work on that track. The intent for every part is in [intent/](intent/README.md). When the roadmap and the intent disagree, the intent wins.
+Updated 2026-12-10. The map of what is left to build. Each track has one file in [roadmap/](roadmap/) with its "Done when" checks and its steps. Open a track file only when you work on that track. The intent for every part is in [intent/](intent/README.md). When the roadmap and the intent disagree, the intent wins.
 
 ## Tracks
 
@@ -9,20 +9,20 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 | [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P5, P22                      | Wait on D and E                            |
 | [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5, S7                       | Wait on F and H                            |
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4                           | Waits on C                                 |
-| [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E11, E16                     | E11 waits on U6. E16 waits on I            |
+| [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E11, E16, E17                | E17 ready. E11 waits on U6. E16 on I       |
 | [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I3, I4, I7                   | The I3 mock waits on O                     |
-| [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3, Q4, Q6, Q7, Q9, Q10, Q12 | Q10a queued. The Q3 mock waits on N        |
+| [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q3, Q4, Q6, Q7, Q9, Q10b, Q12 | The Q3 mock waits on N                    |
 | [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X12                          | Waits on P                                 |
 | [U: Screens](roadmap/screens.md)             | Each tab does what its intent says                                                                                              | U1 to U3, U5 to U7           | U2 needs a mock. The rest after I, Q and X |
 | [R: Remote work](roadmap/remote.md)          | Intake and long jobs from any device, no Claude                                                                                 | R1, R3c, R4, R5, R6          | Waits on A and G                           |
-| [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N1 to N8                     | N1 to N7b queued. N6b and N8 need mocks    |
+| [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N2 to N8                     | N2 to N7b queued. N6b and N8 need mocks    |
 | [L: Looks](roadmap/looks.md)                 | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L6 to L10b                   | L6 and L10a wait on J                      |
 | [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M4, M5                       | M4 waits on K                              |
-| [Y: Plugins](roadmap/plugins.md)             | One plugin interface anyone can build on. The calendar and Hex come first, each with a switch and setup in Settings             | Y1 to Y6                     | Y1, Y2 and Y6 queued                       |
+| [Y: Plugins](roadmap/plugins.md)             | One plugin interface anyone can build on. The calendar and Hex come first, each with a switch and setup in Settings             | Y2 to Y5                     | Y2 queued. Y3 needs a mock                 |
 
 ## Next, in order
 
-1. Queued on Qwen (2026-12-09 night): N1 to N5, N6a, N7, N7b, Q10a, Y1, Y2, Y6. The next cycle lands them from `jelly/side`.
+1. Queued on Qwen (2026-12-10): N2 to N5, N6a, N7 (as N7a and N7c), N7b and Y2. E17 needs a look at the cause first. The next cycle lands them from `jelly/side`.
 2. The owner's quick ones: L (deploy, then a 30 s voice check), N and O (the two mocks). Then the Y3 and U2 mocks with `design-mock`.
 3. After N and O: the rest of Q and I. X12 after P. Then U1, U3 and U5. U7 whenever the owner opens it with an agent. R1 after G. R4 after A. Y4 (split first) after Y2, Y5 after the Y3 mock. U6, goals rethought, last. Then V2.
 
