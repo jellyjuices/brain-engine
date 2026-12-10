@@ -16,11 +16,12 @@ export const SUMMARY = {
   todos: [{ text: "Buy cedar boards", when: "someday", into: SHED, check: false, from: "I need to buy cedar boards on Friday." }],
   facts: [{ text: "Alex has the permit forms", into: ALEX, check: false, from: "Alex Sample has the permit forms." }],
   notes: [{ text: "I feel calm when I work on the shed", about: "working on it", into: SHED, check: false, from: "I feel calm when I work on the shed." }],
+  questions: [],
   goal_ideas: [{ text: "Build a cabin", from: "One day I want to build a cabin." }],
   care: false,
 };
 
-export const EMPTY = { todos: [], facts: [], notes: [], goal_ideas: [], care: false };
+export const EMPTY = { todos: [], facts: [], notes: [], questions: [], goal_ideas: [], care: false };
 
 export interface Setup {
   api: Api;

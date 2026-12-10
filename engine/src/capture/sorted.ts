@@ -24,6 +24,7 @@ const filedCache = new Map<string, { key: string; filed: Filed[] }>();
 const NOTE_LINE = /^- (\d{4}-\d{2}-\d{2}) · (.+)$/u;
 const FILED_BY = /^(added to |sorted |moved to )/;
 const LINK_TARGET = /\]\(([^)\s]+)\)/g;
+const HEADS = new Set(["feeling", "open"]);
 
 function describeLine(line: string): SortedLine | null {
   const todo = parseTodoLine(line);
@@ -32,8 +33,9 @@ function describeLine(line: string): SortedLine | null {
   if (!match) return null;
   const parts = match[2].split(SEP).map((p) => p.trim());
   const feeling = parts[0] === "feeling";
-  const text = parts[feeling ? 1 : 0] ?? "";
-  return { line, text, kind: feeling ? "feeling" : "fact", check: parts.slice(feeling ? 2 : 1).includes("check") };
+  const at = HEADS.has(parts[0]) ? 1 : 0;
+  const text = parts[at] ?? "";
+  return { line, text, kind: feeling ? "feeling" : "fact", check: parts.slice(at + 1).includes("check") };
 }
 
 function filedLines(root: string): Filed[] {
@@ -92,7 +94,7 @@ function checked(line: string): string {
   if (todo) return formatTodoLine(updateTodo(todo, { check: undefined }));
   const match = line.match(NOTE_LINE)!;
   const parts = match[2].split(SEP).map((p) => p.trim());
-  const at = parts[0] === "feeling" ? 2 : 1;
+  const at = HEADS.has(parts[0]) ? 2 : 1;
   return `- ${match[1]}${SEP}${[...parts.slice(0, at), ...parts.slice(at).filter((p) => p !== "check")].join(SEP)}`;
 }
 

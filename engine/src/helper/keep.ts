@@ -33,7 +33,7 @@ function checkStill(root: string, job: Job, items: readonly GroupItem[]): void {
   if (items.length && ask && !asksAt(root, job.note).includes(ask)) throw new Error(`This was ${ask === "split" ? "sorted" : "done"} already. Nothing was filed.`);
 }
 
-const countsOf = (items: readonly GroupItem[]) => ({ todos: countOf(items, "todo"), facts: countOf(items, "fact"), notes: countOf(items, "note"), check: items.filter((i) => i.check).length });
+const countsOf = (items: readonly GroupItem[]) => ({ todos: countOf(items, "todo"), facts: countOf(items, "fact"), notes: countOf(items, "note"), questions: countOf(items, "question"), check: items.filter((i) => i.check).length });
 
 const sourceOf = (root: string, job: Job) => (existsSync(join(root, job.note)) ? readNote(root, job.note) : undefined);
 

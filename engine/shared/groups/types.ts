@@ -1,5 +1,5 @@
 export type HelperState = "on" | "off" | "not answering";
-export type GroupItemKind = "todo" | "fact" | "note" | "goal_idea";
+export type GroupItemKind = "todo" | "fact" | "note" | "question" | "goal_idea";
 export type GroupState = "waiting" | "working" | "ready" | "failed";
 
 export interface GroupItem {
@@ -10,6 +10,8 @@ export interface GroupItem {
   subject?: string;
   when?: string;
   about?: string;
+  toward?: string;
+  goal?: string;
   check: boolean;
   from: string;
 }

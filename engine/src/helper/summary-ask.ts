@@ -1,6 +1,6 @@
 import type { SortSubject } from "../../shared/sort/index.ts";
 import type { Schema } from "./guard.ts";
-import { fenced, subjectsBlock } from "./subjects.ts";
+import { fenced, type GoalChoice, subjectsBlock } from "./subjects.ts";
 
 export interface SummaryItem {
   text: string;
@@ -9,12 +9,14 @@ export interface SummaryItem {
   from: string;
   when?: string;
   about?: string;
+  toward?: string;
 }
 
 export interface SummaryReply {
   todos: SummaryItem[];
   facts: SummaryItem[];
   notes: SummaryItem[];
+  questions: SummaryItem[];
   goal_ideas: { text: string; from: string }[];
   care: boolean;
 }
@@ -26,8 +28,8 @@ const filed = (extra: Record<string, unknown>) => list({ text: str, into: str, c
 
 export const SUMMARY_SCHEMA: Schema = {
   type: "object",
-  properties: { todos: filed({ when: str }), facts: filed({}), notes: filed({ about: str }), goal_ideas: list({ text: str, from: str }, ["text", "from"]), care: bool },
-  required: ["todos", "facts", "notes", "goal_ideas", "care"],
+  properties: { todos: filed({ when: str, toward: str }), facts: filed({}), notes: filed({ about: str }), questions: filed({}), goal_ideas: list({ text: str, from: str }, ["text", "from"]), care: bool },
+  required: ["todos", "facts", "notes", "questions", "goal_ideas", "care"],
   additionalProperties: false,
 };
 
@@ -40,8 +42,11 @@ export const SUMMARY_SYSTEM = [
   '- "into" must be a path from the subjects list, written exactly as listed. Use no other path.',
   '- Write "text" in the owner\'s own words, short, on one line.',
   '- "todos" are things the owner says they want or need to do. Give "when" only when the answer gives a day: today, tomorrow, a date as YYYY-MM-DD, or someday.',
+  '- Give a to-do "toward" only when it moves the owner toward a goal in the goals list. Write the goal path exactly as listed.',
   '- "facts" are things to know about a subject.',
   '- "notes" are how the owner feels about or sees a subject, in their words. Give "about" only when the answer says what the feeling is about.',
+  '- "questions" are things the answer leaves open: what the owner is not sure of, has not decided yet, or wants to find out. Write each as one short question in the owner\'s words, in the subject it is about.',
+  '- Look for questions and for to-dos toward a goal as carefully as for plain to-dos and notes.',
   '- "goal_ideas" are things the owner wants to reach over time. They are only ideas.',
   '- When you are not sure where an item goes, pick the best guess (or General) and set "check" to true.',
   '- Set "care" to true only when the answer speaks of hurting themselves or of not wanting to live.',
@@ -51,9 +56,11 @@ export const SUMMARY_SYSTEM = [
   JSON.stringify(SUMMARY_SCHEMA),
 ].join("\n");
 
-const TAGS = ["question", "answer", "subjects"];
+const TAGS = ["question", "answer", "subjects", "goals"];
 
-export function summaryUser(question: string | undefined, answer: string, subjects: readonly SortSubject[]): string {
+const goalsBlock = (goals: readonly GoalChoice[]) => `<goals>\n${goals.map((g) => `${g.path} | ${fenced(g.title, TAGS)}`).join("\n")}\n</goals>`;
+
+export function summaryUser(question: string | undefined, answer: string, subjects: readonly SortSubject[], goals: readonly GoalChoice[] = []): string {
   const asked = question ? `<question>\n${fenced(question, TAGS)}\n</question>\n\n` : "";
-  return `${asked}<answer>\n${fenced(answer, TAGS)}\n</answer>\n\n${subjectsBlock(subjects)}`;
+  return `${asked}<answer>\n${fenced(answer, TAGS)}\n</answer>\n\n${subjectsBlock(subjects)}${goals.length ? `\n\n${goalsBlock(goals)}` : ""}`;
 }

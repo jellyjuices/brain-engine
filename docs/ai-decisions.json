@@ -840,6 +840,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["engine/src/helper/worker.ts", "engine/test/jobs-retry.test.ts", "docs/design/jobs-spec.md"]
+    },
+    {
+      "id": 74,
+      "date": "2026-12-10",
+      "by": "Claude Opus (lead, thread)",
+      "area": "Track N: Intake tracks",
+      "decision": "An intake summary now gives open questions and a goal for each to-do. A kept open question is a note line in its subject, marked with the head word open: `- <date> · open · <question>`. A to-do gets `· toward` only for a goal on the list of goals not done.",
+      "why": "The owner asked for more open questions and goal to-dos from an intake, filed under the subject, marked open. A note line with a head word reuses the feeling line format, so no new section or file is needed.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["engine/src/helper/summary-ask.ts", "engine/src/helper/group-file.ts", "docs/intent/me-and-intake.md"]
     }
   ]
 }

@@ -1,5 +1,10 @@
 import { type SortSubject, subjectsNamed } from "../../shared/sort/index.ts";
-import type { Note } from "../core/notes.ts";
+import { type Note, titleOf } from "../core/notes.ts";
+
+export interface GoalChoice {
+  path: string;
+  title: string;
+}
 import { isSubject } from "../reports/card.ts";
 import { sortSubjects } from "../sort/guess.ts";
 
@@ -7,6 +12,14 @@ const MAX_SUBJECTS = 300;
 const GENERAL = "areas/general.md";
 
 export const isPrivate = (path: string) => path.startsWith("me/");
+
+const MAX_GOALS = 60;
+
+export const goalsFor = (notes: readonly Note[]): GoalChoice[] =>
+  notes
+    .filter((n) => n.path.startsWith("goals/") && n.meta.status !== "done")
+    .slice(0, MAX_GOALS)
+    .map((n) => ({ path: n.path, title: titleOf(n) }));
 
 export const subjectPaths = (notes: readonly Note[]) => notes.filter((n) => isSubject(n) && !isPrivate(n.path)).map((n) => n.path);
 

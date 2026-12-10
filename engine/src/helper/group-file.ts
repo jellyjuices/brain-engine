@@ -19,12 +19,22 @@ export function linkBack(into: string, source: Note): string {
   return `[${oneLine(titleOf(source)).replace(/[[\]]/g, "")}](${posix.relative(posix.dirname(into), source.path)})`;
 }
 
-function todoLine(item: GroupItem, by: string, from?: string): string {
-  return newTodoLine({ text: item.text, by, ...(from && { from }), ...whenPatch(item.when), ...(item.check && { check: true }) });
+function towardLink(into: string, goal: Note | undefined): string[] {
+  return goal ? [linkBack(into, goal)] : [];
+}
+
+function todoLine(item: GroupItem, by: string, from: string | undefined, goal: Note | undefined): string {
+  const toward = towardLink(item.into!, goal);
+  return newTodoLine({ text: item.text, by, ...(from && { from }), ...whenPatch(item.when), ...(item.check && { check: true }), ...(toward.length && { toward }) });
+}
+
+function headOf(item: GroupItem): (string | undefined)[] {
+  if (item.kind === "note") return ["feeling", item.text, item.about && `about ${oneLine(item.about)}`];
+  return item.kind === "question" ? ["open", item.text] : [item.text];
 }
 
 function noteLine(item: GroupItem, by: string, from?: string): string {
-  const head = item.kind === "note" ? ["feeling", item.text, item.about && `about ${oneLine(item.about)}`] : [item.text];
+  const head = headOf(item);
   const parts = [...head, item.check && "check", byToken(by), from && `from ${from}`];
   return `- ${today()}${SEP}${parts.filter(Boolean).join(SEP)}`;
 }
@@ -36,7 +46,7 @@ export function filedItems(notes: readonly Note[], items: readonly GroupItem[], 
     const into = item.into!;
     const from = source && !isPrivate(source.path) ? linkBack(into, source) : undefined;
     const body = bodies.get(into) ?? byPath.get(into)!.body;
-    const added = item.kind === "todo" ? appendToSection(body, LOOPS_HEADING, todoLine(item, oneLine(by), from)) : appendToSection(body, NOTES_HEADING, noteLine(item, by, from));
+    const added = item.kind === "todo" ? appendToSection(body, LOOPS_HEADING, todoLine(item, oneLine(by), from, item.toward ? byPath.get(item.toward) : undefined)) : appendToSection(body, NOTES_HEADING, noteLine(item, by, from));
     bodies.set(into, added);
   }
   return [...bodies].map(([path, body]) => ({ path, text: dump(byPath.get(path)!.meta, body) }));

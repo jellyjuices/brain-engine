@@ -29,6 +29,7 @@ const SECTION_OF: Record<GroupItemKind, Section> = {
   todo: "todo",
   fact: "note",
   note: "note",
+  question: "note",
   goal_idea: "goal",
 };
 
