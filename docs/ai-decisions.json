@@ -763,6 +763,50 @@
         "starter/.claude/skills/intake/stages.md",
         "starter/resources/values-list.md"
       ]
+    },
+    {
+      "id": 67,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, project cycle)",
+      "area": "N: Intake tracks",
+      "decision": "Look backs get a line id and a state file. A lens line's id is the first 8 hex characters of the sha1 of the line. Each line's look-back state (last looked, times held, settled) and the dates of sessions with a look back live in `.brain/look-back.json`, never in the lens note.",
+      "why": "The spec says the old line never changes, so the state cannot sit on the line. A hash needs no new field in the notes, and the lines are never edited.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/roadmap/intake-tracks.md", "docs/design/intake-tracks.md"]
+    },
+    {
+      "id": 68,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, project cycle)",
+      "area": "N: Intake tracks",
+      "decision": "The mindset stage is self stage 11 and synthesis moves to 12. Work stages are W1 to W11 with `work-` keys, in a new `engine/src/intake/stages.ts`. The work scoped check counts lens lines marked `· work` and project to-dos; two of its seven lines only the owner can answer.",
+      "why": "Stage done state is keyed by name, so old settings still read. Moving the stages out keeps lenses.ts under 200 lines.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/roadmap/intake-tracks.md"]
+    },
+    {
+      "id": 69,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, project cycle)",
+      "area": "Y: Plugins",
+      "decision": "The plugins spec brief sets where plugins live: built-in ones in `engine/src/plugins/<name>/`, custom ones in `~/.config/brain/plugins/<name>/plugin.json`, and every plugin's on or off state and setup values in one engine-owned `~/.config/brain/plugins.json`. Secrets stay in their own files.",
+      "why": "Deploy values already live in `~/.config/brain/`, so plugin state goes there too, and the repo holds no owner data. The owner can change this in the spec review before Y4.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/roadmap/plugins.md"]
+    },
+    {
+      "id": 70,
+      "date": "2026-12-09",
+      "by": "Claude Opus (lead, project cycle)",
+      "area": "Q: Ask the brain",
+      "decision": "The Timeline summary (Q10a) starts with `POST /api/changes/answer` and reuses the ask answer slot, so `GET /api/ask/answer` reads it. There is no second read route. Q10 is split: Q10a engine now, Q10b app after Q6.",
+      "why": "One slot means one helper answer at a time, which the home helper needs anyway. It also keeps the code to one guard.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/roadmap/query.md", "engine/src/interface/routes/ask-answer.ts"]
     }
   ]
 }
