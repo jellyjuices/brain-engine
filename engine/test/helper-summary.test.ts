@@ -81,11 +81,11 @@ test("a full answer whose line shares no words with the start of its raw talk se
   assert.equal(userPrompt(fake).split("\n\n<subjects>")[0], "<answer>\nBusy weeks lately.\n</answer>");
 });
 
-test("an item aimed at a private note or off the subject list is left out and counted", async (t) => {
+test("an item aimed at the profile lens or off the subject list is left out and counted", async (t) => {
   const { api, fake } = await helperApi(t);
   askAbout(api.root, "now", "full");
   await saveAnswer(api);
-  const aimed = { ...EMPTY, todos: [{ ...SUMMARY.todos[0], into: LENS }], facts: [{ ...SUMMARY.facts[0], into: "people/jordan-sample.md" }] };
+  const aimed = { ...EMPTY, todos: [{ ...SUMMARY.todos[0], into: "me/profile.md" }], facts: [{ ...SUMMARY.facts[0], into: "people/jordan-sample.md" }] };
   fake.replies.push(good(aimed));
   await runJobs(api.root);
   const [job] = listJobs(api.root);

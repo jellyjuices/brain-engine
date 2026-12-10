@@ -4,7 +4,7 @@ import { SearchList, type SearchItem } from "@/components/search-list/search-lis
 import { openSheet } from "@/components/sheet/open-sheet.tsx";
 import { SheetHead } from "@/components/sheet/sheet-head.tsx";
 import { typeLook } from "@/lib/notes/kinds.ts";
-import { SUBJECT_TYPES } from "@/lib/notes/types.ts";
+import { isPickable } from "@/lib/notes/types.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
 import { noteItems } from "./picker-sheet.tsx";
@@ -73,7 +73,7 @@ export async function pickSortSubject(
   title: string,
   fresh: NewSubject[] = [],
 ): Promise<SubjectPick | null> {
-  const items = await noteItems((n) => SUBJECT_TYPES.includes(n.type ?? ""));
+  const items = await noteItems(isPickable);
   return openSheet<SubjectPick>(title, (finish) => (
     <SubjectPickerBody title={title} items={items} fresh={fresh} onPick={finish} />
   ));

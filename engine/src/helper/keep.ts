@@ -19,12 +19,12 @@ export interface Kept {
 export type Moves = Readonly<Record<string, string>>;
 
 function checkInto(notes: readonly Note[], items: readonly GroupItem[], source: string): void {
-  const shut = items.find((i) => isPrivate(i.into!));
+  const shut = items.find((i) => isPrivate(i.into!) && !subjectPaths(notes).includes(i.into!));
   if (shut) throw new Error(`A helper never files into ${shut.into}. Nothing was filed.`);
   const gone = items.find((i) => !notes.some((n) => n.path === i.into));
   if (gone) throw new Error(`${gone.into} is gone. Nothing was filed.`);
   const subjects = new Set(subjectPaths(notes));
-  const odd = items.find((i) => !subjects.has(i.into!) || i.into === source);
+  const odd = items.find((i) => !subjects.has(i.into!) || (i.into === source && !isPrivate(source)));
   if (odd) throw new Error(`${odd.into} is not a subject. Nothing was filed.`);
 }
 

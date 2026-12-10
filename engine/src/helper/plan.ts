@@ -22,6 +22,7 @@ function writable(path: string): boolean {
   const parts = path.split("/");
   if (parts.length < 2 || !path.endsWith(".md")) return false;
   if (parts.some((p) => !p || p.startsWith(".") || p.includes("\\") || p.includes("\0"))) return false;
+  if (/^me\/(?!profile\.md$)[a-z]+\.md$/.test(path)) return true;
   return NOTE_DIRS.includes(parts[0]) && !CLOSED.has(parts[0]);
 }
 

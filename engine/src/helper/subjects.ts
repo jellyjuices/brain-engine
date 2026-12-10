@@ -10,9 +10,19 @@ import { sortSubjects } from "../sort/guess.ts";
 
 const MAX_SUBJECTS = 300;
 const GENERAL = "areas/general.md";
-const BROAD = ["Area", "Topic", "Project", "Thing", "Group"];
+const BROAD = ["Area", "Topic", "Project", "Thing", "Group", "Lens"];
 
 export const isPrivate = (path: string) => path.startsWith("me/");
+
+const NOT_FILED_INTO = ["profile"];
+
+export function isOpenLens(n: Note): boolean {
+  const slug = /^me\/([a-z]+)\.md$/.exec(n.path)?.[1];
+  if (!slug || n.meta.type !== "Lens" || NOT_FILED_INTO.includes(slug)) return false;
+  return n.meta.privacy !== "skip";
+}
+
+export const isFileable = (n: Note) => isSubject(n) && (!isPrivate(n.path) || isOpenLens(n));
 
 const MAX_GOALS = 60;
 
@@ -22,7 +32,7 @@ export const goalsFor = (notes: readonly Note[]): GoalChoice[] =>
     .slice(0, MAX_GOALS)
     .map((n) => ({ path: n.path, title: titleOf(n) }));
 
-export const subjectPaths = (notes: readonly Note[]) => notes.filter((n) => isSubject(n) && !isPrivate(n.path)).map((n) => n.path);
+export const subjectPaths = (notes: readonly Note[]) => notes.filter(isFileable).map((n) => n.path);
 
 function openSubjects(notes: readonly Note[], except?: string): SortSubject[] {
   const real = new Set(subjectPaths(notes));

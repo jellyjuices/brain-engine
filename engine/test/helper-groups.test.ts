@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { good, helperOn, MODEL } from "./helper-fake.ts";
 import { listJobs } from "../src/helper/store.ts";
 import { readNote } from "../src/core/files.ts";
+import { setLensPrivacy } from "../src/intake/lenses.ts";
 import { readLog } from "../src/core/log.ts";
 import { today } from "../src/core/notes.ts";
 import { TOOLS } from "../src/interface/mcp/tools.ts";
@@ -115,6 +116,22 @@ test("keep twice on one group is 409 the second time", async (t) => {
   await keep(api, { id: group.id, keep: [] });
   const again = await keep(api, { id: group.id, keep: [] });
   assert.deepEqual([again.status, again.data.error], [409, "This group is done already."]);
+});
+
+test("keep files a fact into the lens it came from, and refuses a lens set to skip", async (t) => {
+  const { api } = await helperApi(t);
+  askAbout(api.root, "now", "full");
+  await saveAnswer(api);
+  const item = { id: "c0ffee01", kind: "fact" as const, text: "Feels calm on Sundays", into: LENS, check: false, from: "calm" };
+  const job = seedJob(api.root, { state: "done", tries: 1, by: MODEL, items: [item] });
+  const r = await keep(api, { id: job.id, keep: [item.id] });
+  assert.deepEqual([r.status, r.data.error, !!lineWith(api.root, LENS, "Feels calm on Sundays")], [200, undefined, true]);
+  askAbout(api.root, "day", "full");
+  const hidden = { ...item, id: "c0ffee02", into: "me/day.md" };
+  const other = seedJob(api.root, { id: "a1b2c3d5", state: "done", tries: 1, by: MODEL, items: [hidden] });
+  setLensPrivacy(api.root, "day", "skip");
+  const refused = await keep(api, { id: other.id, keep: [hidden.id] });
+  assert.deepEqual([refused.status, refused.data.error], [400, "A helper never files into me/day.md. Nothing was filed."]);
 });
 
 test("keep refuses an item aimed at me/ and leaves the group open", async (t) => {

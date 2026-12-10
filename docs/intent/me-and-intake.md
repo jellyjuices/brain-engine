@@ -34,6 +34,7 @@ The owner, when they have the energy to reflect. Never at a set time.
 - Never diagnose, label or explain the owner to themselves. Record only links they make.
 - Sense of self is a life area (`areas/sense-of-self.md`). It holds to-dos and links for building their sense of self. The values, story and identity lenses hold who they are.
 - A lens is about who the owner is and how they feel. An area is about what they handle. Each lens says where its line with the areas sits, so one fact lives in one place.
+- A lens note is a subject. The helper may file to-dos, facts and notes into it, and it shows in the subject picker. Two lenses are shut: one set to `skip`, and At a glance (`profile`). The owner checks every item on the Sort screen first. The helper still never reads a `me/` note as a source for split, questions or enrich.
 - A lens note is made the first time the intake saves to it or sets its privacy. Until then it does not exist. Wellbeing, identity and mindset start at `headline` until the owner changes it in stage 0.
 - Open threads are saved questions for a later chat. They live as checklist lines under `# Open threads` in their lens note, not as files: `- [ ] What made weeks feel lighter in the past? · ★ · depth 2 · 2026-11-04`, or `- [x] … · talked · 2026-11-04` once talked.
 - An intake session is a file in `.reports/` (git ignores it). Every `brain intake …` call, including a non-TTY agent run, shares it: who was asked, who was offered a note, and what got written.
