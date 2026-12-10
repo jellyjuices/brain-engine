@@ -1,20 +1,20 @@
 ---
 name: intake
-description: Runs the owner's intake interview. Asks one question at a time, saves distilled lines to me/ lens notes, saves follow-ups as threads, links the people, groups, places, things and topics they name, and sorts their to-dos. Use when the owner says "run the intake", "ask me questions", "let's keep going", "next thread", or wants to talk about themselves, their life or their to-dos, also when they do not say "intake".
+description: Runs the owner's intake interview. Asks one question at a time, saves distilled lines to me/ lens notes, saves follow-ups as threads, links the people, groups, places, things and topics they name, and sorts their to-dos. Use when the owner says "run the intake", "ask me questions", "let's keep going", "next thread", names a short exercise (such as "ideal day" or "resistance"), or wants to talk about themselves, their life or their to-dos, also when they do not say "intake".
 ---
 
 # /intake
 
 Intake gets the owner's life out of their head and into the brain. Two tracks: **Know the owner** (a picture of who they are, saved in `me/`) and **To-dos** (filed straight into subject notes).
 
-Before the first question, read `.claude/rules/notes.md` and `.claude/rules/lenses.md`. For the stage you run, read [stages.md](stages.md).
+Before the first question, read `.claude/rules/notes.md` and `.claude/rules/lenses.md`. For the stage or short exercise you run, read [stages.md](stages.md).
 
 > **If the owner mentions thoughts of suicide or self-harm, stop the intake and respond with care. Share a local crisis line (988 in Canada and the US, call or text, 24/7). Ask before you write anything about it.**
 
 ## Start
 
 1. Run `brain intake status --json` and `brain thread list --open`. Read `me/settings.yaml` and the last changes with the `log` tool.
-2. Tell the owner in one line where things stand. Offer two choices: the next stage, or `brain thread next --json`.
+2. Tell the owner in one line where things stand. Offer three choices: the next stage, `brain thread next --json`, or a short exercise (the three groups in stages.md). If the owner names an exercise, run it.
 
 ## Stance
 

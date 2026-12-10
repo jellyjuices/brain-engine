@@ -19,6 +19,8 @@
 7. Goals and decisions use what the brain knows about them.
 8. The first intake asks the owner to start with their work or with themselves. Each track runs until it is scoped, then moves to the other. Both use the same exercises, framed two ways. Specs: [intake-tracks.md](../design/intake-tracks.md), [intake-work-track.md](../design/intake-work-track.md).
 9. The owner sees how they changed. An old answer comes back next to a new one, spaced so that settled answers rarely return and most of each session is new ground. The old answer is never edited.
+10. The owner can start a short exercise any time, apart from the stages, in three groups: how I think, who I am and where I'm going. Examples: a resistance compass, reminders for a hard day, an ideal day next to the real one, a letter to their future self. Each saves to the same lenses as the stages. The intake splits into four layers: track, stage, area check-in and short exercise. Spec: [intake-exercises.md](../design/intake-exercises.md).
+11. The values stage finds values in more ways than moments: what brings joy and how often, deal breakers, role models, and the compliments and criticism that stayed. The owner picks 5 to 10 values and ranks a top 3. The future stage adds the vision: a dream and why it matters, what they would let go of, the people in it, and 3 and 10 years out. The top values, calling and dream are what goals and decisions get held up against (aim 7).
 
 ## User
 
@@ -26,13 +28,13 @@ The owner, when they have the energy to reflect. Never at a set time.
 
 ## Constraints
 
-- Lenses: now, day, people, values, wellbeing, story, identity, future, profile. One note each in `me/`.
+- Lenses: now, day, people, values, wellbeing, story, identity, future, mindset, profile. One note each in `me/`. Mindset holds the thoughts that come up most, what sets them off, beliefs being rewritten, what the owner resists and the chances they find in a challenge.
 - Lens writes apply the privacy level in `me/settings.yaml`.
 - Raw talks live in `sources/intake/` and are never edited.
 - Never diagnose, label or explain the owner to themselves. Record only links they make.
 - Sense of self is a life area (`areas/sense-of-self.md`). It holds to-dos and links for building their sense of self. The values, story and identity lenses hold who they are.
 - A lens is about who the owner is and how they feel. An area is about what they handle. Each lens says where its line with the areas sits, so one fact lives in one place.
-- A lens note is made the first time the intake saves to it or sets its privacy. Until then it does not exist. Wellbeing and identity start at `headline` until the owner changes it in stage 0.
+- A lens note is made the first time the intake saves to it or sets its privacy. Until then it does not exist. Wellbeing, identity and mindset start at `headline` until the owner changes it in stage 0.
 - Open threads are saved questions for a later chat. They live as checklist lines under `# Open threads` in their lens note, not as files: `- [ ] What made weeks feel lighter in the past? · ★ · depth 2 · 2026-11-04`, or `- [x] … · talked · 2026-11-04` once talked.
 - An intake session is a file in `.reports/` (git ignores it). Every `brain intake …` call, including a non-TTY agent run, shares it: who was asked, who was offered a note, and what got written.
 - A subject gets its note when the owner answers, because it then has its own facts. A skipped question writes nothing.
@@ -41,10 +43,11 @@ The owner, when they have the energy to reflect. Never at a set time.
 - In the app, an answer saves when the owner taps Next. There is no step to check or fix its short line.
 - With the home helper on, each saved answer works like a journal entry ([helpers.md](helpers.md) aim 2). It shows as one row in Inbox, with a loading state while the helper reads it. When the helper is done, a tap on the row opens the same check screen as a journal entry: what was found in it (to-dos, facts, notes and goal ideas, each with its subject). The owner keeps or removes each item, then confirms. Only kept items are filed, each marked `· by <model>`. Nothing from an answer files itself. Answers saved before the helper was on can be sent to the helper in one tap, from a row in Inbox. With the helper off, answers wait for a Claude chat, as now, and do not show in Inbox. Screens: [found-check-spec.md](../design/found-check-spec.md).
 - No daily prompts or nags.
+- Reminders for a hard day are the owner's own words, built from their values and the compliments that stayed with them. They open only when the owner asks. The helper never writes a reminder, a reframe or a chance for them. If the owner is stuck, it gives the shape, never the words.
 - Feelings about the owner themselves go in a lens.
 - A feeling that names a subject goes in that subject only, in the owner's phrases, grouped by what it is about (see [brain.md](brain.md)).
 - If the owner mentions self-harm, stop and share 9-8-8. In the app, the device checks the words as soon as an intake answer or a journal entry is saved, even with no signal, and shows the 9-8-8 screen at once. If the home server finds it later, the screen shows then. The save still happens. The owner can turn the 9-8-8 screen off in Settings. It is on by default, and each device keeps its own choice. With it off, the app shows no 9-8-8 screen and no 9-8-8 line.
 
 ## Open questions
 
-1. Does mindset (thoughts, triggers, reframes) get its own lens, as the tracks spec proposes?
+None now. Mindset gets its own lens (owner, 2026-12-09).

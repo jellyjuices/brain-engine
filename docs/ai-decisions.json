@@ -748,6 +748,21 @@
       "rank": "low",
       "told_owner": false,
       "links": ["app/src/components/add-panel/add-draft.ts"]
+    },
+    {
+      "id": 66,
+      "date": "2026-12-09",
+      "by": "Claude Opus (intake thinking partner)",
+      "area": "N: Intake tracks",
+      "decision": "The second and third workbook batches live in a new spec, `docs/design/intake-exercises.md`, as deeper values and vision branches and twelve short exercises the owner can start any time. The values pick grows from 5 to 5 to 10 with a ranked top 3, and the values list grows from 30 to 42 words. Until the mindset lens lands, its lines save to future.",
+      "why": "The owner asked to strengthen the intake without removing anything. A separate spec keeps intake-tracks.md from growing, and more batches are coming.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "docs/design/intake-exercises.md",
+        "starter/.claude/skills/intake/stages.md",
+        "starter/resources/values-list.md"
+      ]
     }
   ]
 }

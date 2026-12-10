@@ -17,7 +17,7 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 | [H: Easy setup](roadmap/setup.md)            | A new owner pulls the repo and it sets itself up, with little tech knowledge                                                    | H10                 | H10 waits on the owner                  |
 | [U: Screens](roadmap/screens.md)             | Each tab does what its intent says                                                                                              | U1 to U7            | After I, Q and X                        |
 | [R: Remote work](roadmap/remote.md)          | Intake and long jobs from any device, no Claude                                                                                 | R1, R3c, R4, R5, R6 | Waits on A and G                        |
-| [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N1 to N8            | Waits on B                              |
+| [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N1 to N8            | Ready: N1 (owner said yes to mindset)   |
 | [L: Looks](roadmap/looks.md)                 | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L6 to L10b          | L6 and L10a wait on J                   |
 | [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M4, M5              | M4 waits on K                           |
 
@@ -26,7 +26,7 @@ Updated 2026-12-09. The map of what is left to build. Each track has one file in
 1. Nothing is sent. The owner deploys the Worker for W8 and records 30 s of voice to check it. H10 waits on the owner: `.claude/settings.json` blocks agent edits to `ops/go-live.sh`.
 2. The owner checks the mocks in Storybook: Mocks/Ask (Q3, round 2), Mocks/Resource A2 (I3, round 2). Then the rest of I and Q.
 3. X12 when the owner has real keys. Then U1 to U5. U7, edit rethought, whenever the owner opens it with an agent. R1 on the owner's go. R4 after owner task A.
-4. N, after the owner answers B. U6, goals rethought, last. Then V2.
+4. N, starting with N1. U6, goals rethought, last. Then V2.
 
 H and L run alongside the rest. L3 and L4 make no change on screen.
 
@@ -35,7 +35,6 @@ H and L run alongside the rest. L3 and L4 make no change on screen.
 | #   | Task or choice                                                                                                                                                                                        | Unblocks          |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
 | A   | Local model setup: another agent builds it. When it is done, give the harness and model details                                                                                                       | R4, R3c           |
-| B   | Mindset gets its own lens: yes or no ([me-and-intake.md](intent/me-and-intake.md) open question 1)                                                                                                    | N1, then all of N |
 | C   | Old tags (frontmatter `tags:`): read them as tags, or rewrite them once with `brain migrate`                                                                                                          | T4                |
 | D   | Say where a note can go when it moves                                                                                                                                                                 | P22               |
 | E   | List what looks off on a small screen                                                                                                                                                                 | P5                |

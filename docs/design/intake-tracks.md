@@ -134,6 +134,8 @@ A reframe in the mindset lens comes back as: "On <date> you wrote '<reframe>'. H
 
 Each exercise joins an existing stage as a branch. Counts from the workbook (8 people, 8 moments) are a ceiling, not a target. Stop when two answers add nothing new.
 
+The second and third workbook batches (deeper values, the vision in stage 10, and twelve short exercises) are in [intake-exercises.md](intake-exercises.md).
+
 | Workbook exercise | Stage | Lens | How the helper asks |
 | --- | --- | --- | --- |
 | Life now, in brief | 2 Now | now | "If you wrote a short overview of your life right now, what would you put in it?" |

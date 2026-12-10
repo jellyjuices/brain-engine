@@ -19,11 +19,11 @@
 
 **Limits:** no new lens for work. Old settings files read unchanged. Owner words only.
 
-**Now:** the starter skill already has the deeper self-track questions and the stance list (landed with the specs). The engine has one stage list (`STAGES` in `engine/src/intake/lenses.ts`) and nine lenses.
+**Now:** the starter skill already has the deeper self-track questions and the stance list (landed with the specs). The engine has one stage list (`STAGES` in `engine/src/intake/lenses.ts`) and nine lenses. The owner said yes to a mindset lens (choice B, 2026-12-09). The starter skill also has the second workbook batch as short exercises ([intake-exercises.md](../design/intake-exercises.md)); their mindset lines save to future until N1 lands.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |
-| N1 | Mindset lens. Add `mindset` to `LENSES` (privacy `headline`) and a `mindset` stage to `STAGES` before profile. Add it to `starter/.schema` lens names, `lenses.md` and stages.md. Test status with the new stage and an old settings file | Medium | owner choice B |
+| N1 | Mindset lens. Add `mindset` to `LENSES` (privacy `headline`) and a `mindset` stage to `STAGES` before profile. Add it to `starter/.schema` lens names, `lenses.md` and stages.md. Test status with the new stage and an old settings file. In stages.md, point the short exercises' mindset lines at the new lens | Medium | Ready |
 | N2 | Track value. `track` and `tracks_done` in `me/settings.yaml`. `brain intake track work\|self`. Status shows the track. No value means self | Medium | N1 |
 | N3 | Work stages. A `track` field on each `STAGES` entry, W1 to W11 with `work-` keys. `findStage` takes `W3` and `work-day`. Status picks the next stage by track | Medium | N2 |
 | N4 | Scoped checks. `brain intake done work-scoped` runs the 7 lines in the work spec. The self check (stages 1 to 7 done or skipped) hands back to work | Medium | N3 |
