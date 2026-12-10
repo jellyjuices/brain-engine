@@ -10,9 +10,7 @@
       "why": "Smaller briefs pass on the first Qwen try.",
       "rank": "low",
       "told_owner": true,
-      "links": [
-        "docs/roadmap/tags.md"
-      ]
+      "links": ["docs/roadmap/tags.md"]
     },
     {
       "id": 5,
@@ -23,9 +21,7 @@
       "why": "A docs check found the code covers them. Git keeps the history.",
       "rank": "medium",
       "told_owner": true,
-      "links": [
-        "docs/design/"
-      ]
+      "links": ["docs/design/"]
     },
     {
       "id": 6,
@@ -36,9 +32,7 @@
       "why": "A retried request must never file the same bits twice.",
       "rank": "medium",
       "told_owner": true,
-      "links": [
-        "engine/src/capture/journal.ts"
-      ]
+      "links": ["engine/src/capture/journal.ts"]
     },
     {
       "id": 7,
@@ -66,10 +60,7 @@
       "why": "Thoughts, triggers and reframes are too big for wellbeing and are one fact for work and life.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "docs/design/intake-tracks.md",
-        "docs/roadmap/intake-tracks.md"
-      ]
+      "links": ["docs/design/intake-tracks.md", "docs/roadmap/intake-tracks.md"]
     },
     {
       "id": 9,
@@ -80,10 +71,7 @@
       "why": "The two tracks keep separate progress, and a brain with no track value still runs the self track.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "docs/design/intake-work-track.md",
-        "docs/roadmap/intake-tracks.md"
-      ]
+      "links": ["docs/design/intake-work-track.md", "docs/roadmap/intake-tracks.md"]
     },
     {
       "id": 10,
@@ -94,9 +82,7 @@
       "why": "A value, fear or person is one fact at work or at home. A work lens would give it two homes.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "docs/design/intake-work-track.md"
-      ]
+      "links": ["docs/design/intake-work-track.md"]
     },
     {
       "id": 11,
@@ -107,10 +93,7 @@
       "why": "The owner set this rule. It keeps work facts in one home and keeps people notes for people.",
       "rank": "medium",
       "told_owner": true,
-      "links": [
-        "starter/.claude/rules/notes.md",
-        "docs/design/intake-work-track.md"
-      ]
+      "links": ["starter/.claude/rules/notes.md", "docs/design/intake-work-track.md"]
     },
     {
       "id": 12,
@@ -151,10 +134,7 @@
       "why": "The same rules lived in six or more places and five of them disagreed (gate names, merge approval, builder model, decisions file name, version bumps).",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        ".claude/CLAUDE.md",
-        "AGENTS.md"
-      ]
+      "links": [".claude/CLAUDE.md", "AGENTS.md"]
     },
     {
       "id": 15,
@@ -165,9 +145,7 @@
       "why": "Steps now commit on their own branches and merge per batch. A bump on each branch would clash at every merge.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "AGENTS.md"
-      ]
+      "links": ["AGENTS.md"]
     },
     {
       "id": 16,
@@ -178,10 +156,7 @@
       "why": "Owner questions sat in nine step cells and one loose file, and three files stated the same process with small differences.",
       "rank": "low",
       "told_owner": false,
-      "links": [
-        "docs/roadmap.md",
-        ".claude/skills/roadmap/SKILL.md"
-      ]
+      "links": ["docs/roadmap.md", ".claude/skills/roadmap/SKILL.md"]
     },
     {
       "id": 17,
@@ -192,10 +167,7 @@
       "why": "helpers.md disagreed with add.md, README constraint 3 and the add route. The two word lists disagreed.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "docs/intent/helpers.md",
-        "docs/intent/README.md"
-      ]
+      "links": ["docs/intent/helpers.md", "docs/intent/README.md"]
     },
     {
       "id": 18,
@@ -206,10 +178,7 @@
       "why": "Each owner runs their own copy, so the look belongs to the brain and its git history. Run-time variables let Settings change the look at once with no rebuild.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "docs/design/brand/looks-spec.md",
-        "docs/roadmap/looks.md"
-      ]
+      "links": ["docs/design/brand/looks-spec.md", "docs/roadmap/looks.md"]
     },
     {
       "id": 19,
@@ -220,10 +189,7 @@
       "why": "The owner asked for brains that look different per owner, with a setup quiz. The intent must change before the code.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "docs/intent/settings.md",
-        "docs/roadmap.md"
-      ]
+      "links": ["docs/intent/settings.md", "docs/roadmap.md"]
     },
     {
       "id": 20,
@@ -234,10 +200,7 @@
       "why": "Today 14 roles name seafoam and five parts name a shape, so a new look would touch many files. With roles, a look is data only.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "docs/design/brand/looks-spec.md",
-        "app/tokens/semantic.ts"
-      ]
+      "links": ["docs/design/brand/looks-spec.md", "app/tokens/semantic.ts"]
     },
     {
       "id": 21,
@@ -248,10 +211,7 @@
       "why": "The owner wants harder and softer versions of the shapes and no redesign of the app. Fixed polygons cannot change softness, and the old looks changed too much.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "docs/design/brand/lab/shape-gen.ts",
-        "docs/design/brand/looks-spec.md"
-      ]
+      "links": ["docs/design/brand/lab/shape-gen.ts", "docs/design/brand/looks-spec.md"]
     },
     {
       "id": 22,
@@ -262,10 +222,7 @@
       "why": "The owner said the setup flow is a one-time helper and always desktop. setup.sh already asks the folder, phone and helper questions, so the page takes over those and adds the look.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "docs/design/brand/setup-helper.html",
-        "docs/roadmap/looks.md"
-      ]
+      "links": ["docs/design/brand/setup-helper.html", "docs/roadmap/looks.md"]
     },
     {
       "id": 23,
@@ -276,10 +233,7 @@
       "why": "The owner asked for a personality test like the Pokémon one, not questions about colours or shapes. Points as data keep a later change to one file.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "docs/design/brand/setup-helper-spec.md",
-        "docs/design/brand/setup-helper.html"
-      ]
+      "links": ["docs/design/brand/setup-helper-spec.md", "docs/design/brand/setup-helper.html"]
     },
     {
       "id": 24,
@@ -290,10 +244,7 @@
       "why": "The owner asked for a folder picker. A browser page cannot read a real folder path, so the local server opens the dialog for it.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "docs/design/brand/setup-helper-spec.md",
-        "docs/roadmap/looks.md"
-      ]
+      "links": ["docs/design/brand/setup-helper-spec.md", "docs/roadmap/looks.md"]
     },
     {
       "id": 25,
@@ -304,9 +255,7 @@
       "why": "The owner wants intake through an MCP app, not a local model, on a private tunnel that shares the Cloudflare setup. A separate host lets Access guard the door without changing how the app reaches the home server.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "docs/design/brand/setup-helper-spec.md"
-      ]
+      "links": ["docs/design/brand/setup-helper-spec.md"]
     },
     {
       "id": 26,
@@ -317,10 +266,7 @@
       "why": "The server read no body on DELETE, so the links flag could never arrive. A DELETE with no body still reads as {}, so a plain delete works as before.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "engine/src/interface/server.ts",
-        "engine/src/interface/routes/notes.ts"
-      ]
+      "links": ["engine/src/interface/server.ts", "engine/src/interface/routes/notes.ts"]
     },
     {
       "id": 27,
@@ -331,10 +277,7 @@
       "why": "Cloudflare documents Managed OAuth for self-hosted MCP servers, but some MCP apps still fail the OAuth step, so a fallback is needed. One tunnel keeps the setup to one Cloudflare part.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "docs/roadmap/door.md",
-        "docs/design/brand/setup-helper-spec.md"
-      ]
+      "links": ["docs/roadmap/door.md", "docs/design/brand/setup-helper-spec.md"]
     },
     {
       "id": 28,
@@ -345,9 +288,7 @@
       "why": "The looks lab is a mock build, not app code. Its unused files and complex functions failed the full gate and blocked the push.",
       "rank": "low",
       "told_owner": false,
-      "links": [
-        ".fallowrc.json"
-      ]
+      "links": [".fallowrc.json"]
     },
     {
       "id": 29,
@@ -358,10 +299,7 @@
       "why": "The owner asked for a local pull and a second sort pass. This reverses the old rule that the brain never calls an outside tool or holds its token.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "docs/intent/outside-sources.md",
-        "docs/roadmap/outside.md"
-      ]
+      "links": ["docs/intent/outside-sources.md", "docs/roadmap/outside.md"]
     },
     {
       "id": 30,
@@ -372,10 +310,7 @@
       "why": "Hex runs a script per dictation, so this needs no Hex change and no new route.",
       "rank": "medium",
       "told_owner": true,
-      "links": [
-        "docs/intent/voice.md",
-        "docs/roadmap/voice.md"
-      ]
+      "links": ["docs/intent/voice.md", "docs/roadmap/voice.md"]
     },
     {
       "id": 31,
@@ -386,10 +321,7 @@
       "why": "It is open source and free, runs well on the home server, and keeps audio on the owner's machines. Browser speech on some devices sends audio to an outside server.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "docs/intent/voice.md",
-        "docs/roadmap/voice.md"
-      ]
+      "links": ["docs/intent/voice.md", "docs/roadmap/voice.md"]
     },
     {
       "id": 32,
@@ -400,10 +332,7 @@
       "why": "SwiftBar counted inbox files only, so it showed a different number from the app.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "engine/shared/inbox/index.ts",
-        "engine/src/interface/swiftbar.ts"
-      ]
+      "links": ["engine/shared/inbox/index.ts", "engine/src/interface/swiftbar.ts"]
     },
     {
       "id": 33,
@@ -414,10 +343,7 @@
       "why": "The pull cleared it before the notes reloaded, so the inbox count went up, down, then up.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "app/src/lib/sync/landing.ts",
-        "app/src/hooks/use-sending-adds.ts"
-      ]
+      "links": ["app/src/lib/sync/landing.ts", "app/src/hooks/use-sending-adds.ts"]
     },
     {
       "id": 34,
@@ -428,10 +354,7 @@
       "why": "The owner asked for it. The inbox sort route already uses general as the home when nothing is picked.",
       "rank": "medium",
       "told_owner": true,
-      "links": [
-        "engine/src/capture/pull.ts",
-        "engine/src/interface/routes/capture.ts"
-      ]
+      "links": ["engine/src/capture/pull.ts", "engine/src/interface/routes/capture.ts"]
     },
     {
       "id": 35,
@@ -442,10 +365,7 @@
       "why": "Mark done from the inbox sheet needs one write, so one undo takes it all back.",
       "rank": "medium",
       "told_owner": true,
-      "links": [
-        "engine/src/capture/file.ts",
-        "engine/src/interface/mcp/inputs.ts"
-      ]
+      "links": ["engine/src/capture/file.ts", "engine/src/interface/mcp/inputs.ts"]
     },
     {
       "id": 36,
@@ -456,9 +376,7 @@
       "why": "Goals were not available offline.",
       "rank": "medium",
       "told_owner": true,
-      "links": [
-        "app/src/lib/sync/goals-api.ts"
-      ]
+      "links": ["app/src/lib/sync/goals-api.ts"]
     },
     {
       "id": 37,
@@ -469,9 +387,7 @@
       "why": "One reset in one place keeps every test independent, and a new test file cannot forget it.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "app/test/setup.ts"
-      ]
+      "links": ["app/test/setup.ts"]
     },
     {
       "id": 38,
@@ -482,10 +398,7 @@
       "why": "The mark travels with the file, so a rename cannot move it. Only files that use no browser global, and import no module that does, were moved; each passed in node first.",
       "rank": "low",
       "told_owner": false,
-      "links": [
-        "app/test/lib",
-        "app/vite.config.ts"
-      ]
+      "links": ["app/test/lib", "app/vite.config.ts"]
     },
     {
       "id": 39,
@@ -496,10 +409,7 @@
       "why": "The server read every body as JSON before the handler ran, so an audio body could not reach it. One flag keeps every other route the same.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "engine/src/interface/server.ts",
-        "engine/src/interface/routes/voice.ts"
-      ]
+      "links": ["engine/src/interface/server.ts", "engine/src/interface/routes/voice.ts"]
     },
     {
       "id": 40,
@@ -510,10 +420,7 @@
       "why": "The normal start needs a brain folder, and doctor must work when none is set. A brain can run with no jobs, by hand.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "engine/bin/brain.ts",
-        "engine/src/core/doctor.ts"
-      ]
+      "links": ["engine/bin/brain.ts", "engine/src/core/doctor.ts"]
     },
     {
       "id": 41,
@@ -524,10 +431,7 @@
       "why": "A refused goal stayed in the outbox, so the builder went to Goals as if it had saved. That was the real cause of a flaky test.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "app/src/lib/sync/outbox.ts",
-        "app/src/flows/goal-build-flow.ts"
-      ]
+      "links": ["app/src/lib/sync/outbox.ts", "app/src/flows/goal-build-flow.ts"]
     },
     {
       "id": 42,
@@ -538,9 +442,7 @@
       "why": "A second run must change nothing, and the server token keeps one home.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "ops/phone.sh"
-      ]
+      "links": ["ops/phone.sh"]
     },
     {
       "id": 43,
@@ -596,10 +498,7 @@
       "why": "The owner asked for 2 values per area. The old ramps topped out at low chroma, so areas looked dull on the light theme.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "app/tokens/areas.ts",
-        "app/tokens/semantic.ts"
-      ]
+      "links": ["app/tokens/areas.ts", "app/tokens/semantic.ts"]
     },
     {
       "id": 47,
@@ -624,10 +523,7 @@
       "why": "The owner wants titles to change without moving files, and a separate clean-up for file names. An agent tool lets a helper run it in a clean-up.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "engine/src/core/file-names.ts",
-        "engine/src/interface/routes/file-names.ts"
-      ]
+      "links": ["engine/src/core/file-names.ts", "engine/src/interface/routes/file-names.ts"]
     },
     {
       "id": 49,
@@ -653,10 +549,7 @@
       "why": "The owner accepts a small contrast miss for brighter yellow and green.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "app/tokens/areas.ts",
-        "app/tokens/semantic.ts"
-      ]
+      "links": ["app/tokens/areas.ts", "app/tokens/semantic.ts"]
     },
     {
       "id": 51,
@@ -682,9 +575,7 @@
       "why": "A second run then asks nothing and puts nothing, and `worker/` stays untouched.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "ops/phone.sh"
-      ]
+      "links": ["ops/phone.sh"]
     },
     {
       "id": 53,
@@ -695,10 +586,7 @@
       "why": "I5 was scoped to the app. The gap is now a roadmap step.",
       "rank": "low",
       "told_owner": false,
-      "links": [
-        "app/src/lib/notes/found-rows.ts",
-        "engine/shared/inbox"
-      ]
+      "links": ["app/src/lib/notes/found-rows.ts", "engine/shared/inbox"]
     },
     {
       "id": 54,
@@ -724,10 +612,7 @@
       "why": "No new package, and the server addresses are not yet checked against the real services (step X12).",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "engine/src/helper/pull-mcp.ts",
-        "engine/src/helper/pull-tools.ts"
-      ]
+      "links": ["engine/src/helper/pull-mcp.ts", "engine/src/helper/pull-tools.ts"]
     },
     {
       "id": 56,
@@ -738,9 +623,7 @@
       "why": "Mock stories have no tests by design, so each new mock failed the health gate. Before, each one went into the baseline by hand.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        ".fallowrc.json"
-      ]
+      "links": [".fallowrc.json"]
     },
     {
       "id": 57,
@@ -812,10 +695,7 @@
       "why": "The Worker answers `/api/health` itself, so its `voice` flag never reached the app. A 503 from `POST /api/voice` turns into offline in the Worker, so it cannot say not set up either.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "engine/src/interface/routes/voice.ts",
-        "app/src/lib/sync/voice.ts"
-      ]
+      "links": ["engine/src/interface/routes/voice.ts", "app/src/lib/sync/voice.ts"]
     },
     {
       "id": 62,
@@ -856,10 +736,7 @@
       "why": "Only the latest text matters, and a lost signal must queue it. The delete keeps the add payloads and flows unchanged.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "app/src/lib/sync/draft-writes.ts",
-        "app/src/hooks/use-draft.ts"
-      ]
+      "links": ["app/src/lib/sync/draft-writes.ts", "app/src/hooks/use-draft.ts"]
     },
     {
       "id": 65,
@@ -870,9 +747,7 @@
       "why": "One draft per box and destination keeps two boxes apart. Text the owner opened the box with must win over an old draft.",
       "rank": "low",
       "told_owner": false,
-      "links": [
-        "app/src/components/add-panel/add-draft.ts"
-      ]
+      "links": ["app/src/components/add-panel/add-draft.ts"]
     },
     {
       "id": 66,
@@ -898,10 +773,7 @@
       "why": "The spec says the old line never changes, so the state cannot sit on the line. A hash needs no new field in the notes, and the lines are never edited.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "docs/roadmap/intake-tracks.md",
-        "docs/design/intake-tracks.md"
-      ]
+      "links": ["docs/roadmap/intake-tracks.md", "docs/design/intake-tracks.md"]
     },
     {
       "id": 68,
@@ -912,9 +784,7 @@
       "why": "Stage done state is keyed by name, so old settings still read. Moving the stages out keeps lenses.ts under 200 lines.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "docs/roadmap/intake-tracks.md"
-      ]
+      "links": ["docs/roadmap/intake-tracks.md"]
     },
     {
       "id": 69,
@@ -925,9 +795,7 @@
       "why": "Deploy values already live in `~/.config/brain/`, so plugin state goes there too, and the repo holds no owner data. The owner can change this in the spec review before Y4.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "docs/roadmap/plugins.md"
-      ]
+      "links": ["docs/roadmap/plugins.md"]
     },
     {
       "id": 70,
@@ -938,10 +806,7 @@
       "why": "One slot means one helper answer at a time, which the home helper needs anyway. It also keeps the code to one guard.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "docs/roadmap/query.md",
-        "engine/src/interface/routes/ask-answer.ts"
-      ]
+      "links": ["docs/roadmap/query.md", "engine/src/interface/routes/ask-answer.ts"]
     },
     {
       "id": 71,
@@ -952,11 +817,7 @@
       "why": "The door refuses every request with no device token. A token line in the config matches how the URL and model are set, and with no line the helper works as before.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "engine/src/helper/config.ts",
-        "engine/src/helper/runner.ts",
-        "docs/phone-setup.md"
-      ]
+      "links": ["engine/src/helper/config.ts", "engine/src/helper/runner.ts", "docs/phone-setup.md"]
     },
     {
       "id": 72,
@@ -1030,9 +891,7 @@
       "why": "The owner wants to read a source again from the check screen. The run number check already refuses a keep from a stale screen.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "engine/src/helper/worker.ts"
-      ]
+      "links": ["engine/src/helper/worker.ts"]
     },
     {
       "id": 77,
@@ -1043,10 +902,7 @@
       "why": "The owner saw the same idea proposed as two notes and a to-do. A word check works with any helper model and costs no extra call.",
       "rank": "high",
       "told_owner": true,
-      "links": [
-        "engine/src/helper/repeats.ts",
-        "engine/shared/groups/types.ts"
-      ]
+      "links": ["engine/src/helper/repeats.ts", "engine/shared/groups/types.ts"]
     },
     {
       "id": 78,
@@ -1071,10 +927,7 @@
       "why": "The owner approved mock A2 with no confirm step. A tag has no field on a resource, so a #tag word keeps what the owner picked.",
       "rank": "medium",
       "told_owner": false,
-      "links": [
-        "app/src/screens/resource/resource.tsx",
-        "app/src/flows/create-flow.ts"
-      ]
+      "links": ["app/src/screens/resource/resource.tsx", "app/src/flows/create-flow.ts"]
     },
     {
       "id": 80,
@@ -1085,10 +938,7 @@
       "why": "Before this, other items could not pick a subject made a moment ago. The engine already joins repeats of one name in a keep and finds a stored subject by name.",
       "rank": "low",
       "told_owner": true,
-      "links": [
-        "app/src/lib/notes/pending-subjects.ts",
-        "app/src/flows/found-flow.ts"
-      ]
+      "links": ["app/src/lib/notes/pending-subjects.ts", "app/src/flows/found-flow.ts"]
     },
     {
       "id": 81,
@@ -1115,7 +965,11 @@
       "why": "On 2026-12-10 the model server restarted during a run of 143 jobs. It answered not ready for a moment, and 131 jobs failed in one second.",
       "rank": "medium",
       "told_owner": true,
-      "links": ["engine/src/helper/runner.ts", "engine/test/helper-runner.test.ts", "docs/design/jobs-spec.md"]
+      "links": [
+        "engine/src/helper/runner.ts",
+        "engine/test/helper-runner.test.ts",
+        "docs/design/jobs-spec.md"
+      ]
     },
     {
       "id": 83,
@@ -1126,7 +980,13 @@
       "why": "The model server of the owner has no grammar, so the prompt alone shapes the answer. With the raw schema in the prompt the model copied the schema back: 0 of 7 hand tests were valid, and the queue stood still for an hour. With the example shape, 21 of 21 hand tests on 7 answers were valid and 3 to 4 times faster. A 502 from the door hid an error that could never fix itself, so the job retried with no message.",
       "rank": "high",
       "told_owner": true,
-      "links": ["engine/src/helper/shape.ts", "engine/src/helper/summary-ask.ts", "engine/src/helper/runner.ts", "engine/test/helper-shape.test.ts", "docs/design/jobs-spec.md"]
+      "links": [
+        "engine/src/helper/shape.ts",
+        "engine/src/helper/summary-ask.ts",
+        "engine/src/helper/runner.ts",
+        "engine/test/helper-shape.test.ts",
+        "docs/design/jobs-spec.md"
+      ]
     },
     {
       "id": 84,
@@ -1149,6 +1009,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/roadmap/resources.md", "docs/roadmap/plugins.md"]
+    },
+    {
+      "id": 86,
+      "date": "2026-12-10",
+      "by": "Claude Sonnet (project thread)",
+      "area": "Lock",
+      "decision": "Settings has a Lock after row (5 minutes, 1 hour, 1 day, never). The choice sits in this device's localStorage. A hidden page locks after 60 seconds on the 5 minute choice, and after the chosen time on the others.",
+      "why": "The owner wanted a longer lock on a second computer. A per-device choice keeps the phone on the strict default.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/lib/lock/lock-after.ts", "app/src/screens/settings/lock-after-row.tsx"]
     }
   ]
 }

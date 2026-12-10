@@ -14,6 +14,14 @@ export const settings = {
   turnOff: "Turn off",
   keepOn: "Keep on",
   fingerprintOn: "Fingerprint is on",
+  lockAfter: "Lock after",
+  lockAfterHint: "How long Brain stays open when you are not using it.",
+  lockAfterOptions: {
+    "5m": "5 minutes",
+    "1h": "1 hour",
+    "1d": "1 day",
+    never: "Never",
+  },
   care: "9-8-8 help",
   careHint: "Shows 9-8-8 when an intake answer or journal entry talks about self-harm.",
 };

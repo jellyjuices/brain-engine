@@ -13,6 +13,7 @@ import { flush } from "@/lib/sync/outbox.ts";
 import { pendingText } from "@/lib/sync/pending-text.ts";
 import { CareRow } from "./care-row.tsx";
 import { FingerprintRow } from "./fingerprint-row.tsx";
+import { LockAfterRow } from "./lock-after-row.tsx";
 import { copy } from "@/content/index.ts";
 
 async function updateApp() {
@@ -33,6 +34,7 @@ export function SettingsScreen() {
       <PageHeader title={copy.settings.title} />
       <List>
         <FingerprintRow />
+        <LockAfterRow />
         <CareRow />
         {waiting > 0 && (
           <>

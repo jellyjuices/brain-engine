@@ -1,8 +1,8 @@
 import { hasKey } from "./vault.ts";
 import { SESSION } from "@/lib/storage/keys.ts";
+import { hiddenGrace, idleLimit } from "./lock-after.ts";
 
-export const IDLE_LIMIT = 5 * 60 * 1000;
-export const HIDDEN_GRACE = 60 * 1000;
+const MAX_TIMER_MS = 2 ** 31 - 1;
 const REFRESH_STEP = 10 * 1000;
 const ACTIVITY_EVENTS = ["pointerdown", "keydown", "wheel"] as const;
 
@@ -28,13 +28,13 @@ function moveExpiry(expiry: number) {
   sessionStorage.setItem(SESSION.unlockedUntil, String(expiry));
   stopTimer();
   const remaining = expiry - Date.now();
-  if (remaining > 0) timer = setTimeout(clearUnlocked, remaining);
+  if (remaining > 0 && remaining <= MAX_TIMER_MS) timer = setTimeout(clearUnlocked, remaining);
 }
 
 function onActivity() {
   const expiry = readExpiry();
   if (expiry <= Date.now()) return;
-  const next = Date.now() + IDLE_LIMIT;
+  const next = Date.now() + idleLimit();
   if (next - expiry >= REFRESH_STEP) moveExpiry(next);
 }
 
@@ -45,7 +45,7 @@ function onVisibility() {
     if (!hidden) clearUnlocked();
     return;
   }
-  moveExpiry(hidden ? Math.min(expiry, Date.now() + HIDDEN_GRACE) : Date.now() + IDLE_LIMIT);
+  moveExpiry(hidden ? Math.min(expiry, Date.now() + hiddenGrace()) : Date.now() + idleLimit());
 }
 
 export function watchSession(): () => void {
@@ -80,7 +80,7 @@ export function isUnlocked() {
 }
 
 export function writeUnlocked() {
-  moveExpiry(Date.now() + IDLE_LIMIT);
+  moveExpiry(Date.now() + idleLimit());
   publish();
 }
 

@@ -31,6 +31,7 @@ export const SESSION = {
 export const LOCAL = {
   fingerprintCredential: "brain:fingerprint-credential",
   careOff: "brain:care-off",
+  lockAfter: "brain:lock-after",
   voiceReady: "brain:voice-ready",
   legacyRecent: "brain.recent",
 } as const;

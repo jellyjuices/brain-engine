@@ -2,14 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearUnlocked,
   expireSession,
-  HIDDEN_GRACE,
-  IDLE_LIMIT,
   isSessionLapsed,
   isUnlocked,
   renewSession,
   watchSession,
   writeUnlocked,
 } from "@/lib/lock/session.ts";
+import { HIDDEN_GRACE, IDLE_LIMIT, setLockAfter } from "@/lib/lock/lock-after.ts";
 import { SESSION } from "@/lib/storage/keys.ts";
 
 vi.mock("@/lib/lock/vault.ts", () => ({ hasKey: () => true }));
@@ -81,6 +80,30 @@ describe("session stamp", () => {
     expect(Object.entries(sessionStorage)).toEqual([
       [SESSION.unlockedUntil, String(NINE_AM + IDLE_LIMIT)],
     ]);
+  });
+
+  it("stays open for 1 hour idle when Lock after is 1 hour", () => {
+    setLockAfter("1h");
+    writeUnlocked();
+    vi.advanceTimersByTime(59 * 60 * 1000);
+    expect(isUnlocked()).toBe(true);
+    vi.advanceTimersByTime(2 * 60 * 1000);
+    expect(isUnlocked()).toBe(false);
+  });
+
+  it("stays open past the hidden minute when Lock after is 1 day", () => {
+    setLockAfter("1d");
+    writeUnlocked();
+    setVisibility("hidden");
+    vi.advanceTimersByTime(HIDDEN_GRACE * 30);
+    expect(isUnlocked()).toBe(true);
+  });
+
+  it("never locks on idle when Lock after is never", () => {
+    setLockAfter("never");
+    writeUnlocked();
+    vi.advanceTimersByTime(30 * 24 * 60 * 60 * 1000);
+    expect(isUnlocked()).toBe(true);
   });
 
   it("a lapsed cookie is marked until the password renews it", () => {
