@@ -2,6 +2,8 @@
 
 **Intent:** the owner speaks, and the words reach the brain as a journal entry that the helper splits into to-dos and notes. No typing on a low-energy day.
 
+Hex is a plugin: the owner turns it on in Settings, and Settings shows the line to paste into Hex and the address to send to.
+
 ## Problem
 
 - Typing is the slowest way in when the owner is tired, walking or in the middle of a task.
