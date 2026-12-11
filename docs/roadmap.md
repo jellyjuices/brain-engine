@@ -22,7 +22,7 @@ Updated 2026-12-11. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. The Qwen night (2026-12-11) stopped after 3 tasks: `q4a` and `n10a` landed, `n3` failed (context full, 4 intake tests broke), `y4a` stopped with no commit. The queue is empty. Send again: N3 to a Claude builder (Qwen failed it), then N4 to N7b on Qwen; `q4b` to `q12b`, `n10b` to `n10d`, `y4a` to `y4d`, I7a, I7b and E17 on Qwen, with `base: main` (the `jelly/side` branch is merged and gone). Delete the Ask and Resource mock files when their builds land (Q12b and I7b4). A Claude builder runs on Opus. Then E18 (health findings).
+1. N3 landed on `main` (Claude, 2026-12-11). In the Qwen queue for the night of 2026-12-11, on `jelly/side` cut from `main` at N3: `n5`, `n4`, `n6a`, `n7a`, `n7c`, `n7b`; `n10b` to `n10d`; `y4a` to `y4e4`; `i7a`, `i7b1` to `i7b4`; `q6a`, `q9a`; `e17`. Held until the owner approves the new Ask mocks: `q4b`, `q6b`, `q6c`, `q7`, `q9b`, `q10b`, `q12a`, `q12b` (their briefs must match the new mocks first). Delete the Ask and Resource mock files when their builds land (Q12b and I7b4). A Claude builder runs on Opus. Then E18 (health findings).
 2. The owner's quick ones: L (deploy, then a 30 s voice check), B (calendar token value). Then the Y3, U2, N6b and N8 mocks with `design-mock`.
 3. After that: E16 (never-subject words) on Qwen. E19 (settings out of `me/`) after N7b. X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 whenever the owner opens it with an agent. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. U6, goals rethought, last. Then V2.
 
