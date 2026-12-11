@@ -1,0 +1,11 @@
+{
+  "name": "hex",
+  "title": "Hex voice input",
+  "does": "Send voice notes from Hex to the brain.",
+  "setup": [
+    { "key": "script_line", "label": "Script line", "kind": "copy", "help": "Paste this into Hex as the output step." },
+    { "key": "brain_url", "label": "Brain address", "kind": "text", "help": "The address of your home server." }
+  ],
+  "state": "check",
+  "version": 1
+}

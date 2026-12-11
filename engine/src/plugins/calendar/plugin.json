@@ -1,0 +1,10 @@
+{
+  "name": "calendar",
+  "title": "Calendar feed",
+  "does": "Send dated items as an iCalendar feed.",
+  "setup": [
+    { "key": "feed_url", "label": "Feed URL", "kind": "copy", "help": "Paste this link into your calendar app." }
+  ],
+  "state": "check",
+  "version": 1
+}
