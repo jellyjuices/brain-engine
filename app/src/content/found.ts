@@ -1,8 +1,9 @@
-export type Section = "todo" | "note" | "goal";
+export type Section = "todo" | "question" | "note" | "goal";
 export type Counts = readonly (readonly [Section, number])[];
 
 const WORDS: Record<Section, [string, string]> = {
   todo: ["to-do", "to-dos"],
+  question: ["open question", "open questions"],
   note: ["note", "notes"],
   goal: ["goal idea", "goal ideas"],
 };
@@ -46,8 +47,14 @@ export const found = {
     `Found in your resource “${title}”, ${day}. ${EACH_GOES}`,
   answerSource: (question: string, day: string) =>
     `Found in your answer to “${question}”, ${day}. ${EACH_GOES}`,
-  sections: { todo: "To-dos", note: "Notes", goal: "Goal ideas" } satisfies Record<Section, string>,
+  sections: {
+    todo: "To-dos",
+    question: "Open questions",
+    note: "Notes",
+    goal: "Goal ideas",
+  } satisfies Record<Section, string>,
   noteKind: "note",
+  questionKind: "open question",
   goals: "Goals",
   newSubject: (name: string) => `${name} (new)`,
   unsure: "Not sure where",

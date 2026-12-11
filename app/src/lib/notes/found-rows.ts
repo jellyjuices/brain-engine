@@ -23,13 +23,13 @@ export type InboxRow =
   | { kind: "capture"; key: string; at: string; note: StoredNote }
   | { kind: "found"; key: string; at: string; found: Found };
 
-export const SECTIONS: readonly Section[] = ["todo", "note", "goal"];
+export const SECTIONS: readonly Section[] = ["todo", "question", "note", "goal"];
 
 const SECTION_OF: Record<GroupItemKind, Section> = {
   todo: "todo",
   fact: "note",
   note: "note",
-  question: "note",
+  question: "question",
   goal_idea: "goal",
 };
 
