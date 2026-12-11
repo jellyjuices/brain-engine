@@ -103,7 +103,8 @@ The code is the source of truth for every value. This file names where values li
 - A resource's page is the note page: `FileBody` and `FileResults` take the place of the body. A section still waiting on an ask shows a busy `ListRow`. Its words say it waits for a helper; never say it is working when nothing runs.
 - A picked or done state is green (`accent`) and past tense: "Added", with `CheckIcon`.
 - A helper answer shows as plain sentences in large type on an accent-soft card, labelled "Generated" with `SparkleIcon`. The notes it came from follow as rows (title, date, the line). Never show a raw path or a `path:line` cite. A helper action uses `SparkleIcon`.
-- Find answers only a question: text that ends in "?" or starts with a question word. A plain search gets no answer offer. Ask stays one tap away in the header.
+- Find answers only a question: text that ends in "?" or starts with a question word. A plain search gets no answer offer. Ask stays one tap away in the header, and that button is disabled when the helper is off.
+- Ask is a chat. The empty screen shows the text box in the middle. After the first question it moves to the bottom, and each question shows above its answer.
 - An icon shape in a row uses the default entity background (`KindIcon`, accent soft). No white icon squares beside entity rows.
 
 ## Naming

@@ -41,7 +41,13 @@ export function MockFind({ q: first, helper, start = "idle", go }: FindMock & { 
         <PageHeader
           title={copy.nav.find}
           action={
-            <Button variant="outlined" size="sm" icon={SparkleIcon} onClick={() => go("ask")}>
+            <Button
+              variant="outlined"
+              size="sm"
+              icon={SparkleIcon}
+              disabled={!helper}
+              onClick={() => go("ask")}
+            >
               {ASK_WORDS.title}
             </Button>
           }
