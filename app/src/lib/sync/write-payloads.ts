@@ -6,6 +6,7 @@ export interface InboxPayload {
   into?: string;
   tags?: string[];
   priority?: Priority;
+  from?: string;
 }
 export interface DonePayload {
   ref: string;
