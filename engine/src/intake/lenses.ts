@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { type Meta, type Note, nowStamp, str, today } from "../core/notes.ts";
 import { readNote, writeAtomic, writeNote } from "../core/files.ts";
 import { log } from "../core/log.ts";
+import { findStage, SELF_STAGES, type Stage, stageLabel, WORK_STAGES } from "./stages.ts";
+export { STAGES, findStage, type Stage } from "./stages.ts";
 export const THREADS_HEADING = "# Open threads";
 
 export interface Lens {
@@ -32,37 +34,9 @@ export const LENSES: Lens[] = [
   { slug: "profile", title: "At a glance", description: "A short summary built from the other lens notes. The owner verifies every line.", privacy: "full", boundary: "Summary only. It links to other notes and repeats nothing at length." },
 ];
 
-export interface Stage {
-  n: number;
-  key: string;
-  name: string;
-  lenses: string[];
-}
-
-export const STAGES: Stage[] = [
-  { n: 0, key: "setup", name: "Set up", lenses: [] },
-  { n: 1, key: "dump", name: "Brain dump", lenses: [] },
-  { n: 2, key: "now", name: "Now", lenses: ["now"] },
-  { n: 3, key: "day", name: "A real day", lenses: ["day"] },
-  { n: 4, key: "people", name: "People", lenses: ["people"] },
-  { n: 5, key: "context", name: "Context", lenses: ["now"] },
-  { n: 6, key: "values", name: "Values", lenses: ["values"] },
-  { n: 7, key: "body-and-mind", name: "Body and mind", lenses: ["wellbeing"] },
-  { n: 8, key: "story", name: "Story", lenses: ["story"] },
-  { n: 9, key: "identity", name: "Identity", lenses: ["identity"] },
-  { n: 10, key: "future", name: "Future", lenses: ["future"] },
-  { n: 11, key: "mindset", name: "Mindset", lenses: ["mindset"] },
-  { n: 12, key: "synthesis", name: "Synthesis", lenses: ["profile"] },
-];
-
 const SETTINGS_PATH = "me/settings.yaml";
 export const lensPath = (slug: string) => `me/${slug}.md`;
 const lensBySlug = (slug: string) => LENSES.find((l) => l.slug === slug);
-
-export function findStage(q: string): Stage | undefined {
-  const needle = q.toLowerCase().trim();
-  return STAGES.find((s) => String(s.n) === needle || s.key === needle || s.name.toLowerCase() === needle || s.lenses.includes(needle));
-}
 
 export function needLens(slug: string): Lens {
   const lens = lensBySlug(slug);
@@ -74,7 +48,7 @@ export function ensureLens(root: string, slug: string, by = "claude"): string {
   const lens = needLens(slug);
   const rel = lensPath(slug);
   if (existsSync(join(root, rel))) return rel;
-  const stage = STAGES.find((s) => s.lenses.includes(slug));
+  const stage = SELF_STAGES.find((s) => s.lenses.includes(slug));
   const meta: Meta = { type: "Lens", title: lens.title, description: lens.description, lens: slug };
   if (stage) meta.stage = stage.n;
   meta.privacy = lens.privacy;
@@ -154,7 +128,7 @@ export function stagesDone(meta: Meta): Record<string, string> {
 
 export function markStageDone(root: string, q: string, _by = "claude"): Stage {
   const stage = findStage(q);
-  if (!stage) throw new Error(`unknown stage ${q}. Use a number 0 to ${STAGES.length - 1}, a stage name or a lens.`);
+  if (!stage) throw new Error(`unknown stage ${q}. Use a number 0 to ${SELF_STAGES.at(-1)?.n}, ${stageLabel(WORK_STAGES[0])} to ${stageLabel(WORK_STAGES[WORK_STAGES.length - 1])}, a stage name or a lens.`);
   const meta = readSettings(root);
   writeSettings(root, { ...meta, stages_done: { ...stagesDone(meta), [stage.key]: today() } });
   log(root, `intake stage ${stage.n} (${stage.name}) done`);

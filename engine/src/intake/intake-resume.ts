@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { STAGES } from "./lenses.ts";
+import { SELF_STAGES } from "./stages.ts";
 
 export interface LastQuestion {
   text: string;
@@ -10,7 +10,7 @@ export interface LastQuestion {
 const RAW_DIR = "sources/intake";
 const STAGES_FILE = ".claude/skills/intake/stages.md";
 const MODULES: Record<number, string[]> = { 5: ["Modern life"], 7: ["Body"], 9: ["Identity", "LGBTQ+"] };
-const LAST = STAGES.length - 1;
+const LAST = SELF_STAGES.length - 1;
 
 export function lastQuestion(root: string): LastQuestion | undefined {
   const dir = join(root, RAW_DIR);

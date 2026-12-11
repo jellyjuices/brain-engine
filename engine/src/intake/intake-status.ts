@@ -1,6 +1,7 @@
 import { folderOf, type Note, str, typeOf } from "../core/notes.ts";
 import { loadAll } from "../core/files.ts";
 import { lensPath, lensPrivacy, readSettings, STAGES, stagesDone, THREAD_STATUS, trackOf, tracksDone, type ThreadStatus, type Track } from "./lenses.ts";
+import { stageLabel } from "./stages.ts";
 import { intakeBlocks } from "./lens-answers.ts";
 import { type LastQuestion, lastQuestion } from "./intake-resume.ts";
 import { listThreads } from "./threads.ts";
@@ -22,6 +23,7 @@ export interface IntakeStatus {
   next?: StageStatus;
   current?: { n: number; name: string };
   track: Track;
+  other: { track: Track; done: number; total: number };
   tracksDone: string[];
   openThreads: number;
   lastQuestion?: LastQuestion;
@@ -36,7 +38,9 @@ export function intakeStatus(root: string, notes = loadAll(root)): IntakeStatus 
   const tracksDoneMap = tracksDone(settings);
   const byPath = new Map(notes.map((n) => [n.path, n]));
   const intake = notes.filter((n) => typeOf(n) === "Capture" && (Array.isArray(n.meta.tags) ? n.meta.tags.map(String) : []).includes("intake") && n.meta.outcome !== "drop");
-  const stages = STAGES.map((s): StageStatus => {
+  const otherTrack: Track = track === "work" ? "self" : "work";
+  const otherStages = STAGES.filter((s) => s.track === otherTrack);
+  const stages = STAGES.filter((s) => s.track === "both" || s.track === track).map((s): StageStatus => {
     const lensNotes = s.lenses.map((l) => byPath.get(lensPath(l))).filter((n): n is Note => !!n);
     const sessions = lensNotes.reduce((k, n) => k + intakeBlocks(n).length, 0);
     const privs = s.lenses.map((l) => lensPrivacy(root, l));
@@ -63,6 +67,7 @@ export function intakeStatus(root: string, notes = loadAll(root)): IntakeStatus 
     threads,
     openLoops: { captured: intake.length, inInbox, sorted: intake.length - inInbox },
     track,
+    other: { track: otherTrack, done: otherStages.filter((s) => done[s.key]).length, total: otherStages.length },
     tracksDone: Object.keys(tracksDoneMap),
   };
 }
@@ -70,17 +75,18 @@ export function intakeStatus(root: string, notes = loadAll(root)): IntakeStatus 
 export function intakeStatusMarkdown(s: IntakeStatus): string {
   const label = (x: StageStatus) =>
     x.state === "done" ? `done ${x.doneAt}` : x.state === "started" && x.sessions ? `started, ${x.sessions} session${x.sessions === 1 ? "" : "s"}` : x.state;
-  const rows = s.stages.map((x) => `| ${x.n} | ${x.name} | ${label(x)} | ${x.privacy ?? ""} |`);
+  const rows = s.stages.map((x) => `| ${stageLabel(x)} | ${x.name} | ${label(x)} | ${x.privacy ?? ""} |`);
   return [
     "# Intake status",
     "",
     `**Track:** ${s.track}`,
+    `**Other track:** ${s.other.track}, ${s.other.done} of ${s.other.total} stages done`,
     "",
     "| Stage | Name | State | Privacy |",
     "| --- | --- | --- | --- |",
     ...rows,
     "",
-    `**Next:** ${s.next ? `stage ${s.next.n}, ${s.next.name}` : "all stages done or skipped"}`,
+    `**Next:** ${s.next ? `stage ${stageLabel(s.next)}, ${s.next.name}` : "all stages done or skipped"}`,
     "",
     `**Threads:** ${s.threads.open} open, ${s.threads.talked} talked, ${s.threads.parked} parked, ${s.threads.closed} closed.`,
     "",
