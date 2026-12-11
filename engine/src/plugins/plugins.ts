@@ -1,5 +1,6 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { writeAtomic } from "../core/files.ts";
 import { configDir } from "../core/home.ts";
 
 export type SetupKind = "text" | "secret" | "copy" | "choice";
@@ -32,7 +33,7 @@ function checkSetupField(field: unknown): void {
     throw new Error('plugin.json "setup" items must be objects.');
   }
   for (const k of ["key", "label", "kind", "help"]) {
-    if (!(k in field)) {
+    if (typeof field[k] !== "string") {
       throw new Error(`plugin.json "setup" item needs "${k}".`);
     }
   }
@@ -84,21 +85,16 @@ function tryLoadOne(dir: string, seen: Map<string, PluginManifest>): void {
     const pj = join(dir, entry.name, "plugin.json");
     if (!existsSync(pj)) continue;
     try {
-      const raw = JSON.parse(readFileSync(pj, "utf8"));
-      const manifest = checkManifest(raw);
-      if (manifest.name !== entry.name) continue;
-      if (!seen.has(manifest.name)) {
-        seen.set(manifest.name, manifest);
-      }
+      const manifest = checkManifest(JSON.parse(readFileSync(pj, "utf8")));
+      if (manifest.name === entry.name && !seen.has(manifest.name)) seen.set(manifest.name, manifest);
     } catch {
-      // skip bad manifests
+      continue;
     }
   }
 }
 
 export function pluginDirs(): string[] {
-  const builtin = join(dirname(import.meta.dirname), "plugins");
-  return [builtin, join(configDir(), "plugins")];
+  return [import.meta.dirname, join(configDir(), "plugins")];
 }
 
 export function loadPlugins(dirs = pluginDirs()): PluginManifest[] {
@@ -125,7 +121,5 @@ export function readPluginSaved(): Record<string, PluginSaved> {
 }
 
 export function writePluginSaved(all: Record<string, PluginSaved>): void {
-  const file = join(configDir(), "plugins.json");
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, `${JSON.stringify(all, null, 2)}\n`, "utf8");
+  writeAtomic(join(configDir(), "plugins.json"), `${JSON.stringify(all, null, 2)}\n`);
 }
