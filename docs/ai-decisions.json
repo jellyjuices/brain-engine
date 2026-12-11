@@ -948,7 +948,7 @@
       "decision": "The helper may file into a me/ lens note (not At a glance, not a lens set to skip). Lens notes are subjects in the helper list and the app picker. Reading me/ notes as a helper source stays shut.",
       "why": "The owner asked for identity and personal-history notes to go under the Identity lens, and said the helper rule was only about the helper, since the owner opens me/ notes anyway. The owner checks every item first.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": [
         "engine/src/helper/subjects.ts",
         "engine/src/helper/keep.ts",
@@ -1048,6 +1048,17 @@
       "links": ["engine/migrations/2026-12-10-mindset.ts", "engine/test/migrate-mindset.test.ts"]
     },
     {
+      "id": 89,
+      "date": "2026-12-10",
+      "by": "Claude Opus (project lead)",
+      "area": "Process",
+      "decision": "Every Qwen brief for this repo now sets `baton: [thinking-coder, fast-coder]`, so a run that stops at its limit with work done hands on once to a second preset. The check gate, the local review before a join, `needs` and the join into jelly/side were already on. A `needs` line names only a step that is in the queue now.",
+      "why": "The owner asked to let the jelly agents check and join their own work. On 2026-12-10 the whole N3 to N7b chain ended unrun because N3 needed N2, which Claude built outside jelly.",
+      "rank": "low",
+      "told_owner": false,
+      "links": ["docs/roadmap.md"]
+    },
+    {
       "id": 90,
       "date": "2026-12-11",
       "by": "Claude Opus (project thread)",
@@ -1056,7 +1067,44 @@
       "why": "The owner asked Sort to search goals so existing targets and to-dos surface and can be added to, instead of Sort proposing duplicates. Goals and their targets were already in the search index; Sort only listed the first 60 goals by file name and never checked them.",
       "rank": "medium",
       "told_owner": false,
-      "links": ["engine/src/helper/goal-lookup.ts","engine/src/helper/repeats.ts","engine/test/helper-goal-lookup.test.ts"]
+      "links": [
+        "engine/src/helper/goal-lookup.ts",
+        "engine/src/helper/repeats.ts",
+        "engine/test/helper-goal-lookup.test.ts"
+      ]
+    },
+    {
+      "id": 91,
+      "date": "2026-12-11",
+      "by": "Claude Opus (project lead)",
+      "area": "Q: Ask the brain",
+      "decision": "The Q briefs follow the approved Ask mock: \"Not what I think now\" opens the add sheet in note mode for the subject and saves through the note entry route, not `POST /api/add`. The app learns the helper is on from `GET /api/jobs` (`helper === \"on\"`); a helper that does not answer counts as off. The add request gains an `about` field.",
+      "why": "The mock is the owner's approved design and it saves a note line, not a to-do. No new route is needed.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/ask-spec.md", "docs/roadmap/query.md"]
+    },
+    {
+      "id": 92,
+      "date": "2026-12-11",
+      "by": "Claude Opus (project lead)",
+      "area": "N: Intake tracks",
+      "decision": "An open question is closed in place: `- <date> · open · <question>` becomes `- <date> · done <date> · <question>`, through a new `POST /api/close-question` route (`mcp: false`). Open-line helpers move to `engine/shared/line/open.ts` so the app and engine read them the same way.",
+      "why": "N10 lets the owner mark a question done from the subject page and the sheet. N11 reuses the same route and helper when the intake closes a question.",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["docs/design/open-questions-spec.md", "docs/roadmap/intake-tracks.md"]
+    },
+    {
+      "id": 93,
+      "date": "2026-12-11",
+      "by": "Claude Opus (project lead)",
+      "area": "I: Resources",
+      "decision": "An add made from a resource keeps where it came from on every path: an inbox note holds a `from` key in its front matter, and the Worker relay table gets a `from_path` column that `ops/phone.sh` adds to an old table with ALTER TABLE.",
+      "why": "Most app adds wait in the inbox or the relay, so `from` on `POST /api/add` alone (I7a) was lost before the sort added the link back.",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["docs/roadmap/resources.md"]
     }
   ]
 }
