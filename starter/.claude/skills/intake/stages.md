@@ -4,7 +4,7 @@ Lenses: now, day, people, values, wellbeing, story, identity, mindset, future, p
 
 | Stage | Lens | Starts with | Branches to watch |
 | --- | --- | --- | --- |
-| 0 | Set up | Explain the intake in three lines. | Privacy per lens. What the owner likes to be called, their pronouns, their words for their identities and people. The stop word. Which stage after the dump. Save in `me/settings.yaml`. |
+| 0 | Set up | Explain the intake in three lines. | Privacy per lens. What the owner likes to be called, their pronouns, their words for their identities and people. The stop word. Ask "Where should we start: your work, or you and your life? We get to the other one after." Work: run `brain intake track work` and go to W1 in stages-work.md. Self, or no clear pick: run `brain intake track self` and go to stage 1. The owner can switch any time with `brain intake track work|self`. Save in `me/settings.yaml`. |
 | 1 | Brain dump | "What is on your mind? Type anything, one per line." | Walk the areas with the joggers below. Stop when two areas in a row give nothing new. |
 | 2 | now | "What takes up the most room in your head these days?" Then rate each area 1 to 10. | "Why a 6 and not a 3?" "What would make it one point higher?" "If you wrote a short overview of your life right now, what would you put in it?" "Three words for who you are right now? Do you live in line with each one?" (save the three words to identity) |
 | 3 | day | "Walk me through yesterday, from waking up." | Per part of the day: where, with whom, energy 1 to 5. Screens, food, movement, sleep, work rhythm. |

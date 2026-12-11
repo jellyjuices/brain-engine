@@ -57,6 +57,7 @@ export function parseCli(rest: string[]) {
       with: { type: "string" },
       raw: { type: "string" },
       question: { type: "string" },
+      frame: { type: "string" },
       role: { type: "string" },
       about: { type: "string" },
       fact: { type: "string", multiple: true },
