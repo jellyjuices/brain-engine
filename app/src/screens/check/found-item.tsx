@@ -22,6 +22,22 @@ export function FoundItem({ item, onMove }: { item: CheckItem; onMove: () => voi
         check={item.check || !!item.repeat}
         checkLabel={item.repeat ? copy.found.repeat(item.repeat) : copy.found.unsure}
         onOpen={onMove}
+        {...(item.goal && { goal: item.goal })}
+      />
+    );
+  if (item.kind === "question")
+    return (
+      <TimelineEntry
+        date={today}
+        dateLabel={niceDate(today)}
+        kind={copy.found.questionKind}
+        text={item.text}
+        about={place}
+        aboutIcon={item.tag.look.icon}
+        aboutTint={item.tag.tint}
+        quote={false}
+        before={item.repeat && copy.found.repeat(item.repeat)}
+        onOpen={onMove}
       />
     );
   return (
