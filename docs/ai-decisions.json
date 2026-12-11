@@ -1137,7 +1137,12 @@
       "why": "The owner asked to move the config into the brain. The engine must find the brain before it can read a folder inside it, so one small pointer file has to stay outside.",
       "rank": "high",
       "told_owner": true,
-      "links": ["engine/src/core/home.ts", "engine/migrations/2026-12-11-config.ts", "ops/scripts/config-dir.sh", "ops/setup.sh"]
+      "links": [
+        "engine/src/core/home.ts",
+        "engine/migrations/2026-12-11-config.ts",
+        "ops/scripts/config-dir.sh",
+        "ops/setup.sh"
+      ]
     },
     {
       "id": 97,
