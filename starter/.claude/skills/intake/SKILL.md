@@ -7,7 +7,7 @@ description: Runs the owner's intake interview. Asks one question at a time, sav
 
 Intake gets the owner's life out of their head and into the brain. Two tracks: **Know the owner** (a picture of who they are, saved in `me/`) and **To-dos** (filed straight into subject notes).
 
-Before the first question, read `.claude/rules/notes.md` and `.claude/rules/lenses.md`. For the stage or short exercise you run, read [stages.md](stages.md).
+Before the first question, read `.claude/rules/notes.md` and `.claude/rules/lenses.md`. For the stage or short exercise you run, read [stages.md](stages.md). For the work track, read [stages-work.md](stages-work.md).
 
 > **If the owner mentions thoughts of suicide or self-harm, stop the intake and respond with care. Share a local crisis line (988 in Canada and the US, call or text, 24/7). Ask before you write anything about it.**
 
