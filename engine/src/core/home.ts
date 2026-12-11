@@ -2,12 +2,25 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
+export const POINTER_KEYS = ["NODE", "BRAIN_HOME", "BRAIN_ENGINE"] as const;
+
+export function oldConfigDir(): string {
+  return join(homedir(), ".config", "brain");
+}
+
+function pointerFile(): string {
+  return join(expandHome(process.env.BRAIN_CONFIG || oldConfigDir()), "env");
+}
+
 export function configDir(): string {
-  return expandHome(process.env.BRAIN_CONFIG || join(homedir(), ".config", "brain"));
+  if (process.env.BRAIN_CONFIG) return expandHome(process.env.BRAIN_CONFIG);
+  const home = brainHomeOrNone();
+  const inBrain = home ? join(home, ".config") : undefined;
+  return inBrain && existsSync(inBrain) ? inBrain : oldConfigDir();
 }
 
 export function configValue(key: string): string | undefined {
-  return envFileValue(join(configDir(), "env"), key);
+  return envFileValue(join(configDir(), "env"), key) ?? envFileValue(pointerFile(), key);
 }
 
 export function envFileValue(file: string, key: string): string | undefined {
@@ -18,10 +31,15 @@ export function envFileValue(file: string, key: string): string | undefined {
   return line ? unquote(line.slice(key.length + 1).trim()) : undefined;
 }
 
+function brainHomeOrNone(): string | undefined {
+  const home = process.env.BRAIN_HOME || envFileValue(pointerFile(), "BRAIN_HOME");
+  return home ? expandHome(home) : undefined;
+}
+
 export function brainHome(): string {
-  const home = process.env.BRAIN_HOME || configValue("BRAIN_HOME");
+  const home = brainHomeOrNone();
   if (!home) throw new Error("No brain folder set. Run setup.sh in the brain engine, or set BRAIN_HOME.");
-  return expandHome(home);
+  return home;
 }
 
 function expandHome(path: string): string {

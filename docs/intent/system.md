@@ -30,6 +30,7 @@ The owner, on any device. Also the agents that read and write the brain for them
 - The calendar feed and Hex are plugins: optional tools with one standard shape that anyone can add their own to, turned on and set up in Settings.
 - Your devices reach the home server through a Cloudflare Worker and a tunnel. The Worker checks the password ([lock.md](lock.md)), holds adds while the home server is off, and passes every other request to the home server. This part is optional. See [phone-setup.md](../phone-setup.md).
 - A plugin never writes to the brain except through `brain serve` routes. Its state lives in one place that the engine owns.
+- The home server's keys and tokens live in the brain's hidden `.config/` folder. Git in the brain never holds them, and the brain's agents may not read them. One file outside the brain, `~/.config/brain/env`, says where the brain is. (Owner, 2026-12-11.)
 - Claude works only in chats the owner starts. No background Claude runs.
 - Embeddings run inside brain with Transformers.js, on the server and in the app, with the same small model (see [find.md](find.md)).
 - Your devices are any phone, tablet or computer with a modern browser. The home server is any always-on machine. It runs macOS today because the jobs use `launchd`.

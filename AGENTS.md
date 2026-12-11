@@ -10,7 +10,7 @@ This repo is the code for a second brain. The notes live in a separate brain fol
 | `brain serve` | `engine/src/interface/server*.ts` | HTTP server for the app and the menu bar. The MCP server for agents runs at `/mcp` inside it, on the home server. A route marked `mcp: false` in `routes/table.ts` is not a tool |
 | Shared modules | `engine/shared/` | The to-do line and search code. The engine and the app both read it. The app imports it as `@shared` |
 | App for your devices | `app/` | Stack: Vite, React 19, TypeScript, CSS Modules on the design tokens. Its design tokens are in `app/tokens/` and its Storybook is `npm run storybook` at the root. Rules: [design-system.md](.claude/rules/design-system.md), [web.md](.claude/rules/web.md), [web-ui.md](.claude/rules/web-ui.md), [web-tests.md](.claude/rules/web-tests.md). For a preview on a small screen, loaded for web UI work: [phone-preview.md](.claude/rules/phone-preview.md) |
-| Worker | `worker/` | Deploy values come from `~/.config/brain/web.env`. See [docs/phone-setup.md](docs/phone-setup.md) |
+| Worker | `worker/` | Deploy values come from `<brain>/.config/web.env`. See [docs/phone-setup.md](docs/phone-setup.md) |
 | Jobs | `ops/launchd/*.plist`, `ops/daily.sh`, `ops/swiftbar/` | Templates; `ops/setup.sh` fills the `__WORDS__` |
 | Machine setup | `ops/setup.sh`, `ops/config/`, `ops/scripts/`, `ops/hooks/` | Setup, config templates, the gate scripts and the git hook |
 | New brain | `starter/` | Copied into an empty brain folder by `setup.sh` |
@@ -27,8 +27,9 @@ One `package.json` at the root holds every dependency and every script. `npm ins
 
 ## Invariants
 
-- **The brain folder comes from config.** `brainHome()` in `engine/src/core/home.ts` reads `BRAIN_HOME`, then `~/.config/brain/env` (or `$BRAIN_CONFIG/env`). There is no default path. Reason: the engine runs against any owner's folder.
-- **No personal data in this repo.** No names, domains, ids, tokens or paths of a real owner. Deploy values live in `~/.config/brain/`. Reason: anyone can fork the engine.
+- **The brain folder comes from config.** `brainHome()` in `engine/src/core/home.ts` reads `BRAIN_HOME`, then `~/.config/brain/env` (or `$BRAIN_CONFIG/env`). That file holds only `NODE`, `BRAIN_HOME` and `BRAIN_ENGINE`. There is no default path. Reason: the engine runs against any owner's folder.
+- **Keys live in the brain's `.config/`.** Tokens, `env` keys, `web.env`, `relay.env`, `outside.env` and `cloudflared.yml` live in `<brain>/.config/`, mode 700, found by `configDir()`. The brain's `.gitignore` holds `.config/`, and its agents may not read it. `$BRAIN_CONFIG` overrides the folder. Before `brain migrate config --write`, the engine reads the old `~/.config/brain/`. Reason: the owner wants one folder for the brain and its keys.
+- **No personal data in this repo.** No names, domains, ids, tokens or paths of a real owner. Deploy values live in `<brain>/.config/`. Reason: anyone can fork the engine.
 - **Tests never touch a real brain.** They build a temp folder from `starter/` with `engine/test/fixture.ts`.
 - **Background jobs call Node by a fixed path.** `setup.sh` stores the real path, never a version manager's shell path.
 - **`starter/` is a template.** Change it when every new brain should get the change. It never holds an owner's notes.

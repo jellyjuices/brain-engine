@@ -9,7 +9,8 @@ case "${1:-}" in
   *) echo "Usage: door-access.sh [--apply]. The CF_API_TOKEN needs only Access and DNS rights."; exit 1 ;;
 esac
 
-WEB_ENV="${BRAIN_WEB_ENV:-$HOME/.config/brain/web.env}"
+. "$(dirname "$0")/scripts/config-dir.sh"
+WEB_ENV="${BRAIN_WEB_ENV:-$(brain_config_dir)/web.env}"
 [ -f "$WEB_ENV" ] && . "$WEB_ENV"
 for NAME in MCP_HOST OUTSIDE_EMAIL CF_ACCOUNT_ID CF_ZONE_ID CF_API_TOKEN TUNNEL_ID; do
   if [ ! -f "$WEB_ENV" ] || [ -z "${!NAME:-}" ]; then

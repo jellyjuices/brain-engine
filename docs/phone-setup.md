@@ -19,8 +19,8 @@ Before step 2, get `cloudflared` (`brew install cloudflared`), `wrangler` (`npm 
 1. It checks for `cloudflared` and `wrangler`. When one is missing, it gives the command to get it (`brew install cloudflared`, `npm i -g wrangler`).
 2. It runs `cloudflared tunnel login` and `wrangler login`, only when you are not logged in yet.
 3. It asks for `APP_HOST` and `MAC_HOST`, only when they are not set. To skip the questions, give them: `APP_HOST=brain.example.com MAC_HOST=brain-home.example.com ops/phone.sh`.
-4. It makes `SESSION_SECRET` and `RELAY_TOKEN` with `openssl rand -hex 32`, only when they are missing. It reads `SERVER_TOKEN` from the server token file (`~/.config/brain/token`). You never type a token.
-5. It writes `~/.config/brain/web.env` and `~/.config/brain/relay.env` (or the files in `$BRAIN_CONFIG`), mode 600, and keeps every other key.
+4. It makes `SESSION_SECRET` and `RELAY_TOKEN` with `openssl rand -hex 32`, only when they are missing. It reads `SERVER_TOKEN` from the server token file (`<brain>/.config/token`). You never type a token.
+5. It writes `<brain>/.config/web.env` and `<brain>/.config/relay.env` (or the files in `$BRAIN_CONFIG`), mode 600, and keeps every other key.
 6. It asks the app password with a hidden prompt, only when the Worker does not have it yet. Without a terminal, it reads the password from stdin: `ops/phone.sh < password-file`.
 7. It runs `wrangler d1 create brain_inbox` and saves the id as `D1_ID` in `web.env`, only when `D1_ID` is not set.
 8. It adds the tables: `wrangler d1 execute brain_inbox --remote --file worker/schema.sql`. Each table uses `IF NOT EXISTS`, so this is safe on every run.
@@ -62,7 +62,7 @@ The home helper runs jobs on a local model on your home server, so the work stay
 The helper works with any model server that speaks the OpenAI chat format (`POST /v1/chat/completions`). Examples: llama.cpp, LM Studio, Ollama, vLLM, MLX, or your own server. The brain has no code for one brand.
 
 1. Start your model server on the home server.
-2. Put two lines in `~/.config/brain/env`, or `ops/setup.sh` writes them when you say yes to "Turn on the home helper?":
+2. Put two lines in `<brain>/.config/env`, or `ops/setup.sh` writes them when you say yes to "Turn on the home helper?":
 
 ```
 BRAIN_HELPER_URL=http://127.0.0.1:8080
@@ -83,8 +83,8 @@ To turn it off, delete one of the two lines. The helper stays off when the addre
 
 ## The home server
 
-1. `~/.config/brain/relay.env` holds `RELAY_URL=https://<APP_HOST>` and `RELAY_TOKEN=<the same token>`. `ops/phone.sh` writes it. With it, `ops/setup.sh` loads the 5-minute pull job.
+1. `<brain>/.config/relay.env` holds `RELAY_URL=https://<APP_HOST>` and `RELAY_TOKEN=<the same token>`. `ops/phone.sh` writes it. With it, `ops/setup.sh` loads the 5-minute pull job.
 2. `ops/phone.sh` checks `cloudflared` and logs it in.
-3. Run `ops/go-live.sh` yourself. It makes the tunnel, points `MAC_HOST` at it, writes `~/.config/brain/cloudflared.yml`, builds the app, deploys the Worker and re-runs `ops/setup.sh`.
+3. Run `ops/go-live.sh` yourself. It makes the tunnel, points `MAC_HOST` at it, writes `cloudflared.yml` in its config folder, builds the app, deploys the Worker and re-runs `ops/setup.sh`.
 
 A deploy is public. Agents never run `go-live.sh` or `npm run deploy`.

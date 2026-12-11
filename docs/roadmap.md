@@ -39,7 +39,7 @@ Updated 2026-12-11. The map of what is left to build. Each track has one file in
 | J   | Review [lab.html](design/brand/lab.html) and [setup-helper.html](design/brand/setup-helper.html): the shape sets and softness, the five looks, the setup helper, and yes or no to 3 new font packages                    | L6 to L10b  |
 | K   | Run the door setup script, then connect one AI app to the door                                                                                                                                                           | M4, M5      |
 | L   | Deploy the Worker, then record 30 s of voice in the app. Voice is built ([voice.md](intent/voice.md)); this checks the 60 s wait                                                                                         | Voice check |
-| B   | Put the calendar token the Worker uses now into `~/.config/brain/web.env` as `CAL_TOKEN=<token>`, before the Y4e build reaches the home server. No token kept: use Y6 or make a new one and add the feed in Google again | Y4e         |
+| B   | Put the calendar token the Worker uses now into `web.env` in the config folder (`~/brain/.config/` once the keys move, `~/.config/brain/` before) as `CAL_TOKEN=<token>`, before the Y4e build reaches the home server. No token kept: use Y6 or make a new one and add the feed in Google again | Y4e         |
 | P   | Sign in to Figma, Slack and Google with OAuth 2, once the X12 sign-in is built                                                                                                                                           | X12         |
 
 ## V2

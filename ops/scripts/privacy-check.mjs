@@ -1,13 +1,13 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
+import { configDir } from "../../engine/src/core/home.ts";
 
 const SKIPPED = /(^|\/)(node_modules\/|package-lock\.json$|[^/]*\.lock$|pnpm-lock\.yaml$)|^LICENSE$/;
 
 const wordsPath =
   process.env.BRAIN_PRIVACY_WORDS ??
-  join(homedir(), ".config", "brain", "privacy-words.txt");
+  join(configDir(), "privacy-words.txt");
 
 if (!existsSync(wordsPath)) {
   console.warn(`privacy-check: no word list at ${wordsPath}. Skipping.`);

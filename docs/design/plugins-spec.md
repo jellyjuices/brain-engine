@@ -60,11 +60,11 @@ The `Runner` has `run(cmd, args)` and `health(url)`. Tests fake it. `brain docto
 
 Built-in plugins live in `engine/src/plugins/<name>/`.
 
-Custom plugins live in `~/.config/brain/plugins/<name>/` or `$BRAIN_CONFIG/plugins/<name>/`. A custom plugin put into its folder shows up in Settings with no code change.
+Custom plugins live in `<brain>/.config/plugins/<name>/` or `$BRAIN_CONFIG/plugins/<name>/`. A custom plugin put into its folder shows up in Settings with no code change.
 
-The state of every plugin (on or off, and setup values that are not secrets) lives in one file `~/.config/brain/plugins.json`. The engine writes this file only.
+The state of every plugin (on or off, and setup values that are not secrets) lives in one file `<brain>/.config/plugins.json`. The engine writes this file only.
 
-Each secret lives in its own file in `~/.config/brain/`, as today.
+Each secret lives in its own file in `<brain>/.config/`, as today.
 
 ## What a plugin may call
 
@@ -121,4 +121,4 @@ The `script_line` is `BRAIN_URL=<url> bash <path>/ops/scripts/hex-to-brain.sh`. 
 
 1. Should `setup.sh` auto-detect the home server address for Hex? Yes, it saves one step for the owner.
 2. Can a plugin add its own routes? No. Routes live in `routes/table.ts` for now. Plugins call existing routes.
-3. Where does the engine store the agent token for plugin use? In `~/.config/brain/agent-token`, as today. No new secret location.
+3. Where does the engine store the agent token for plugin use? In `<brain>/.config/agent-token`, as today. No new secret location.

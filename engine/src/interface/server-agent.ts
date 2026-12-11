@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
-import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { configDir } from "../core/home.ts";
 import type { Caller } from "./api-types.ts";
 import { isAuthorized, isLocalApp } from "./server-auth.ts";
 
@@ -10,7 +10,7 @@ export const AGENT_RATE = 120;
 const WINDOW_MS = 60_000;
 
 export function agentTokenPath(): string {
-  return process.env.BRAIN_AGENT_TOKEN_FILE || join(homedir(), ".config", "brain", "agent-token");
+  return process.env.BRAIN_AGENT_TOKEN_FILE || join(configDir(), "agent-token");
 }
 
 export function readAgentToken(path: string): string | undefined {

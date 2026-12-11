@@ -18,7 +18,7 @@ paths:
 ## brain serve and MCP
 
 - `brain serve` is JSON over `node:http` on loopback only. Every `/api/` route except `/api/health` needs `Authorization: Bearer <token>`. The Worker sends the owner token. Your devices never hold it. Helpers send the agent token.
-- The agent token is a second bearer token beside the server token in `~/.config/brain/`. The server reads the file on each call, so a new token or a revoke works at once, with no restart. An agent may call every route except the owner-only ones (making or revoking the token), inside a rate limit.
+- The agent token is a second bearer token beside the server token in the brain's `.config/`. The server reads the file on each call, so a new token or a revoke works at once, with no restart. An agent may call every route except the owner-only ones (making or revoking the token), inside a rate limit.
 - `POST /mcp` takes only the agent token. The owner token does not open it. Reason: an agent is always the `agent` caller, so owner-only routes stay shut and the agent rate limit always applies. `/mcp` and `/api/` share one `RateLimit` object.
 - `/mcp` refuses a browser page on another site (DNS rebinding). Agents send no `Origin`.
 - MCP over Streamable HTTP is stateless and dual-era. Modern (2026-07-28 spec): every request carries its version in `_meta` and mirrors it in headers, with no handshake. Legacy (2025-11-25 and earlier): `initialize`, then plain requests, and no session id is minted. Legacy stays because most agent clients still open with `initialize`. `Mcp-Name` may arrive as `=?base64?...?=` when the name is not plain ASCII.

@@ -2,7 +2,7 @@ name = "brain"
 main = "src/index.ts"
 compatibility_date = "2025-11-01"
 
-# Made by write-config.sh from ~/.config/brain/web.env. Do not edit wrangler.toml by hand.
+# Made by write-config.sh from <brain>/.config/web.env. Do not edit wrangler.toml by hand.
 routes = [{ pattern = "__APP_HOST__", custom_domain = true }]
 
 # Run `wrangler d1 create brain_inbox`, then put the id in D1_ID.

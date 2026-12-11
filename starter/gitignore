@@ -1,5 +1,6 @@
 .brain/*
 !.brain/*.md
+.config/
 .reports/
 .backup/
 .DS_Store

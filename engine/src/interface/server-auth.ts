@@ -1,9 +1,9 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { homedir } from "node:os";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { configDir } from "../core/home.ts";
 import { send } from "./server-send.ts";
 
 export const DEFAULT_PORT = 8787;
@@ -22,7 +22,7 @@ export class HttpError extends Error {
 }
 
 export function tokenPath(): string {
-  return process.env.BRAIN_TOKEN_FILE || join(homedir(), ".config", "brain", "token");
+  return process.env.BRAIN_TOKEN_FILE || join(configDir(), "token");
 }
 
 export function loadToken(path = tokenPath(), say: (s: string) => void = () => {}): string {

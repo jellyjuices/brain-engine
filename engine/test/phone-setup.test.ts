@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -45,9 +45,10 @@ function sandbox(skip: string[] = []): Sandbox {
   const config = join(root, "config");
   const bin = join(root, "bin");
   const log = join(root, "calls.log");
-  mkdirSync(join(home, ".config", "brain"), { recursive: true });
+  mkdirSync(config, { recursive: true });
+  mkdirSync(home);
   mkdirSync(bin);
-  writeFileSync(join(home, ".config", "brain", "token"), "server-token-for-tests\n");
+  writeFileSync(join(config, "token"), "server-token-for-tests\n");
   for (const [name, body] of Object.entries(FAKES)) {
     if (!skip.includes(name))
       writeFileSync(join(bin, name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
@@ -148,7 +149,7 @@ test("a phone setup dry run writes nothing and logs in nowhere", () => {
   assert.match(out, /would: run cloudflared tunnel login/);
   assert.match(out, /would: run wrangler login/);
   assert.match(out, /Dry run finished/);
-  assert.equal(existsSync(s.config), false);
+  assert.deepEqual(readdirSync(s.config), ["token"]);
   assert.equal(existsSync(join(s.home, ".cloudflared")), false);
   assert.doesNotMatch(calls(s), /login/);
 });
@@ -222,5 +223,5 @@ test("a phone setup dry run makes no D1, sets no secret and asks no password", (
   assert.match(out, /would: ask for the app password/);
   assert.match(out, /would: set the Worker secret SERVER_TOKEN/);
   assert.doesNotMatch(calls(s), /d1 create|d1 execute|secret put|deploy/);
-  assert.equal(existsSync(s.config), false);
+  assert.deepEqual(readdirSync(s.config), ["token"]);
 });

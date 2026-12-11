@@ -23,7 +23,7 @@ Read the file for the area you work in. Claude Code loads it on its own.
 - `inbox/` holds captures that wait for a helper. The owner never sorts it. Once sorted, a capture is deleted. Git keeps it.
 - `events/` holds one dated visit, appointment or meeting each, with `date`, `status` (upcoming, done, cancelled) and `with`.
 - `me/` holds one Lens note per lens. `sources/` is raw material, such as the owner's full intake answers.
-- Hidden: `.archive/` (finished notes, still searchable), `.templates/`, `.schema/` (types, tags, lens names), `.reports/` and `.brain/` (made by `brain`), `.log.jsonl` (read with the `log` tool).
+- Hidden: `.archive/` (finished notes, still searchable), `.templates/`, `.schema/` (types, tags, lens names), `.reports/` and `.brain/` (made by `brain`), `.log.jsonl` (read with the `log` tool), `.config/` (keys and tokens for this home server: never read, copy or commit it).
 
 ## Trust labels
 

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
+import { configDir } from "../core/home.ts";
 import { capture } from "./actions.ts";
 import { fileInto, splitPrefix, subjectsNamed, whenFrom, type When } from "./file.ts";
 import { GENERAL, pickedHome, withoutTags, withPickedTags } from "./picked.ts";
@@ -42,7 +42,7 @@ export interface PullResult {
 }
 
 export function relayEnvPath(): string {
-  return process.env.BRAIN_RELAY_ENV || join(homedir(), ".config", "brain", "relay.env");
+  return process.env.BRAIN_RELAY_ENV || join(configDir(), "relay.env");
 }
 
 export function readRelayConfig(path = relayEnvPath()): RelayConfig | null {

@@ -8,7 +8,7 @@ Use: phone.sh [--dry-run]
   --dry-run   check and print, but change nothing
 
 Gets the values for the app on your devices: checks cloudflared and wrangler, logs in to Cloudflare,
-and writes web.env and relay.env in ~/.config/brain/, or in $BRAIN_CONFIG when it is set.
+and writes web.env and relay.env in the brain's hidden .config/ folder, or in $BRAIN_CONFIG when it is set.
 A value that is already set stays as it is. Give APP_HOST=... and MAC_HOST=... to skip the questions.
 Then it makes the D1 database brain_inbox, adds its tables, asks the app password once
 and sets the four Worker secrets. It never deploys: run ops/go-live.sh yourself after it.
@@ -25,10 +25,11 @@ while [ $# -gt 0 ]; do
 done
 
 ENGINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-CONFIG="${BRAIN_CONFIG:-$HOME/.config/brain}"
+. "$ENGINE/ops/scripts/config-dir.sh"
+CONFIG="$(brain_config_dir)"
 WEB_ENV="$CONFIG/web.env"
 RELAY_ENV="$CONFIG/relay.env"
-TOKEN_FILE="${BRAIN_TOKEN_FILE:-$HOME/.config/brain/token}"
+TOKEN_FILE="${BRAIN_TOKEN_FILE:-$CONFIG/token}"
 CERT="${TUNNEL_ORIGIN_CERT:-$HOME/.cloudflared/cert.pem}"
 umask 077
 

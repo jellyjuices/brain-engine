@@ -2,8 +2,9 @@
 set -euo pipefail
 
 BRAIN_URL="${BRAIN_URL:-http://127.0.0.1:8787}"
-TOKEN_FILE="${BRAIN_AGENT_TOKEN_FILE:-$HOME/.config/brain/agent-token}"
-QUEUE_FILE="${BRAIN_HEX_QUEUE:-$HOME/.config/brain/hex-queue.jsonl}"
+. "$(dirname "$0")/config-dir.sh"
+TOKEN_FILE="${BRAIN_AGENT_TOKEN_FILE:-$(brain_config_dir)/agent-token}"
+QUEUE_FILE="${BRAIN_HEX_QUEUE:-$(brain_config_dir)/hex-queue.jsonl}"
 TOKEN=""
 text="$(cat)"
 

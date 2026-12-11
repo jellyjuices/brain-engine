@@ -10,7 +10,7 @@
 - The `pull` ask calls the tool's MCP server from the home helper, keeps at most 5 lines of summary and the link, and saves it as a stack. A tool with no token marks the line "Not read" and queues nothing.
 - A done `pull` queues a `split` ask on the stack. Inbox shows one row: reading, then "Ready to sort". The check screen is the one Track I uses.
 - Each kept bit has `[Tool: Title](url)` and `#tool`, and links back to the line it came from.
-- Tokens live in `~/.config/brain/outside.env`. `setup.sh` asks for each tool and skips the rest. Nothing outside is written to.
+- Tokens live in `<brain>/.config/outside.env`. `setup.sh` asks for each tool and skips the rest. Nothing outside is written to.
 - The `outside` skill sends a link or a pick through the same `pull` and `split`, not its own add.
 - A line with an outside link shows a "From <tool>" chip, and a subject page lists its outside links in one group.
 

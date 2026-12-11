@@ -12,7 +12,8 @@ Use: setup.sh [--brain PATH] [--no-jobs] [--no-install] [--no-keys] [--force-age
   --force-agent-files   replace the agent files (AGENTS.md, .claude/) in the brain folder with the starter ones
   --dry-run             check and print, but change nothing outside this repo
 
-Settings go to ~/.config/brain/env, or $BRAIN_CONFIG/env when BRAIN_CONFIG is set.
+Keys and settings go to the hidden .config/ folder in the brain. ~/.config/brain/env only says where
+Node, the engine and the brain are. When BRAIN_CONFIG is set, everything goes there.
 TXT
 }
 
@@ -31,7 +32,8 @@ while [ $# -gt 0 ]; do
 done
 
 ENGINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-CONFIG="${BRAIN_CONFIG:-$HOME/.config/brain}"
+POINTER="${BRAIN_CONFIG:-$HOME/.config/brain}"
+CONFIG=""
 AGENTS_DIR="$HOME/Library/LaunchAgents"
 LOGS="$HOME/Library/Logs/brain"
 
@@ -41,8 +43,13 @@ stop()  { printf '\033[31m✗\033[0m %s\n' "$1"; exit 1; }
 would() { printf '\033[33m·\033[0m would: %s\n' "$1"; }
 
 config_value() {
-  [ -f "$CONFIG/env" ] || return 0
-  (set +u; . "$CONFIG/env"; eval "printf '%s' \"\${$1:-}\"")
+  local file value=""
+  for file in "${CONFIG:-$POINTER}/env" "$POINTER/env"; do
+    [ -f "$file" ] || continue
+    value="$(set +u; . "$file"; eval "printf '%s' \"\${$1:-}\"")"
+    [ -z "$value" ] || break
+  done
+  printf '%s' "$value"
 }
 
 expand_home() { case "$1" in "~"*) printf '%s' "$HOME${1#\~}" ;; *) printf '%s' "$1" ;; esac; }
@@ -59,6 +66,14 @@ else
   BRAIN_HOME="$(expand_home "$answer")"
 fi
 case "$BRAIN_HOME" in "$ENGINE"|"$ENGINE"/*) stop "The brain folder cannot be inside the engine." ;; esac
+if [ -n "${BRAIN_CONFIG:-}" ]; then
+  CONFIG="$BRAIN_CONFIG"
+elif [ ! -d "$BRAIN_HOME/.config" ] && [ -n "$(ls -A "$POINTER" 2>/dev/null | grep -v -x env || true)" ]; then
+  CONFIG="$POINTER"
+  say "Your keys are still in $POINTER. Move them into the brain: brain migrate config --write"
+else
+  CONFIG="$BRAIN_HOME/.config"
+fi
 check_tools() {
   if ! command -v git >/dev/null 2>&1; then
     stop "git is missing. Run: xcode-select --install   Then run this again."
@@ -142,12 +157,16 @@ copy_starter() {
 }
 
 write_config() {
-  if [ "$DRY" = 1 ]; then would "write $CONFIG/env"; return; fi
-  mkdir -p "$CONFIG"
+  if [ "$DRY" = 1 ]; then would "write $POINTER/env and make $CONFIG"; return; fi
+  mkdir -p "$POINTER" "$CONFIG"
+  chmod 700 "$CONFIG"
+  if [ "$CONFIG" = "$BRAIN_HOME/.config" ] && ! grep -qx '.config/' "$BRAIN_HOME/.gitignore" 2>/dev/null; then
+    printf '.config/\n' >> "$BRAIN_HOME/.gitignore"
+  fi
   local kept=""
-  [ -f "$CONFIG/env" ] && kept="$(grep -v -E '^(NODE|BRAIN_HOME|BRAIN_ENGINE)=' "$CONFIG/env" || true)"
-  { printf 'NODE=%q\nBRAIN_HOME=%q\nBRAIN_ENGINE=%q\n' "$NODE_BIN" "$BRAIN_HOME" "$ENGINE"; [ -z "$kept" ] || printf '%s\n' "$kept"; } > "$CONFIG/env"
-  ok "Settings in $CONFIG/env"
+  [ -f "$POINTER/env" ] && kept="$(grep -v -E '^(NODE|BRAIN_HOME|BRAIN_ENGINE)=' "$POINTER/env" || true)"
+  { printf 'NODE=%q\nBRAIN_HOME=%q\nBRAIN_ENGINE=%q\n' "$NODE_BIN" "$BRAIN_HOME" "$ENGINE"; [ -z "$kept" ] || printf '%s\n' "$kept"; } > "$POINTER/env"
+  ok "Paths in $POINTER/env, keys in $CONFIG"
 }
 
 ask_helper() {
@@ -173,7 +192,7 @@ ask_helper() {
 }
 
 send_hex_test() {
-  local url="$1" queue="${BRAIN_HEX_QUEUE:-$HOME/.config/brain/hex-queue.jsonl}" tmp
+  local url="$1" queue="${BRAIN_HEX_QUEUE:-$CONFIG/hex-queue.jsonl}" tmp
   if ! printf 'brain setup test entry' | BRAIN_URL="$url" PATH="$NODE_DIR:$PATH" bash "$ENGINE/ops/scripts/hex-to-brain.sh" >/dev/null 2>&1; then
     say "The test entry did not send. The agent token may be missing. Run setup again to retry."
     return 0
@@ -243,7 +262,7 @@ load_job() {
   if [ "$DRY" = 1 ]; then would "write $plist and load it"; return; fi
   local cf="${CLOUDFLARED:-/usr/bin/true}"
   sed -e "s|__NODE__|$NODE_BIN|g" -e "s|__NODE_DIR__|$NODE_DIR|g" -e "s|__GIT_DIR__|$(dirname "$(command -v git)")|g" \
-      -e "s|__ENGINE__|$ENGINE|g" -e "s|__BRAIN_HOME__|$BRAIN_HOME|g" -e "s|__LOGS__|$LOGS|g" -e "s|__HOME__|$HOME|g" \
+      -e "s|__ENGINE__|$ENGINE|g" -e "s|__BRAIN_HOME__|$BRAIN_HOME|g" -e "s|__LOGS__|$LOGS|g" -e "s|__HOME__|$HOME|g" -e "s|__CONFIG__|$CONFIG|g" \
       -e "s|__CLOUDFLARED__|$cf|g" -e "s|__CLOUDFLARED_DIR__|$(dirname "$cf")|g" \
       "$ENGINE/ops/launchd/$label.plist" > "$plist"
   plutil -lint "$plist" >/dev/null || stop "$plist is not a valid plist."

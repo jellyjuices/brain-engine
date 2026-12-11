@@ -1,5 +1,5 @@
 # The agent token: helpers send it as `Authorization: Bearer <token>` to brain serve.
-# It lives at ~/.config/brain/agent-token (or $BRAIN_AGENT_TOKEN_FILE), mode 600. Never commit the real file.
+# It lives at <brain>/.config/agent-token (or $BRAIN_AGENT_TOKEN_FILE), mode 600. Never commit the real file.
 #
 # Make or change it: POST /api/agent-token with the owner token. The answer shows the new token once.
 # Revoke it: DELETE /api/agent-token with the owner token. Helpers get 401 from the next call.

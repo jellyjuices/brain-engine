@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Template. setup.sh fills in the __WORDS__ and installs it. Needs ~/.config/brain/cloudflared.yml. -->
+<!-- Template. setup.sh fills in the __WORDS__ and installs it. Needs cloudflared.yml in the brain's .config/ folder. -->
 <plist version="1.0">
 <dict>
   <key>Label</key><string>com.brain.tunnel</string>
@@ -9,7 +9,7 @@
     <string>__CLOUDFLARED__</string>
     <string>tunnel</string>
     <string>--config</string>
-    <string>__HOME__/.config/brain/cloudflared.yml</string>
+    <string>__CONFIG__/cloudflared.yml</string>
     <string>run</string>
     <string>brain</string>
   </array>

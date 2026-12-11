@@ -17,7 +17,7 @@ Run: `npm run test:worker`. It is `node:test` with `node:assert/strict`, same st
 - Test the failure paths. Wrong password, locked-out client after 5 tries, expired session cookie, bad token, malformed body. Assert the status code and the JSON body.
 - Time: the code takes seconds from `Date.now()`. Seed state relative to a fixed `now` value, or use `mock.timers`. Existing tests compute `Math.floor(Date.now() / 1000) - 16 * 60`: that is fine for ageing a row, but never assert on the clock itself.
 - Outbound calls (proxy, calendar): inject a fake `fetch` into `env` or the handler. Never reach the network.
-- Never read `~/.config/brain/web.env`. Secrets in tests are made up.
+- Never read `web.env` in the brain's `.config/`. Secrets in tests are made up.
 - The Worker must not be deployed from here. Tests only.
 
 ## Gate

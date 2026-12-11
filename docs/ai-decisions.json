@@ -1127,6 +1127,28 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/roadmap/outside.md"]
+    },
+    {
+      "id": 96,
+      "date": "2026-12-11",
+      "by": "Claude Opus (thread builder)",
+      "area": "E: Engine upkeep",
+      "decision": "Keys, tokens and env keys move from ~/.config/brain/ to <brain>/.config/ (mode 700, in the brain's .gitignore, denied to the brain's agents). ~/.config/brain/env stays with only NODE, BRAIN_HOME and BRAIN_ENGINE. `brain migrate config --write` moves the files and refuses when git would hold .config/. Until then the engine reads the old folder.",
+      "why": "The owner asked to move the config into the brain. The engine must find the brain before it can read a folder inside it, so one small pointer file has to stay outside.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["engine/src/core/home.ts", "engine/migrations/2026-12-11-config.ts", "ops/scripts/config-dir.sh", "ops/setup.sh"]
+    },
+    {
+      "id": 97,
+      "date": "2026-12-11",
+      "by": "Claude Opus (thread builder)",
+      "area": "E: Engine upkeep",
+      "decision": "The brain keeps two hidden folders: .config/ for keys only, and .brain/ for engine data (index, drafts, jobs, and the planned E16 and E19 files). E16 and E19 keep their .brain/ paths.",
+      "why": ".brain/ already holds the index and tracked plan docs, while .config/ must be ignored by git as a whole. One rule per folder keeps keys out of git.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["starter/gitignore"]
     }
   ]
 }

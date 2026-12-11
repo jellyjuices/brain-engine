@@ -6,7 +6,7 @@ Goal: the owner starts a resource ask or an intake on a small screen, away from 
 
 - The owner-facing name is **home helper**: a helper that runs on your home server. The app already says "It waits for a helper", so the word is known.
 - It is optional, like the calendar feed. The engine is for anyone. Nobody needs a model to use the brain.
-- Two lines in `~/.config/brain/env` turn it on: `BRAIN_HELPER_URL=http://127.0.0.1:8080` and `BRAIN_HELPER_MODEL=<model name>`. Both must be set, or it stays off. A third line, `BRAIN_HELPER_TOKEN`, is for a model server that needs a bearer token.
+- Two lines in `<brain>/.config/env` turn it on: `BRAIN_HELPER_URL=http://127.0.0.1:8080` and `BRAIN_HELPER_MODEL=<model name>`. Both must be set, or it stays off. A third line, `BRAIN_HELPER_TOKEN`, is for a model server that needs a bearer token.
 - `ops/setup.sh` asks once: "Turn on the home helper?" A yes asks for the address, the model name and a token, then writes the lines. A no writes nothing. The owner can also add or delete the lines by hand.
 - The server reads the lines on each job, as it reads the agent token. A change works with no restart.
 - No model name, no URL and no model server brand live in code. Any server that speaks the OpenAI chat format works. [local-models.md](local-models.md) is one example setup: `qwen3.6:35b-mlx` on a home server with 32 GB of memory and Apple silicon.
@@ -149,7 +149,7 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 - [ ] With no helper, the resource page shows no job states, no Try again and no Stop.
 - [ ] With no helper, `POST /api/jobs` answers 409 with "No helper is set up on your home server."
 - [ ] With no helper, the intake in the app runs from open to finish on server steps.
-- [ ] Two lines in `~/.config/brain/env` turn the helper on with no restart. Deleting one turns it off.
+- [ ] Two lines in `<brain>/.config/env` turn the helper on with no restart. Deleting one turns it off.
 - [ ] No model tag or helper URL appears in engine or app code (`grep` finds none).
 - [ ] A helper URL that is not loopback keeps the helper off, and `brain check` says why.
 - [ ] `setup.sh` asks about the home helper once and writes the lines only on a yes.

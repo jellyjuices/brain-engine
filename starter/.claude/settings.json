@@ -39,6 +39,9 @@
       "Read(./**/.env)",
       "Read(./**/.env.*)",
       "Read(./**/.dev.vars)",
+      "Read(./.config/**)",
+      "Edit(./.config/**)",
+      "Write(./.config/**)",
       "mcp__Claude_Browser"
     ]
   },

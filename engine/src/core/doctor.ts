@@ -1,8 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
-import { brainHome, configValue } from "./home.ts";
+import { brainHome, configDir, configValue } from "./home.ts";
 import { helperConfig } from "../helper/config.ts";
 import { readRelayConfig, relayEnvPath } from "../capture/pull.ts";
 import { voiceReady } from "../voice/transcribe.ts";
@@ -102,6 +101,11 @@ function checkTunnel(cloudflared: RunResult, configExists: boolean): Part {
   return set("tunnel", false);
 }
 
+function checkConfig(dir: string, home: string | undefined): Part {
+  if (process.env.BRAIN_CONFIG || (home && dir === join(home, ".config"))) return set("config folder", false, dir);
+  return notSet("config folder", false, "Move it into the brain: brain migrate config --write", dir);
+}
+
 function checkWebEnv(values: Record<string, string> | null): Part {
   if (!values) return notSet("web.env", false, `Copy ops/config/web.env.example. ${PHONE_DOC}`);
   const missing = WEB_KEYS.filter((key) => !values[key]);
@@ -124,8 +128,7 @@ function readKeys(path: string): Record<string, string> | null {
   return values;
 }
 
-const configFolder = () => process.env.BRAIN_CONFIG || join(homedir(), ".config", "brain");
-const webEnvPath = () => process.env.BRAIN_WEB_ENV || join(homedir(), ".config", "brain", "web.env");
+const webEnvPath = () => process.env.BRAIN_WEB_ENV || join(configDir(), "web.env");
 const uid = () => process.getuid?.() ?? 0;
 
 function folderPath(): string | undefined {
@@ -146,7 +149,8 @@ const CHECKS: Check[] = [
   (runner) => checkSwiftBar(runner.run("defaults", ["read", "com.ameba.SwiftBar", "PluginDirectory"]), existsSync),
   () => checkHelper(configValue("BRAIN_HELPER_URL")?.trim(), helperConfig() !== null),
   () => checkRelay(existsSync(relayEnvPath()), readRelayConfig() !== null),
-  (runner) => checkTunnel(runner.run("cloudflared", ["--version"]), existsSync(join(configFolder(), "cloudflared.yml"))),
+  (runner) => checkTunnel(runner.run("cloudflared", ["--version"]), existsSync(join(configDir(), "cloudflared.yml"))),
+  () => checkConfig(configDir(), folderPath()),
   () => checkWebEnv(readKeys(webEnvPath())),
   () => checkVoice(voiceReady()),
 ];

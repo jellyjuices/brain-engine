@@ -14,7 +14,7 @@ ops/setup.sh
 
 Setup asks where your notes live (the default is `~/brain`). To skip that question, run `ops/setup.sh --brain <folder>`. Run `brain doctor` to see each part of the setup as set, not set or broken, with the fix.
 
-Setup fills an empty folder from `starter/`, writes `~/.config/brain/env`, puts `brain` on your PATH, makes the brain folder a git repo, and loads the background jobs. It then offers the optional parts below, one question each. Run `ops/setup.sh --help` for options. Run it again after you move or update the engine, so the jobs find the right paths. It never overwrites a file in your brain folder unless you pass `--force-agent-files`.
+Setup fills an empty folder from `starter/`, writes `~/.config/brain/env` (where Node, the engine and the brain are) and the brain's hidden `.config/` folder, puts `brain` on your PATH, makes the brain folder a git repo, and loads the background jobs. It then offers the optional parts below, one question each. Run `ops/setup.sh --help` for options. Run it again after you move or update the engine, so the jobs find the right paths. It never overwrites a file in your brain folder unless you pass `--force-agent-files`.
 
 ### Tools
 
@@ -36,7 +36,7 @@ The app on your devices also needs a Cloudflare account and a domain. See [docs/
 
 ### Where settings live
 
-Secrets and machine settings live outside the repo, in `~/.config/brain/`. Templates for each file are in `ops/config/`: `env.example`, `relay.env.example` (adds from your devices) and `web.env.example` (deploys). For the Worker, copy `worker/.dev.vars.example` to `.dev.vars`.
+Secrets and machine settings live outside the repo, in the brain's hidden `<brain>/.config/` folder. Git in the brain ignores it. An older setup keeps them in `~/.config/brain/` until you run `brain migrate config --write`. Templates for each file are in `ops/config/`: `env.example`, `relay.env.example` (adds from your devices) and `web.env.example` (deploys). For the Worker, copy `worker/.dev.vars.example` to `.dev.vars`.
 
 Add, find and tick to-dos in the app. AI helpers use the MCP server at `/mcp`, inside `brain serve`. The `brain` command is for upkeep and intake only; `brain help` lists what it does.
 
@@ -66,7 +66,7 @@ The home server holds the one copy of the notes. Your devices send adds to it.
 - Logs: `~/Library/Logs/brain/`.
 - A push runs the gates first. The hook in `.git/hooks/pre-push` runs `npm run gates:full` and stops the push if a gate fails. `npm install` at the root copies it there from `ops/hooks/pre-push`.
 - `npm run gates` at the root is the quick set: every test, typecheck, lint, format and size gate, plus a fallow audit of the files changed since `main`.
-- `npm run gates:full` adds a fallow check of the whole repo against the baselines in `ops/fallow/`, the build and the privacy grep. The grep reads private words from `~/.config/brain/privacy-words.txt` (template: `ops/config/privacy-words.example.txt`).
+- `npm run gates:full` adds a fallow check of the whole repo against the baselines in `ops/fallow/`, the build and the privacy grep. The grep reads private words from `<brain>/.config/privacy-words.txt` (template: `ops/config/privacy-words.example.txt`).
 - The notes' git history is the backup. There are no backup tarballs or backup folders.
 
 ## Licence

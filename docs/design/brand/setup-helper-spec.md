@@ -48,7 +48,7 @@ The tick box "Make a new folder called “brain” in it" stays on by default. W
 }
 ```
 
-`look` is the full look pack from [looks-spec.md](looks-spec.md). `setup.sh` writes it as is. `quiz` and `temperament` go to the log only. Nothing else keeps them. `outside.domain` and `outside.email` go to `~/.config/brain/web.env`, never to the repo.
+`look` is the full look pack from [looks-spec.md](looks-spec.md). `setup.sh` writes it as is. `quiz` and `temperament` go to the log only. Nothing else keeps them. `outside.domain` and `outside.email` go to `<brain>/.config/web.env`, never to the repo.
 
 ## Reach it from outside: the private MCP door
 
@@ -100,8 +100,8 @@ Today `ops/go-live.sh` makes the tunnel, the DNS record and the Worker, and the 
 1. Tunnel `brain` and its credentials (today's step).
 2. DNS: `brain-mac.<domain>` for the app, `brain-mcp.<domain>` for the door.
 3. Access app on `brain-mcp.<domain>` with the one-email rule, and one service token. Through the Cloudflare API with a token the owner makes with only the Access and DNS rights.
-4. `~/.config/brain/cloudflared.yml` with the ingress above.
-5. A new agent token in `~/.config/brain/agent-token`.
+4. `<brain>/.config/cloudflared.yml` with the ingress above.
+5. A new agent token in `<brain>/.config/agent-token`.
 6. The Worker and the app build, only when `outside.phone` is yes. The owner runs the deploy part. An agent never does.
 
 ### Settled (2026-12-06)

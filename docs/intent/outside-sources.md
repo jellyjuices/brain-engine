@@ -27,7 +27,7 @@ The owner, on any of their devices, after they met, read or made something in an
 ## Constraints
 
 - Local and free. The pull and the sort run on the home helper with the local model. No paid AI.
-- The home server holds the outside tools' tokens in `~/.config/brain/outside.env`, never in the brain folder or the repo. `setup.sh` asks for each tool the owner wants and skips the rest. Each tool signs in with OAuth 2 where the tool has it, not a pasted key. (Owner, 2026-12-11.)
+- The home server holds the outside tools' tokens in `outside.env` in the brain's hidden `.config/` folder. Git in the brain ignores that folder, and nothing in the repo holds a token. (Owner moved the keys into the brain, 2026-12-11.) `setup.sh` asks for each tool the owner wants and skips the rest. Each tool signs in with OAuth 2 where the tool has it, not a pasted key. (Owner, 2026-12-11.)
 - One read per link, not a sync. The helper reads when the line is added, and again only when the owner taps "Refresh" on the link. This fits "no live links to outside apps".
 - The helper only reads. It never writes, posts or reacts in an outside tool.
 - Nothing is added without the owner's yes on the check screen. With the helper off, the link stays a plain link and nothing waits.
