@@ -30,14 +30,17 @@ your device ──HTTPS──▶ Worker at brain.<account>.workers.dev
 
 ## Setup: one path
 
-`phone.sh` and `go-live.sh` become one script, run in two parts like today. The first part changes nothing public. The second part deploys, and only the owner runs it.
+The owner is not technical. They open Terminal once and paste one command, `ops/start.sh`. It runs to the end. `phone.sh` and `go-live.sh` fold into it.
 
-1. Check `cloudflared` and `wrangler`, and log in.
-2. Make the tunnel `brain` if it is missing. No DNS route.
+0. Install what is missing (Homebrew, Node, `cloudflared`), run `npm install`, then run `setup.sh` with only the notes folder question. The helper, voice and Hex are switches in Settings later. Stop the home server from sleeping.
+1. One Cloudflare sign-in, with `wrangler login`. Never `cloudflared tunnel login`: it asks for a domain and fails with none.
+2. Make the tunnel `brain` through the Cloudflare API with the `wrangler` sign-in, if it is missing. Run it from its token. No DNS route.
 3. Make the VPC service `brain-home` on that tunnel, pointed at `brain serve`'s local port. Save its id as `VPC_SERVICE_ID` in `web.env`.
 4. Make the D1 inbox, the tables and the Worker secrets, as `phone.sh` does today.
 5. Ask "Do you have your own domain on Cloudflare? (most people don't)". Only a yes asks for `APP_HOST`. `MAC_HOST` is never asked again.
-6. Owner part: build, deploy, write `RELAY_URL`, keep the tunnel running. Print the pairing QR and code (see "Pair a device").
+6. Ask for the `workers.dev` name and the app password. Then ask "Put your brain online now? (y/n)". On yes: build, deploy, write `RELAY_URL`, keep the tunnel running. Print the pairing QR and code (see "Pair a device"). An agent never answers yes: the deploy rule in `AGENTS.md` still holds.
+
+Later, the setup helper ([L10b](../roadmap/looks.md)) puts steps 1 to 6 on a browser page with buttons. It calls the same steps.
 
 `write-config.sh` writes `workers_dev = true` always, the custom domain route only when `APP_HOST` is set, and the `[[vpc_services]]` binding when `VPC_SERVICE_ID` is set. Each step is safe to run again.
 
@@ -63,7 +66,7 @@ A device must be paired once before it can unlock. The app password stays separa
 
 **Remove a device.** Settings lists the paired devices by name and last seen. Delete marks the key revoked in D1, and its next call gets 401 at once. The device then clears its data, as when the password changes ([lock.md](../intent/lock.md) aim 5).
 
-**iOS.** A Home Screen app keeps its own storage, apart from Safari. So the owner scans the QR in Safari, adds the page to the Home Screen, opens it, and types the code there. Or the app's pairing screen scans the QR itself with the camera. Pick: the typed code first, the in-app scan later.
+**iOS.** A Home Screen app keeps its own storage, apart from Safari. So the owner scans the QR in Safari, adds the page to the Home Screen, opens it, and types the code there. Or the app's pairing screen scans the QR itself with the camera. Pick: the typed code first, the in-app scan later. In Safari, the pairing page shows three pictures of "Add to Home Screen" before anything else.
 
 **The home server.** The app that `brain serve` serves on the home server itself does not go through the Worker, so it needs no pairing.
 
@@ -92,11 +95,12 @@ Steps 2 and 4 change the live Cloudflare setup. The owner runs them or says go.
 
 ## Open questions, answered by the W1 check
 
-1. Does a VPC service work with the tunnel `brain` as made today (local config), or does it need a tunnel run from a token (`--config-source cloudflare`)? Pick: keep the local tunnel if it works.
+1. Can the tunnel be made and run from a token with only the `wrangler` sign-in? Does the owner's current tunnel `brain` (local config) work with a VPC service, or must it move to a token too?
 2. Does a voice upload (60 s of audio) fit the VPC request limits and the 60 s wait?
 3. Can Cloudflare Access guard a `workers.dev` address, with Managed OAuth, for the MCP door ([door.md](../roadmap/door.md))? If not, the door without a domain is `/mcp` on the Worker, behind the agent token only.
 4. What makes the QR in the terminal and in the app? Pick: one small QR package in the root `package.json`, used by both.
 5. Does a `SameSite=Strict` cookie reach the Worker from the Tauri webview on macOS? If not, the menu bar app sends the key as a header.
+6. Does a cookie set in Safari reach the Home Screen app on iOS today? If yes, the scan alone pairs and the typed code is only for desktops.
 
 ## Not in this spec
 
