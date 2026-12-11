@@ -3,7 +3,7 @@ import { BIT_KINDS, type SortBit, sortBits, whenFrom } from "../../capture/file.
 import { GENERAL } from "../../capture/picked.ts";
 import { isTagWord } from "../../../shared/tags/index.ts";
 import { isPriority, type Priority } from "../../../shared/line/index.ts";
-import { guessItem, hasTagAndWhen, saveItem } from "../../capture/pull.ts";
+import { guessItem, hasTagAndWhen, saveItem, type PendingItem } from "../../capture/pull.ts";
 import { routeEmbedder } from "../../core/search.ts";
 import { loadAll } from "../../core/files.ts";
 import { cachedGuess } from "../../sort/guess-cache.ts";
@@ -13,7 +13,7 @@ import { jobsForLinks } from "../../helper/queue.ts";
 import type { Embedder } from "../../core/embed.ts";
 import { folderOf, type Note, str } from "../../core/notes.ts";
 import { isOwnerWriter } from "../../core/owner.ts";
-import type { AddResponse, SortResponse, UnsortedItem, UnsortedResponse } from "../api-types.ts";
+import type { AddRequest, AddResponse, SortResponse, UnsortedItem, UnsortedResponse } from "../api-types.ts";
 import { addJournalEntry, isJournalPath, sortJournalRoute, waitingItems } from "./journal.ts";
 import { HttpError, MAX_CAPTURE } from "../server-auth.ts";
 import { afterWrite, asUserError, type Ctx, existingNote, safeNotePath, text, textList } from "../server-context.ts";
@@ -47,18 +47,16 @@ function addJournalKind(c: Ctx, t: string, clientId: string): AddResponse {
   return { ...r, client_id: clientId };
 }
 
-async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
-  const t =text(c.body.text, "text")!.trim();
-  if (!t) throw new HttpError(400, `Missing "text".`);
-  if (Buffer.byteLength(t) > MAX_CAPTURE) throw new HttpError(413, "A capture can be 64 KB at most.");
-  const clientId = text(c.body.client_id, "client_id")!;
-  const kind = text(c.body.kind, "kind", false);
+function validateAdd(c: Ctx, t: string, clientId: string, kind: string | undefined): void {
   if (kind && !ADD_KINDS.includes(kind)) throw new HttpError(400, `"kind" must be one of: ${ADD_KINDS.join(", ")}.`);
-  if (kind === "journal") return addJournalKind(c, t, clientId);
+  if (kind === "journal") {
+    const jr = addJournalKind(c, t, clientId);
+    clearDraft(c.root, c.body.draft_id);
+    throw jr;
+  }
   const when = text(c.body.when, "when", false);
   if (when && !whenFrom(when)) throw new HttpError(400, `"when" is not a day I know.`);
   const into = text(c.body.into, "into", false);
-  const priority = priorityOf(c.body.priority);
   if (kind === "fact" || kind === "feeling") {
     if (!into) throw new HttpError(400, `A ${kind} needs "into".`);
     existingNote(c.root, safeNotePath(into, true));
@@ -69,8 +67,46 @@ async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
   }
   const bad = textList(c.body.tags, "tags")?.find((t) => !isTagWord(t));
   if (bad !== undefined) throw new HttpError(400, `"${bad}" is not a tag. Use letters, numbers and dashes.`);
+}
+
+async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
+  const t = text(c.body.text, "text")!.trim();
+  if (!t) throw new HttpError(400, `Missing "text".`);
+  if (Buffer.byteLength(t) > MAX_CAPTURE) throw new HttpError(413, "A capture can be 64 KB at most.");
+  const clientId = text(c.body.client_id, "client_id")!;
+  try {
+    validateAdd(c, t, clientId, text(c.body.kind, "kind", false));
+  } catch (e) {
+    if (e && typeof e === "object" && "path" in e && "client_id" in e && "saved" in e) {
+      return e as AddResponse;
+    }
+    throw e;
+  }
+  const kind = text(c.body.kind, "kind", false);
+  const when = text(c.body.when, "when", false);
+  const into = text(c.body.into, "into", false);
+  const priority = priorityOf(c.body.priority);
   const side = typeof c.body.about === "string" ? c.body.about.trim() || undefined : undefined;
-  const item = {
+  const item = makeItem(c, t, clientId, kind, when, into, priority, side);
+  const holdIt = hold && !kind && !hasTagAndWhen(item);
+  const guess = holdIt ? undefined : await guessItem(c.root, item, await routeEmbedder(c.root));
+  const { saved, path } = afterWrite(c.root, () => saveItem(c.root, item, guess, holdIt));
+  jobsForLinks(c.root, path, t);
+  clearDraft(c.root, c.body.draft_id);
+  return { path, client_id: clientId, saved };
+}
+
+function makeItem(
+  c: Ctx,
+  t: string,
+  clientId: string,
+  kind: string | undefined,
+  when: string | undefined,
+  into: string | undefined,
+  priority: Priority | undefined,
+  side: string | undefined,
+): PendingItem {
+  return {
     client_id: clientId,
     text: t,
     tags: textList(c.body.tags, "tags"),
@@ -83,14 +119,8 @@ async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
     people: notePaths(c.body.people, "people"),
     by: writer(c),
     priority,
-    from,
+    from: text(c.body.from, "from", false),
   };
-  const holdIt = hold && !kind && !hasTagAndWhen(item);
-  const guess = holdIt ? undefined : await guessItem(c.root, item, await routeEmbedder(c.root));
-  const { saved, path } = afterWrite(c.root, () => saveItem(c.root, item, guess, holdIt));
-  jobsForLinks(c.root, path, t);
-  clearDraft(c.root, c.body.draft_id);
-  return { path, client_id: clientId, saved };
 }
 
 export function inboxPath(raw: unknown, name: string): string {
