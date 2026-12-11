@@ -34,26 +34,34 @@ describe("addTodo", () => {
     {
       name: "a picked subject home becomes the into path",
       home: { kind: "subject", value: "people/chantal.md", title: "Chantal" },
-      want: [text, "people/chantal.md", ["summer"], undefined],
+      want: [text, "people/chantal.md", ["summer"], undefined, undefined],
     },
     {
       name: "a picked tag home is added to the tags once",
       home: { kind: "tag", value: "cottage", title: "cottage" },
-      want: [text, undefined, ["summer", "cottage"], undefined],
+      want: [text, undefined, ["summer", "cottage"], undefined, undefined],
     },
     {
       name: "no home sends no into",
       home: null,
-      want: [text, undefined, ["summer"], undefined],
+      want: [text, undefined, ["summer"], undefined, undefined],
     },
     {
       name: "a picked priority is sent with the to-do",
       home: null,
       priority: "high",
-      want: [text, undefined, ["summer"], "high"],
+      want: [text, undefined, ["summer"], "high", undefined],
     },
-  ])("$name", async ({ home, priority, want }) => {
-    await addTodo({ text, tags: ["summer"], home, priority } as Parameters<typeof addTodo>[0]);
+    {
+      name: "a from path is sent with the to-do",
+      home: null,
+      from: "resources/roof-quote.md",
+      want: [text, undefined, ["summer"], undefined, "resources/roof-quote.md"],
+    },
+  ])("$name", async ({ home, priority, from, want }) => {
+    await addTodo({ text, tags: ["summer"], home, priority, from } as Parameters<
+      typeof addTodo
+    >[0]);
 
     expect(queueInbox).toHaveBeenCalledWith(...want);
   });
