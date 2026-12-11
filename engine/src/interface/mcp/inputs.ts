@@ -35,6 +35,7 @@ const add = obj<AddRequest>({
   kind: oneOf(["todo", "journal", "fact", "feeling"], "todo writes a to-do line. journal keeps the text whole as its own note, to sort later. fact and feeling write one dated line into into."),
   title: str("A journal note's title. With none, the first words."),
   priority: oneOf(["high", "low"], "A to-do's priority. Leave it out for normal."),
+  from: str("A note path. The add files a link back to this note."),
 });
 
 const bit = shape<SortBitRequest>({

@@ -13,6 +13,7 @@ import { DIRS, folderOf, type Note, typeOf } from "../core/notes.ts";
 import { loadAll } from "../core/files.ts";
 import { readLog } from "../core/log.ts";
 import { change } from "../todos/undo.ts";
+import { linkBack } from "../helper/group-file.ts";
 
 export interface RelayConfig {
   url: string;
@@ -32,6 +33,7 @@ export interface PendingItem {
   when?: string;
   side?: string;
   priority?: Priority;
+  from?: string;
 }
 
 export interface PullResult {
@@ -103,8 +105,10 @@ function fileOnNote(root: string, notes: Note[], target: Note, item: PendingItem
   const people = [...new Set([...picked.with, ...hits.filter((n) => typeOf(n) === "Person").map((n) => n.path)])].filter((p) => p !== target.path);
   const re = [...new Set([...picked.re, ...hits.filter((n) => typeOf(n) !== "Person").map((n) => n.path)])].filter((p) => p !== target.path);
   const date = (item.created_at ?? "").slice(0, 10) || undefined;
+  const fromNote = item.from ? notes.find((n) => n.path === item.from) : undefined;
+  const from = fromNote ? linkBack(target.path, fromNote) : undefined;
   change(root, target.path, `added to ${target.path}: ${text} ${phoneMark(item.client_id)}`, () => {
-    fileInto(root, notes, target.path, text, w, { with: people, re, date, check, priority: item.priority, ...(item.kind === "feeling" && { feeling: true, about: item.side }) });
+    fileInto(root, notes, target.path, text, w, { with: people, re, date, check, priority: item.priority, ...(item.kind === "feeling" && { feeling: true, about: item.side }), ...(from && { from }) });
   });
 }
 
