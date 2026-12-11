@@ -18,31 +18,31 @@ Updated 2026-12-11. The map of what is left to build. Each track has one file in
 | [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N3 to N11                 | N3 to N7b and N10 in the Qwen queue. N6b and N8 need mocks     |
 | [L: Looks](roadmap/looks.md)                 | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L6 to L10b                | L6 and L10a wait on J                                          |
 | [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M4, M5                    | M4 waits on K                                                  |
-| [Y: Plugins](roadmap/plugins.md)             | One plugin interface anyone can build on. The calendar and Hex come first, each with a switch and setup in Settings             | Y3 to Y5                  | Y4a to Y4d in the Qwen queue. Y4e waits on B. Y3 needs a mock  |
+| [Y: Plugins](roadmap/plugins.md)             | One plugin interface anyone can build on. The calendar and Hex come first, each with a switch and setup in Settings             | Y3 to Y6                  | Y4a to Y4e in the Qwen queue. Y3 needs a mock. Y6 after Y4e    |
 
 ## Next, in order
 
 1. Land the Qwen night (32 tasks, 2026-12-11): N3 to N7b, N10, Y4a to Y4d, I7a, I7b, E17, and Q4 to Q12 from the Ask mock. Delete the Ask and open questions mock files when their build lands. A Claude builder runs on Opus. Then E18 (health findings).
-2. The owner's quick ones: L (deploy, then a 30 s voice check), B (calendar token). Then the Y3, U2, N6b and N8 mocks with `design-mock`.
+2. The owner's quick ones: L (deploy, then a 30 s voice check), B (calendar token value). Then the Y3, U2, N6b and N8 mocks with `design-mock`.
 3. After that: X12 after P. Then U1, U3 and U5. U7 whenever the owner opens it with an agent. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. U6, goals rethought, last. Then V2.
 
 ## For the owner
 
-| #   | Task or choice                                                                                                                                                                                        | Unblocks    |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| A   | Local model setup: another agent builds it. When it is done, give the harness and model details                                                                                                       | R4, R3c     |
-| C   | Old tags (frontmatter `tags:`): read them as tags, or rewrite them once with `brain migrate`                                                                                                          | T4          |
-| D   | Say where a note can go when it moves                                                                                                                                                                 | P22         |
-| E   | List what looks off on a small screen                                                                                                                                                                 | P5          |
-| F   | Run the hit-rate check on the real brain                                                                                                                                                              | S5          |
-| G   | Say go for the tunnel check from outside                                                                                                                                                              | R1          |
-| H   | A subject name of 2 letters stops matching: yes or no                                                                                                                                                 | S7          |
-| I   | A list in `me/settings.yaml` of words that are never subjects: yes or no                                                                                                                              | E16         |
-| J   | Review [lab.html](design/brand/lab.html) and [setup-helper.html](design/brand/setup-helper.html): the shape sets and softness, the five looks, the setup helper, and yes or no to 3 new font packages | L6 to L10b  |
-| K   | Run the door setup script, then connect one AI app to the door                                                                                                                                        | M4, M5      |
-| L   | Deploy the Worker, then record 30 s of voice in the app. Voice is built ([voice.md](intent/voice.md)); this checks the 60 s wait                                                                      | Voice check |
-| B   | The calendar feed token lives only in the Worker today. Y4e reads it from `~/.config/brain/web.env` as `CAL_TOKEN`. Add it there before Y4e, or the feed turns off: yes or no to this place           | Y4e         |
-| P   | Give real keys for Figma, Slack and Google                                                                                                                                                            | X12         |
+| #   | Task or choice                                                                                                                                                                                                           | Unblocks      |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| A   | Local model setup: another agent builds it. When it is done, give the harness and model details                                                                                                                          | R4, R3c       |
+| C   | Old tags (frontmatter `tags:`): read them as tags, or rewrite them once with `brain migrate`                                                                                                                             | T4            |
+| D   | Say where a note can go when it moves                                                                                                                                                                                    | P22           |
+| E   | List what looks off on a small screen                                                                                                                                                                                    | P5            |
+| F   | Run the hit-rate check on the real brain                                                                                                                                                                                 | S5            |
+| G   | Say go for the tunnel check from outside                                                                                                                                                                                 | R1            |
+| H   | A subject name of 2 letters stops matching: yes or no                                                                                                                                                                    | S7            |
+| I   | A list in `me/settings.yaml` of words that are never subjects: yes or no                                                                                                                                                 | E16           |
+| J   | Review [lab.html](design/brand/lab.html) and [setup-helper.html](design/brand/setup-helper.html): the shape sets and softness, the five looks, the setup helper, and yes or no to 3 new font packages                    | L6 to L10b    |
+| K   | Run the door setup script, then connect one AI app to the door                                                                                                                                                           | M4, M5        |
+| L   | Deploy the Worker, then record 30 s of voice in the app. Voice is built ([voice.md](intent/voice.md)); this checks the 60 s wait                                                                                         | Voice check   |
+| B   | Put the calendar token the Worker uses now into `~/.config/brain/web.env` as `CAL_TOKEN=<token>`, before the Y4e build reaches the home server. No token kept: use Y6 or make a new one and add the feed in Google again | Calendar feed |
+| P   | Give real keys for Figma, Slack and Google                                                                                                                                                                               | X12           |
 
 ## V2
 
