@@ -81,6 +81,10 @@
             "low"
           ],
           "description": "A to-do's priority. Leave it out for normal."
+        },
+        "from": {
+          "type": "string",
+          "description": "A note path. The add files a link back to this note."
         }
       },
       "required": [

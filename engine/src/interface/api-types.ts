@@ -36,6 +36,7 @@ export interface AddRequest {
   kind?: "todo" | "journal" | "fact" | "feeling";
   title?: string;
   priority?: "high" | "low";
+  from?: string;
 }
 
 export interface AddResponse extends WriteResult {
