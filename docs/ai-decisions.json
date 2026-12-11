@@ -1092,7 +1092,7 @@
       "decision": "An open question is closed in place: `- <date> · open · <question>` becomes `- <date> · done <date> · <question>`, through a new `POST /api/close-question` route (`mcp: false`). Open-line helpers move to `engine/shared/line/open.ts` so the app and engine read them the same way.",
       "why": "N10 lets the owner mark a question done from the subject page and the sheet. N11 reuses the same route and helper when the intake closes a question.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/design/open-questions-spec.md", "docs/roadmap/intake-tracks.md"]
     },
     {
@@ -1103,7 +1103,7 @@
       "decision": "An add made from a resource keeps where it came from on every path: an inbox note holds a `from` key in its front matter, and the Worker relay table gets a `from_path` column that `ops/phone.sh` adds to an old table with ALTER TABLE.",
       "why": "Most app adds wait in the inbox or the relay, so `from` on `POST /api/add` alone (I7a) was lost before the sort added the link back.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/roadmap/resources.md"]
     }
   ]
