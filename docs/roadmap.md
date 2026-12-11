@@ -24,7 +24,7 @@ Updated 2026-12-11. The map of what is left to build. Each track has one file in
 
 1. The Qwen night (2026-12-11) stopped after 3 tasks: `q4a` and `n10a` landed, `n3` failed (context full, 4 intake tests broke), `y4a` stopped with no commit. The queue is empty. Send again: N3 to a Claude builder (Qwen failed it), then N4 to N7b on Qwen; `q4b` to `q12b`, `n10b` to `n10d`, `y4a` to `y4d`, I7a, I7b and E17 on Qwen, with `base: main` (the `jelly/side` branch is merged and gone). Delete the Ask and Resource mock files when their builds land (Q12b and I7b4). A Claude builder runs on Opus. Then E18 (health findings).
 2. The owner's quick ones: L (deploy, then a 30 s voice check), B (calendar token value). Then the Y3, U2, N6b and N8 mocks with `design-mock`.
-3. After that: X12 after P. Then U1, U3 and U5. U7 whenever the owner opens it with an agent. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. U6, goals rethought, last. Then V2.
+3. After that: E16 (never-subject words) on Qwen. E19 (settings out of `me/`) after N7b. X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 whenever the owner opens it with an agent. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. U6, goals rethought, last. Then V2.
 
 ## For the owner
 
@@ -36,12 +36,11 @@ Updated 2026-12-11. The map of what is left to build. Each track has one file in
 | E   | List what looks off on a small screen                                                                                                                                                                                    | P5          |
 | F   | Run the hit-rate check on the real brain                                                                                                                                                                                 | S5          |
 | G   | Say go for the tunnel check from outside                                                                                                                                                                                 | R1          |
-| I   | A list in `me/settings.yaml` of words that are never subjects: yes or no                                                                                                                                                 | E16         |
 | J   | Review [lab.html](design/brand/lab.html) and [setup-helper.html](design/brand/setup-helper.html): the shape sets and softness, the five looks, the setup helper, and yes or no to 3 new font packages                    | L6 to L10b  |
 | K   | Run the door setup script, then connect one AI app to the door                                                                                                                                                           | M4, M5      |
 | L   | Deploy the Worker, then record 30 s of voice in the app. Voice is built ([voice.md](intent/voice.md)); this checks the 60 s wait                                                                                         | Voice check |
 | B   | Put the calendar token the Worker uses now into `~/.config/brain/web.env` as `CAL_TOKEN=<token>`, before the Y4e build reaches the home server. No token kept: use Y6 or make a new one and add the feed in Google again | Y4e         |
-| P   | Give real keys for Figma, Slack and Google                                                                                                                                                                               | X12         |
+| P   | Sign in to Figma, Slack and Google with OAuth 2, once the X12 sign-in is built                                                                                                                                           | X12         |
 
 ## V2
 

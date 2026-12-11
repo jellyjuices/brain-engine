@@ -1105,6 +1105,28 @@
       "rank": "high",
       "told_owner": true,
       "links": ["docs/roadmap/resources.md"]
+    },
+    {
+      "id": 94,
+      "date": "2026-12-11",
+      "by": "Claude Opus (project lead)",
+      "area": "E: Engine upkeep",
+      "decision": "Brain settings move to a new hidden `.brain/` folder in the brain: never-subject words in `.brain/never-subjects.txt` (one word per line, E16) and `me/settings.yaml` becomes `.brain/settings.json` (E19), moved by `brain migrate`.",
+      "why": "The owner wants no YAML in the brain's visible folders, and said settings go in config or hidden brain files. The word list and the intake track belong to the brain, not to one machine, so a hidden brain file fits better than `~/.config/brain/`.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/roadmap/engine.md"]
+    },
+    {
+      "id": 95,
+      "date": "2026-12-11",
+      "by": "Claude Opus (project lead)",
+      "area": "X: Outside sources",
+      "decision": "Figma, Slack and Google sign in with OAuth 2 from Settings, next to the plugin switches, in place of pasted keys (X12 now needs the Y3 mock).",
+      "why": "The owner asked for OAuth 2.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/outside.md"]
     }
   ]
 }
