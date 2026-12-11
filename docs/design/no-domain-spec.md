@@ -36,6 +36,12 @@ The owner is not technical. Nobody puts an empty brain online. So the brain is s
 
 **Part 2, the setup helper, then the first intake.** The helper is designed: [setup-helper-spec.md](brand/setup-helper-spec.md) and its mock. It asks the folder, the look and the name, then opens the app on this computer. There the owner does the first intake ([track N](../roadmap/intake-tracks.md)). The brain works here with no Cloudflare at all.
 
+The app first asks who runs the intake ([me-and-intake.md](../intent/me-and-intake.md)):
+
+- **A model on this computer.** The app looks for a model server on `127.0.0.1` (Ollama, LM Studio, llama.cpp ports), lists its models, and writes `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL`. With none found, it links the example setup ([local-models.md](local-models.md)) and offers Claude. The intake then runs in the app ([R4](../roadmap/remote.md)).
+- **Claude.** The app shows the address `http://127.0.0.1:<port>/mcp`, a "Copy" button for the agent token (shown once), and a short line on where to paste it in Claude's desktop app. Then a "Start the intake" line to paste into the chat. No door is needed: Claude runs on this computer.
+- Settings on the home server changes the pick later.
+
 **Part 3, "Use it on your phone".** A step in the app on the home server, after the first intake. It can be skipped, and it stays in Settings on the home server. It never shows on another device.
 
 1. "Sign in to Cloudflare": `wrangler login` opens the browser. One sign-in. Never `cloudflared tunnel login`: it asks for a domain and fails with none.
