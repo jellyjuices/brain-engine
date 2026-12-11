@@ -103,6 +103,7 @@ The code is the source of truth for every value. This file names where values li
 - A resource's page is the note page: `FileBody` and `FileResults` take the place of the body. A section still waiting on an ask shows a busy `ListRow`. Its words say it waits for a helper; never say it is working when nothing runs.
 - A picked or done state is green (`accent`) and past tense: "Added", with `CheckIcon`.
 - A helper answer shows as plain sentences in large type on an accent-soft card, labelled "Generated" with `SparkleIcon`. The notes it came from follow as rows (title, date, the line). Never show a raw path or a `path:line` cite. A helper action uses `SparkleIcon`.
+- In Find, the Generated answer is always the second card: after the subject card or the View timeline row, before the other results.
 - Find answers only a question: text that ends in "?" or starts with a question word. A plain search gets no answer offer. Ask stays one tap away in the header, and that button is disabled when the helper is off.
 - When the helper goes off, a helper-only screen goes back with a toast. Never show a dead screen the owner cannot reach.
 - A view of lines from other notes (Timeline) is only a view. A tap on a line gives Edit and Delete, as the note options sheet does. Its header has a plus to add, which goes to Today and the subject.

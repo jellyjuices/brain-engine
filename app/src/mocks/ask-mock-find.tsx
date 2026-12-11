@@ -66,7 +66,6 @@ export function MockFind({ q: first, helper, start = "idle", go }: FindMock & { 
           <RecentChips onPick={type} />
         ) : (
           <>
-            <FindResults q={q} notes={NOTES} remote={remote} />
             {remote && (
               <List>
                 <ListRow
@@ -85,6 +84,7 @@ export function MockFind({ q: first, helper, start = "idle", go }: FindMock & { 
             {helper && answering !== "idle" && (
               <AskAnswer state={answering} onRetry={() => setAnswering("working")} />
             )}
+            <FindResults q={q} notes={NOTES} remote={remote} />
           </>
         )}
       </div>
