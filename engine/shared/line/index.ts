@@ -11,6 +11,12 @@ export {
   type TodoPatch,
 } from "./fields.ts";
 export { inlineParts } from "./inline.ts";
+export {
+  closedLine,
+  openLinesIn,
+  parseOpenLine,
+  type OpenLine,
+} from "./open.ts";
 export { formatTodoLine, parseTodoLine, type TodoLine } from "./line.ts";
 export { splitPriorityToken, withPriorityToken } from "./priority-text.ts";
 export { dropDoneTodoIn, reopenTodoIn, retextTodoIn } from "./reopen.ts";
