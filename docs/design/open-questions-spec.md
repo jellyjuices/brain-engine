@@ -1,6 +1,6 @@
 # Open questions spec
 
-Screens for step N10 in [intake-tracks.md](../roadmap/intake-tracks.md). Mock: `app/src/mocks/open-questions.stories.tsx`. The engine side is N9: an intake answer gives open questions and to-dos toward a goal.
+Screens for step N10 in [intake-tracks.md](../roadmap/intake-tracks.md). The owner approved the mock. It was deleted on 2026-12-11; git keeps `app/src/mocks/open-questions.stories.tsx`. The engine side is N9: an intake answer gives open questions and to-dos toward a goal.
 
 ## The line
 

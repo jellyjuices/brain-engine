@@ -22,7 +22,7 @@ Updated 2026-12-11. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. Land the Qwen night (32 tasks, 2026-12-11): N3 to N7b, N10, Y4a to Y4d, I7a, I7b, E17, and Q4 to Q12 from the Ask mock. Delete the Ask and open questions mock files when their build lands. A Claude builder runs on Opus. Then E18 (health findings).
+1. Land the Qwen night (32 tasks, 2026-12-11): N3 to N7b, N10, Y4a to Y4d, I7a, I7b, E17, and Q4 to Q12 from the Ask mock. Delete the Ask and Resource mock files when their builds land (Q12b and I7b4). A Claude builder runs on Opus. Then E18 (health findings).
 2. The owner's quick ones: L (deploy, then a 30 s voice check), B (calendar token value). Then the Y3, U2, N6b and N8 mocks with `design-mock`.
 3. After that: X12 after P. Then U1, U3 and U5. U7 whenever the owner opens it with an agent. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. U6, goals rethought, last. Then V2.
 
