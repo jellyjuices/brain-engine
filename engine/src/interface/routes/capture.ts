@@ -47,6 +47,12 @@ function addJournalKind(c: Ctx, t: string, clientId: string): AddResponse {
   return { ...r, client_id: clientId };
 }
 
+function fromNote(c: Ctx): string | undefined {
+  const from = text(c.body.from, "from", false);
+  if (from) existingNote(c.root, safeNotePath(from, false));
+  return from;
+}
+
 async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
   const t =text(c.body.text, "text")!.trim();
   if (!t) throw new HttpError(400, `Missing "text".`);
@@ -63,10 +69,7 @@ async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
     if (!into) throw new HttpError(400, `A ${kind} needs "into".`);
     existingNote(c.root, safeNotePath(into, true));
   }
-  const from = text(c.body.from, "from", false);
-  if (from) {
-    existingNote(c.root, safeNotePath(from, false));
-  }
+  const from = fromNote(c);
   const bad = textList(c.body.tags, "tags")?.find((t) => !isTagWord(t));
   if (bad !== undefined) throw new HttpError(400, `"${bad}" is not a tag. Use letters, numbers and dashes.`);
   const side = typeof c.body.about === "string" ? c.body.about.trim() || undefined : undefined;
