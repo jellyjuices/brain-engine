@@ -20,10 +20,12 @@ import { todo } from "./todo.ts";
 import { todos } from "./todos.ts";
 import { line } from "./line.ts";
 import { sort } from "./sort.ts";
+import { ask } from "./ask.ts";
 import { voice } from "./voice.ts";
 
 export const copy = {
   add,
+  ask,
   care,
   common,
   found,
