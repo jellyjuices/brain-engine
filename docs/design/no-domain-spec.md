@@ -28,19 +28,31 @@ your device ──HTTPS──▶ Worker at brain.<account>.workers.dev
 5. **Relay.** `brain pull` reads `RELAY_URL`. It becomes the app address, `workers.dev` or `APP_HOST`.
 6. **Lost tunnel.** The VPC call fails like a tunnel down today. The app says "Your home server is offline" and adds wait in the D1 inbox.
 
-## Setup: one path
+## First run: set it up, then put it online
 
-The owner is not technical. They open Terminal once and paste one command, `ops/start.sh`. It runs to the end. `phone.sh` and `go-live.sh` fold into it.
+The owner is not technical. Nobody puts an empty brain online. So the brain is set up and used on the home server first, and goes online last.
 
-0. Install what is missing (Homebrew, Node, `cloudflared`), run `npm install`, then run `setup.sh` with only the notes folder question. The helper, voice and Hex are switches in Settings later. Stop the home server from sleeping.
-1. One Cloudflare sign-in, with `wrangler login`. Never `cloudflared tunnel login`: it asks for a domain and fails with none.
-2. Make the tunnel `brain` through the Cloudflare API with the `wrangler` sign-in, if it is missing. Run it from its token. No DNS route.
+**Part 1, Terminal, once.** The owner pastes one command, `ops/start.sh`. It installs what is missing (Homebrew, Node, `cloudflared`), runs `npm install`, then `setup.sh` with only the notes folder question. It stops the home server from sleeping, starts `brain serve`, and opens the setup helper in the browser. No Cloudflare yet. The helper, voice and Hex are switches in Settings later.
+
+**Part 2, the setup helper in the browser** ([L10b](../roadmap/looks.md)):
+
+1. The look: the setup quiz (L10a).
+2. The first intake: work or self, then its first stages ([track N](../roadmap/intake-tracks.md)). The brain now has notes, to-dos and goals.
+3. The app on the home server, in the new look. The brain works here with no Cloudflare at all.
+
+**Part 3, "Use it on your phone".** The last step of the helper. It can be skipped, and it is also in Settings on the home server. It only shows on the home server itself.
+
+1. "Sign in to Cloudflare": `wrangler login` opens the browser. One sign-in. Never `cloudflared tunnel login`: it asks for a domain and fails with none.
+2. Make the tunnel `brain` through the Cloudflare API with that sign-in, if it is missing. Run it from its token. No DNS route.
 3. Make the VPC service `brain-home` on that tunnel, pointed at `brain serve`'s local port. Save its id as `VPC_SERVICE_ID` in `web.env`.
 4. Make the D1 inbox, the tables and the Worker secrets, as `phone.sh` does today.
-5. Ask "Do you have your own domain on Cloudflare? (most people don't)". Only a yes asks for `APP_HOST`. `MAC_HOST` is never asked again.
-6. Ask for the `workers.dev` name and the app password. Then ask "Put your brain online now? (y/n)". On yes: build, deploy, write `RELAY_URL`, keep the tunnel running. Print the pairing QR and code (see "Pair a device"). An agent never answers yes: the deploy rule in `AGENTS.md` still holds.
+5. Ask for the `workers.dev` name and the app password. A link "I have my own domain" asks for `APP_HOST`. `MAC_HOST` is never asked again.
+6. "Put my brain online". Build, deploy, write `RELAY_URL`, keep the tunnel running.
+7. Show the pairing QR and code on screen (see "Pair a device").
 
-Later, the setup helper ([L10b](../roadmap/looks.md)) puts steps 1 to 6 on a browser page with buttons. It calls the same steps.
+`brain serve` runs these steps through routes that answer only on `127.0.0.1` and are not MCP tools (`mcp: false`). The Worker refuses them, like the agent token. The owner's button press is the deploy. An agent never presses it or calls the route: the deploy rule in `AGENTS.md` still holds.
+
+Until the helper is built, `ops/start.sh --online` runs part 3 in Terminal with the same steps. `phone.sh` and `go-live.sh` fold into it.
 
 `write-config.sh` writes `workers_dev = true` always, the custom domain route only when `APP_HOST` is set, and the `[[vpc_services]]` binding when `VPC_SERVICE_ID` is set. Each step is safe to run again.
 
