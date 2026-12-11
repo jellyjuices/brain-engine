@@ -18,7 +18,7 @@ export const kindShapes = {
   topic: "triad",
   event: "burst",
   note: "diamond",
-  goal: "star",
+  goal: "pentagon",
   decision: "octagon",
   capture: "shield",
   lens: "arch",

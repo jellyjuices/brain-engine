@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { CheckIcon, FileTextIcon, PencilSimpleLineIcon } from "@phosphor-icons/react";
+import { CheckIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { Chip } from "@/components/chip/chip.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
+import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
@@ -19,7 +20,7 @@ import { MockNoteAdd } from "./ask-mock-note-add.tsx";
 import { MockPage } from "./ask-mock-page.tsx";
 import { ASK_WORDS, HISTORY_WORDS } from "./ask-mock-words.ts";
 
-type Step = "list" | "sheet" | "add";
+type Step = "list" | "sheet" | "add" | "edit";
 export type TimelineMock = { step?: Step; extra?: Line[]; empty?: boolean };
 
 const NAME = "Sam Okafor";
@@ -46,11 +47,26 @@ export function MockTimeline({
     const added = line("2026-12-09", text, "You");
     setLines((now) => [added, ...now]);
     setStep("list");
-    toast(ASK_WORDS.addedTo(NAME), {
+    toast(ASK_WORDS.addedTo(`${copy.nav.today} and ${NAME}`), {
       action: {
         label: ASK_WORDS.undo,
         onClick: () => setLines((now) => now.filter((l) => l !== added)),
       },
+    });
+  }
+
+  function edited(text: string) {
+    setLines((now) => now.map((l) => (l === picked ? { ...l, text } : l)));
+    setStep("list");
+    toast(ASK_WORDS.edited);
+  }
+
+  function remove() {
+    const before = lines;
+    setLines((now) => now.filter((l) => l !== picked));
+    setStep("list");
+    toast(ASK_WORDS.deleted, {
+      action: { label: ASK_WORDS.undo, onClick: () => setLines(before) },
     });
   }
 
@@ -64,7 +80,19 @@ export function MockTimeline({
   return (
     <MockPage
       header={
-        <PageHeader kicker={NAME} title={HISTORY_WORDS.title} onBack={() => go("back")}>
+        <PageHeader
+          kicker={NAME}
+          title={HISTORY_WORDS.title}
+          onBack={() => go("back")}
+          action={
+            <IconButton
+              icon={PlusIcon}
+              label={ASK_WORDS.addTo(NAME)}
+              variant="secondary"
+              onClick={() => setStep("add")}
+            />
+          }
+        >
           {lines.length > 0 && chip}
         </PageHeader>
       }
@@ -98,31 +126,36 @@ export function MockTimeline({
         open={step === "sheet"}
         onOpenChange={(open) => !open && setStep("list")}
         title={picked.text}
-        header={
-          <SheetHead context={`${picked.origin} · ${longDate(picked.date)}`} title={picked.text} />
-        }
+        hideTitle
         closeLabel={copy.common.close}
       >
+        <SheetHead title={picked.text} />
         <MenuGroups
           groups={[
             [
               {
-                id: "now",
-                icon: PencilSimpleLineIcon,
-                title: ASK_WORDS.notNow,
-                onClick: () => setStep("add"),
+                id: "edit",
+                icon: PencilSimpleIcon,
+                title: copy.common.edit,
+                onClick: () => setStep("edit"),
               },
+            ],
+            [
               {
-                id: "note",
-                icon: FileTextIcon,
-                title: ASK_WORDS.viewIn(picked.note),
-                onClick: () => setStep("list"),
+                id: "delete",
+                icon: TrashIcon,
+                title: copy.notes.delete,
+                variant: "danger",
+                onClick: remove,
               },
             ],
           ]}
         />
       </Sheet>
       {step === "add" && <MockNoteAdd onSave={saved} onClose={() => setStep("list")} />}
+      {step === "edit" && (
+        <MockNoteAdd text={picked.text} onSave={edited} onClose={() => setStep("list")} />
+      )}
       <Toasts />
     </MockPage>
   );

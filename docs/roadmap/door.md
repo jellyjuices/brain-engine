@@ -1,6 +1,6 @@
 # Track M: The private MCP door
 
-**Intent:** the owner's own AI app adds to the brain and sorts intake through `/mcp` on the home server, from anywhere, with no model on the home server. Only the owner gets in. Spec: "Reach it from outside" in [setup-helper-spec.md](../design/brand/setup-helper-spec.md).
+**Intent:** the owner's own AI app adds to the brain and sorts intake through `/mcp` on the home server, from anywhere, with no model on the home server. Only the owner gets in. Spec: "The MCP door" in [no-domain-spec.md](../design/no-domain-spec.md).
 
 **Done when:**
 
@@ -9,13 +9,13 @@
 - `brain serve` still checks the agent token and the rate limit on every `/mcp` call.
 - One setup script (from `ops/go-live.sh`) makes the tunnel, both DNS records, the Access app, the service token, `cloudflared.yml` and a new agent token. Each part is safe to run again. The owner runs the deploy part.
 - The tunnel check (R1) covers the door: no token gives 401, no Access login gives 403, a revoked token stops at once.
-- The local model question is gone from the setup helper. Its steps 2 and 3 are one Cloudflare part.
+- With no domain, the door works as W1 found ([W](no-domain.md)).
 
 **Settled (2026-12-06):** one tunnel for the app and the door. The Worker relay keeps `SERVER_TOKEN` for now. Access Managed OAuth is the sign-in for MCP apps, with the service token as the fallback, because some apps still fail the OAuth step.
 
-| # | Step | Size | Needs |
-| --- | --- | --- | --- |
-| M4 | The owner runs the script and connects one AI app. Check OAuth sign-in and the service token | Small | owner go K |
-| M5 | Setup helper: the new steps 2 and 3 and the "Add <name> to your AI app" part of the last screen. In L10b | Medium | M4, J |
+| #   | Step                                                                                         | Size   | Needs      |
+| --- | -------------------------------------------------------------------------------------------- | ------ | ---------- |
+| M4  | The owner runs the script and connects one AI app. Check OAuth sign-in and the service token | Small  | owner go K |
+| M5  | "Add <name> to your AI app" in "Use it on your phone". In W11                                | Medium | M4, W11    |
 
-Links: setup is `ops/setup.sh`, the tunnel check is R1 in [R](remote.md), the setup helper is L10b in [L](looks.md).
+Links: setup is `ops/setup.sh`, the tunnel check is R1 in [R](remote.md), "Use it on your phone" is W11 in [W](no-domain.md).

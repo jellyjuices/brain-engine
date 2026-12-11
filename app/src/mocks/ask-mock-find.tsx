@@ -12,6 +12,7 @@ import { AskAnswer } from "./ask-mock-answer.tsx";
 import { CARD, NOTES, type Answering } from "./ask-mock-data.ts";
 import type { Go } from "./ask-mock-go.ts";
 import { MockPage, RESULTS } from "./ask-mock-page.tsx";
+import { Toasts } from "@/components/toast/toasts.tsx";
 import { useAnswering } from "./ask-mock-use-answering.ts";
 import { ASK_WORDS, HISTORY_WORDS } from "./ask-mock-words.ts";
 
@@ -65,7 +66,6 @@ export function MockFind({ q: first, helper, start = "idle", go }: FindMock & { 
           <RecentChips onPick={type} />
         ) : (
           <>
-            <FindResults q={q} notes={NOTES} remote={remote} />
             {remote && (
               <List>
                 <ListRow
@@ -84,9 +84,11 @@ export function MockFind({ q: first, helper, start = "idle", go }: FindMock & { 
             {helper && answering !== "idle" && (
               <AskAnswer state={answering} onRetry={() => setAnswering("working")} />
             )}
+            <FindResults q={q} notes={NOTES} remote={remote} />
           </>
         )}
       </div>
+      <Toasts />
     </MockPage>
   );
 }

@@ -49,10 +49,6 @@ export const A3TooBig: Story = {
   name: "A3 Too big or empty",
   render: () => <ResourceFlow start="text" text={TEXT.repeat(120)} />,
 };
-export const A4Ways: Story = {
-  name: "A4 What to do with it",
-  render: () => <ResourceFlow start="ways" />,
-};
 
 export const B1InboxReading: Story = {
   name: "B1 Inbox row: reading",

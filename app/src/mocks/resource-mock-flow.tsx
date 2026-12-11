@@ -3,41 +3,30 @@ import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
-import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
 import { kindLook } from "@/lib/notes/kinds.ts";
 import { copy } from "@/content/index.ts";
 import { MockFrame } from "./resource-mock-frame.tsx";
-import { TEXT, TITLE } from "./resource-mock-data.ts";
 import { ResourceText } from "./resource-mock-text.tsx";
 
 const MAX_BYTES = 60 * 1024;
-const WAYS = ["split", "enrich", "intake"] as const;
 
-export type FlowStep = "list" | "text" | "ways";
+export type FlowStep = "list" | "text";
 
 function firstWords(text: string): string {
   return text.trim().split(/\s+/).slice(0, 6).join(" ");
 }
 
 export function ResourceFlow({ start, text: startText = "" }: { start: FlowStep; text?: string }) {
-  const ways = start === "ways";
   const [step, setStep] = useState<FlowStep>(start);
-  const [title, setTitle] = useState(ways ? TITLE : "");
-  const [text, setText] = useState(ways ? TEXT : startText);
-  const [asks, setAsks] = useState(() => new Set<string>(["split"]));
+  const [title, setTitle] = useState("");
+  const [text, setText] = useState(startText);
   const name = title.trim() || firstWords(text);
 
-  function next() {
+  function done() {
     if (!text.trim()) return toast(copy.toast.resourceEmpty, { tone: "error" });
     if (new Blob([text]).size > MAX_BYTES)
       return toast(copy.toast.resourceTooBig, { tone: "error" });
     void toast(copy.sort.resourceAddedTo(name));
-  }
-
-  function tick(id: string) {
-    const s = new Set(asks);
-    if (!s.delete(id)) s.add(id);
-    setAsks(s);
   }
 
   if (step === "list")
@@ -58,45 +47,14 @@ export function ResourceFlow({ start, text: startText = "" }: { start: FlowStep;
       </MockFrame>
     );
 
-  if (step === "text")
-    return (
-      <ResourceText
-        title={title}
-        text={text}
-        onTitle={setTitle}
-        onText={setText}
-        onClose={() => setStep("list")}
-        onNext={next}
-      />
-    );
-
   return (
-    <MockFrame>
-      <WizardStep
-        title={copy.sort.resource}
-        step={1}
-        count={2}
-        stepLabel={copy.sort.stepOf(2, 2)}
-        question={copy.sort.resourceHow(name)}
-        hint={copy.sort.resourceHint}
-        backLabel={copy.common.back}
-        nextLabel={copy.sort.addResource(name)}
-        onBack={() => setStep("text")}
-        onClose={() => setStep("text")}
-        onNext={() => void toast(copy.sort.resourceAddedTo(name))}
-      >
-        <List variant="ghost">
-          {WAYS.map((id) => (
-            <ListRow
-              key={id}
-              checked={asks.has(id)}
-              title={copy.sort.ways[id][0]}
-              sub={copy.sort.ways[id][1]}
-              onClick={() => tick(id)}
-            />
-          ))}
-        </List>
-      </WizardStep>
-    </MockFrame>
+    <ResourceText
+      title={title}
+      text={text}
+      onTitle={setTitle}
+      onText={setText}
+      onClose={() => setStep("list")}
+      onNext={done}
+    />
   );
 }

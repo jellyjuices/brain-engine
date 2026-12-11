@@ -45,6 +45,7 @@ The owner, when they have the energy to reflect. Never at a set time.
 - With the home helper on, each saved answer works like a journal entry ([helpers.md](helpers.md) aim 2). It shows as one row in Inbox, with a loading state while the helper reads it. When the helper is done, a tap on the row opens the same check screen as a journal entry: what was found in it (to-dos, facts, notes, open questions and goal ideas, each with its subject). The owner keeps or removes each item, then confirms. Only kept items are filed, each marked `· by <model>`. Nothing from an answer files itself. Answers saved before the helper was on can be sent to the helper in one tap, from a row in Inbox. With the helper off, answers wait for a Claude chat, as now, and do not show in Inbox. Screens: [found-check-spec.md](../design/found-check-spec.md).
 - The helper looks for open questions and for to-dos toward a goal as hard as for plain to-dos. An open question is what an answer leaves open: not sure, not decided, or to find out. A kept one goes under the subject it is about, marked open: `- 2026-12-10 · open · Should the shed hold a workbench?`. A to-do points at a goal with `· toward` only when the goal is not done. The helper gets the list of goals that are not done.
 - Open questions show during the intake too. The intake can ask one back, so the owner can answer or close it there.
+- The owner picks who runs the intake: a model on the home server (the home helper), or Claude in their own AI app through MCP. They pick at the first intake and can change it in Settings. Both get the same stages, rules and saves, because the server enforces them ([intake-mcp-spec.md](../design/intake-mcp-spec.md)). Claude on the home server itself reaches `/mcp` on `127.0.0.1`, so it needs nothing online.
 - No daily prompts or nags.
 - Reminders for a hard day are the owner's own words, built from their values and the compliments that stayed with them. They open only when the owner asks. The helper never writes a reminder, a reframe or a chance for them. If the owner is stuck, it gives the shape, never the words.
 - Feelings about the owner themselves go in a lens.
@@ -58,6 +59,7 @@ This file is the intent. The app does not do these parts yet. The step IDs are i
 - The work track and the handoff between tracks (aim 8). Steps N3 to N6b. The track value and `brain intake track work|self` are built.
 - Look back and the growth view (aim 9). Steps N7, N7b and N8.
 - Open questions on a subject page, and the intake that asks one back. Steps N10 and N11. The check screen shows open questions today.
+- Picking who runs the intake. Step W12. The local model intake in the app is R4.
 
 ## Open questions
 

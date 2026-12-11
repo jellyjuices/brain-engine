@@ -200,7 +200,7 @@
   --shape-kind-topic: var(--shape-triad);
   --shape-kind-event: var(--shape-burst);
   --shape-kind-note: var(--shape-diamond);
-  --shape-kind-goal: var(--shape-star);
+  --shape-kind-goal: var(--shape-pentagon);
   --shape-kind-decision: var(--shape-octagon);
   --shape-kind-capture: var(--shape-shield);
   --shape-kind-lens: var(--shape-arch);

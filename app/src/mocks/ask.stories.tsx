@@ -43,7 +43,7 @@ export const B4AskNoAnswer: Story = {
 export const B5AskFailed: Story = {
   render: () => <MockApp start="ask" ask={{ ...ASKED, start: "failed" }} />,
 };
-export const B6AskHelperOff: Story = {
+export const B6HelperOffBackToFind: Story = {
   render: () => <MockApp start="ask" ask={{ start: "off" }} />,
 };
 export const C1FindHeader: Story = { render: () => <MockApp start="find" /> };
@@ -53,10 +53,10 @@ export const D2FromFind: Story = {
   render: () => <MockApp start="find" find={{ q: "Sam", helper: true }} />,
 };
 export const D3Timeline: Story = { render: () => <MockApp start="timeline" /> };
-export const D4NotWhatIThinkNowSheet: Story = {
+export const D4EditOrDeleteSheet: Story = {
   render: () => <MockApp start="timeline" timeline={{ step: "sheet" }} />,
 };
-export const D5NoteAboutSam: Story = {
+export const D5AddFromTimeline: Story = {
   render: () => <MockApp start="timeline" timeline={{ step: "add" }} />,
 };
 export const D6AfterTheAdd: Story = {

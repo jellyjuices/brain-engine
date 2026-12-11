@@ -8,9 +8,11 @@ import tabs from "@/shell/tab-bar/tab-bar.module.css";
 import { NOTES } from "./ask-mock-data.ts";
 
 export function MockNoteAdd({
+  text,
   onSave,
   onClose,
 }: {
+  text?: string;
   onSave: (text: string) => void;
   onClose: () => void;
 }) {
@@ -21,7 +23,14 @@ export function MockNoteAdd({
     if (text) onSave(text);
     else onClose();
   }
-  const panel = { ...real, mode: "note" as const, about: NOTES[0]!, editing: true, submit: save };
+  const panel = {
+    ...real,
+    mode: "note" as const,
+    about: NOTES[0]!,
+    target: text ? { text } : null,
+    editing: true,
+    submit: save,
+  };
   useEffect(() => {
     requestAnimationFrame(() => real.box.current?.focus());
   }, [real.box]);
