@@ -51,10 +51,13 @@ export function ResourceText({ title, text, onTitle, onText, onClose, onNext }: 
     <MockFrame>
       <div className={wizard.wizardStep}>
         <PageHeader
-          title={
-            title.trim() || text.trim().split(/\s+/).slice(0, 6).join(" ") || copy.add.resource
-          }
+          title={copy.add.resource}
           onBack={onClose}
+          action={
+            <Button size="sm" onClick={onNext}>
+              {copy.common.done}
+            </Button>
+          }
         />
         <div className={wizard.body}>
           <input
@@ -64,8 +67,9 @@ export function ResourceText({ title, text, onTitle, onText, onClose, onNext }: 
             onChange={(e) => onTitle(e.target.value)}
             style={{
               all: "unset",
-              color: "var(--text-secondary)",
-              fontSize: "var(--font-size-body-sm)",
+              fontFamily: "var(--font-display)",
+              fontSize: "var(--font-size-display-xl)",
+              lineHeight: "var(--font-leading-tight)",
             }}
           />
           <TextArea
@@ -91,11 +95,6 @@ export function ResourceText({ title, text, onTitle, onText, onClose, onNext }: 
             />
           }
         />
-        <footer className={wizard.foot}>
-          <Button size="lg" block onClick={onNext}>
-            {copy.common.done}
-          </Button>
-        </footer>
       </div>
     </MockFrame>
   );

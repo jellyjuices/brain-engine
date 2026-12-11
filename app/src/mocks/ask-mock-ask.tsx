@@ -1,9 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { Button } from "@/components/button/button.tsx";
-import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
+import { toast } from "@/components/toast/toast-store.ts";
 import { AskAnswer } from "./ask-mock-answer.tsx";
 import { AskComposer } from "./ask-mock-composer.tsx";
 import type { Answering } from "./ask-mock-data.ts";
@@ -60,20 +58,11 @@ export function MockAsk({ text = "", start = "empty", done = "answer", go }: Ask
   const [state, setState] = useAnswering<"empty" | "off">(start, done);
   const header = <PageHeader title={ASK_WORDS.title} onBack={() => go("back")} />;
 
-  if (state === "off")
-    return (
-      <MockPage header={header}>
-        <EmptyState
-          title={ASK_WORDS.askOff}
-          body={ASK_WORDS.askOffBody}
-          action={
-            <Button variant="outlined" icon={MagnifyingGlassIcon} onClick={() => go("find")}>
-              {ASK_WORDS.toFind}
-            </Button>
-          }
-        />
-      </MockPage>
-    );
+  useEffect(() => {
+    if (state !== "off") return;
+    toast(ASK_WORDS.askOff, { tone: "error" });
+    go("find");
+  }, [state, go]);
 
   function send() {
     moved(() => {
@@ -101,7 +90,11 @@ export function MockAsk({ text = "", start = "empty", done = "answer", go }: Ask
               >
                 <p style={ASKED}>{q}</p>
                 <AskAnswer
-                  state={i === asked.length - 1 && state !== "empty" ? state : "answer"}
+                  state={
+                    i === asked.length - 1 && state !== "empty" && state !== "off"
+                      ? state
+                      : "answer"
+                  }
                   onRetry={() => setState("working")}
                 />
               </section>
