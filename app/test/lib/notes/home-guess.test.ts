@@ -49,9 +49,14 @@ describe("homeGuesses with no name in the text", () => {
     expect(homeGuesses(notes, "pay the depot ").map((g) => g.title)).toEqual(["Depot"]);
   });
 
-  it("ignores names shorter than three letters", () => {
+  it("offers a person whose name has two letters", () => {
     const al = note("people/al.md", "", { title: "Al", type: "Person" });
-    expect(homeGuesses([al], "ask al about the plan ")).toEqual([]);
+    expect(homeGuesses([al], "ask al about the plan ").map((g) => g.title)).toEqual(["Al"]);
+  });
+
+  it("ignores a name of one letter", () => {
+    const q = note("people/q.md", "", { title: "Q", type: "Person" });
+    expect(homeGuesses([q], "ask q about the plan ")).toEqual([]);
   });
 });
 

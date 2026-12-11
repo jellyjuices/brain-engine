@@ -6,7 +6,7 @@ import type { Suggestion } from "./mention.ts";
 
 const LIMIT = 3;
 const MIN_LETTERS = 3;
-const MIN_NAME = 3;
+const MIN_NAME = 2;
 
 function settled(text: string): string {
   return text.replace(/[\p{L}\p{N}'-]+$/u, "");
