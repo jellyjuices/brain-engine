@@ -1,9 +1,10 @@
 # Vitest and React (`app`)
 
-Run: `npm run test:app -- test/<path>` from the repo root for the files you changed. Run all (`npm run test:app`, about 15 s) once at the end. After a change, also run `npx prettier --write app/test/<path>` and `npx tsc --noEmit -p app`. Config: `app/vite.config.ts` (happy-dom, `test/**/*.test.{ts,tsx}`, setup `test/setup.ts` loads `jest-dom`). No coverage tool is installed.
+Run: `npm run test:app -- test/<path>` from the repo root for the files you changed. Run all (`npm run test:app`) once at the end. After a change, also run `npx prettier --write app/test/<path>` and `npx tsc --noEmit -p app`. Config: `app/vite.config.ts` (happy-dom, `test/**/*.test.{ts,tsx}`, setup `test/setup.ts` loads `jest-dom`). No coverage tool is installed.
+
 ## Shape and place
 
-- `app/test/<area>/<name>/<name>.test.tsx`, mirroring `src` (`components`, `screens`, `lib`, `flows`, `shared`).
+- `app/test/<area>/<name>/<name>.test.tsx`, mirroring `src` (`components`, `screens`, `lib`, `flows`, `hooks`, `shell`, `tokens`).
 - Import `describe, expect, it, vi` from `vitest`. Use `@/` for app source and `@shared/` for `engine/shared/`.
 - Pure logic: `.test.ts`. Anything that renders: `.test.tsx`.
 
@@ -59,7 +60,7 @@ Never raise a test timeout to make a slow test pass.
 
 ## Golden JSON
 
-`import golden from "@shared/line/golden.json"` then `it.each(golden)("T1 parses $line", ({ line, parsed }) => {...})`. Same file the root test reads. Add cases in the JSON.
+`import golden from "@shared/line/golden.json"` then `it.each(golden)("T1 parses $line", ({ line, parsed }) => {...})`. `engine/test/line.test.ts` reads the same file. No app test reads it today. Add cases in the JSON.
 
 ## Parameterized
 

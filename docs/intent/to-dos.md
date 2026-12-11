@@ -8,7 +8,7 @@
 - Focusing on one client or project takes too many steps.
 - A done to-do often leads to the next one, and that link gets lost.
 
-## Outcomes
+## Aims
 
 1. The app opens on To-dos, on the Today view: overdue and due today.
 2. Every to-do in Today has a real due date of today or earlier.
@@ -33,7 +33,7 @@ The owner, first thing in the day, or when they switch to work on one client.
 - Someday to-dos show under No date.
 - Waiting on someone is a status (On hold), not a When answer.
 - Tap a row: open its note. Tap the tick box: done. Long-press: the menu.
-- One menu everywhere: About what? first, When? below (Today, Tomorrow, Weekend, Next week, Someday, a date), Priority (High, Normal, Low), Moves me toward (a goal), and a Waiting on someone switch.
+- One menu everywhere: Done, Set a date, Priority (High, Normal, Low), Edit, Put on hold, Snooze, Tags, Move, Get details and Delete.
 - Undo is always offered after done.
 - Undo stores only the changed lines and checks they are still there. If another agent changed them since, undo stops and says so, and never overwrites their work.
 - A follow-up with no When prefix is a to-do for today. The owner just said they need to do it, so it must show up. Prefixes work as in the `add` tool of `brain serve` ("tomorrow: call Dr").
@@ -49,6 +49,14 @@ The owner, first thing in the day, or when they switch to work on one client.
 - A goal link is the token `· toward [Goal](../goals/<slug>.md)`.
 - Today reads `due` only. A `· today` token without `due` does not count.
 - Priority is the token `· priority high` or `· priority low`. On Today and Soon the date decides the group, then High, normal, Low. On the other views: priority, then date. A subject page keeps the note's order.
+
+## Not built yet
+
+This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
+
+- Saved own views (aim 4). Step U3.
+- A "Moves me toward" row in the to-do menu, to point a to-do at a goal. No roadmap step. Today the owner links to-dos from the goal page.
+- The subject timeline that a done to-do joins (aim 6). Step Q6. The done line is in the note today.
 
 ## Open questions
 

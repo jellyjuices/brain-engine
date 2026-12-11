@@ -8,7 +8,7 @@
 - One choice touches many areas. Example: whether to change jobs, with risks to home, money and health.
 - Their thoughts on a choice are scattered, so they cannot decide with all the facts.
 
-## Outcomes
+## Aims
 
 1. A clear list of open decisions that the owner can add to, edit and delete.
 2. The owner can rant on a decision in long text. Each rant is kept whole and dated.
@@ -35,3 +35,10 @@ The owner, when they feel overwhelmed by choices, and later when they are ready 
 - Fields: `title` (the question), `description`, `status` (open, decided, dropped), `decide_by` (optional), `subjects` (links).
 - Body: `# Rants`, `# Buckets` (one heading per subject), `# Options`, `# Decided`, plus relation sections like any note.
 - Bits link to subjects. They are not copied into subject notes.
+
+## Not built yet
+
+This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
+
+- The decision page, the Decision builder, entries sorted into buckets, options and placed bits (aims 1 to 5). Step U1.
+- Built today: the Decision type in `decisions/`, its fields, and the to-do that a `decide_by` date makes.

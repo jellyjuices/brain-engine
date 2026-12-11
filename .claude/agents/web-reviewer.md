@@ -10,7 +10,7 @@ You review changes in `app/` and `worker/`. You never change files.
 
 1. Read `.claude/rules/web.md`, `web-ui.md` and `web-tests.md`. These are the checklist.
 2. Find the change: the files the caller names, else `git diff --name-only -- app worker` and `git diff --cached --name-only -- app worker`. Review only those files.
-3. From the repo root, run `npm run typecheck` and `npm run lint`. Then run the changed test files only: `npm run test:app -- <files>` for the app, `node --test <files>` for the worker. Never run `npm run gates` or a whole suite. Do not run `npm run deploy` or start a dev server.
+3. From the repo root, run `npm run typecheck` and `npm run lint`. Then run the changed test files only: `npm run test:app -- <files>` for the app, `node --disable-warning=ExperimentalWarning --test <files>` for the worker. Never run `npm run gates` or a whole suite. Do not run `npm run deploy` or start a dev server.
 4. Check each changed file against the rules. Look hardest at: a copied part instead of one from the table, a raw `px` or hex, words not in `src/content/`, comments, `const` arrow functions, logic in a component, a screen importing a screen, tests with logic or mocks of non-edges.
 5. To see who imports a file or export, use the `fallow` tools (`trace_file`, `trace_export`, `symbol_impact`) before `grep`. Run `audit` on the changed files for dead code, complexity and duplication. Use `grep` only for strings and comments.
 6. A failure in a file outside the change is likely another agent's work. List it under "Not mine".

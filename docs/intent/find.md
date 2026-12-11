@@ -7,7 +7,7 @@
 - Facts like a birthday, a med name or a party date are buried in notes.
 - A list of file matches does not answer a plain question.
 
-## Outcomes
+## Aims
 
 1. Find is a quick search first. A word search shows matching notes and to-dos in under a second. The results do not move when an answer comes.
 2. Search also finds entries that mean the same thing in other words. Words and meaning work together in one list.
@@ -33,7 +33,17 @@ The owner, when they need one fact fast, often on a small screen and away from h
 - Meaning search uses a small local embedding model, about 23 MB, run inside brain. The same model runs on the server and on the device, so results match.
 - Meaning search covers English. Other languages, such as Japanese and Spanish, are found by word search only.
 - Offline, the device searches its own read-only copy: a light word index plus stored meaning vectors.
-- The device fetches the model on its own, the first time it is on Wi-Fi. Until it loads, word search still works.
+- The device loads the model on its first search. Until it loads, word search still works.
 - The app installs to the home screen of a device. It asks the browser for lasting storage, so the browser does not clear it.
 - No AI service is needed for search.
 - A plain question always gets the lines it matched, each linked to its note and line. The local model add-on, when on, adds one short answer when the owner taps "Get an answer", asks on the Ask page, or types a query that ends in "?". Each claim links to a line it used. A plain word search never calls the model. With it off, a Claude chat the owner starts can answer the same question.
+
+## Not built yet
+
+This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
+
+- The short answer in large type, and the answer that starts on "?" (aim 3). Steps Q4 and Q9.
+- The Ask page (aim 4). Step Q12.
+- The subject timeline (aim 5). Step Q6.
+- Suggestions for likely subjects and likely kinds (aim 8). Find shows recent searches today. No roadmap step.
+- The dated lines under the subject card when there is no model (aim 9). Step Q4.

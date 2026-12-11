@@ -20,7 +20,7 @@
 - The helper only reads outside tools. One read per link, plus "Refresh" on the owner's tap.
 - Use only the words in the README list on any screen and in the skill.
 
-**Now:** `InlineText` in `app/src/components/markdown/` already renders Markdown links. The helper queue (`engine/src/helper/queue.ts`, `jobForJournal`) and `runSplit` in `split.ts` run the journal split. The `outside` skill (`starter/.claude/skills/outside/`) adds one line through `add`, with `tools.md` per tool.
+**Now:** `InlineText` in `app/src/components/markdown/` already renders Markdown links. The helper queue (`engine/src/helper/queue.ts`, `jobForJournal`) and `runSplit` in `split.ts` run the journal split. The `outside` skill (`starter/.claude/skills/outside/`) adds one line through `add`, with `tools.md` per tool. The pull is built: a `pull` job in the helper queue runs `runPull` in `engine/src/helper/pull.ts`, and a note page lists its outside links (`app/src/screens/note/note-outside-links.tsx`). Only X12, the check against the real services, is open.
 
 | #   | Step                                                                                                                                                                                                                                                      | Size  | Needs        |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ------------ |

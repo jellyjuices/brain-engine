@@ -9,7 +9,7 @@
 - Reading each link and typing out what it means is work the owner does not have energy for.
 - Copying a whole thread or design into the brain makes a second home that drifts, and a pile no one reads.
 
-## Outcomes
+## Aims
 
 1. A link in any line shows as a link the owner can tap. The tap opens the exact page, thread or call in its own tool. A link alone never makes an Inbox row.
 2. When the owner writes a to-do or note with a link in it, the line keeps the link as its reference. With the helper on, the helper reads the link in two passes:
@@ -27,15 +27,22 @@ The owner, on any of their devices, after they met, read or made something in an
 ## Constraints
 
 - Local and free. The pull and the sort run on the home helper with the local model. No paid AI.
-- The home server holds the outside tools' tokens in `~/.config/brain/`, never in the brain folder or the repo. `setup.sh` asks for each tool the owner wants and skips the rest.
-- One read per link, not a sync. The helper reads when the line is added, and again only when the owner taps "Read again". This fits "no live links to outside apps".
+- The home server holds the outside tools' tokens in `~/.config/brain/outside.env`, never in the brain folder or the repo. `setup.sh` asks for each tool the owner wants and skips the rest.
+- One read per link, not a sync. The helper reads when the line is added, and again only when the owner taps "Refresh" on the link. This fits "no live links to outside apps".
 - The helper only reads. It never writes, posts or reacts in an outside tool.
 - Nothing is added without the owner's yes on the check screen. With the helper off, the link stays a plain link and nothing waits.
+- A stack is saved as a note in `resources/`, with the `reference` tag and the tag of the tool.
 - Keep it small: a stack summary is 5 lines at most per source, plus the bits. Never keep a whole thread, transcript or design.
 - Never invent a link. Use the link the owner gave or the one the tool returned.
 - A kept bit has the link as a Markdown link, `[Figma: Checkout flow](https://…)`, and the tag of the tool, such as `#figma`. The tag only labels.
-- A tool with no token, or a link on an unknown host, stays a plain link. The line says so in one muted word, not an error.
+- A tool with no token, or a link on an unknown host, stays a plain link. The line says so in a few muted words, such as "Needs a Figma key to read", not an error.
 - Screens say "From Figma" and "Outside links". The words come from the list in [README](README.md).
+
+## Not built yet
+
+This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
+
+- A check of each tool against the real service. Step X12. It waits for real keys.
 
 ## Open questions
 

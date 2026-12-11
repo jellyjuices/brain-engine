@@ -1,0 +1,35 @@
+# Intent: Lock
+
+**Intent:** only the owner opens the brain on a device, and the lock never costs them a change they made.
+
+## Problem
+
+- The app is on the open internet, so anyone with the address can reach it.
+- A device can be lost, or left open.
+- A lock that asks for the password too often makes the owner stop using the app.
+
+## Aims
+
+1. The app opens on "Unlock Brain". The owner types the password, or uses a fingerprint.
+2. A wrong password says "Wrong password". After too many tries, the app says how many minutes to wait.
+3. The app locks after the time the owner picks in Settings: 5 minutes, 1 hour, 1 day or never. The start value is 5 minutes.
+4. With no signal, the owner unlocks with the password on a device that was unlocked before. A device that was never unlocked says "You're offline. Connect to unlock."
+5. When the password changes on the server, the device starts clean. It clears the changes that did not sync and says so.
+
+## User
+
+The owner, each time they open the app on one of their devices.
+
+## Constraints
+
+- The Worker checks the password and limits the tries from one device.
+- With no session, every app route answers "locked". The exceptions are unlock and the health check.
+- The fingerprint is a choice in Settings, kept on each device. The owner still needs the password sometimes.
+- "Lock after" is kept on each device.
+- The app keeps its data on the device in an encrypted form. The password opens it.
+- The agent token is made on the home server only. The Worker refuses that request.
+- The words on the lock screen come from `app/src/content/lock.ts`.
+
+## Open questions
+
+1. This file was written from the code on 2026-12-11. The owner has not checked the Problem and the Aims.

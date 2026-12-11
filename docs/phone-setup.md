@@ -1,10 +1,10 @@
-# Phone setup
+# Setup for your devices
 
 You need a Cloudflare account and a domain. The domain must be on your Cloudflare account.
 
 The app on your devices is a Cloudflare Worker with a D1 inbox. It reaches the home server through a Cloudflare Tunnel. All of this is optional: the `brain` command, the daily job and `brain serve` work without it.
 
-## The two commands
+## The three commands
 
 1. Run `ops/setup.sh` first (see the README). It makes the server token that step 2 needs.
 2. Run `ops/phone.sh` on the home server. It gets your values and sets up Cloudflare. It never puts the app online.

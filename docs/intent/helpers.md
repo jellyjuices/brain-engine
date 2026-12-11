@@ -8,10 +8,10 @@
 - If things are filed out of sight, they cannot trust the brain.
 - They need to know which text they wrote and which a helper wrote.
 
-## Outcomes
+## Aims
 
 1. While the owner types a to-do, the brain suggests subjects, with no AI: rules first, then fuzzy matching, then embeddings. A tap on a suggestion files it there. A guess never files itself, however sure it is. An add with no tap waits in Inbox, with its best guess shown, until the owner taps.
-2. A journal entry or rant is saved in `journal/` at once. It also shows as a row in Inbox. With the helper on, the row shows a loading state while the entry is split. The helper splits it into bits: a to-do, a fact or a feeling, each with its subject. An intake answer also gives open questions and to-dos toward a goal ([me-and-intake.md](me-and-intake.md)). Bits about a choice going to that decision's note is V2. A feeling keeps what it is about as `· about <their words>`. Nothing is filed yet. When the split is done, a tap on the row opens a check screen with every bit. The owner keeps or removes each bit, then confirms. Only the kept bits are filed. The helper picks the most specific subject and uses General only for a bit about nothing more specific. When no subject fits, it proposes a new one, such as a thing, topic or project. The check screen shows it as "Name (new)". The subject is made only when the owner keeps the bit. A bit the helper is not sure of says "Not sure where". Before the owner keeps anything, Read again asks the helper to read the source again. A resource ticked for break-up shows as a row in Inbox, like a journal entry, and opens the same check screen. With the helper off, the row says it waits for a helper and opens the resource. For a journal entry, the row waits for a Claude chat the owner starts, with no loading state. Screens: [found-check-spec.md](../design/found-check-spec.md).
+2. A journal entry or rant is saved in `journal/` at once. It also shows as a row in Inbox. With the helper on, the row shows a loading state while the entry is split. The helper splits it into bits: a to-do, a fact or a feeling, each with its subject. An intake answer also gives open questions and to-dos toward a goal ([me-and-intake.md](me-and-intake.md)). Bits about a choice going to that decision's note is V2. A feeling keeps what it is about as `· about <their words>`. Nothing is filed yet. When the split is done, a tap on the row opens a check screen with every bit. The owner keeps or removes each bit, then confirms. Only the kept bits are filed. The helper picks the most specific subject and uses General only for a bit about nothing more specific. Before it proposes a new subject, it looks for one that exists: by name, by the owner's kin words such as "mom", and by search. When no subject fits, it proposes a new one, such as a thing, topic or project. The check screen shows it as "Name (new)". The subject is made only when the owner keeps the bit. A bit the helper is not sure of says "Not sure where". Before the owner keeps anything, Read again asks the helper to read the source again. A resource shows as a row in Inbox, like a journal entry, and opens the same check screen. With the helper off, the row says it waits for a helper and opens the resource. For a journal entry, the row waits for a Claude chat the owner starts, with no loading state. Screens: [found-check-spec.md](../design/found-check-spec.md).
 3. Adds that wait show as a count in the "N to sort" banner, never a pile. The banner opens Inbox. Each row there shows when it has a guess. A tap on the row opens the sort sheet with the guess first, and a tap on the guess files it.
 4. After a sort, the owner sees which subject each line went to, with Move and Undo.
 5. There is no Sort screen. To fix a line, the owner moves it or changes its tags where it lives. Tags never move a line: see [tags.md](tags.md).
@@ -20,7 +20,7 @@
 8. Every line a helper writes is marked, and the owner can see when and from what.
 9. With no helper running, everything still works. Entries wait, and the owner can sort by hand.
 10. A capture is deleted once it is sorted. Git history keeps it. This holds for a helper's sort and for the owner's own sort in Inbox.
-11. A resource the owner adds keeps the ways they ticked as `asks` on its note: `split`, `enrich`, `intake`. A helper does each one and takes it out of `asks`. The resource page shows a working row for each ask still there.
+11. A resource keeps its asks as `asks` on its note. The kinds are `split`, `enrich` and `intake`. The app sends `split` only. A helper does each one and takes it out of `asks`. The resource page shows a working row for each ask still there.
 12. With no local model set up, the asks wait for a Claude chat the owner starts, or for the owner. With the local model add-on on, `brain serve` works through them on its own.
 
 ## User
@@ -31,7 +31,7 @@ The owner, a moment after they add something, and when they tap the "N to sort" 
 
 - Local and free. No paid AI.
 - No background Claude runs. Claude works only in a chat the owner starts.
-- A question answer is the one live call the model makes outside the job list. It starts on the owner's tap, reads lines the server picks, and writes nothing.
+- The model makes two live calls outside the job list: an answer to a question, and a summary of how one subject changed. Each starts on the owner's tap, reads lines the server picks, and writes nothing.
 - The local model can be any model on any model server that speaks the OpenAI chat format. The brain has no code for one brand of model server, and it sends only fields of that format. The owner gives the address, the model name and, when needed, a token.
 - A local model is an add-on, never a need. When the owner turns it on, it helps sort journal entries and rants. When it is off, they wait for a Claude chat or the owner.
 - The sort runs on the home server, inside the brain server.

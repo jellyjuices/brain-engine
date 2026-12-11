@@ -7,7 +7,7 @@
 - Links between people, subjects, goals and decisions are hard to see in lists.
 - The owner cannot see which parts of their life cluster around one item.
 
-## Outcomes
+## Aims
 
 1. From any item, for example a person page, the owner opens Connections.
 2. They see a web of related items: people, topics, groups, goals, decisions and more.
@@ -28,6 +28,12 @@ The owner, when they want to see how one part of their life ties to others, or t
 - Names only, never raw Markdown links.
 - A relation is a line under a type heading, for example `# People`: `- [Omar](../people/omar.md) · co-founder · since 2025`. The link, then an optional role in the owner's words, then an optional time or status.
 - A relation is written on one side only. The index stores each line once, and the other side is found by looking up its target.
+
+## Not built yet
+
+This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
+
+- The whole Connections screen. Step U1. The relation lines it reads are in the notes today.
 
 ## Open questions
 

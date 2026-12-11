@@ -9,7 +9,7 @@
 - On flat days they feel they got nothing done, and have no proof otherwise.
 - Related links are shown in several overlapping lists.
 
-## Outcomes
+## Aims
 
 1. Every subject opens one full view with: a short summary, current state, open to-dos, feelings, a dated timeline, and links.
 2. The timeline shows every dated line about the subject, newest first: facts, feelings, done to-dos and their notes, sorted bits from journal entries.
@@ -34,7 +34,7 @@ The owner, before they meet someone, when they weigh a client, when they want th
 - Parts with no content do not show.
 - The description shows once. No section repeats it.
 - Names only, never raw Markdown links.
-- Edit, Move and Archive sit in a ⋯ menu.
+- Edit, Add note, Tags and Delete sit in a ⋯ menu.
 - Delete on a note asks once. If other notes link to it, the sheet offers Delete, and Delete and its N links. The second removes relation lines and link parts, never a to-do or fact line. One Undo.
 - Feelings about a subject are dated `# Notes` lines marked `feeling`: `- 2026-11-12 · feeling · I think the people are nice but I am concerned about the amount of work and intensity · about the work`
 - A helper groups feeling quotes by what they are about. The owner drags a quote to fix it. A helper never labels their mood.
@@ -46,3 +46,12 @@ The owner, before they meet someone, when they weigh a client, when they want th
 - Find picks the subject a search is about: an exact title or slug first, then a title that holds every word. Ties go to who and what before doing and knowing: Person, Group, Place, Thing, Topic, Project, Event, Note, Area, Lens.
 - No set review, no streaks, no missed-day counts.
 - The archive holds every finished note and stays searchable.
+
+## Not built yet
+
+This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
+
+- Feelings grouped by what they are about, the row of faces, gift ideas and the Filter button (aims 1 to 6). Step U1. The page shows the card, facts, Soon, Lately and Related today.
+- The timeline and what changed, with "Not what I think now" (aims 2, 3 and 12). Steps Q6 and Q7.
+- Decisions and Wins in the Brain tab (aim 8). Step U1. The folders today are Areas, Projects, People, Groups, Places, Things, Topics, Events, Journal, Resources and Me.
+- Connections (aim 11). Step U1.

@@ -8,7 +8,7 @@
 - Today a tag works like a subject: it decides where a line is filed, so a line can hold only one.
 - A label should not need its own page, set-up or upkeep.
 
-## Outcomes
+## Aims
 
 1. A to-do, a note, a person, a place or a thing can carry many tags.
 2. A tag has no page and no note. It exists while something names it.

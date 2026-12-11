@@ -9,7 +9,7 @@
 - App code and notes in one repo mix half-done work into the daily commit.
 - Each part of the code reads to-do lines its own way.
 
-## Outcomes
+## Aims
 
 1. The home server holds the one copy of the brain.
 2. Your devices send every add and edit to the server. They may keep a read-only copy for offline Find (see [find.md](find.md)).
@@ -28,6 +28,7 @@ The owner, on any device. Also the agents that read and write the brain for them
 - The engine is for anyone who wants a second brain. Every part works with no AI at all.
 - A local model on the home server is an add-on. It is off until the owner sets it up in config. With it on, `brain serve` works through helper jobs on its own. With it off, nothing looks broken. Example setup: [local-models.md](../design/local-models.md).
 - The calendar feed and Hex are plugins: optional tools with one standard shape that anyone can add their own to, turned on and set up in Settings.
+- Your devices reach the home server through a Cloudflare Worker and a tunnel. The Worker checks the password ([lock.md](lock.md)), holds adds while the home server is off, and passes every other request to the home server. This part is optional. See [phone-setup.md](../phone-setup.md).
 - A plugin never writes to the brain except through `brain serve` routes. Its state lives in one place that the engine owns.
 - Claude works only in chats the owner starts. No background Claude runs.
 - Embeddings run inside brain with Transformers.js, on the server and in the app, with the same small model (see [find.md](find.md)).
@@ -39,3 +40,10 @@ The owner, on any device. Also the agents that read and write the brain for them
 - The notes' git history is their backup. It stays private and local on the server. The notes have no GitHub or other remote, no off-site backup, no backup folders, no archive copies of work docs.
 - A superseded doc is deleted, not kept.
 - The owner is the only user. There is no live state to protect during changes.
+
+## Not built yet
+
+This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
+
+- Plugins as one standard shape, turned on in Settings. Steps Y3 to Y6. Today the calendar feed is the route `GET /api/cal.ics`, and Hex is the script `ops/scripts/hex-to-brain.sh` that `setup.sh` sets up.
+- The private MCP door for an AI app away from home. Steps M4 and M5.

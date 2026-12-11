@@ -8,7 +8,7 @@
 - Small to-dos feel random when they do not point at anything bigger.
 - Progress is hard to feel without clear numbers.
 
-## Outcomes
+## Aims
 
 1. Each goal leads with its data: a big percent, a thick bar, and recent movement such as "+2 this month". No "next step": a goal's to-dos are rarely done in order.
 2. A goal holds a ladder of targets, for example "Bench 185 lb", "Bench 205 lb", "Bench 225 lb". Each is crossed off, with a date, when hit.
@@ -42,3 +42,10 @@ The owner, when they feel flat or stuck and wants to see why the small things ma
 - A Win is a done target or a done `· toward` to-do, dated by its `done` token.
 - "+N this month" counts targets and steps done in the last 30 days.
 - A goal page is an entity page, like a note: its fields show as page text, joined by its to-dos. A tap on a field, the title included, edits it.
+
+## Not built yet
+
+This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
+
+- The brain suggests a goal when the owner adds a to-do (aim 9). No roadmap step. Today the home helper's sort can point a to-do at a goal that is not done.
+- Goals rethought as a whole. Step U6.

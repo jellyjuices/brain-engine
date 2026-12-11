@@ -47,6 +47,9 @@ The tab bar is **To-dos · Goals · + · Find · Brain**.
 | Helpers         | Sorting happens for the owner, and they can see and fix it                                                                               | [helpers.md](helpers.md)                 |
 | Tags            | Light labels: anything can carry many, and a tag never has a page or moves a line                                                        | [tags.md](tags.md)                       |
 | Outside sources | A link in a line is a reference: the helper reads it and the owner checks its to-dos and notes, so a choice has every input in one place | [outside-sources.md](outside-sources.md) |
+| Lock            | Only the owner opens the brain on a device                                                                                               | [lock.md](lock.md)                       |
+| Reports         | One page that says where things stand, made new each time                                                                                | [reports.md](reports.md)                 |
+| Looks           | Each brain can look like its owner's own, with no redesign                                                                               | [looks.md](looks.md)                     |
 | Voice           | The owner speaks, and the words reach the brain as a journal entry                                                                       | [voice.md](voice.md)                     |
 | Settings        | Status: what works now, what has not synced, storage                                                                                     | [settings.md](settings.md)               |
 | System          | Where the brain runs and how its parts fit                                                                                               | [system.md](system.md)                   |
@@ -94,7 +97,7 @@ Never absorb, triage, loop, outcome, drop, park or schedule.
 | Local and free. No paid AI.                                                                                              | No bill and no service can lock the owner out.                               |
 | Every part works with no AI. A local model is an add-on, like the calendar, turned on in config.                         | Anyone can run the engine on any machine. AI makes it nicer, never possible. |
 | No live links to outside apps. A data import now and then is fine. A pasted link and one saved copy are not a live link. | The owner is not tied to one app.                                            |
-| Voice comes from the device keyboard or the OS.                                                                          | Nothing to build or keep up.                                                 |
+| Voice is local: Hex on the device, or whisper.cpp on the home server.                                                    | No audio leaves the owner's machines.                                        |
 | Git history is the backup of the notes, private and local. The notes have no remote.                                     | Any change can be undone, and the notes never leave the server.              |
 
 Where it runs: [system.md](system.md).

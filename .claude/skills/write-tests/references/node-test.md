@@ -1,8 +1,8 @@
 # node:test in the engine (`engine/test/`)
 
-Every path here is inside `engine/`. Run the commands from `engine/`.
+Run the commands from the repo root. A path with no folder in front is inside `engine/`.
 
-Run: `node --disable-warning=ExperimentalWarning --test engine/test/<file>.test.ts` for the files you changed. Run all (`npm run test:engine`) once at the end. Coverage: add `--experimental-test-coverage`. Baseline is about 94% lines, 254 tests, 8 s.
+Run: `node --disable-warning=ExperimentalWarning --test engine/test/<file>.test.ts` for the files you changed. Run all (`npm run test:engine`) once at the end. Coverage: add `--experimental-test-coverage`.
 
 ## Shape
 

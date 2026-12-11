@@ -57,9 +57,9 @@ A test earns its place only if it fails when the product breaks. Read the refere
 
 ## Shared data: the golden JSON pattern
 
-One JSON file feeds two test runners, so the CLI and the app agree.
+One JSON file holds the cases, so no test file copies them.
 
-- `shared/line/golden.json`: rows of `{ line, parsed }`. Root `test/line.test.ts` reads it with `readFileSync`. `app/test/shared/line.test.ts` imports it as `@shared/line/golden.json` and uses `it.each(golden)`.
+- `shared/line/golden.json`: rows of `{ line, parsed }`. `engine/test/line.test.ts` reads it with `readFileSync`. No app test reads it today.
 - T9 questions: `test/fixtures/t9/questions.json` and `notes.json`, built into a brain by `t9Brain()` in `test/t9-brain.ts`.
 - To add a case, add a row to the JSON. Do not copy the case into a test file. Reason: one source of truth.
 - MCP tool list: `test/mcp-tools.snapshot.json`. After a deliberate tool change, run `UPDATE_SNAPSHOT=1 npm run test:engine`, then read the git diff before you commit it. Never refresh it to make a failure go away.
