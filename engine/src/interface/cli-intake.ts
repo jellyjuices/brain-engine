@@ -31,7 +31,7 @@ function save(c: CliContext): number {
   const facts = parseFacts(flags.fact);
   if (facts.some((f) => !f.into || !f.text)) return fail('Use: --fact "<note>::<fact>" for a fact about a subject.');
   const session = flags.session ? Number(flags.session) : undefined;
-  const note = saveLensAnswer(root, lens, text, { session, quote: flags.quote, raw: flags.raw, question: flags.question, facts });
+  const note = saveLensAnswer(root, lens, text, { session, quote: flags.quote, raw: flags.raw, question: flags.question, facts, frame: flags.frame as "work" | undefined });
   report(summary(note), `${pc.green("Saved")} to ${note.path}`);
   return 0;
 }

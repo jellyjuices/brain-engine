@@ -19,6 +19,7 @@ export interface SaveOptions {
   link?: boolean;
   facts?: { into: string; text: string }[];
   thread?: string;
+  frame?: "work";
 }
 
 const QUOTE_MAX = 120;
@@ -39,6 +40,7 @@ function saveRaw(root: string, slug: string, raw: string, opts: { session?: numb
 }
 
 export function saveLensAnswer(root: string, slug: string, text: string, opts: SaveOptions = {}): Note {
+  if (opts.frame !== undefined && opts.frame !== "work") throw new Error("frame must be work.");
   needLens(slug);
   const privacy = lensPrivacy(root, slug);
   if (privacy === "skip") throw new Error(`You set the ${slug} lens to skip. Nothing was saved.`);
@@ -73,6 +75,9 @@ function writeLensLine(root: string, slug: string, text: string, quote: string |
   const flat = text.trim().replace(/\s*\n\s*/g, " ");
   const linked = opts.link === false ? flat : linkKnownNames(loadAll(root), flat, rel);
   let line = markedLine(linked, raw, opts.by);
+  if (opts.frame === "work") {
+    line = line.replace(/(\s*\u00b7 by .+)$/, ` · work$1`);
+  }
   if (quote) line += `\n  - In their words: "${quote}"`;
   body = lastH2 === heading ? `${body}\n${line}` : `${body}\n\n${heading}\n\n${line}`;
   return writeNote(root, rel, n.meta, body);

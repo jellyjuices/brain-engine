@@ -103,6 +103,6 @@ describe("AddPanel priority", () => {
     const user = await typeTodo("Call the roofer");
     await pick(user, name);
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(queueInbox.mock.calls[0]).toEqual(["Call the roofer", undefined, [], sent]);
+    expect(queueInbox.mock.calls[0]).toEqual(["Call the roofer", undefined, [], sent, undefined]);
   });
 });
