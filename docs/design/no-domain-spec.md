@@ -37,21 +37,55 @@ your device ──HTTPS──▶ Worker at brain.<account>.workers.dev
 3. Make the VPC service `brain-home` on that tunnel, pointed at `brain serve`'s local port. Save its id as `VPC_SERVICE_ID` in `web.env`.
 4. Make the D1 inbox, the tables and the Worker secrets, as `phone.sh` does today.
 5. Ask "Do you have your own domain on Cloudflare? (most people don't)". Only a yes asks for `APP_HOST`. `MAC_HOST` is never asked again.
-6. Owner part: build, deploy, write `RELAY_URL`, keep the tunnel running. Print the app address and its QR code.
+6. Owner part: build, deploy, write `RELAY_URL`, keep the tunnel running. Print the pairing QR and code (see "Pair a device").
 
 `write-config.sh` writes `workers_dev = true` always, the custom domain route only when `APP_HOST` is set, and the `[[vpc_services]]` binding when `VPC_SERVICE_ID` is set. Each step is safe to run again.
 
-## QR to add a device
+## Pair a device
 
-- The QR holds only the app address. The password still unlocks the app ([lock.md](../intent/lock.md) is unchanged). Reason: a QR with a key in it is a key on a screen.
-- Where it shows: at the end of setup in the terminal, and in Settings under "Add a device" on any unlocked device. The Settings part needs a mock first.
-- On iOS the owner scans, opens the page, then adds it to the Home Screen and unlocks there.
+A device must be paired once before it can unlock. The app password stays separate. So the Worker needs two things on every call: a device key, then the password session. A stranger with the address cannot reach the unlock screen, so they cannot guess at the password.
+
+**The QR.** It holds the app address and a pairing code: `https://<app address>/pair#<code>`. The code is in the `#` part, so it never reaches a server log.
+
+- A code works once and ends after 10 minutes. A photo of the QR is no use after the first scan.
+- The code is 8 letters and digits, shown under the QR, so a device with no camera can type it.
+
+**Where a code comes from.**
+
+- The setup script makes the first one at the end. It asks the Worker with `RELAY_TOKEN`, which only the home server holds.
+- Settings, "Add a device", on any paired and unlocked device. It shows a QR and the typed code. The Settings part needs a mock first.
+
+**The trade.** The app posts the code to `POST /api/pair`. The Worker checks it, deletes it, and makes a device key. It stores only a hash of the key in D1, with a device name, the date and the last time it was seen.
+
+**Where the key lives.** The Worker sets it as a cookie: `HttpOnly`, `Secure`, `SameSite=Strict`, one year, renewed on use. The app code never reads it, so a script on the page cannot steal it. Browsers, the installed PWA and a desktop webview all keep cookies.
+
+**The check.** With no valid device key, every `/api/*` route answers 401 "Pair this device first". The exceptions are `/api/pair` and `/api/health`. The app then shows the pairing screen, not the unlock screen. `/relay/*` keeps `RELAY_TOKEN`. `/cal/*` keeps its own secret, because Google cannot pair.
+
+**Remove a device.** Settings lists the paired devices by name and last seen. Delete marks the key revoked in D1, and its next call gets 401 at once. The device then clears its data, as when the password changes ([lock.md](../intent/lock.md) aim 5).
+
+**iOS.** A Home Screen app keeps its own storage, apart from Safari. So the owner scans the QR in Safari, adds the page to the Home Screen, opens it, and types the code there. Or the app's pairing screen scans the QR itself with the camera. Pick: the typed code first, the in-app scan later.
+
+**The home server.** The app that `brain serve` serves on the home server itself does not go through the Worker, so it needs no pairing.
+
+## Desktop and menu bar
+
+**Desktop.** Any computer opens the app address in a browser and pairs with the typed code or the QR link. Chrome and Edge can install it as an app. Safari on macOS can add it to the Dock. Each of these is a paired device like a phone.
+
+**Menu bar.** The intent asks for a menu bar popover on macOS ([system.md](../intent/system.md) aim 3). Today SwiftBar does this, and only on the home server, because it reads the brain folder.
+
+- A small Tauri app gives a menu bar popover on any Mac, home server or not. It shows the same web app from the app address in its webview. It is one more paired device, with its cookie kept by the webview.
+- It holds no app code of its own beyond the tray icon, the popover window and a global shortcut. So there is still one app to build and test.
+- Setup builds it on the owner's own Mac from this repo. A local build needs no Apple signing fee. It does need the Rust tools.
+- SwiftBar stays until the Tauri app does all it does.
+- Windows and Linux trays can come later from the same Tauri app.
+
+The menu bar app gets its own short spec before it is built: the popover size, the shortcut, and what SwiftBar shows that the app must too.
 
 ## Moving an existing owner
 
 1. Run the new setup. It adds the VPC service and the binding, and keeps `APP_HOST`.
-2. Deploy. The Worker now uses `HOME`.
-3. Check the app and voice from outside the house.
+2. Deploy. The Worker now uses `HOME` and asks each device to pair.
+3. Pair each device with the code from setup. Check the app and voice from outside the house.
 4. Delete the `MAC_HOST` DNS record and its tunnel ingress line. The home server has no public name after this.
 
 Steps 2 and 4 change the live Cloudflare setup. The owner runs them or says go.
@@ -62,10 +96,11 @@ Steps 2 and 4 change the live Cloudflare setup. The owner runs them or says go.
 2. Does a voice upload (60 s of audio) fit the VPC request limits and the 60 s wait?
 3. Can Cloudflare Access guard a `workers.dev` address, with Managed OAuth, for the MCP door ([door.md](../roadmap/door.md))? If not, the door without a domain is `/mcp` on the Worker, behind the agent token only.
 4. What makes the QR in the terminal and in the app? Pick: one small QR package in the root `package.json`, used by both.
+5. Does a `SameSite=Strict` cookie reach the Worker from the Tauri webview on macOS? If not, the menu bar app sends the key as a header.
 
 ## Not in this spec
 
-- A native app (Tauri, Capacitor). The PWA covers the need. A Tauri menu bar app may come later for macOS.
+- A native phone app (Tauri, Capacitor). The PWA covers the need.
 - Tailscale. An owner may use it, but setup never needs it.
 - Workers VPC is in open beta and free today. If its price or shape changes, `MAC_ORIGIN` still works with a domain.
 

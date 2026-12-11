@@ -18,7 +18,7 @@ Updated 2026-12-11. The map of what is left to build. Each track has one file in
 | [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N3 to N8, N10, N11        | N10a landed. N3 failed on Qwen. N6b and N8 need mocks       |
 | [L: Looks](roadmap/looks.md)                 | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L6 to L10b                | L6 and L10a wait on J                                       |
 | [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M4, M5                    | M4 waits on K                                               |
-| [W: No domain](roadmap/no-domain.md)         | A new owner reaches the brain with one Cloudflare account: no domain, no Tailscale, no app to install                           | W1 to W6                  | W1 waits on H. W2 and W3 ready for Qwen. W5 needs a mock    |
+| [W: No domain](roadmap/no-domain.md)         | A new owner reaches the brain with one Cloudflare account and pairs each device with a QR, desktop and menu bar too             | W1 to W10                 | W1 waits on H. W2, W3, W7 ready. W5 and W8 need a mock      |
 | [Y: Plugins](roadmap/plugins.md)             | One plugin interface anyone can build on. The calendar and Hex come first, each with a switch and setup in Settings             | Y3 to Y6                  | Y4a to Y4d to send again. Y3 needs a mock. Y6 after Y4e     |
 
 ## Next, in order

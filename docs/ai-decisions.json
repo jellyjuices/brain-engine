@@ -1154,6 +1154,28 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["starter/gitignore"]
+    },
+    {
+      "id": 98,
+      "date": "2026-12-11",
+      "by": "Claude Opus (thread lead)",
+      "area": "W: No domain",
+      "decision": "The Worker reaches brain serve through a Workers VPC binding named HOME, with MAC_ORIGIN as the fallback while it is not bound.",
+      "why": "The fallback lets the Worker change land before any owner moves their setup.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/no-domain-spec.md", "docs/roadmap/no-domain.md"]
+    },
+    {
+      "id": 99,
+      "date": "2026-12-11",
+      "by": "Claude Opus (thread lead)",
+      "area": "W: No domain",
+      "decision": "Device pairing: a one-time code (10 minutes) in the QR's # part is traded at POST /api/pair for a device key, kept as an HttpOnly, Secure, SameSite=Strict cookie. D1 stores only its hash. Every /api route but pair and health needs it. The menu bar app is a Tauri shell built on the owner's Mac that shows the same web app.",
+      "why": "A code that dies after one use makes a photo of the QR harmless. An HttpOnly cookie keeps the key out of page scripts and needs no app code to send it. A local build needs no Apple signing fee.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/no-domain-spec.md", "docs/intent/lock.md"]
     }
   ]
 }
