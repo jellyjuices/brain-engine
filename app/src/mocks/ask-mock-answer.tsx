@@ -1,4 +1,6 @@
+import { SparkleIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
+import { Icon } from "@/components/icon/icon.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
@@ -14,6 +16,25 @@ const BIG = {
   fontWeight: 400,
   lineHeight: "var(--font-leading-snug)",
   textWrap: "pretty",
+} as const;
+
+const CARD = {
+  display: "flex",
+  flexDirection: "column",
+  gap: "var(--space-sm)",
+  padding: "var(--space-lg)",
+  borderRadius: "var(--radius-lg)",
+  background: "var(--background-accent-soft)",
+} as const;
+
+const LABEL = {
+  display: "flex",
+  alignItems: "center",
+  gap: "var(--space-xs)",
+  margin: 0,
+  color: "var(--text-accent)",
+  fontSize: "var(--font-size-body-sm)",
+  fontWeight: 500,
 } as const;
 
 export function AskAnswer({ state, onRetry }: { state: Answering; onRetry: () => void }) {
@@ -40,7 +61,13 @@ export function AskAnswer({ state, onRetry }: { state: Answering; onRetry: () =>
     return <p style={{ ...BIG, color: "var(--text-secondary)" }}>{ASK_WORDS.noAnswer}</p>;
   return (
     <section aria-live="polite">
-      <p style={BIG}>{ANSWER}</p>
+      <div style={CARD}>
+        <p style={LABEL}>
+          <Icon icon={SparkleIcon} />
+          {ASK_WORDS.generated}
+        </p>
+        <p style={BIG}>{ANSWER}</p>
+      </div>
       <SectionHeader title={ASK_WORDS.sources} count={SOURCES.length} />
       <List>
         {SOURCES.map((s) => (

@@ -23,6 +23,11 @@ export const A4HelperOff: Story = {
 export const A5AnswerFailed: Story = {
   render: () => <MockApp start="find" find={{ q: QUESTION, helper: true, start: "failed" }} />,
 };
+export const A6QuestionNoMark: Story = {
+  render: () => (
+    <MockApp start="find" find={{ q: "when is Sam's party", helper: true, start: "answer" }} />
+  ),
+};
 export const B1AskEmpty: Story = { render: () => <MockApp start="ask" /> };
 export const B2AskWorking: Story = {
   render: () => <MockApp start="ask" ask={{ ...ASKED, start: "working" }} />,

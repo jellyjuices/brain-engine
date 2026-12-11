@@ -10,7 +10,7 @@ export const ASK_WORDS = {
   title: "Ask",
   placeholder: "Ask your brain a question",
   send: "Ask",
-  getAnswer: "Get an answer",
+  generated: "Generated",
   working: "Finding the answer in your notes",
   sources: "From your notes",
   noAnswer: "Your notes do not say. Try other words, or add a note.",

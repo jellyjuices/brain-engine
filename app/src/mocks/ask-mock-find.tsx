@@ -15,6 +15,13 @@ import { MockPage, RESULTS } from "./ask-mock-page.tsx";
 import { useAnswering } from "./ask-mock-use-answering.ts";
 import { ASK_WORDS, HISTORY_WORDS } from "./ask-mock-words.ts";
 
+const ASKING = /^(who|what|when|where|why|how|which|is|are|do|does|did|can|should|will)\b/i;
+
+function isQuestion(text: string) {
+  const t = text.trim();
+  return t.endsWith("?") || ASKING.test(t);
+}
+
 export type FindMock = { q: string; helper: boolean; start?: Answering | "idle" };
 
 export function MockFind({ q: first, helper, start = "idle", go }: FindMock & { go: Go }) {
@@ -25,7 +32,7 @@ export function MockFind({ q: first, helper, start = "idle", go }: FindMock & { 
 
   function type(next: string) {
     setValue(next);
-    setAnswering(helper && next.trim().endsWith("?") ? "working" : "idle");
+    setAnswering(helper && isQuestion(next) ? "working" : "idle");
   }
 
   return (
@@ -57,6 +64,7 @@ export function MockFind({ q: first, helper, start = "idle", go }: FindMock & { 
               <List>
                 <ListRow
                   icon={ClockCounterClockwiseIcon}
+                  shape="person"
                   title={HISTORY_WORDS.button}
                   sub={CARD.subject.title}
                   chevron
@@ -66,16 +74,6 @@ export function MockFind({ q: first, helper, start = "idle", go }: FindMock & { 
             )}
             {!helper && (
               <p style={{ margin: 0, color: "var(--text-secondary)" }}>{ASK_WORDS.findOff}</p>
-            )}
-            {helper && answering === "idle" && (
-              <Button
-                variant="outlined"
-                block
-                icon={SparkleIcon}
-                onClick={() => setAnswering("working")}
-              >
-                {ASK_WORDS.getAnswer}
-              </Button>
             )}
             {helper && answering !== "idle" && (
               <AskAnswer state={answering} onRetry={() => setAnswering("working")} />
