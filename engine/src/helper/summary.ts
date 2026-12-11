@@ -8,7 +8,8 @@ import { placeOf } from "./new-subject.ts";
 import { reuseSubjects } from "./reuse.ts";
 import { ask, HelperError } from "./runner.ts";
 import { SUMMARY_SCHEMA, SUMMARY_SYSTEM, type SummaryItem, type SummaryReply, summaryUser } from "./summary-ask.ts";
-import { goalsFor, subjectsFor } from "./subjects.ts";
+import { goalsFor } from "./goal-lookup.ts";
+import { subjectsFor } from "./subjects.ts";
 
 const lensOf = (job: Job) => /^me\/([a-z]+)\.md$/.exec(job.note)?.[1];
 
@@ -38,7 +39,7 @@ export async function runSummary(root: string, job: Job, signal: AbortSignal): P
   const source = answer.raw ?? answer.line;
   const notes = loadAll(root);
   const subjects = subjectsFor(notes, source);
-  const goals = goalsFor(notes);
+  const goals = await goalsFor(root, notes, source);
   const user = summaryUser(answer.raw ? answer.question : undefined, source, subjects, goals);
   const reply = (await ask({ kind: "intake_summary", system: SUMMARY_SYSTEM, user, schema: SUMMARY_SCHEMA, maxTokens: 2000, temperature: 0.3, signal })) as SummaryReply;
   const proposed = [...todoDrafts(reply.todos, new Set(goals.map((g) => g.path))), ...drafts("fact", reply.facts), ...drafts("note", reply.notes), ...drafts("question", reply.questions)];

@@ -1,6 +1,7 @@
 import { SEP } from "../../shared/line/index.ts";
 import type { Note } from "../core/notes.ts";
 import type { GroupItem } from "../interface/api-types-jobs.ts";
+import { openGoalTitles, openTodoTexts } from "./goal-lookup.ts";
 import { listJobs } from "./store.ts";
 
 type Match = "same" | "near" | "like";
@@ -70,17 +71,32 @@ export interface Sifted {
   repeats: number;
 }
 
-export function siftItems(items: readonly GroupItem[], stored: (into: string) => readonly string[], pending: readonly string[]): Sifted {
+export interface InBrain {
+  todos: readonly string[];
+  goals: readonly string[];
+}
+
+const NOTHING: InBrain = { todos: [], goals: [] };
+
+function knownIn(item: GroupItem, stored: (path: string) => readonly string[], brain: InBrain): Hit | undefined {
+  if (item.kind === "goal_idea") return best(item.text, brain.goals);
+  const places = [item.into, item.toward].filter((p): p is string => !!p);
+  return places.length ? best(item.text, places.flatMap(stored)) : undefined;
+}
+
+export function siftItems(items: readonly GroupItem[], stored: (into: string) => readonly string[], pending: readonly string[], brain: InBrain = NOTHING): Sifted {
   const out: GroupItem[] = [];
   let dropped = 0;
   for (const item of items) {
     const batch = best(item.text, out.filter((i) => i.when === item.when).map((i) => i.text));
-    const known = item.into ? best(item.text, stored(item.into)) : undefined;
+    const known = knownIn(item, stored, brain);
     if (batch?.match === "same" || batch?.match === "near" || known?.match === "same") {
       dropped++;
       continue;
     }
-    const like = batch ?? known ?? best(item.text, pending);
+    const open = item.kind === "todo" ? best(item.text, brain.todos) : undefined;
+    const elsewhere = open?.match === "like" ? undefined : open;
+    const like = batch ?? known ?? elsewhere ?? best(item.text, pending);
     out.push(like ? { ...item, repeat: like.text } : item);
   }
   return { items: out, dropped, repeats: out.filter((i) => i.repeat).length };
@@ -93,5 +109,5 @@ export function withoutRepeats(root: string, jobId: string, notes: readonly Note
     if (!lines.has(into)) lines.set(into, linesOf(byPath.get(into)?.body ?? ""));
     return lines.get(into)!;
   };
-  return siftItems(items, stored, pendingTexts(root, jobId));
+  return siftItems(items, stored, pendingTexts(root, jobId), { todos: openTodoTexts(notes), goals: openGoalTitles(notes) });
 }

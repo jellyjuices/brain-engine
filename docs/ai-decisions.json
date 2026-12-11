@@ -1046,6 +1046,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["engine/migrations/2026-12-10-mindset.ts", "engine/test/migrate-mindset.test.ts"]
+    },
+    {
+      "id": 90,
+      "date": "2026-12-11",
+      "by": "Claude Opus (project thread)",
+      "area": "Sorting",
+      "decision": "The helper's Sort, for intake answers and inbox files, ranks the goals list by a search of the text and shows the open targets of up to 10 found goals. The inbox split reply gains an optional `toward` field like the intake summary. Before a group is shown, a to-do that its goal's targets already say is left out, a to-do open in another note is marked as a repeat, and a goal idea with an existing open goal's name is left out (a near name is marked as a repeat).",
+      "why": "The owner asked Sort to search goals so existing targets and to-dos surface and can be added to, instead of Sort proposing duplicates. Goals and their targets were already in the search index; Sort only listed the first 60 goals by file name and never checked them.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/helper/goal-lookup.ts","engine/src/helper/repeats.ts","engine/test/helper-goal-lookup.test.ts"]
     }
   ]
 }

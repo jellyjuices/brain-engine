@@ -1,10 +1,5 @@
 import { type SortSubject, subjectsNamed } from "../../shared/sort/index.ts";
-import { type Note, titleOf } from "../core/notes.ts";
-
-export interface GoalChoice {
-  path: string;
-  title: string;
-}
+import type { Note } from "../core/notes.ts";
 import { isSubject } from "../reports/card.ts";
 import { sortSubjects } from "../sort/guess.ts";
 import { withKin } from "./kin.ts";
@@ -24,14 +19,6 @@ function isOpenLens(n: Note): boolean {
 }
 
 const isFileable = (n: Note) => isSubject(n) && (!isPrivate(n.path) || isOpenLens(n));
-
-const MAX_GOALS = 60;
-
-export const goalsFor = (notes: readonly Note[]): GoalChoice[] =>
-  notes
-    .filter((n) => n.path.startsWith("goals/") && n.meta.status !== "done")
-    .slice(0, MAX_GOALS)
-    .map((n) => ({ path: n.path, title: titleOf(n) }));
 
 export const subjectPaths = (notes: readonly Note[]) => notes.filter(isFileable).map((n) => n.path);
 

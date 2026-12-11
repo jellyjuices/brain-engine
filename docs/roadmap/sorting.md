@@ -13,7 +13,7 @@
 
 **Limits:** no AI needed to sort. A sort writes one log entry. An unsure filing carries `· check`.
 
-**Now:** core in `engine/shared/sort/`. Every device add waits in Inbox (`hold`). Move is on the to-do sheet through `POST /api/move-line`, and a move teaches the sorter (`.sort-learned`). A near guess sums each subject's 3 best hits. `POST /api/sort` with `more: true` adds bits to a journal sorted before. The helper's Sort files a proposed new subject into an existing one when names, kin words (mother, dad) or search find exactly one (`engine/src/helper/reuse.ts`).
+**Now:** core in `engine/shared/sort/`. Every device add waits in Inbox (`hold`). Move is on the to-do sheet through `POST /api/move-line`, and a move teaches the sorter (`.sort-learned`). A near guess sums each subject's 3 best hits. `POST /api/sort` with `more: true` adds bits to a journal sorted before. The helper's Sort files a proposed new subject into an existing one when names, kin words (mother, dad) or search find exactly one (`engine/src/helper/reuse.ts`). The helper's Sort (intake answers and inbox files) also looks up goals in search: the goals the text finds come first in its goals list, with their open targets, so a to-do can go toward an existing goal. A to-do a goal target or the subject has already is left out, and one open in another note is marked as a repeat. A goal idea with an existing goal's name is left out (`engine/src/helper/goal-lookup.ts`, `repeats.ts`). Goals and their targets were already in Find.
 
 | # | Step | Size | Needs |
 | --- | --- | --- | --- |

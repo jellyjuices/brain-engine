@@ -15,7 +15,7 @@ const percentOf = (done: number, total: number) => (total ? Math.round((100 * do
 const isGoal = (n: Note) => typeOf(n) === "Goal" && n.path.startsWith("goals/");
 const live = (n: Note) => folderOf(n) !== DIRS.archive;
 
-function targetsOf(n: Note): GoalStep[] {
+export function targetsOf(n: Note): GoalStep[] {
   const lines = n.body.split("\n");
   const range = sectionRange(lines, TARGETS_HEADING);
   if (!range) return [];
@@ -32,16 +32,17 @@ function targetsOf(n: Note): GoalStep[] {
 
 type ProjectLinks = Map<string, Set<string>>;
 
+function goalProject(goals: ReadonlySet<string>, projects: ReadonlySet<string>, from: string, to: string): [string, string] | undefined {
+  if (goals.has(from) && projects.has(to)) return [from, to];
+  return projects.has(from) && goals.has(to) ? [to, from] : undefined;
+}
+
 function projectLinks(notes: Note[]): ProjectLinks {
   const goals = new Set(notes.filter(isGoal).map((n) => n.path));
   const projects = new Set(notes.filter((n) => typeOf(n) === "Project" && live(n)).map((n) => n.path));
   const out: ProjectLinks = new Map();
-  for (const n of notes) {
-    for (const r of relationsIn(n)) {
-      const pair = goals.has(r.from) && projects.has(r.to) ? [r.from, r.to] : projects.has(r.from) && goals.has(r.to) ? [r.to, r.from] : undefined;
-      if (pair) out.set(pair[0], (out.get(pair[0]) ?? new Set()).add(pair[1]));
-    }
-  }
+  const pairs = notes.flatMap((n) => relationsIn(n).map((r) => goalProject(goals, projects, r.from, r.to))).filter((p) => p !== undefined);
+  for (const [goal, project] of pairs) out.set(goal, (out.get(goal) ?? new Set()).add(project));
   return out;
 }
 
