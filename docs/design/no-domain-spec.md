@@ -34,13 +34,9 @@ The owner is not technical. Nobody puts an empty brain online. So the brain is s
 
 **Part 1, Terminal, once.** The owner pastes one command, `ops/start.sh`. It installs what is missing (Homebrew, Node, `cloudflared`), runs `npm install`, then `setup.sh` with only the notes folder question. It stops the home server from sleeping, starts `brain serve`, and opens the setup helper in the browser. No Cloudflare yet. The helper, voice and Hex are switches in Settings later.
 
-**Part 2, the setup helper in the browser** ([L10b](../roadmap/looks.md)):
+**Part 2, the setup helper, then the first intake.** The helper is designed: [setup-helper-spec.md](brand/setup-helper-spec.md) and its mock. It asks the folder, the look and the name, then opens the app on this computer. There the owner does the first intake ([track N](../roadmap/intake-tracks.md)). The brain works here with no Cloudflare at all.
 
-1. The look: the setup quiz (L10a).
-2. The first intake: work or self, then its first stages ([track N](../roadmap/intake-tracks.md)). The brain now has notes, to-dos and goals.
-3. The app on the home server, in the new look. The brain works here with no Cloudflare at all.
-
-**Part 3, "Use it on your phone".** The last step of the helper. It can be skipped, and it is also in Settings on the home server. It only shows on the home server itself.
+**Part 3, "Use it on your phone".** A step in the app on the home server, after the first intake. It can be skipped, and it stays in Settings on the home server. It never shows on another device.
 
 1. "Sign in to Cloudflare": `wrangler login` opens the browser. One sign-in. Never `cloudflared tunnel login`: it asks for a domain and fails with none.
 2. Make the tunnel `brain` through the Cloudflare API with that sign-in, if it is missing. Run it from its token. No DNS route.
@@ -49,10 +45,11 @@ The owner is not technical. Nobody puts an empty brain online. So the brain is s
 5. Ask for the `workers.dev` name and the app password. A link "I have my own domain" asks for `APP_HOST`. `MAC_HOST` is never asked again.
 6. "Put my brain online". Build, deploy, write `RELAY_URL`, keep the tunnel running.
 7. Show the pairing QR and code on screen (see "Pair a device").
+8. "Add <name> to your AI app": the MCP door address and a "Copy" button (see "The MCP door").
 
 `brain serve` runs these steps through routes that answer only on `127.0.0.1` and are not MCP tools (`mcp: false`). The Worker refuses them, like the agent token. The owner's button press is the deploy. An agent never presses it or calls the route: the deploy rule in `AGENTS.md` still holds.
 
-Until the helper is built, `ops/start.sh --online` runs part 3 in Terminal with the same steps. `phone.sh` and `go-live.sh` fold into it.
+Until W11 is built, `ops/start.sh --online` runs part 3 in Terminal with the same steps. `phone.sh` and `go-live.sh` fold into it.
 
 `write-config.sh` writes `workers_dev = true` always, the custom domain route only when `APP_HOST` is set, and the `[[vpc_services]]` binding when `VPC_SERVICE_ID` is set. Each step is safe to run again.
 
@@ -95,6 +92,14 @@ A device must be paired once before it can unlock. The app password stays separa
 - Windows and Linux trays can come later from the same Tauri app.
 
 The menu bar app gets its own short spec before it is built: the popover size, the shortcut, and what SwiftBar shows that the app must too.
+
+## The MCP door
+
+The owner's own AI app adds to the brain and runs intake through `/mcp` in `brain serve` ([track M](../roadmap/door.md)). `brain serve` checks the agent token and a rate limit of 120 calls a minute on every call. Settings makes or revokes the token, and a revoked token stops at once.
+
+- **With a domain:** the host `brain-mcp.<domain>` on the same tunnel. The tunnel sends only `/mcp` there, and every other path gets 404 at the edge. A Cloudflare Access app guards the host with one rule: only the owner's email. Managed OAuth is on. An Access service token is the fallback for an app that fails the OAuth step.
+- **With no domain:** as W1 finds. Pick: Access on the `workers.dev` address if it works. If not, the Worker passes `/mcp` through the VPC binding, behind the agent token only.
+- The agent token shows on screen once, in step 8 above.
 
 ## Moving an existing owner
 
