@@ -24,6 +24,7 @@ import { groupsRoute, keepGroupRoute, queueGroupsRoute } from "./groups.ts";
 import { declineIdeaRoute, goalIdeasRoute } from "./ideas.ts";
 
 import { getLook, putLook } from "./look.ts";
+import { getPlugins, putPlugin } from "./plugins.ts";
 import { voiceRoute, voiceStatusRoute } from "./voice.ts";
 export type Method = "GET" | "POST" | "PUT" | "DELETE";
 export type Handler = (c: Ctx, rest: string) => unknown;
@@ -57,6 +58,8 @@ export const ROUTES: Route[] = [
   r("POST", "/api/undo", "undo", "Undo one change: the one with this id, or else the newest. A whole sort is one change.", "Pass the undo_id the write gave back.", undoRoute),
   r("GET", "/api/look", "get_look", "Read the current look pack.", "", getLook, HIDDEN),
   r("PUT", "/api/look", "set_look", "Save a look pack. Writes me/look.json.", "", putLook, HIDDEN),
+  r("GET", "/api/plugins", "list_plugins", "Every plugin with its state and setup fields, without secret values.", "Use to see all plugins.", getPlugins, HIDDEN),
+  r("PUT", "/api/plugins", "set_plugin", "Turn a plugin on or off, or set its fields. Owner only.", "", putPlugin, { owner: true, ...HIDDEN }),
   r("GET", "/api/find", "find", "Find notes by words and meaning, with a short answer line and the subject card.", "Use first to look anything up; filter by type, tag, area or status.", findRoute),
   r("GET", "/api/ask", "ask", "A short dated digest of what the brain holds on a question.", "Use to see the latest notes on a topic.", askRoute),
   r("POST", "/api/ask/answer", "start_answer", "Start a home helper answer to a question from the lines it found. Owner only.", "", startAnswer, { owner: true, ...HIDDEN }),
