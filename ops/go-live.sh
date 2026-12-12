@@ -3,7 +3,7 @@
 # Safe to run again: each step skips what is already done.
 set -euo pipefail
 
-CONFIG_DIR="${BRAIN_CONFIG:-$HOME/.config/brain}"
+CONFIG_DIR="${BRAIN_CONFIG:-$HOME/brain/.config}"
 WEB_ENV="${BRAIN_WEB_ENV:-$CONFIG_DIR/web.env}"
 [ -f "$WEB_ENV" ] || { echo "No $WEB_ENV. Add APP_HOST, MAC_HOST and D1_ID to it. See docs/phone-setup.md."; exit 1; }
 . "$WEB_ENV"
