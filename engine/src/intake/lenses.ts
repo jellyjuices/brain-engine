@@ -100,7 +100,7 @@ function writeSettings(root: string, meta: Meta): void {
   writeAtomic(join(root, SETTINGS_PATH), head + YAML.stringify(meta, { lineWidth: 0 }));
 }
 
-export const TRACKS = ["self", "work"] as const;
+const TRACKS = ["self", "work"] as const;
 export type Track = (typeof TRACKS)[number];
 
 export function trackOf(meta: Meta): Track {

@@ -109,7 +109,7 @@ export default defineConfig({
     environment: "happy-dom",
     include: ["test/**/*.test.{ts,tsx}"],
     setupFiles: ["test/setup.ts"],
-    maxWorkers: 4,
+    maxWorkers: 2,
     deps: { optimizer: { client: { enabled: true, include: ["@phosphor-icons/react"] } } },
   },
 });

@@ -13,8 +13,18 @@ Two gate scripts. Each runs every step, then fails at the end if any failed.
 
 When to run each, how steps commit and merge, and what waits for the owner: `~/.claude/playbook/workflow.md`. The lean gate runs on each step commit. The full gate runs once before each merge into `main`.
 
-- A builder's own checks: the test files it added or changed (`npm run test:app -- test/<file>`, or `node --test engine/test/<file>.test.ts`), plus `npm run typecheck` and `npm run lint`.
+- A builder's own checks: the test files it added or changed (`npm run test:app -- test/<file>`, or `nice -n 10 node --test --test-concurrency=1 engine/test/<file>.test.ts`), plus `npm run typecheck` and `npm run lint`.
 - Run `npm run health:save` only after a cleanup lowers the count.
+
+## Low CPU (the owner's machine runs hot)
+
+The npm scripts already run at low priority (`nice -n 10`) with few workers: engine tests 2 at a time, worker tests 1, Vitest `maxWorkers: 2`, fallow and oxlint 2 threads. Keep it that way.
+
+- Always run tests through the npm scripts or with `nice -n 10`. Never call `vitest`, `node --test`, `fallow` or `oxlint` bare with no worker limit.
+- Never raise `--test-concurrency`, `maxWorkers` or `--threads`, and never remove `nice`, to make a run faster.
+- Run one suite or gate at a time. Never run two gate runs, or a gate and a watcher, at once. Never start `vitest` in watch mode.
+- Prefer the changed test files over a whole suite. Run the full gate once, before a merge.
+- Before you finish, check that no test or node process you started is still running (`ps -Ao pid,pcpu,command | grep -E '[v]itest|[n]ode --test'`), and stop it.
 
 ## Builds and reviews
 

@@ -8,17 +8,23 @@ interface Node {
   items?: Schema;
 }
 
+const SCALAR_EXAMPLES = new Map<string, unknown>([
+  ["boolean", false],
+  ["integer", 0],
+  ["number", 0],
+]);
+
+function objectExample(node: Node): Record<string, unknown> {
+  const required = new Set(node.required ?? []);
+  return Object.fromEntries(Object.entries(node.properties ?? {}).flatMap(([key, value]) => (required.has(key) ? [[key, exampleOf(value)]] : [])));
+}
+
 function exampleOf(schema: Schema): unknown {
   const node = schema as Node;
   if (Array.isArray(node.enum)) return node.enum.join(" | ");
-  if (node.type === "object") {
-    const required = new Set(node.required ?? []);
-    return Object.fromEntries(Object.entries(node.properties ?? {}).flatMap(([key, value]) => (required.has(key) ? [[key, exampleOf(value)]] : [])));
-  }
+  if (node.type === "object") return objectExample(node);
   if (node.type === "array") return node.items ? [exampleOf(node.items)] : [];
-  if (node.type === "boolean") return false;
-  if (node.type === "integer" || node.type === "number") return 0;
-  return "...";
+  return SCALAR_EXAMPLES.get(node.type ?? "") ?? "...";
 }
 
 function optionalKeys(schema: Schema): string[] {

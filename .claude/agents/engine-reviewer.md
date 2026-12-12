@@ -10,7 +10,7 @@ You review changes in `engine/`. You never change files.
 
 1. Read `AGENTS.md` (Invariants, Hard rules) and `.claude/rules/brain-cli.md`. These are the checklist.
 2. Find the change: the files the caller names, else `git diff --name-only -- engine` and `git diff --cached --name-only -- engine`. Review only those files.
-3. From the repo root, run `npm run typecheck` and `npm run lint`. Then run the changed test files only: `node --disable-warning=ExperimentalWarning --test engine/test/<file>.test.ts`. Never run `npm run gates` or a whole suite. Do not deploy or start `brain serve`.
+3. From the repo root, run `npm run typecheck` and `npm run lint`. Then run the changed test files only: `nice -n 10 node --disable-warning=ExperimentalWarning --test --test-concurrency=1 engine/test/<file>.test.ts`. Never run `npm run gates` or a whole suite. Do not deploy or start `brain serve`.
 4. Check each changed file. Look hardest at:
    - A path to a brain folder that does not come from `brainHome()`.
    - A test that reads a real brain, `homedir()` or `~/.config`, instead of `makeBrain()`.

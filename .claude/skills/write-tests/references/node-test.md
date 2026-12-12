@@ -2,7 +2,7 @@
 
 Run the commands from the repo root. A path with no folder in front is inside `engine/`.
 
-Run: `node --disable-warning=ExperimentalWarning --test engine/test/<file>.test.ts` for the files you changed. Run all (`npm run test:engine`) once at the end. Coverage: add `--experimental-test-coverage`.
+Run: `nice -n 10 node --disable-warning=ExperimentalWarning --test --test-concurrency=1 engine/test/<file>.test.ts` for the files you changed. Run all (`npm run test:engine`) once at the end. Coverage: add `--experimental-test-coverage`.
 
 ## Shape
 

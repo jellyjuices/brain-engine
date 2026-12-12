@@ -1176,6 +1176,17 @@
       "rank": "high",
       "told_owner": true,
       "links": ["docs/design/no-domain-spec.md", "docs/intent/lock.md"]
+    },
+    {
+      "id": 100,
+      "date": "2026-12-12",
+      "by": "Claude Opus (thread lead)",
+      "area": "E: Engine upkeep",
+      "decision": "Every test, lint, fallow and build script runs under nice -n 10 with few workers: engine tests 2 at a time, worker tests 1, Vitest maxWorkers 2, fallow and oxlint 2 threads. The pre-push hook runs the full gate under nice too.",
+      "why": "The owner wants a slower run over a hot machine. The full gate now takes longer but keeps most cores free.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["package.json", "app/vite.config.ts", "ops/hooks/pre-push", ".claude/CLAUDE.md"]
     }
   ]
 }

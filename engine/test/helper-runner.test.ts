@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BAD_REQUEST, cut, fakeHelper, fenced, good, helperOff, helperOn, MODEL, notReady, REDIRECT, setHelperLines } from "./helper-fake.ts";
+import { BAD_REQUEST, cut, fakeHelper, fencedReply, good, helperOff, helperOn, MODEL, notReady, REDIRECT, setHelperLines } from "./helper-fake.ts";
 import { helperConfig } from "../src/helper/config.ts";
 import { ask, type Ask, HelperError, warm } from "../src/helper/runner.ts";
 
@@ -86,7 +86,7 @@ test("ask reads an answer wrapped in a json code fence", async (t) => {
   const fake = await fakeHelper();
   t.after(fake.close);
   helperOn(fake.url);
-  fake.replies.push(fenced(answer));
+  fake.replies.push(fencedReply(answer));
   assert.deepEqual(await ask(split), answer);
 });
 
