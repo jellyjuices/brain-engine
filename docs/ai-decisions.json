@@ -1220,6 +1220,17 @@
       "rank": "high",
       "told_owner": true,
       "links": ["docs/intent/voice.md", "app/src/mocks/voice-audio.stories.tsx"]
+    },
+    {
+      "id": 104,
+      "date": "2026-12-13",
+      "by": "Claude Opus (thread lead)",
+      "area": "UP: Updates",
+      "decision": "Owners update from GitHub release tarballs with a checksum, not git. Each version unpacks to <engine>/releases/<version>/ and a <engine>/current link points at the live one, so a failed update rolls back. The daily job checks once with an ETag; nothing else calls out.",
+      "why": "A non-technical owner cannot run git, and a link swap makes rollback one step. A conditional request once a day is the cheapest check that still finds a release within a day.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/update-spec.md", "docs/roadmap/update.md"]
     }
   ]
 }
