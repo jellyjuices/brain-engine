@@ -124,9 +124,11 @@ describe("a change the server refuses", () => {
     draw();
     await user.click(await screen.findByRole("button", { name: new RegExp(text) }));
     await user.click(await screen.findByRole("button", { name: copy.sync.tryAgain }));
-    await waitFor(() => expect(screen.getByText(copy.sync.none)).toBeVisible());
-    expect(calls(fetchMock, "/api/inbox")).toHaveLength(1);
-    expect(await count()).toBe(0);
+    await waitFor(async () => {
+      expect(await count()).toBe(0);
+      expect(calls(fetchMock, "/api/inbox")).toHaveLength(1);
+    });
+    expect(screen.getByText(copy.sync.none)).toBeVisible();
   });
 
   it("Force push sends the device's version to the force push route", async () => {

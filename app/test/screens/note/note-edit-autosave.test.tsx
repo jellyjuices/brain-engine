@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DRAFT_MS, readDraft, storeDraft } from "@/lib/storage/drafts.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
@@ -150,8 +150,8 @@ describe("note edit autosave", () => {
     await storeDraft(FITNESS.path, { text: "Rest day.", tags: [], base: FITNESS.hash });
     leaving = ["Rest day."];
     render(<NoteEdit note={FITNESS} />);
-    expect(await screen.findByRole("textbox", { name: "Edit note" })).toHaveTextContent(
-      "Rest day.",
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "Edit note" })).toHaveTextContent("Rest day."),
     );
   });
 });
