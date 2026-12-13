@@ -10,11 +10,16 @@ import { withoutGoalSection } from "@/lib/notes/goals.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
 import type { ListItem } from "@/lib/notes/markdown.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
+import { parseOpenLine } from "@shared/line/index.ts";
 import { copy } from "@/content/index.ts";
 
 function isDropped(line: string) {
   const todo = parseTodoLine(line);
   return !!todo && !!fieldsOf(todo).dropped;
+}
+
+function isOpen(line: string) {
+  return !!parseOpenLine(line);
 }
 
 const CONTROLS = "a, button, input, label, [role='button'], [role='checkbox'], [role='textbox']";
@@ -66,7 +71,7 @@ export function NoteBody({ note, onEdit }: { note: StoredNote; onEdit: () => voi
   }
   const shown = withoutGoalSection(note.body)
     .split("\n")
-    .filter((line) => !isDropped(line))
+    .filter((line) => !isDropped(line) && !isOpen(line))
     .join("\n");
   return (
     <div className={styles.bodyTap} onClick={(e) => tapToEdit(e, onEdit)}>
