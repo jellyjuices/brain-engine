@@ -1187,6 +1187,61 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["package.json", "app/vite.config.ts", "ops/hooks/pre-push", ".claude/CLAUDE.md"]
+    },
+    {
+      "id": 101,
+      "date": "2026-12-12",
+      "by": "Claude Opus (thread lead)",
+      "area": "Process",
+      "decision": "An owner answer given in any thread is written to the roadmap and spec in the same turn. A mock round whose feedback is all applied is final, with no second yes. A cycle checks the chat and the system before it lists an owner ask. Owner tasks B and L are removed (done), and the Ask spec now matches the round-three mocks.",
+      "why": "Three answered asks (calendar token, voice check, Ask mocks) came back in a cycle report because the answers lived only in chat threads.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", "docs/design/ask-spec.md", "docs/roadmap/query.md"]
+    },
+    {
+      "id": 102,
+      "date": "2026-12-12",
+      "by": "Claude Opus (thread lead)",
+      "area": "Q: Ask the brain",
+      "decision": "Edit on a Timeline line reads the note and saves it with PUT /api/notes/<path> and its hash. Delete uses /api/delete-line, widened to any dated line only if needed. No new route. This replaces decision 91 (\"Not what I think now\" adds a new line).",
+      "why": "The owner replaced \"Not what I think now\" with plain Edit and Delete. The note save route already guards against a stale write.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/ask-spec.md"]
+    },
+    {
+      "id": 103,
+      "date": "2026-12-12",
+      "by": "Claude Opus (thread lead)",
+      "area": "Voice",
+      "decision": "A spoken journal entry stays one journal note, and its body is the text. The recording is a file next to it, as recorded by the device (no wav copy), named in the note's frontmatter as `audio:`. Proposed place: `journal/audio/<entry file name>.webm`, kept in the brain's git. The owner picks the place before the build.",
+      "why": "Find, the helper split, Sort and the Timeline all read note text. Making the audio the main thing would need a new note kind that every one of them learns. An attachment needs none of that.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/intent/voice.md", "app/src/mocks/voice-audio.stories.tsx"]
+    },
+    {
+      "id": 104,
+      "date": "2026-12-13",
+      "by": "Claude Opus (thread lead)",
+      "area": "UP: Updates",
+      "decision": "Owners update from GitHub release tarballs with a checksum, not git. Each version unpacks to <engine>/releases/<version>/ and a <engine>/current link points at the live one, so a failed update rolls back. The daily job checks once with an ETag; nothing else calls out.",
+      "why": "A non-technical owner cannot run git, and a link swap makes rollback one step. A conditional request once a day is the cheapest check that still finds a release within a day.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/update-spec.md", "docs/roadmap/update.md"]
+    },
+    {
+      "id": 105,
+      "date": "2026-12-13",
+      "by": "Claude Opus (thread lead)",
+      "area": "Gates",
+      "decision": "The size check warns on a file over 200 lines and fails the gate only on a file over 400 lines. Before this it never failed.",
+      "why": "The owner said a file a little over 200 lines is fine, and splitting it only for the warning is wasted work. 400 still stops a file that has grown too big.",
+      "rank": "low",
+      "told_owner": true,
+      "links": ["ops/scripts/size-check.mjs", ".claude/rules/web.md", ".claude/rules/brain-cli.md"]
     }
   ]
 }

@@ -13,7 +13,7 @@ Stack: Vite, React 19, TypeScript, CSS Modules on the design tokens, Storybook, 
 
 Run `npm run typecheck` and `npm run lint` from the repo root before you finish. Only the agent that commits runs `npm run gates`, once, before the commit.
 
-- `npm run size` fails on any file over 200 lines. Split the file. Never raise the limit. Some old files are still over. If you touch one, split it, or at least do not make it longer.
+- `npm run size` warns on a file over 200 lines and fails on a file over 400 lines. A file a little over 200 is fine. Split a file before it reaches 400. Never raise the limit.
 - Tests: `npm run test:app -- test/<file>.test.tsx`, only for files you added or changed.
 - A failure in a file you did not touch is likely another agent's work. Say so in one line. Do not fix or revert it.
 - Check routine code with typecheck, lint and tests, not screenshots. Reason: each image stays in the chat and is read again on every call.
