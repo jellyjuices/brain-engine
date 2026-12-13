@@ -1209,6 +1209,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/design/ask-spec.md"]
+    },
+    {
+      "id": 103,
+      "date": "2026-12-12",
+      "by": "Claude Opus (thread lead)",
+      "area": "Voice",
+      "decision": "A spoken journal entry stays one journal note, and its body is the text. The recording is a file next to it, as recorded by the device (no wav copy), named in the note's frontmatter as `audio:`. Proposed place: `journal/audio/<entry file name>.webm`, kept in the brain's git. The owner picks the place before the build.",
+      "why": "Find, the helper split, Sort and the Timeline all read note text. Making the audio the main thing would need a new note kind that every one of them learns. An attachment needs none of that.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/intent/voice.md", "app/src/mocks/voice-audio.stories.tsx"]
     }
   ]
 }

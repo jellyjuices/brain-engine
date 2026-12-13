@@ -1,0 +1,68 @@
+.recordArea {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-md);
+  color: var(--text-on-accent);
+}
+
+.recordState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  font-size: var(--font-size-body-lg);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--text-danger);
+  animation: blink 1.2s steps(2, jump-none) infinite;
+}
+
+.isPaused .dot {
+  animation: none;
+  opacity: 0.4;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg) var(--space-md) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--background-accent-soft);
+  color: var(--text-accent);
+}
+
+.playerTrack {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.playerTime {
+  font-size: var(--font-size-body-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.transcript {
+  color: var(--text-secondary);
+}

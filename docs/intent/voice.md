@@ -18,6 +18,7 @@ Hex is a plugin: the owner turns it on in Settings, and Settings shows the line 
 5. If the home server is not reachable, the script keeps the text on the device and sends it later. Nothing is lost.
 6. Any other dictation pastes into the focused app as Hex does today. The brain never sees it.
 7. In the app, on any device, the owner taps a mic in the Add panel and speaks. The home server turns the audio into text with whisper.cpp. The owner can fix the text, then it becomes a journal entry like aim 2.
+8. The brain keeps the recording too (owner said, 2026-12-12). The journal entry is the note, and its text is what was said. The recording is attached to it. The entry page shows the player first and the text under it. While recording, the Add panel shows a sound line, a red dot and the time, with Pause and Done in place of the format tools. Mock: Mocks/Voice audio (A1, A2).
 
 ## User
 
@@ -29,7 +30,7 @@ The owner, on any device that runs Hex, at any time.
 - The Hex script sends with the agent token to the journal add that the MCP `add` tool runs. It never holds a key of its own.
 - The script is one small file, `ops/scripts/hex-to-brain.sh`. `setup.sh` walks the owner through adding it as a Hex output step.
 - Hex, whisper.cpp and their models are the owner's own install, set up by `setup.sh`. The repo does not ship them.
-- The home server deletes the audio once it has the text.
+- The home server keeps the app's recording next to its journal entry, in the brain folder. A Hex dictation keeps no audio, because Hex sends only text.
 - The mic shows only when voice is set up on the home server.
 - With no signal, the app keeps the recording on the device and sends it later.
 

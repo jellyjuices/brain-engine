@@ -29,19 +29,20 @@ Updated 2026-12-12. The map of what is left to build. Each track has one file in
 
 ## For the owner
 
-| #   | Task or choice                                                                                                                                                                                        | Unblocks   |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| A   | Local model setup: another agent builds it. When it is done, give the harness and model details                                                                                                       | R4, R3c    |
-| C   | Old tags (frontmatter `tags:`): read them as tags, or rewrite them once with `brain migrate`                                                                                                          | T4         |
-| D   | Say where a note can go when it moves                                                                                                                                                                 | P22        |
-| E   | List what looks off on a small screen                                                                                                                                                                 | P5         |
-| F   | Run the hit-rate check on the real brain                                                                                                                                                              | S5         |
-| G   | Say go for the tunnel check from outside                                                                                                                                                              | R1         |
-| J   | Review [lab.html](design/brand/lab.html) and [setup-helper.html](design/brand/setup-helper.html): the shape sets and softness, the five looks, the setup helper, and yes or no to 3 new font packages | L6 to L10b |
-| K   | Run the door setup script, then connect one AI app to the door                                                                                                                                        | M4, M5     |
-| P   | Sign in to Figma, Slack and Google with OAuth 2, once the X12 sign-in is built                                                                                                                        | X12        |
-| H   | Say go for a test Worker and a Workers VPC service on your Cloudflare account. Nothing live changes                                                                                                   | W1         |
-| O   | After W4: run the new setup and deploy, check the app and voice from outside, then delete the home server's public DNS name                                                                           | W done     |
+| #   | Task or choice                                                                                                                                                                                        | Unblocks    |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| A   | Local model setup: another agent builds it. When it is done, give the harness and model details                                                                                                       | R4, R3c     |
+| C   | Old tags (frontmatter `tags:`): read them as tags, or rewrite them once with `brain migrate`                                                                                                          | T4          |
+| D   | Say where a note can go when it moves                                                                                                                                                                 | P22         |
+| E   | List what looks off on a small screen                                                                                                                                                                 | P5          |
+| F   | Run the hit-rate check on the real brain                                                                                                                                                              | S5          |
+| G   | Say go for the tunnel check from outside                                                                                                                                                              | R1          |
+| J   | Review [lab.html](design/brand/lab.html) and [setup-helper.html](design/brand/setup-helper.html): the shape sets and softness, the five looks, the setup helper, and yes or no to 3 new font packages | L6 to L10b  |
+| K   | Run the door setup script, then connect one AI app to the door                                                                                                                                        | M4, M5      |
+| Z   | Check mocks: voice keeps the recording (Mocks/Voice audio, A1 and A2). Say where recordings live: in the brain's git (pick) or outside it                                                             | Voice audio |
+| P   | Sign in to Figma, Slack and Google with OAuth 2, once the X12 sign-in is built                                                                                                                        | X12         |
+| H   | Say go for a test Worker and a Workers VPC service on your Cloudflare account. Nothing live changes                                                                                                   | W1          |
+| O   | After W4: run the new setup and deploy, check the app and voice from outside, then delete the home server's public DNS name                                                                           | W done      |
 
 ## V2
 
