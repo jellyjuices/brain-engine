@@ -97,12 +97,16 @@ export function isGoalPath(path: string) {
   return path.startsWith("goals/");
 }
 
-function segments(path: string) {
+export function segments(path: string) {
   return path.split("/").map(encodeURIComponent).join("/");
 }
 
 export function noteHref(path: string) {
   return `/${isGoalPath(path) ? "goal" : "note"}/${segments(path)}`;
+}
+
+export function timelineHref(path: string) {
+  return `/timeline/${segments(path)}`;
 }
 
 export function noteEditHref(path: string) {
