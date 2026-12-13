@@ -1242,6 +1242,20 @@
       "rank": "low",
       "told_owner": true,
       "links": ["ops/scripts/size-check.mjs", ".claude/rules/web.md", ".claude/rules/brain-cli.md"]
+    },
+    {
+      "id": 106,
+      "date": "2026-12-13",
+      "by": "Claude Opus (thread lead)",
+      "area": "App: ReorderList",
+      "decision": "Drag to reorder stays our own code, with no library. A drag now moves the tile on each animation frame without a React render, picks the new place from the layout at the start of the drag, slides the other tiles out of the way, scrolls near the top or bottom edge, and glides the tile into place on let go.",
+      "why": "Classic dnd-kit has had no release since 2024 and its new React package is still 0.x, and the web rules say not to add a library for what the browser does. The old code rendered on every move and could flip two tiles of different heights back and forth.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "app/src/components/reorder-list/use-drag-order.ts",
+        "app/src/components/reorder-list/drag-geometry.ts"
+      ]
     }
   ]
 }
