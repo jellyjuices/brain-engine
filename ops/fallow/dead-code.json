@@ -25,13 +25,9 @@
     "unused-export:app/src/flows/build-flow.ts:addRelations",
     "unused-export:app/src/lib/notes/build-kinds.ts:BUILD_KINDS",
     "unused-export:app/src/stories/area-parts.tsx:name",
-    "unused-export:engine/shared/outside.ts:OUTSIDE_HOSTS",
-    "unused-export:engine/shared/line/index.ts:openLinesIn",
-    "unused-export:engine/shared/line/index.ts:OpenLine"
+    "unused-export:engine/shared/outside.ts:OUTSIDE_HOSTS"
   ],
-  "unused_types": [
-    "unused-type:engine/shared/line/index.ts:OpenLine"
-  ],
+  "unused_types": [],
   "private_type_leaks": [],
   "deprecated_exports_in_use": [],
   "unused_dependencies": [],
