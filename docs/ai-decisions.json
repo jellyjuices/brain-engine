@@ -1187,6 +1187,28 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["package.json", "app/vite.config.ts", "ops/hooks/pre-push", ".claude/CLAUDE.md"]
+    },
+    {
+      "id": 101,
+      "date": "2026-12-12",
+      "by": "Claude Opus (thread lead)",
+      "area": "Process",
+      "decision": "An owner answer given in any thread is written to the roadmap and spec in the same turn. A mock round whose feedback is all applied is final, with no second yes. A cycle checks the chat and the system before it lists an owner ask. Owner tasks B and L are removed (done), and the Ask spec now matches the round-three mocks.",
+      "why": "Three answered asks (calendar token, voice check, Ask mocks) came back in a cycle report because the answers lived only in chat threads.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", "docs/design/ask-spec.md", "docs/roadmap/query.md"]
+    },
+    {
+      "id": 102,
+      "date": "2026-12-12",
+      "by": "Claude Opus (thread lead)",
+      "area": "Q: Ask the brain",
+      "decision": "Edit on a Timeline line reads the note and saves it with PUT /api/notes/<path> and its hash. Delete uses /api/delete-line, widened to any dated line only if needed. No new route. This replaces decision 91 (\"Not what I think now\" adds a new line).",
+      "why": "The owner replaced \"Not what I think now\" with plain Edit and Delete. The note save route already guards against a stale write.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/ask-spec.md"]
     }
   ]
 }
