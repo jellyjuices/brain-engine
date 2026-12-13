@@ -3,10 +3,12 @@ import { statSync } from "node:fs";
 import { join } from "node:path";
 import {
   appendToSection,
+  closedLine,
   fieldsOf,
   formatTodoLine,
   LOOPS_HEADING,
   NOTES_HEADING,
+  parseOpenLine,
   parseTodoLine,
   sectionRange,
   SEP,
@@ -14,7 +16,7 @@ import {
 } from "../../shared/line/index.ts";
 import { loadAll, readNote, writeNote } from "../core/files.ts";
 import { changeFiles, readLog } from "../core/log.ts";
-import { folderOf, LOG_FILE, type Note, titleOf, typeOf } from "../core/notes.ts";
+import { folderOf, LOG_FILE, today, type Note, titleOf, typeOf } from "../core/notes.ts";
 import { LEARNED_FILE, learnMove } from "../sort/learned.ts";
 import type { SortedLine, SortedSubject } from "../interface/api-types-sorted.ts";
 
@@ -136,4 +138,19 @@ export function deleteLine(root: string, path: string, line: string): { line: st
   const body = removeLine(note, line, sectionRange(note.body.split("\n"), NOTES_HEADING) ?? [0, 0]);
   changeFiles(root, [path], `deleted from ${path}: ${info.text}`, () => writeNote(root, path, note.meta, body));
   return { line, path };
+}
+
+export function closeQuestion(root: string, path: string, line: string): { line: string; path: string } {
+  const parsed = parseOpenLine(line);
+  if (!parsed) throw new Error("That is not an open question.");
+  const note = readNote(root, path);
+  const lines = note.body.split("\n");
+  const range = sectionRange(lines, NOTES_HEADING);
+  if (!range) throw new Error(`That line is not in ${path}.`);
+  const at = lines.indexOf(line, range[0] + 1);
+  if (at === -1 || at >= range[1]) throw new Error(`That line is not in ${path}.`);
+  const closed = closedLine(line, today())!;
+  lines[at] = closed;
+  changeFiles(root, [path], `closed in ${path}: ${parsed.text}`, () => writeNote(root, path, note.meta, lines.join("\n")));
+  return { line: closed, path };
 }

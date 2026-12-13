@@ -23,7 +23,7 @@ Updated 2026-12-11. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. Fix and send again, on `jelly/staging`: `y4c` (it must keep secret values out of `plugins.json` and leave `capture.ts` alone) and `n10b` (it must not change `ops/fallow/`). Then the steps that did not run: `n4`, `n6a`, `n7a`, `n7c`, `n7b`; `n10c`, `n10d`; `y4d` to `y4e4`; `i7b1`, `i7b2`, `i7b4`; `q6a`, `q9a`; `e17`. Held until the owner approves the new Ask mocks: `q4b`, `q6b`, `q6c`, `q7`, `q9b`, `q10b`, `q12a`, `q12b` (their briefs must match the new mocks first). Delete the Ask and Resource mock files when their builds land (Q12b and I7b4). A Claude builder runs on Opus.
+1. Send the steps that did not run: `n4`, `n6a`, `n7a`, `n7c`, `n7b`; `n10c`, `n10d`; `y4d` to `y4e4`; `i7b1`, `i7b2`, `i7b4`; `q6a`, `q9a`; `e17`. Held until the owner approves the new Ask mocks: `q4b`, `q6b`, `q6c`, `q7`, `q9b`, `q10b`, `q12a`, `q12b` (their briefs must match the new mocks first). Delete the Ask and Resource mock files when their builds land (Q12b and I7b4). A Claude builder runs on Opus.
 2. The owner's quick ones: L (deploy, then a 30 s voice check), B (calendar token value). Then the Y3, U2, N6b and N8 mocks with `design-mock`. H (Workers VPC check) unblocks W1; W2 and W3 go to Qwen in the next queue.
 3. After that: E16 (never-subject words) on Qwen. E19 (settings out of `me/`) after N7b. X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 whenever the owner opens it with an agent. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. U6, goals rethought, last. Then V2.
 
