@@ -6,6 +6,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const A1Recording: Story = {
+  globals: { viewport: { value: "phone", isRotated: false } },
+  parameters: { layout: "fullscreen" },
   render: () => <MockVoiceApp start="record" step="recording" />,
 };
 export const A2SpokenEntry: Story = {

@@ -1,4 +1,3 @@
-import input from "@/components/add-input/add-input.module.css";
 import styles from "./voice-audio.module.css";
 import clsx from "clsx";
 import { VOICE_WORDS } from "./voice-audio-data.ts";
@@ -16,13 +15,13 @@ export function RecordArea({
 }) {
   const working = step === "working";
   return (
-    <div className={clsx(input.addInput, input.addInputJournal, styles.recordArea)} role="status">
+    <div className={styles.recordArea} role="status">
       <p className={clsx(styles.recordState, step === "paused" && styles.isPaused)}>
         {!working && <span className={styles.dot} />}
         {working ? VOICE_WORDS.working : clock(seconds)}
         {step === "paused" && ` · ${VOICE_WORDS.paused}`}
       </p>
-      <SoundWave levels={levels} quiet={step !== "recording"} />
+      <SoundWave levels={levels} quiet={step !== "recording"} height="4rem" />
     </div>
   );
 }

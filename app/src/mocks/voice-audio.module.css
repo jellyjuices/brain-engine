@@ -1,4 +1,8 @@
 .recordArea {
+  --record-tools: calc(var(--size-control) + var(--space-sm) * 2 + var(--space-md));
+  position: absolute;
+  inset-inline: calc((var(--add-blob-w) - 100vw) / 2 + var(--space-xl));
+  inset-block: 24% calc(20% + var(--layout-tabbar) / 2 + var(--record-tools));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -7,6 +11,7 @@
 }
 
 .recordState {
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;
