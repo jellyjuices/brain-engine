@@ -40,6 +40,7 @@ export function AudioPlayer({ seconds }: { seconds: number }) {
             position: "absolute",
             inset: 0,
             clipPath: `inset(0 ${100 - (at / seconds) * 100}% 0 0)`,
+            transition: at === 0 ? "none" : "clip-path 1s linear",
           }}
         >
           <SoundWave levels={SHAPE} height={HEIGHT} />
