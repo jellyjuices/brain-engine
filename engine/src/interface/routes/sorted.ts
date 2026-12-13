@@ -1,4 +1,4 @@
-import { deleteLine, moveLine, sortedLines } from "../../capture/sorted.ts";
+import { closeQuestion, deleteLine, moveLine, sortedLines } from "../../capture/sorted.ts";
 import type { DeleteLineResponse, MoveLineResponse, SortedResponse } from "../api-types.ts";
 import { afterWrite, asUserError, type Ctx, existingNote, safeNotePath, text } from "../server-context.ts";
 
@@ -24,4 +24,16 @@ export function deleteLineRoute(c: Ctx): DeleteLineResponse {
   existingNote(c.root, path);
   const line = text(c.body.line, "line")!;
   return afterWrite(c.root, () => asUserError(() => deleteLine(c.root, path, line)));
+}
+
+function noteLine(c: Ctx): { path: string; line: string } {
+  const path = safeNotePath(text(c.body.path, "path")!, true);
+  existingNote(c.root, path);
+  const line = text(c.body.line, "line")!;
+  return { path, line };
+}
+
+export function closeQuestionRoute(c: Ctx): DeleteLineResponse {
+  const { path, line } = noteLine(c);
+  return afterWrite(c.root, () => asUserError(() => closeQuestion(c.root, path, line)));
 }

@@ -12,7 +12,7 @@ import { addJournal } from "./journal.ts";
 import { addNoteEntryRoute } from "./note-entry.ts";
 import { dropDraft, listDrafts, oneDraft, saveDraft } from "./drafts.ts";
 import { addRelation, deleteNote, makeNote, relationsRoute } from "./notes.ts";
-import { deleteLineRoute, moveLineRoute, sortedRoute } from "./sorted.ts";
+import { closeQuestionRoute, deleteLineRoute, moveLineRoute, sortedRoute } from "./sorted.ts";
 import { tagListRoute, tagsRoute } from "./tags.ts";
 import { forcePushRoute } from "./force-push.ts";
 import { findRoute, logRoute, referencesRoute, todosRoute } from "./reads.ts";
@@ -80,6 +80,7 @@ export const ROUTES: Route[] = [
   r("GET", "/api/sorted", "sorted", "Lines the sorter filed, by subject, with kind and whether to check.", "Use to review or fix sorting.", sortedRoute),
   r("POST", "/api/move-line", "move_line", "Move a filed line to another subject. It clears the check mark.", "Use when a line sits in the wrong subject.", moveLineRoute),
   r("POST", "/api/delete-line", "delete_line", "Delete one filed fact or feeling line.", "Use when a filed line is wrong.", deleteLineRoute, HIDDEN),
+  r("POST", "/api/close-question", "close_question", "Mark one open question done. The line stays.", "Use when a question needs no answer.", closeQuestionRoute, HIDDEN),
   r("POST", "/api/tags", "tag", "Add or remove #tags on one line, or on a note with no line. Nothing moves.", "Use to label a to-do, note, person, place or thing.", tagsRoute),
   r("GET", "/api/tags", "tags", "Every tag in use, with how many things name it.", "Read before you tag, to reuse a tag.", tagListRoute),
   r("POST", "/api/notes", "make_note", "Make a note from a type and a title.", "Use for a new goal, decision or project.", makeNote),
