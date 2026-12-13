@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import pc from "picocolors";
 import { brainDump } from "../capture/actions.ts";
 import { summary } from "../core/notes.ts";
-import { markStageDone, setLensPrivacy, setTrack } from "../intake/lenses.ts";
+import { markStageDone, setLensPrivacy, setTrack, writeTracksDone } from "../intake/lenses.ts";
+import { markStage as markStageScoped, workScoped, selfScoped } from "../intake/scoped.ts";
 import { redact, saveLensAnswer } from "../intake/lens-answers.ts";
 import { intakeStatus, intakeStatusMarkdown } from "../intake/intake-status.ts";
 import { addSubjectFact, intakePrompts, setRole } from "../intake/subjects.ts";
@@ -109,9 +110,23 @@ function privacy(c: CliContext): number {
 
 function done(c: CliContext): number {
   if (!c.args[1]) return fail("Use: brain intake done <stage>");
-  const st = markStageDone(c.root, c.args.slice(1).join(" "));
-  c.report(st, `${pc.green("Done:")} stage ${st.n}, ${st.name}`);
-  return 0;
+  const stageKey = c.args.slice(1).join(" ");
+  try {
+    const st = markStageScoped(c.root, stageKey);
+    c.report(st, `${pc.green("Done:")} stage ${st.n}, ${st.name}`);
+    if (st.key === "work-scoped") {
+      const lines = workScoped(c.root);
+      for (const l of lines) {
+        if (l.ok === null) {
+          out(`Ask the owner: ${l.line}`);
+        }
+      }
+    }
+    return 0;
+  } catch (e) {
+    out((e as Error).message);
+    return 1;
+  }
 }
 
 function track(c: CliContext): number {
