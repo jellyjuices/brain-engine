@@ -1231,6 +1231,17 @@
       "rank": "high",
       "told_owner": true,
       "links": ["docs/design/update-spec.md", "docs/roadmap/update.md"]
+    },
+    {
+      "id": 105,
+      "date": "2026-12-13",
+      "by": "Claude Opus (thread lead)",
+      "area": "Gates",
+      "decision": "The size check warns on a file over 200 lines and fails the gate only on a file over 400 lines. Before this it never failed.",
+      "why": "The owner said a file a little over 200 lines is fine, and splitting it only for the warning is wasted work. 400 still stops a file that has grown too big.",
+      "rank": "low",
+      "told_owner": true,
+      "links": ["ops/scripts/size-check.mjs", ".claude/rules/web.md", ".claude/rules/brain-cli.md"]
     }
   ]
 }
