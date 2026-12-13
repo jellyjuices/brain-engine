@@ -140,7 +140,8 @@ export function saveItem(root: string, raw: PendingItem, guess?: SortGuess, hold
     fileOnNote(root, notes, target, item, picked, check);
     return { saved: "filed", path: target.path };
   }
-  const note = capture(root, { text: item.text, clientId: item.client_id, createdAt: item.created_at, by: item.by, priority: item.priority });
+  const from = item.from ? notes.find((n) => n.path === item.from) : undefined;
+  const note = capture(root, { text: item.text, clientId: item.client_id, createdAt: item.created_at, by: item.by, priority: item.priority, from: from?.path });
   return { saved: "inbox", path: note.path };
 }
 

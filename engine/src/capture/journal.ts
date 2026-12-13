@@ -6,7 +6,7 @@ import { changeFiles, readLog } from "../core/log.ts";
 import { isOwnerWriter } from "../core/owner.ts";
 import { waitsForSort } from "../../shared/groups/index.ts";
 import { titleFrom } from "../../shared/title/index.ts";
-import { fileInto, type SortBit } from "./file.ts";
+import { fileInto, noteLink, type SortBit } from "./file.ts";
 
 const JOURNAL = "Journal";
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -52,8 +52,6 @@ export function journalFor(root: string, mark: string): { path: string; title: s
   return path && existsSync(join(root, path)) ? { path, title: titleOf(readNote(root, path)) } : undefined;
 }
 
-const linkBack = (from: string, n: Note) => `[${titleOf(n)}](${posix.relative(posix.dirname(from), n.path)})`;
-
 export function sortJournal(root: string, notes: Note[], path: string, bits: SortBit[], more = false): { into: string[]; kept: string } {
   if (!existsSync(join(root, path))) throw new Error(`No note at ${path}.`);
   const note = readNote(root, path);
@@ -65,7 +63,7 @@ export function sortJournal(root: string, notes: Note[], path: string, bits: Sor
   const day = str(note.meta.date)!.slice(0, 10);
   const flat = note.body.split(/\n# /)[0].trim().replace(/\s*\n\s*/g, " ");
   changeFiles(root, [...into, path], `sorted ${path} into ${into.join(", ")}`, () => {
-    for (const b of bits) fileInto(root, notes, b.into, b.text?.trim() || flat, b.when, { with: b.with, re: b.re, date: day, about: b.about, feeling: b.kind === "feeling", from: linkBack(b.into, note) });
+    for (const b of bits) fileInto(root, notes, b.into, b.text?.trim() || flat, b.when, { with: b.with, re: b.re, date: day, about: b.about, feeling: b.kind === "feeling", from: noteLink(b.into, note) });
     writeNote(root, path, { ...note.meta, sorted: note.meta.sorted || today() }, note.body);
   });
   return { into, kept: path };

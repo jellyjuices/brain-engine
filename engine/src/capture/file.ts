@@ -50,6 +50,8 @@ export function splitPrefix(input: string, now = today()): { when?: When; text: 
   return when ? { when, text: match![2].trim() } : { text: input.trim() };
 }
 
+export function noteLink(into: string, source: Note): string { return `[${titleOf(source)}](${posix.relative(posix.dirname(into), source.path)})`; }
+
 const linkFrom = (from: string, to: Note) => `[${titleOf(to).split(",")[0]}](${posix.relative(posix.dirname(from), to.path)})`;
 
 export interface FileOpts {
@@ -111,8 +113,8 @@ function priorityOf(cap: Note): Priority | undefined {
   return isPriority(value) ? value : undefined;
 }
 
-function fileBit(root: string, notes: Note[], b: SortBit, text: string, date: string, priority?: Priority): void {
-  fileInto(root, notes, b.into, text, b.when, { with: b.with, re: b.re, date, about: b.about, feeling: b.kind === "feeling", done: b.done, priority });
+function fileBit(root: string, notes: Note[], b: SortBit, text: string, date: string, priority?: Priority, from?: string): void {
+  fileInto(root, notes, b.into, text, b.when, { with: b.with, re: b.re, date, about: b.about, feeling: b.kind === "feeling", done: b.done, priority, from });
   const happened = b.done && b.happened?.trim();
   if (happened) addNoteLine(root, b.into, `${text}${SEP}${happened}`, today());
 }
@@ -126,9 +128,11 @@ export function sortBits(root: string, notes: Note[], capturePath: string, bits:
   changeFiles(root, [...into, capturePath], `sorted ${capturePath} into ${into.join(", ")}`, () => {
     if (made) writeAtomic(join(root, made.rel), dump(made.meta, made.body));
     const asked = typeof cap.meta.day === "string" ? cap.meta.day : undefined;
+    const fromNote = typeof cap.meta.from === "string" ? notes.find((n) => n.path === cap.meta.from) : undefined;
     for (const b of bits) {
       const dated = asked && b.when.kind === "date" ? { ...b, when: { ...b.when, due: asked } } : b;
-      fileBit(root, notes, dated, b.text?.trim() || captureText(cap), date, priorityOf(cap));
+      const from = fromNote ? noteLink(b.into, fromNote) : undefined;
+      fileBit(root, notes, dated, b.text?.trim() || captureText(cap), date, priorityOf(cap), from);
     }
     unlinkSync(join(root, capturePath));
   });

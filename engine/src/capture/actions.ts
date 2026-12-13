@@ -17,6 +17,7 @@ export interface CaptureInput {
   createdAt?: string;
   by?: string;
   priority?: Priority;
+  from?: string;
 }
 
 export function capture(root: string, input: CaptureInput): Note {
@@ -38,11 +39,11 @@ export function capture(root: string, input: CaptureInput): Note {
   if (priority) meta.priority = priority;
   if (due) meta.day = due;
   if (input.by && !isOwnerWriter(input.by)) meta.generated = { by: input.by, at: created };
+  if (input.from) meta.from = input.from;
   const note = writeNote(root, rel, meta, text);
   log(root, `added ${rel}`);
   return note;
 }
-
 
 export interface Draft {
   rel: string;
