@@ -1,6 +1,7 @@
 import styles from "./note.module.css";
-import { ChatCircleDotsIcon } from "@phosphor-icons/react";
+import { ChatCircleDotsIcon, PlusIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
+import { requestAdd } from "@/components/add-panel/add-request.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { TodoRefRow } from "@/components/todo-row/todo-ref-row.tsx";
@@ -121,6 +122,16 @@ export function FileResults({ note, notes }: { note: StoredNote; notes: StoredNo
           </div>
         </FileSection>
       )}
+      <div className={styles.addHere}>
+        <Button
+          variant="outlined"
+          icon={PlusIcon}
+          block
+          onClick={() => requestAdd({ from: note.path })}
+        >
+          {copy.sort.addFrom(note.title)}
+        </Button>
+      </div>
     </>
   );
 }

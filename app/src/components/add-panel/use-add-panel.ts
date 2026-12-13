@@ -62,7 +62,8 @@ export function useAddPanel() {
   useEscape(mode !== "closed", () => close());
 
   function write({ text, tags, date, home, priority }: EditorSaved) {
-    if (mode === "todo") return addTodo({ text, tags, into: target?.into, home, priority });
+    if (mode === "todo")
+      return addTodo({ text, tags, into: target?.into, from: target?.from, home, priority });
     if (mode === "note" && about) return saveNote(text, about, date ?? todayIso());
     return saveJournal({ title: "", text, date: date ?? todayIso() });
   }
