@@ -1242,6 +1242,17 @@
       "rank": "low",
       "told_owner": true,
       "links": ["ops/scripts/size-check.mjs", ".claude/rules/web.md", ".claude/rules/brain-cli.md"]
+    },
+    {
+      "id": 106,
+      "date": "2026-12-13",
+      "by": "Claude Opus (thread lead)",
+      "area": "App layout",
+      "decision": "Every direct part of a screen keeps its full height (flex-shrink 0, at zero specificity so a part's own flex rule still wins). Before, a part with its own min-height, such as the note body, shrank when the page was long, and the next part drew over it.",
+      "why": "The screen is a scrolling flex column. A scroller should never squash its parts, and one rule in the screen host fixes every screen at once.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["app/src/shell/screen-host.module.css", "app/test/shell/screen-host-layout.test.ts"]
     }
   ]
 }
