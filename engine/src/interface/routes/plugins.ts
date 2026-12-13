@@ -1,6 +1,12 @@
 import { HttpError } from "../server-auth.ts";
 import type { Ctx } from "../server-context.ts";
-import { loadPlugins, readPluginSaved, writePluginSaved, type PluginManifest } from "../../plugins/plugins.ts";
+import {
+  loadPlugins,
+  readPluginSaved,
+  writePluginSaved,
+  type PluginManifest,
+  type PluginSaved,
+} from "../../plugins/plugins.ts";
 import { pluginState } from "../../plugins/plugin-state.ts";
 
 interface SetupEntry {
@@ -21,7 +27,10 @@ interface PluginEntry {
   setup: SetupEntry[];
 }
 
-function buildEntry(manifest: PluginManifest, saved: { on: boolean; setup: Record<string, string> } | undefined): PluginEntry {
+function buildEntry(
+  manifest: PluginManifest,
+  saved: { on: boolean; setup: Record<string, string> } | undefined,
+): PluginEntry {
   const status = pluginState(manifest, saved);
   const on = saved?.on ?? false;
   const setup: SetupEntry[] = [];
@@ -58,40 +67,35 @@ export function getPlugins(_c: Ctx): { plugins: PluginEntry[] } {
   return { plugins };
 }
 
+function manifestFor(name: unknown): PluginManifest {
+  if (typeof name !== "string" || !name) throw new HttpError(400, "Missing plugin name.");
+  const manifest = loadPlugins().find((m) => m.name === name);
+  if (!manifest) throw new HttpError(404, `No plugin named ${name}.`);
+  return manifest;
+}
+
+function setupValue(manifest: PluginManifest, key: string, value: unknown): string {
+  const field = manifest.setup.find((f) => f.key === key);
+  if (!field) throw new HttpError(400, `${manifest.name} has no setup field ${key}.`);
+  if (field.kind === "secret")
+    throw new HttpError(400, `${key} is a secret. Put it in the config folder, not here.`);
+  if (typeof value !== "string")
+    throw new HttpError(400, `Setup value for ${key} must be a string.`);
+  return value;
+}
+
 export function putPlugin(c: Ctx): { plugins: PluginEntry[] } {
-  const body = c.body;
-  const name = body.name;
-  if (typeof name !== "string" || !name) {
-    throw new HttpError(400, "Missing plugin name.");
-  }
-  const manifests = loadPlugins();
-  const manifest = manifests.find((m) => m.name === name);
-  if (!manifest) {
-    throw new HttpError(404, `No plugin named ${name}.`);
-  }
-  const saved = readPluginSaved();
-  const entry = saved[name] ?? { on: false, setup: {} };
-  if (body.on !== undefined && typeof body.on !== "boolean") {
+  const manifest = manifestFor(c.body.name);
+  const { on, setup } = c.body;
+  if (on !== undefined && typeof on !== "boolean")
     throw new HttpError(400, `"on" must be a boolean.`);
-  }
-  if (body.on !== undefined) {
-    entry.on = body.on;
-  }
-  if (body.setup !== undefined) {
-    const setup = body.setup as Record<string, unknown>;
-    for (const key of Object.keys(setup)) {
-      const field = manifest.setup.find((f) => f.key === key);
-      if (!field) {
-        throw new HttpError(400, `${name} has no setup field ${key}.`);
-      }
-      if (typeof setup[key] !== "string") {
-        throw new HttpError(400, `Setup value for ${key} must be a string.`);
-      }
-      entry.setup[key] = setup[key];
-    }
-  }
   const all = readPluginSaved();
-  all[name] = entry;
+  const entry: PluginSaved = all[manifest.name] ?? { on: false, setup: {} };
+  if (typeof on === "boolean") entry.on = on;
+  for (const [key, value] of Object.entries((setup ?? {}) as Record<string, unknown>)) {
+    entry.setup[key] = setupValue(manifest, key, value);
+  }
+  all[manifest.name] = entry;
   writePluginSaved(all);
   return { plugins: [buildEntry(manifest, entry)] };
 }

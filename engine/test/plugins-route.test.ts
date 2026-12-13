@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { apiFor } from "./api-helpers.ts";
+import { TEST_CONFIG } from "./fixture.ts";
 
 test("GET lists calendar and hex, both with state off", async (t) => {
   const api = await apiFor(t);
@@ -67,4 +70,26 @@ test("PUT with non-boolean on returns 400", async (t) => {
   });
 
   assert.equal(r.status, 400);
+});
+
+test("PUT refuses a secret value and keeps it out of plugins.json", async (t) => {
+  const api = await apiFor(t);
+  const dir = join(TEST_CONFIG, "plugins", "vault");
+  mkdirSync(dir, { recursive: true });
+  const field = { key: "api_key", label: "Key", kind: "secret", help: "The key." };
+  const manifest = {
+    name: "vault",
+    title: "Vault",
+    does: "Test.",
+    setup: [field],
+    state: "check",
+    version: 1,
+  };
+  writeFileSync(join(dir, "plugin.json"), JSON.stringify(manifest));
+
+  const r = await api.call("PUT", "/api/plugins", { name: "vault", setup: { api_key: "s3cret" } });
+
+  assert.equal(r.status, 400);
+  const file = join(TEST_CONFIG, "plugins.json");
+  assert.ok(!existsSync(file) || !readFileSync(file, "utf8").includes("s3cret"));
 });
