@@ -1,18 +1,15 @@
 import add from "@/components/add-panel/add-panel.module.css";
-import bar from "@/components/add-panel/add-toolbar.module.css";
-import input from "@/components/add-input/add-input.module.css";
 import tabs from "@/shell/tab-bar/tab-bar.module.css";
-import styles from "./voice-audio.module.css";
 import clsx from "clsx";
-import { CheckIcon, PauseIcon, RecordIcon } from "@phosphor-icons/react";
+import { CheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { AddToolbarButton } from "@/components/add-panel/add-toolbar-button.tsx";
 import { KindIcon } from "@/components/kind-icon/kind-icon.tsx";
 import { copy } from "@/content/index.ts";
 import { ReadyBar, ReadyText } from "./voice-audio-ready.tsx";
 import { SPOKEN, VOICE_WORDS } from "./voice-audio-data.ts";
-import { clock, useLevels, useSeconds } from "./voice-audio-levels.ts";
-import { SoundWave } from "./voice-audio-wave.tsx";
+import { useLevels, useSeconds } from "./voice-audio-levels.ts";
+import { RecordArea } from "./voice-audio-record-area.tsx";
+import { RecordTools } from "./voice-audio-record-tools.tsx";
 
 export type RecordStep = "recording" | "paused" | "working" | "ready";
 
@@ -48,41 +45,18 @@ export function MockRecorder({
           {step === "ready" ? (
             <ReadyText />
           ) : (
-            <div
-              className={clsx(input.addInput, input.addInputJournal, styles.recordArea)}
-              role="status"
-            >
-              <p className={clsx(styles.recordState, step === "paused" && styles.isPaused)}>
-                {step !== "working" && <span className={styles.dot} />}
-                {step === "working" ? VOICE_WORDS.working : clock(seconds)}
-                {step === "paused" && ` · ${VOICE_WORDS.paused}`}
-              </p>
-              <SoundWave levels={levels} quiet={step !== "recording"} />
-            </div>
+            <RecordArea step={step} seconds={seconds} levels={levels} />
           )}
         </div>
         {step === "ready" && (
           <ReadyBar seconds={audio ? seconds : null} onRemove={() => setAudio(false)} />
         )}
         {live && (
-          <div className={bar.addToolbar}>
-            <div className={bar.tools} role="toolbar" aria-label={VOICE_WORDS.recording}>
-              <AddToolbarButton
-                icon={step === "paused" ? RecordIcon : PauseIcon}
-                label={step === "paused" ? VOICE_WORDS.resume : VOICE_WORDS.pause}
-                pressed={step === "paused"}
-                onClick={() => setStep(step === "paused" ? "recording" : "paused")}
-              />
-              <div className={bar.end}>
-                <AddToolbarButton
-                  icon={CheckIcon}
-                  label={VOICE_WORDS.done}
-                  pressed
-                  onClick={done}
-                />
-              </div>
-            </div>
-          </div>
+          <RecordTools
+            paused={step === "paused"}
+            onPause={() => setStep(step === "paused" ? "recording" : "paused")}
+            onDone={done}
+          />
         )}
         <button
           type="button"
