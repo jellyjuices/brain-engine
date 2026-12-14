@@ -98,6 +98,7 @@ test("pending is oldest first", async () => {
       tags: "[]",
       received_at: at,
       into_path: null,
+      from_path: null,
     };
   }
   db.inbox.set("c", row("c", 300));
@@ -177,4 +178,39 @@ test("inbox refuses a bad into path", async () => {
       .status,
     200,
   );
+});
+
+test("pending returns the from path a capture kept, and no from when it had none", async () => {
+  const { env, db } = makeEnv();
+  const cookie = await login(env);
+  assert.equal(
+    (
+      await capture(env, cookie, {
+        client_id: "a",
+        text: "tomorrow: ask",
+        from: "resources/roof-quote.md",
+      })
+    ).status,
+    200,
+  );
+  await capture(env, cookie, { client_id: "b", text: "hi", from: null });
+  assert.equal(db.inbox.get("a")?.from_path, "resources/roof-quote.md");
+  const { items } = (await (
+    await call(env, "/relay/pending", { headers: relayHeaders })
+  ).json()) as { items: { client_id: string; from?: string }[] };
+  assert.deepEqual(items.map((item) => [item.client_id, item.from]).sort(), [
+    ["a", "resources/roof-quote.md"],
+    ["b", undefined],
+  ]);
+  assert.equal("from" in items.find((item) => item.client_id === "b")!, false);
+});
+
+test("inbox refuses a bad from path", async () => {
+  const { env, db } = makeEnv();
+  const cookie = await login(env);
+  assert.equal(
+    (await capture(env, cookie, { client_id: "bad", text: "hi", from: "../secret.md" })).status,
+    400,
+  );
+  assert.equal(db.inbox.size, 0);
 });

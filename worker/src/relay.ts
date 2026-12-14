@@ -11,6 +11,7 @@ interface Row {
   tags: string;
   received_at: number;
   into_path: string | null;
+  from_path: string | null;
 }
 
 function byteLength(s: string) {
@@ -54,6 +55,7 @@ export async function addToInbox(env: Env, request: Request): Promise<Response> 
     created_at?: unknown;
     tags?: unknown;
     into?: unknown;
+    from?: unknown;
   };
   try {
     body = JSON.parse(raw);
@@ -68,6 +70,10 @@ export async function addToInbox(env: Env, request: Request): Promise<Response> 
     return jsonError("into must be a note path like areas/fitness.md", 400);
   const into = typeof body.into === "string" ? body.into : null;
 
+  if (body.from !== undefined && body.from !== null && !validInto(body.from))
+    return jsonError("from must be a note path like resources/roof-quote.md", 400);
+  const from = typeof body.from === "string" ? body.from : null;
+
   const existing = await env.DB.prepare(
     "SELECT client_id, received_at FROM inbox WHERE client_id = ?",
   )
@@ -79,7 +85,7 @@ export async function addToInbox(env: Env, request: Request): Promise<Response> 
   const createdAt =
     typeof body.created_at === "string" ? body.created_at : new Date(receivedAt).toISOString();
   await env.DB.prepare(
-    "INSERT OR IGNORE INTO inbox (client_id, created_at, text, tags, received_at, into_path) VALUES (?, ?, ?, ?, ?, ?)",
+    "INSERT OR IGNORE INTO inbox (client_id, created_at, text, tags, received_at, into_path, from_path) VALUES (?, ?, ?, ?, ?, ?, ?)",
   )
     .bind(
       body.client_id,
@@ -88,6 +94,7 @@ export async function addToInbox(env: Env, request: Request): Promise<Response> 
       JSON.stringify(cleanTags(body.tags)),
       receivedAt,
       into,
+      from,
     )
     .run();
   const stored = await env.DB.prepare(
@@ -103,7 +110,7 @@ export async function addToInbox(env: Env, request: Request): Promise<Response> 
 
 export async function pending(env: Env): Promise<Response> {
   const { results } = await env.DB.prepare(
-    "SELECT client_id, created_at, text, tags, received_at, into_path FROM inbox ORDER BY received_at ASC",
+    "SELECT client_id, created_at, text, tags, received_at, into_path, from_path FROM inbox ORDER BY received_at ASC",
   ).all<Row>();
   const items = results.map((r) => ({
     client_id: r.client_id,
@@ -111,6 +118,7 @@ export async function pending(env: Env): Promise<Response> {
     text: r.text,
     tags: JSON.parse(r.tags) as string[],
     ...(r.into_path ? { into: r.into_path } : {}),
+    ...(r.from_path ? { from: r.from_path } : {}),
   }));
   return json({ items });
 }
