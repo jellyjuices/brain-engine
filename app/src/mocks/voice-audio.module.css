@@ -46,6 +46,60 @@
   }
 }
 
+.recordTools {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--space-sm);
+}
+
+.pauseButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--size-control);
+  padding: 0 var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--background-accent) 14%, var(--background-secondary));
+  color: var(--text-accent);
+  font: inherit;
+  font-size: var(--font-size-body-md);
+  font-weight: 600;
+}
+
+.liveWords {
+  position: relative;
+  margin: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.3em;
+  min-height: calc(var(--font-size-body-lg) * 1.6);
+  overflow: hidden;
+  font-size: var(--font-size-body-lg);
+  white-space: nowrap;
+  mask-image: linear-gradient(to right, transparent, var(--color-neutral-900) 30%);
+}
+
+.liveWord {
+  flex: none;
+  animation: word-in var(--motion-fast) var(--motion-easing) both;
+  transition:
+    opacity var(--motion-slow) var(--motion-easing),
+    translate var(--motion-slow) var(--motion-easing);
+}
+
+.liveWord.isOld {
+  opacity: 0;
+  translate: 0 0.75em;
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+    translate: 0.5em 0;
+  }
+}
+
 .player {
   display: flex;
   align-items: center;

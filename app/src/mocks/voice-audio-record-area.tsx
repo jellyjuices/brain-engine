@@ -2,7 +2,10 @@ import styles from "./voice-audio.module.css";
 import clsx from "clsx";
 import { VOICE_WORDS } from "./voice-audio-data.ts";
 import { clock } from "./voice-audio-levels.ts";
+import { LiveWords } from "./voice-audio-live-words.tsx";
 import { SoundWave } from "./voice-audio-wave.tsx";
+
+const HEARING = 0.05;
 
 export function RecordArea({
   step,
@@ -11,7 +14,7 @@ export function RecordArea({
 }: {
   step: "recording" | "paused" | "working";
   seconds: number;
-  wave: { levels: number[]; phase: number };
+  wave: { level: number; tick: number };
 }) {
   const working = step === "working";
   return (
@@ -22,11 +25,12 @@ export function RecordArea({
         {step === "paused" && ` · ${VOICE_WORDS.paused}`}
       </p>
       <SoundWave
-        levels={working ? [] : wave.levels}
-        phase={wave.phase}
+        level={working ? 0 : wave.level}
+        tick={wave.tick}
         quiet={step !== "recording"}
         height="4rem"
       />
+      <LiveWords hearing={step === "recording" && wave.level > HEARING} />
     </div>
   );
 }

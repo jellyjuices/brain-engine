@@ -55,7 +55,6 @@ export function MockRecorder({
           <RecordTools
             paused={step === "paused"}
             onPause={() => setStep(step === "paused" ? "recording" : "paused")}
-            onDone={done}
           />
         )}
         <button

@@ -1,36 +1,36 @@
 const WIDTH = 240;
 const HEIGHT = 60;
 const MID = HEIGHT / 2;
-const SAMPLES = 160;
-const CYCLES = 9;
+const SAMPLES = 200;
+const LOBES = 14;
+const PATTERN = [0.35, 0.8, 0.5, 1, 0.65, 0.9, 0.4, 1, 0.55, 0.85, 0.45, 0.95, 0.6, 0.3];
 
-function envelope(levels: number[], at: number) {
-  const pos = at * (levels.length - 1);
-  const i = Math.floor(pos);
-  const a = levels[i] ?? 0;
-  const b = levels[i + 1] ?? a;
-  return a + (b - a) * (pos - i);
+function lobeHeight(k: number, tick: number) {
+  const shape = PATTERN[k % PATTERN.length]!;
+  const jitter = 0.7 + 0.3 * Math.sin(tick * 0.9 + k * 1.7);
+  return shape * jitter;
 }
 
-function wavePath(levels: number[], phase: number) {
+function wavePath(level: number, tick: number) {
   const points = Array.from({ length: SAMPLES + 1 }, (_, i) => {
     const at = i / SAMPLES;
-    const taper = Math.sin(Math.PI * at);
-    const amp = envelope(levels, at) * taper * (MID - 2);
-    const y = MID - amp * Math.sin(at * CYCLES * Math.PI * 2 + phase);
+    const k = Math.min(LOBES - 1, Math.floor(at * LOBES));
+    const taper = Math.sin(Math.PI * at) ** 0.5;
+    const amp = level * lobeHeight(k, tick) * taper * (MID - 2);
+    const y = MID - amp * Math.sin(at * LOBES * Math.PI);
     return `${(at * WIDTH).toFixed(2)} ${y.toFixed(2)}`;
   });
   return `M ${points.join(" L ")}`;
 }
 
 export function SoundWave({
-  levels,
-  phase = 0,
+  level,
+  tick = 0,
   quiet = false,
   height = "6rem",
 }: {
-  levels: number[];
-  phase?: number;
+  level: number;
+  tick?: number;
   quiet?: boolean;
   height?: string;
 }) {
@@ -48,7 +48,7 @@ export function SoundWave({
       }}
     >
       <path
-        d={wavePath(levels, phase)}
+        d={wavePath(level, tick)}
         fill="none"
         stroke="currentColor"
         strokeWidth={2.5}

@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
-const BARS = 24;
-const STEP = 50;
+const STEP = 60;
 const GATE = 0.06;
-const EASE = 0.35;
-const DRIFT = 0.35;
+const EASE = 0.5;
+const GAIN = 6;
 
 function gated(level: number) {
   return level < GATE ? 0 : (level - GATE) / (1 - GATE);
@@ -31,7 +30,7 @@ function useMic(live: boolean) {
           node.getByteTimeDomainData(data);
           let sum = 0;
           for (const v of data) sum += ((v - 128) / 128) ** 2;
-          return Math.min(1, Math.sqrt(sum / data.length) * 4);
+          return Math.min(1, Math.sqrt(sum / data.length) * GAIN);
         };
       })
       .catch(() => {});
@@ -46,17 +45,16 @@ function useMic(live: boolean) {
 }
 
 export function useLevels(live: boolean, paused: boolean) {
-  const [wave, setWave] = useState(() => ({ levels: Array<number>(BARS).fill(0), phase: 0 }));
+  const [wave, setWave] = useState({ level: 0, tick: 0 });
   const mic = useMic(live);
   useEffect(() => {
     if (!live) return;
     const timer = setInterval(() => {
       const heard = paused ? 0 : gated(mic.current?.() ?? 0);
-      setWave((now) => {
-        const last = now.levels.at(-1) ?? 0;
-        const next = last + (heard - last) * EASE;
-        return { levels: [...now.levels.slice(1), next], phase: now.phase + DRIFT };
-      });
+      setWave((now) => ({
+        level: now.level + (heard - now.level) * EASE,
+        tick: now.tick + 1,
+      }));
     }, STEP);
     return () => clearInterval(timer);
   }, [live, paused, mic]);
