@@ -18,6 +18,10 @@
   overscroll-behavior: contain;
 }
 
+:where(.screen > *) {
+  flex-shrink: 0;
+}
+
 .padded {
   padding-bottom: calc(var(--space-2xl) + var(--space-lg));
 }
