@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ClipboardEvent,
@@ -59,7 +60,7 @@ export function useLiveText(options: LiveTextOptions) {
     kinds: options.kinds,
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (started.current) return;
     started.current = true;
     paint();
