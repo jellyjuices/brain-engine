@@ -1266,7 +1266,7 @@
       "decision": "Recordings live in the brain's git at journal/audio/<entry file name>.webm, as decision 103 proposed. ASSUMPTION: the owner has not answered owner task Z's place question; this is the recommended default, chosen so the build can start. Easy to move later with a migrate step.",
       "why": "The build cannot start without a place. Git is the brain's backup, so the recording gets the same backup as its note with no new setup.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/roadmap/voice-audio.md", "docs/intent/voice.md"]
     },
     {
