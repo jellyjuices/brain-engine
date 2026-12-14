@@ -60,7 +60,7 @@ async function doctor(runner: Runner): Promise<{ code: number; text: string }> {
 test("a good setup shows every part set and exits 0", async () => {
   const parts = await runDoctor(fakeRunner());
   const notReady = parts.filter((part) => part.state !== "set").map((part) => part.name);
-  assert.deepEqual(notReady, ["voice"]);
+  assert.deepEqual(notReady, ["voice", "plugin calendar", "plugin hex"]);
   assert.equal((await doctor(fakeRunner())).code, 0);
 });
 
@@ -101,6 +101,8 @@ test("missing optional parts are not set but never fail the exit code", async ()
     "tunnel",
     "web.env",
     "voice",
+    "plugin calendar",
+    "plugin hex",
   ]);
   const { code, text } = await doctor(runner);
   assert.equal(code, 0);
@@ -126,4 +128,34 @@ test("the other brain commands still work", () => {
   });
   assert.equal(help.status, 0);
   assert.match(help.stdout, /index/);
+});
+
+test("plugins are not set without plugins.json", async () => {
+  const tmp = mkdtempSync(join(tmpdir(), "brain-doctor-plugins-"));
+  process.env.BRAIN_CONFIG = tmp;
+  const runner = fakeRunner();
+  const parts = await runDoctor(runner);
+  const by = Object.fromEntries(parts.map((p) => [p.name, p]));
+  assert.equal(by["plugin calendar"].state, "not set");
+  assert.equal(by["plugin calendar"].required, false);
+  assert.equal(by["plugin hex"].state, "not set");
+  assert.equal(by["plugin hex"].required, false);
+  delete process.env.BRAIN_CONFIG;
+});
+
+test("plugin hex is set when on with good brain_url", async () => {
+  const tmp = mkdtempSync(join(tmpdir(), "brain-doctor-plugins-"));
+  process.env.BRAIN_CONFIG = tmp;
+  const brain = makeBrain();
+  writeFileSync(join(tmp, "env"), `NODE=/usr/bin/node\nBRAIN_HOME=${brain}\nBRAIN_ENGINE=/engine\nBRAIN_HELPER_URL=http://127.0.0.1:11434\nBRAIN_HELPER_MODEL=qwen\n`);
+  writeFileSync(join(tmp, "relay.env"), "RELAY_URL=https://relay.example\nRELAY_TOKEN=abc\n");
+  writeFileSync(join(tmp, "web.env"), "APP_HOST=app.example\nMAC_HOST=home.example\nD1_ID=d1\n");
+  writeFileSync(join(tmp, "cloudflared.yml"), "tunnel: x\n");
+  writeFileSync(join(tmp, "plugins.json"), JSON.stringify({ hex: { on: true, setup: { brain_url: "http://127.0.0.1:8787/" } } }));
+  const runner = fakeRunner();
+  const parts = await runDoctor(runner);
+  const by = Object.fromEntries(parts.map((p) => [p.name, p]));
+  assert.equal(by["plugin hex"].state, "set");
+  assert.equal(by["plugin hex"].required, false);
+  delete process.env.BRAIN_CONFIG;
 });
