@@ -199,8 +199,7 @@ add_from_column() {
   if ! out="$(wrangler d1 execute brain_inbox --remote --config "$TMP_DIR/wrangler.toml" --command "ALTER TABLE inbox ADD COLUMN from_path TEXT" </dev/null 2>&1)"; then
     case "$out" in
       *duplicate\ column*) ok "from_path column already exists in inbox" ;;
-      *) printf '%s
-' "$out" | tail -n 5; stop "wrangler could not add the from_path column to brain_inbox. Run ops/phone.sh again." ;;
+      *) printf '%s\n' "$out" | tail -n 5; stop "wrangler could not add the from_path column to brain_inbox. Run ops/phone.sh again." ;;
     esac
   fi
 }

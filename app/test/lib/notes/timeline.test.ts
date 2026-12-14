@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ChangeLine } from "@/lib/notes/timeline.ts";
+import type { ChangeLine } from "@/lib/sync/changes-api.ts";
 import { timelineMonths } from "@/lib/notes/timeline.ts";
 import { timelineHref, segments } from "@/lib/notes/model.ts";
 
