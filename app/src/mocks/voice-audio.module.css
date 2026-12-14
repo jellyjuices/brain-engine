@@ -46,6 +46,11 @@
   }
 }
 
+.waveFill {
+  flex: 1;
+  min-height: 0;
+}
+
 .recordTools {
   display: flex;
   justify-content: center;

@@ -4,13 +4,16 @@ const STEP = 40;
 const GATE = 0.05;
 const EASE = 0.5;
 const GAIN = 9;
+const SWING_GAIN = 4;
 
 function gated(level: number) {
   return level < GATE ? 0 : (level - GATE) / (1 - GATE);
 }
 
+type Heard = { level: number; swing: number };
+
 function useMic(live: boolean) {
-  const read = useRef<(() => number) | null>(null);
+  const read = useRef<(() => Heard) | null>(null);
   useEffect(() => {
     if (!live || !navigator.mediaDevices?.getUserMedia) return;
     let stream: MediaStream | null = null;
@@ -29,8 +32,16 @@ function useMic(live: boolean) {
         read.current = () => {
           node.getByteTimeDomainData(data);
           let sum = 0;
-          for (const v of data) sum += ((v - 128) / 128) ** 2;
-          return Math.min(1, Math.sqrt(sum / data.length) * GAIN);
+          let swing = 0;
+          for (const v of data) {
+            const s = (v - 128) / 128;
+            sum += s ** 2;
+            if (Math.abs(s) > Math.abs(swing)) swing = s;
+          }
+          return {
+            level: Math.min(1, Math.sqrt(sum / data.length) * GAIN),
+            swing: Math.max(-1, Math.min(1, swing * SWING_GAIN)),
+          };
         };
       })
       .catch(() => {});
@@ -54,9 +65,8 @@ function flat(): Peak[] {
   return Array.from({ length: PEAKS + 1 }, (_, i) => ({ height: 0, up: i % 2 === 0 }));
 }
 
-function nextPeak(peaks: Peak[], level: number): Peak {
-  const height = level * (0.45 + Math.random() * 0.55);
-  return { height, up: !(peaks[0]?.up ?? false) };
+function peakFrom(swing: number): Peak {
+  return { height: gated(Math.abs(swing)), up: swing > 0 };
 }
 
 export function useLevels(live: boolean, paused: boolean) {
@@ -65,12 +75,12 @@ export function useLevels(live: boolean, paused: boolean) {
   useEffect(() => {
     if (!live || paused) return;
     const timer = setInterval(() => {
-      const heard = gated(mic.current?.() ?? 0);
+      const heard = mic.current?.() ?? { level: 0, swing: 0 };
       setWave((now) => {
-        const level = now.level + (heard - now.level) * EASE;
+        const level = now.level + (gated(heard.level) - now.level) * EASE;
         const offset = now.offset + SLIDE;
         if (offset < 1) return { ...now, level, offset };
-        const peaks = [nextPeak(now.peaks, level), ...now.peaks.slice(0, PEAKS)];
+        const peaks = [peakFrom(heard.swing), ...now.peaks.slice(0, PEAKS)];
         return { level, peaks, offset: offset - 1 };
       });
     }, STEP);
@@ -81,8 +91,8 @@ export function useLevels(live: boolean, paused: boolean) {
 
 export function stillWave(level: number): Wave {
   const peaks = Array.from({ length: PEAKS + 1 }, (_, i) => ({
-    height: level * (0.4 + 0.6 * Math.abs(Math.sin(i * 1.9))),
-    up: i % 2 === 0,
+    height: level * (0.3 + 0.7 * Math.abs(Math.sin(i * 1.9))),
+    up: Math.sin(i * 2.7) > -0.2,
   }));
   return { level, peaks, offset: 0 };
 }

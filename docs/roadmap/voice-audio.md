@@ -8,7 +8,7 @@
 - The recording is the file the device made: Opus, mono, 16 kb/s where the browser allows (`.webm`, `.ogg`, or `.m4a` on older Safari). No wav copy is kept.
 - `GET /api/journal/audio` gives the recording of an entry. An entry with no recording gives 404.
 - Delete of the entry moves it to the archive and keeps its recording, so Undo brings the entry back whole. `brain check` passes with recordings in the brain.
-- While recording, the Add panel shows the sound line, the red dot and the time, with Pause and Done in place of the format tools (A1).
+- While recording, the Add panel shows the red dot and the time, then a live wave from the mic that fills the space. One Pause button takes the place of the format tools, and the Add button is Done (A1).
 - Done makes the text, and the recording shows as a chip above the tools. Add saves both.
 - Offline, the outbox keeps the recording and sends it after its entry.
 - The entry page shows the player first and the text under it (A2).
@@ -17,7 +17,7 @@
 
 **Limits:** no new note kind. Find, Sort and the helper read the text only. A Hex dictation keeps no audio.
 
-**Now:** briefs `va*` in `~/.jelly/briefs/brain-engine/` name their mock and check against it. A1 changed on 2026-12-14 (live words, one Pause, Add is Done): rebrief VA3b, VA4b1 and VA4b2 to the new A1, and plan a live-words step. Land the rest from `jelly/staging`, compare each screen to its mock, then VA6.
+**Now:** briefs `va*` in `~/.jelly/briefs/brain-engine/` name their mock and check against it. A1 is final (owner approved 2026-12-14): one Pause, Add is Done, a live wave from the real mic that fills the space, and no live words. Rebrief VA3b, VA4b1 and VA4b2 to the final A1. Land the rest from `jelly/staging`, compare each screen to its mock, then VA6.
 
 | #     | Step                                                                                                                     | Size   | Needs           |
 | ----- | ------------------------------------------------------------------------------------------------------------------------ | ------ | --------------- |
