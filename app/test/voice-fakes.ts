@@ -49,13 +49,23 @@ export function fakeServer(start: Partial<FakeServer> = {}): FakeServer {
 
 class FakeRecorder extends EventTarget {
   mimeType = "audio/webm";
-  start() {}
+  state: "inactive" | "recording" | "paused" = "inactive";
+  start() {
+    this.state = "recording";
+  }
+  pause() {
+    this.state = "paused";
+  }
+  resume() {
+    this.state = "recording";
+  }
   stop() {
     const chunk = Object.assign(new Event("dataavailable"), {
       data: new Blob(["webm opus bytes"], { type: "audio/webm" }),
     });
     this.dispatchEvent(chunk);
     this.dispatchEvent(new Event("stop"));
+    this.state = "inactive";
   }
 }
 
