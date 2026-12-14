@@ -6,19 +6,14 @@ const MID = HEIGHT / 2;
 const PER_PEAK = 12;
 const SPAN = WIDTH / PEAKS;
 
-function taper(x: number) {
-  return Math.sin((Math.PI * x) / WIDTH) ** 0.35;
-}
-
 function wavePath({ peaks, offset }: Wave) {
   const points: string[] = [];
   peaks.forEach((peak, i) => {
-    const start = (i - 1 + offset) * SPAN;
-    for (let s = 0; s <= PER_PEAK; s++) {
+    const start = WIDTH - (i + offset) * SPAN;
+    for (let s = PER_PEAK; s >= 0; s--) {
       const t = s / PER_PEAK;
       const x = start + t * SPAN;
-      if (x < 0 || x > WIDTH) continue;
-      const lift = peak.height * (MID - 1) * Math.sin(Math.PI * t) * taper(x);
+      const lift = peak.height * (MID - 2) * Math.sin(Math.PI * t);
       points.push(`${x.toFixed(2)} ${(MID - (peak.up ? lift : -lift)).toFixed(2)}`);
     }
   });
@@ -42,7 +37,7 @@ export function SoundWave({
       style={{
         width: "100%",
         height,
-        overflow: "visible",
+        overflow: "hidden",
         opacity: quiet ? 0.4 : 1,
         transition: "opacity var(--motion-fast)",
       }}

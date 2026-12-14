@@ -47,7 +47,7 @@ function useMic(live: boolean) {
 export type Peak = { height: number; up: boolean };
 export type Wave = { level: number; peaks: Peak[]; offset: number };
 
-export const PEAKS = 16;
+export const PEAKS = 28;
 const SLIDE = 0.25;
 
 function flat(): Peak[] {
