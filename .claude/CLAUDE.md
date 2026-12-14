@@ -16,6 +16,8 @@ When to run each, how steps commit and merge, and what waits for the owner: `~/.
 - A builder's own checks: the test files it added or changed (`npm run test:app -- test/<file>`, or `nice -n 10 node --test --test-concurrency=1 engine/test/<file>.test.ts`), plus `npm run typecheck` and `npm run lint`.
 - Run `npm run health:save` only after a cleanup lowers the count.
 
+A cloud session has no `~/.claude/`, so the playbook and the global skills (`roadmap`, `local-qwen`, project cycle) are not there. Do not guess their steps. Follow AGENTS.md (owner answers, decisions, the end of a turn) and the roadmap, and ask the owner for the rest.
+
 ## Low CPU (the owner's machine runs hot)
 
 The npm scripts already run at low priority (`nice -n 10`) with few workers: engine tests 2 at a time, worker tests 1, Vitest `maxWorkers: 2`, fallow and oxlint 2 threads. Keep it that way.
