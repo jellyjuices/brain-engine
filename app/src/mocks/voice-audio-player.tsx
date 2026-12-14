@@ -6,7 +6,7 @@ import { VOICE_WORDS } from "./voice-audio-data.ts";
 import { clock, stillWave } from "./voice-audio-levels.ts";
 import { SoundWave } from "./voice-audio-wave.tsx";
 
-const SHAPE = stillWave(0.9);
+const SHAPE = stillWave(0.9, 400);
 const HEIGHT = "2.5rem";
 
 export function AudioPlayer({ seconds }: { seconds: number }) {
@@ -32,7 +32,7 @@ export function AudioPlayer({ seconds }: { seconds: number }) {
         onClick={() => setPlaying((p) => !p)}
       />
       <div className={styles.playerTrack}>
-        <SoundWave wave={SHAPE} quiet height={HEIGHT} />
+        <SoundWave wave={SHAPE} quiet tiny height={HEIGHT} />
         <div
           style={{
             position: "absolute",
@@ -41,7 +41,7 @@ export function AudioPlayer({ seconds }: { seconds: number }) {
             transition: at === 0 ? "none" : "clip-path 1s linear",
           }}
         >
-          <SoundWave wave={SHAPE} height={HEIGHT} />
+          <SoundWave wave={SHAPE} tiny height={HEIGHT} />
         </div>
       </div>
       <span className={styles.playerTime}>{clock(Math.max(0, shown))}</span>

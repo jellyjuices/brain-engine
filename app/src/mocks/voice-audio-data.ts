@@ -2,7 +2,7 @@ export const VOICE_WORDS = {
   recording: "Recording",
   paused: "Paused",
   pause: "Pause",
-  resume: "Go on",
+  resume: "Continue",
   done: "Done",
   working: "Making text",
   play: "Play",

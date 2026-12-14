@@ -1,6 +1,6 @@
 # Ask spec
 
-Built from the Mocks/Ask stories after the owner's last feedback round (2026-12-11, commits `ad86594`, `2afc9b2`, `ffb196b`, `394b512`): `app/src/mocks/ask.stories.tsx` and the `ask-mock-*` files. When this file and the mocks disagree, the mocks win. Track Q steps Q4, Q9, Q12, Q6, Q7 and Q10b. All words live in `app/src/content/ask.ts` as `copy.ask` (the mock words are in `ask-mock-words.ts`).
+Built from the Mocks/Ask stories after the owner's last feedback round (2026-12-11, commits `ad86594`, `2afc9b2`, `ffb196b`, `394b512`): `app/src/mocks/ask.stories.tsx` and the `ask-mock-*` files. The mocks were deleted on 2026-12-14; git keeps them at commit `0b9b6a85`. When this file and the mocks disagree, the mocks win. Track Q steps Q4, Q9, Q12, Q6, Q7 and Q10b. All words live in `app/src/content/ask.ts` as `copy.ask` (the mock words were in `ask-mock-words.ts`).
 
 ## Helper on or off
 

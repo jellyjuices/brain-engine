@@ -6,10 +6,10 @@ import { toast } from "@/components/toast/toast-store.ts";
 import { Toasts } from "@/components/toast/toasts.tsx";
 import { copy } from "@/content/index.ts";
 import { typeLook } from "@/lib/notes/kinds.ts";
-import { MockPage } from "./ask-mock-page.tsx";
 import { SPOKEN, VOICE_WORDS } from "./voice-audio-data.ts";
 import { MockEntry } from "./voice-audio-entry.tsx";
 import { clock } from "./voice-audio-levels.ts";
+import { MockPage } from "./voice-audio-page.tsx";
 import { MockRecorder, type RecordStep } from "./voice-audio-recorder.tsx";
 
 type Screen = "journal" | "record" | "entry";

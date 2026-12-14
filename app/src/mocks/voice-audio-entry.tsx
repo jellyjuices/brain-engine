@@ -7,8 +7,8 @@ import { Markdown } from "@/components/markdown/markdown.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { copy } from "@/content/index.ts";
-import { MockPage } from "./ask-mock-page.tsx";
 import { SPOKEN, VOICE_WORDS } from "./voice-audio-data.ts";
+import { MockPage } from "./voice-audio-page.tsx";
 import { AudioPlayer } from "./voice-audio-player.tsx";
 
 export function MockEntry({

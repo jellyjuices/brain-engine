@@ -51,6 +51,41 @@
   min-height: 0;
 }
 
+.wave {
+  --pill: var(--space-xs);
+  --pill-gap: var(--space-2xs);
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: var(--pill-gap);
+  width: 100%;
+  overflow: hidden;
+  transition: opacity var(--motion-fast);
+}
+
+.wave.isTiny {
+  --pill: calc(var(--space-2xs) / 2);
+  --pill-gap: calc(var(--space-2xs) / 2);
+  flex-direction: row;
+}
+
+.wave.isQuiet {
+  opacity: 0.4;
+}
+
+.pill {
+  flex: none;
+  width: var(--pill);
+  height: max(var(--pill), var(--lift));
+  border-radius: var(--radius-full);
+  background: currentColor;
+  translate: calc(var(--slide, 0) * (var(--pill) + var(--pill-gap))) 0;
+}
+
+.wave.isTiny .pill {
+  translate: none;
+}
+
 .recordTools {
   display: flex;
   justify-content: center;

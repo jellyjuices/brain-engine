@@ -55,18 +55,18 @@ function useMic(live: boolean) {
   return read;
 }
 
-export type Peak = { height: number; up: boolean };
+type Peak = { height: number };
 export type Wave = { level: number; peaks: Peak[]; offset: number };
 
-export const PEAKS = 28;
+const PEAKS = 96;
 const SLIDE = 0.25;
 
 function flat(): Peak[] {
-  return Array.from({ length: PEAKS + 1 }, (_, i) => ({ height: 0, up: i % 2 === 0 }));
+  return Array.from({ length: PEAKS + 1 }, () => ({ height: 0 }));
 }
 
 function peakFrom(swing: number): Peak {
-  return { height: gated(Math.abs(swing)), up: swing > 0 };
+  return { height: gated(Math.abs(swing)) };
 }
 
 export function useLevels(live: boolean, paused: boolean) {
@@ -89,10 +89,9 @@ export function useLevels(live: boolean, paused: boolean) {
   return wave;
 }
 
-export function stillWave(level: number): Wave {
-  const peaks = Array.from({ length: PEAKS + 1 }, (_, i) => ({
-    height: level * (0.3 + 0.7 * Math.abs(Math.sin(i * 1.9))),
-    up: Math.sin(i * 2.7) > -0.2,
+export function stillWave(level: number, count = PEAKS + 1): Wave {
+  const peaks = Array.from({ length: count }, (_, i) => ({
+    height: level * (0.15 + 0.85 * Math.abs(Math.sin(i * 1.9) * Math.sin(i * 0.23))),
   }));
   return { level, peaks, offset: 0 };
 }
