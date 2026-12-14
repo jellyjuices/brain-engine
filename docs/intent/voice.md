@@ -30,7 +30,7 @@ The owner, on any device that runs Hex, at any time.
 - The Hex script sends with the agent token to the journal add that the MCP `add` tool runs. It never holds a key of its own.
 - The script is one small file, `ops/scripts/hex-to-brain.sh`. `setup.sh` walks the owner through adding it as a Hex output step.
 - Hex, whisper.cpp and their models are the owner's own install, set up by `setup.sh`. The repo does not ship them.
-- The home server keeps the app's recording next to its journal entry, in the brain folder, at `journal/audio/<entry file name>.webm` in the brain's git. The place is assumed (decision 107, 2026-12-14); the owner can still pick outside git. A Hex dictation keeps no audio, because Hex sends only text.
+- The home server keeps the app's recording next to its journal entry, in the brain folder, at `journal/audio/<entry file name>.<webm|ogg|m4a>` in the brain's git (owner said, 2026-12-14). The file is as small as the browser allows: Opus, mono, low bitrate, size over quality (owner said, 2026-12-14). A Hex dictation keeps no audio, because Hex sends only text.
 - The mic shows only when voice is set up on the home server.
 - With no signal, the app keeps the recording on the device and sends it later.
 

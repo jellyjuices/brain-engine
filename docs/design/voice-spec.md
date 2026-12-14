@@ -27,10 +27,10 @@ From the mock `Mocks/Voice`, story A1 (owner approved 2026-12-09). Intent: [voic
 
 ## Keep the recording
 
-From the mocks `Mocks/Voice audio` A1 and A2 (owner approved 2026-12-14). Track: [VA](../roadmap/voice-audio.md). Place: decision 107.
+From the mocks `Mocks/Voice audio` A1 and A2 (owner approved 2026-12-14). Track: [VA](../roadmap/voice-audio.md). Place: the brain's git (decisions 107 and 109).
 
 - **Recording view (A1).** While recording, the Add panel shows a sound line from the mic, a flashing red dot and the time. Pause and Done take the place of the format tools. Pause stops the time and the line; tap again to go on. Done stops, makes the text, and puts a chip for the recording above the tools. The chip has a delete button. Add saves the text and the recording.
-- **What is kept.** The file the device made, in its own type (`audio/webm`, `audio/mp4` or `audio/ogg`). The wav copy goes only to `/api/voice` and is not kept.
+- **What is kept.** The file the device made. The app asks for the smallest file (decision 110): Opus, mono, `audioBitsPerSecond: 16000`, about 0.12 MB a minute. It picks the first type `MediaRecorder.isTypeSupported` accepts from `audio/webm;codecs=opus`, `audio/ogg;codecs=opus`, `audio/mp4` (AAC, for older Safari, which may ignore the bitrate). The extension follows the type: `.webm`, `.ogg` or `.m4a`. No server re-encode. The wav copy goes only to `/api/voice` and is not kept.
 - **Save.** After the journal add, `POST /api/journal/audio?client_id=<the add's client_id>` with the recording as the raw body and its type as `Content-Type`. The server finds the entry by its client id, writes `journal/audio/<entry file name>.<webm|m4a|ogg>`, and sets `audio: journal/audio/<name>.<ext>` in the entry's frontmatter. Same limit as `/api/voice` (25 MB). No entry for that id: 404. Sending again overwrites.
 - **Read.** `GET /api/journal/audio?path=journal/<file>.md` gives `{ type, audio }`, with `audio` in base64. The app turns it into a Blob and an object URL for the player. No `audio:` or no file: 404.
 - **Outbox.** The upload is its own outbox item, kind `voice-audio`, queued right after the journal add, so it sends after its entry. The offline voice item also keeps the recording, and sends it after it adds the entry.

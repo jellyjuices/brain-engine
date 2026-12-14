@@ -1,11 +1,11 @@
 # Track VA: Voice audio
 
-**Intent:** a spoken journal entry keeps its recording. The entry page plays it first, with the text under it. [voice.md](../intent/voice.md) aim 8. Spec: [voice-spec.md](../design/voice-spec.md) "Keep the recording". Mocks: Mocks/Voice audio A1 and A2, approved 2026-12-14. Place: decision 107.
+**Intent:** a spoken journal entry keeps its recording. The entry page plays it first, with the text under it. [voice.md](../intent/voice.md) aim 8. Spec: [voice-spec.md](../design/voice-spec.md) "Keep the recording". Mocks: Mocks/Voice audio A1 and A2, approved 2026-12-14. Place: the brain's git (decisions 107 and 109, owner said 2026-12-14). Format: small Opus (decision 110).
 
 **Done when:**
 
 - A spoken entry added in the app has its recording at `journal/audio/<entry file name>.<ext>`, and its note has `audio:` in the frontmatter.
-- The recording is the file the device made. No wav copy is kept.
+- The recording is the file the device made: Opus, mono, 16 kb/s where the browser allows (`.webm`, `.ogg`, or `.m4a` on older Safari). No wav copy is kept.
 - `GET /api/journal/audio` gives the recording of an entry. An entry with no recording gives 404.
 - Delete of the entry moves it to the archive and keeps its recording, so Undo brings the entry back whole. `brain check` passes with recordings in the brain.
 - While recording, the Add panel shows the sound line, the red dot and the time, with Pause and Done in place of the format tools (A1).
@@ -17,7 +17,7 @@
 
 **Limits:** no new note kind. Find, Sort and the helper read the text only. A Hex dictation keeps no audio.
 
-**Now:** VA1 to VA5 queued on Qwen 2026-12-14 (briefs `va*` in `~/.jelly/briefs/brain-engine/`). Land them from `jelly/staging`, then VA6.
+**Now:** briefs `va*` in `~/.jelly/briefs/brain-engine/` name their mock and check against it. A1 changed on 2026-12-14 (live words, one Pause, Add is Done): rebrief VA3b, VA4b1 and VA4b2 to the new A1, and plan a live-words step. Land the rest from `jelly/staging`, compare each screen to its mock, then VA6.
 
 | #     | Step                                                                                                                     | Size   | Needs           |
 | ----- | ------------------------------------------------------------------------------------------------------------------------ | ------ | --------------- |
@@ -29,6 +29,4 @@
 | VA4b1 | **Voice keeps the recording**: `useVoice` pauses, gives levels, keeps the Blob; Add sends it                             | Medium | VA2, VA3a, VA4a |
 | VA4b2 | **Record view in the Add panel**: the A1 view, Pause, Done, and the recording chip                                       | Medium | VA3b, VA4b1     |
 | VA5   | **Player on the entry page**: `components/audio-player/`; a journal entry with `audio:` shows it before the text         | Medium | VA3b            |
-| VA6   | **Delete the mocks**: remove `app/src/mocks/voice-audio*` and the data they alone use                                    | Small  | VA4b2, VA5      |
-
-Owner task Z: say if recordings should live outside git. A move is one migrate step.
+| VA6   | **Delete the mocks**: compare each built screen to its mock, then remove `app/src/mocks/voice-audio*`                    | Small  | VA4b2, VA5      |
