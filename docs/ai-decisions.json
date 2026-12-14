@@ -1330,6 +1330,21 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["AGENTS.md", ".claude/playbook/workflow.md"]
+    },
+    {
+      "id": 113,
+      "date": "2026-12-14",
+      "by": "Owner, written down by Claude lead",
+      "area": "E",
+      "decision": "The owner approved merging jelly/staging into main with the E20 fix (note editor box paints its text in a layout effect): i7b1, i7b2, i7b4, n10c, q6a, y4d and the note section overlap fix. 0.144.0",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": [
+        "docs/roadmap.md",
+        "docs/roadmap/engine.md",
+        "app/src/components/live-input/use-live-text.ts"
+      ]
     }
   ]
 }

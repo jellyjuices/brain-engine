@@ -9,6 +9,7 @@ interface InboxRow {
   tags: string;
   received_at: number;
   into_path: string | null;
+  from_path: string | null;
 }
 
 export class FakeD1 {
@@ -57,7 +58,7 @@ class FakeStatement {
   async all<T>(): Promise<{ results: T[] }> {
     if (
       this.sql.startsWith(
-        "SELECT client_id, created_at, text, tags, received_at, into_path FROM inbox ORDER BY received_at ASC",
+        "SELECT client_id, created_at, text, tags, received_at, into_path, from_path FROM inbox ORDER BY received_at ASC",
       )
     ) {
       const rows = [...this.db.inbox.values()].sort((x, y) => x.received_at - y.received_at);
@@ -67,7 +68,15 @@ class FakeStatement {
   }
 
   async run(): Promise<{ success: true }> {
-    const [a, b, c, d, e, f] = this.args as [string, string, string, string, number, string | null];
+    const [a, b, c, d, e, f, g] = this.args as [
+      string,
+      string,
+      string,
+      string,
+      number,
+      string | null,
+      string | null,
+    ];
     if (this.sql.startsWith("DELETE FROM login_attempts")) {
       this.db.attempts.delete(a);
       this.db.attempts.delete(b);
@@ -80,6 +89,7 @@ class FakeStatement {
           tags: d,
           received_at: e,
           into_path: f ?? null,
+          from_path: g ?? null,
         });
     } else if (this.sql.startsWith("DELETE FROM inbox")) {
       this.db.inbox.delete(a);

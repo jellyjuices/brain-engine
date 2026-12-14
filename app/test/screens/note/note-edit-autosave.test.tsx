@@ -62,6 +62,19 @@ describe("note edit autosave", () => {
     ]).toEqual([copy.common.done, null]);
   });
 
+  it("the box holds the note text when it first shows", async () => {
+    const seen: string[] = [];
+    const watch = new MutationObserver(() => {
+      const box = document.querySelector('[aria-label="Edit note"]');
+      if (box && seen.length === 0) seen.push(box.textContent ?? "");
+    });
+    watch.observe(document.body, { childList: true, subtree: true });
+    render(<NoteEdit note={FITNESS} />);
+    await screen.findByRole("textbox", { name: "Edit note" });
+    watch.disconnect();
+    expect(seen).toEqual([FITNESS.body]);
+  });
+
   it("Done leaves the editor", async () => {
     const user = userEvent.setup({ delay: null });
     const view = await editWith(" More text on Sunday.");

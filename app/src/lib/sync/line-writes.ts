@@ -19,12 +19,20 @@ interface TagsPayload {
   remove: string[];
 }
 
+interface CloseQuestionPayload {
+  path: string;
+  line: string;
+}
+
 export function registerLineWrites() {
   registerHandler("move-line", (item) =>
     api("/api/move-line", { body: item.payload as LinePayload }),
   );
   registerHandler("delete-line", (item) =>
     api("/api/delete-line", { body: item.payload as DeleteLinePayload }),
+  );
+  registerHandler("close-question", (item) =>
+    api("/api/close-question", { body: item.payload as CloseQuestionPayload }),
   );
   registerHandler("tags", (item) => api("/api/tags", { body: item.payload as TagsPayload }));
 }
@@ -43,4 +51,8 @@ export function queueTags(path: string, line: string, add: string[], remove: str
 
 export function queueNoteTags(path: string, add: string[], remove: string[]) {
   return enqueue<TagsPayload>("tags", { path, add, remove });
+}
+
+export function queueCloseQuestion(path: string, line: string) {
+  return enqueue<CloseQuestionPayload>("close-question", { path, line });
 }

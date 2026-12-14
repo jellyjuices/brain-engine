@@ -193,6 +193,17 @@ apply_schema() {
   ok "The tables in brain_inbox are ready"
 }
 
+add_from_column() {
+  if [ "$DRY" = 1 ]; then would "add from_path column to inbox in brain_inbox"; return; fi
+  local out
+  if ! out="$(wrangler d1 execute brain_inbox --remote --config "$TMP_DIR/wrangler.toml" --command "ALTER TABLE inbox ADD COLUMN from_path TEXT" </dev/null 2>&1)"; then
+    case "$out" in
+      *duplicate\ column*) ok "from_path column already exists in inbox" ;;
+      *) printf '%s\n' "$out" | tail -n 5; stop "wrangler could not add the from_path column to brain_inbox. Run ops/phone.sh again." ;;
+    esac
+  fi
+}
+
 put_secret() {
   if has_secret "$1"; then ok "$1 is already set on the Worker"; return; fi
   if [ "$DRY" = 1 ]; then would "set the Worker secret $1 with wrangler secret put"; return; fi
@@ -220,6 +231,7 @@ load_worker_secrets
 ask_password
 make_d1
 apply_schema
+add_from_column
 put_secret PASSWORD "$PASSWORD"
 put_secret SESSION_SECRET "$(file_value "$WEB_ENV" SESSION_SECRET)"
 put_secret RELAY_TOKEN "$(file_value "$RELAY_ENV" RELAY_TOKEN)"

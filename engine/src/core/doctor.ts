@@ -6,6 +6,7 @@ import { helperConfig } from "../helper/config.ts";
 import { readRelayConfig, relayEnvPath } from "../capture/pull.ts";
 import { voiceReady } from "../voice/transcribe.ts";
 import { DEFAULT_PORT } from "../interface/server-auth.ts";
+import { pluginParts } from "../plugins/plugin-state.ts";
 
 export type PartState = "set" | "not set" | "broken";
 
@@ -158,6 +159,7 @@ const CHECKS: Check[] = [
 export async function runDoctor(runner: Runner): Promise<Part[]> {
   const parts: Part[] = [];
   for (const check of CHECKS) parts.push(await check(runner));
+  parts.push(...pluginParts());
   return parts;
 }
 

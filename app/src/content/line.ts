@@ -8,4 +8,9 @@ export const line = {
   noRoom: "That line is not on the page any more.",
   tags: "Manage tags",
   tagsSaved: "Tags saved",
+  openQuestions: "Open questions",
+  openKind: "open question",
+  markDone: "Done, no answer needed",
+  deleteQuestion: "Delete",
+  markedDone: "Marked done",
 } as const;
