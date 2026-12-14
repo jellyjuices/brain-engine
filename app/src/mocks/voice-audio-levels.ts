@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
-const BARS = 48;
-const STEP = 80;
+const BARS = 24;
+const STEP = 50;
+const GATE = 0.06;
+const EASE = 0.35;
+const DRIFT = 0.35;
 
-function fake(t: number) {
-  const talk = Math.sin(t / 900) > -0.4 ? 1 : 0.15;
-  return Math.min(1, talk * (0.25 + Math.abs(Math.sin(t / 130)) * 0.5 + Math.random() * 0.3));
+function gated(level: number) {
+  return level < GATE ? 0 : (level - GATE) / (1 - GATE);
 }
 
 function useMic(live: boolean) {
@@ -44,17 +46,21 @@ function useMic(live: boolean) {
 }
 
 export function useLevels(live: boolean, paused: boolean) {
-  const [levels, setLevels] = useState<number[]>(() => Array(BARS).fill(0.04));
+  const [wave, setWave] = useState(() => ({ levels: Array<number>(BARS).fill(0), phase: 0 }));
   const mic = useMic(live);
   useEffect(() => {
-    if (!live || paused) return;
+    if (!live) return;
     const timer = setInterval(() => {
-      const level = mic.current?.() ?? fake(Date.now());
-      setLevels((now) => [...now.slice(1), Math.max(0.04, level)]);
+      const heard = paused ? 0 : gated(mic.current?.() ?? 0);
+      setWave((now) => {
+        const last = now.levels.at(-1) ?? 0;
+        const next = last + (heard - last) * EASE;
+        return { levels: [...now.levels.slice(1), next], phase: now.phase + DRIFT };
+      });
     }, STEP);
     return () => clearInterval(timer);
   }, [live, paused, mic]);
-  return levels;
+  return wave;
 }
 
 export function useSeconds(running: boolean, start = 0) {

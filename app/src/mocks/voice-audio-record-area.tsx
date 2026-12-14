@@ -7,11 +7,11 @@ import { SoundWave } from "./voice-audio-wave.tsx";
 export function RecordArea({
   step,
   seconds,
-  levels,
+  wave,
 }: {
   step: "recording" | "paused" | "working";
   seconds: number;
-  levels: number[];
+  wave: { levels: number[]; phase: number };
 }) {
   const working = step === "working";
   return (
@@ -21,7 +21,12 @@ export function RecordArea({
         {working ? VOICE_WORDS.working : clock(seconds)}
         {step === "paused" && ` · ${VOICE_WORDS.paused}`}
       </p>
-      <SoundWave levels={levels} quiet={step !== "recording"} height="4rem" />
+      <SoundWave
+        levels={working ? [] : wave.levels}
+        phase={wave.phase}
+        quiet={step !== "recording"}
+        height="4rem"
+      />
     </div>
   );
 }

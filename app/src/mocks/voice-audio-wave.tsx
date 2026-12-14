@@ -1,27 +1,36 @@
 const WIDTH = 240;
 const HEIGHT = 60;
 const MID = HEIGHT / 2;
+const SAMPLES = 160;
+const CYCLES = 9;
 
-function wavePath(levels: number[]) {
-  const step = WIDTH / (levels.length - 1);
-  const points = levels.map((level, i) => {
-    const sign = i % 2 === 0 ? -1 : 1;
-    return [i * step, MID + sign * level * (MID - 2)] as const;
+function envelope(levels: number[], at: number) {
+  const pos = at * (levels.length - 1);
+  const i = Math.floor(pos);
+  const a = levels[i] ?? 0;
+  const b = levels[i + 1] ?? a;
+  return a + (b - a) * (pos - i);
+}
+
+function wavePath(levels: number[], phase: number) {
+  const points = Array.from({ length: SAMPLES + 1 }, (_, i) => {
+    const at = i / SAMPLES;
+    const taper = Math.sin(Math.PI * at);
+    const amp = envelope(levels, at) * taper * (MID - 2);
+    const y = MID - amp * Math.sin(at * CYCLES * Math.PI * 2 + phase);
+    return `${(at * WIDTH).toFixed(2)} ${y.toFixed(2)}`;
   });
-  return points.reduce((d, [x, y], i) => {
-    if (i === 0) return `M ${x} ${y}`;
-    const [px, py] = points[i - 1]!;
-    const cx = (px + x) / 2;
-    return `${d} C ${cx} ${py}, ${cx} ${y}, ${x} ${y}`;
-  }, "");
+  return `M ${points.join(" L ")}`;
 }
 
 export function SoundWave({
   levels,
+  phase = 0,
   quiet = false,
   height = "6rem",
 }: {
   levels: number[];
+  phase?: number;
   quiet?: boolean;
   height?: string;
 }) {
@@ -39,11 +48,12 @@ export function SoundWave({
       }}
     >
       <path
-        d={wavePath(levels)}
+        d={wavePath(levels, phase)}
         fill="none"
         stroke="currentColor"
         strokeWidth={2.5}
         strokeLinecap="round"
+        strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
       />
     </svg>
