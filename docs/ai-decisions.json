@@ -1266,7 +1266,7 @@
       "decision": "Recordings live in the brain's git at journal/audio/<entry file name>.webm, as decision 103 proposed. ASSUMPTION: the owner has not answered owner task Z's place question; this is the recommended default, chosen so the build can start. Easy to move later with a migrate step.",
       "why": "The build cannot start without a place. Git is the brain's backup, so the recording gets the same backup as its note with no new setup.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/roadmap/voice-audio.md", "docs/intent/voice.md"]
     },
     {
@@ -1279,6 +1279,28 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/design/voice-spec.md", "docs/roadmap/voice-audio.md"]
+    },
+    {
+      "id": 109,
+      "date": "2026-12-14",
+      "by": "Claude Opus (Voice audio lead)",
+      "area": "Voice",
+      "decision": "The owner confirmed decision 107 on 2026-12-14: recordings live in the brain's git at journal/audio/<entry file name>.<ext>. The assumption in 107 is now the owner's choice.",
+      "why": "The owner said: that is fine if audios are saved in git.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/voice-audio.md", "docs/intent/voice.md"]
+    },
+    {
+      "id": 110,
+      "date": "2026-12-14",
+      "by": "Claude Opus (Voice audio lead)",
+      "area": "Voice",
+      "decision": "The app records speech as Opus, mono, at audioBitsPerSecond 16000 (about 0.12 MB a minute). It picks the first type MediaRecorder.isTypeSupported accepts from audio/webm;codecs=opus, audio/ogg;codecs=opus, audio/mp4 (AAC, the fallback for older Safari, which may ignore the bitrate: WebKit bug 234784). The file extension follows the type: .webm, .ogg or .m4a. No server re-encode for now; add one only if real files come out big.",
+      "why": "The owner wants the smallest file type, size over quality. Opus at 16 kb/s keeps speech clear at a small size, and the browser does it with no new dependency.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/design/voice-spec.md", "app/src/lib/platform/recorder.ts"]
     },
     {
       "id": 111,
@@ -1297,6 +1319,17 @@
         "AGENTS.md",
         "package.json"
       ]
+    },
+    {
+      "id": 112,
+      "date": "2026-12-13",
+      "by": "Owner, written down by Claude Opus (process thread)",
+      "area": "Process",
+      "decision": "The owner approved merging the process work (decision script, hooks, owner-yes steps, staging rule, playbook and skills in the repo) into main.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["AGENTS.md", ".claude/playbook/workflow.md"]
     }
   ]
 }

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 
-const BARS = 48;
-const STEP = 80;
+const STEP = 40;
+const GATE = 0.05;
+const EASE = 0.5;
+const GAIN = 9;
 
-function fake(t: number) {
-  const talk = Math.sin(t / 900) > -0.4 ? 1 : 0.15;
-  return Math.min(1, talk * (0.25 + Math.abs(Math.sin(t / 130)) * 0.5 + Math.random() * 0.3));
+function gated(level: number) {
+  return level < GATE ? 0 : (level - GATE) / (1 - GATE);
 }
 
 function useMic(live: boolean) {
@@ -29,7 +30,7 @@ function useMic(live: boolean) {
           node.getByteTimeDomainData(data);
           let sum = 0;
           for (const v of data) sum += ((v - 128) / 128) ** 2;
-          return Math.min(1, Math.sqrt(sum / data.length) * 4);
+          return Math.min(1, Math.sqrt(sum / data.length) * GAIN);
         };
       })
       .catch(() => {});
@@ -43,18 +44,47 @@ function useMic(live: boolean) {
   return read;
 }
 
+export type Peak = { height: number; up: boolean };
+export type Wave = { level: number; peaks: Peak[]; offset: number };
+
+export const PEAKS = 28;
+const SLIDE = 0.25;
+
+function flat(): Peak[] {
+  return Array.from({ length: PEAKS + 1 }, (_, i) => ({ height: 0, up: i % 2 === 0 }));
+}
+
+function nextPeak(peaks: Peak[], level: number): Peak {
+  const height = level * (0.45 + Math.random() * 0.55);
+  return { height, up: !(peaks[0]?.up ?? false) };
+}
+
 export function useLevels(live: boolean, paused: boolean) {
-  const [levels, setLevels] = useState<number[]>(() => Array(BARS).fill(0.04));
+  const [wave, setWave] = useState<Wave>(() => ({ level: 0, peaks: flat(), offset: 0 }));
   const mic = useMic(live);
   useEffect(() => {
     if (!live || paused) return;
     const timer = setInterval(() => {
-      const level = mic.current?.() ?? fake(Date.now());
-      setLevels((now) => [...now.slice(1), Math.max(0.04, level)]);
+      const heard = gated(mic.current?.() ?? 0);
+      setWave((now) => {
+        const level = now.level + (heard - now.level) * EASE;
+        const offset = now.offset + SLIDE;
+        if (offset < 1) return { ...now, level, offset };
+        const peaks = [nextPeak(now.peaks, level), ...now.peaks.slice(0, PEAKS)];
+        return { level, peaks, offset: offset - 1 };
+      });
     }, STEP);
     return () => clearInterval(timer);
   }, [live, paused, mic]);
-  return levels;
+  return wave;
+}
+
+export function stillWave(level: number): Wave {
+  const peaks = Array.from({ length: PEAKS + 1 }, (_, i) => ({
+    height: level * (0.4 + 0.6 * Math.abs(Math.sin(i * 1.9))),
+    up: i % 2 === 0,
+  }));
+  return { level, peaks, offset: 0 };
 }
 
 export function useSeconds(running: boolean, start = 0) {

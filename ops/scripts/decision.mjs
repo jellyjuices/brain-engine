@@ -65,14 +65,19 @@ const OPTIONS = Object.fromEntries(
   [...TEXT, "rank", "links"].map((key) => [key, { type: "string", default: "" }]),
 );
 
-function fieldsFrom(argv, owner) {
-  const { values } = parseArgs({ args: argv, options: OPTIONS });
-  const filled = owner
-    ? { ...values, why: values.why || OWNER.why, rank: values.rank || OWNER.rank }
-    : values;
+function withOwnerDefaults(values) {
+  return { ...values, why: values.why || OWNER.why, rank: values.rank || OWNER.rank };
+}
+
+function requireFields(filled) {
   const missing = TEXT.concat("rank").filter((key) => !filled[key]);
   if (missing.length > 0) fail(`missing --${missing.join(", --")}`);
   return filled;
+}
+
+function fieldsFrom(argv, owner) {
+  const { values } = parseArgs({ args: argv, options: OPTIONS });
+  return requireFields(owner ? withOwnerDefaults(values) : values);
 }
 
 async function add(argv, owner) {

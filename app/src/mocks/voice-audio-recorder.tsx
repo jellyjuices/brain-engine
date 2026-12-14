@@ -28,7 +28,7 @@ export function MockRecorder({
   const [audio, setAudio] = useState(true);
   const live = step === "recording" || step === "paused";
   const [seconds] = useSeconds(step === "recording", first === "recording" ? 0 : SPOKEN.seconds);
-  const levels = useLevels(live, step === "paused");
+  const wave = useLevels(live, step === "paused");
 
   function done() {
     setStep("working");
@@ -45,7 +45,7 @@ export function MockRecorder({
           {step === "ready" ? (
             <ReadyText />
           ) : (
-            <RecordArea step={step} seconds={seconds} levels={levels} />
+            <RecordArea step={step} seconds={seconds} wave={wave} />
           )}
         </div>
         {step === "ready" && (
@@ -55,7 +55,6 @@ export function MockRecorder({
           <RecordTools
             paused={step === "paused"}
             onPause={() => setStep(step === "paused" ? "recording" : "paused")}
-            onDone={done}
           />
         )}
         <button

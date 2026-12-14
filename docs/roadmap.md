@@ -20,13 +20,13 @@ Updated 2026-12-14. The map of what is left to build. Each track has one file in
 | [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M4, M5                    | M4 waits on K                                                             |
 | [W: No domain](roadmap/no-domain.md)         | A new owner reaches the brain with one Cloudflare account and pairs each device with a QR, desktop and menu bar too             | W1 to W12                 | W1 waits on H. W2, W3, W7 ready. W5, W8, W11, W12 need mocks              |
 | [UP: Updates](roadmap/update.md)             | A new version reaches every owner with one tap in Settings, and the daily check costs almost nothing                            | UP1 to UP6                | UP1 to UP3 ready. UP5 needs a mock                                        |
-| [VA: Voice audio](roadmap/voice-audio.md)    | A spoken journal entry keeps its recording, and the entry page plays it first                                                   | VA1 to VA6                | Mocks approved 2026-12-14. VA1 and VA3 to Qwen                            |
+| [VA: Voice audio](roadmap/voice-audio.md)    | A spoken journal entry keeps its recording, and the entry page plays it first                                                   | VA1 to VA6                | VA1 to VA5 queued on Qwen 2026-12-14. VA6 after they land                 |
 | [Y: Plugins](roadmap/plugins.md)             | One plugin interface anyone can build on. The calendar and Hex come first, each with a switch and setup in Settings             | Y3 to Y6                  | Y4a and Y4b landed. `y4c` to fix, then Y4d. Y3 needs a mock. Y6 after Y4e |
 
 ## Next, in order
 
 1. Land the Qwen queue sent 2026-12-13: `n4`, `n6a`, `n7a`, `n7c`, `n7b`; `n10c`, `n10d`; `y4d` to `y4e4`; `i7b1`, `i7b2`, `i7b4`; `q6a`, `q9a`. Then rewrite the briefs for `q4b`, `q6b`, `q6c`, `q7`, `q9b`, `q10b`, `q12a`, `q12b` to match [ask-spec.md](design/ask-spec.md) (the owner's last Ask feedback is in the mocks; no owner wait) and send them. Delete the Ask and Resource mock files when their builds land (Q12b and I7b4). A Claude builder runs on Opus.
-2. Voice audio ([VA](roadmap/voice-audio.md)): VA1 and VA3 to Qwen now, then VA2, VA4, VA5, VA6. A Claude builder runs on Opus.
+2. Voice audio ([VA](roadmap/voice-audio.md)): land `va1`, `va2`, `va3a`, `va3b`, `va4a`, `va4b1`, `va4b2`, `va5` from `jelly/staging`, then VA6 (delete the mocks). A Claude builder runs on Opus.
 3. The Y3, U2, N6b and N8 mocks with `design-mock`. H (Workers VPC check) unblocks W1; W2 and W3 go to Qwen in the next queue.
 4. After that: E16 (never-subject words) on Qwen. E19 (settings out of `me/`) after N7b. X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 whenever the owner opens it with an agent. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. U6, goals rethought, last. Then V2.
 
@@ -42,7 +42,6 @@ Updated 2026-12-14. The map of what is left to build. Each track has one file in
 | G   | Say go for the tunnel check from outside                                                                                                                                                              | R1         |
 | J   | Review [lab.html](design/brand/lab.html) and [setup-helper.html](design/brand/setup-helper.html): the shape sets and softness, the five looks, the setup helper, and yes or no to 3 new font packages | L6 to L10b |
 | K   | Run the door setup script, then connect one AI app to the door                                                                                                                                        | M4, M5     |
-| Z   | Voice keeps the recording: A1 and A2 approved 2026-12-14. Place assumed git (decision 107). Say if you want recordings outside git                                                                    | VA (move)  |
 | P   | Sign in to Figma, Slack and Google with OAuth 2, once the X12 sign-in is built                                                                                                                        | X12        |
 | H   | Say go for a test Worker and a Workers VPC service on your Cloudflare account. Nothing live changes                                                                                                   | W1         |
 | O   | After W4: run the new setup and deploy, check the app and voice from outside, then delete the home server's public DNS name                                                                           | W done     |
