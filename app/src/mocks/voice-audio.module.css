@@ -71,13 +71,19 @@
   position: relative;
   margin: 0;
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 0.3em;
   min-height: calc(var(--font-size-body-lg) * 1.6);
   overflow: hidden;
   font-size: var(--font-size-body-lg);
   white-space: nowrap;
-  mask-image: linear-gradient(to right, transparent, var(--color-neutral-900) 30%);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--color-neutral-900) 15%,
+    var(--color-neutral-900) 85%,
+    transparent
+  );
 }
 
 .liveWord {
