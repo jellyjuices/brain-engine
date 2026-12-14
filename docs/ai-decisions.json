@@ -1301,6 +1301,35 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/design/voice-spec.md", "app/src/lib/platform/recorder.ts"]
+    },
+    {
+      "id": 111,
+      "date": "2026-12-14",
+      "by": "Claude Opus (process review thread)",
+      "area": "Process",
+      "decision": "docs/ai-decisions.json is written only through npm run decision (add, owner, last, untold, told, check), which also logs each owner yes. npm run check validates the file. Two Claude Code hooks: owner-answer.mjs shows the owner-yes steps when a message reads like a yes, and tell-owner.mjs holds a turn once while a high decision is untold. AGENTS.md has the owner-yes steps and an end-of-turn list.",
+      "why": "Agents read the whole 68 KB file to add one entry, rules like decision 101 lived only in entries no agent reads, and owner approvals stayed in chat. A script and hooks make the steps mechanical.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "ops/scripts/decision.mjs",
+        "ops/hooks/owner-answer.mjs",
+        "ops/hooks/tell-owner.mjs",
+        ".claude/settings.json",
+        "AGENTS.md",
+        "package.json"
+      ]
+    },
+    {
+      "id": 112,
+      "date": "2026-12-13",
+      "by": "Owner, written down by Claude Opus (process thread)",
+      "area": "Process",
+      "decision": "The owner approved merging the process work (decision script, hooks, owner-yes steps, staging rule, playbook and skills in the repo) into main.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["AGENTS.md", ".claude/playbook/workflow.md"]
     }
   ]
 }
