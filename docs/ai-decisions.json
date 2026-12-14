@@ -1251,7 +1251,7 @@
       "decision": "docs/ai-decisions.json is written only through npm run decision (add, owner, last, untold, told, check), which also logs each owner yes. npm run check validates the file. Two Claude Code hooks: owner-answer.mjs shows the owner-yes steps when a message reads like a yes, and tell-owner.mjs holds a turn once while a high decision is untold. AGENTS.md has the owner-yes steps and an end-of-turn list.",
       "why": "Agents read the whole 68 KB file to add one entry, rules like decision 101 lived only in entries no agent reads, and owner approvals stayed in chat. A script and hooks make the steps mechanical.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": [
         "ops/scripts/decision.mjs",
         "ops/hooks/owner-answer.mjs",
