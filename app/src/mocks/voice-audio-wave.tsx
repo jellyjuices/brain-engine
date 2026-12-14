@@ -1,36 +1,36 @@
+import { PEAKS, type Wave } from "./voice-audio-levels.ts";
+
 const WIDTH = 240;
 const HEIGHT = 60;
 const MID = HEIGHT / 2;
-const SAMPLES = 200;
-const LOBES = 14;
-const PATTERN = [0.35, 0.8, 0.5, 1, 0.65, 0.9, 0.4, 1, 0.55, 0.85, 0.45, 0.95, 0.6, 0.3];
+const PER_PEAK = 12;
+const SPAN = WIDTH / PEAKS;
 
-function lobeHeight(k: number, tick: number) {
-  const shape = PATTERN[k % PATTERN.length]!;
-  const jitter = 0.7 + 0.3 * Math.sin(tick * 0.9 + k * 1.7);
-  return shape * jitter;
+function taper(x: number) {
+  return Math.sin((Math.PI * x) / WIDTH) ** 0.35;
 }
 
-function wavePath(level: number, tick: number) {
-  const points = Array.from({ length: SAMPLES + 1 }, (_, i) => {
-    const at = i / SAMPLES;
-    const k = Math.min(LOBES - 1, Math.floor(at * LOBES));
-    const taper = Math.sin(Math.PI * at) ** 0.5;
-    const amp = level * lobeHeight(k, tick) * taper * (MID - 2);
-    const y = MID - amp * Math.sin(at * LOBES * Math.PI);
-    return `${(at * WIDTH).toFixed(2)} ${y.toFixed(2)}`;
+function wavePath({ peaks, offset }: Wave) {
+  const points: string[] = [];
+  peaks.forEach((peak, i) => {
+    const start = (i - 1 + offset) * SPAN;
+    for (let s = 0; s <= PER_PEAK; s++) {
+      const t = s / PER_PEAK;
+      const x = start + t * SPAN;
+      if (x < 0 || x > WIDTH) continue;
+      const lift = peak.height * (MID - 1) * Math.sin(Math.PI * t) * taper(x);
+      points.push(`${x.toFixed(2)} ${(MID - (peak.up ? lift : -lift)).toFixed(2)}`);
+    }
   });
   return `M ${points.join(" L ")}`;
 }
 
 export function SoundWave({
-  level,
-  tick = 0,
+  wave,
   quiet = false,
   height = "6rem",
 }: {
-  level: number;
-  tick?: number;
+  wave: Wave;
   quiet?: boolean;
   height?: string;
 }) {
@@ -48,7 +48,7 @@ export function SoundWave({
       }}
     >
       <path
-        d={wavePath(level, tick)}
+        d={wavePath(wave)}
         fill="none"
         stroke="currentColor"
         strokeWidth={2.5}
