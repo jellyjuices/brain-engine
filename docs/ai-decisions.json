@@ -1242,6 +1242,17 @@
       "rank": "low",
       "told_owner": true,
       "links": ["ops/scripts/size-check.mjs", ".claude/rules/web.md", ".claude/rules/brain-cli.md"]
+    },
+    {
+      "id": 106,
+      "date": "2026-12-14",
+      "by": "Claude Opus (Ask thread lead)",
+      "area": "Q: Ask the brain",
+      "decision": "The owner approved every Ask mock (Find, Generated card, Ask chat, Timeline, plus, Edit and Delete). One Opus thread builds Q4b, Q6, Q7, Q9, Q10b and Q12 from ask-spec.md, in place of the 10 Qwen briefs. The unmerged Qwen q6a and q9a runs are not used.",
+      "why": "The owner said build it on Opus. The Qwen briefs were out of date with the spec, and one builder keeps the screens consistent.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/design/ask-spec.md", "docs/roadmap/query.md"]
     }
   ]
 }

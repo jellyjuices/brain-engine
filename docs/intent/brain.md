@@ -22,7 +22,7 @@
 9. Looking back is on demand: the owner opens a timeline or asks Find. Nothing prompts them.
 10. The owner can drill down from a subject view into more metrics and detail, all the way to the source files.
 11. From any subject, the owner can open Connections to see how it links to other items (see [connections.md](connections.md)).
-12. From any subject, the owner can open what changed: its dated lines by month, each marked as written by the owner, a helper or a file, with the count of lines added after the owner last wrote. On a line, "Not what I think now" adds a new dated line from the owner. The old line stays.
+12. From any subject, the owner can open what changed: its dated lines by month, each marked as written by the owner, a helper or a file, with the count of lines added after the owner last wrote. The plus adds a new dated line from the owner to Today and the subject. A line can be edited or deleted.
 
 ## User
 
@@ -52,6 +52,6 @@ The owner, before they meet someone, when they weigh a client, when they want th
 This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
 
 - Feelings grouped by what they are about, the row of faces, gift ideas and the Filter button (aims 1 to 6). Step U1. The page shows the card, facts, Soon, Lately and Related today.
-- The timeline and what changed, with "Not what I think now" (aims 2, 3 and 12). Steps Q6 and Q7.
+- The timeline and what changed, with the plus, Edit and Delete (aims 2, 3 and 12). Steps Q6 and Q7.
 - Decisions and Wins in the Brain tab (aim 8). Step U1. The folders today are Areas, Projects, People, Groups, Places, Things, Topics, Events, Journal, Resources and Me.
 - Connections (aim 11). Step U1.
