@@ -88,10 +88,17 @@
 
 .liveWord {
   flex: none;
-  animation: word-in var(--motion-fast) var(--motion-easing) both;
+  animation: word-in 0.3s var(--motion-easing) backwards;
   transition:
-    opacity var(--motion-slow) var(--motion-easing),
-    translate var(--motion-slow) var(--motion-easing);
+    opacity 0.5s var(--motion-easing),
+    translate 0.5s var(--motion-easing);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liveWord {
+    animation: none;
+    transition: none;
+  }
 }
 
 .liveWord.isOld {
