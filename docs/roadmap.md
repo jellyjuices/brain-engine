@@ -51,6 +51,6 @@ After every track above. V1: the home helper adds the bits of a journal entry ab
 
 ## Rules
 
-- How work moves (builders, briefs, review, merge, what waits for the owner): `~/.claude/playbook/workflow.md`. How to read and update this map: the `roadmap` skill. Qwen presets: `fast-coder` for Small, `thinking-coder` for Medium. Split a Large step before you brief it.
+- How work moves (builders, briefs, review, merge, what waits for the owner): `.claude/playbook/workflow.md`. How to read and update this map: the `roadmap` skill. Qwen presets: `fast-coder` for Small, `thinking-coder` for Medium. Split a Large step before you brief it.
 - Easy setup, always: a step that adds a dependency, a config value or a job also updates `ops/setup.sh`, so a new owner gets it with no extra step.
 - Keep this file and each track file under 60 lines. No story of what was done. Git keeps the history.

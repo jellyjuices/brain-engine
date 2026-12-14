@@ -11,12 +11,12 @@ Two gate scripts. Each runs every step, then fails at the end if any failed.
 - `npm run gates` (lean): typecheck, lint, format, size, `npm run audit` (fallow on the files changed since `main`) and every test.
 - `npm run gates:full`: the lean gates, plus `npm run health` (fallow on the whole repo against `ops/fallow/`), the privacy scan and the build. About 100 seconds of CPU.
 
-When to run each, how steps commit and merge, and what waits for the owner: `~/.claude/playbook/workflow.md`. The lean gate runs on each step commit. The full gate runs once before each merge into `main`.
+When to run each, how steps commit and merge, and what waits for the owner: `.claude/playbook/workflow.md`. The lean gate runs on each step commit. The full gate runs once before each merge into `main`.
 
 - A builder's own checks: the test files it added or changed (`npm run test:app -- test/<file>`, or `nice -n 10 node --test --test-concurrency=1 engine/test/<file>.test.ts`), plus `npm run typecheck` and `npm run lint`.
 - Run `npm run health:save` only after a cleanup lowers the count.
 
-A cloud session has no `~/.claude/`, so the playbook and the global skills (`roadmap`, `local-qwen`, project cycle) are not there. Do not guess their steps. Follow AGENTS.md (owner answers, decisions, the end of a turn) and the roadmap, and ask the owner for the rest.
+The playbook and the roadmap, project-cycle and local-qwen skills live in this repo. Qwen runs through jelly on the home server only; a cloud session starts a Remote Control session for it.
 
 ## Low CPU (the owner's machine runs hot)
 
@@ -50,7 +50,7 @@ The npm scripts already run at low priority (`nice -n 10`) with few workers: eng
 
 ## Roadmap
 
-Facts for the global `roadmap` skill:
+Facts for the `roadmap` skill:
 
 - The map also has a "V2" section in place of "Later".
 - After a server change, restart it: `launchctl kickstart -k gui/$(id -u)/com.brain.serve`.

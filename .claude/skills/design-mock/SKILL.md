@@ -5,7 +5,7 @@ description: "Proposes a UX or UI change in brain-engine as Storybook mock stori
 
 # Design mock
 
-The rules for every mock are in `~/.claude/playbook/mocks.md`: when a mock is needed, labels (`A1`, `A2`), one interactive mock with all states, how many options, hand-off and feedback. Read it first. This skill adds only the brain-engine facts.
+The rules for every mock are in `.claude/playbook/mocks.md`: when a mock is needed, labels (`A1`, `A2`), one interactive mock with all states, how many options, hand-off and feedback. Read it first. This skill adds only the brain-engine facts.
 
 ## Steps
 
