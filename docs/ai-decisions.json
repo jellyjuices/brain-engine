@@ -1242,6 +1242,43 @@
       "rank": "low",
       "told_owner": true,
       "links": ["ops/scripts/size-check.mjs", ".claude/rules/web.md", ".claude/rules/brain-cli.md"]
+    },
+    {
+      "id": 106,
+      "date": "2026-12-14",
+      "by": "Claude Opus (Voice audio lead)",
+      "area": "Voice",
+      "decision": "The owner approved the mocks Mocks/Voice audio A1 (recording view in the Add panel) and A2 (entry page with the player first) on 2026-12-14. The Voice audio track goes to build.",
+      "why": "The owner said: Voice track is approved, get a project-cycle and Qwen agents on it.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": [
+        "docs/roadmap/voice-audio.md",
+        "docs/intent/voice.md",
+        "app/src/mocks/voice-audio.stories.tsx"
+      ]
+    },
+    {
+      "id": 107,
+      "date": "2026-12-14",
+      "by": "Claude Opus (Voice audio lead)",
+      "area": "Voice",
+      "decision": "Recordings live in the brain's git at journal/audio/<entry file name>.webm, as decision 103 proposed. ASSUMPTION: the owner has not answered owner task Z's place question; this is the recommended default, chosen so the build can start. Easy to move later with a migrate step.",
+      "why": "The build cannot start without a place. Git is the brain's backup, so the recording gets the same backup as its note with no new setup.",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["docs/roadmap/voice-audio.md", "docs/intent/voice.md"]
+    },
+    {
+      "id": 108,
+      "date": "2026-12-14",
+      "by": "Claude Opus (Voice audio lead)",
+      "area": "Voice",
+      "decision": "The app sends a recording with POST /api/journal/audio?client_id=<id> after its journal add, as its own outbox item. GET /api/journal/audio?path= gives the recording as base64 in JSON. The file keeps the type the device made (webm, m4a or ogg).",
+      "why": "The client id exists before the entry does, so the offline outbox can send the recording right after its entry. The server sends only JSON today, and the app needs a Blob anyway because the token cannot go in an audio src.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/voice-spec.md", "docs/roadmap/voice-audio.md"]
     }
   ]
 }

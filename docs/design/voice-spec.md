@@ -1,6 +1,6 @@
 # Voice in the Add panel
 
-From the mock `Mocks/Voice`, story A1 (owner approved 2026-12-09). Intent: [voice.md](../intent/voice.md). Track: [W7](../roadmap/voice.md).
+From the mock `Mocks/Voice`, story A1 (owner approved 2026-12-09). Intent: [voice.md](../intent/voice.md). Track: W7 (landed).
 
 ## Where it shows
 
@@ -25,16 +25,28 @@ From the mock `Mocks/Voice`, story A1 (owner approved 2026-12-09). Intent: [voic
 - Inbox shows a waiting row, "Spoken journal entry", until it is sent.
 - Once online, the outbox sends the wav, then adds the text as a journal entry for the day it was recorded. It shows in Inbox as a journal entry the owner can open.
 
+## Keep the recording
+
+From the mocks `Mocks/Voice audio` A1 and A2 (owner approved 2026-12-14). Track: [VA](../roadmap/voice-audio.md). Place: decision 107.
+
+- **Recording view (A1).** While recording, the Add panel shows a sound line from the mic, a flashing red dot and the time. Pause and Done take the place of the format tools. Pause stops the time and the line; tap again to go on. Done stops, makes the text, and puts a chip for the recording above the tools. The chip has a delete button. Add saves the text and the recording.
+- **What is kept.** The file the device made, in its own type (`audio/webm`, `audio/mp4` or `audio/ogg`). The wav copy goes only to `/api/voice` and is not kept.
+- **Save.** After the journal add, `POST /api/journal/audio?client_id=<the add's client_id>` with the recording as the raw body and its type as `Content-Type`. The server finds the entry by its client id, writes `journal/audio/<entry file name>.<webm|m4a|ogg>`, and sets `audio: journal/audio/<name>.<ext>` in the entry's frontmatter. Same limit as `/api/voice` (25 MB). No entry for that id: 404. Sending again overwrites.
+- **Read.** `GET /api/journal/audio?path=journal/<file>.md` gives `{ type, audio }`, with `audio` in base64. The app turns it into a Blob and an object URL for the player. No `audio:` or no file: 404.
+- **Outbox.** The upload is its own outbox item, kind `voice-audio`, queued right after the journal add, so it sends after its entry. The offline voice item also keeps the recording, and sends it after it adds the entry.
+- **Entry page (A2).** A journal entry with `audio:` shows the player first (play, the fill, the time), then the text as the note body.
+- Both routes are `mcp: false`.
+
 ## Words
 
 All in `app/src/content/voice.ts`.
 
-| When | Words |
-| --- | --- |
-| Mic button | Speak, Stop |
-| Text box while recording / making text | Speak now, Making text |
-| Mic denied | The mic is off for this app. Allow it in your device settings to speak. |
-| Server fails | Could not make text from that recording. Try again or type it. |
-| No words heard | No words came through. Try again closer to the mic. |
-| Kept offline | Recording kept. Its text goes to your journal once you are online. |
-| Inbox waiting row | Spoken journal entry |
+| When                                   | Words                                                                   |
+| -------------------------------------- | ----------------------------------------------------------------------- |
+| Mic button                             | Speak, Stop                                                             |
+| Text box while recording / making text | Speak now, Making text                                                  |
+| Mic denied                             | The mic is off for this app. Allow it in your device settings to speak. |
+| Server fails                           | Could not make text from that recording. Try again or type it.          |
+| No words heard                         | No words came through. Try again closer to the mic.                     |
+| Kept offline                           | Recording kept. Its text goes to your journal once you are online.      |
+| Inbox waiting row                      | Spoken journal entry                                                    |
