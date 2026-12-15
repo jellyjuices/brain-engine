@@ -69,26 +69,16 @@ export async function queueVoiceAudio(
 
 async function sendKeptVoice(item: OutboxItem): Promise<ApiResult> {
   const payload = item.payload as VoicePayload;
-  const { audio, date, original } = payload;
-  if (original) {
-    const said = await sendVoice(new Blob([base64ToBytes(audio)], { type: WAV_TYPE }));
-    if (!said.ok) return said;
-    const text = spokenText(said.data);
-    if (!text) return said;
-    const journal = await api("/api/journal", {
-      body: { title: "", text, date, client_id: item.id },
-    });
-    if (!journal.ok) return journal;
-    return sendRecording(
-      item.id,
-      new Blob([base64ToBytes(original)], { type: payload.originalType! }),
-    );
-  }
+  const { audio, date, original, originalType = "" } = payload;
   const said = await sendVoice(new Blob([base64ToBytes(audio)], { type: WAV_TYPE }));
   if (!said.ok) return said;
   const text = spokenText(said.data);
   if (!text) return said;
-  return api("/api/journal", { body: { title: "", text, date, client_id: item.id } });
+  const journal = await api("/api/journal", {
+    body: { title: "", text, date, client_id: item.id },
+  });
+  if (!journal.ok || !original) return journal;
+  return sendRecording(item.id, new Blob([base64ToBytes(original)], { type: originalType }));
 }
 
 async function sendVoiceAudio(item: OutboxItem): Promise<ApiResult> {

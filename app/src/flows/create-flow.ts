@@ -62,9 +62,7 @@ export async function saveJournal(p: JournalPayload, recording?: Blob): Promise<
   return saveWithCare(
     async () => {
       const item = await queueJournal(p);
-      if (recording) {
-        queueVoiceAudio(item.id, recording);
-      }
+      if (recording) await queueVoiceAudio(item.id, recording);
       return item;
     },
     copy.toast.journalSaved(niceDate(p.date)),
