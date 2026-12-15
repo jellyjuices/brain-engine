@@ -3,6 +3,7 @@ export interface Recording {
   pause: () => void;
   resume: () => void;
   level: () => number;
+  swing: () => number;
   type: string;
 }
 
@@ -35,6 +36,18 @@ export async function startRecording(): Promise<Recording> {
     for (const v of data) sum += ((v - 128) / 128) ** 2;
     return Math.min(1, Math.sqrt(sum / data.length) * 4);
   }
+  function swing(): number {
+    if (typeof AudioContext === "undefined") return 0;
+    if (state !== "recording") return 0;
+    if (!analyser) return 0;
+    analyser.getByteTimeDomainData(data);
+    let strongest = 0;
+    for (const v of data) {
+      const sample = (v - 128) / 128;
+      if (Math.abs(sample) > Math.abs(strongest)) strongest = sample;
+    }
+    return Math.max(-1, Math.min(1, strongest * 4));
+  }
   function pause() {
     if (state !== "recording") return;
     if (typeof recorder.pause === "function") recorder.pause();
@@ -59,5 +72,5 @@ export async function startRecording(): Promise<Recording> {
       recorder.stop();
     });
   }
-  return { stop, pause, resume, level, type: recorder.mimeType };
+  return { stop, pause, resume, level, swing, type: recorder.mimeType };
 }
