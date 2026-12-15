@@ -1,3 +1,77 @@
+.recordArea {
+  --record-tools: calc(var(--size-control) + var(--space-sm) * 2 + var(--space-md));
+  position: absolute;
+  inset-inline: calc((var(--add-blob-w) - 100vw) / 2 + var(--space-xl));
+  inset-block: 24% calc(20% + var(--layout-tabbar) / 2 + var(--record-tools));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-md);
+  color: var(--text-on-accent);
+}
+
+.recordState {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  font-size: var(--font-size-body-lg);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--text-danger);
+  animation: blink 1.2s steps(2, jump-none) infinite;
+}
+
+.isPaused .dot {
+  animation: none;
+  opacity: 0.4;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+}
+
+.waveFill {
+  flex: 1;
+  min-height: 0;
+}
+
+.recordTools {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--space-sm);
+}
+
+.pauseButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--size-control);
+  padding: 0 var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--background-accent) 14%, var(--background-secondary));
+  color: var(--text-accent);
+  font: inherit;
+  font-size: var(--font-size-body-md);
+  font-weight: 600;
+}
+
 .wave {
   --pill: var(--space-xs);
   --pill-gap: var(--space-2xs);
