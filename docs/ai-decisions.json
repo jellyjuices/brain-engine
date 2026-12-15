@@ -1400,6 +1400,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/roadmap/voice-audio.md"]
+    },
+    {
+      "id": 119,
+      "date": "2026-12-15",
+      "by": "Owner, written down by Claude Opus lead",
+      "area": "process",
+      "decision": "The owner approved: one branch named staging replaces the old local-builder staging branch. Every brief and every builder lands work there, with its worktree at brain-engine-worktrees/staging.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["AGENTS.md", ".claude/playbook/workflow.md", ".claude/skills/local-qwen/SKILL.md"]
     }
   ]
 }
