@@ -52,12 +52,18 @@ async function openPanel(kind: "Journal" | "To-do") {
 async function speak(server: FakeServer) {
   const opened = await openJournal(server);
   await opened.user.click(await screen.findByRole("button", { name: "Speak" }));
-  await opened.user.click(await screen.findByRole("button", { name: "Stop" }));
+  await opened.user.click(await screen.findByRole("button", { name: "Done" }));
   return opened;
 }
 
 function sentAudio(server: FakeServer) {
   return server.sent.filter((s) => s.path.startsWith("/api/journal/audio?client_id="));
+}
+
+async function saveButton() {
+  const save = await screen.findByRole("button", { name: "Save" });
+  await waitFor(() => expect(save).toBeEnabled());
+  return save;
 }
 
 async function kinds() {
@@ -102,15 +108,26 @@ describe("the mic in the Add panel", () => {
 describe("recording", () => {
   beforeEach(() => fakeMic());
 
-  it("shows the time, Pause and Stop in place of the format tools while it records", async () => {
+  it("shows the time, Pause and Done in place of the format tools while it records", async () => {
     const { user } = await openJournal(fakeServer());
     await user.click(await screen.findByRole("button", { name: "Speak" }));
+    await screen.findByRole("button", { name: "Done" });
     expect([
       screen.getByRole("status").textContent,
       screen.queryByRole("button", { name: "Pause" }) !== null,
-      screen.queryByRole("button", { name: "Stop" }) !== null,
+      screen.queryByRole("button", { name: "Stop" }),
       screen.queryByRole("button", { name: "Bold" }),
-    ]).toEqual(["0:00", true, true, null]);
+    ]).toEqual(["0:00", true, null, null]);
+  });
+
+  it("Done puts the text in the box and the main button says Save again", async () => {
+    const server = fakeServer();
+    const { box } = await speak(server);
+    await waitFor(() => expect(editableText(box)).toBe(SAID));
+    expect([
+      screen.queryByRole("button", { name: "Save" }) !== null,
+      screen.queryByRole("button", { name: "Done" }),
+    ]).toEqual([true, null]);
   });
 
   it("Pause holds the time and the button says Continue", async () => {
@@ -134,7 +151,7 @@ describe("recording", () => {
     ]).toEqual(["0:00", true]);
   });
 
-  it("shows a chip for the recording after Stop", async () => {
+  it("shows a chip for the recording after Done", async () => {
     const server = fakeServer();
     const { box } = await speak(server);
     await waitFor(() => expect(editableText(box)).toBe(SAID));
@@ -152,12 +169,12 @@ describe("recording", () => {
     const server = fakeServer();
     const { user } = await speak(server);
     await user.click(await screen.findByRole("button", { name: "Delete the recording" }));
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(await saveButton());
     await waitFor(async () => expect(await kinds()).toContain("draft-drop"));
     expect(journalPaths(server)).toEqual(["/api/journal"]);
   });
 
-  it("puts the text in the box after Stop and saves nothing", async () => {
+  it("puts the text in the box after Done and saves nothing", async () => {
     const server = fakeServer();
     const { box } = await speak(server);
     await waitFor(() => expect(editableText(box)).toBe(SAID));
@@ -188,7 +205,7 @@ describe("recording", () => {
     const server = fakeServer();
     const { user, box } = await speak(server);
     await waitFor(() => expect(editableText(box)).toBe(SAID));
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(await saveButton());
     await waitFor(async () => expect(await kinds()).toContain("draft-drop"));
     expect([journalPaths(server), sentAudio(server)[0]?.type]).toEqual([
       ["/api/journal", "/api/journal/audio"],
@@ -200,7 +217,7 @@ describe("recording", () => {
     const server = fakeServer();
     const { user, box } = await openJournal(server);
     typeInto(box, "Walked home with Mika");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(await saveButton());
     await waitFor(async () => expect(await kinds()).toContain("draft-drop"));
     expect(journalPaths(server)).toEqual(["/api/journal"]);
   });

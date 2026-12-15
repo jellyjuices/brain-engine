@@ -1,4 +1,10 @@
-import { useImperativeHandle, type Ref, type RefObject } from "react";
+import {
+  useEffect,
+  useImperativeHandle,
+  type MutableRefObject,
+  type Ref,
+  type RefObject,
+} from "react";
 import { createPortal } from "react-dom";
 import { AddInput } from "@/components/add-input/add-input.tsx";
 import { RecordArea } from "@/components/voice-recorder/record-area.tsx";
@@ -47,6 +53,8 @@ export function AddEditor({
   onDraft,
   onToggleFull,
   onSubmit,
+  onVoice,
+  finishVoiceRef,
 }: {
   box: RefObject<HTMLDivElement | null>;
   reader: Ref<() => EditorSaved>;
@@ -61,12 +69,21 @@ export function AddEditor({
   onDraft: (draft: AddDraft | null) => void;
   onToggleFull: () => void;
   onSubmit: () => void;
+  onVoice: (step: VoiceState) => void;
+  finishVoiceRef: MutableRefObject<() => void>;
 }) {
   const words = useAddBox(box, kind, initial, onSubmit, restored, onDraft);
   const { mentions, when } = words;
   const { home, setHome, shown } = useAddHomes(kind, words.text);
   const priority = useAddPriority(when.close);
   const speech = useVoice(voice, (said) => words.insert({ text: said }));
+  useEffect(() => {
+    finishVoiceRef.current = speech.toggle;
+  });
+  useEffect(() => {
+    onVoice(speech.state);
+    return () => onVoice("rest");
+  }, [speech.state, onVoice]);
   useImperativeHandle(reader, () => () => ({
     ...words.saved(),
     home,
@@ -111,10 +128,7 @@ export function AddEditor({
   const step = recordStep(speech.state);
   const tools =
     step === "recording" || step === "paused" ? (
-      <>
-        <RecordTools paused={step === "paused"} onPause={speech.pause} />
-        <VoiceButton voice={speech} />
-      </>
+      <RecordTools paused={step === "paused"} onPause={speech.pause} />
     ) : (
       bar
     );

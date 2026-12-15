@@ -5,9 +5,11 @@ import clsx from "clsx";
 import { KindIcon } from "@/components/kind-icon/kind-icon.tsx";
 import { AddSurface } from "./add-surface.tsx";
 import { useAddPanel, type Mode } from "./use-add-panel.ts";
+import type { VoiceState } from "./use-voice.ts";
 import { copy } from "@/content/index.ts";
 
-function mainLabel(mode: Mode, editing: boolean) {
+function mainLabel(mode: Mode, editing: boolean, voiceStep: VoiceState) {
+  if (voiceStep === "recording" || voiceStep === "paused") return copy.voice.done;
   if (editing) return copy.common.save;
   return mode === "open" ? copy.common.close : copy.nav.add;
 }
@@ -42,7 +44,8 @@ export function AddPanel({ layout = "tab" }: { layout?: "tab" | "rail" }) {
       <button
         type="button"
         className={styles.addMain}
-        aria-label={mainLabel(mode, editing)}
+        aria-label={mainLabel(mode, editing, panel.voiceStep)}
+        disabled={panel.voiceStep === "working"}
         aria-expanded={!isClosed}
         aria-busy={busy || undefined}
         onClick={panel.main}
