@@ -39,5 +39,5 @@ Step <id> review fixes, in the <repo> repo. Your step <id> work is on this branc
 
 <the same house rules as the first brief>.
 
-Before you stop, run `<format command>` on the files you changed, then `<lean gate command>`.
+Before you stop, run `<format command>` on the files you changed, then `<quick gate command>`.
 ```

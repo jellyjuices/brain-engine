@@ -45,17 +45,18 @@ Do not repeat in a repo what `~/.claude/CLAUDE.md` or this playbook says. Except
 
 ## Gates
 
-Every repo has two gate levels. Each gate script runs every step, then fails at the end if any failed.
+Every repo has three gate levels. Each gate script runs every step, then fails at the end if any failed.
 
-| Level | Standard name        | Runs                                                                          | When                                |
-| ----- | -------------------- | ----------------------------------------------------------------------------- | ----------------------------------- |
-| Lean  | `npm run gates`      | typecheck, lint, format check, size, `audit` (fallow on changed files), tests | Each step commit                    |
-| Full  | `npm run gates:full` | lean, plus `health`, build, and `privacy` if the repo needs it                | Once, before each merge into `main` |
+| Level | Standard name         | Runs                                                                                  | When                                     |
+| ----- | --------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Quick | `npm run gates:quick` | format, lint, typecheck, size and related tests, on the files changed since `staging` | Each step commit, by the builder         |
+| Lean  | `npm run gates`       | typecheck, lint, format check, size, `audit` (fallow on changed files), tests         | Once on `staging`, after a step joins it |
+| Full  | `npm run gates:full`  | lean, plus `health`, build, and `privacy` if the repo needs it                        | Once, before each merge into `main`      |
 
-- `.claude/CLAUDE.md` names the repo's two commands. Older repos keep their names (jelly-agent: `gates:short` and `gates`) and say so.
+- `.claude/CLAUDE.md` names the repo's gate commands. A repo with no `gates:quick` yet keeps the old rule below. Older repos keep their names (jelly-agent: `gates:short` and `gates`) and say so.
 - `size` fails on any source file over 200 lines. Never raise the limit.
 - `health` runs fallow against baselines in `scripts/fallow-baselines/`. Older repos keep `ops/` until they move. `health:save` writes them. Script text: `~/.claude/skills/project-start/references/scaffold.md`.
-- Builders run only what they touched: their test files, typecheck and lint. They never run either gate script.
+- Builders run only `gates:quick`. With no `gates:quick`, they run their test files, typecheck and lint. They never run `gates` or `gates:full`.
 - A git pre-push hook runs the lean gate.
 
 ### Low CPU

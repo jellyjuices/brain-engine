@@ -1,6 +1,6 @@
 # Step brief
 
-The brief for `jelly task <preset> <brief>`. Save it as `~/.jelly/briefs/<repo>/<id>.md`, never in the repo. The repo's lean gate is in its `.claude/CLAUDE.md`. Field rules: `~/Git/jelly-agent/docs/design/brief.md`. Size, preset and limits: `~/Git/jelly-agent/docs/design/presets.md`.
+The brief for `jelly task <preset> <brief>`. Save it as `~/.jelly/briefs/<repo>/<id>.md`, never in the repo. The repo's quick gate (for builders) is in its `.claude/CLAUDE.md`. Field rules: `~/Git/jelly-agent/docs/design/brief.md`. Size, preset and limits: `~/Git/jelly-agent/docs/design/presets.md`.
 
 ## How to fill it
 
@@ -30,7 +30,7 @@ size: <small|medium>
 time_limit: <minutes for this size and speed, from limits.task>
 steps: <steps for this size and speed, from limits.task>
 checks:
-  - <lean gate command, such as npm run gates>
+  - <quick gate command, such as npm run gates:quick>
   - <the test file this step adds: node --test path/to/new.test.ts>
   - "<a keep check for each function, export or command the step must not break>"
   - "<a grep check for a Done when line, quoted>"
@@ -68,5 +68,5 @@ Copy the style of this test. Reuse `<fake or fixture>` from `<file>`.
 
 <the house rules that apply to these files, one short sentence each>. Change only these files: <list>. Create no other file.
 
-Before you stop, run `<format command>` on the files you changed, then `<lean gate command>`.
+Before you stop, run `<format command>` on the files you changed, then `<quick gate command>`.
 ````
