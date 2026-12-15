@@ -17,7 +17,7 @@
 
 **Limits:** no new note kind. Find, Sort and the helper read the text only. A Hex dictation keeps no audio.
 
-**Now:** VA2 and VA4a are on `jelly/staging`. The wave is now a pill wave (mock updated 2026-12-14). VA3a is rebriefed as `va3a-pill-wave`; VA1 gets `va1-fix`; VA3b, VA4b1, VA4b2 and VA5 are rebriefed to the final A1 and queued on Qwen 2026-12-15. Land them from `jelly/staging`, compare each screen to its mock, then VA6.
+**Now:** VA2 and VA4a are on `staging`. The wave is now a pill wave (mock updated 2026-12-14). VA3a is rebriefed as `va3a-pill-wave`; VA1 gets `va1-fix`; VA3b, VA4b1, VA4b2 and VA5 are rebriefed to the final A1 and queued on Qwen 2026-12-15. Land them from `staging`, compare each screen to its mock, then VA6.
 
 | #     | Step                                                                                                                    | Size   | Needs       |
 | ----- | ----------------------------------------------------------------------------------------------------------------------- | ------ | ----------- |

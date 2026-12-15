@@ -12,9 +12,9 @@ Qwen builds. Claude writes the brief, starts the run, reviews and lands. Claude 
 1. Size each step by `~/Git/jelly-agent/docs/design/presets.md`. It says which preset does which job and how to count a step's size. Split anything bigger than Medium into smaller Qwen steps.
 2. Write every brief of the phase in one turn. Use [references/brief.md](references/brief.md) for a step and [references/fix-brief.md](references/fix-brief.md) for review fixes.
 3. Save each brief outside the target repo, at an absolute path. The repo's lean gate is in its `.claude/CLAUDE.md`.
-4. Every brief sets `base: jelly/staging` and `into: jelly/staging`. A step that needs another step also sets `needs: [<id>]`. Set `needs` only when the step reads or changes code that the other step adds. Never chain steps only to set their order: one failed step ends every step after it unrun (2026-12-13: 2 failed steps ended 8 more). Name only a step that is in the queue now. A need on a step that Claude built or that joined before the ticket was made is never met, and the whole chain after it ends unrun (2026-12-10: N2 was built by Claude, so N3 to N7b never ran). Bring that step into `jelly/staging` and leave it out of `needs`. The queue holds it until the steps it needs are joined. Send the whole phase at once: do not wait for a batch to land before you send the next steps.
+4. Every brief sets `base: staging` and `into: staging`. A step that needs another step also sets `needs: [<id>]`. Set `needs` only when the step reads or changes code that the other step adds. Never chain steps only to set their order: one failed step ends every step after it unrun (2026-12-13: 2 failed steps ended 8 more). Name only a step that is in the queue now. A need on a step that Claude built or that joined before the ticket was made is never met, and the whole chain after it ends unrun (2026-12-10: N2 was built by Claude, so N3 to N7b never ran). Bring that step into `staging` and leave it out of `needs`. The queue holds it until the steps it needs are joined. Send the whole phase at once: do not wait for a batch to land before you send the next steps.
 5. Run `jelly brief check <brief>` on each brief before its run. Fix each brief that it refuses.
-6. Before you queue, bring the repo's `main` into `jelly/staging` when `main` has a gate or test fix that staging lacks. A task runs the gate of its base, so a flaky test on staging fails every task.
+6. Before you queue, bring the repo's `main` into `staging` when `main` has a gate or test fix that staging lacks. A task runs the gate of its base, so a flaky test on staging fails every task.
 
 ## Start
 
@@ -24,7 +24,7 @@ Qwen builds. Claude writes the brief, starts the run, reviews and lands. Claude 
 4. Run `jelly --json` once. Check that each step is in the queue. It also shows the `needs` of each ticket that waits.
 5. Tell the user, then end the chat. Do not poll.
 
-jelly does the rest with no chat. It joins each passed task into `jelly/staging`, runs the checks again, and removes the task's worktree and branch. It stops the queue and tells the owner for the stop list.
+jelly does the rest with no chat. It joins each passed task into `staging`, runs the checks again, and removes the task's worktree and branch. It stops the queue and tells the owner for the stop list.
 
 ## Plan the night
 
