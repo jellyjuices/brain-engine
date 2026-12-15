@@ -2,6 +2,7 @@ import styles from "./view-tabs.module.css";
 import { Tabs } from "radix-ui";
 import type { ReactNode } from "react";
 import { useTabIndicator } from "./use-tab-indicator.ts";
+import { OWN_SWIPE } from "@/hooks/use-tab-swipe.ts";
 
 export type View = { value: string; label: string; disabled?: boolean };
 
@@ -17,7 +18,7 @@ export const ViewTabs = ({ views, value, onValueChange, label, renderPanel }: Vi
   const { list: listRef, box } = useTabIndicator(value);
   return (
     <Tabs.Root value={value} onValueChange={onValueChange} activationMode="manual">
-      <Tabs.List ref={listRef} className={styles.list} aria-label={label}>
+      <Tabs.List ref={listRef} className={styles.list} aria-label={label} {...OWN_SWIPE}>
         <span
           className={styles.pill}
           aria-hidden
