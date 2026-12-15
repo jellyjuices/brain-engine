@@ -4,6 +4,27 @@ import { startRecording } from "@/lib/platform/recorder.ts";
 
 afterEach(() => vi.unstubAllGlobals());
 
+function stubAnalyser(sample: number) {
+  vi.stubGlobal(
+    "AudioContext",
+    class {
+      createAnalyser() {
+        return {
+          fftSize: 0,
+          getByteTimeDomainData(data: Uint8Array) {
+            data.fill(128);
+            data[7] = sample;
+          },
+        };
+      }
+      createMediaStreamSource() {
+        return { connect() {} };
+      }
+      close() {}
+    },
+  );
+}
+
 describe("a recording", () => {
   it("has type audio/webm", async () => {
     fakeMic();
@@ -24,6 +45,24 @@ describe("a recording", () => {
     vi.stubGlobal("AudioContext", undefined as unknown as typeof AudioContext);
     const rec = await startRecording();
     expect(rec.level()).toBe(0);
+  });
+
+  it("gives 0 swing with no AudioContext", async () => {
+    vi.unstubAllGlobals();
+    fakeMic();
+    vi.stubGlobal("AudioContext", undefined as unknown as typeof AudioContext);
+    const rec = await startRecording();
+    expect(rec.swing()).toBe(0);
+  });
+
+  it.each([
+    [120, -0.25],
+    [136, 0.25],
+  ])("gives the signed strongest sample when one sample is %i", async (sample, swing) => {
+    fakeMic();
+    stubAnalyser(sample);
+    const rec = await startRecording();
+    expect(rec.swing()).toBe(swing);
   });
 
   it("stops the mic when it stops", async () => {
