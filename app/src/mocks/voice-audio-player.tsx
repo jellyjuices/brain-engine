@@ -3,8 +3,8 @@ import { PauseIcon, PlayIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { VOICE_WORDS } from "./voice-audio-data.ts";
-import { clock, stillWave } from "./voice-audio-levels.ts";
-import { SoundWave } from "./voice-audio-wave.tsx";
+import { clock, stillWave } from "@/components/voice-recorder/levels.ts";
+import { SoundWave } from "@/components/voice-recorder/sound-wave.tsx";
 
 const SHAPE = stillWave(0.9, 400);
 const HEIGHT = "2.5rem";

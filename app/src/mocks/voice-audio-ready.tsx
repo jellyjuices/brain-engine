@@ -17,7 +17,8 @@ import { AddToolbarButton } from "@/components/add-panel/add-toolbar-button.tsx"
 import { Chip } from "@/components/chip/chip.tsx";
 import { copy } from "@/content/index.ts";
 import { SPOKEN, VOICE_WORDS } from "./voice-audio-data.ts";
-import { clock, useSeconds } from "./voice-audio-levels.ts";
+import { clock } from "@/components/voice-recorder/levels.ts";
+import { useSeconds } from "./voice-audio-levels.ts";
 import { useState } from "react";
 
 const TOOLS = [

@@ -65,62 +65,77 @@ function cleanTags(tags: unknown): string[] {
     : [];
 }
 
-export async function addToInbox(env: Env, request: Request): Promise<Response> {
-  const declared = Number(request.headers.get("Content-Length") ?? 0);
-  if (declared > MAX_BODY_BYTES) return jsonError("That capture is too big (64 KB at most)", 413);
-  const raw = await request.text();
-  if (byteLength(raw) > MAX_BODY_BYTES)
-    return jsonError("That capture is too big (64 KB at most)", 413);
+type Capture = {
+  client_id: string;
+  text: string;
+  created_at: unknown;
+  tags: unknown;
+  into: string | null;
+  from: string | null;
+};
 
-  let body: {
-    client_id?: unknown;
-    text?: unknown;
-    created_at?: unknown;
-    tags?: unknown;
-    into?: unknown;
-    from?: unknown;
-  };
+const TOO_BIG = "That capture is too big (64 KB at most)";
+
+function badPath(value: unknown) {
+  return value !== undefined && value !== null && !validInto(value);
+}
+
+function pathOrNull(value: unknown) {
+  return typeof value === "string" ? value : null;
+}
+
+function readCapture(raw: string): Capture | Response {
+  let body: Record<string, unknown>;
   try {
     body = JSON.parse(raw);
   } catch {
     return jsonError("Send JSON", 400);
   }
-  if (typeof body.client_id !== "string" || !body.client_id)
-    return jsonError("client_id is required", 400);
-  if (typeof body.text !== "string" || !body.text.trim()) return jsonError("text is required", 400);
-
-  if (body.into !== undefined && body.into !== null && !validInto(body.into))
-    return jsonError("into must be a note path like areas/fitness.md", 400);
-  const into = typeof body.into === "string" ? body.into : null;
-
-  if (body.from !== undefined && body.from !== null && !validInto(body.from))
+  const { client_id, text } = body;
+  if (typeof client_id !== "string" || !client_id) return jsonError("client_id is required", 400);
+  if (typeof text !== "string" || !text.trim()) return jsonError("text is required", 400);
+  if (badPath(body.into)) return jsonError("into must be a note path like areas/fitness.md", 400);
+  if (badPath(body.from))
     return jsonError("from must be a note path like resources/roof-quote.md", 400);
-  const from = typeof body.from === "string" ? body.from : null;
+  return {
+    client_id,
+    text,
+    created_at: body.created_at,
+    tags: body.tags,
+    into: pathOrNull(body.into),
+    from: pathOrNull(body.from),
+  };
+}
 
-  const existing = await env.DB.prepare(
-    "SELECT client_id, received_at FROM inbox WHERE client_id = ?",
-  )
-    .bind(body.client_id)
+function rowOf(env: Env, clientId: string) {
+  return env.DB.prepare("SELECT client_id, received_at FROM inbox WHERE client_id = ?")
+    .bind(clientId)
     .first<Row>();
+}
+
+export async function addToInbox(env: Env, request: Request): Promise<Response> {
+  const declared = Number(request.headers.get("Content-Length") ?? 0);
+  if (declared > MAX_BODY_BYTES) return jsonError(TOO_BIG, 413);
+  const raw = await request.text();
+  if (byteLength(raw) > MAX_BODY_BYTES) return jsonError(TOO_BIG, 413);
+  const body = readCapture(raw);
+  if (body instanceof Response) return body;
+
+  const existing = await rowOf(env, body.client_id);
   if (existing) return result(existing, true);
 
   const receivedAt = Date.now();
   const createdAt =
     typeof body.created_at === "string" ? body.created_at : new Date(receivedAt).toISOString();
-  const clientId = body.client_id;
-  const text = body.text;
+  const tags = JSON.stringify(cleanTags(body.tags));
   await withNewColumns(env, () =>
     env.DB.prepare(
       "INSERT OR IGNORE INTO inbox (client_id, created_at, text, tags, received_at, into_path, from_path) VALUES (?, ?, ?, ?, ?, ?, ?)",
     )
-      .bind(clientId, createdAt, text, JSON.stringify(cleanTags(body.tags)), receivedAt, into, from)
+      .bind(body.client_id, createdAt, body.text, tags, receivedAt, body.into, body.from)
       .run(),
   );
-  const stored = await env.DB.prepare(
-    "SELECT client_id, received_at FROM inbox WHERE client_id = ?",
-  )
-    .bind(body.client_id)
-    .first<Row>();
+  const stored = await rowOf(env, body.client_id);
   return result(
     stored ?? { client_id: body.client_id, received_at: receivedAt },
     stored?.received_at !== receivedAt,

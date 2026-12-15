@@ -10,7 +10,7 @@ import { afterWrite, existingNote, safeNotePath } from "../server-context.ts";
 import { readAudio } from "./voice.ts";
 import type { Ctx } from "../server-context.ts";
 
-export const AUDIO_TYPES = {
+const AUDIO_TYPES = {
   "audio/webm": "webm",
   "audio/mp4": "m4a",
   "audio/ogg": "ogg",
