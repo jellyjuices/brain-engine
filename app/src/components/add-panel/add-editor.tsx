@@ -1,6 +1,8 @@
 import { useImperativeHandle, type Ref, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { AddInput } from "@/components/add-input/add-input.tsx";
+import { RecordArea } from "@/components/voice-recorder/record-area.tsx";
+import { RecordTools } from "@/components/voice-recorder/record-tools.tsx";
 import type { Suggestion } from "@/lib/notes/mention.ts";
 import { AddToolbar } from "./add-toolbar.tsx";
 import { AddExpandButton } from "./add-expand-button.tsx";
@@ -26,13 +28,10 @@ export interface EditorSaved extends Saved {
   recording?: Blob;
 }
 
-const VOICE_HINT: Record<VoiceState, string | undefined> = {
-  rest: undefined,
-  starting: undefined,
-  recording: copy.voice.listening,
-  paused: undefined,
-  working: copy.voice.working,
-};
+function recordStep(state: VoiceState) {
+  if (state === "recording" || state === "paused" || state === "working") return state;
+  return null;
+}
 
 export function AddEditor({
   box,
@@ -109,6 +108,16 @@ export function AddEditor({
       }
     />
   );
+  const step = recordStep(speech.state);
+  const tools =
+    step === "recording" || step === "paused" ? (
+      <>
+        <RecordTools paused={step === "paused"} onPause={speech.pause} />
+        <VoiceButton voice={speech} />
+      </>
+    ) : (
+      bar
+    );
 
   return (
     <>
@@ -127,7 +136,7 @@ export function AddEditor({
         ref={box}
         kind={kind}
         about={about}
-        hint={VOICE_HINT[speech.state]}
+        hint={step ? "" : undefined}
         full={full}
         {...words.events}
         onInput={(e) => {
@@ -135,7 +144,8 @@ export function AddEditor({
           words.events.onInput(e);
         }}
       />
-      {host && showBar && createPortal(bar, host)}
+      {step && <RecordArea step={step} seconds={speech.seconds} wave={speech.wave} />}
+      {host && showBar && createPortal(tools, host)}
     </>
   );
 }
