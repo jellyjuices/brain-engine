@@ -1,6 +1,6 @@
 import { NOTES_HEADING, SEP, sectionRange } from "@shared/line/index.ts";
 
-const FILED = /^- (\d{4}-\d{2}-\d{2})( \u00b7 .+)$/u;
+const FILED = /^- (\d{4}-\d{2}-\d{2})( · .+)$/u;
 
 export interface FiledLine {
   line: string;
@@ -14,7 +14,10 @@ function describe(line: string): FiledLine | undefined {
   const rest = match[2]!.slice(SEP.length);
   const parts = rest.split(SEP);
   const head = parts[0];
-  if (head === "feeling" || head === "open" || /^done \d{4}-\d{2}-\d{2}$/.test(head)) {
+  if (
+    head !== undefined &&
+    (head === "feeling" || head === "open" || /^done \d{4}-\d{2}-\d{2}$/.test(head))
+  ) {
     parts.shift();
   }
   return { line, date: match[1]!, text: parts.join(SEP) };

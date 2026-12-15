@@ -1,6 +1,5 @@
-import { type StoredNote } from "@/lib/notes/model.ts";
-import { openLinesIn, type OpenLine } from "@shared/line/index.ts";
-import { niceDate } from "@/lib/notes/model.ts";
+import { niceDate, type StoredNote } from "@/lib/notes/model.ts";
+import { openLinesIn } from "@shared/line/index.ts";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { List } from "@/components/list/list.tsx";
 import { TimelineEntry } from "@/components/timeline-entry/timeline-entry.tsx";

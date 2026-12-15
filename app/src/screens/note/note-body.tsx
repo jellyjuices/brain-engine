@@ -3,14 +3,19 @@ import type { MouseEvent } from "react";
 import { Markdown } from "@/components/markdown/markdown.tsx";
 import { FiledLineRow } from "@/components/todo-row/filed-line-row.tsx";
 import { TodoRefRow } from "@/components/todo-row/todo-ref-row.tsx";
-import { fieldsOf, LOOPS_HEADING, NOTES_HEADING, parseTodoLine } from "@shared/line/index.ts";
+import {
+  fieldsOf,
+  LOOPS_HEADING,
+  NOTES_HEADING,
+  parseOpenLine,
+  parseTodoLine,
+} from "@shared/line/index.ts";
 import { deleteFiledLine } from "@/flows/line-flow.ts";
 import { filedLinesIn } from "@/lib/notes/filed-line.ts";
 import { withoutGoalSection } from "@/lib/notes/goals.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
 import type { ListItem } from "@/lib/notes/markdown.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
-import { parseOpenLine } from "@shared/line/index.ts";
 import { copy } from "@/content/index.ts";
 
 function isDropped(line: string) {

@@ -41,6 +41,8 @@ function posted(path: string) {
 }
 
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-13T10:00:00"));
   resetChanges();
   resetSyncState();
   registerWrites();
@@ -49,6 +51,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.useRealTimers();
   await userEvent.keyboard("{Escape}");
   cleanup();
   clearToasts();
@@ -67,11 +70,6 @@ function draw() {
 
 async function bodyNow() {
   return (await getNote(PATH))?.body;
-}
-
-async function tapUndo(user: ReturnType<typeof userEvent.setup>) {
-  const undo = await screen.findByRole("button", { name: /^Undo/u });
-  await waitFor(() => user.click(undo));
 }
 
 describe("Open questions on a note page", () => {
@@ -138,6 +136,7 @@ describe("Open questions on a note page", () => {
         <Toasts />
       </>,
     );
+    await screen.findByText("Good book.", { selector: "p" });
     expect(screen.queryByText(copy.line.openQuestions)).toBeNull();
   });
 });
