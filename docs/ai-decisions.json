@@ -1345,6 +1345,17 @@
         "docs/roadmap/engine.md",
         "app/src/components/live-input/use-live-text.ts"
       ]
+    },
+    {
+      "id": 114,
+      "date": "2026-12-15",
+      "by": "Claude Opus (fix-bug)",
+      "area": "worker",
+      "decision": "The Worker adds a missing new inbox column (from_path) itself when a query fails with no such column, then runs the query again.",
+      "why": "0.144.0 added from_path, but only ops/phone.sh added the column to the live D1. go-live.sh and npm run deploy did not, so every add and relay pull answered 500.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["worker/src/relay.ts", "worker/test/relay.test.ts"]
     }
   ]
 }
