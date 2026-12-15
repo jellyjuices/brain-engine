@@ -3,7 +3,7 @@ import type { EditorSaved } from "./add-editor.tsx";
 import { useHoldToPick } from "./use-hold-to-pick.ts";
 import { onAddRequest, takeAddRequest, type AddRequest } from "./add-request.ts";
 import { useAddPanelDraft } from "./use-add-panel-draft.ts";
-import type { VoiceState } from "./use-voice.ts";
+import { isRecording, type VoiceState } from "./use-voice.ts";
 import { useBackLayer } from "@/hooks/use-back-layer.ts";
 import { useEscape } from "@/hooks/use-escape.ts";
 import { keepCaretInView } from "@/lib/platform/caret.ts";
@@ -125,7 +125,7 @@ export function useAddPanel() {
   }
 
   function main() {
-    if (voiceStep === "recording" || voiceStep === "paused") return finishVoice.current();
+    if (isRecording(voiceStep)) return finishVoice.current();
     if (busy || hold.takeClick()) return;
     if (editing) void save();
     else if (mode === "open") close();

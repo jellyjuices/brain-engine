@@ -2,6 +2,7 @@ import {
   useEffect,
   useImperativeHandle,
   type MutableRefObject,
+  type ReactNode,
   type Ref,
   type RefObject,
 } from "react";
@@ -22,9 +23,9 @@ import { useAddBox } from "./use-add-box.ts";
 import { useAddHomes } from "./use-add-homes.ts";
 import { useAddPriority } from "./use-add-priority.ts";
 import type { AddKind, Saved } from "./use-add-text.ts";
-import { useVoice, type VoiceState } from "./use-voice.ts";
+import { isRecording, useVoice, type VoiceState } from "./use-voice.ts";
 import { VoiceButton } from "./voice-button.tsx";
-import { PRIORITY_ICON } from "@/lib/notes/priority.ts";
+import { PRIORITY_ICON, type PriorityPick } from "@/lib/notes/priority.ts";
 import type { Priority } from "@shared/line/index.ts";
 import { copy } from "@/content/index.ts";
 
@@ -34,9 +35,45 @@ export interface EditorSaved extends Saved {
   recording?: Blob;
 }
 
+type Speech = ReturnType<typeof useVoice>;
+
 function recordStep(state: VoiceState) {
-  if (state === "recording" || state === "paused" || state === "working") return state;
+  if (isRecording(state) || state === "working") return state;
   return null;
+}
+
+function voiceHint(speech: Speech) {
+  return recordStep(speech.state) ? "" : undefined;
+}
+
+function recordAreaFor(speech: Speech) {
+  const step = recordStep(speech.state);
+  if (!step) return null;
+  return <RecordArea step={step} seconds={speech.seconds} wave={speech.wave} />;
+}
+
+function savedExtras(kind: AddKind, priority: PriorityPick, audio: Blob | null) {
+  if (kind === "todo") return priority === "normal" ? {} : { priority };
+  return audio ? { recording: audio } : {};
+}
+
+function toolsFor(speech: Speech, bar: ReactNode) {
+  if (!isRecording(speech.state)) return bar;
+  return <RecordTools paused={speech.state === "paused"} onPause={speech.pause} />;
+}
+
+function useVoiceReport(
+  speech: Speech,
+  onVoice: (step: VoiceState) => void,
+  finishVoiceRef: MutableRefObject<() => void>,
+) {
+  useEffect(() => {
+    finishVoiceRef.current = speech.toggle;
+  });
+  useEffect(() => {
+    onVoice(speech.state);
+    return () => onVoice("rest");
+  }, [speech.state, onVoice]);
 }
 
 export function AddEditor({
@@ -77,18 +114,11 @@ export function AddEditor({
   const { home, setHome, shown } = useAddHomes(kind, words.text);
   const priority = useAddPriority(when.close);
   const speech = useVoice(voice, (said) => words.insert({ text: said }));
-  useEffect(() => {
-    finishVoiceRef.current = speech.toggle;
-  });
-  useEffect(() => {
-    onVoice(speech.state);
-    return () => onVoice("rest");
-  }, [speech.state, onVoice]);
+  useVoiceReport(speech, onVoice, finishVoiceRef);
   useImperativeHandle(reader, () => () => ({
     ...words.saved(),
     home,
-    ...(kind === "todo" && priority.value !== "normal" && { priority: priority.value }),
-    ...(kind === "journal" && speech.audio && { recording: speech.audio }),
+    ...savedExtras(kind, priority.value, speech.audio),
   }));
 
   const bar = (
@@ -125,13 +155,6 @@ export function AddEditor({
       }
     />
   );
-  const step = recordStep(speech.state);
-  const tools =
-    step === "recording" || step === "paused" ? (
-      <RecordTools paused={step === "paused"} onPause={speech.pause} />
-    ) : (
-      bar
-    );
 
   return (
     <>
@@ -150,7 +173,7 @@ export function AddEditor({
         ref={box}
         kind={kind}
         about={about}
-        hint={step ? "" : undefined}
+        hint={voiceHint(speech)}
         full={full}
         {...words.events}
         onInput={(e) => {
@@ -158,8 +181,8 @@ export function AddEditor({
           words.events.onInput(e);
         }}
       />
-      {step && <RecordArea step={step} seconds={speech.seconds} wave={speech.wave} />}
-      {host && showBar && createPortal(tools, host)}
+      {recordAreaFor(speech)}
+      {host && showBar && createPortal(toolsFor(speech, bar), host)}
     </>
   );
 }

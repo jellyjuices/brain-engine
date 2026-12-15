@@ -5,11 +5,11 @@ import clsx from "clsx";
 import { KindIcon } from "@/components/kind-icon/kind-icon.tsx";
 import { AddSurface } from "./add-surface.tsx";
 import { useAddPanel, type Mode } from "./use-add-panel.ts";
-import type { VoiceState } from "./use-voice.ts";
+import { isRecording, type VoiceState } from "./use-voice.ts";
 import { copy } from "@/content/index.ts";
 
 function mainLabel(mode: Mode, editing: boolean, voiceStep: VoiceState) {
-  if (voiceStep === "recording" || voiceStep === "paused") return copy.voice.done;
+  if (isRecording(voiceStep)) return copy.voice.done;
   if (editing) return copy.common.save;
   return mode === "open" ? copy.common.close : copy.nav.add;
 }
