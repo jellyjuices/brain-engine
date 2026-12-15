@@ -36,7 +36,7 @@ export function sendVoice(wav: Blob): Promise<ApiResult<{ text?: unknown }>> {
   return api<{ text?: unknown }>("/api/voice", { raw: wav });
 }
 
-export function sendRecording(clientId: string, recording: Blob): Promise<ApiResult> {
+function sendRecording(clientId: string, recording: Blob): Promise<ApiResult> {
   return api(`/api/journal/audio?client_id=${encodeURIComponent(clientId)}`, {
     raw: recording,
   });
