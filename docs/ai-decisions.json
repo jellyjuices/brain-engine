@@ -1422,6 +1422,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/roadmap/voice-audio.md", "docs/roadmap.md"]
+    },
+    {
+      "id": 121,
+      "date": "2026-12-15",
+      "by": "Owner, written down by Claude Opus lead",
+      "area": "voice-audio",
+      "decision": "The owner approved: after Done the main button reads Save, not Add. The owner also said a Claude builder fixes VA1 now and staging merges into main.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/design/voice-spec.md", "docs/roadmap/voice-audio.md"]
     }
   ]
 }
