@@ -6,14 +6,17 @@ The rules for this repo are in AGENTS.md, imported below. This file adds Claude 
 
 ## Gates
 
-Two gate scripts. Each runs every step, then fails at the end if any failed.
+Three gate scripts. Each runs every step, then fails at the end if any failed.
 
+- `npm run gates:quick` (agents): only the files changed since `staging` (or since a branch you name: `npm run gates:quick -- main`). Format and lint on those files, typecheck of the parts they touch, size, the app tests related to them and the changed engine or worker test files.
 - `npm run gates` (lean): typecheck, lint, format, size, `npm run audit` (fallow on the files changed since `main`) and every test.
 - `npm run gates:full`: the lean gates, plus `npm run health` (fallow on the whole repo against `ops/fallow/`), the privacy scan and the build. About 100 seconds of CPU.
 
-When to run each, how steps commit and merge, and what waits for the owner: `.claude/playbook/workflow.md`. The lean gate runs on each step commit. The full gate runs once before each merge into `main`.
+When to run each, how steps commit and merge, and what waits for the owner: `.claude/playbook/workflow.md`. Who runs which gate:
 
-- A builder's own checks: the test files it added or changed (`npm run test:app -- test/<file>`, or `nice -n 10 node --test --test-concurrency=1 engine/test/<file>.test.ts`), plus `npm run typecheck` and `npm run lint`.
+- A builder or agent on its own branch runs `npm run gates:quick`, once, before it commits. Never `npm run gates` or `gates:full`.
+- The lead runs `npm run gates` once on `staging`, after a branch joins it.
+- The lead runs `npm run gates:full` once, right before the merge into `main`. The pre-push hook runs it again on push.
 - Run `npm run health:save` only after a cleanup lowers the count.
 
 The playbook and the roadmap, project-cycle and local-qwen skills live in this repo. Qwen runs through jelly on the home server only; a cloud session starts a Remote Control session for it.

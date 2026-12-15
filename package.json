@@ -35,6 +35,7 @@
     "audit": "nice -n 10 fallow audit --quiet --threads 2 --base main",
     "health": "nice -n 10 fallow --quiet --threads 2 --fail-on-issues --baseline ops/fallow/dead-code.json --health-baseline ops/fallow/health.json --dupes-baseline ops/fallow/dupes.json",
     "health:save": "nice -n 10 fallow dead-code --quiet --threads 2 --save-baseline ops/fallow/dead-code.json; nice -n 10 fallow health --quiet --threads 2 --save-baseline ops/fallow/health.json; nice -n 10 fallow dupes --quiet --threads 2 --save-baseline ops/fallow/dupes.json; exit 0",
+    "gates:quick": "node ops/scripts/quick-gate.mjs",
     "gates": "f=0; npm run check || f=1; npm run audit || f=1; npm test || f=1; exit $f",
     "gates:full": "f=0; npm run gates || f=1; npm run health || f=1; npm run privacy || f=1; npm run build || f=1; exit $f",
     "worker:dev": "worker/write-config.sh && (cd worker && wrangler dev)",

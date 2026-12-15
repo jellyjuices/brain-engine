@@ -47,7 +47,7 @@ How work moves in every repo: from an idea to a merged, checked change. The `pro
 4. **Review** the diff yourself against the "Done when" lines. Passing gates are not enough. Start a reviewer agent for a large change or when the owner asks.
 5. **Fix.** A fix of a few lines with a clear cause: do it yourself. A larger fix: a short fix brief back to the same builder, in its checkout and branch.
 6. **Test for real** when the step touches processes, files or servers.
-7. **Commit** each step after the lean gate passes. Every builder commits on its own branch in a worktree: the local builder on `jelly/<id>`, a Claude builder on its own branch. Each passed step joins into `staging` (see "Staging branch" below). No builder commits on `main`.
+7. **Commit** each step after the quick gate passes. The lead runs the lean gate once on `staging` after a step joins it. Every builder commits on its own branch in a worktree: the local builder on `jelly/<id>`, a Claude builder on its own branch. Each passed step joins into `staging` (see "Staging branch" below). No builder commits on `main`.
 8. **Merge** `staging` into `main` when a track's batch is done. Only the `project-cycle` lead does this merge. Run the full gate once, right before the merge commit. Bump the version once per merge. A fix for a broken `main` merges at once. A repo rule that asks for the owner's yes wins: list the merge under "Open questions".
 9. **Update the roadmap.** Then run the health gate.
 
