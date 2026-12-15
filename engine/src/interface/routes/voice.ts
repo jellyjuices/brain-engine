@@ -10,7 +10,7 @@ export const MAX_AUDIO = 25 * 1024 * 1024;
 
 const TOO_BIG = "That recording is too big. The limit is 25 MB.";
 
-async function readAudio(req: IncomingMessage): Promise<Buffer> {
+export async function readAudio(req: IncomingMessage): Promise<Buffer> {
   if (Number(req.headers["content-length"] ?? 0) > MAX_AUDIO) throw new HttpError(413, TOO_BIG);
   const chunks: Buffer[] = [];
   let size = 0;
