@@ -5,6 +5,7 @@ import { isSubject } from "@/lib/notes/subject-card.ts";
 import { toast } from "@/components/toast/toast-store.ts";
 import { pickNote } from "@/components/picker-sheet/picker-sheet.tsx";
 import { queueFile, queueJournal, queueNoteEntry } from "@/lib/sync/writes.ts";
+import { queueVoiceAudio } from "@/lib/sync/voice.ts";
 import type { JournalPayload } from "@/lib/sync/write-payloads.ts";
 import { saveWithCare } from "./care-flow.ts";
 import { saveFlow } from "./save-flow.ts";
@@ -57,9 +58,13 @@ export async function readTextFile(file: File): Promise<string | null> {
   return file.text();
 }
 
-export function saveJournal(p: JournalPayload): Promise<boolean> {
+export async function saveJournal(p: JournalPayload, recording?: Blob): Promise<boolean> {
   return saveWithCare(
-    () => queueJournal(p),
+    async () => {
+      const item = await queueJournal(p);
+      if (recording) await queueVoiceAudio(item.id, recording);
+      return item;
+    },
     copy.toast.journalSaved(niceDate(p.date)),
     p.title,
     p.text,

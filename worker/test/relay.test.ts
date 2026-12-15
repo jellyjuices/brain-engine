@@ -214,3 +214,18 @@ test("inbox refuses a bad from path", async () => {
   );
   assert.equal(db.inbox.size, 0);
 });
+
+test("pending on an inbox table made before from_path adds the column and answers 200", async () => {
+  const { env, db } = makeEnv();
+  db.hasFromPath = false;
+  const res = await call(env, "/relay/pending", { headers: relayHeaders });
+  assert.deepEqual([res.status, await res.json(), db.hasFromPath], [200, { items: [] }, true]);
+});
+
+test("an add to an inbox table made before from_path is stored", async () => {
+  const { env, db } = makeEnv();
+  const cookie = await login(env);
+  db.hasFromPath = false;
+  const res = await capture(env, cookie, { client_id: "a", text: "Call the roofer" });
+  assert.deepEqual([res.status, db.inbox.get("a")?.text], [200, "Call the roofer"]);
+});

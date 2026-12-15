@@ -15,6 +15,7 @@ interface InboxRow {
 export class FakeD1 {
   attempts = new Map<string, Attempt>();
   inbox = new Map<string, InboxRow>();
+  hasFromPath = true;
 
   prepare(sql: string) {
     return new FakeStatement(this, sql.replace(/\s+/g, " ").trim(), []);
@@ -34,6 +35,11 @@ class FakeStatement {
 
   bind(...args: unknown[]) {
     return new FakeStatement(this.db, this.sql, args);
+  }
+
+  needColumns() {
+    if (this.sql.includes("from_path") && !this.sql.startsWith("ALTER") && !this.db.hasFromPath)
+      throw new Error("D1_ERROR: no such column: from_path: SQLITE_ERROR");
   }
 
   takeTry(): Attempt {
@@ -56,6 +62,7 @@ class FakeStatement {
   }
 
   async all<T>(): Promise<{ results: T[] }> {
+    this.needColumns();
     if (
       this.sql.startsWith(
         "SELECT client_id, created_at, text, tags, received_at, into_path, from_path FROM inbox ORDER BY received_at ASC",
@@ -77,7 +84,12 @@ class FakeStatement {
       string | null,
       string | null,
     ];
-    if (this.sql.startsWith("DELETE FROM login_attempts")) {
+    this.needColumns();
+    if (this.sql === "ALTER TABLE inbox ADD COLUMN from_path TEXT") {
+      if (this.db.hasFromPath)
+        throw new Error("D1_ERROR: duplicate column name: from_path: SQLITE_ERROR");
+      this.db.hasFromPath = true;
+    } else if (this.sql.startsWith("DELETE FROM login_attempts")) {
       this.db.attempts.delete(a);
       this.db.attempts.delete(b);
     } else if (this.sql.startsWith("INSERT OR IGNORE INTO inbox")) {

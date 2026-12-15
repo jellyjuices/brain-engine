@@ -8,12 +8,17 @@ import { Toasts } from "@/components/toast/toasts.tsx";
 import { editableText } from "@/lib/platform/editable.ts";
 import { clearStore } from "@/lib/storage/store.ts";
 import { list } from "@/lib/sync/outbox.ts";
+import { registerWrites } from "@/lib/sync/writes.ts";
 import { unlockTestVault } from "../../helpers.ts";
+import { typeInto } from "../../live-box.ts";
 import { SAID, fakeMic, fakeServer, headerOf, type FakeServer } from "../../voice-fakes.ts";
 
 vi.mock("@/lib/platform/router.ts", () => ({ go: vi.fn(), navigate: vi.fn() }));
 
-beforeAll(unlockTestVault);
+beforeAll(async () => {
+  await unlockTestVault();
+  registerWrites();
+});
 beforeEach(async () => {
   localStorage.clear();
   await clearStore();
@@ -47,8 +52,28 @@ async function openPanel(kind: "Journal" | "To-do") {
 async function speak(server: FakeServer) {
   const opened = await openJournal(server);
   await opened.user.click(await screen.findByRole("button", { name: "Speak" }));
-  await opened.user.click(await screen.findByRole("button", { name: "Stop" }));
+  await opened.user.click(await screen.findByRole("button", { name: "Done" }));
   return opened;
+}
+
+function sentAudio(server: FakeServer) {
+  return server.sent.filter((s) => s.path.startsWith("/api/journal/audio?client_id="));
+}
+
+async function saveButton() {
+  const save = await screen.findByRole("button", { name: "Save" });
+  await waitFor(() => expect(save).toBeEnabled());
+  return save;
+}
+
+async function kinds() {
+  return (await list()).map((item) => item.kind);
+}
+
+function journalPaths(server: FakeServer) {
+  return server.sent
+    .filter((s) => s.method === "POST" && s.path.startsWith("/api/journal"))
+    .map((s) => s.path.split("?")[0]);
 }
 
 describe("the mic in the Add panel", () => {
@@ -83,18 +108,73 @@ describe("the mic in the Add panel", () => {
 describe("recording", () => {
   beforeEach(() => fakeMic());
 
-  it("shows Stop, the timer chip and Speak now while it records", async () => {
-    const server = fakeServer();
-    const { user, box } = await openJournal(server);
+  it("shows the time, Pause and Done in place of the format tools while it records", async () => {
+    const { user } = await openJournal(fakeServer());
     await user.click(await screen.findByRole("button", { name: "Speak" }));
+    await screen.findByRole("button", { name: "Done" });
     expect([
-      screen.getByRole("button", { name: "Stop" }).getAttribute("aria-pressed"),
       screen.getByRole("status").textContent,
-      box.dataset.placeholder,
-    ]).toEqual(["true", "0:00", "Speak now"]);
+      screen.queryByRole("button", { name: "Pause" }) !== null,
+      screen.queryByRole("button", { name: "Stop" }),
+      screen.queryByRole("button", { name: "Bold" }),
+    ]).toEqual(["0:00", true, null, null]);
   });
 
-  it("puts the text in the box after Stop and saves nothing", async () => {
+  it("Done puts the text in the box and the main button says Save again", async () => {
+    const server = fakeServer();
+    const { box } = await speak(server);
+    await waitFor(() => expect(editableText(box)).toBe(SAID));
+    expect([
+      screen.queryByRole("button", { name: "Save" }) !== null,
+      screen.queryByRole("button", { name: "Done" }),
+    ]).toEqual([true, null]);
+  });
+
+  it("Pause holds the time and the button says Continue", async () => {
+    const { user } = await openJournal(fakeServer());
+    await user.click(await screen.findByRole("button", { name: "Speak" }));
+    await user.click(screen.getByRole("button", { name: "Pause" }));
+    expect([
+      screen.getByRole("status").textContent,
+      screen.queryByRole("button", { name: "Continue" }) !== null,
+    ]).toEqual(["0:00 · Paused", true]);
+  });
+
+  it("Continue goes back to recording", async () => {
+    const { user } = await openJournal(fakeServer());
+    await user.click(await screen.findByRole("button", { name: "Speak" }));
+    await user.click(screen.getByRole("button", { name: "Pause" }));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect([
+      screen.getByRole("status").textContent,
+      screen.queryByRole("button", { name: "Pause" }) !== null,
+    ]).toEqual(["0:00", true]);
+  });
+
+  it("shows a chip for the recording after Done", async () => {
+    const server = fakeServer();
+    const { box } = await speak(server);
+    await waitFor(() => expect(editableText(box)).toBe(SAID));
+    expect(screen.getByRole("button", { name: "Delete the recording" })).toBeInTheDocument();
+  });
+
+  it("Delete the recording takes the chip away", async () => {
+    const server = fakeServer();
+    const { user } = await speak(server);
+    await user.click(await screen.findByRole("button", { name: "Delete the recording" }));
+    expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
+  });
+
+  it("sends no recording on Save after Delete the recording", async () => {
+    const server = fakeServer();
+    const { user } = await speak(server);
+    await user.click(await screen.findByRole("button", { name: "Delete the recording" }));
+    await user.click(await saveButton());
+    await waitFor(async () => expect(await kinds()).toContain("draft-drop"));
+    expect(journalPaths(server)).toEqual(["/api/journal"]);
+  });
+
+  it("puts the text in the box after Done and saves nothing", async () => {
     const server = fakeServer();
     const { box } = await speak(server);
     await waitFor(() => expect(editableText(box)).toBe(SAID));
@@ -119,6 +199,27 @@ describe("recording", () => {
       editableText(box),
       screen.getByRole("button", { name: "Speak" }).getAttribute("aria-pressed"),
     ]).toEqual(["", "false"]);
+  });
+
+  it("sends the recording with the journal entry on Save", async () => {
+    const server = fakeServer();
+    const { user, box } = await speak(server);
+    await waitFor(() => expect(editableText(box)).toBe(SAID));
+    await user.click(await saveButton());
+    await waitFor(async () => expect(await kinds()).toContain("draft-drop"));
+    expect([journalPaths(server), sentAudio(server)[0]?.type]).toEqual([
+      ["/api/journal", "/api/journal/audio"],
+      "audio/webm",
+    ]);
+  });
+
+  it("sends no recording for a typed journal entry", async () => {
+    const server = fakeServer();
+    const { user, box } = await openJournal(server);
+    typeInto(box, "Walked home with Mika");
+    await user.click(await saveButton());
+    await waitFor(async () => expect(await kinds()).toContain("draft-drop"));
+    expect(journalPaths(server)).toEqual(["/api/journal"]);
   });
 
   it("keeps the recording when offline and tells the owner", async () => {

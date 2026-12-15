@@ -1,7 +1,7 @@
-import styles from "./voice-audio.module.css";
+import styles from "./voice-recorder.module.css";
 import clsx from "clsx";
 import type { CSSProperties } from "react";
-import type { Wave } from "./voice-audio-levels.ts";
+import type { Wave } from "./levels.ts";
 
 export function SoundWave({
   wave,

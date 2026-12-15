@@ -8,7 +8,7 @@ import { copy } from "@/content/index.ts";
 import { typeLook } from "@/lib/notes/kinds.ts";
 import { SPOKEN, VOICE_WORDS } from "./voice-audio-data.ts";
 import { MockEntry } from "./voice-audio-entry.tsx";
-import { clock } from "./voice-audio-levels.ts";
+import { clock } from "@/components/voice-recorder/levels.ts";
 import { MockPage } from "./voice-audio-page.tsx";
 import { MockRecorder, type RecordStep } from "./voice-audio-recorder.tsx";
 

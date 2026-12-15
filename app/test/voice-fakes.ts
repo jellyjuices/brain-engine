@@ -41,6 +41,8 @@ export function fakeServer(start: Partial<FakeServer> = {}): FakeServer {
       if (server.voice === "offline") throw new TypeError("offline");
       return reply(server.voice.status, server.voice.data);
     }
+    if (path.startsWith("/api/journal/audio"))
+      return reply(200, { path: "journal/2026-12-09.md", audio: "journal/audio/2026-12-09.webm" });
     if (path === "/api/journal") return reply(200, { path: "journal/2026-12-09.md" });
     return reply(404, { error: "Not found" });
   });
@@ -49,13 +51,23 @@ export function fakeServer(start: Partial<FakeServer> = {}): FakeServer {
 
 class FakeRecorder extends EventTarget {
   mimeType = "audio/webm";
-  start() {}
+  state: "inactive" | "recording" | "paused" = "inactive";
+  start() {
+    this.state = "recording";
+  }
+  pause() {
+    this.state = "paused";
+  }
+  resume() {
+    this.state = "recording";
+  }
   stop() {
     const chunk = Object.assign(new Event("dataavailable"), {
       data: new Blob(["webm opus bytes"], { type: "audio/webm" }),
     });
     this.dispatchEvent(chunk);
     this.dispatchEvent(new Event("stop"));
+    this.state = "inactive";
   }
 }
 

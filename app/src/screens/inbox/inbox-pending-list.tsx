@@ -11,11 +11,12 @@ interface InboxPendingListProps {
 }
 
 export function InboxPendingList({ older, pending }: InboxPendingListProps) {
-  if (!older && !pending.length) return null;
+  const rows = pending.filter((p) => p.item.kind !== "voice-audio");
+  if (!older && !rows.length) return null;
   return (
     <List>
       {older > 0 && <OlderRow count={older} />}
-      {pending.map(({ item, state }) => (
+      {rows.map(({ item, state }) => (
         <ListRow key={item.id} title={pendingText(item)} sub={copy.inbox[state]} busy />
       ))}
     </List>

@@ -7,9 +7,9 @@ import { KindIcon } from "@/components/kind-icon/kind-icon.tsx";
 import { copy } from "@/content/index.ts";
 import { ReadyBar, ReadyText } from "./voice-audio-ready.tsx";
 import { SPOKEN, VOICE_WORDS } from "./voice-audio-data.ts";
-import { useLevels, useSeconds } from "./voice-audio-levels.ts";
-import { RecordArea } from "./voice-audio-record-area.tsx";
-import { RecordTools } from "./voice-audio-record-tools.tsx";
+import { useMicWave, useSeconds } from "./voice-audio-levels.ts";
+import { RecordArea } from "@/components/voice-recorder/record-area.tsx";
+import { RecordTools } from "@/components/voice-recorder/record-tools.tsx";
 
 export type RecordStep = "recording" | "paused" | "working" | "ready";
 
@@ -28,7 +28,7 @@ export function MockRecorder({
   const [audio, setAudio] = useState(true);
   const live = step === "recording" || step === "paused";
   const [seconds] = useSeconds(step === "recording", first === "recording" ? 0 : SPOKEN.seconds);
-  const wave = useLevels(live, step === "paused");
+  const wave = useMicWave(live, step === "paused");
 
   function done() {
     setStep("working");

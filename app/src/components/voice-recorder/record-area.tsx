@@ -1,8 +1,8 @@
-import styles from "./voice-audio.module.css";
+import styles from "./voice-recorder.module.css";
 import clsx from "clsx";
-import { VOICE_WORDS } from "./voice-audio-data.ts";
-import { clock, stillWave, type Wave } from "./voice-audio-levels.ts";
-import { SoundWave } from "./voice-audio-wave.tsx";
+import { copy } from "@/content/index.ts";
+import { clock, stillWave, type Wave } from "./levels.ts";
+import { SoundWave } from "./sound-wave.tsx";
 
 export function RecordArea({
   step,
@@ -18,8 +18,8 @@ export function RecordArea({
     <div className={styles.recordArea} role="status">
       <p className={clsx(styles.recordState, step === "paused" && styles.isPaused)}>
         {!working && <span className={styles.dot} />}
-        {working ? VOICE_WORDS.working : clock(seconds)}
-        {step === "paused" && ` · ${VOICE_WORDS.paused}`}
+        {working ? copy.voice.working : clock(seconds)}
+        {step === "paused" && ` · ${copy.voice.paused}`}
       </p>
       <div className={styles.waveFill}>
         <SoundWave

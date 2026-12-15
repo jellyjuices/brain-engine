@@ -3,6 +3,7 @@ import type { EditorSaved } from "./add-editor.tsx";
 import { useHoldToPick } from "./use-hold-to-pick.ts";
 import { onAddRequest, takeAddRequest, type AddRequest } from "./add-request.ts";
 import { useAddPanelDraft } from "./use-add-panel-draft.ts";
+import { isRecording, type VoiceState } from "./use-voice.ts";
 import { useBackLayer } from "@/hooks/use-back-layer.ts";
 import { useEscape } from "@/hooks/use-escape.ts";
 import { keepCaretInView } from "@/lib/platform/caret.ts";
@@ -38,6 +39,8 @@ export function useAddPanel() {
   const picking = useRef(false);
   const box = useRef<HTMLDivElement>(null);
   const reader = useRef<(() => EditorSaved) | null>(null);
+  const [voiceStep, setVoiceStep] = useState<VoiceState>("rest");
+  const finishVoice = useRef<() => void>(() => {});
   const editing = mode === "todo" || mode === "journal" || mode === "note";
   const releaseBack = useBackLayer(mode !== "closed" && !closing, () => close());
   const hold = useHoldToPick(
@@ -61,11 +64,11 @@ export function useAddPanel() {
 
   useEscape(mode !== "closed", () => close());
 
-  function write({ text, tags, date, home, priority }: EditorSaved) {
+  function write({ text, tags, date, home, priority, recording }: EditorSaved) {
     if (mode === "todo")
       return addTodo({ text, tags, into: target?.into, from: target?.from, home, priority });
     if (mode === "note" && about) return saveNote(text, about, date ?? todayIso());
-    return saveJournal({ title: "", text, date: date ?? todayIso() });
+    return saveJournal({ title: "", text, date: date ?? todayIso() }, recording);
   }
 
   async function save() {
@@ -122,6 +125,7 @@ export function useAddPanel() {
   }
 
   function main() {
+    if (isRecording(voiceStep)) return finishVoice.current();
     if (busy || hold.takeClick()) return;
     if (editing) void save();
     else if (mode === "open") close();
@@ -154,5 +158,8 @@ export function useAddPanel() {
     note,
     main,
     other,
+    voiceStep,
+    setVoiceStep,
+    finishVoice,
   };
 }

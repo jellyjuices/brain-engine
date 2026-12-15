@@ -1,16 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useLevels, type Heard } from "@/components/voice-recorder/levels.ts";
 
-const STEP = 40;
-const GATE = 0.05;
-const EASE = 0.5;
 const GAIN = 9;
 const SWING_GAIN = 4;
-
-function gated(level: number) {
-  return level < GATE ? 0 : (level - GATE) / (1 - GATE);
-}
-
-type Heard = { level: number; swing: number };
+const SILENT: Heard = { level: 0, swing: 0 };
 
 function useMic(live: boolean) {
   const read = useRef<(() => Heard) | null>(null);
@@ -55,45 +48,10 @@ function useMic(live: boolean) {
   return read;
 }
 
-type Peak = { height: number };
-export type Wave = { level: number; peaks: Peak[]; offset: number };
-
-const PEAKS = 96;
-const SLIDE = 0.25;
-
-function flat(): Peak[] {
-  return Array.from({ length: PEAKS + 1 }, () => ({ height: 0 }));
-}
-
-function peakFrom(swing: number): Peak {
-  return { height: gated(Math.abs(swing)) };
-}
-
-export function useLevels(live: boolean, paused: boolean) {
-  const [wave, setWave] = useState<Wave>(() => ({ level: 0, peaks: flat(), offset: 0 }));
+export function useMicWave(live: boolean, paused: boolean) {
   const mic = useMic(live);
-  useEffect(() => {
-    if (!live || paused) return;
-    const timer = setInterval(() => {
-      const heard = mic.current?.() ?? { level: 0, swing: 0 };
-      setWave((now) => {
-        const level = now.level + (gated(heard.level) - now.level) * EASE;
-        const offset = now.offset + SLIDE;
-        if (offset < 1) return { ...now, level, offset };
-        const peaks = [peakFrom(heard.swing), ...now.peaks.slice(0, PEAKS)];
-        return { level, peaks, offset: offset - 1 };
-      });
-    }, STEP);
-    return () => clearInterval(timer);
-  }, [live, paused, mic]);
-  return wave;
-}
-
-export function stillWave(level: number, count = PEAKS + 1): Wave {
-  const peaks = Array.from({ length: count }, (_, i) => ({
-    height: level * (0.15 + 0.85 * Math.abs(Math.sin(i * 1.9) * Math.sin(i * 0.23))),
-  }));
-  return { level, peaks, offset: 0 };
+  const read = useCallback(() => mic.current?.() ?? SILENT, [mic]);
+  return useLevels(live ? read : null, paused);
 }
 
 export function useSeconds(running: boolean, start = 0) {
@@ -104,8 +62,4 @@ export function useSeconds(running: boolean, start = 0) {
     return () => clearInterval(timer);
   }, [running]);
   return [seconds, setSeconds] as const;
-}
-
-export function clock(seconds: number) {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
