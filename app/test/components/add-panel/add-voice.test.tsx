@@ -8,12 +8,17 @@ import { Toasts } from "@/components/toast/toasts.tsx";
 import { editableText } from "@/lib/platform/editable.ts";
 import { clearStore } from "@/lib/storage/store.ts";
 import { list } from "@/lib/sync/outbox.ts";
+import { registerWrites } from "@/lib/sync/writes.ts";
 import { unlockTestVault } from "../../helpers.ts";
+import { typeInto } from "../../live-box.ts";
 import { SAID, fakeMic, fakeServer, headerOf, type FakeServer } from "../../voice-fakes.ts";
 
 vi.mock("@/lib/platform/router.ts", () => ({ go: vi.fn(), navigate: vi.fn() }));
 
-beforeAll(unlockTestVault);
+beforeAll(async () => {
+  await unlockTestVault();
+  registerWrites();
+});
 beforeEach(async () => {
   localStorage.clear();
   await clearStore();
@@ -49,6 +54,20 @@ async function speak(server: FakeServer) {
   await opened.user.click(await screen.findByRole("button", { name: "Speak" }));
   await opened.user.click(await screen.findByRole("button", { name: "Stop" }));
   return opened;
+}
+
+function sentAudio(server: FakeServer) {
+  return server.sent.filter((s) => s.path.startsWith("/api/journal/audio?client_id="));
+}
+
+async function kinds() {
+  return (await list()).map((item) => item.kind);
+}
+
+function journalPaths(server: FakeServer) {
+  return server.sent
+    .filter((s) => s.method === "POST" && s.path.startsWith("/api/journal"))
+    .map((s) => s.path.split("?")[0]);
 }
 
 describe("the mic in the Add panel", () => {
@@ -119,6 +138,27 @@ describe("recording", () => {
       editableText(box),
       screen.getByRole("button", { name: "Speak" }).getAttribute("aria-pressed"),
     ]).toEqual(["", "false"]);
+  });
+
+  it("sends the recording with the journal entry on Save", async () => {
+    const server = fakeServer();
+    const { user, box } = await speak(server);
+    await waitFor(() => expect(editableText(box)).toBe(SAID));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(async () => expect(await kinds()).toContain("draft-drop"));
+    expect([journalPaths(server), sentAudio(server)[0]?.type]).toEqual([
+      ["/api/journal", "/api/journal/audio"],
+      "audio/webm",
+    ]);
+  });
+
+  it("sends no recording for a typed journal entry", async () => {
+    const server = fakeServer();
+    const { user, box } = await openJournal(server);
+    typeInto(box, "Walked home with Mika");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(async () => expect(await kinds()).toContain("draft-drop"));
+    expect(journalPaths(server)).toEqual(["/api/journal"]);
   });
 
   it("keeps the recording when offline and tells the owner", async () => {

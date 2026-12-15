@@ -23,12 +23,14 @@ import { copy } from "@/content/index.ts";
 export interface EditorSaved extends Saved {
   home: Suggestion | null;
   priority?: Priority;
+  recording?: Blob;
 }
 
 const VOICE_HINT: Record<VoiceState, string | undefined> = {
   rest: undefined,
   starting: undefined,
   recording: copy.voice.listening,
+  paused: undefined,
   working: copy.voice.working,
 };
 
@@ -70,6 +72,7 @@ export function AddEditor({
     ...words.saved(),
     home,
     ...(kind === "todo" && priority.value !== "normal" && { priority: priority.value }),
+    ...(kind === "journal" && speech.audio && { recording: speech.audio }),
   }));
 
   const bar = (
