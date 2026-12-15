@@ -47,18 +47,18 @@ How work moves in every repo: from an idea to a merged, checked change. The `pro
 4. **Review** the diff yourself against the "Done when" lines. Passing gates are not enough. Start a reviewer agent for a large change or when the owner asks.
 5. **Fix.** A fix of a few lines with a clear cause: do it yourself. A larger fix: a short fix brief back to the same builder, in its checkout and branch.
 6. **Test for real** when the step touches processes, files or servers.
-7. **Commit** each step after the lean gate passes. The local builder commits on `jelly/<id>`, and jelly joins each passed task into `jelly/staging` (see "Staging branch" below). A Claude builder that runs alone commits on `main` in the main checkout. Claude builders that run at the same time each commit on their own branch in a worktree.
-8. **Merge** the step branches (local: `jelly/staging`) into `main` when a track's batch is done. Run the full gate once, right before the merge commit. Bump the version once per merge. A fix for a broken `main` merges at once. A repo rule that asks for the owner's yes wins: list the merge under "Open questions".
+7. **Commit** each step after the lean gate passes. Every builder commits on its own branch in a worktree: the local builder on `jelly/<id>`, a Claude builder on its own branch. Each passed step joins into `staging` (see "Staging branch" below). No builder commits on `main`.
+8. **Merge** `staging` into `main` when a track's batch is done. Only the `project-cycle` lead does this merge. Run the full gate once, right before the merge commit. Bump the version once per merge. A fix for a broken `main` merges at once. A repo rule that asks for the owner's yes wins: list the merge under "Open questions".
 9. **Update the roadmap.** Then run the health gate.
 
-**Staging branch.** Every repo that builds with a local model uses `jelly/staging`. Work moves in 4 stages:
+**Staging branch.** Every repo uses one branch named `staging`. Work moves in 4 stages:
 
-1. Each local task runs on its own branch, `jelly/<id>`, in a worktree.
-2. A task that passes its checks (and the local review, when it is on) joins into `jelly/staging`. jelly runs its checks again there.
-3. The lead reviews the batch on `jelly/staging`, runs the full gate and merges it into `main` with `git merge --no-ff`.
-4. the owner pushes `main`.
+1. Each step runs on its own branch in a worktree: `jelly/<id>` for a local task, its own branch for a Claude subagent.
+2. A step that passes its checks joins into `staging`. jelly joins local tasks and runs their checks again there. The lead merges each passed subagent branch into `staging`.
+3. The `project-cycle` lead reviews the batch on `staging`, runs the full gate and merges it into `main` with `git merge --no-ff`.
+4. The owner pushes `main`.
 
-Every local brief sets `base: jelly/staging` and `into: jelly/staging`. `jelly/staging` has its own worktree at `<repo>-worktrees/jelly-staging`. Never check it out in the main checkout. Unreviewed work never reaches `main`, and a break stays on `jelly/staging`.
+Every brief sets `base: staging` and `into: staging`. `staging` has its own worktree at `<repo>-worktrees/staging`. Never check it out in the main checkout. Unreviewed work never reaches `main`, and a break stays on `staging`.
 
 **When a run fails.** Report it in one line. Split the step, or write a finish brief, and start it. Never rerun the same brief unchanged.
 
