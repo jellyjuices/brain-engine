@@ -1356,6 +1356,50 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["worker/src/relay.ts", "worker/test/relay.test.ts"]
+    },
+    {
+      "id": 115,
+      "date": "2026-12-15",
+      "by": "Owner, written down by Claude Opus lead",
+      "area": "sorting",
+      "decision": "The owner approved: an add with a date and a reference (an @name or a subject link) files at once and skips Inbox. In Sort, a row with a date skips When and a row with a reference skips About what.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/helpers.md", "docs/roadmap/sorting.md"]
+    },
+    {
+      "id": 116,
+      "date": "2026-12-15",
+      "by": "Owner, written down by Claude Opus lead",
+      "area": "tags",
+      "decision": "The owner approved: typing #Beans in Add or any editor makes the tag beans when none matches, and every place reads #word with the one shared rule.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/tags.md", "docs/roadmap/tags.md"]
+    },
+    {
+      "id": 117,
+      "date": "2026-12-15",
+      "by": "Owner, written down by Claude Opus lead",
+      "area": "engine",
+      "decision": "The owner approved: each parser the app and the engine both need lives once in engine/shared (links, references, @names, tags). A DRY audit gave steps E21 to E27.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/engine.md"]
+    },
+    {
+      "id": 118,
+      "date": "2026-12-15",
+      "by": "Claude Opus lead",
+      "area": "voice-audio",
+      "decision": "The old VA3a run (an SVG sound line) is not landed. VA3a is rebuilt as the pill wave from the owner's updated mock, and VA3b, VA4b1, VA4b2 and VA5 are rebriefed with needs on it.",
+      "why": "The owner changed the wave to pills on 2026-12-14 after VA3a ran.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/roadmap/voice-audio.md"]
     }
   ]
 }
