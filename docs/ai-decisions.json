@@ -1411,6 +1411,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["AGENTS.md", ".claude/playbook/workflow.md", ".claude/skills/local-qwen/SKILL.md"]
+    },
+    {
+      "id": 120,
+      "date": "2026-12-15",
+      "by": "Owner, written down by Claude Opus lead",
+      "area": "voice-audio",
+      "decision": "The owner approved: a Claude builder on Opus builds the pill wave and the record view (VA3a, VA3b, VA4b1, VA4b2a, VA4b2b) now, in place of the Qwen queue.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/voice-audio.md", "docs/roadmap.md"]
     }
   ]
 }

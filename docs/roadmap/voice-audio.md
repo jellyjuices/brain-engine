@@ -17,7 +17,7 @@
 
 **Limits:** no new note kind. Find, Sort and the helper read the text only. A Hex dictation keeps no audio.
 
-**Now:** VA2 and VA4a are on `staging`. The wave is now a pill wave (mock updated 2026-12-14). VA3a is rebriefed as `va3a-pill-wave`; VA1 gets `va1-fix`; VA3b, VA4b1, VA4b2a, VA4b2b and VA5 are rebriefed to the final A1 and queued on Qwen 2026-12-15. Land them from `staging`, compare each screen to its mock, then VA6.
+**Now:** VA2 and VA4a are on `staging`. The wave is now a pill wave (mock updated 2026-12-14). A Claude builder (Opus) builds VA3a, VA3b, VA4b1, VA4b2a and VA4b2b now on `claude/va-pill-wave` (owner said, 2026-12-15). VA1 is `va1-fix` on Qwen. VA5 is briefed (`va5-entry-player`) and goes to Qwen after VA3b lands. Land them on `staging`, compare each screen to its mock, then VA6.
 
 | #      | Step                                                                                                                    | Size   | Needs       |
 | ------ | ----------------------------------------------------------------------------------------------------------------------- | ------ | ----------- |
