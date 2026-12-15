@@ -14,6 +14,29 @@ interface Row {
   from_path: string | null;
 }
 
+const NEW_COLUMNS = ["from_path"];
+
+async function addMissingColumn(env: Env, error: unknown): Promise<boolean> {
+  const message = error instanceof Error ? error.message : "";
+  const column = NEW_COLUMNS.find((name) => message.includes(`no such column: ${name}`));
+  if (!column) return false;
+  try {
+    await env.DB.prepare(`ALTER TABLE inbox ADD COLUMN ${column} TEXT`).run();
+  } catch (alter) {
+    if (!(alter instanceof Error && alter.message.includes("duplicate column"))) throw alter;
+  }
+  return true;
+}
+
+async function withNewColumns<T>(env: Env, query: () => Promise<T>): Promise<T> {
+  try {
+    return await query();
+  } catch (error) {
+    if (!(await addMissingColumn(env, error))) throw error;
+    return query();
+  }
+}
+
 function byteLength(s: string) {
   return new TextEncoder().encode(s).length;
 }
@@ -84,19 +107,15 @@ export async function addToInbox(env: Env, request: Request): Promise<Response> 
   const receivedAt = Date.now();
   const createdAt =
     typeof body.created_at === "string" ? body.created_at : new Date(receivedAt).toISOString();
-  await env.DB.prepare(
-    "INSERT OR IGNORE INTO inbox (client_id, created_at, text, tags, received_at, into_path, from_path) VALUES (?, ?, ?, ?, ?, ?, ?)",
-  )
-    .bind(
-      body.client_id,
-      createdAt,
-      body.text,
-      JSON.stringify(cleanTags(body.tags)),
-      receivedAt,
-      into,
-      from,
+  const clientId = body.client_id;
+  const text = body.text;
+  await withNewColumns(env, () =>
+    env.DB.prepare(
+      "INSERT OR IGNORE INTO inbox (client_id, created_at, text, tags, received_at, into_path, from_path) VALUES (?, ?, ?, ?, ?, ?, ?)",
     )
-    .run();
+      .bind(clientId, createdAt, text, JSON.stringify(cleanTags(body.tags)), receivedAt, into, from)
+      .run(),
+  );
   const stored = await env.DB.prepare(
     "SELECT client_id, received_at FROM inbox WHERE client_id = ?",
   )
@@ -109,9 +128,11 @@ export async function addToInbox(env: Env, request: Request): Promise<Response> 
 }
 
 export async function pending(env: Env): Promise<Response> {
-  const { results } = await env.DB.prepare(
-    "SELECT client_id, created_at, text, tags, received_at, into_path, from_path FROM inbox ORDER BY received_at ASC",
-  ).all<Row>();
+  const { results } = await withNewColumns(env, () =>
+    env.DB.prepare(
+      "SELECT client_id, created_at, text, tags, received_at, into_path, from_path FROM inbox ORDER BY received_at ASC",
+    ).all<Row>(),
+  );
   const items = results.map((r) => ({
     client_id: r.client_id,
     created_at: r.created_at,
