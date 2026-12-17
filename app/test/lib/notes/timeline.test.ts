@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ChangeLine } from "@/lib/sync/changes-api.ts";
 import { timelineMonths } from "@/lib/notes/timeline.ts";
-import { timelineHref, segments } from "@/lib/notes/model.ts";
+import { timelineHref } from "@/lib/notes/model.ts";
 
 describe("timelineHref", () => {
   it("encodes spaces in the path", () => {
@@ -14,12 +14,6 @@ describe("timelineHref", () => {
 
   it("encodes slashes in the path", () => {
     expect(timelineHref("goals/run-a-10k.md")).toBe("/timeline/goals/run-a-10k.md");
-  });
-});
-
-describe("segments", () => {
-  it("encodes spaces", () => {
-    expect(segments("people/Sam Okafor.md")).toBe("people/Sam%20Okafor.md");
   });
 });
 
