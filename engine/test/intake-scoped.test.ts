@@ -7,13 +7,17 @@ import { markStage, selfScoped, workScoped } from "../src/intake/scoped.ts";
 import { saveLensAnswer } from "../src/intake/lens-answers.ts";
 import { setLensPrivacy } from "../src/intake/lenses.ts";
 import { makeBrain } from "./fixture.ts";
+import { writeNote } from "../src/core/files.ts";
 
 afterEach(() => delete process.env.BRAIN_TODAY);
 
 function fixture(): string {
   const root = makeBrain();
   mkdirSync(join(root, "me"), { recursive: true });
-  writeFileSync(join(root, "me", "settings.yaml"), 'called: ""\npronouns: ""\nown_words: []\nstop_word: pause\nstages_done: {}\n');
+  writeFileSync(
+    join(root, "me", "settings.yaml"),
+    'called: ""\npronouns: ""\nown_words: []\nstop_word: pause\nstages_done: {}\n',
+  );
   return root;
 }
 
@@ -82,10 +86,75 @@ test("marking stages 1 to 7 done one by one writes tracks_done.self only after t
 
 test("a self stage whose lens privacy is skip counts as done for selfScoped", () => {
   const root = fixture();
+  markStage(root, "1");
   setLensPrivacy(root, "now", "skip");
   setLensPrivacy(root, "day", "skip");
   setLensPrivacy(root, "people", "skip");
   setLensPrivacy(root, "values", "skip");
   setLensPrivacy(root, "wellbeing", "skip");
+  assert.equal(selfScoped(root), true);
+});
+
+test("workScoped line 1: project with open to-do is ok, project with inline to-do is not, project with waiting is ok", () => {
+  const root = fixture();
+  mkdirSync(join(root, "projects"), { recursive: true });
+  const note1 = writeNote(
+    root,
+    "projects/acme.md",
+    { type: "Project", title: "Acme", description: "Test note." },
+    "# To-dos\n\n- [ ] Call Sam\n",
+  );
+  assert.equal(workScoped(root)[0].ok, true);
+  writeNote(
+    root,
+    "projects/acme.md",
+    { type: "Project", title: "Acme", description: "Test note." },
+    "# To-dos\n\nDone: so - [ ] is not a to-do\n",
+  );
+  assert.equal(workScoped(root)[0].ok, false);
+  writeNote(
+    root,
+    "projects/acme.md",
+    { type: "Project", title: "Acme", description: "Test note.", waiting: "Sam" },
+    "# To-dos\n",
+  );
+  assert.equal(workScoped(root)[0].ok, true);
+});
+
+test("workScoped line 3: capture note in inbox without outcome is not ok, with outcome is ok", () => {
+  const root = fixture();
+  mkdirSync(join(root, "inbox"), { recursive: true });
+  writeNote(
+    root,
+    "inbox/dump.md",
+    { type: "Capture", title: "Dump", description: "Test note.", tags: ["intake"] },
+    "# Dump\n",
+  );
+  assert.equal(workScoped(root)[2].ok, false);
+  writeNote(
+    root,
+    "inbox/dump.md",
+    {
+      type: "Capture",
+      title: "Dump",
+      description: "Test note.",
+      tags: ["intake"],
+      outcome: "filed",
+    },
+    "# Dump\n",
+  );
+  assert.equal(workScoped(root)[2].ok, true);
+});
+
+test("selfScoped: stages 2 to 7 not done gives false, stage 1 done gives true", () => {
+  const root = fixture();
+  for (let i = 2; i <= 7; i++) {
+    markStage(root, String(i));
+  }
+  assert.equal(selfScoped(root), false);
+  const settings = readSettings(root);
+  const td = settings.tracks_done as Record<string, string> | undefined;
+  assert.equal(td?.self, undefined);
+  markStage(root, "1");
   assert.equal(selfScoped(root), true);
 });

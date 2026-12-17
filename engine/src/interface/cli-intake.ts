@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import pc from "picocolors";
 import { brainDump } from "../capture/actions.ts";
 import { summary } from "../core/notes.ts";
-import { markStageDone, setLensPrivacy, setTrack, writeTracksDone } from "../intake/lenses.ts";
-import { markStage as markStageScoped, workScoped, selfScoped } from "../intake/scoped.ts";
+import { setLensPrivacy, setTrack } from "../intake/lenses.ts";
+import { markStage as markStageScoped, workScoped } from "../intake/scoped.ts";
 import { redact, saveLensAnswer } from "../intake/lens-answers.ts";
 import { intakeStatus, intakeStatusMarkdown } from "../intake/intake-status.ts";
 import { addSubjectFact, intakePrompts, setRole } from "../intake/subjects.ts";
@@ -30,9 +30,17 @@ function save(c: CliContext): number {
   const text = words.join(" ").trim() || pipedText();
   if (!lens || !text) return fail('Use: brain intake save <lens> "answer"');
   const facts = parseFacts(flags.fact);
-  if (facts.some((f) => !f.into || !f.text)) return fail('Use: --fact "<note>::<fact>" for a fact about a subject.');
+  if (facts.some((f) => !f.into || !f.text))
+    return fail('Use: --fact "<note>::<fact>" for a fact about a subject.');
   const session = flags.session ? Number(flags.session) : undefined;
-  const note = saveLensAnswer(root, lens, text, { session, quote: flags.quote, raw: flags.raw, question: flags.question, facts, frame: flags.frame as "work" | undefined });
+  const note = saveLensAnswer(root, lens, text, {
+    session,
+    quote: flags.quote,
+    raw: flags.raw,
+    question: flags.question,
+    facts,
+    frame: flags.frame as "work" | undefined,
+  });
   report(summary(note), `${pc.green("Saved")} to ${note.path}`);
   return 0;
 }
@@ -55,9 +63,22 @@ function ask(c: CliContext): number {
 function subject(c: CliContext): number {
   const { root, args, flags, report } = c;
   const name = restText(args);
-  if (!name) return fail('Use: brain intake subject "Name" --type person --role "…" --about <note> --fact "first fact"');
-  const result = saveSubject(root, { name, type: flags.type, role: flags.role, about: flags.about, fact: flags.fact?.[0], description: flags.description });
-  report(result, result.skipped ? `Skipped ${name}. Nothing written.` : `${pc.green("Added")} ${result.path}`);
+  if (!name)
+    return fail(
+      'Use: brain intake subject "Name" --type person --role "…" --about <note> --fact "first fact"',
+    );
+  const result = saveSubject(root, {
+    name,
+    type: flags.type,
+    role: flags.role,
+    about: flags.about,
+    fact: flags.fact?.[0],
+    description: flags.description,
+  });
+  report(
+    result,
+    result.skipped ? `Skipped ${name}. Nothing written.` : `${pc.green("Added")} ${result.path}`,
+  );
   return 0;
 }
 
@@ -72,7 +93,8 @@ function fact(c: CliContext): number {
 
 function role(c: CliContext): number {
   const { root, args, flags, report } = c;
-  if (!args[1] || !flags.about) return fail('Use: brain intake role <subject> --about <note> --role "…"');
+  if (!args[1] || !flags.about)
+    return fail('Use: brain intake role <subject> --about <note> --role "…"');
   const path = setRole(root, args[1], flags.about, flags.role ?? "");
   report({ path }, `${pc.green("Fixed")} ${path}`);
   return 0;
@@ -82,7 +104,10 @@ function todo(c: CliContext): number {
   const text = restText(c.args);
   if (!text) return fail('Use: brain intake todo "text" --when tomorrow --about <note>');
   const result = fileIntakeTodo(c.root, text, { when: c.flags.when, about: c.flags.about });
-  c.report(result, `${pc.green("Added")} to ${result.into} as ${result.as === "note" ? "a note" : "a to-do"}.`);
+  c.report(
+    result,
+    `${pc.green("Added")} to ${result.into} as ${result.as === "note" ? "a note" : "a to-do"}.`,
+  );
   return 0;
 }
 
@@ -96,7 +121,10 @@ function redactWords(c: CliContext): number {
   const words = restText(c.args);
   if (!words) return fail('Use: brain intake redact "words to remove"');
   const r = redact(c.root, words);
-  c.report(r, `${pc.green("Redacted")} ${plural(r.lensLines, "lens line")}, ${plural(r.rawAnswers, "raw answer")}, ${plural(r.threads, "thread")}.`);
+  c.report(
+    r,
+    `${pc.green("Redacted")} ${plural(r.lensLines, "lens line")}, ${plural(r.rawAnswers, "raw answer")}, ${plural(r.threads, "thread")}.`,
+  );
   return 0;
 }
 
@@ -124,7 +152,9 @@ function done(c: CliContext): number {
     }
     return 0;
   } catch (e) {
-    out((e as Error).message);
+    const message = (e as Error).message;
+    if (!message.startsWith("Work is not scoped yet")) throw e;
+    out(message);
     return 1;
   }
 }
@@ -158,13 +188,33 @@ function stage(c: CliContext): number {
 }
 
 function dump(c: CliContext): number {
-  if (c.args[0] || process.stdin.isTTY) return fail("Use: brain intake <status|stage|save|ask|subject|fact|role|todo|end|redact|privacy|done|track>, or pipe text in: one line is one note.");
-  const notes = brainDump(c.root, readFileSync(0, "utf8"), { single: c.flags.single, area: c.flags.area });
+  if (c.args[0] || process.stdin.isTTY)
+    return fail(
+      "Use: brain intake <status|stage|save|ask|subject|fact|role|todo|end|redact|privacy|done|track>, or pipe text in: one line is one note.",
+    );
+  const notes = brainDump(c.root, readFileSync(0, "utf8"), {
+    single: c.flags.single,
+    area: c.flags.area,
+  });
   c.report(notes.map(summary), `${pc.green("Saved")} ${plural(notes.length, "note")} to inbox/.`);
   return 0;
 }
 
-const INTAKE: Record<string, Handler> = { status, stage, save, ask, subject, fact, role, todo, end, redact: redactWords, privacy, done, track };
+const INTAKE: Record<string, Handler> = {
+  status,
+  stage,
+  save,
+  ask,
+  subject,
+  fact,
+  role,
+  todo,
+  end,
+  redact: redactWords,
+  privacy,
+  done,
+  track,
+};
 
 export async function intakeCommand(c: CliContext): Promise<number> {
   return (INTAKE[c.args[0] ?? ""] ?? dump)(c);
