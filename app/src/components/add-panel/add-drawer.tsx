@@ -14,8 +14,7 @@ type AddDrawerProps = Pick<ReturnType<typeof useAddText>, "mentions" | "when"> &
 };
 
 export function AddDrawer({ mentions, when, journal, voice }: AddDrawerProps) {
-  if (voice?.live)
-    return <VoiceChip recording={voice.state === "recording"} seconds={voice.seconds} />;
+  if (voice?.live) return null;
   if (mentions.kind && mentions.suggestions.length > 0) {
     return (
       <MentionSuggestions
@@ -41,6 +40,14 @@ export function AddDrawer({ mentions, when, journal, voice }: AddDrawerProps) {
   if (when.open) {
     return <MentionSuggestions kind="date" suggestions={when.suggestions} onPick={when.pick} />;
   }
+  if (voice?.audio)
+    return (
+      <VoiceChip
+        seconds={voice.audioSeconds ?? 0}
+        audio={voice.audio}
+        onRemove={voice.clearAudio}
+      />
+    );
   if (journal && when.date) return <DateChip date={when.date} onRemove={when.clear} />;
   return null;
 }

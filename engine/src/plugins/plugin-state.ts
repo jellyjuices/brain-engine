@@ -1,4 +1,6 @@
+import type { Part } from "../core/doctor.ts";
 import type { PluginManifest, PluginSaved } from "./plugins.ts";
+import { loadPlugins, readPluginSaved } from "./plugins.ts";
 
 export type PluginStateName = "on" | "off" | "not set up" | "broken";
 
@@ -32,4 +34,21 @@ export function pluginState(manifest: PluginManifest, saved: PluginSaved | undef
   }
 
   return { name: manifest.name, state: "on" };
+}
+
+export function pluginParts(): Part[] {
+  const manifests = loadPlugins();
+  const saved = readPluginSaved();
+  return manifests.map((manifest) => {
+    const status = pluginState(manifest, saved[manifest.name]);
+    switch (status.state) {
+      case "on":
+        return { name: `plugin ${manifest.name}`, state: "set", required: false };
+      case "off":
+      case "not set up":
+        return { name: `plugin ${manifest.name}`, state: "not set", required: false, fix: status.fix };
+      case "broken":
+        return { name: `plugin ${manifest.name}`, state: "broken", required: false, fix: status.fix };
+    }
+  });
 }

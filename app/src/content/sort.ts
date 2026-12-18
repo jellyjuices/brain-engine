@@ -67,4 +67,5 @@ export const sort = {
   startIntake: "Start the intake",
   newNotes: (n: number) => (n === 1 ? "1 new note" : `${n} new notes`),
   noneFound: "None found.",
+  addFrom: (title: string) => `Add a to-do from ${title}`,
 };

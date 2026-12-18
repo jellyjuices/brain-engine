@@ -11,6 +11,30 @@ interface Row {
   tags: string;
   received_at: number;
   into_path: string | null;
+  from_path: string | null;
+}
+
+const NEW_COLUMNS = ["from_path"];
+
+async function addMissingColumn(env: Env, error: unknown): Promise<boolean> {
+  const message = error instanceof Error ? error.message : "";
+  const column = NEW_COLUMNS.find((name) => message.includes(`no such column: ${name}`));
+  if (!column) return false;
+  try {
+    await env.DB.prepare(`ALTER TABLE inbox ADD COLUMN ${column} TEXT`).run();
+  } catch (alter) {
+    if (!(alter instanceof Error && alter.message.includes("duplicate column"))) throw alter;
+  }
+  return true;
+}
+
+async function withNewColumns<T>(env: Env, query: () => Promise<T>): Promise<T> {
+  try {
+    return await query();
+  } catch (error) {
+    if (!(await addMissingColumn(env, error))) throw error;
+    return query();
+  }
 }
 
 function byteLength(s: string) {
@@ -41,60 +65,77 @@ function cleanTags(tags: unknown): string[] {
     : [];
 }
 
-export async function addToInbox(env: Env, request: Request): Promise<Response> {
-  const declared = Number(request.headers.get("Content-Length") ?? 0);
-  if (declared > MAX_BODY_BYTES) return jsonError("That capture is too big (64 KB at most)", 413);
-  const raw = await request.text();
-  if (byteLength(raw) > MAX_BODY_BYTES)
-    return jsonError("That capture is too big (64 KB at most)", 413);
+type Capture = {
+  client_id: string;
+  text: string;
+  created_at: unknown;
+  tags: unknown;
+  into: string | null;
+  from: string | null;
+};
 
-  let body: {
-    client_id?: unknown;
-    text?: unknown;
-    created_at?: unknown;
-    tags?: unknown;
-    into?: unknown;
-  };
+const TOO_BIG = "That capture is too big (64 KB at most)";
+
+function badPath(value: unknown) {
+  return value !== undefined && value !== null && !validInto(value);
+}
+
+function pathOrNull(value: unknown) {
+  return typeof value === "string" ? value : null;
+}
+
+function readCapture(raw: string): Capture | Response {
+  let body: Record<string, unknown>;
   try {
     body = JSON.parse(raw);
   } catch {
     return jsonError("Send JSON", 400);
   }
-  if (typeof body.client_id !== "string" || !body.client_id)
-    return jsonError("client_id is required", 400);
-  if (typeof body.text !== "string" || !body.text.trim()) return jsonError("text is required", 400);
+  const { client_id, text } = body;
+  if (typeof client_id !== "string" || !client_id) return jsonError("client_id is required", 400);
+  if (typeof text !== "string" || !text.trim()) return jsonError("text is required", 400);
+  if (badPath(body.into)) return jsonError("into must be a note path like areas/fitness.md", 400);
+  if (badPath(body.from))
+    return jsonError("from must be a note path like resources/roof-quote.md", 400);
+  return {
+    client_id,
+    text,
+    created_at: body.created_at,
+    tags: body.tags,
+    into: pathOrNull(body.into),
+    from: pathOrNull(body.from),
+  };
+}
 
-  if (body.into !== undefined && body.into !== null && !validInto(body.into))
-    return jsonError("into must be a note path like areas/fitness.md", 400);
-  const into = typeof body.into === "string" ? body.into : null;
-
-  const existing = await env.DB.prepare(
-    "SELECT client_id, received_at FROM inbox WHERE client_id = ?",
-  )
-    .bind(body.client_id)
+function rowOf(env: Env, clientId: string) {
+  return env.DB.prepare("SELECT client_id, received_at FROM inbox WHERE client_id = ?")
+    .bind(clientId)
     .first<Row>();
+}
+
+export async function addToInbox(env: Env, request: Request): Promise<Response> {
+  const declared = Number(request.headers.get("Content-Length") ?? 0);
+  if (declared > MAX_BODY_BYTES) return jsonError(TOO_BIG, 413);
+  const raw = await request.text();
+  if (byteLength(raw) > MAX_BODY_BYTES) return jsonError(TOO_BIG, 413);
+  const body = readCapture(raw);
+  if (body instanceof Response) return body;
+
+  const existing = await rowOf(env, body.client_id);
   if (existing) return result(existing, true);
 
   const receivedAt = Date.now();
   const createdAt =
     typeof body.created_at === "string" ? body.created_at : new Date(receivedAt).toISOString();
-  await env.DB.prepare(
-    "INSERT OR IGNORE INTO inbox (client_id, created_at, text, tags, received_at, into_path) VALUES (?, ?, ?, ?, ?, ?)",
-  )
-    .bind(
-      body.client_id,
-      createdAt,
-      body.text,
-      JSON.stringify(cleanTags(body.tags)),
-      receivedAt,
-      into,
+  const tags = JSON.stringify(cleanTags(body.tags));
+  await withNewColumns(env, () =>
+    env.DB.prepare(
+      "INSERT OR IGNORE INTO inbox (client_id, created_at, text, tags, received_at, into_path, from_path) VALUES (?, ?, ?, ?, ?, ?, ?)",
     )
-    .run();
-  const stored = await env.DB.prepare(
-    "SELECT client_id, received_at FROM inbox WHERE client_id = ?",
-  )
-    .bind(body.client_id)
-    .first<Row>();
+      .bind(body.client_id, createdAt, body.text, tags, receivedAt, body.into, body.from)
+      .run(),
+  );
+  const stored = await rowOf(env, body.client_id);
   return result(
     stored ?? { client_id: body.client_id, received_at: receivedAt },
     stored?.received_at !== receivedAt,
@@ -102,15 +143,18 @@ export async function addToInbox(env: Env, request: Request): Promise<Response> 
 }
 
 export async function pending(env: Env): Promise<Response> {
-  const { results } = await env.DB.prepare(
-    "SELECT client_id, created_at, text, tags, received_at, into_path FROM inbox ORDER BY received_at ASC",
-  ).all<Row>();
+  const { results } = await withNewColumns(env, () =>
+    env.DB.prepare(
+      "SELECT client_id, created_at, text, tags, received_at, into_path, from_path FROM inbox ORDER BY received_at ASC",
+    ).all<Row>(),
+  );
   const items = results.map((r) => ({
     client_id: r.client_id,
     created_at: r.created_at,
     text: r.text,
     tags: JSON.parse(r.tags) as string[],
     ...(r.into_path ? { into: r.into_path } : {}),
+    ...(r.from_path ? { from: r.from_path } : {}),
   }));
   return json({ items });
 }

@@ -1187,6 +1187,263 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["package.json", "app/vite.config.ts", "ops/hooks/pre-push", ".claude/CLAUDE.md"]
+    },
+    {
+      "id": 101,
+      "date": "2026-12-12",
+      "by": "Claude Opus (thread lead)",
+      "area": "Process",
+      "decision": "An owner answer given in any thread is written to the roadmap and spec in the same turn. A mock round whose feedback is all applied is final, with no second yes. A cycle checks the chat and the system before it lists an owner ask. Owner tasks B and L are removed (done), and the Ask spec now matches the round-three mocks.",
+      "why": "Three answered asks (calendar token, voice check, Ask mocks) came back in a cycle report because the answers lived only in chat threads.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", "docs/design/ask-spec.md", "docs/roadmap/query.md"]
+    },
+    {
+      "id": 102,
+      "date": "2026-12-12",
+      "by": "Claude Opus (thread lead)",
+      "area": "Q: Ask the brain",
+      "decision": "Edit on a Timeline line reads the note and saves it with PUT /api/notes/<path> and its hash. Delete uses /api/delete-line, widened to any dated line only if needed. No new route. This replaces decision 91 (\"Not what I think now\" adds a new line).",
+      "why": "The owner replaced \"Not what I think now\" with plain Edit and Delete. The note save route already guards against a stale write.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/ask-spec.md"]
+    },
+    {
+      "id": 103,
+      "date": "2026-12-12",
+      "by": "Claude Opus (thread lead)",
+      "area": "Voice",
+      "decision": "A spoken journal entry stays one journal note, and its body is the text. The recording is a file next to it, as recorded by the device (no wav copy), named in the note's frontmatter as `audio:`. Proposed place: `journal/audio/<entry file name>.webm`, kept in the brain's git. The owner picks the place before the build.",
+      "why": "Find, the helper split, Sort and the Timeline all read note text. Making the audio the main thing would need a new note kind that every one of them learns. An attachment needs none of that.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/intent/voice.md", "app/src/mocks/voice-audio.stories.tsx"]
+    },
+    {
+      "id": 104,
+      "date": "2026-12-13",
+      "by": "Claude Opus (thread lead)",
+      "area": "UP: Updates",
+      "decision": "Owners update from GitHub release tarballs with a checksum, not git. Each version unpacks to <engine>/releases/<version>/ and a <engine>/current link points at the live one, so a failed update rolls back. The daily job checks once with an ETag; nothing else calls out.",
+      "why": "A non-technical owner cannot run git, and a link swap makes rollback one step. A conditional request once a day is the cheapest check that still finds a release within a day.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/update-spec.md", "docs/roadmap/update.md"]
+    },
+    {
+      "id": 105,
+      "date": "2026-12-13",
+      "by": "Claude Opus (thread lead)",
+      "area": "Gates",
+      "decision": "The size check warns on a file over 200 lines and fails the gate only on a file over 400 lines. Before this it never failed.",
+      "why": "The owner said a file a little over 200 lines is fine, and splitting it only for the warning is wasted work. 400 still stops a file that has grown too big.",
+      "rank": "low",
+      "told_owner": true,
+      "links": ["ops/scripts/size-check.mjs", ".claude/rules/web.md", ".claude/rules/brain-cli.md"]
+    },
+    {
+      "id": 106,
+      "date": "2026-12-14",
+      "by": "Claude Opus (Voice audio lead)",
+      "area": "Voice",
+      "decision": "The owner approved the mocks Mocks/Voice audio A1 (recording view in the Add panel) and A2 (entry page with the player first) on 2026-12-14. The Voice audio track goes to build.",
+      "why": "The owner said: Voice track is approved, get a project-cycle and Qwen agents on it.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": [
+        "docs/roadmap/voice-audio.md",
+        "docs/intent/voice.md",
+        "app/src/mocks/voice-audio.stories.tsx"
+      ]
+    },
+    {
+      "id": 107,
+      "date": "2026-12-14",
+      "by": "Claude Opus (Voice audio lead)",
+      "area": "Voice",
+      "decision": "Recordings live in the brain's git at journal/audio/<entry file name>.webm, as decision 103 proposed. ASSUMPTION: the owner has not answered owner task Z's place question; this is the recommended default, chosen so the build can start. Easy to move later with a migrate step.",
+      "why": "The build cannot start without a place. Git is the brain's backup, so the recording gets the same backup as its note with no new setup.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/roadmap/voice-audio.md", "docs/intent/voice.md"]
+    },
+    {
+      "id": 108,
+      "date": "2026-12-14",
+      "by": "Claude Opus (Voice audio lead)",
+      "area": "Voice",
+      "decision": "The app sends a recording with POST /api/journal/audio?client_id=<id> after its journal add, as its own outbox item. GET /api/journal/audio?path= gives the recording as base64 in JSON. The file keeps the type the device made (webm, m4a or ogg).",
+      "why": "The client id exists before the entry does, so the offline outbox can send the recording right after its entry. The server sends only JSON today, and the app needs a Blob anyway because the token cannot go in an audio src.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/voice-spec.md", "docs/roadmap/voice-audio.md"]
+    },
+    {
+      "id": 109,
+      "date": "2026-12-14",
+      "by": "Claude Opus (Voice audio lead)",
+      "area": "Voice",
+      "decision": "The owner confirmed decision 107 on 2026-12-14: recordings live in the brain's git at journal/audio/<entry file name>.<ext>. The assumption in 107 is now the owner's choice.",
+      "why": "The owner said: that is fine if audios are saved in git.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/voice-audio.md", "docs/intent/voice.md"]
+    },
+    {
+      "id": 110,
+      "date": "2026-12-14",
+      "by": "Claude Opus (Voice audio lead)",
+      "area": "Voice",
+      "decision": "The app records speech as Opus, mono, at audioBitsPerSecond 16000 (about 0.12 MB a minute). It picks the first type MediaRecorder.isTypeSupported accepts from audio/webm;codecs=opus, audio/ogg;codecs=opus, audio/mp4 (AAC, the fallback for older Safari, which may ignore the bitrate: WebKit bug 234784). The file extension follows the type: .webm, .ogg or .m4a. No server re-encode for now; add one only if real files come out big.",
+      "why": "The owner wants the smallest file type, size over quality. Opus at 16 kb/s keeps speech clear at a small size, and the browser does it with no new dependency.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/design/voice-spec.md", "app/src/lib/platform/recorder.ts"]
+    },
+    {
+      "id": 111,
+      "date": "2026-12-14",
+      "by": "Claude Opus (process review thread)",
+      "area": "Process",
+      "decision": "docs/ai-decisions.json is written only through npm run decision (add, owner, last, untold, told, check), which also logs each owner yes. npm run check validates the file. Two Claude Code hooks: owner-answer.mjs shows the owner-yes steps when a message reads like a yes, and tell-owner.mjs holds a turn once while a high decision is untold. AGENTS.md has the owner-yes steps and an end-of-turn list.",
+      "why": "Agents read the whole 68 KB file to add one entry, rules like decision 101 lived only in entries no agent reads, and owner approvals stayed in chat. A script and hooks make the steps mechanical.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "ops/scripts/decision.mjs",
+        "ops/hooks/owner-answer.mjs",
+        "ops/hooks/tell-owner.mjs",
+        ".claude/settings.json",
+        "AGENTS.md",
+        "package.json"
+      ]
+    },
+    {
+      "id": 112,
+      "date": "2026-12-13",
+      "by": "Owner, written down by Claude Opus (process thread)",
+      "area": "Process",
+      "decision": "The owner approved merging the process work (decision script, hooks, owner-yes steps, staging rule, playbook and skills in the repo) into main.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["AGENTS.md", ".claude/playbook/workflow.md"]
+    },
+    {
+      "id": 113,
+      "date": "2026-12-14",
+      "by": "Owner, written down by Claude lead",
+      "area": "E",
+      "decision": "The owner approved merging jelly/staging into main with the E20 fix (note editor box paints its text in a layout effect): i7b1, i7b2, i7b4, n10c, q6a, y4d and the note section overlap fix. 0.144.0",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": [
+        "docs/roadmap.md",
+        "docs/roadmap/engine.md",
+        "app/src/components/live-input/use-live-text.ts"
+      ]
+    },
+    {
+      "id": 114,
+      "date": "2026-12-15",
+      "by": "Claude Opus (fix-bug)",
+      "area": "worker",
+      "decision": "The Worker adds a missing new inbox column (from_path) itself when a query fails with no such column, then runs the query again.",
+      "why": "0.144.0 added from_path, but only ops/phone.sh added the column to the live D1. go-live.sh and npm run deploy did not, so every add and relay pull answered 500.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["worker/src/relay.ts", "worker/test/relay.test.ts"]
+    },
+    {
+      "id": 115,
+      "date": "2026-12-15",
+      "by": "Owner, written down by Claude Opus lead",
+      "area": "sorting",
+      "decision": "The owner approved: an add with a date and a reference (an @name or a subject link) files at once and skips Inbox. In Sort, a row with a date skips When and a row with a reference skips About what.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/helpers.md", "docs/roadmap/sorting.md"]
+    },
+    {
+      "id": 116,
+      "date": "2026-12-15",
+      "by": "Owner, written down by Claude Opus lead",
+      "area": "tags",
+      "decision": "The owner approved: typing #Beans in Add or any editor makes the tag beans when none matches, and every place reads #word with the one shared rule.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/tags.md", "docs/roadmap/tags.md"]
+    },
+    {
+      "id": 117,
+      "date": "2026-12-15",
+      "by": "Owner, written down by Claude Opus lead",
+      "area": "engine",
+      "decision": "The owner approved: each parser the app and the engine both need lives once in engine/shared (links, references, @names, tags). A DRY audit gave steps E21 to E27.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/engine.md"]
+    },
+    {
+      "id": 118,
+      "date": "2026-12-15",
+      "by": "Claude Opus lead",
+      "area": "voice-audio",
+      "decision": "The old VA3a run (an SVG sound line) is not landed. VA3a is rebuilt as the pill wave from the owner's updated mock, and VA3b, VA4b1, VA4b2 and VA5 are rebriefed with needs on it.",
+      "why": "The owner changed the wave to pills on 2026-12-14 after VA3a ran.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/roadmap/voice-audio.md"]
+    },
+    {
+      "id": 119,
+      "date": "2026-12-15",
+      "by": "Owner, written down by Claude Opus lead",
+      "area": "process",
+      "decision": "The owner approved: one branch named staging replaces the old local-builder staging branch. Every brief and every builder lands work there, with its worktree at brain-engine-worktrees/staging.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["AGENTS.md", ".claude/playbook/workflow.md", ".claude/skills/local-qwen/SKILL.md"]
+    },
+    {
+      "id": 120,
+      "date": "2026-12-15",
+      "by": "Owner, written down by Claude Opus lead",
+      "area": "voice-audio",
+      "decision": "The owner approved: a Claude builder on Opus builds the pill wave and the record view (VA3a, VA3b, VA4b1, VA4b2a, VA4b2b) now, in place of the Qwen queue.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/voice-audio.md", "docs/roadmap.md"]
+    },
+    {
+      "id": 121,
+      "date": "2026-12-15",
+      "by": "Owner, written down by Claude Opus lead",
+      "area": "voice-audio",
+      "decision": "The owner approved: after Done the main button reads Save, not Add. The owner also said a Claude builder fixes VA1 now and staging merges into main.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/design/voice-spec.md", "docs/roadmap/voice-audio.md"]
+    },
+    {
+      "id": 122,
+      "date": "2026-12-17",
+      "by": "Owner, written down by Claude lead (Opus)",
+      "area": "N",
+      "decision": "The owner approved: a failed Qwen step is built by Claude on Opus, or by a larger thinking Qwen overnight. Opus builds n4-fix, n10d-fix and q9a now.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", ".claude/skills/local-qwen/SKILL.md"]
     }
   ]
 }

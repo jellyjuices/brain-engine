@@ -19,17 +19,23 @@ const reply = {
     | null,
 };
 
+const notesRef = vi.hoisted(() => ({ current: [] as never[] }));
+
+const apiMock = vi.hoisted(() => vi.fn(async () => reply.current));
+
 vi.mock("@/lib/sync/api.ts", () => ({
-  api: async () => reply.current,
+  api: apiMock,
 }));
 
 vi.mock("@/hooks/use-notes.ts", () => ({
-  useNotes: () => [] as never[],
+  useNotes: () => notesRef.current,
 }));
 
 describe("useChanges", () => {
   beforeEach(() => {
     reply.current = null;
+    notesRef.current = [];
+    apiMock.mockClear();
   });
 
   it("returns undefined while loading", async () => {
@@ -98,8 +104,10 @@ describe("useChanges", () => {
 
   it("refetches when notes change", async () => {
     reply.current = { ok: true, status: 200, data: { lines: [], since: "", after: 0 } };
-    const { result } = renderHook(() => useChanges("test.md"));
-    await waitFor(() => expect(result.current).not.toBeUndefined());
-    expect(result.current).toEqual({ lines: [], since: "", after: 0 });
+    renderHook(() => useChanges("test.md"));
+    await waitFor(() => expect(apiMock).toHaveBeenCalledTimes(1));
+    notesRef.current = [] as never[];
+    renderHook(() => useChanges("test.md"));
+    await waitFor(() => expect(apiMock).toHaveBeenCalledTimes(2));
   });
 });

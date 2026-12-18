@@ -4,16 +4,16 @@ This repo is the code for a second brain. The notes live in a separate brain fol
 
 ## How the parts fit
 
-| Part | Where | Notes |
-| --- | --- | --- |
-| `brain` command | `engine/bin/brain.ts`, `engine/src/` | Upkeep and intake only: index, check, serve, kill, pull, migrate, swiftbar, intake, thread, doctor. Adds, to-dos and Find go through `brain serve`. Rules: [brain-cli.md](.claude/rules/brain-cli.md) |
-| `brain serve` | `engine/src/interface/server*.ts` | HTTP server for the app and the menu bar. The MCP server for agents runs at `/mcp` inside it, on the home server. A route marked `mcp: false` in `routes/table.ts` is not a tool |
-| Shared modules | `engine/shared/` | The to-do line and search code. The engine and the app both read it. The app imports it as `@shared` |
-| App for your devices | `app/` | Stack: Vite, React 19, TypeScript, CSS Modules on the design tokens. Its design tokens are in `app/tokens/` and its Storybook is `npm run storybook` at the root. Rules: [design-system.md](.claude/rules/design-system.md), [web.md](.claude/rules/web.md), [web-ui.md](.claude/rules/web-ui.md), [web-tests.md](.claude/rules/web-tests.md). For a preview on a small screen, loaded for web UI work: [phone-preview.md](.claude/rules/phone-preview.md) |
-| Worker | `worker/` | Deploy values come from `<brain>/.config/web.env`. See [docs/phone-setup.md](docs/phone-setup.md) |
-| Jobs | `ops/launchd/*.plist`, `ops/daily.sh`, `ops/swiftbar/` | Templates; `ops/setup.sh` fills the `__WORDS__` |
-| Machine setup | `ops/setup.sh`, `ops/config/`, `ops/scripts/`, `ops/hooks/` | Setup, config templates, the gate scripts and the git hook |
-| New brain | `starter/` | Copied into an empty brain folder by `setup.sh` |
+| Part                 | Where                                                       | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `brain` command      | `engine/bin/brain.ts`, `engine/src/`                        | Upkeep and intake only: index, check, serve, kill, pull, migrate, swiftbar, intake, thread, doctor. Adds, to-dos and Find go through `brain serve`. Rules: [brain-cli.md](.claude/rules/brain-cli.md)                                                                                                                                                                                                                                                      |
+| `brain serve`        | `engine/src/interface/server*.ts`                           | HTTP server for the app and the menu bar. The MCP server for agents runs at `/mcp` inside it, on the home server. A route marked `mcp: false` in `routes/table.ts` is not a tool                                                                                                                                                                                                                                                                           |
+| Shared modules       | `engine/shared/`                                            | The to-do line and search code. The engine and the app both read it. The app imports it as `@shared`                                                                                                                                                                                                                                                                                                                                                       |
+| App for your devices | `app/`                                                      | Stack: Vite, React 19, TypeScript, CSS Modules on the design tokens. Its design tokens are in `app/tokens/` and its Storybook is `npm run storybook` at the root. Rules: [design-system.md](.claude/rules/design-system.md), [web.md](.claude/rules/web.md), [web-ui.md](.claude/rules/web-ui.md), [web-tests.md](.claude/rules/web-tests.md). For a preview on a small screen, loaded for web UI work: [phone-preview.md](.claude/rules/phone-preview.md) |
+| Worker               | `worker/`                                                   | Deploy values come from `<brain>/.config/web.env`. See [docs/phone-setup.md](docs/phone-setup.md)                                                                                                                                                                                                                                                                                                                                                          |
+| Jobs                 | `ops/launchd/*.plist`, `ops/daily.sh`, `ops/swiftbar/`      | Templates; `ops/setup.sh` fills the `__WORDS__`                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Machine setup        | `ops/setup.sh`, `ops/config/`, `ops/scripts/`, `ops/hooks/` | Setup, config templates, the gate scripts and the git hook                                                                                                                                                                                                                                                                                                                                                                                                 |
+| New brain            | `starter/`                                                  | Copied into an empty brain folder by `setup.sh`                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 Where it runs: one always-on home server holds the one copy of the brain. The owner's devices send adds and edits to it. Today the home server runs on macOS (launchd jobs, SwiftBar).
 
@@ -38,6 +38,7 @@ One `package.json` at the root holds every dependency and every script. `npm ins
 
 - **Never deploy.** Do not run `npm run deploy`, `wrangler deploy` or `ops/go-live.sh`. Reason: a deploy is public. The owner does it. `refuse-under-agent.mjs` and `.claude/settings.json` block it too.
 - **Commit by path. Never push to `main`.** The owner pushes `main`. A push to any other branch is fine.
+- **Work lands in `staging`. Never open a pull request.** Work merges from `staging` to `main` only when the owner says yes. See `.claude/playbook/workflow.md`, "Staging branch".
 - **Never edit a brain folder from here** except through `setup.sh` or the `brain` command.
 - Never run a dev server or Storybook, except as [phone-preview.md](.claude/rules/phone-preview.md) says. Verify with typecheck, lint, tests and build.
 - **Bump the version once per merge into `main` that changes code** in `engine/`, `app/`, `worker/` or `ops/`. A direct commit on `main` counts as a merge. Step commits on a branch do not bump. The version lives in the root `package.json`, and the app shows it in Settings.
@@ -61,19 +62,35 @@ One `package.json` at the root holds every dependency and every script. `npm ins
 - No backup tarballs and no backup folders. Git is the backup.
 - For who imports what, use fallow, the code map. Do not use code-review-graph.
 
+## When the owner says yes
+
+An owner yes, pick or answer that lives only in a chat is lost. In the same turn, before you do anything else with it:
+
+1. **Roadmap:** update [docs/roadmap.md](docs/roadmap.md) and the track file. Take the answered row out of For the owner, clear its letter from the Needs cells, and update State, Next and the Updated date.
+2. **Spec or intent:** write the answer into the spec or intent doc it changes. A mock round whose feedback is all applied is final, with no second yes.
+3. **Log it:** `npm run decision -- owner --by "<you>" --area <track> --decision "The owner approved ..." --links <files>`
+4. **Commit** those files by path in one docs commit that names the approval.
+
+Before you list an ask for the owner, look for the answer in the roadmap and the decisions log (`npm run decision -- last 20`). A hook (`ops/hooks/owner-answer.mjs`) shows these steps when a message reads like a yes.
+
+## Before you end a turn
+
+- The owner answered something: the four steps above are done.
+- You made a major choice: it has an entry (next section).
+- `npm run decision -- untold` prints nothing. If it prints lines, tell the owner each one, then run `npm run decision -- told`. A Stop hook (`ops/hooks/tell-owner.mjs`) holds the turn once until you do.
+- Every step you started, queued or landed shows its new state in the roadmap.
+
 ## AI decisions
 
-[docs/ai-decisions.json](docs/ai-decisions.json) is the running list of major decisions an AI agent takes here. It is not the brain's own decision notes.
+[docs/ai-decisions.json](docs/ai-decisions.json) is the running list of major decisions an AI agent takes here, and of each owner yes. It is not the brain's own decision notes.
 
+- **Never read or edit the file by hand.** It is long. Use the script, which picks the next id and the date and checks the file:
+  - `npm run decision -- add --by "<agent and role>" --area <track or part> --rank high|medium|low --decision "..." --why "..." --links path,path`
+  - `npm run decision -- owner ...` for an owner yes (above). `last [n]`, `untold`, `told`, `check` (in `npm run check`).
 - **Add an entry** for each major choice you make that the owner did not spell out: an API shape or data format, a new or deleted file, folder or dependency, an engine behaviour, a process change, or anything hard to undo. Skip choices a reviewer would call obvious.
 - **No design entries.** Screen layouts, flows and words on screen never go here. The owner checks them in mock stories before they reach the app.
-- **Fields:** `id` (next number), `date`, `by` (agent and role), `area` (track or part), `decision` and `why` (one or two plain sentences each), `rank`, `told_owner`, `links` (paths).
-- **Rank:**
-  - `high`: it changes structure, tech or a data format, it deletes something, or it is hard to undo.
-  - `medium`: it changes how a part works inside, and it is easy to undo.
-  - `low`: process or naming, easy to undo.
-- **Tell the owner:** at the end of your turn, list every `high` entry with `told_owner: false` in one line each, then set it to `true`. Find them with:
-  `jq '.decisions[] | select(.rank=="high" and .told_owner==false)' docs/ai-decisions.json`
+- **Rank:** `high` changes structure, tech or a data format, deletes something, or is hard to undo. `medium` changes how a part works inside and is easy to undo. `low` is process or naming.
+- **A rule for agents goes in this file or a skill, not only in an entry.** No agent reads old entries.
 - Builder agents that do not commit report their decisions to the agent that commits. That agent writes the entries.
 - Never delete an entry. If the owner reverses one, add a new entry that says so.
 

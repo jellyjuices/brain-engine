@@ -52,6 +52,8 @@ export function AddSurface({ panel, host }: AddSurfaceProps) {
           onDraft={panel.keepDraft}
           onToggleFull={panel.toggleFull}
           onSubmit={panel.submit}
+          onVoice={panel.setVoiceStep}
+          finishVoiceRef={panel.finishVoice}
         />
       )}
     </div>

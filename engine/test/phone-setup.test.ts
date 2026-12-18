@@ -22,6 +22,10 @@ case "$1" in
       echo '{"d1_databases":[{"binding":"DB","database_id":"0a1b2c3d-1111-2222-3333-444455556666"}]}'
     else
       prev=""; for a in "$@"; do [ "$prev" = --config ] && cp "$a" "$HOME/.d1-config"; prev="$a"; done
+      if [ -f "$HOME/.d1-dup" ] && echo "$@" | grep -q "ALTER TABLE"; then
+        echo "Error: duplicate column name: from_path" >&2
+        exit 1
+      fi
     fi ;;
   secret)
     mkdir -p "$HOME/.secrets"
@@ -224,4 +228,20 @@ test("a phone setup dry run makes no D1, sets no secret and asks no password", (
   assert.match(out, /would: set the Worker secret SERVER_TOKEN/);
   assert.doesNotMatch(calls(s), /d1 create|d1 execute|secret put|deploy/);
   assert.deepEqual(readdirSync(s.config), ["token"]);
+});
+
+test("the phone setup adds the from_path column to inbox", () => {
+  const s = sandbox();
+  runOk(s);
+  assert.match(
+    calls(s),
+    /wrangler d1 execute brain_inbox --remote .*--command ALTER TABLE inbox ADD COLUMN from_path TEXT/,
+  );
+});
+
+test("a duplicate from_path column does not stop the phone setup", () => {
+  const s = sandbox();
+  writeFileSync(join(s.home, ".d1-dup"), "");
+  const out = runOk(s);
+  assert.match(out, /from_path column already exists in inbox/);
 });

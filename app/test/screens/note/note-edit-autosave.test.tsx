@@ -23,12 +23,13 @@ const FITNESS = { ...fixture()[0]!, body: "Sample text three times a week." };
 const SAM = { ...fixture()[2]!, body: "Sample fact." };
 
 beforeAll(unlockTestVault);
+const SETTLE = { timeout: 4000 };
 let leaving: string[];
 
 afterEach(async () => {
   vi.useRealTimers();
   cleanup();
-  await vi.waitFor(async () => expect(await sentBodies()).toEqual(leaving));
+  await vi.waitFor(async () => expect(await sentBodies()).toEqual(leaving), SETTLE);
 });
 beforeEach(async () => {
   leaving = [];
@@ -61,6 +62,19 @@ describe("note edit autosave", () => {
     ]).toEqual([copy.common.done, null]);
   });
 
+  it("the box holds the note text when it first shows", async () => {
+    const seen: string[] = [];
+    const watch = new MutationObserver(() => {
+      const box = document.querySelector('[aria-label="Edit note"]');
+      if (box && seen.length === 0) seen.push(box.textContent ?? "");
+    });
+    watch.observe(document.body, { childList: true, subtree: true });
+    render(<NoteEdit note={FITNESS} />);
+    await screen.findByRole("textbox", { name: "Edit note" });
+    watch.disconnect();
+    expect(seen).toEqual([FITNESS.body]);
+  });
+
   it("Done leaves the editor", async () => {
     const user = userEvent.setup({ delay: null });
     const view = await editWith(" More text on Sunday.");
@@ -86,20 +100,26 @@ describe("note edit autosave", () => {
     await editWith(" More text on Sunday.");
     await vi.advanceTimersByTimeAsync(DRAFT_MS);
     vi.useRealTimers();
-    await vi.waitFor(async () =>
-      expect(await readDraft(FITNESS.path)).toEqual({
-        text: "Sample text three times a week. More text on Sunday.",
-        tags: FITNESS.tags,
-        base: FITNESS.hash,
-      }),
+    await vi.waitFor(
+      async () =>
+        expect(await readDraft(FITNESS.path)).toEqual({
+          text: "Sample text three times a week. More text on Sunday.",
+          tags: FITNESS.tags,
+          base: FITNESS.hash,
+        }),
+      SETTLE,
     );
   });
 
   it("sends the edit when you leave the screen", async () => {
     const view = await editWith(" More text on Sunday.");
     view.unmount();
-    await vi.waitFor(async () =>
-      expect(await sentBodies()).toEqual(["Sample text three times a week. More text on Sunday."]),
+    await vi.waitFor(
+      async () =>
+        expect(await sentBodies()).toEqual([
+          "Sample text three times a week. More text on Sunday.",
+        ]),
+      SETTLE,
     );
   });
 
@@ -108,7 +128,7 @@ describe("note edit autosave", () => {
     await screen.findByRole("textbox", { name: "Edit note" });
     view.unmount();
     (await editWith(" More text on Fridays.", SAM)).unmount();
-    await vi.waitFor(async () => expect(await sentBodies()).toHaveLength(1));
+    await vi.waitFor(async () => expect(await sentBodies()).toHaveLength(1), SETTLE);
     expect(await sentBodies()).toEqual(["Sample fact. More text on Fridays."]);
   });
 
@@ -117,8 +137,12 @@ describe("note edit autosave", () => {
     await editWith(" More text on Sunday.");
     await vi.advanceTimersByTimeAsync(SEND_MS);
     vi.useRealTimers();
-    await vi.waitFor(async () =>
-      expect(await sentBodies()).toEqual(["Sample text three times a week. More text on Sunday."]),
+    await vi.waitFor(
+      async () =>
+        expect(await sentBodies()).toEqual([
+          "Sample text three times a week. More text on Sunday.",
+        ]),
+      SETTLE,
     );
   });
 

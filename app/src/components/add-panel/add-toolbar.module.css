@@ -1,7 +1,7 @@
 .addToolbar {
   position: fixed;
   top: calc(
-    var(--vvt, 0) + var(--vvh, 100dvh) - var(--layout-tabbar) - env(safe-area-inset-bottom) -
+    var(--vvt, 0rem) + var(--vvh, 100dvh) - var(--layout-tabbar) - env(safe-area-inset-bottom) -
       var(--space-md)
   );
   right: 0;

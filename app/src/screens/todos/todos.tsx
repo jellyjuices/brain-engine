@@ -16,6 +16,7 @@ import { RefusedBanner } from "@/shell/inbox-banner/refused-banner.tsx";
 import { useShellLayout } from "@/shell/use-shell-layout.ts";
 import { TodosList } from "./todos-list.tsx";
 import { useTodoView } from "./use-todo-view.ts";
+import { useTabSwipe } from "@/hooks/use-tab-swipe.ts";
 import styles from "./todos.module.css";
 import { copy } from "@/content/index.ts";
 
@@ -29,9 +30,11 @@ const EMPTY: Record<TodoView, string> = {
 };
 
 const TABS = TODO_VIEW_TABS.map((v) => ({ value: v.id, label: v.label }));
+const VIEWS = TODO_VIEW_TABS.map((v) => v.id);
 
 export function TodosScreen() {
   const [view, setView] = useState<TodoView>("today");
+  const swipe = useTabSwipe(VIEWS, view, setView);
   const { now, items, noDate, refresh } = useTodoView(view);
   const { state, retry } = useNotesState();
   const shown = items ? state : "loading";
@@ -40,34 +43,36 @@ export function TodosScreen() {
   return (
     <>
       <PullToRefresh onRefresh={refresh} />
-      <PageHeader
-        title={copy.todos.title}
-        kicker={longDate(now)}
-        action={wide ? undefined : <PlaceLink place={SETTINGS} variant="icon" />}
-      >
-        <ViewTabs
-          views={TABS}
-          value={view}
-          onValueChange={(next) => isTodoView(next) && setView(next)}
-          label={copy.todos.views}
-        />
-      </PageHeader>
-      <RefusedBanner />
-      <InboxBanner />
-      <SyncStatus />
-      <div className={styles.body}>
-        {items && shown === "ready" ? (
-          <TodosList view={view} items={items} now={now} empty={EMPTY[view]} />
-        ) : (
-          <NotesEmptyState state={shown} onRetry={retry} />
-        )}
-        {view === "today" && noDate > 0 && (
-          <div className={styles.more}>
-            <Button variant="ghost" size="sm" onClick={() => setView("no-date")}>
-              {copy.todos.moreNoDate(noDate)}
-            </Button>
-          </div>
-        )}
+      <div className={styles.swipeArea} {...swipe}>
+        <PageHeader
+          title={copy.todos.title}
+          kicker={longDate(now)}
+          action={wide ? undefined : <PlaceLink place={SETTINGS} variant="icon" />}
+        >
+          <ViewTabs
+            views={TABS}
+            value={view}
+            onValueChange={(next) => isTodoView(next) && setView(next)}
+            label={copy.todos.views}
+          />
+        </PageHeader>
+        <RefusedBanner />
+        <InboxBanner />
+        <SyncStatus />
+        <div className={styles.body}>
+          {items && shown === "ready" ? (
+            <TodosList view={view} items={items} now={now} empty={EMPTY[view]} />
+          ) : (
+            <NotesEmptyState state={shown} onRetry={retry} />
+          )}
+          {view === "today" && noDate > 0 && (
+            <div className={styles.more}>
+              <Button variant="ghost" size="sm" onClick={() => setView("no-date")}>
+                {copy.todos.moreNoDate(noDate)}
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
     </>
   );

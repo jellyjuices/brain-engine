@@ -1,6 +1,11 @@
 {
+  "entry": ["ops/hooks/*.mjs"],
   "ignoreBinaries": ["(cd", "for", "do", "done"],
-  "ignorePatterns": ["!app/src/screens/build/**", "!app/test/screens/build/**", "docs/design/brand/lab/**"],
+  "ignorePatterns": [
+    "!app/src/screens/build/**",
+    "!app/test/screens/build/**",
+    "docs/design/brand/lab/**"
+  ],
   "health": {
     "thresholdOverrides": [
       {

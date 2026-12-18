@@ -14,7 +14,7 @@ export function useChanges(path: string | null): Changes | null | undefined {
 
     let cancelled = false;
 
-    async function fetch() {
+    async function load() {
       if (path === null) return;
       const result = await loadChanges(path);
       if (!cancelled) {
@@ -22,7 +22,7 @@ export function useChanges(path: string | null): Changes | null | undefined {
       }
     }
 
-    fetch();
+    load();
 
     return () => {
       cancelled = true;
