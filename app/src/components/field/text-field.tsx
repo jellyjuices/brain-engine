@@ -1,5 +1,6 @@
 import styles from "./field.module.css";
-import { useId, type Ref } from "react";
+import type { Ref } from "react";
+import { Field, TextArea, TextInput } from "goose-ds";
 
 export interface TextFieldProps {
   label: string;
@@ -28,36 +29,34 @@ export function TextField({
   onEnter,
   inputRef,
 }: TextFieldProps) {
-  const id = useId();
   const shared = {
-    id,
-    ref: inputRef,
-    className: styles.input,
+    className: styles.box,
+    classNames: { input: styles.boxControl },
     placeholder,
     autoFocus,
     autoCapitalize,
     autoComplete: "off",
     enterKeyHint,
     value,
-    "aria-label": hideLabel ? label : undefined,
   };
   return (
-    <div className={styles.field}>
-      {!hideLabel && (
-        <label className={styles.label} htmlFor={id}>
-          {label}
-        </label>
-      )}
+    <Field
+      label={label}
+      hideLabel={hideLabel}
+      className={styles.field}
+      classNames={{ label: styles.label }}
+    >
       {multiline ? (
-        <textarea {...shared} rows={2} onChange={(e) => onChange(e.target.value)} />
+        <TextArea {...shared} ref={inputRef} minRows={2} onValueChange={onChange} />
       ) : (
-        <input
+        <TextInput
           {...shared}
+          ref={inputRef}
           type="text"
-          onChange={(e) => onChange(e.target.value)}
+          onValueChange={onChange}
           onKeyDown={(e) => e.key === "Enter" && onEnter?.()}
         />
       )}
-    </div>
+    </Field>
   );
 }
