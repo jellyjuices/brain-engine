@@ -1,7 +1,7 @@
 import styles from "./view-tabs.module.css";
-import { Tabs } from "radix-ui";
+import { Tabs } from "goose-ds";
 import type { ReactNode } from "react";
-import { useTabIndicator } from "./use-tab-indicator.ts";
+import { useRevealActiveTab } from "./use-reveal-active-tab.ts";
 import { OWN_SWIPE } from "@/hooks/use-tab-swipe.ts";
 
 export type View = { value: string; label: string; disabled?: boolean };
@@ -14,37 +14,28 @@ export type ViewTabsProps = {
   renderPanel?: (value: string) => ReactNode;
 };
 
+const CLASS_NAMES = {
+  list: styles.list,
+  tab: styles.trigger,
+  indicator: styles.pill,
+  panel: styles.panel,
+};
+
 export const ViewTabs = ({ views, value, onValueChange, label, renderPanel }: ViewTabsProps) => {
-  const { list: listRef, box } = useTabIndicator(value);
+  const listRef = useRevealActiveTab(value);
   return (
-    <Tabs.Root value={value} onValueChange={onValueChange} activationMode="manual">
-      <Tabs.List ref={listRef} className={styles.list} aria-label={label} {...OWN_SWIPE}>
-        <span
-          className={styles.pill}
-          aria-hidden
-          style={{
-            transform: `translateX(${box.x}px)`,
-            width: box.width,
-            opacity: box.width ? 1 : 0,
-          }}
-        />
-        {views.map((view) => (
-          <Tabs.Trigger
-            key={view.value}
-            value={view.value}
-            disabled={view.disabled}
-            className={styles.trigger}
-          >
-            {view.label}
-          </Tabs.Trigger>
-        ))}
-      </Tabs.List>
-      {renderPanel &&
-        views.map((view) => (
-          <Tabs.Content key={view.value} value={view.value} className={styles.panel}>
-            {renderPanel(view.value)}
-          </Tabs.Content>
-        ))}
-    </Tabs.Root>
+    <Tabs
+      value={value}
+      onValueChange={onValueChange}
+      label={label}
+      classNames={CLASS_NAMES}
+      listProps={{ ref: listRef, ...OWN_SWIPE }}
+      tabs={views.map((view) => ({
+        value: view.value,
+        label: view.label,
+        disabled: view.disabled,
+        panel: renderPanel?.(view.value),
+      }))}
+    />
   );
 };
