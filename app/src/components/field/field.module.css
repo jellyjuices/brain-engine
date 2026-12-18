@@ -123,7 +123,7 @@
   cursor: pointer;
 }
 
-.controlTrigger[data-state="open"] {
+.controlTrigger[data-popup-open] {
   box-shadow: 0 0 0 0.0625rem var(--border-focus);
 }
 
