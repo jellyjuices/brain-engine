@@ -1,0 +1,15 @@
+.box {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-lg);
+  border: 0.0625rem solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  background: var(--background-secondary);
+  view-transition-name: ask-composer;
+}
+
+.field {
+  flex: 1;
+  align-self: center;
+}
