@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useAnswer } from "./use-answer.ts";
 import { askAndStart } from "@/lib/sync/ask-api.ts";
 import { AskAnswer } from "./ask-answer.tsx";

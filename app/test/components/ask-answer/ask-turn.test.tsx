@@ -1,7 +1,6 @@
-import { act, fireEvent, render, waitFor } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AskTurn } from "@/components/ask-answer/ask-turn.tsx";
-import type { AskLine } from "@/lib/notes/server-search.ts";
 
 type Reply = { ok: boolean; offline?: boolean; status?: number; data?: unknown };
 
@@ -38,8 +37,22 @@ function read(state: string, extra: Record<string, unknown> = {}): Reply {
   return { ok: true, data: { state, ...extra } };
 }
 
-async function tick(ms = 2000) {
-  await act(() => vi.advanceTimersByTimeAsync(ms));
+function tick(ms = 2000) {
+  act(() => vi.advanceTimersByTimeAsync(ms));
+}
+
+function busyTracker() {
+  const calls: boolean[] = [];
+  function onBusy(busy: boolean) {
+    calls.push(busy);
+  }
+  return { calls, onBusy };
+}
+
+function renderTurn(question: string) {
+  const { onBusy, calls } = busyTracker();
+  const { getByText, container } = render(<AskTurn question={question} onBusy={onBusy} />);
+  return { getByText, calls, container };
 }
 
 beforeEach(() => {
@@ -57,18 +70,6 @@ beforeEach(() => {
   };
 });
 afterEach(() => vi.useRealTimers());
-
-function busyTracker() {
-  const calls: boolean[] = [];
-  const onBusy = (busy: boolean) => calls.push(busy);
-  return { calls, onBusy };
-}
-
-function renderTurn(question: string) {
-  const { onBusy, calls } = busyTracker();
-  const { getByText, container } = render(<AskTurn question={question} onBusy={onBusy} />);
-  return { getByText, calls, container };
-}
 
 describe("AskTurn", () => {
   it("renders the question as a right-aligned bubble", () => {
@@ -91,7 +92,7 @@ describe("AskTurn", () => {
     route.reads = [DONE];
     const { getByText } = renderTurn("What is the capital of France?");
     await tick();
-    await waitFor(() => {
+    await vi.waitFor(() => {
       expect(getByText(ANSWER)).toBeTruthy();
     });
   });
@@ -100,7 +101,7 @@ describe("AskTurn", () => {
     route.ask = { ok: true, data: {} };
     const { getByText } = renderTurn("What is the capital of France?");
     await tick();
-    await waitFor(() => {
+    await vi.waitFor(() => {
       expect(getByText("Your notes do not say. Try other words, or add a note.")).toBeTruthy();
     });
   });
@@ -109,7 +110,7 @@ describe("AskTurn", () => {
     route.start = { ok: false, offline: false, status: 409, data: {} };
     const { getByText } = renderTurn("What is the capital of France?");
     await tick();
-    await waitFor(() => {
+    await vi.waitFor(() => {
       expect(getByText("No answer this time")).toBeTruthy();
     });
   });
@@ -151,7 +152,7 @@ describe("AskTurn", () => {
     route.start = { ok: false, offline: false, status: 409, data: {} };
     const { getByText } = renderTurn("What is the capital of France?");
     await tick();
-    await waitFor(() => {
+    await vi.waitFor(() => {
       expect(getByText("Try again")).toBeTruthy();
     });
     fireEvent.click(getByText("Try again"));
@@ -163,7 +164,7 @@ describe("AskTurn", () => {
     route.start = { ok: false, offline: false, status: 409, data: {} };
     const { getByText } = renderTurn("What is the capital of France?");
     await tick();
-    await waitFor(() => {
+    await vi.waitFor(() => {
       expect(getByText("What is the capital of France?")).toBeTruthy();
     });
   });
