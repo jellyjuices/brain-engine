@@ -1455,6 +1455,17 @@
       "rank": "low",
       "told_owner": false,
       "links": ["engine/src/interface/cli-intake-answers.ts"]
+    },
+    {
+      "id": 124,
+      "date": "2026-12-18",
+      "by": "Claude lead",
+      "area": "deps",
+      "decision": "radix-ui stays at 1.8.1 and fallow stays at 3.42.0, both pinned exact in package.json. All other packages moved to the newest in-range version on 2026-12-18.",
+      "why": "radix-ui 1.9.1 fails 2 tests in app/test/screens/goals/goal-ideas.test.tsx (the idea sheet stays open). fallow 3.59.0 reports 236 findings against the saved health baseline.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["package.json"]
     }
   ]
 }
