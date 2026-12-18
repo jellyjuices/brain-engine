@@ -1466,6 +1466,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["package.json"]
+    },
+    {
+      "id": 125,
+      "date": "2026-12-18",
+      "by": "Claude Opus 5.5, project-cycle lead",
+      "area": "Q",
+      "decision": "The Ask app steps are split into 15 Qwen steps (q4b to q12b). q7d lets delete-line remove any dated line, not only lines under # Notes, as ask-spec.md asks, and changes test S16 to match.",
+      "why": "Each step must fit Qwen's Medium limit, and the spec's Timeline row sheet deletes any dated line.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/ask-spec.md", "docs/roadmap/query.md"]
     }
   ]
 }
