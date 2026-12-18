@@ -1,4 +1,5 @@
 import { namesOf, subjectsNamed } from "../capture/file.ts";
+import { typedMentions } from "../capture/typed.ts";
 import { type Note, typeOf } from "../core/notes.ts";
 import { fresh, LINKABLE, readSession, rel, writeSession } from "./subjects.ts";
 
@@ -6,7 +7,16 @@ const LINK = /\[[^\]]*\]\([^)]*\)/g;
 
 export function linkKnownNames(notes: Note[], text: string, fromPath: string): string {
   let out = text;
-  for (const note of subjectsNamed(notes, text).filter((n) => LINKABLE.includes(typeOf(n) ?? ""))) {
+  const mentions = typedMentions(notes, text);
+  for (const { name, note } of mentions) {
+    const target = rel(fromPath, note.path);
+    const parts = out.split(new RegExp(`(${LINK.source})`));
+    const at = parts.findIndex((p, i) => i % 2 === 0 && p.includes(`@${name}`));
+    if (at === -1) continue;
+    parts[at] = parts[at].replace(new RegExp(`@${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "g"), `[${name}](${target})`);
+    out = parts.join("");
+  }
+  for (const note of subjectsNamed(notes, out).filter((n) => LINKABLE.includes(typeOf(n) ?? ""))) {
     const target = rel(fromPath, note.path);
     if (out.includes(`(${target})`)) continue;
     for (const name of namesOf(note).sort((a, b) => b.length - a.length)) {

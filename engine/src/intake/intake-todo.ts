@@ -1,4 +1,5 @@
 import { bestHome, fileInto, splitPrefix, subjectsNamed, type When, whenFrom } from "../capture/file.ts";
+import { typedMentions } from "../capture/typed.ts";
 import { titleOf, typeOf } from "../core/notes.ts";
 import { loadAll, readNote } from "../core/files.ts";
 import { findNote } from "../reports/find.ts";
@@ -15,8 +16,9 @@ export function fileIntakeTodo(root: string, input: string, o: { when?: string; 
   if (o.about && !target) throw new Error(`No note matches "${o.about}". About what?`);
   const into = target?.path ?? bestHome(notes, text).into;
   if (!into) throw new Error("About what? Name the note this belongs in.");
+  const typedPeople = typedMentions(notes, text).filter((m) => m.note.path !== into).map((m) => m.note.path);
   const hits = subjectsNamed(notes, text).filter((n) => n.path !== into);
-  const people = hits.filter((n) => typeOf(n) === "Person").map((n) => n.path);
+  const people = [...new Set([...typedPeople, ...hits.filter((n) => typeOf(n) === "Person").map((n) => n.path)])];
   const re = hits.filter((n) => typeOf(n) !== "Person").map((n) => n.path);
   let as = "to-do";
   change(root, into, `intake: ${when.kind === "note" ? "note" : "to-do"} added to ${into}: ${text}`, () => {
