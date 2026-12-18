@@ -30,6 +30,7 @@ import { NoteAbsent } from "./note-absent.tsx";
 import { NoteLoading } from "./note-loading.tsx";
 import { useNoteStatus } from "./use-note-status.ts";
 import { copy } from "@/content/index.ts";
+import { OpenQuestions } from "./open-questions.tsx";
 
 export function NoteRead({ path, editing = false }: { path: string; editing?: boolean }) {
   const notes = useNotes();
@@ -93,6 +94,7 @@ export function NoteRead({ path, editing = false }: { path: string; editing?: bo
         </>
       ) : (
         <>
+          <OpenQuestions note={note} />
           <NoteBody note={note} onEdit={() => openEditor(path)} />
           <NoteOutsideLinks note={note} />
           <NoteLinkedFrom notes={notes} path={path} skip={goalPaths} />
