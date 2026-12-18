@@ -37,7 +37,12 @@ function describeLine(line: string): SortedLine | null {
   const feeling = parts[0] === "feeling";
   const at = HEADS.has(parts[0]) ? 1 : 0;
   const text = parts[at] ?? "";
-  return { line, text, kind: feeling ? "feeling" : "fact", check: parts.slice(at + 1).includes("check") };
+  return {
+    line,
+    text,
+    kind: feeling ? "feeling" : "fact",
+    check: parts.slice(at + 1).includes("check"),
+  };
 }
 
 function filedLines(root: string): Filed[] {
@@ -56,7 +61,9 @@ type UndoStep = NonNullable<LogEntry["undo"]>[number];
 function filedSteps(entries: LogEntry[]): UndoStep[] {
   const undone = new Set(entries.flatMap((e) => (e.undoes ? [e.undoes] : [])));
   const kept = entries.filter((e) => e.undo && FILED_BY.test(e.msg) && !(e.id && undone.has(e.id)));
-  return kept.flatMap((e) => e.undo!).filter((s) => s.file !== "gone" && !s.path.startsWith("inbox/"));
+  return kept
+    .flatMap((e) => e.undo!)
+    .filter((s) => s.file !== "gone" && !s.path.startsWith("inbox/"));
 }
 
 function readFiled(root: string): Filed[] {
@@ -78,7 +85,13 @@ export function sortedLines(root: string): SortedSubject[] {
   const bySubject = new Map<string, SortedSubject>();
   for (const f of filedLines(root)) {
     const note = notes.get(f.path);
-    if (!note || folderOf(note) === "inbox" || typeOf(note) === "Capture" || !note.body.split("\n").includes(f.line)) continue;
+    if (
+      !note ||
+      folderOf(note) === "inbox" ||
+      typeOf(note) === "Capture" ||
+      !note.body.split("\n").includes(f.line)
+    )
+      continue;
     const subject = bySubject.get(f.path) ?? { path: f.path, title: titleOf(note), lines: [] };
     subject.lines.push(describeLine(f.line)!);
     bySubject.set(f.path, subject);
@@ -112,7 +125,12 @@ function removeLine(note: Note, line: string, range?: [number, number]): string 
   return lines.join("\n");
 }
 
-export function moveLine(root: string, from: string, line: string, into: string): { line: string; into: string } {
+export function moveLine(
+  root: string,
+  from: string,
+  line: string,
+  into: string,
+): { line: string; into: string } {
   if (from === into) throw new Error("That line is in that subject already.");
   const info = describeLine(line);
   if (!info) throw new Error("That is not a to-do or a note line.");
@@ -129,18 +147,29 @@ export function moveLine(root: string, from: string, line: string, into: string)
   return { line: moved, into };
 }
 
-export function deleteLine(root: string, path: string, line: string): { line: string; path: string } {
+export function deleteLine(
+  root: string,
+  path: string,
+  line: string,
+): { line: string; path: string } {
   const info = describeLine(line);
   if (!info) throw new Error("That is not a to-do or a note line.");
   if (info.kind === "to-do") throw new Error("Use delete_todo for a to-do.");
   const note = readNote(root, path);
-  if (folderOf(note) === "inbox" || typeOf(note) === "Capture") throw new Error("That line is not in a filed note.");
-  const body = removeLine(note, line, sectionRange(note.body.split("\n"), NOTES_HEADING) ?? [0, 0]);
-  changeFiles(root, [path], `deleted from ${path}: ${info.text}`, () => writeNote(root, path, note.meta, body));
+  if (folderOf(note) === "inbox" || typeOf(note) === "Capture")
+    throw new Error("That line is not in a filed note.");
+  const body = removeLine(note, line);
+  changeFiles(root, [path], `deleted from ${path}: ${info.text}`, () =>
+    writeNote(root, path, note.meta, body),
+  );
   return { line, path };
 }
 
-export function closeQuestion(root: string, path: string, line: string): { line: string; path: string } {
+export function closeQuestion(
+  root: string,
+  path: string,
+  line: string,
+): { line: string; path: string } {
   const parsed = parseOpenLine(line);
   if (!parsed) throw new Error("That is not an open question.");
   const note = readNote(root, path);
@@ -151,6 +180,8 @@ export function closeQuestion(root: string, path: string, line: string): { line:
   if (at === -1 || at >= range[1]) throw new Error(`That line is not in ${path}.`);
   const closed = closedLine(line, today())!;
   lines[at] = closed;
-  changeFiles(root, [path], `closed in ${path}: ${parsed.text}`, () => writeNote(root, path, note.meta, lines.join("\n")));
+  changeFiles(root, [path], `closed in ${path}: ${parsed.text}`, () =>
+    writeNote(root, path, note.meta, lines.join("\n")),
+  );
   return { line: closed, path };
 }
