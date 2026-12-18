@@ -1482,6 +1482,26 @@
         "app/src/styles/goose-theme.css",
         ".claude/rules/design-system.md"
       ]
+    },
+    {
+      "id": 126,
+      "date": "2026-12-18",
+      "by": "Claude builder, Take Goose 0.6.0",
+      "area": "design-system",
+      "decision": "Took goose-ds 0.6.0 (vendored tarball). Chip, ViewTabs, Select, Calendar, DateField and TextField now render Goose parts. Switch is styled through classNames. react-day-picker is removed. ViewTabs uses the Goose indicator as the pill, because the Goose list takes no children. Select and DateField open as the Goose bottom sheet on a phone. Toast and TextArea stay as they are.",
+      "why": "The owner wants Goose to hold the behaviour while the app keeps its look. Toast keeps its Radix root because the swipe and the pile CSS sit on the same element. TextArea fills its parent and does not grow, which differs from the Goose TextArea.",
+      "rank": "high",
+      "told_owner": false,
+      "links": [
+        "package.json",
+        "vendor/goose-ds-0.6.0.tgz",
+        "app/src/components/chip/chip.tsx",
+        "app/src/components/view-tabs/view-tabs.tsx",
+        "app/src/components/select/select.tsx",
+        "app/src/components/calendar/calendar.tsx",
+        "app/src/components/date-field/date-field.tsx",
+        "app/src/components/field/text-field.tsx"
+      ]
     }
   ]
 }
