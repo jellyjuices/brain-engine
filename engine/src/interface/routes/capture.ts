@@ -3,7 +3,7 @@ import { BIT_KINDS, type SortBit, sortBits, whenFrom } from "../../capture/file.
 import { GENERAL } from "../../capture/picked.ts";
 import { isTagWord } from "../../../shared/tags/index.ts";
 import { isPriority, type Priority } from "../../../shared/line/index.ts";
-import { guessItem, hasTagAndWhen, saveItem } from "../../capture/pull.ts";
+import { guessItem, hasTagAndWhen, hasWhenAndRef, type PendingItem, saveItem } from "../../capture/pull.ts";
 import { routeEmbedder } from "../../core/search.ts";
 import { loadAll } from "../../core/files.ts";
 import { cachedGuess } from "../../sort/guess-cache.ts";
@@ -53,6 +53,8 @@ function fromNote(c: Ctx): string | undefined {
   return from;
 }
 
+const waits = (c: Ctx, item: PendingItem) => !hasTagAndWhen(item) && !hasWhenAndRef(loadAll(c.root), item);
+
 async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
   const t =text(c.body.text, "text")!.trim();
   if (!t) throw new HttpError(400, `Missing "text".`);
@@ -88,7 +90,7 @@ async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
     priority,
     from,
   };
-  const holdIt = hold && !kind && !hasTagAndWhen(item);
+  const holdIt = hold && !kind && waits(c, item);
   const guess = holdIt ? undefined : await guessItem(c.root, item, await routeEmbedder(c.root));
   const { saved, path } = afterWrite(c.root, () => saveItem(c.root, item, guess, holdIt));
   jobsForLinks(c.root, path, t);

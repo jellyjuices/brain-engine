@@ -5,11 +5,12 @@ import { capture } from "./actions.ts";
 import { fileInto, splitPrefix, subjectsNamed, whenFrom, type When } from "./file.ts";
 import { GENERAL, pickedHome, withoutTags, withPickedTags } from "./picked.ts";
 import { tagsInLine } from "../../shared/tags/index.ts";
-import type { Priority } from "../../shared/line/index.ts";
+import { inlineParts, type Priority } from "../../shared/line/index.ts";
 import { guessHome, type SortGuess } from "../../shared/sort/index.ts";
 import { guessFor, sortSubjects } from "../sort/guess.ts";
 import type { Embedder } from "../core/embed.ts";
-import { DIRS, folderOf, type Note, typeOf } from "../core/notes.ts";
+import { DIRS, extractLinks, folderOf, type Note, typeOf } from "../core/notes.ts";
+import { personNamed } from "../todos/when-words.ts";
 import { loadAll } from "../core/files.ts";
 import { readLog } from "../core/log.ts";
 import { change } from "../todos/undo.ts";
@@ -126,6 +127,19 @@ export function hasTagAndWhen(item: PendingItem): boolean {
   return tagged && !!(item.when ? whenFrom(item.when) : splitPrefix(item.text).when);
 }
 
+const hasDate = (item: PendingItem) => !!((item.when && whenFrom(item.when)) || splitPrefix(item.text).when || inlineParts(item.text).due);
+
+const linkedNote = (notes: Note[], text: string) => extractLinks("inbox/new.md", text).map((path) => filedNote(notes, path)).find(Boolean);
+
+const namedNote = (notes: Note[], text: string) =>
+  inlineParts(text).names.map((name) => filedNote(notes, (personNamed(notes, name) ?? subjectsNamed(notes, name)[0])?.path)).find(Boolean);
+
+const referencedNote = (notes: Note[], text: string) => linkedNote(notes, text) ?? namedNote(notes, text);
+
+export function hasWhenAndRef(notes: Note[], item: PendingItem): boolean {
+  return hasDate(item) && !!referencedNote(notes, item.text);
+}
+
 export function saveItem(root: string, raw: PendingItem, guess?: SortGuess, hold = false): { saved: "filed" | "inbox" | "skipped"; path?: string } {
   const item = { ...raw, text: withPickedTags(raw.text, raw.tags), tags: undefined };
   const notes = loadAll(root);
@@ -134,7 +148,8 @@ export function saveItem(root: string, raw: PendingItem, guess?: SortGuess, hold
   if (alreadyFiled(root, item.client_id)) return { saved: "skipped" };
   const picked = pickedHome(notes, item);
   const ready = hasTagAndWhen(raw);
-  const home = hold && !ready ? { target: undefined, check: false } : chosenHome(notes, item, picked, guess);
+  const ref = hasWhenAndRef(notes, raw) ? referencedNote(notes, raw.text) : undefined;
+  const home = hold && !ready && !ref ? { target: undefined, check: false } : chosenHome(notes, item, { target: picked.target ?? ref }, guess);
   const { target, check } = !home.target && ready ? { target: filedNote(notes, GENERAL), check: false } : home;
   if (target) {
     fileOnNote(root, notes, target, item, picked, check);
