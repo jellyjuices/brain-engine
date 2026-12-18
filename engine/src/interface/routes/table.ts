@@ -106,7 +106,7 @@ export const ROUTES: Route[] = [
   r("GET", "/api/list", "list", "List notes by type, tag, area or status.", "Use to browse.", listRoute, HIDDEN),
   r("GET", "/api/cal.ics", "calendar", "The calendar feed.", "Use for dated items as iCalendar text.", (c) => new TextBody(calendarFeed(c.root), "text/calendar; charset=utf-8"), HIDDEN),
   r("GET", "/api/reports/", "report", "A report: today, weekly or area/<slug>.", "Use for a Markdown summary.", report, { prefix: true, ...HIDDEN }),
-  r("POST", "/api/inbox", "inbox", "The app's add. A to-do always waits in the inbox to be sorted.", "Prefer add.", appAddRoute, HIDDEN),
+  r("POST", "/api/inbox", "inbox", "The app's add. A to-do waits in the inbox to be sorted, unless it has a date and a reference.", "Prefer add.", appAddRoute, HIDDEN),
   r("POST", "/api/people", "add_person", "Make a Person note.", "Use when someone new comes up.", addPerson, HIDDEN),
   r("POST", "/api/journal", "add_journal", "Add a journal entry, whole, as its own note. It waits to be sorted.", "Use for a dated journal entry.", addJournal, HIDDEN),
   r("POST", "/api/note-entry", "add_note_entry", "Add a dated entry under the # Notes heading of one note.", "Use to add a note to a person or subject.", addNoteEntryRoute, HIDDEN),
