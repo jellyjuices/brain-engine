@@ -97,7 +97,7 @@ export function isGoalPath(path: string) {
   return path.startsWith("goals/");
 }
 
-export function segments(path: string) {
+function segments(path: string) {
   return path.split("/").map(encodeURIComponent).join("/");
 }
 

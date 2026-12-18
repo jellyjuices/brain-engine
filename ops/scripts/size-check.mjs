@@ -2,15 +2,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 
 const THRESHOLD = 200;
-const EXTENSIONS = new Set([
-  ".ts",
-  ".tsx",
-  ".js",
-  ".jsx",
-  ".mjs",
-  ".cjs",
-  ".css",
-]);
+const LIMIT = 400;
+const EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".css"]);
 const SKIPPED_FOLDERS = new Set(["node_modules", "dist", ".wrangler"]);
 
 const GREEN = "\x1b[32m";
@@ -59,13 +52,20 @@ const oversized = folders
   .filter(({ lines }) => lines > THRESHOLD)
   .sort((a, b) => b.lines - a.lines);
 
+const tooLong = oversized.filter(({ lines }) => lines > LIMIT);
+
 if (oversized.length === 0) {
   console.log(`No files over ${THRESHOLD} lines in: ${folders.join(", ")}`);
 } else {
   console.log(
-    `size-check: warning: ${oversized.length} file(s) over ${THRESHOLD} lines (longest first). This does not fail the gate.`,
+    `size-check: warning: ${oversized.length} file(s) over ${THRESHOLD} lines (longest first). Only a file over ${LIMIT} lines fails the gate.`,
   );
   for (const { file, lines } of oversized) {
     console.log(colorize(lines, `size-check: warning: ${lines} lines  ${file}`));
   }
+}
+
+if (tooLong.length > 0) {
+  console.error(`size-check: ${tooLong.length} file(s) over ${LIMIT} lines. Split them.`);
+  process.exit(1);
 }

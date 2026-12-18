@@ -1,3 +1,14 @@
+.swipeArea {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  touch-action: pan-y;
+}
+
+.swipeArea > * {
+  flex-shrink: 0;
+}
+
 .body {
   padding-bottom: var(--space-3xl);
 }

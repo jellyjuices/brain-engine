@@ -89,6 +89,10 @@ describe("open question menu", () => {
     vi.mocked(openQuestionSheetMock).mockResolvedValue("done");
     await openQuestionMenu(path, question);
     expect(toastSnapshot()[0]?.message).toBe("Marked done");
+    expect(bodies("/api/close-question")).toEqual([{ path, line }]);
+    expect((await getNote(path))?.body).toBe(
+      "# Notes\n\n- 2026-12-10 · done 2026-12-12 · Should the shed hold a workbench?\n",
+    );
   });
 
   it("calls delete when delete is picked", async () => {
@@ -100,6 +104,8 @@ describe("open question menu", () => {
     ]);
     vi.mocked(openQuestionSheetMock).mockResolvedValue("delete");
     await openQuestionMenu(path, question);
+    expect(bodies("/api/delete-line")).toEqual([{ path, line }]);
+    expect(bodies("/api/close-question")).toEqual([]);
   });
 
   it("does nothing when null is returned", async () => {
@@ -111,5 +117,10 @@ describe("open question menu", () => {
     ]);
     vi.mocked(openQuestionSheetMock).mockResolvedValue(null);
     await openQuestionMenu(path, question);
+    expect(fetch).not.toHaveBeenCalled();
+    expect((await getNote(path))?.body).toBe(
+      "# Notes\n\n- 2026-12-10 · open · Should the shed hold a workbench?\n",
+    );
+    expect(toastSnapshot()).toEqual([]);
   });
 });

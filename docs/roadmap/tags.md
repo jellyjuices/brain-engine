@@ -13,6 +13,7 @@
 
 **Now:** the reader is `@shared/tags`. `POST /api/tags` (`{ path, line?, add?, remove? }`) tags a line or a note, logged and undoable. `GET /api/tags` lists tags with counts. The app has `TagPicker` and `tag-order.ts`. Find shows tag results for a `#word` search (`lib/notes/tag-find.ts`, `screens/find/tag-results.tsx`).
 
-| # | Step | Size | Needs |
-| --- | --- | --- | --- |
-| T4 | Old tags (frontmatter `tags:`, tags picked at add): read as tags, or rewrite once with `brain migrate` | Small | owner choice C |
+| #   | Step                                                                                                                                            | Size  | Needs          |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----- | -------------- |
+| T5  | **#word makes a tag**: the tag drawer offers a new tag first when none matches; the tag query and `pullTags` use the shared `@shared/tags` rule | Small | none           |
+| T4  | Old tags (frontmatter `tags:`, tags picked at add): read as tags, or rewrite once with `brain migrate`                                          | Small | owner choice C |

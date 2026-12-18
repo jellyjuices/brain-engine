@@ -23,8 +23,7 @@ test("an inbox add keeps from until it is sorted into a to-do", () =>
     assert.ok(inboxFile.includes("from: resources/roof-quote.md"));
     await a.call("POST", "/api/sort", { path: held.data.path, into: SHED, when: "2026-12-01" });
     const lines = todoLines(a.root);
-    assert.ok(lines.length === 1, "expected one line");
-    assert.ok(lines[0].includes("from [Roof quote](../resources/roof-quote.md)"));
+    assert.deepEqual(lines, ["- [ ] Call the roofer · due 2026-12-01 · from [Roof quote](../resources/roof-quote.md)"]);
   }));
 
 test("an inbox add without from writes no link when sorted", () =>
@@ -32,8 +31,7 @@ test("an inbox add without from writes no link when sorted", () =>
     const held = await a.call("POST", "/api/inbox", { client_id: "f2", text: "Call the roofer" });
     await a.call("POST", "/api/sort", { path: held.data.path, into: SHED, when: "2026-12-01" });
     const lines = todoLines(a.root);
-    assert.ok(lines.length === 1, "expected one line");
-    assert.ok(!lines[0].includes("from"));
+    assert.deepEqual(lines, ["- [ ] Call the roofer · due 2026-12-01"]);
   }));
 
 test("a missing resource note produces no link", () =>

@@ -19,20 +19,21 @@ async function failed(): Promise<null> {
   return null;
 }
 
-export async function voiceText(recording: Recording, date = todayIso()): Promise<string | null> {
-  const wav = await recording
-    .stop()
-    .then(toWav)
-    .catch(() => null);
-  if (!wav) return failed();
+export async function voiceText(
+  recording: Recording,
+  date = todayIso(),
+): Promise<{ text: string; audio: Blob } | null> {
+  const audio = await recording.stop().catch(() => null);
+  const wav = audio && (await toWav(audio).catch(() => null));
+  if (!audio || !wav) return failed();
   const said = await sendVoice(wav);
   if (said.ok) {
     const text = spokenText(said.data);
     if (!text) toast(copy.voice.empty);
-    return text || null;
+    return text ? { text, audio } : null;
   }
   if (!said.offline) return failed();
-  await queueVoice(wav, date);
+  await queueVoice(wav, date, audio);
   toast(copy.voice.keptOffline, { tone: "offline" });
   return null;
 }

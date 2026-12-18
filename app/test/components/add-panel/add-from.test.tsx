@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { AddPanel } from "@/components/add-panel/add-panel.tsx";
@@ -36,18 +36,18 @@ describe("a to-do with from", () => {
     render(<AddPanel />);
     act(() => requestAdd({ from: "resources/shed-plan.md" }));
     const box = await screen.findByRole("textbox", { name: "To-do" });
-    await new Promise((r) => setTimeout(r, 50));
     typeInto(box, "Ask Sam for the trailer");
     await screen.findByRole("button", { name: "Save" });
     const saveButton = screen.getByRole("button", { name: "Save" });
     await userEvent.click(saveButton);
-    await new Promise((r) => setTimeout(r, 50));
-    expect(queueInbox).toHaveBeenCalledWith(
-      "Ask Sam for the trailer",
-      undefined,
-      [],
-      undefined,
-      "resources/shed-plan.md",
+    await waitFor(() =>
+      expect(queueInbox).toHaveBeenCalledWith(
+        "Ask Sam for the trailer",
+        undefined,
+        [],
+        undefined,
+        "resources/shed-plan.md",
+      ),
     );
   });
 });

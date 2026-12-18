@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { takeAddRequest } from "@/components/add-panel/add-request.ts";
@@ -19,12 +19,9 @@ function resource() {
   });
 }
 
-async function draw() {
+function draw() {
   const shed = resource();
   render(<FileResults note={shed} notes={[shed]} />);
-  await waitFor(() =>
-    expect(screen.getByRole("button", { name: copy.sort.addFrom(TITLE) })).toBeInTheDocument(),
-  );
 }
 
 beforeAll(unlockTestVault);
@@ -40,7 +37,7 @@ afterEach(() => {
 
 describe("a resource page add button", () => {
   it("shows the Add a to-do from button", async () => {
-    await draw();
+    draw();
     expect(
       await screen.findByRole("button", { name: copy.sort.addFrom(TITLE) }),
     ).toBeInTheDocument();
@@ -48,7 +45,7 @@ describe("a resource page add button", () => {
 
   it("passes from to the add request when tapped", async () => {
     const user = userEvent.setup({ delay: null });
-    await draw();
+    draw();
     await user.click(await screen.findByRole("button", { name: copy.sort.addFrom(TITLE) }));
     expect(takeAddRequest()).toEqual({ from: SHED });
   });

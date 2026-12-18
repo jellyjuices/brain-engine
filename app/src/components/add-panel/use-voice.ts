@@ -2,15 +2,32 @@ import { useEffect, useRef, useState } from "react";
 import { startVoice, voiceText } from "@/flows/voice-flow.ts";
 import { canRecord, type Recording } from "@/lib/platform/recorder.ts";
 import { checkVoiceReady, knownVoiceReady } from "@/lib/sync/voice.ts";
+import { useLevels, type Heard } from "@/components/voice-recorder/levels.ts";
 
-export type VoiceState = "rest" | "starting" | "recording" | "working";
+export type VoiceState = "rest" | "starting" | "recording" | "paused" | "working";
 
 const TICK = 1000;
+
+export function isRecording(state: VoiceState) {
+  return state === "recording" || state === "paused";
+}
+
+function useRecordingWave(paused: boolean) {
+  const [reader, setReader] = useState<(() => Heard) | null>(null);
+  const wave = useLevels(reader, paused);
+  function listen(started: Recording | null) {
+    setReader(() => (started ? () => ({ level: started.level(), swing: started.swing() }) : null));
+  }
+  return { wave, listen };
+}
 
 export function useVoice(on: boolean, onText: (text: string) => void) {
   const [ready, setReady] = useState(() => on && canRecord() && knownVoiceReady());
   const [state, setState] = useState<VoiceState>("rest");
   const [seconds, setSeconds] = useState(0);
+  const [audio, setAudio] = useState<Blob | null>(null);
+  const [audioSeconds, setAudioSeconds] = useState<number | null>(null);
+  const { wave, listen } = useRecordingWave(state === "paused");
   const recording = useRef<Recording | null>(null);
   const mounted = useRef(false);
   const latest = useRef(onText);
@@ -42,36 +59,63 @@ export function useVoice(on: boolean, onText: (text: string) => void) {
     };
   }, []);
 
+  function clearAudio() {
+    setAudio(null);
+    setAudioSeconds(null);
+  }
+
   async function begin() {
     setState("starting");
+    clearAudio();
     const started = await startVoice();
     if (!mounted.current) return void started?.stop();
     recording.current = started;
     setSeconds(0);
-    setState(recording.current ? "recording" : "rest");
+    listen(started);
+    setState(started ? "recording" : "rest");
   }
 
   async function finish(taken: Recording) {
     recording.current = null;
+    listen(null);
     setState("working");
     try {
-      const text = await voiceText(taken);
-      if (text) latest.current(text);
+      const said = await voiceText(taken);
+      if (said) {
+        setAudio(said.audio);
+        setAudioSeconds(seconds);
+        latest.current(said.text);
+      }
     } finally {
       setState("rest");
     }
   }
 
   function toggle() {
+    const taken = recording.current;
     if (state === "rest") void begin();
-    else if (state === "recording" && recording.current) void finish(recording.current);
+    else if (isRecording(state) && taken) void finish(taken);
+  }
+
+  function pause() {
+    const taken = recording.current;
+    if (!taken || !isRecording(state)) return;
+    const paused = state === "paused";
+    if (paused) taken.resume();
+    else taken.pause();
+    setState(paused ? "recording" : "paused");
   }
 
   return {
     ready: on && ready,
-    live: state === "recording" || state === "working",
+    live: isRecording(state) || state === "working",
     state,
     seconds,
     toggle,
+    pause,
+    wave,
+    audio,
+    audioSeconds,
+    clearAudio,
   };
 }

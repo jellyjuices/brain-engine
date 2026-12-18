@@ -16,6 +16,7 @@ import type { WhenChipProps } from "../when-chip/when-chip.tsx";
 import { TodoRowActions, type TodoRowAction } from "./todo-row-actions.tsx";
 import { TodoRowMeta, hasMeta } from "./todo-row-meta.tsx";
 import { useLongPress } from "@/hooks/use-long-press.ts";
+import { OWN_SWIPE } from "@/hooks/use-tab-swipe.ts";
 import { useSwipe } from "./use-swipe.ts";
 import styles from "./todo-row.module.css";
 
@@ -107,6 +108,7 @@ export function TodoRow(props: TodoRowProps) {
         (pressed || hold.holding) && styles.isPressed,
       )}
       style={style}
+      {...OWN_SWIPE}
       onKeyDown={onKeyDown}
       onContextMenu={h.onContextMenu}
     >

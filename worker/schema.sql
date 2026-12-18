@@ -4,7 +4,8 @@ CREATE TABLE IF NOT EXISTS inbox (
   text TEXT NOT NULL,
   tags TEXT NOT NULL DEFAULT '[]',
   received_at INTEGER NOT NULL,
-  into_path TEXT
+  into_path TEXT,
+  from_path TEXT
 );
 
 CREATE TABLE IF NOT EXISTS login_attempts (

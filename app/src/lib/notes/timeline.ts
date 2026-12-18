@@ -1,11 +1,4 @@
-import type { Origin } from "@shared/ask/changes.ts";
-
-export interface ChangeLine {
-  date: string;
-  text: string;
-  path: string;
-  origin: Origin;
-}
+import type { ChangeLine } from "@/lib/sync/changes-api.ts";
 
 export interface TimelineLine extends ChangeLine {
   isNew: boolean;
@@ -17,16 +10,10 @@ export interface TimelineMonth {
   lines: TimelineLine[];
 }
 
-function at(iso: string) {
-  return new Date(`${iso}T12:00:00`);
-}
-
-function monthLabel(iso: string) {
-  const date = at(iso);
-  const year = date.getFullYear();
-  const month = date.getMonth() + 1;
+function monthLabel(monthKey: string) {
+  const [year, month] = monthKey.split("-").map(Number);
   return new Intl.DateTimeFormat("en-CA", { month: "long", year: "numeric" }).format(
-    new Date(year, month - 1, 15, 12, 0, 0),
+    new Date(year ?? 0, (month ?? 1) - 1, 15, 12),
   );
 }
 
