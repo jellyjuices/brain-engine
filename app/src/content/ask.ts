@@ -4,6 +4,7 @@ export const ask = {
   send: "Ask",
   getAnswer: "Get an answer",
   working: "Finding the answer in your notes",
+  generated: "Generated",
   sources: "From your notes",
   lines: "What your notes say",
   noAnswer: "Your notes do not say. Try other words, or add a note.",
