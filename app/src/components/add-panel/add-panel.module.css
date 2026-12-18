@@ -153,6 +153,10 @@
   animation: none;
 }
 
+.addSurfaceNote::before {
+  clip-path: var(--shape-kind-note);
+}
+
 .addSurfaceJournal.isFull::before {
   clip-path: var(--shape-journal-full);
 }

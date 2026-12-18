@@ -24,6 +24,7 @@ export function AddSurface({ panel, host }: AddSurfaceProps) {
         styles.addSurface,
         mode === "todo" && styles.addSurfaceTodo,
         kind === "journal" && styles.addSurfaceJournal,
+        mode === "note" && styles.addSurfaceNote,
         full && styles.isFull,
       )}
       onAnimationEnd={onAnimationEnd}
