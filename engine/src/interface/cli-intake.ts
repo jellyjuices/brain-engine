@@ -4,61 +4,17 @@ import { brainDump } from "../capture/actions.ts";
 import { summary } from "../core/notes.ts";
 import { setLensPrivacy, setTrack } from "../intake/lenses.ts";
 import { markStage as markStageScoped, workScoped } from "../intake/scoped.ts";
-import { redact, saveLensAnswer } from "../intake/lens-answers.ts";
+import { redact } from "../intake/lens-answers.ts";
 import { intakeStatus, intakeStatusMarkdown } from "../intake/intake-status.ts";
-import { addSubjectFact, intakePrompts, setRole } from "../intake/subjects.ts";
+import { addSubjectFact, setRole } from "../intake/subjects.ts";
 import { saveSubject } from "../intake/subject-save.ts";
 import { fileIntakeTodo } from "../intake/intake-todo.ts";
 import { endSummary } from "../intake/intake-end.ts";
 import { stageText, validStages } from "../intake/intake-resume.ts";
+import { ask, save } from "./cli-intake-answers.ts";
 import { type CliContext, fail, out, plural, restText } from "./cli-shared.ts";
 
 type Handler = (c: CliContext) => number;
-
-const pipedText = () => (process.stdin.isTTY ? "" : readFileSync(0, "utf8").trim());
-
-function parseFacts(raw: string[] = []) {
-  return raw.map((f) => {
-    const [into, ...t] = f.split("::");
-    return { into: into.trim(), text: t.join("::").trim() };
-  });
-}
-
-function save(c: CliContext): number {
-  const { root, args, flags, report } = c;
-  const [, lens, ...words] = args;
-  const text = words.join(" ").trim() || pipedText();
-  if (!lens || !text) return fail('Use: brain intake save <lens> "answer"');
-  const facts = parseFacts(flags.fact);
-  if (facts.some((f) => !f.into || !f.text))
-    return fail('Use: --fact "<note>::<fact>" for a fact about a subject.');
-  const session = flags.session ? Number(flags.session) : undefined;
-  const note = saveLensAnswer(root, lens, text, {
-    session,
-    quote: flags.quote,
-    raw: flags.raw,
-    question: flags.question,
-    facts,
-    frame: flags.frame as "work" | undefined,
-  });
-  report(summary(note), `${pc.green("Saved")} to ${note.path}`);
-  return 0;
-}
-
-function printPrompts(result: ReturnType<typeof intakePrompts>) {
-  if (result.ask) out(result.ask.question);
-  for (const x of result.offers) out(x.prompt);
-  if (!result.ask && !result.offers.length) out("Nothing new to ask.");
-}
-
-function ask(c: CliContext): number {
-  const text = restText(c.args) || pipedText();
-  if (!text) return fail('Use: brain intake ask "what the owner just said"');
-  const result = intakePrompts(c.root, text);
-  if (c.flags.json) c.json(result);
-  else printPrompts(result);
-  return 0;
-}
 
 function subject(c: CliContext): number {
   const { root, args, flags, report } = c;
@@ -136,26 +92,27 @@ function privacy(c: CliContext): number {
   return 0;
 }
 
+function askOwnerLines(root: string, key: string) {
+  if (key !== "work-scoped") return;
+  for (const l of workScoped(root).filter((x) => x.ok === null)) out(`Ask the owner: ${l.line}`);
+}
+
+function notScoped(e: unknown): number {
+  const message = (e as Error).message;
+  if (!message.startsWith("Work is not scoped yet")) throw e;
+  out(message);
+  return 1;
+}
+
 function done(c: CliContext): number {
   if (!c.args[1]) return fail("Use: brain intake done <stage>");
-  const stageKey = c.args.slice(1).join(" ");
   try {
-    const st = markStageScoped(c.root, stageKey);
+    const st = markStageScoped(c.root, c.args.slice(1).join(" "));
     c.report(st, `${pc.green("Done:")} stage ${st.n}, ${st.name}`);
-    if (st.key === "work-scoped") {
-      const lines = workScoped(c.root);
-      for (const l of lines) {
-        if (l.ok === null) {
-          out(`Ask the owner: ${l.line}`);
-        }
-      }
-    }
+    askOwnerLines(c.root, st.key);
     return 0;
   } catch (e) {
-    const message = (e as Error).message;
-    if (!message.startsWith("Work is not scoped yet")) throw e;
-    out(message);
-    return 1;
+    return notScoped(e);
   }
 }
 

@@ -1,14 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Note } from "../core/notes.ts";
-import { loadAll, readNote } from "../core/files.ts";
+import { loadAll } from "../core/files.ts";
 import {
   lensPrivacy,
   markStageDone,
   readSettings,
   stagesDone,
   tracksDone,
-  type Track,
   writeTracksDone,
 } from "./lenses.ts";
 import { findStage, type Stage } from "./stages.ts";
@@ -18,126 +17,96 @@ export interface ScopedLine {
   ok: boolean | null;
 }
 
-export function workScoped(root: string, notes: Note[] = loadAll(root)): ScopedLine[] {
-  const lines: ScopedLine[] = [];
+const WORK_SCOPED = "work-scoped";
+const NOT_SCOPED = "Work is not scoped yet. Missing:\n";
 
-  const projectNotes = notes.filter(
-    (n) => n.meta.type === "Project" && (n.meta.status === "active" || n.meta.status === undefined),
-  );
-  let line1Ok = true;
-  for (const p of projectNotes) {
-    const hasTodo = /^- \[ \] /m.test(p.body);
-    const isWaiting = p.meta.waiting !== undefined || p.body.includes("waiting");
-    if (!hasTodo && !isWaiting) {
-      line1Ok = false;
-    }
-  }
-  lines.push({ line: "Every active project has an open to-do or waits on someone", ok: line1Ok });
+function workLineCount(root: string, rel: string): number {
+  const path = join(root, rel);
+  if (!existsSync(path)) return 0;
+  return readFileSync(path, "utf8")
+    .split("\n")
+    .filter((l) => l.includes(" · work")).length;
+}
 
-  lines.push({ line: "Each work area had its questions", ok: null });
+function isActiveProject(n: Note): boolean {
+  return n.meta.type === "Project" && (n.meta.status === "active" || n.meta.status === undefined);
+}
 
-  const captureNotes = notes.filter(
-    (n) =>
-      n.meta.type === "Capture" && Array.isArray(n.meta.tags) && n.meta.tags.includes("intake"),
-  );
-  const inInbox = captureNotes.filter((n) => n.path.split("/")[0] === "inbox" && !n.meta.outcome);
-  lines.push({ line: "No work dump line is left in the Inbox", ok: inInbox.length === 0 });
+function projectMoves(p: Note): boolean {
+  const hasTodo = /^- \[ \] /m.test(p.body);
+  const isWaiting = p.meta.waiting !== undefined || p.body.includes("waiting");
+  return hasTodo || isWaiting;
+}
 
-  const valuesPath = "me/values.md";
-  let valuesCount = 0;
-  if (existsSync(join(root, valuesPath))) {
-    const valuesBody = readFileSync(join(root, valuesPath), "utf8");
-    for (const vLine of valuesBody.split("\n")) {
-      if (vLine.includes(" · work")) {
-        valuesCount++;
-      }
-    }
-  }
-  lines.push({ line: "Values holds three work lines", ok: valuesCount >= 3 });
+function projectsLine(notes: Note[]): ScopedLine {
+  return {
+    line: "Every active project has an open to-do or waits on someone",
+    ok: notes.filter(isActiveProject).every(projectMoves),
+  };
+}
 
-  const dayPath = "me/day.md";
-  let dayCount = 0;
-  if (existsSync(join(root, dayPath))) {
-    const dayBody = readFileSync(join(root, dayPath), "utf8");
-    for (const dLine of dayBody.split("\n")) {
-      if (dLine.includes(" · work")) {
-        dayCount++;
-      }
-    }
-  }
-  lines.push({ line: "One real work day is on record", ok: dayCount >= 1 });
+function isIntakeCapture(n: Note): boolean {
+  return n.meta.type === "Capture" && Array.isArray(n.meta.tags) && n.meta.tags.includes("intake");
+}
 
-  const futurePath = "me/future.md";
-  const settings = readSettings(root);
-  const done = stagesDone(settings);
-  let futureCount = 0;
-  if (existsSync(join(root, futurePath))) {
-    const futureBody = readFileSync(join(root, futurePath), "utf8");
-    for (const fLine of futureBody.split("\n")) {
-      if (fLine.includes(" · work")) {
-        futureCount++;
-      }
-    }
-  }
-  const hasFearSkip = done["work-fear"] !== undefined;
-  lines.push({
+function inInbox(n: Note): boolean {
+  return n.path.split("/")[0] === "inbox" && !n.meta.outcome;
+}
+
+function inboxLine(notes: Note[]): ScopedLine {
+  const left = notes.filter(isIntakeCapture).filter(inInbox);
+  return { line: "No work dump line is left in the Inbox", ok: left.length === 0 };
+}
+
+function fearLine(root: string): ScopedLine {
+  const skipped = stagesDone(readSettings(root))["work-fear"] !== undefined;
+  return {
     line: "One work fear and one wish, or a skip",
-    ok: futureCount >= 1 || hasFearSkip,
-  });
+    ok: workLineCount(root, "me/future.md") >= 1 || skipped,
+  };
+}
 
-  lines.push({ line: "The owner says this covers their work for now", ok: null });
+export function workScoped(root: string, notes: Note[] = loadAll(root)): ScopedLine[] {
+  return [
+    projectsLine(notes),
+    { line: "Each work area had its questions", ok: null },
+    inboxLine(notes),
+    { line: "Values holds three work lines", ok: workLineCount(root, "me/values.md") >= 3 },
+    { line: "One real work day is on record", ok: workLineCount(root, "me/day.md") >= 1 },
+    fearLine(root),
+    { line: "The owner says this covers their work for now", ok: null },
+  ];
+}
 
-  return lines;
+function stageSkipped(root: string, stage: Stage): boolean {
+  return stage.lenses.length > 0 && stage.lenses.every((lens) => lensPrivacy(root, lens) === "skip");
 }
 
 export function selfScoped(root: string): boolean {
-  const settings = readSettings(root);
-  const done = stagesDone(settings);
+  const done = stagesDone(readSettings(root));
   for (let i = 1; i <= 7; i++) {
     const stage = findStage(String(i));
-    if (stage && done[stage.key]) continue;
-    if (stage) {
-      if (stage.lenses.length === 0) {
-        return false;
-      }
-      for (const lens of stage.lenses) {
-        const privacy = lensPrivacy(root, lens);
-        if (privacy !== "skip") {
-          return false;
-        }
-      }
-    }
+    if (stage && !done[stage.key] && !stageSkipped(root, stage)) return false;
   }
   return true;
+}
+
+function assertWorkScoped(root: string): void {
+  const missing = workScoped(root).filter((l) => l.ok === false);
+  if (missing.length) throw new Error(NOT_SCOPED + missing.map((l) => `- ${l.line}`).join("\n"));
+}
+
+function markSelfIfScoped(root: string): void {
+  if (selfScoped(root) && !tracksDone(readSettings(root)).self) writeTracksDone(root, "self");
 }
 
 export function markStage(root: string, q: string): Stage {
   const stage = findStage(q);
   if (!stage)
     throw new Error(`unknown stage ${q}. Use a number 0 to 12, W1 to W11, a stage name or a lens.`);
-
-  if (stage.key === "work-scoped") {
-    const lines = workScoped(root);
-    const falseLines = lines.filter((l) => l.ok === false);
-    if (falseLines.length > 0) {
-      const msg =
-        "Work is not scoped yet. Missing:\n" + falseLines.map((l) => `- ${l.line}`).join("\n");
-      throw new Error(msg);
-    }
-  }
-
+  if (stage.key === WORK_SCOPED) assertWorkScoped(root);
   const result = markStageDone(root, q);
-
-  if (stage.key === "work-scoped") {
-    writeTracksDone(root, "work");
-  } else if (stage.track === "self" || stage.track === "both") {
-    if (selfScoped(root)) {
-      const meta = readSettings(root);
-      if (!tracksDone(meta).self) {
-        writeTracksDone(root, "self");
-      }
-    }
-  }
-
+  if (stage.key === WORK_SCOPED) writeTracksDone(root, "work");
+  else if (stage.track === "self" || stage.track === "both") markSelfIfScoped(root);
   return result;
 }
