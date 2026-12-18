@@ -2,7 +2,7 @@
   display: contents;
 }
 
-.switch :global(.goose-Switch-track) {
+.track {
   position: relative;
   flex: none;
   width: calc(1.5rem * 2 + var(--space-xs) * 2);
@@ -14,7 +14,7 @@
   transition: background var(--motion-fast) var(--motion-easing);
 }
 
-.switch :global(.goose-Switch-thumb) {
+.thumb {
   position: absolute;
   top: var(--space-xs);
   left: var(--space-xs);
@@ -27,10 +27,10 @@
   transition: transform var(--motion-fast) var(--motion-easing);
 }
 
-.switch :global(.goose-Switch-track[data-checked]) {
+.track[data-checked] {
   background: var(--background-accent);
 }
 
-.switch :global(.goose-Switch-track[data-checked] .goose-Switch-thumb) {
+.track[data-checked] .thumb {
   transform: translateX(1.5rem);
 }

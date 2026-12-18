@@ -13,6 +13,7 @@ export function Switch({
   return (
     <GooseSwitch
       className={styles.switch}
+      classNames={{ control: styles.track, thumb: styles.thumb }}
       checked={on}
       aria-labelledby={labelledBy}
       onCheckedChange={() => onToggle()}
