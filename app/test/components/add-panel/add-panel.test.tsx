@@ -109,4 +109,33 @@ describe("AddPanel", () => {
       );
     },
   );
+
+  it("a note gets addSurfaceNote and addSurfaceJournal classes", async () => {
+    pickNote.mockResolvedValueOnce(alex);
+    const user = userEvent.setup({ delay: null });
+    const { container } = render(<AddPanel />);
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("menuitem", { name: "Note" }));
+    const surfaceNote = container.querySelector(`.${styles.addSurfaceNote}`);
+    expect(surfaceNote).not.toBeNull();
+    expect(surfaceNote).toHaveClass(styles.addSurfaceJournal as string);
+  });
+
+  it("a journal does not get addSurfaceNote class", async () => {
+    const user = userEvent.setup({ delay: null });
+    const { container } = render(<AddPanel />);
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("menuitem", { name: "Journal" }));
+    const surfaceNote = container.querySelector(`.${styles.addSurfaceNote}`);
+    expect(surfaceNote).toBeNull();
+  });
+
+  it("a to-do does not get addSurfaceNote class", async () => {
+    const user = userEvent.setup({ delay: null });
+    const { container } = render(<AddPanel />);
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("menuitem", { name: "To-do" }));
+    const surfaceNote = container.querySelector(`.${styles.addSurfaceNote}`);
+    expect(surfaceNote).toBeNull();
+  });
 });
