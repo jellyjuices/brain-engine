@@ -135,3 +135,8 @@ export function markStageDone(root: string, q: string, _by = "claude"): Stage {
   return stage;
 }
 
+export function writeTracksDone(root: string, track: Track): void {
+  const meta = readSettings(root);
+  writeSettings(root, { ...meta, tracks_done: { ...tracksDone(meta), [track]: today() } });
+}
+
