@@ -33,6 +33,7 @@ export const common = {
   notes: "Notes",
   lastYear: "Last year",
   lastMonth: "Last month",
+  previousMonth: "Previous month",
   nextMonth: "Next month",
   nextYear: "Next year",
   remove: (name: string) => `Remove ${name}`,

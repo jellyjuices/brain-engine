@@ -104,7 +104,7 @@ describe("date button in the add tool bar", () => {
     const { user } = await openAddBox("To-do", "Call mom");
     await user.click(screen.getByRole("button", { name: "Date" }));
     await user.click(screen.getByRole("button", { name: "Pick a day" }));
-    await user.click(screen.getByRole("button", { name: /November 28th/ }));
+    await user.click(screen.getByRole("button", { name: /Saturday, November 28, 2026/ }));
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(queueInbox.mock.calls[0]?.[0]).toBe("2026-11-28: Call mom");
   });
@@ -113,7 +113,7 @@ describe("date button in the add tool bar", () => {
     const { user } = await openAddBox("To-do", "Call mom");
     await user.click(screen.getByRole("button", { name: "Date" }));
     await user.click(screen.getByRole("button", { name: "Pick a day" }));
-    expect(screen.getByRole("button", { name: /November 20th/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Friday, November 20, 2026/ })).toBeDisabled();
   });
 
   it("a date picked with @ also becomes a chip, not text", async () => {
