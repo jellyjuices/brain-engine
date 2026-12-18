@@ -1444,6 +1444,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/roadmap.md", ".claude/skills/local-qwen/SKILL.md"]
+    },
+    {
+      "id": 123,
+      "date": "2026-12-17",
+      "by": "Claude builder (Opus), n4-fix",
+      "area": "N",
+      "decision": "New file engine/src/interface/cli-intake-answers.ts holds save, ask, printPrompts, parseFacts and pipedText, moved unchanged from cli-intake.ts.",
+      "why": "cli-intake.ts was 221 lines; the house limit is 200.",
+      "rank": "low",
+      "told_owner": false,
+      "links": ["engine/src/interface/cli-intake-answers.ts"]
     }
   ]
 }
