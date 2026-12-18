@@ -1,6 +1,7 @@
 import styles from "./progress-bar.module.css";
 import clsx from "clsx";
-import { Progress } from "radix-ui";
+import type { CSSProperties } from "react";
+import { Progress } from "goose-ds";
 import { mixGradient } from "@/lib/design/area-mix.ts";
 import { percentOf } from "@/lib/design/percent.ts";
 
@@ -28,7 +29,7 @@ export const ProgressBar = ({
   showLabel = true,
 }: ProgressBarProps) => {
   const percent = percentOf(done, total);
-  const fill = areas?.length ? { background: mixGradient(areas, "fill", 90) } : {};
+  const fill = areas?.length ? { "--progress-fill": mixGradient(areas, "fill", 90) } : {};
   return (
     <div className={clsx(styles.bar, size === "step" && styles.step)}>
       {size === "goal" && (
@@ -50,14 +51,13 @@ export const ProgressBar = ({
           )}
         </div>
       )}
-      <Progress.Root
-        className={styles.track}
+      <Progress
+        className={styles.progress}
+        style={fill as CSSProperties}
         value={percent}
         aria-label={text}
-        getValueLabel={(value) => `${value}%`}
-      >
-        <Progress.Indicator className={styles.fillBar} style={{ width: `${percent}%`, ...fill }} />
-      </Progress.Root>
+        aria-valuetext={`${percent}%`}
+      />
     </div>
   );
 };
