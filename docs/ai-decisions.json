@@ -1466,6 +1466,22 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["package.json"]
+    },
+    {
+      "id": 125,
+      "date": "2026-12-18",
+      "by": "Claude builder, Adopt Goose DS",
+      "area": "design-system",
+      "decision": "Added goose-ds 0.5.0 (vendored tarball) and @base-ui/react. Button, IconButton, Switch, Checkbox, Banner, ProgressBar and VisuallyHidden uses now render Goose parts. Each project part keeps its folder, props and CSS Module. A theme file maps --goose-* tokens to app tokens.",
+      "why": "The owner wants Goose to hold the behaviour while the app keeps its look. Sheet, Toast, Select, Combobox, Tabs, Chip, List, Calendar and DateField stay as they are because Goose lacks a hook or a feature the app uses.",
+      "rank": "high",
+      "told_owner": false,
+      "links": [
+        "package.json",
+        "vendor/goose-ds-0.5.0.tgz",
+        "app/src/styles/goose-theme.css",
+        ".claude/rules/design-system.md"
+      ]
     }
   ]
 }

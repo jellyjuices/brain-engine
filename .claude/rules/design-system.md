@@ -16,4 +16,5 @@ paths:
 - Name keyframes inside the module; CSS Modules scope them.
 - Run-time values are CSS variables set on the element `style`.
 - CSS Modules on the new tokens are the only way to style. No `css` tagged templates, no `*.styles.ts`, no plain per-part `.css`. The one global file is `app/src/styles/global.css` (reset, `html`, `body`, fonts, `:focus-visible`, reduced motion).
+- Goose DS (`goose-ds`, installed from `vendor/`) gives the behaviour of Button, IconButton, Switch, Checkbox, Banner and Progress. The part in `components/` keeps its name, props and CSS Module, and renders the Goose part with the module class in `className`. `goose-ds/styles.css` and `app/src/styles/goose-theme.css` load before `global.css`. Goose CSS sits in `goose.*` layers, so the module CSS wins. A part's inner Goose elements are styled with `:global(.goose-…)` under the module class. Set every property the module relies on, so Goose rules in the layers never show.
 - `func-style` and three jsx-a11y rules are off for some parts (see `overrides` in `app/.oxlintrc.json`). Remove a folder from that list when you move it to function declarations.
