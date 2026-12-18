@@ -39,7 +39,7 @@ Run `jelly land --json` once in the next chat. It gives the whole batch: `joined
 
 - `joined`: read the diff on the staging branch against the step's "Done when" lines: `git -C <repo> diff <base>...<staging branch> --stat`, then the files that matter. Run one real test.
 - A fix of a few lines: make it yourself on the staging branch. A larger fix: a short fix brief to Qwen with `base:` set to the staging branch.
-- `failed`: report it plainly, then split it into smaller Qwen steps.
+- `failed`: report it plainly. A Claude builder on Opus builds it by day, or a larger thinking Qwen preset runs it overnight. Do not ask the owner which (owner, 2026-12-17).
 - `failed` on the gate only, with every check of its own passed: the `why` line is not the cause. Merge the branch onto the staging branch in a scratch worktree and run the lean gate once. On a pass, review it and land it like a joined result. On a fail, the gate log names the fault for the fix brief (2026-12-13: `y4d` and `i7b2` failed on a flaky test of the base, not on their code).
 - `owner`: tell the user what it needs.
 - When the batch is reviewed, merge the staging branch into `main` by `.claude/playbook/workflow.md`. The owner pushes `main`.

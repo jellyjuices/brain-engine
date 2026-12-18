@@ -1433,6 +1433,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/design/voice-spec.md", "docs/roadmap/voice-audio.md"]
+    },
+    {
+      "id": 122,
+      "date": "2026-12-17",
+      "by": "Owner, written down by Claude lead (Opus)",
+      "area": "N",
+      "decision": "The owner approved: a failed Qwen step is built by Claude on Opus, or by a larger thinking Qwen overnight. Opus builds n4-fix, n10d-fix and q9a now.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", ".claude/skills/local-qwen/SKILL.md"]
     }
   ]
 }
