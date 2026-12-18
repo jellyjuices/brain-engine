@@ -12,6 +12,13 @@ export function typedDue(text: string, now: string): string | undefined {
   return word ? parseWhen(word, now).due : undefined;
 }
 
+export function typedMentions(notes: Note[], text: string): { name: string; note: Note }[] {
+  return inlineParts(text).names.flatMap((name) => {
+    const note = personNamed(notes, name);
+    return note ? { name, note } : [];
+  });
+}
+
 export function typedPeople(notes: Note[], text: string): string[] {
-  return inlineParts(text).names.flatMap((name) => personNamed(notes, name)?.path ?? []);
+  return typedMentions(notes, text).map((m) => m.note.path);
 }
