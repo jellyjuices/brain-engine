@@ -15,8 +15,5 @@ export const nav = {
   inbox: "Inbox",
   intake: "Intake",
   report: "Report",
-  pullToRefresh: "Pull to refresh",
-  releaseToRefresh: "Release to refresh",
-  syncing: "Syncing",
   inboxCount: (count: number) => `Inbox, ${count} items`,
 };
