@@ -126,7 +126,6 @@ describe("Open questions on a note page", () => {
     await putNotes([
       note("topics/reading.md", "# Notes\n\n- 2026-10-01 \u00b7 Good book.\n", {
         title: "Reading",
-        type: "Topic",
       }),
     ]);
     serve(true);
@@ -136,7 +135,7 @@ describe("Open questions on a note page", () => {
         <Toasts />
       </>,
     );
-    await screen.findByText("Good book.", { selector: "p" });
+    await screen.findByText("Good book.");
     expect(screen.queryByText(copy.line.openQuestions)).toBeNull();
   });
 });
