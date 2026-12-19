@@ -1,8 +1,15 @@
-import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, readdirSync } from "node:fs";
+import {
+  MAX_PARALLEL_STEPS,
+  STEP_TIMEOUT_SECONDS,
+  planSteps,
+  report,
+  timeoutMessage,
+} from "./quick-gate-plan.ts";
 
 const base = process.argv[2] ?? "staging";
+const running = new Set();
 
 function git(...args) {
   const out = spawnSync("git", args, { encoding: "utf8" });
@@ -19,43 +26,73 @@ function changedFiles() {
   return [...names].filter((f) => existsSync(f));
 }
 
-const files = changedFiles();
-const pick = (re) => files.filter((f) => re.test(f));
-const formatted = pick(/^(app|worker\/src|worker\/test)\//);
-const linted = pick(/^(app|worker\/src|worker\/test)\/.*\.(ts|tsx|js|mjs)$/);
-const styles = pick(/^app\/src\/.*\.css$/);
-const appFiles = pick(/^app\/.*\.(ts|tsx|css)$/).map((f) => resolve(f));
-const nodeTests = pick(/^(engine|worker)\/test\/.*\.test\.ts$/);
-const shared = files.some((f) => f.startsWith("engine/shared/"));
+function list(dir) {
+  return existsSync(dir) ? readdirSync(dir).map((name) => `${dir}/${name}`) : [];
+}
 
-const projects = new Set();
-if (shared || files.some((f) => f.startsWith("engine/"))) projects.add("engine");
-if (shared || files.some((f) => f.startsWith("app/")))
-  projects.add("app").add("app/tsconfig.design.json");
-if (shared || files.some((f) => f.startsWith("worker/"))) projects.add("worker");
-
-const steps = [
-  formatted.length && ["prettier", ["--check", "--ignore-unknown", ...formatted]],
-  linted.length && ["oxlint", ["--threads=2", "-c", "app/.oxlintrc.json", ...linted]],
-  styles.length && ["stylelint", styles],
-  ...[...projects].map((p) => ["tsc", ["--noEmit", "-p", p]]),
-  ["node", ["ops/scripts/size-check.mjs", "app/src", "engine/src", "engine/bin", "worker/src"]],
-  appFiles.length && ["vitest", ["related", "--run", "--root", "app", ...appFiles]],
-  nodeTests.length && [
-    "node",
-    ["--disable-warning=ExperimentalWarning", "--test", "--test-concurrency=1", ...nodeTests],
-  ],
-].filter(Boolean);
-
-console.log(`quick-gate: ${files.length} changed file(s) since ${base}`);
-let failed = 0;
-for (const [cmd, args] of steps) {
-  const bin = cmd === "node" ? "node" : `node_modules/.bin/${cmd}`;
-  const run = spawnSync("nice", ["-n", "10", bin, ...args], { stdio: "inherit" });
-  if (run.status !== 0) {
-    failed += 1;
-    console.log(`quick-gate: ${cmd} failed`);
+function killGroup(child) {
+  try {
+    process.kill(-child.pid, "SIGKILL");
+  } catch {
+    child.kill("SIGKILL");
   }
 }
-console.log(failed ? `quick-gate: ${failed} step(s) failed` : "quick-gate: all steps passed");
-process.exit(failed ? 1 : 0);
+
+function runStep(step) {
+  return new Promise((done) => {
+    const child = spawn(step.cmd, step.args, { detached: true, stdio: ["ignore", "pipe", "pipe"] });
+    running.add(child);
+    const state = { output: "", timedOut: false };
+    function collect(chunk) {
+      state.output += chunk;
+    }
+    function expire() {
+      state.timedOut = true;
+      killGroup(child);
+    }
+    const timer = setTimeout(expire, STEP_TIMEOUT_SECONDS * 1000);
+    function finish(code) {
+      clearTimeout(timer);
+      running.delete(child);
+      done({
+        name: step.name,
+        ok: code === 0 && !state.timedOut,
+        message: state.timedOut ? timeoutMessage(step) : state.output,
+        timedOut: state.timedOut,
+      });
+    }
+    function fail(error) {
+      state.output += String(error);
+      finish(1);
+    }
+    child.stdout.on("data", collect);
+    child.stderr.on("data", collect);
+    child.on("error", fail);
+    child.on("close", finish);
+  });
+}
+
+async function runAll(steps) {
+  const results = [];
+  const queue = [...steps];
+  async function worker() {
+    for (let step = queue.shift(); step; step = queue.shift()) results.push(await runStep(step));
+  }
+  await Promise.all(Array.from({ length: MAX_PARALLEL_STEPS }, worker));
+  return results;
+}
+
+function stop() {
+  for (const child of running) killGroup(child);
+  process.exit(130);
+}
+
+process.on("SIGINT", stop);
+process.on("SIGTERM", stop);
+
+const steps = planSteps(changedFiles(), { exists: existsSync, list });
+const results = await runAll(steps);
+const order = steps.map((step) => step.name);
+results.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+console.log(report(results).join("\n"));
+process.exit(results.every((result) => result.ok) ? 0 : 1);
