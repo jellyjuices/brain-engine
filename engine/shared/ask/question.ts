@@ -59,8 +59,7 @@ export function readQuestion(q: string): QuestionResult {
   }
 
   let kind: "what" | "when" | "who" | "why" | "how" | "where" | "other" = "other";
-  const firstWord = lower.split(/\s+/)[0];
-  if (!firstWord) return { isQuestion: true, kind, terms: trimmed };
+  const firstWord = lower.split(/\s+/)[0] ?? "";
   if (QUESTION_WORDS_FOR_KIND.includes(firstWord)) {
     kind = firstWord as "what" | "when" | "who" | "why" | "how" | "where";
   } else if (firstWord === "which") {

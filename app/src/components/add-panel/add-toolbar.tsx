@@ -71,7 +71,7 @@ export function AddToolbar({
             />
           ))}
           {extra}
-          {end && <div className={styles.end}>{end}</div>}
+          {end}
         </Toolbar>
       </div>
     );

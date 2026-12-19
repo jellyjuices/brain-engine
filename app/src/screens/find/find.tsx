@@ -36,16 +36,11 @@ export function FindScreen() {
     if (q.length < 2 || isTagSearch(q)) return;
     let alive = true;
     const timer = setTimeout(() => {
-      const question = readQuestion(q);
-      if (question.isQuestion) {
-        void api(`/api/ask?q=${encodeURIComponent(q)}`).then((res) => {
-          if (alive && res.ok) setRemote(fromAsk(q, res.data));
-        });
-      } else {
-        void api(`/api/card?q=${encodeURIComponent(q)}`).then((res) => {
-          if (alive && res.ok) setRemote(fromServerSearch(q, res.data));
-        });
-      }
+      const asks = readQuestion(q).isQuestion;
+      const read = asks ? fromAsk : fromServerSearch;
+      void api(`/api/${asks ? "ask" : "card"}?q=${encodeURIComponent(q)}`).then((res) => {
+        if (alive && res.ok) setRemote(read(q, res.data));
+      });
     }, ASK_DELAY);
     return () => {
       alive = false;

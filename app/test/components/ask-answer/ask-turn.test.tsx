@@ -1,171 +1,98 @@
-import { act, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AskTurn } from "@/components/ask-answer/ask-turn.tsx";
+import { copy } from "@/content/index.ts";
 
-type Reply = { ok: boolean; offline?: boolean; status?: number; data?: unknown };
+type Reply = { ok: boolean; status?: number; data?: unknown };
 
-const route = {
-  jobs: { ok: true, data: { helper: "on", jobs: [] } } as Reply,
-  ask: {
-    ok: true,
-    data: {
-      hits: [{ path: "people/sam.md", title: "Sam", snippet: "Sam's party is on Saturday." }],
-      lines: [{ path: "people/sam.md", line: 1 }],
-    },
-  } as Reply,
-  start: { ok: true, data: { id: "a1" } } as Reply,
-  reads: [] as Reply[],
-  sent: [] as { path: string; body?: unknown }[],
+const QUESTION = "What is Sam's shoe size";
+const ANSWER = "Sam wears a size 9.";
+const FOUND: Reply = {
+  ok: true,
+  data: {
+    hits: [{ path: "people/sam.md", title: "Sam", snippet: ANSWER }],
+    lines: [{ path: "people/sam.md", line: 12, date: "2026-11-28" }],
+  },
 };
+const DONE: Reply = {
+  ok: true,
+  data: { state: "done", answer: ANSWER, cites: ["people/sam.md:12"] },
+};
+const REFUSED: Reply = { ok: false, status: 409, data: {} };
 
-function fakeApi(path: string, opts?: { body?: unknown }): Reply {
-  route.sent.push({ path, body: opts?.body });
-  if (path === "/api/jobs") return route.jobs;
+const route = { ask: FOUND, start: FOUND, sent: [] as string[] };
+
+function fakeApi(path: string): Reply {
+  route.sent.push(path);
   if (path === "/api/ask/answer") return route.start;
-  if (path.startsWith("/api/ask/answer?")) return route.reads.shift() ?? read("working");
-  return route.ask;
+  return path.startsWith("/api/ask/answer?") ? DONE : route.ask;
 }
 
-vi.mock("@/lib/sync/api.ts", () => ({
-  api: async (path: string, opts?: { body?: unknown }) => fakeApi(path, opts),
-}));
+vi.mock("@/lib/sync/api.ts", () => ({ api: async (path: string) => fakeApi(path) }));
 
-const ANSWER = "Sam's party is on Saturday.";
-const DONE = read("done", { answer: ANSWER, cites: ["people/sam.md:1"] });
-
-function read(state: string, extra: Record<string, unknown> = {}): Reply {
-  return { ok: true, data: { state, ...extra } };
+async function pass(ms = 0) {
+  await act(() => vi.advanceTimersByTimeAsync(ms));
 }
 
-function tick(ms = 2000) {
-  act(() => vi.advanceTimersByTimeAsync(ms));
-}
-
-function busyTracker() {
-  const calls: boolean[] = [];
-  function onBusy(busy: boolean) {
-    calls.push(busy);
-  }
-  return { calls, onBusy };
-}
-
-function renderTurn(question: string) {
-  const { onBusy, calls } = busyTracker();
-  const { getByText, container } = render(<AskTurn question={question} onBusy={onBusy} />);
-  return { getByText, calls, container };
+async function draw() {
+  const onBusy = vi.fn();
+  const view = render(<AskTurn question={QUESTION} onBusy={onBusy} />);
+  await pass();
+  return { onBusy, view };
 }
 
 beforeEach(() => {
   vi.useFakeTimers();
-  route.reads = [];
-  route.sent = [];
-  route.jobs = { ok: true, data: { helper: "on", jobs: [] } };
+  route.ask = FOUND;
   route.start = { ok: true, data: { id: "a1" } };
-  route.ask = {
-    ok: true,
-    data: {
-      hits: [{ path: "people/sam.md", title: "Sam", snippet: "Sam's party is on Saturday." }],
-      lines: [{ path: "people/sam.md", line: 1 }],
-    },
-  };
+  route.sent = [];
 });
-afterEach(() => vi.useRealTimers());
 
-describe("AskTurn", () => {
-  it("renders the question as a right-aligned bubble", () => {
-    const { getByText } = renderTurn("What is the capital of France?");
-    expect(getByText("What is the capital of France?")).toBeTruthy();
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe("one turn of the Ask page", () => {
+  it("shows the question, then the answer, and is busy until then", async () => {
+    const { onBusy } = await draw();
+    expect(screen.getByText(QUESTION)).toBeInTheDocument();
+    expect(onBusy).toHaveBeenLastCalledWith(true);
+    await pass(2000);
+    expect(screen.getAllByText(ANSWER, { exact: false })).not.toHaveLength(0);
+    expect(onBusy).toHaveBeenLastCalledWith(false);
   });
 
-  it("calls onBusy with true on mount", async () => {
-    const { calls } = renderTurn("What is the capital of France?");
-    expect(calls).toContain(true);
+  it("sends a question with no question mark as it is", async () => {
+    await draw();
+    expect(route.sent).toEqual([`/api/ask?q=${encodeURIComponent(QUESTION)}`, "/api/ask/answer"]);
   });
 
-  it("sends the question to /api/ask", async () => {
-    renderTurn("What is the capital of France?");
-    await tick();
-    expect(route.sent[0]?.path).toBe("/api/ask");
-  });
-
-  it("shows the answer when the poll succeeds", async () => {
-    route.reads = [DONE];
-    const { getByText } = renderTurn("What is the capital of France?");
-    await tick();
-    await vi.waitFor(() => {
-      expect(getByText(ANSWER)).toBeTruthy();
-    });
-  });
-
-  it("shows no answer text when /api/ask returns no lines", async () => {
+  it("says the notes do not say, and starts no answer, when no line was found", async () => {
     route.ask = { ok: true, data: {} };
-    const { getByText } = renderTurn("What is the capital of France?");
-    await tick();
-    await vi.waitFor(() => {
-      expect(getByText("Your notes do not say. Try other words, or add a note.")).toBeTruthy();
-    });
+    const { onBusy } = await draw();
+    expect(screen.getByText(copy.ask.noAnswer)).toBeInTheDocument();
+    expect(route.sent).toHaveLength(1);
+    expect(onBusy).toHaveBeenLastCalledWith(false);
   });
 
-  it("shows failed state when start returns null", async () => {
-    route.start = { ok: false, offline: false, status: 409, data: {} };
-    const { getByText } = renderTurn("What is the capital of France?");
-    await tick();
-    await vi.waitFor(() => {
-      expect(getByText("No answer this time")).toBeTruthy();
-    });
+  it("keeps the question after a failure and asks again on Try again", async () => {
+    route.start = REFUSED;
+    const { onBusy } = await draw();
+    expect(screen.getByText(copy.ask.failed)).toBeInTheDocument();
+    expect(screen.getByText(QUESTION)).toBeInTheDocument();
+    expect(onBusy).toHaveBeenLastCalledWith(false);
+    route.sent = [];
+    fireEvent.click(screen.getByRole("button", { name: copy.ask.tryAgain }));
+    await pass();
+    expect(route.sent).toContain("/api/ask/answer");
   });
 
-  it("calls onBusy with false after answer completes", async () => {
-    route.reads = [DONE];
-    const { calls } = renderTurn("What is the capital of France?");
-    await tick();
-    expect(calls).toContain(false);
-  });
-
-  it("calls onBusy with false after failure", async () => {
-    route.start = { ok: false, offline: false, status: 409, data: {} };
-    const { calls } = renderTurn("What is the capital of France?");
-    await tick();
-    expect(calls).toContain(false);
-  });
-
-  it("calls onBusy with false after no answer text", async () => {
-    const { calls } = renderTurn("What is the capital of France?");
-    await tick();
-    expect(calls).toContain(false);
-  });
-
-  it("does not start again on re-render with same question", async () => {
-    const { rerender } = render(
-      <AskTurn question="What is the capital of France?" onBusy={() => {}} />,
-    );
-    rerender(<AskTurn question="What is the capital of France?" onBusy={() => {}} />);
-    expect(route.sent.length).toBe(1);
-  });
-
-  it("works with a question without a question mark", async () => {
-    const { getByText } = renderTurn("What is Sam's shoe size");
-    expect(getByText("What is Sam's shoe size")).toBeTruthy();
-  });
-
-  it("retry sends the answer request again", async () => {
-    route.start = { ok: false, offline: false, status: 409, data: {} };
-    const { getByText } = renderTurn("What is the capital of France?");
-    await tick();
-    await vi.waitFor(() => {
-      expect(getByText("Try again")).toBeTruthy();
-    });
-    fireEvent.click(getByText("Try again"));
-    await tick();
-    expect(route.sent.length).toBeGreaterThan(1);
-  });
-
-  it("keeps the bubble visible after failure", async () => {
-    route.start = { ok: false, offline: false, status: 409, data: {} };
-    const { getByText } = renderTurn("What is the capital of France?");
-    await tick();
-    await vi.waitFor(() => {
-      expect(getByText("What is the capital of France?")).toBeTruthy();
-    });
+  it("starts nothing new on a redraw with the same question", async () => {
+    const { onBusy, view } = await draw();
+    route.sent = [];
+    view.rerender(<AskTurn question={QUESTION} onBusy={onBusy} />);
+    await pass();
+    expect(route.sent).toEqual([]);
   });
 });

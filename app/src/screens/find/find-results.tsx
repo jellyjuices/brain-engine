@@ -32,19 +32,18 @@ export function FindResults({ q, notes, remote, generated }: FindResultsProps) {
       : undefined;
 
   const isQuestion = readQuestion(q).isQuestion;
+  const generatedPart = isQuestion ? generated : undefined;
 
-  if (!found) {
-    if (generated) return <>{generated}</>;
-    return <EmptyState size="sm" title={copy.common.nothingFound} />;
-  }
-
+  if (!found) return generatedPart ?? null;
   const others = found.notes.filter((x) => x.path !== card?.subject.path);
   const answer = found.answer;
   const answerNote = answer && found.notes.find((x) => x.path === answer.path);
 
+  if (!card && !others.length)
+    return generatedPart ?? <EmptyState size="sm" title={copy.common.nothingFound} />;
   return (
     <>
-      {generated}
+      {generatedPart}
       {card && <SubjectCard card={card} heading bare={!cardHasContent(card) && !others.length} />}
       {!isQuestion && answer && answerNote && (
         <AnswerRow

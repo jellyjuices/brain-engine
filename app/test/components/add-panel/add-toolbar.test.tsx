@@ -72,21 +72,16 @@ describe("quick add tool bar", () => {
     expect(box.childNodes).toHaveLength(1);
   });
 
-  it("to-do ends with Mention then Priority, and Priority is not inside the end block", async () => {
-    await openAddBox("To-do", "Buy milk");
+  it.each([
+    ["To-do", copy.priority.title],
+    ["Journal", copy.add.fullScreen],
+  ] as const)("puts the last %s tool right after Mention", async (kind, last) => {
+    await openAddBox(kind, "Buy milk");
     const format = screen.getByRole("toolbar", { name: "Format" });
-    const buttons = within(format).getAllByRole("button");
-    expect(buttons[buttons.length - 2]).toHaveAttribute("aria-label", "Mention");
-    expect(buttons[buttons.length - 1]).toHaveAttribute("aria-label", "Priority");
-    expect(format.querySelector(".end")).toBeNull();
-  });
-
-  it("journal ends with Voice then Expand", async () => {
-    await openAddBox("Journal", "Today I");
-    const format = screen.getByRole("toolbar", { name: "Format" });
-    const buttons = within(format).getAllByRole("button");
-    expect(buttons[buttons.length - 2]).toHaveAttribute("aria-label", copy.voice.speak);
-    expect(buttons[buttons.length - 1]).toHaveAttribute("aria-label", copy.add.fullScreen);
+    const names = within(format)
+      .getAllByRole("button")
+      .map((button) => button.getAttribute("aria-label"));
+    expect(names.slice(-2)).toEqual(["Mention", last]);
   });
 });
 

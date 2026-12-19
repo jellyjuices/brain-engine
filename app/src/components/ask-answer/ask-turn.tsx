@@ -17,18 +17,18 @@ export function AskTurn({
   useEffect(() => {
     if (!started.current) {
       started.current = true;
-      run(() => askAndStart(question));
+      void run(() => askAndStart(question));
     }
   }, [run, question]);
 
   useEffect(() => {
     onBusy(view.state === "idle" || view.state === "working");
-  }, [view, onBusy]);
+  }, [view.state, onBusy]);
 
   return (
     <section className={styles.turn}>
       <p className={styles.asked}>{question}</p>
-      <AskAnswer view={view} onRetry={retry} />
+      <AskAnswer view={view} onRetry={() => void retry()} />
     </section>
   );
 }

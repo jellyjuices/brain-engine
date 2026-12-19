@@ -25,8 +25,7 @@
     "unused-export:app/src/flows/build-flow.ts:addRelations",
     "unused-export:app/src/lib/notes/build-kinds.ts:BUILD_KINDS",
     "unused-export:app/src/stories/area-parts.tsx:name",
-    "unused-export:engine/shared/outside.ts:OUTSIDE_HOSTS",
-    "unused-export:engine/src/plugins/plugin-values.ts:startSaved"
+    "unused-export:engine/shared/outside.ts:OUTSIDE_HOSTS"
   ],
   "unused_types": [],
   "private_type_leaks": [],

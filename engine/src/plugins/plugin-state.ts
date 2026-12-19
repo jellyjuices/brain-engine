@@ -1,5 +1,5 @@
 import type { Part } from "../core/doctor.ts";
-import type { PluginManifest } from "./plugins.ts";
+import type { PluginManifest, PluginSaved } from "./plugins.ts";
 import { loadPlugins } from "./plugins.ts";
 import { savedPlugins } from "./plugin-values.ts";
 
@@ -11,7 +11,10 @@ export interface PluginStatus {
   fix?: string;
 }
 
-export function pluginState(manifest: PluginManifest, saved: { on: boolean; setup: Record<string, string> } | undefined): PluginStatus {
+export function pluginState(
+  manifest: PluginManifest,
+  saved: PluginSaved | undefined,
+): PluginStatus {
   if (!saved || !saved.on) {
     return { name: manifest.name, state: "off", fix: "Turn it on in Settings." };
   }
@@ -30,7 +33,11 @@ export function pluginState(manifest: PluginManifest, saved: { on: boolean; setu
   for (const f of urlFields) {
     const val = saved.setup?.[f.key];
     if (val && !val.startsWith("http://") && !val.startsWith("https://")) {
-      return { name: manifest.name, state: "broken", fix: `${f.label} must start with http:// or https://.` };
+      return {
+        name: manifest.name,
+        state: "broken",
+        fix: `${f.label} must start with http:// or https://.`,
+      };
     }
   }
 
@@ -47,9 +54,19 @@ export function pluginParts(): Part[] {
         return { name: `plugin ${manifest.name}`, state: "set", required: false };
       case "off":
       case "not set up":
-        return { name: `plugin ${manifest.name}`, state: "not set", required: false, fix: status.fix };
+        return {
+          name: `plugin ${manifest.name}`,
+          state: "not set",
+          required: false,
+          fix: status.fix,
+        };
       case "broken":
-        return { name: `plugin ${manifest.name}`, state: "broken", required: false, fix: status.fix };
+        return {
+          name: `plugin ${manifest.name}`,
+          state: "broken",
+          required: false,
+          fix: status.fix,
+        };
     }
   });
 }

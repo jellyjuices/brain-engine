@@ -30,7 +30,7 @@ interface PluginEntry {
 
 function buildEntry(
   manifest: PluginManifest,
-  saved: { on: boolean; setup: Record<string, string> } | undefined,
+  saved: PluginSaved | undefined,
   caller: string | undefined,
 ): PluginEntry {
   const status = pluginState(manifest, saved);

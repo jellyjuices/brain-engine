@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { apiFor } from "./api-helpers.ts";
-import { startSaved, savedPlugins, copyValue } from "../src/plugins/plugin-values.ts";
+import { savedPlugins, copyValue } from "../src/plugins/plugin-values.ts";
 import { pluginOn } from "../src/plugins/plugin-state.ts";
 import { issueAgentToken } from "../src/interface/server-agent.ts";
 
@@ -27,7 +27,9 @@ function writePluginsJson(config: string, data: unknown): void {
 test("no files gives empty savedPlugins and pluginOff for calendar", async (t) => {
   const config = makeConfig();
   process.env.BRAIN_CONFIG = config;
-  t.after(() => { delete process.env.BRAIN_CONFIG; });
+  t.after(() => {
+    delete process.env.BRAIN_CONFIG;
+  });
 
   assert.deepEqual(savedPlugins(), {});
   assert.equal(pluginOn("calendar"), false);
@@ -36,7 +38,9 @@ test("no files gives empty savedPlugins and pluginOff for calendar", async (t) =
 test("web.env with APP_HOST and 40-char CAL_TOKEN starts calendar on", async (t) => {
   const config = makeConfig();
   process.env.BRAIN_CONFIG = config;
-  t.after(() => { delete process.env.BRAIN_CONFIG; });
+  t.after(() => {
+    delete process.env.BRAIN_CONFIG;
+  });
 
   const token = "c".repeat(40);
   writeEnv(config, `APP_HOST=brain.example.com\nCAL_TOKEN=${token}\n`);
@@ -54,7 +58,9 @@ test("web.env with APP_HOST and 40-char CAL_TOKEN starts calendar on", async (t)
 test("CAL_TOKEN shorter than 32 chars gives no calendar entry", async (t) => {
   const config = makeConfig();
   process.env.BRAIN_CONFIG = config;
-  t.after(() => { delete process.env.BRAIN_CONFIG; });
+  t.after(() => {
+    delete process.env.BRAIN_CONFIG;
+  });
 
   writeEnv(config, `CAL_TOKEN=short\n`);
 
@@ -66,7 +72,9 @@ test("CAL_TOKEN shorter than 32 chars gives no calendar entry", async (t) => {
 test("env with BRAIN_URL starts hex on with that brain_url", async (t) => {
   const config = makeConfig();
   process.env.BRAIN_CONFIG = config;
-  t.after(() => { delete process.env.BRAIN_CONFIG; });
+  t.after(() => {
+    delete process.env.BRAIN_CONFIG;
+  });
 
   writeEnvFile(config, `BRAIN_URL=http://127.0.0.1:8787\n`);
 
@@ -76,13 +84,18 @@ test("env with BRAIN_URL starts hex on with that brain_url", async (t) => {
   assert.equal(saved.hex.setup.brain_url, "http://127.0.0.1:8787");
 
   const scriptLine = copyValue("hex", "script_line", saved.hex);
-  assert.match(scriptLine!, /^BRAIN_URL=http:\/\/127\.0\.0\.1:8787 bash .+\/ops\/scripts\/hex-to-brain\.sh$/);
+  assert.match(
+    scriptLine!,
+    /^BRAIN_URL=http:\/\/127\.0\.0\.1:8787 bash .+\/ops\/scripts\/hex-to-brain\.sh$/,
+  );
 });
 
 test("plugins.json with calendar off keeps it off despite good CAL_TOKEN", async (t) => {
   const config = makeConfig();
   process.env.BRAIN_CONFIG = config;
-  t.after(() => { delete process.env.BRAIN_CONFIG; });
+  t.after(() => {
+    delete process.env.BRAIN_CONFIG;
+  });
 
   const token = "c".repeat(40);
   writeEnv(config, `APP_HOST=brain.example.com\nCAL_TOKEN=${token}\n`);
@@ -97,7 +110,9 @@ test("plugins.json with calendar off keeps it off despite good CAL_TOKEN", async
 test("GET /api/plugins as owner shows calendar feed_url value", async (t) => {
   const config = makeConfig();
   process.env.BRAIN_CONFIG = config;
-  t.after(() => { delete process.env.BRAIN_CONFIG; });
+  t.after(() => {
+    delete process.env.BRAIN_CONFIG;
+  });
 
   const token = "c".repeat(40);
   writeEnv(config, `APP_HOST=brain.example.com\nCAL_TOKEN=${token}\n`);
@@ -115,7 +130,9 @@ test("GET /api/plugins as owner shows calendar feed_url value", async (t) => {
 test("GET /api/plugins as agent shows no value on feed_url", async (t) => {
   const config = makeConfig();
   process.env.BRAIN_CONFIG = config;
-  t.after(() => { delete process.env.BRAIN_CONFIG; });
+  t.after(() => {
+    delete process.env.BRAIN_CONFIG;
+  });
 
   const token = "c".repeat(40);
   writeEnv(config, `APP_HOST=brain.example.com\nCAL_TOKEN=${token}\n`);

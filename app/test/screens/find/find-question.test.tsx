@@ -1,71 +1,76 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import "fake-indexeddb/auto";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { copy } from "@/content/index.ts";
+import { FindScreen } from "@/screens/find/find.tsx";
 import { FindResults } from "@/screens/find/find-results.tsx";
-import { note } from "../../helpers.ts";
+import { note, unlockTestVault } from "../../helpers.ts";
 
-vi.mock("@/lib/sync/api.ts", () => ({
-  api: vi.fn(async () => ({ ok: true, status: 200, data: {} })),
-}));
+const apiMock = vi.hoisted(() =>
+  vi.fn(async (_path: string) => ({ ok: true, status: 200, data: {} })),
+);
+vi.mock("@/lib/sync/api.ts", () => ({ api: apiMock }));
 
 const notes = [
   note("projects/garden-shed.md", "# Plan\n\n- [ ] Buy cedar boards at the yard", {
     title: "Garden shed",
     type: "Project",
   }),
-  note("places/corner-cafe.md", "# Notes\n\nGood espresso by the window.", {
-    title: "Corner cafe",
-  }),
+  note("people/alex.md", "# Notes\n\nSample note text.", { title: "Alex", type: "Person" }),
 ];
+const generated = <p>Answer</p>;
 
+function readPaths() {
+  return apiMock.mock.calls.map(([path]) => path).filter((path) => /\/api\/(ask|card)/.test(path));
+}
+
+beforeAll(unlockTestVault);
+beforeEach(() => apiMock.mockClear());
 afterEach(cleanup);
 
-describe("find results with generated answer", () => {
+describe("find results for a question", () => {
   it("shows the generated answer before the subject card", async () => {
-    const generated = <p data-testid="generated">The answer to your question</p>;
+    render(<FindResults q="who is Alex?" notes={notes} remote={null} generated={generated} />);
+    const [card] = await screen.findAllByRole("link", { name: /Alex/ });
+    const answer = screen.getByText("Answer");
+    expect(answer.compareDocumentPosition(card!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("shows the note and no answer line", async () => {
     render(<FindResults q="what is cedar" notes={notes} remote={null} generated={generated} />);
-    const [link] = await screen.findAllByRole("link");
-    expect(link).toHaveAttribute("href", expect.stringContaining("garden-shed"));
+    expect(await screen.findByText(copy.notes.notes)).toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(1);
   });
 
-  it("does not show AnswerRow for a question", async () => {
-    const generated = <p data-testid="generated">Answer</p>;
-    render(<FindResults q="what is cedar" notes={notes} remote={null} generated={generated} />);
-    const links = await screen.findAllByRole("link");
-    expect(links.length).toBe(1);
+  it("shows the generated answer alone when no note is found", async () => {
+    render(<FindResults q="what is zzqxv" notes={[]} remote={null} generated={generated} />);
+    expect(await screen.findByText("Answer")).toBeInTheDocument();
+    expect(screen.queryByText(copy.common.nothingFound)).not.toBeInTheDocument();
   });
 
-  it("shows AnswerRow for a plain search", async () => {
-    render(<FindResults q="cedar" notes={notes} remote={null} />);
-    const links = await screen.findAllByRole("link");
-    expect(links.length).toBeGreaterThan(0);
-  });
-
-  it("shows generated alone when no note is found", async () => {
-    const generated = <p data-testid="generated">Answer</p>;
-    render(<FindResults q="what is unicorn" notes={notes} remote={null} generated={generated} />);
-    expect(screen.getByTestId("generated")).toHaveTextContent("Answer");
-  });
-
-  it("does not show nothing found when generated is present", async () => {
-    const generated = <p data-testid="generated">Answer</p>;
-    render(<FindResults q="what is unicorn" notes={notes} remote={null} generated={generated} />);
-    expect(screen.queryByText("No matches")).not.toBeInTheDocument();
-  });
-
-  it("shows nothing found when no note and no generated", () => {
-    render(<FindResults q="unicorn" notes={notes} remote={null} />);
-    expect(screen.getByText("No matches")).toBeInTheDocument();
+  it("says nothing was found with no note and no generated answer", async () => {
+    render(<FindResults q="what is zzqxv" notes={[]} remote={null} />);
+    expect(await screen.findByText(copy.common.nothingFound)).toBeInTheDocument();
   });
 });
 
-describe("find screen api calls", () => {
-  it("calls /api/ask for a question", async () => {
-    const { api: _apiFn } = await import("@/lib/sync/api.ts");
-    const { FindScreen } = await import("@/screens/find/find.tsx");
+describe("find results for a plain search", () => {
+  it("shows the answer line and never the generated answer", async () => {
+    render(<FindResults q="cedar" notes={notes} remote={null} generated={generated} />);
+    const [line] = await screen.findAllByRole("link");
+    expect(line).toHaveTextContent("Buy cedar boards at the yardGarden shed");
+    expect(screen.queryByText("Answer")).not.toBeInTheDocument();
+  });
+});
+
+describe("what the find screen reads", () => {
+  it.each([
+    ["what is cedar", "/api/ask?q=what%20is%20cedar"],
+    ["should I call Sam", "/api/ask?q=should%20I%20call%20Sam"],
+    ["cedar", "/api/card?q=cedar"],
+  ])("reads only one route for %s", async (q, path) => {
+    history.replaceState(null, "", `/find?q=${encodeURIComponent(q)}`);
     render(<FindScreen />);
-    const input = screen.getByRole("searchbox");
-    await screen.findByRole("searchbox");
-    input.setAttribute("value", "what is cedar");
-    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await waitFor(() => expect(readPaths()).toEqual([path]));
   });
 });

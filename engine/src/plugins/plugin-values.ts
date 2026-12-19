@@ -4,7 +4,7 @@ import { loadPlugins, type PluginSaved, readPluginSaved } from "./plugins.ts";
 
 const ENGINE_ROOT = join(import.meta.dirname, "..", "..", "..");
 
-export function startSaved(): Record<string, PluginSaved> {
+function startSaved(): Record<string, PluginSaved> {
   const result: Record<string, PluginSaved> = {};
   const webEnv = join(configDir(), "web.env");
   const appHost = envFileValue(webEnv, "APP_HOST");
