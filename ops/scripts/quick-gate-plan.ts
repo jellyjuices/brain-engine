@@ -3,8 +3,8 @@ export type PlanContext = { exists: (path: string) => boolean; list: (dir: strin
 
 export const STEP_TIMEOUT_SECONDS = 90;
 export const MAX_PARALLEL_STEPS = 2;
-export const MAX_DETAIL_LINES = 10;
-export const MAX_OUTPUT_CHARS = 2500;
+const MAX_DETAIL_LINES = 10;
+const MAX_OUTPUT_CHARS = 2500;
 const MAX_LINE_CHARS = 160;
 
 const FORMAT_FILES = /^(app|worker\/src|worker\/test)\//;
@@ -28,7 +28,7 @@ function projectOf(file: string): string[] {
   return ALL_PROJECTS.includes(head) ? [head] : [];
 }
 
-export function shellWord(word: string): string {
+function shellWord(word: string): string {
   return /^[\w@%+=:,./-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`;
 }
 
