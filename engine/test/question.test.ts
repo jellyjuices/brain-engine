@@ -25,3 +25,21 @@ test("readQuestion returns terms as question mark for lone punctuation", () => {
   const result = readQuestion("?");
   assert.equal(result.terms, "?");
 });
+
+test("readQuestion identifies a should question", () => {
+  const result = readQuestion("should I call Sam");
+  assert.equal(result.isQuestion, true);
+  assert.equal(result.kind, "other");
+});
+
+test("readQuestion identifies a will question", () => {
+  const result = readQuestion("will it rain");
+  assert.equal(result.isQuestion, true);
+  assert.equal(result.kind, "other");
+});
+
+test("readQuestion identifies a who question", () => {
+  const result = readQuestion("who is Sam?");
+  assert.equal(result.isQuestion, true);
+  assert.equal(result.kind, "who");
+});

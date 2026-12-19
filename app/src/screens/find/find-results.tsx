@@ -11,14 +11,17 @@ import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { AnswerRow } from "./answer-row.tsx";
 import { useDeviceFind } from "./use-device-find.ts";
 import { copy } from "@/content/index.ts";
+import type { ReactNode } from "react";
+import { readQuestion } from "@shared/ask/question.ts";
 
 export interface FindResultsProps {
   q: string;
   notes: StoredNote[];
   remote: RemoteSearch | null;
+  generated?: ReactNode;
 }
 
-export function FindResults({ q, notes, remote }: FindResultsProps) {
+export function FindResults({ q, notes, remote, generated }: FindResultsProps) {
   const found = useDeviceFind(q, notes);
   const useRemote = remote && remote.q === q ? remote : null;
   const subject = useRemote ? null : matchSubject(notes, q);
@@ -28,16 +31,22 @@ export function FindResults({ q, notes, remote }: FindResultsProps) {
       ? buildCard(notes, subject, todayIso())
       : undefined;
 
-  if (!found) return null;
+  const isQuestion = readQuestion(q).isQuestion;
+
+  if (!found) {
+    if (generated) return <>{generated}</>;
+    return <EmptyState size="sm" title={copy.common.nothingFound} />;
+  }
+
   const others = found.notes.filter((x) => x.path !== card?.subject.path);
   const answer = found.answer;
   const answerNote = answer && found.notes.find((x) => x.path === answer.path);
 
-  if (!card && !others.length) return <EmptyState size="sm" title={copy.common.nothingFound} />;
   return (
     <>
+      {generated}
       {card && <SubjectCard card={card} heading bare={!cardHasContent(card) && !others.length} />}
-      {answer && answerNote && (
+      {!isQuestion && answer && answerNote && (
         <AnswerRow
           answer={answer}
           noteTitle={answerNote.title}

@@ -6,12 +6,13 @@ import { SyncStatus } from "@/components/sync-status/sync-status.tsx";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
 import { useRoute } from "@/hooks/use-route.ts";
 import { rememberSearch } from "@/lib/notes/recent-searches.ts";
-import { fromServerSearch, type RemoteSearch } from "@/lib/notes/server-search.ts";
+import { fromAsk, fromServerSearch, type RemoteSearch } from "@/lib/notes/server-search.ts";
 import { api } from "@/lib/sync/api.ts";
 import { FindOutcome } from "./find-outcome.tsx";
 import { RecentChips } from "./recent-chips.tsx";
 import { copy } from "@/content/index.ts";
 import { isTagSearch } from "@/lib/notes/tag-find.ts";
+import { readQuestion } from "@shared/ask/question.ts";
 
 const ASK_DELAY = 250;
 
@@ -35,9 +36,16 @@ export function FindScreen() {
     if (q.length < 2 || isTagSearch(q)) return;
     let alive = true;
     const timer = setTimeout(() => {
-      void api(`/api/card?q=${encodeURIComponent(q)}`).then((res) => {
-        if (alive && res.ok) setRemote(fromServerSearch(q, res.data));
-      });
+      const question = readQuestion(q);
+      if (question.isQuestion) {
+        void api(`/api/ask?q=${encodeURIComponent(q)}`).then((res) => {
+          if (alive && res.ok) setRemote(fromAsk(q, res.data));
+        });
+      } else {
+        void api(`/api/card?q=${encodeURIComponent(q)}`).then((res) => {
+          if (alive && res.ok) setRemote(fromServerSearch(q, res.data));
+        });
+      }
     }, ASK_DELAY);
     return () => {
       alive = false;
