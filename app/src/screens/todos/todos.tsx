@@ -15,9 +15,12 @@ import { RefusedBanner } from "@/shell/inbox-banner/refused-banner.tsx";
 import { useShellLayout } from "@/shell/use-shell-layout.ts";
 import { TodosList } from "./todos-list.tsx";
 import { useTodoView } from "./use-todo-view.ts";
-import { useTabSwipe } from "@/hooks/use-tab-swipe.ts";
+import { useTodoPages } from "./use-todo-pages.ts";
+import { TodoPages } from "./todos-pages.tsx";
 import styles from "./todos.module.css";
 import { copy } from "@/content/index.ts";
+import { useNotes } from "@/hooks/use-notes.ts";
+import { localView } from "@/lib/notes/todo-views.ts";
 
 const EMPTY: Record<TodoView, string> = {
   today: copy.todos.emptyToday,
@@ -33,14 +36,15 @@ const VIEWS = TODO_VIEW_TABS.map((v) => v.id);
 
 export function TodosScreen() {
   const [view, setView] = useState<TodoView>("today");
-  const swipe = useTabSwipe(VIEWS, view, setView);
+  const pages = useTodoPages(VIEWS, view, setView);
   const { now, items, noDate } = useTodoView(view);
   const { state, retry } = useNotesState();
   const shown = items ? state : "loading";
   const wide = useShellLayout() === "wide";
+  const notes = useNotes();
 
   return (
-    <div className={styles.swipeArea} {...swipe}>
+    <div className={styles.swipeArea} {...pages.swipe}>
       <PageHeader
         title={copy.todos.title}
         kicker={longDate(now)}
@@ -56,20 +60,35 @@ export function TodosScreen() {
       <RefusedBanner />
       <InboxBanner />
       <SyncStatus />
-      <div className={styles.body}>
-        {items && shown === "ready" ? (
-          <TodosList view={view} items={items} now={now} empty={EMPTY[view]} />
-        ) : (
-          <NotesEmptyState state={shown} onRetry={retry} />
-        )}
-        {view === "today" && noDate > 0 && (
-          <div className={styles.more}>
-            <Button variant="ghost" size="sm" onClick={() => setView("no-date")}>
-              {copy.todos.moreNoDate(noDate)}
-            </Button>
-          </div>
-        )}
-      </div>
+      <TodoPages
+        views={VIEWS}
+        view={view}
+        offset={pages.offset}
+        leaving={pages.leaving}
+        peek={pages.peek}
+        onSettled={pages.settled}
+        render={(v, current) => {
+          if (current) {
+            if (items && shown === "ready") {
+              return <TodosList view={view} items={items} now={now} empty={EMPTY[view]} />;
+            }
+            return <NotesEmptyState state={shown} onRetry={retry} />;
+          }
+          if (!notes) return null;
+          return (
+            <>
+              <TodosList view={v} items={localView(notes, v, now)} now={now} empty={EMPTY[v]} />
+              {v === "today" && (
+                <div className={styles.more}>
+                  <Button variant="ghost" size="sm" onClick={() => setView("no-date")}>
+                    {copy.todos.moreNoDate(localView(notes, "no-date", now).length)}
+                  </Button>
+                </div>
+              )}
+            </>
+          );
+        }}
+      />
     </div>
   );
 }

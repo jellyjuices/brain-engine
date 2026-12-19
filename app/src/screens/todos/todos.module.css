@@ -20,3 +20,28 @@
 .more {
   padding: var(--space-md) var(--space-sm);
 }
+
+.viewport {
+  overflow-x: clip;
+}
+
+.track {
+  display: flex;
+  width: 300%;
+  transition: transform var(--motion-slow) var(--motion-easing);
+}
+
+.track.isDragging {
+  transition: none;
+}
+
+.slot {
+  flex: 0 0 calc(100% / 3);
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    transition: none;
+  }
+}
