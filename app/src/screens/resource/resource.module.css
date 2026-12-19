@@ -10,7 +10,7 @@
   all: unset;
   box-sizing: border-box;
   width: 100%;
-  font-size: var(--font-size-body-sm);
+  font-size: var(--font-size-display-md);
   color: var(--text-secondary);
 }
 
@@ -21,9 +21,4 @@
 .title:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--space-xs);
-}
-
-.foot {
-  flex: none;
-  padding-bottom: var(--space-md);
 }
