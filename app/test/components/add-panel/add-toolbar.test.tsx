@@ -1,9 +1,10 @@
 import "fake-indexeddb/auto";
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { selectEditable } from "@/lib/platform/editable.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { fixture, note, unlockTestVault } from "../../helpers.ts";
+import { copy } from "@/content/index.ts";
 import { openAddBox } from "./add-box.tsx";
 
 const queueInbox = vi.fn(async (..._args: unknown[]) => ({
@@ -69,6 +70,23 @@ describe("quick add tool bar", () => {
     fireEvent.paste(box, { clipboardData: { getData: () => "mom\r\nand dad" } });
     expect(box.textContent).toBe("Call mom\nand dad now");
     expect(box.childNodes).toHaveLength(1);
+  });
+
+  it("to-do ends with Mention then Priority, and Priority is not inside the end block", async () => {
+    await openAddBox("To-do", "Buy milk");
+    const format = screen.getByRole("toolbar", { name: "Format" });
+    const buttons = within(format).getAllByRole("button");
+    expect(buttons[buttons.length - 2]).toHaveAttribute("aria-label", "Mention");
+    expect(buttons[buttons.length - 1]).toHaveAttribute("aria-label", "Priority");
+    expect(format.querySelector(".end")).toBeNull();
+  });
+
+  it("journal ends with Voice then Expand", async () => {
+    await openAddBox("Journal", "Today I");
+    const format = screen.getByRole("toolbar", { name: "Format" });
+    const buttons = within(format).getAllByRole("button");
+    expect(buttons[buttons.length - 2]).toHaveAttribute("aria-label", copy.voice.speak);
+    expect(buttons[buttons.length - 1]).toHaveAttribute("aria-label", copy.add.fullScreen);
   });
 });
 

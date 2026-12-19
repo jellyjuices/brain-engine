@@ -7,6 +7,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
+import { TagChevronIcon } from "@phosphor-icons/react";
 import { AddInput } from "@/components/add-input/add-input.tsx";
 import { RecordArea } from "@/components/voice-recorder/record-area.tsx";
 import { RecordTools } from "@/components/voice-recorder/record-tools.tsx";
@@ -25,7 +26,7 @@ import { useAddPriority } from "./use-add-priority.ts";
 import type { AddKind, Saved } from "./use-add-text.ts";
 import { isRecording, useVoice, type VoiceState } from "./use-voice.ts";
 import { VoiceButton } from "./voice-button.tsx";
-import { PRIORITY_ICON, type PriorityPick } from "@/lib/notes/priority.ts";
+import { type PriorityPick } from "@/lib/notes/priority.ts";
 import type { Priority } from "@shared/line/index.ts";
 import { copy } from "@/content/index.ts";
 
@@ -138,20 +139,23 @@ export function AddEditor({
           <AddDrawer mentions={mentions} when={when} journal={kind === "journal"} voice={speech} />
         )
       }
+      extra={
+        kind === "todo" ? (
+          <AddToolbarButton
+            icon={TagChevronIcon}
+            label={copy.priority.title}
+            pressed={priority.open || priority.value !== "normal"}
+            onClick={priority.toggle}
+          />
+        ) : undefined
+      }
       end={
         kind === "journal" ? (
           <>
             <VoiceButton voice={speech} />
             <AddExpandButton full={full} onToggle={onToggleFull} />
           </>
-        ) : (
-          <AddToolbarButton
-            icon={PRIORITY_ICON}
-            label={copy.priority.title}
-            pressed={priority.open || priority.value !== "normal"}
-            onClick={priority.toggle}
-          />
-        )
+        ) : undefined
       }
     />
   );

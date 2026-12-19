@@ -44,13 +44,15 @@ export function AddToolbar({
   pressed,
   drawer,
   details,
+  extra,
   end,
 }: {
   list?: boolean;
   actions: AddToolbarActions;
   pressed: AddToolbarPressed;
   drawer: ReactNode;
-  end: ReactNode;
+  extra?: ReactNode;
+  end?: ReactNode;
 } & ({ variant?: "primary"; details?: never } | { variant: "secondary"; details?: ReactNode })) {
   const shown = TOOLS.filter((tool) => list || tool.id !== "list");
 
@@ -68,7 +70,8 @@ export function AddToolbar({
               onClick={actions[tool.id]}
             />
           ))}
-          {end}
+          {extra}
+          {end && <div className={styles.end}>{end}</div>}
         </Toolbar>
       </div>
     );
@@ -86,7 +89,8 @@ export function AddToolbar({
             onClick={actions[tool.id]}
           />
         ))}
-        <div className={styles.end}>{end}</div>
+        {extra}
+        {end && <div className={styles.end}>{end}</div>}
       </div>
     </div>
   );
