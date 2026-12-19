@@ -19,5 +19,4 @@ export const voice = {
   removeAudio: "Delete the recording",
   transcript: "What you said",
   spokenKicker: "Journal · Spoken",
-  textLater: "The text comes once your home server has it.",
 };

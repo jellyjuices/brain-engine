@@ -27,7 +27,7 @@ From the mock `Mocks/Voice`, story A1 (owner approved 2026-12-09). Intent: [voic
 
 ## Keep the recording
 
-From the mocks `Mocks/Voice audio` A1 and A2 (owner approved 2026-12-14). Track: [VA](../roadmap/voice-audio.md). Place: the brain's git (decisions 107 and 109).
+From the mocks `Mocks/Voice audio` A1 and A2 (owner approved 2026-12-14). Track: VA (landed). Place: the brain's git (decisions 107 and 109).
 
 - **Recording view (A1).** While recording, the Add panel shows a flashing red dot and the time, then a live sound wave that fills the space down to the tools. New peaks come in at the right and travel left. Each peak is the strongest sample the mic heard in that moment, with its real sign, so it goes up or down by the sound. Silence is flat. The wave keeps full height to both edges and is cut off there. No live words (owner said 2026-12-14). One Pause button with its word takes the place of the format tools; it says "Continue" when paused. The Add button is Done. Pause stops the time and the wave. Done stops, makes the text, and puts a chip for the recording above the tools. The chip has a delete button. After Done, the main button reads Save, and Save keeps the text and the recording (owner said 2026-12-15).
 - **What is kept.** The file the device made. The app asks for the smallest file (decision 110): Opus, mono, `audioBitsPerSecond: 16000`, about 0.12 MB a minute. It picks the first type `MediaRecorder.isTypeSupported` accepts from `audio/webm;codecs=opus`, `audio/ogg;codecs=opus`, `audio/mp4` (AAC, for older Safari, which may ignore the bitrate). The extension follows the type: `.webm`, `.ogg` or `.m4a`. No server re-encode. The wav copy goes only to `/api/voice` and is not kept.
