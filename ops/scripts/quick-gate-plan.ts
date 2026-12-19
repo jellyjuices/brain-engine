@@ -112,7 +112,9 @@ function appTestStep(files: string[]): Step | null {
     (file) =>
       APP_SHARED_FILE.test(file) || (CONFIG_FILE.test(file) && !/^(engine|worker)\//.test(file)),
   );
-  const related = files.filter((file) => APP_FILES.test(file) || SHARED_SOURCE.test(file));
+  const related = files
+    .filter((file) => APP_FILES.test(file) || SHARED_SOURCE.test(file))
+    .map((file) => (file.startsWith("app/") ? file.slice(4) : `../${file}`));
   const base = ["--root", "app", "--bail=1"];
   if (all) return { name: "app tests", cmd: "node_modules/.bin/vitest", args: ["run", ...base] };
   return related.length

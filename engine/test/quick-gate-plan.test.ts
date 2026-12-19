@@ -45,7 +45,15 @@ test("a changed app component runs related app tests and the app typechecks, not
     "format",
     "size",
   ]);
-  assert.deepEqual(step(files, "app tests")?.args.slice(0, 2), ["related", "--run"]);
+  assert.deepEqual(step(files, "app tests")?.args, [
+    "related",
+    "--run",
+    "--root",
+    "app",
+    "--bail=1",
+    "--passWithNoTests",
+    "src/components/note-card/note-card.tsx",
+  ]);
 });
 
 test("app tests stop at the first failure", () => {
@@ -104,7 +112,7 @@ test("a changed shared engine file types all three projects and feeds the app re
     names(files).filter((name) => name.startsWith("typecheck")),
     ["typecheck engine", "typecheck app", "typecheck app-design", "typecheck worker"],
   );
-  assert.ok(step(files, "app tests")?.args.includes("engine/shared/todo-line.ts"));
+  assert.ok(step(files, "app tests")?.args.includes("../engine/shared/todo-line.ts"));
 });
 
 test("a docs-only change runs only the size step", () => {
