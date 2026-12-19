@@ -67,5 +67,8 @@ export function pullTags(text: string, tags: string[]): { text: string; tags: st
     }
     return result;
   });
-  return { text: result.join("\n").trimEnd(), tags: tags.filter((t) => found.includes(t.toLowerCase())) };
+  return {
+    text: result.join("\n").trimEnd(),
+    tags: tags.filter((t) => found.includes(t.toLowerCase())),
+  };
 }

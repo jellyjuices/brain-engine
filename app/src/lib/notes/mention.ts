@@ -112,7 +112,9 @@ export function tagSuggestions(known: string[], taken: string[], query: string):
     .map((t) => ({ key: `tag:${t}`, kind: "tag", title: `#${t}`, value: t }));
   if (knownTags.length === 0 && isTagWord(query)) {
     if (!takenSlugs.has(slug) && !known.some((t) => tagSlug(t) === slug)) {
-      return [{ key: `tag:${slug}`, kind: "tag", title: `#${slug}`, sub: copy.common.add, value: slug }];
+      return [
+        { key: `tag:${slug}`, kind: "tag", title: `#${slug}`, sub: copy.common.add, value: slug },
+      ];
     }
   }
   return knownTags;

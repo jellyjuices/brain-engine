@@ -45,6 +45,12 @@ describe("add new tag", () => {
     const suggestion = await screen.findByRole("button", { name: /^#beans$/ });
     await user.click(suggestion);
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(queueInbox).toHaveBeenCalledWith("Buy #Beans", undefined, ["beans"], undefined, undefined);
+    expect(queueInbox).toHaveBeenCalledWith(
+      "Buy #Beans",
+      undefined,
+      ["beans"],
+      undefined,
+      undefined,
+    );
   });
 });
