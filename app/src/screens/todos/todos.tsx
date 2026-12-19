@@ -7,7 +7,7 @@ import { ViewTabs } from "@/components/view-tabs/view-tabs.tsx";
 import { SyncStatus } from "@/components/sync-status/sync-status.tsx";
 import { longDate } from "@/lib/notes/model.ts";
 import { isTodoView, type TodoView } from "@shared/todos/index.ts";
-import { TODO_VIEW_TABS } from "@/lib/notes/todo-views.ts";
+import { localView, TODO_VIEW_TABS } from "@/lib/notes/todo-views.ts";
 import { SETTINGS } from "@/shell/places.ts";
 import { PlaceLink } from "@/shell/place-link/place-link.tsx";
 import { InboxBanner } from "@/shell/inbox-banner/inbox-banner.tsx";
@@ -15,7 +15,7 @@ import { RefusedBanner } from "@/shell/inbox-banner/refused-banner.tsx";
 import { useShellLayout } from "@/shell/use-shell-layout.ts";
 import { TodosList } from "./todos-list.tsx";
 import { useTodoView } from "./use-todo-view.ts";
-import { useTabSwipe } from "@/hooks/use-tab-swipe.ts";
+import { TodoPages } from "./todos-pages.tsx";
 import styles from "./todos.module.css";
 import { copy } from "@/content/index.ts";
 
@@ -33,14 +33,40 @@ const VIEWS = TODO_VIEW_TABS.map((v) => v.id);
 
 export function TodosScreen() {
   const [view, setView] = useState<TodoView>("today");
-  const swipe = useTabSwipe(VIEWS, view, setView);
   const { now, items, noDate } = useTodoView(view);
-  const { state, retry } = useNotesState();
+  const { notes, state, retry } = useNotesState();
   const shown = items ? state : "loading";
   const wide = useShellLayout() === "wide";
 
+  function countNoDate(page: TodoView, current: boolean) {
+    if (current) return noDate;
+    return notes && page === "today" ? localView(notes, "no-date", now).length : 0;
+  }
+
+  function renderPage(page: TodoView, current: boolean) {
+    if (!current && !notes) return null;
+    const listed = current || !notes ? items : localView(notes, page, now);
+    const more = countNoDate(page, current);
+    return (
+      <div className={styles.body}>
+        {listed && shown === "ready" ? (
+          <TodosList view={page} items={listed} now={now} empty={EMPTY[page]} />
+        ) : (
+          <NotesEmptyState state={shown} onRetry={retry} />
+        )}
+        {page === "today" && more > 0 && (
+          <div className={styles.more}>
+            <Button variant="ghost" size="sm" onClick={() => setView("no-date")}>
+              {copy.todos.moreNoDate(more)}
+            </Button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
-    <div className={styles.swipeArea} {...swipe}>
+    <TodoPages views={VIEWS} view={view} onViewChange={setView} render={renderPage}>
       <PageHeader
         title={copy.todos.title}
         kicker={longDate(now)}
@@ -56,20 +82,6 @@ export function TodosScreen() {
       <RefusedBanner />
       <InboxBanner />
       <SyncStatus />
-      <div className={styles.body}>
-        {items && shown === "ready" ? (
-          <TodosList view={view} items={items} now={now} empty={EMPTY[view]} />
-        ) : (
-          <NotesEmptyState state={shown} onRetry={retry} />
-        )}
-        {view === "today" && noDate > 0 && (
-          <div className={styles.more}>
-            <Button variant="ghost" size="sm" onClick={() => setView("no-date")}>
-              {copy.todos.moreNoDate(noDate)}
-            </Button>
-          </div>
-        )}
-      </div>
-    </div>
+    </TodoPages>
   );
 }
