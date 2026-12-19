@@ -55,7 +55,6 @@ export function NoteRead({ path, editing = false }: { path: string; editing?: bo
     : undefined;
   const cardPart = card && cardHasContent(card) && <SubjectCard card={card} />;
   const file = isFileNote(note);
-  const audioPath = typeof note.meta.audio === "string" ? note.meta.audio : undefined;
   const intro = (
     <NoteIntro
       note={note}
@@ -98,11 +97,10 @@ export function NoteRead({ path, editing = false }: { path: string; editing?: bo
       ) : (
         <>
           <OpenQuestions note={note} />
-          {audioPath && (
-            <>
-              <AudioPlayer path={audioPath} />
+          {typeof note.meta.audio === "string" && (
+            <AudioPlayer path={path}>
               <SectionHeader title={copy.voice.transcript} />
-            </>
+            </AudioPlayer>
           )}
           <NoteBody note={note} onEdit={() => openEditor(path)} />
           <NoteOutsideLinks note={note} />

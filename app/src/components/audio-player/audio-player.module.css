@@ -21,6 +21,8 @@
 }
 
 .played {
+  position: absolute;
+  inset: 0;
   clip-path: inset(0 calc(100% - var(--played)) 0 0);
   transition: clip-path 1s linear;
 }

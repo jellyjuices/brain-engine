@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
@@ -72,4 +72,53 @@ describe("one order of parts on every page", () => {
       expect(onScreenOrder(parts)).toEqual(ORDER);
     },
   );
+});
+
+describe("a spoken journal entry", () => {
+  const SPOKEN = note("journal/2026-12-10-1942-walk-with-mika.md", "We walked to the lake.\n", {
+    type: "Journal",
+    title: "Walk with Mika",
+    meta: { audio: "journal/audio/2026-12-10-1942-walk-with-mika.webm" },
+  });
+  const RECORDING_URL = `/api/journal/audio?path=${encodeURIComponent(SPOKEN.path)}`;
+
+  function serveRecording(status: number, body: unknown) {
+    const fetched = vi.fn(async (url: string) =>
+      url === RECORDING_URL ? reply(status, body) : reply(404, { error: "No" }),
+    );
+    vi.stubGlobal("fetch", fetched);
+    return fetched;
+  }
+
+  beforeEach(async () => {
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:walk");
+    vi.spyOn(URL, "revokeObjectURL").mockReturnValue(undefined);
+    await putNotes([SPOKEN]);
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it("shows the player, then What you said, then the text", async () => {
+    serveRecording(200, { type: "audio/webm", audio: btoa("webm opus bytes") });
+    render(<NoteRead path={SPOKEN.path} />);
+    const parts = {
+      text: await screen.findByText("We walked to the lake."),
+      header: await screen.findByRole("heading", { name: copy.voice.transcript }),
+      player: await screen.findByRole("button", { name: copy.voice.play }),
+    };
+    expect(onScreenOrder(parts)).toEqual(["player", "header", "text"]);
+  });
+
+  it("shows only the text when the home server has no recording", async () => {
+    const fetched = serveRecording(404, { error: "This entry has no recording." });
+    render(<NoteRead path={SPOKEN.path} />);
+    await screen.findByText("We walked to the lake.");
+    await vi.waitFor(() => expect(fetched.mock.calls.flat()).toContain(RECORDING_URL));
+    await act(async () => {});
+    expect(screen.queryByRole("button", { name: copy.voice.play })).toBeNull();
+    expect(screen.queryByRole("heading", { name: copy.voice.transcript })).toBeNull();
+  });
 });
