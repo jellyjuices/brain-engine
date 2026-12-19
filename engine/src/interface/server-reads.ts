@@ -10,6 +10,7 @@ import { areaBrief, areaMarkdown, todayMarkdown, todayReport, weeklyMarkdown, we
 import { changedVectors, feedModel, list, search } from "../core/search.ts";
 import type { NotesSinceResponse } from "./api-types.ts";
 import { dayList, ref } from "../todos/day-list.ts";
+import { intakeStatus } from "../intake/intake-status.ts";
 import { LENSES, lensPath, lensPrivacy } from "../intake/lenses.ts";
 import { changeFiles } from "../core/log.ts";
 import { saveLensAnswer } from "../intake/lens-answers.ts";
@@ -82,6 +83,10 @@ export function report(c: Ctx, rawName: string) {
 }
 
 const intakeWriters = () => [...ownerWriters(), "gemini-nano"];
+
+export function intakeStatusRoute(c: Ctx) {
+  return intakeStatus(c.root);
+}
 
 export function intakeNext(c: Ctx) {
   const threads = listThreads(c.root, { status: "open" })

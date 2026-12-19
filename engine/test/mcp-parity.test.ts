@@ -27,6 +27,7 @@ const STEPS: Step[] = [
   ["unsorted", () => ({})],
   ["relations", () => ({ path: "people/alex-sample.md" })],
   ["intake_next", () => ({})],
+  ["intake_status", () => ({})],
   ["goals", () => ({})],
   ["goal", () => ({ path: "goals/run-far.md" })],
   ["decision", () => ({ path: "decisions/pick-shoes.md" })],

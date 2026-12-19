@@ -3,7 +3,7 @@ import { HttpError } from "../server-auth.ts";
 import type { Ctx } from "../server-context.ts";
 import { TextBody } from "../server-send.ts";
 import { addFile, addPerson, addSubject, doneRoute, dropRoute, editNote, editTodoRoute, inboxDrop, moveRoute, reopenRoute, setBirthday, skipRoute, stopRepeatRoute, undoRoute } from "../server-writes.ts";
-import { cardRoute, changesRoute, intakeNext, intakeSave, intakeSkip, listRoute, notesSince, oneNote, report, todayRoute } from "../server-reads.ts";
+import { cardRoute, changesRoute, intakeNext, intakeSave, intakeSkip, intakeStatusRoute, listRoute, notesSince, oneNote, report, todayRoute } from "../server-reads.ts";
 import { newAgentToken, revokeAgent } from "./agent.ts";
 import { addRoute, appAddRoute, sortRoute, unsortedRoute } from "./capture.ts";
 import { addTargetsRoute, crossOffRoute, decisionRoute, editGoalRoute, goalOrderRoute, goalRoute, goalsRoute, noteGoalsRoute } from "./goals.ts";
@@ -115,6 +115,7 @@ export const ROUTES: Route[] = [
   r("POST", "/api/files", "add_file", "A text file becomes a note.", "Use to keep pasted text whole.", addFile, HIDDEN),
   r("POST", "/api/birthday", "set_birthday", "Set a person's birthday.", "Use with the Person note path.", setBirthday, HIDDEN),
   r("GET", "/api/intake/next", "intake_next", "Open intake questions.", "Use to start an intake.", intakeNext),
+  r("GET", "/api/intake/status", "intake_status", "Where the intake stands: the track, each stage and the next one.", "Use before an intake to pick the next stage.", intakeStatusRoute),
   r("POST", "/api/intake/save", "intake_save", "Save an intake answer.", "Use after the owner answers.", intakeSave),
   r("POST", "/api/intake/skip", "intake_skip", "Park an intake question.", "Use when the owner passes.", intakeSkip),
   r("GET", "/api/jobs", "jobs", "Whether the home helper is on, and its jobs on file asks, newest first.", "Read before a file ask, so you skip one a job is doing.", jobsRoute),

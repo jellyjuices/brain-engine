@@ -126,6 +126,7 @@ export const INPUTS: Record<string, Input> = {
   add_file: obj<TextFile>({ title: req(str()), text: req(str()) }),
   set_birthday: obj<Birthday>({ path: req(str(PATH)), birthday: req(str("Like 1990-05-04.")) }),
   intake_next: NONE,
+  intake_status: NONE,
   intake_save: obj<IntakeSave>({ lens: req(str()), question: req(str()), line: req(str()), by: str(), raw: str() }),
   intake_skip: obj<{ question: string }>({ question: req(str()) }),
   jobs: obj<{ note?: string }>({ note: str("A note path. Leave it out for every job.") }),

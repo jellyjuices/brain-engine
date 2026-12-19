@@ -988,6 +988,19 @@
     }
   },
   {
+    "name": "intake_status",
+    "description": "Where the intake stands: the track, each stage and the next one. Use before an intake to pick the next stage.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
     "name": "intake_save",
     "description": "Save an intake answer. Use after the owner answers.",
     "inputSchema": {
