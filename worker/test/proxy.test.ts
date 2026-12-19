@@ -21,6 +21,17 @@ function stub(respond: () => Response | Promise<Response>): Seen[] {
   return seen;
 }
 
+function makeHomeRespond(respond: () => Response | Promise<Response>) {
+  const seen: Array<{ url: string; init: RequestInit }> = [];
+  const home = {
+    fetch: async (url: string, init: RequestInit) => {
+      seen.push({ url: String(url), init });
+      return respond();
+    },
+  } as unknown as Fetcher;
+  return { home, seen };
+}
+
 async function setup() {
   const { env } = makeEnv({ MAC_ORIGIN: "https://mac.example.com/", SERVER_TOKEN: "srv-token" });
   return { env, cookie: await login(env) };
@@ -108,3 +119,81 @@ for (const [method, path] of agentTokenCalls) {
     assert.equal(seen.length, 0);
   });
 }
+
+test("proxy uses HOME when it is set", async () => {
+  const { home, seen } = makeHomeRespond(() => Response.json({ ok: 1 }));
+  const { env } = makeEnv({
+    MAC_ORIGIN: "https://mac.example.com/",
+    SERVER_TOKEN: "srv-token",
+    HOME: home,
+  });
+  const cookie = await login(env);
+  const res = await call(env, "/api/search?q=test", {
+    ...post({}, { Cookie: cookie }),
+  });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: 1 });
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].url, "http://home/api/search?q=test");
+  assert.equal(seen[0].init.method, "POST");
+  assert.equal((seen[0].init.headers as Headers).get("Authorization"), "Bearer srv-token");
+});
+
+test("proxy uses HOME and skips MAC_ORIGIN when both are set", async () => {
+  const { home, seen: homeSeen } = makeHomeRespond(() => Response.json({ ok: 1 }));
+  const { env } = makeEnv({
+    MAC_ORIGIN: "https://mac.example.com/",
+    SERVER_TOKEN: "srv-token",
+    HOME: home,
+  });
+  const globalSeen = stub(() => Response.json({ should_not_appear: true }));
+  const cookie = await login(env);
+  const res = await call(env, "/api/today", { headers: { Cookie: cookie } });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: 1 });
+  assert.equal(homeSeen.length, 1);
+  assert.equal(globalSeen.length, 0);
+});
+
+test("proxy uses HOME without MAC_ORIGIN", async () => {
+  const { home, seen } = makeHomeRespond(() => Response.json({ ok: 1 }));
+  const { env } = makeEnv({
+    SERVER_TOKEN: "srv-token",
+    HOME: home,
+  });
+  const cookie = await login(env);
+  const res = await call(env, "/api/today", { headers: { Cookie: cookie } });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: 1 });
+  assert.equal(seen.length, 1);
+});
+
+for (const status of [502, 503, 504, 530]) {
+  test(`proxy says offline when HOME answers ${status}`, async () => {
+    const { home } = makeHomeRespond(() => new Response("tunnel", { status }));
+    const { env } = makeEnv({
+      MAC_ORIGIN: "https://mac.example.com/",
+      SERVER_TOKEN: "srv-token",
+      HOME: home,
+    });
+    const cookie = await login(env);
+    const res = await call(env, "/api/today", { headers: { Cookie: cookie } });
+    assert.equal(res.status, 503);
+    assert.deepEqual(await res.json(), { error: "Your home server is offline", offline: true });
+  });
+}
+
+test("proxy says offline when HOME throws", async () => {
+  const { home } = makeHomeRespond(() => {
+    throw new TypeError("fetch failed");
+  });
+  const { env } = makeEnv({
+    MAC_ORIGIN: "https://mac.example.com/",
+    SERVER_TOKEN: "srv-token",
+    HOME: home,
+  });
+  const cookie = await login(env);
+  const down = await call(env, "/api/today", { headers: { Cookie: cookie } });
+  assert.equal(down.status, 503);
+  assert.deepEqual(await down.json(), { error: "Your home server is offline", offline: true });
+});
