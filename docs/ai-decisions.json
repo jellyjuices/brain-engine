@@ -1477,6 +1477,28 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/design/ask-spec.md", "docs/roadmap/query.md"]
+    },
+    {
+      "id": 126,
+      "date": "2026-12-19",
+      "by": "Claude Opus 5.5, project-cycle lead",
+      "area": "voice-audio",
+      "decision": "The app's security header (app/public/_headers) allows media-src 'self' blob:, so the app can play its own recordings. Nothing else is opened.",
+      "why": "With default-src 'self' alone, the browser blocks every blob: sound, so the recording chip and the entry player cannot play on the live site.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/public/_headers"]
+    },
+    {
+      "id": 127,
+      "date": "2026-12-19",
+      "by": "Claude Opus 5.5, project-cycle lead",
+      "area": "N",
+      "decision": "GET /api/intake/status and the intake_status MCP tool return the same status as brain intake status. The lead built it, not Qwen.",
+      "why": "The change is 3 lines, but the files it touches are over the Qwen read limit. N7a, N7c and N7b wait for it.",
+      "rank": "low",
+      "told_owner": false,
+      "links": ["engine/src/interface/server-reads.ts", "engine/src/interface/routes/table.ts"]
     }
   ]
 }

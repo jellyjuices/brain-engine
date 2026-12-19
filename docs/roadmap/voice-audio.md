@@ -17,9 +17,8 @@
 
 **Limits:** no new note kind. Find, Sort and the helper read the text only. A Hex dictation keeps no audio.
 
-**Now:** VA1 to VA4b2b are on `main`: the recording routes, the pill wave and the A1 record view, built by Claude on Opus (owner said, 2026-12-15). `va5-entry-player` is in the Qwen queue. Then VA6.
+**Now:** VA1 to VA4b2b are on `main`: the recording routes, the pill wave and the A1 record view, built by Claude on Opus (owner said, 2026-12-15). The entry player (`components/audio-player/`) is on `staging`, with the `media-src` rule in `app/public/_headers` that lets a recording play on the live site.
 
-| #   | Step                                                                                                             | Size   | Needs |
-| --- | ---------------------------------------------------------------------------------------------------------------- | ------ | ----- |
-| VA5 | **Player on the entry page**: `components/audio-player/`; a journal entry with `audio:` shows it before the text | Medium |       |
-| VA6 | **Delete the mocks**: compare each built screen to its mock, then remove `app/src/mocks/voice-audio*`            | Small  | VA5   |
+| #   | Step                                                                                                  | Size  | Needs |
+| --- | ----------------------------------------------------------------------------------------------------- | ----- | ----- |
+| VA6 | **Delete the mocks**: compare each built screen to its mock, then remove `app/src/mocks/voice-audio*` | Small | none  |
