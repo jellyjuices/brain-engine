@@ -1,10 +1,21 @@
-import { useCallback, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type PointerEvent } from "react";
 import { useTabSwipe } from "@/hooks/use-tab-swipe.ts";
 import type { TodoView } from "@shared/todos/index.ts";
 
-const prefersReducedMotion = (): boolean =>
-  typeof window.matchMedia === "function" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const EDGE_PULL = 0.3;
+const SLIDE_LIMIT_MS = 400;
+
+interface Slide {
+  from: TodoView;
+  to: TodoView;
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 export function useTodoPages(
   views: readonly TodoView[],
@@ -12,52 +23,58 @@ export function useTodoPages(
   setView: (next: TodoView) => void,
 ) {
   const [offset, setOffset] = useState<number | null>(null);
-  const [leaving, setLeaving] = useState<TodoView | null>(null);
+  const [slide, setSlide] = useState<Slide | null>(null);
   const [peek, setPeek] = useState(false);
+  const dragging = useRef(false);
 
-  const commit = useCallback(
-    (next: TodoView) => {
-      if (prefersReducedMotion()) {
-        setView(next);
-        setPeek(false);
-      } else {
-        setLeaving(next);
-      }
-    },
-    [setView],
-  );
+  if (slide && slide.from !== view) setSlide(null);
+  const leaving = slide?.from === view ? slide.to : null;
+  const target = leaving ?? view;
 
-  const drag = useCallback(
-    (dx: number | null) => {
-      if (dx === null) {
-        setOffset(null);
-        if (prefersReducedMotion()) {
-          setPeek(false);
-        }
-      } else {
-        const idx = views.indexOf(view);
-        const atEdge = (dx > 0 && idx === 0) || (dx < 0 && idx === views.length - 1);
-        setOffset(dx * (atEdge ? 0.3 : 1));
-        setPeek(true);
-      }
-    },
-    [views, view],
-  );
-
-  const swipe = useTabSwipe(views, view, commit, drag);
-
-  const settled = useCallback(() => {
-    if (leaving !== null) {
-      setView(leaving);
-      setLeaving(null);
+  function drag(dx: number | null) {
+    dragging.current = dx !== null;
+    if (dx === null) {
       setOffset(null);
-      setPeek(false);
-    } else {
-      setPeek(false);
+      if (prefersReducedMotion()) setPeek(false);
+      return;
     }
-  }, [leaving, setView]);
+    if (leaving) setView(leaving);
+    const beside = views[views.indexOf(target) + (dx < 0 ? 1 : -1)];
+    setOffset(beside ? dx : dx * EDGE_PULL);
+    setPeek(true);
+  }
 
-  const resting = offset === null && leaving === null;
+  function commit(next: TodoView) {
+    if (leaving || prefersReducedMotion()) {
+      setView(next);
+      setPeek(false);
+      return;
+    }
+    setSlide({ from: view, to: next });
+    setPeek(true);
+  }
 
-  return { swipe, offset, leaving, peek, settled, resting };
+  function settled() {
+    if (leaving) setView(leaving);
+    setPeek(false);
+  }
+
+  const onLimit = useEffectEvent(settled);
+  const released = offset === null;
+  useEffect(() => {
+    if (!peek || !released) return;
+    const limit = setTimeout(() => onLimit(), SLIDE_LIMIT_MS);
+    return () => clearTimeout(limit);
+  }, [peek, released, leaving]);
+
+  const tabSwipe = useTabSwipe(views, target, commit, drag);
+  const swipe = {
+    ...tabSwipe,
+    onPointerMove(e: PointerEvent<HTMLElement>) {
+      tabSwipe.onPointerMove(e);
+      if (dragging.current) e.currentTarget.setPointerCapture(e.pointerId);
+    },
+  };
+
+  return { swipe, offset, leaving, peek, settled };
 }

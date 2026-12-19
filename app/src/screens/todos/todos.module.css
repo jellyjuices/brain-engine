@@ -22,6 +22,7 @@
 }
 
 .viewport {
+  margin-inline: calc(-1 * var(--screen-pad-x, 0%));
   overflow-x: clip;
 }
 
@@ -38,6 +39,7 @@
 .slot {
   flex: 0 0 calc(100% / 3);
   min-width: 0;
+  padding-inline: var(--screen-pad-x, 0%);
 }
 
 @media (prefers-reduced-motion: reduce) {
