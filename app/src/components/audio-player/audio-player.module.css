@@ -1,0 +1,30 @@
+.player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg) var(--space-md) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--background-accent-soft);
+  color: var(--text-accent);
+}
+
+.playerTrack {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.playerTime {
+  font-size: var(--font-size-body-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.played {
+  clip-path: inset(0 calc(100% - var(--played)) 0 0);
+  transition: clip-path 1s linear;
+}
+
+.isStart {
+  transition: none;
+}
