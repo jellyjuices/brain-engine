@@ -31,6 +31,8 @@ import { NoteLoading } from "./note-loading.tsx";
 import { useNoteStatus } from "./use-note-status.ts";
 import { copy } from "@/content/index.ts";
 import { OpenQuestions } from "./open-questions.tsx";
+import { AudioPlayer } from "@/components/audio-player/audio-player.tsx";
+import { SectionHeader } from "@/components/section-header/section-header.tsx";
 
 export function NoteRead({ path, editing = false }: { path: string; editing?: boolean }) {
   const notes = useNotes();
@@ -95,6 +97,11 @@ export function NoteRead({ path, editing = false }: { path: string; editing?: bo
       ) : (
         <>
           <OpenQuestions note={note} />
+          {typeof note.meta.audio === "string" && (
+            <AudioPlayer path={path}>
+              <SectionHeader title={copy.voice.transcript} />
+            </AudioPlayer>
+          )}
           <NoteBody note={note} onEdit={() => openEditor(path)} />
           <NoteOutsideLinks note={note} />
           <NoteLinkedFrom notes={notes} path={path} skip={goalPaths} />
