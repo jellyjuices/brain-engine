@@ -2,6 +2,8 @@ import { quickChoices } from "./due.ts";
 import { referenceText } from "./insert.ts";
 import { isLive, type StoredNote } from "./model.ts";
 import { isPickable, SUBJECT_TYPES } from "./types.ts";
+import { isTagWord, tagSlug } from "@shared/tags/index.ts";
+import { copy } from "@/content/index.ts";
 
 export type TriggerKind = "mention" | "tag";
 
@@ -22,7 +24,6 @@ export interface Suggestion {
 
 const REACH = 40;
 const LIMIT = 6;
-const TAG_QUERY = /^[\w-]*$/;
 const MENTION_QUERY = /^(?! )(?!.* {2})[^\n@#]*$/;
 
 function inChain(value: string, at: number): boolean {
@@ -40,8 +41,11 @@ export function findTrigger(value: string, caret: number): Trigger | null {
     if (prev !== undefined && !/\s/.test(prev) && !inChain(value, i)) return null;
     const query = value.slice(i + 1, caret);
     const kind: TriggerKind = ch === "@" ? "mention" : "tag";
-    const fits = kind === "tag" ? TAG_QUERY : MENTION_QUERY;
-    return fits.test(query) ? { kind, start: i, query } : null;
+    if (kind === "tag") {
+      if (query === "" || (!/\s/.test(query) && isTagWord(query))) return { kind, start: i, query };
+      return null;
+    }
+    return MENTION_QUERY.test(query) ? { kind, start: i, query } : null;
   }
   return null;
 }
@@ -98,11 +102,20 @@ export function dateSuggestions(now: string, query = ""): Suggestion[] {
 }
 
 export function tagSuggestions(known: string[], taken: string[], query: string): Suggestion[] {
-  return known
+  if (query === "") return [];
+  const slug = tagSlug(query);
+  const takenSlugs = new Set(taken.map((t) => tagSlug(t)));
+  const knownTags = known
     .filter((t) => !taken.includes(t) && matches(t, query))
     .sort(startsFirst(query))
     .slice(0, LIMIT)
     .map((t) => ({ key: `tag:${t}`, kind: "tag", title: `#${t}`, value: t }));
+  if (knownTags.length === 0 && isTagWord(query)) {
+    if (!takenSlugs.has(slug) && !known.some((t) => tagSlug(t) === slug)) {
+      return [{ key: `tag:${slug}`, kind: "tag", title: `#${slug}`, sub: copy.common.add, value: slug }];
+    }
+  }
+  return knownTags;
 }
 
 export function replaceTrigger(value: string, trigger: Trigger, caret: number, text: string) {

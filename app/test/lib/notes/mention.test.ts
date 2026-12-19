@@ -33,10 +33,18 @@ describe("findTrigger", () => {
     expect(findTrigger("@Al\nnext", 8)).toBeNull();
     expect(findTrigger("@Alex  x", 8)).toBeNull();
   });
+  it("opens for unicode tag words and trailing dashes", () => {
+    expect(findTrigger("#café", 5)).toEqual({ kind: "tag", start: 0, query: "café" });
+    expect(findTrigger("#beans-", 7)).toEqual({ kind: "tag", start: 0, query: "beans-" });
+  });
+  it("closes for invalid tag characters", () => {
+    expect(findTrigger("#be ans", 7)).toBeNull();
+    expect(findTrigger("#be!", 4)).toBeNull();
+  });
 });
 
 describe("mentionSuggestions", () => {
-  const notes = [
+  const notes: StoredNote[] = [
     person("people/alex.md", "Alex Sample"),
     person("people/lucia.md", "Lucia Alexova"),
     { ...person("groups/x.md", "Alex club"), type: "Group" },
@@ -74,6 +82,28 @@ describe("tagSuggestions", () => {
   it("skips tags the note has", () => {
     const got = tagSuggestions(["home", "money", "health"], ["home"], "h");
     expect(got.map((s) => s.value)).toEqual(["health"]);
+  });
+  it("adds a new tag when the query is a tag word and not known", () => {
+    const got = tagSuggestions(["money"], [], "Beans");
+    expect(got[0]).toEqual({
+      key: "tag:beans",
+      kind: "tag",
+      title: "#beans",
+      sub: "Add",
+      value: "beans",
+    });
+  });
+  it("gives only the known tag when it matches the slug", () => {
+    const got = tagSuggestions(["beans"], [], "Beans");
+    expect(got.map((s) => s.value)).toEqual(["beans"]);
+  });
+  it("gives nothing when the tag is already taken", () => {
+    const got = tagSuggestions([], ["beans"], "beans");
+    expect(got).toEqual([]);
+  });
+  it("gives nothing for an empty query", () => {
+    const got = tagSuggestions(["money"], [], "");
+    expect(got).toEqual([]);
   });
 });
 
