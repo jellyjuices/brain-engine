@@ -21,15 +21,17 @@ export interface FindResultsProps {
   generated?: ReactNode;
 }
 
+type FoundNote = NonNullable<ReturnType<typeof useDeviceFind>>["notes"][number];
+
+function findCard(q: string, notes: StoredNote[], remote: RemoteSearch | null) {
+  if (remote?.q === q) return remote.card;
+  const subject = matchSubject(notes, q);
+  return subject ? buildCard(notes, subject, todayIso()) : undefined;
+}
+
 export function FindResults({ q, notes, remote, generated }: FindResultsProps) {
   const found = useDeviceFind(q, notes);
-  const useRemote = remote && remote.q === q ? remote : null;
-  const subject = useRemote ? null : matchSubject(notes, q);
-  const card = useRemote
-    ? useRemote.card
-    : subject
-      ? buildCard(notes, subject, todayIso())
-      : undefined;
+  const card = findCard(q, notes, remote);
 
   const isQuestion = readQuestion(q).isQuestion;
   const generatedPart = isQuestion ? generated : undefined;
@@ -53,24 +55,30 @@ export function FindResults({ q, notes, remote, generated }: FindResultsProps) {
         />
       )}
       {others.length > 0 && (
-        <>
-          <SectionHeader title={card ? copy.notes.more : copy.notes.notes} />
-          <List>
-            {others.map((x) => (
-              <ListRow
-                key={x.path}
-                {...typeLook(x.type)}
-                href={noteHref(x.path)}
-                title={x.title}
-                clamp
-                end={x.type}
-                sub={x.sub || undefined}
-                onClick={() => void rememberSearch(q)}
-              />
-            ))}
-          </List>
-        </>
+        <FoundNotes q={q} notes={others} title={card ? copy.notes.more : copy.notes.notes} />
       )}
+    </>
+  );
+}
+
+function FoundNotes({ q, notes, title }: { q: string; notes: FoundNote[]; title: string }) {
+  return (
+    <>
+      <SectionHeader title={title} />
+      <List>
+        {notes.map((x) => (
+          <ListRow
+            key={x.path}
+            {...typeLook(x.type)}
+            href={noteHref(x.path)}
+            title={x.title}
+            clamp
+            end={x.type}
+            sub={x.sub || undefined}
+            onClick={() => void rememberSearch(q)}
+          />
+        ))}
+      </List>
     </>
   );
 }

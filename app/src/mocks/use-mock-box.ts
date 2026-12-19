@@ -4,7 +4,7 @@ import { pickDate } from "@/components/calendar/pick-date.tsx";
 import { useLiveText } from "@/components/live-input/use-live-text.ts";
 import { pickLink } from "@/lib/notes/pick-link.ts";
 
-export type SaveState = "open" | "saving" | "kept" | "sent";
+type SaveState = "open" | "saving" | "kept" | "sent";
 
 export function useMockSave() {
   const [state, setState] = useState<SaveState>("open");

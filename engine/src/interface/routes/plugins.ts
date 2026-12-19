@@ -28,6 +28,17 @@ interface PluginEntry {
   setup: SetupEntry[];
 }
 
+function fieldValue(
+  plugin: string,
+  field: PluginManifest["setup"][number],
+  saved: PluginSaved | undefined,
+  caller: string | undefined,
+) {
+  if (field.kind === "secret") return undefined;
+  if (field.kind !== "copy") return saved?.setup?.[field.key];
+  return caller === "agent" ? undefined : copyValue(plugin, field.key, saved);
+}
+
 function buildEntry(
   manifest: PluginManifest,
   saved: PluginSaved | undefined,
@@ -43,18 +54,8 @@ function buildEntry(
       kind: field.kind,
       help: field.help,
     };
-    if (field.kind === "copy" && caller !== "agent") {
-      const val = copyValue(manifest.name, field.key, saved);
-      if (val) {
-        entry.value = val;
-      }
-    }
-    if (field.kind !== "secret" && field.kind !== "copy" && saved?.setup) {
-      const val = saved.setup[field.key];
-      if (val) {
-        entry.value = val;
-      }
-    }
+    const value = fieldValue(manifest.name, field, saved, caller);
+    if (value) entry.value = value;
     setup.push(entry);
   }
   return {
