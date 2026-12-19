@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearStore } from "@/lib/storage/store.ts";
@@ -115,5 +115,12 @@ describe("resource page", () => {
     expect(
       showsTabBar({ name: "resource", params: new URLSearchParams(), path: "/resource" } as never),
     ).toBe(false);
+  });
+
+  it("the Done button is inside the header", () => {
+    render(<ResourceScreen />);
+    const header = screen.getByRole("heading", { level: 1 }).closest("header");
+    const { getByRole } = within(header as HTMLElement);
+    expect(getByRole("button", { name: copy.common.done })).toBeTruthy();
   });
 });
