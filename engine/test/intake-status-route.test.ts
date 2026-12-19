@@ -12,10 +12,10 @@ test("intake status: a fresh brain is on the self track with a next stage", asyn
   assert.ok(res.data.next.key);
 });
 
-test("intake status: the work track starts with the work dump", async (t) => {
+test("intake status: on the work track the work dump comes after setup", async (t) => {
   const root = apiBrain();
   mkdirSync(join(root, "me"), { recursive: true });
-  writeFileSync(join(root, "me/settings.yaml"), "track: work\n");
+  writeFileSync(join(root, "me/settings.yaml"), "track: work\nstages_done:\n  setup: 2026-11-01\n");
   const api = await apiFor(t, root);
   const res = await api.call("GET", "/api/intake/status");
   assert.equal(res.data.track, "work");
