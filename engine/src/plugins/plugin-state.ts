@@ -1,6 +1,7 @@
 import type { Part } from "../core/doctor.ts";
-import type { PluginManifest, PluginSaved } from "./plugins.ts";
-import { loadPlugins, readPluginSaved } from "./plugins.ts";
+import type { PluginManifest } from "./plugins.ts";
+import { loadPlugins } from "./plugins.ts";
+import { savedPlugins } from "./plugin-values.ts";
 
 export type PluginStateName = "on" | "off" | "not set up" | "broken";
 
@@ -10,7 +11,7 @@ export interface PluginStatus {
   fix?: string;
 }
 
-export function pluginState(manifest: PluginManifest, saved: PluginSaved | undefined): PluginStatus {
+export function pluginState(manifest: PluginManifest, saved: { on: boolean; setup: Record<string, string> } | undefined): PluginStatus {
   if (!saved || !saved.on) {
     return { name: manifest.name, state: "off", fix: "Turn it on in Settings." };
   }
@@ -38,7 +39,7 @@ export function pluginState(manifest: PluginManifest, saved: PluginSaved | undef
 
 export function pluginParts(): Part[] {
   const manifests = loadPlugins();
-  const saved = readPluginSaved();
+  const saved = savedPlugins();
   return manifests.map((manifest) => {
     const status = pluginState(manifest, saved[manifest.name]);
     switch (status.state) {
@@ -51,4 +52,13 @@ export function pluginParts(): Part[] {
         return { name: `plugin ${manifest.name}`, state: "broken", required: false, fix: status.fix };
     }
   });
+}
+
+export function pluginOn(name: string): boolean {
+  const manifests = loadPlugins();
+  const manifest = manifests.find((m) => m.name === name);
+  if (!manifest) return false;
+  const saved = savedPlugins()[name];
+  const status = pluginState(manifest, saved);
+  return status.state === "on";
 }

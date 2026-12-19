@@ -8,6 +8,7 @@ import {
   type PluginSaved,
 } from "../../plugins/plugins.ts";
 import { pluginState } from "../../plugins/plugin-state.ts";
+import { copyValue, savedPlugins } from "../../plugins/plugin-values.ts";
 
 interface SetupEntry {
   key: string;
@@ -30,6 +31,7 @@ interface PluginEntry {
 function buildEntry(
   manifest: PluginManifest,
   saved: { on: boolean; setup: Record<string, string> } | undefined,
+  caller: string | undefined,
 ): PluginEntry {
   const status = pluginState(manifest, saved);
   const on = saved?.on ?? false;
@@ -41,6 +43,12 @@ function buildEntry(
       kind: field.kind,
       help: field.help,
     };
+    if (field.kind === "copy" && caller !== "agent") {
+      const val = copyValue(manifest.name, field.key, saved);
+      if (val) {
+        entry.value = val;
+      }
+    }
     if (field.kind !== "secret" && field.kind !== "copy" && saved?.setup) {
       const val = saved.setup[field.key];
       if (val) {
@@ -60,10 +68,10 @@ function buildEntry(
   };
 }
 
-export function getPlugins(_c: Ctx): { plugins: PluginEntry[] } {
+export function getPlugins(c: Ctx): { plugins: PluginEntry[] } {
   const manifests = loadPlugins();
-  const saved = readPluginSaved();
-  const plugins = manifests.map((m) => buildEntry(m, saved[m.name]));
+  const saved = savedPlugins();
+  const plugins = manifests.map((m) => buildEntry(m, saved[m.name], c.caller));
   return { plugins };
 }
 
@@ -89,13 +97,13 @@ export function putPlugin(c: Ctx): { plugins: PluginEntry[] } {
   const { on, setup } = c.body;
   if (on !== undefined && typeof on !== "boolean")
     throw new HttpError(400, `"on" must be a boolean.`);
-  const all = readPluginSaved();
-  const entry: PluginSaved = all[manifest.name] ?? { on: false, setup: {} };
+  const saved = savedPlugins();
+  const entry: PluginSaved = saved[manifest.name] ?? { on: false, setup: {} };
   if (typeof on === "boolean") entry.on = on;
   for (const [key, value] of Object.entries((setup ?? {}) as Record<string, unknown>)) {
     entry.setup[key] = setupValue(manifest, key, value);
   }
-  all[manifest.name] = entry;
+  const all = { ...readPluginSaved(), [manifest.name]: entry };
   writePluginSaved(all);
-  return { plugins: [buildEntry(manifest, entry)] };
+  return { plugins: [buildEntry(manifest, entry, c.caller)] };
 }
