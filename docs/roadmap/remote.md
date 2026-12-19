@@ -19,10 +19,10 @@
 
 **Now:** spec steps 1 and 2 are in `engine/src/helper/` (config off unless `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL`, runner, job store, one worker, the `split` kind). Found bits wait on the check screen (`/check/<id>`). Intake still runs as `brain intake` in a Claude chat.
 
-| # | Step | Size | Needs |
-| --- | --- | --- | --- |
-| R1 | Tunnel check from outside, the MCP door too ([M](door.md)): 401 with no token, 403 with no Access login, a revoked token stops at once | Small | owner go G |
-| R3c | A model per job: a small model kept loaded for quick jobs, the large one loaded on demand for split and enrich. Config lines, not code | Small | owner task A |
-| R4 | Intake in the app, on server steps. Steps 7 and 8 of [jobs-spec.md](../design/jobs-spec.md). | Large | owner task A |
-| R5 | Remove `brain intake` and `brain thread`. Update `AGENTS.md`, `brain-cli.md`, CLI help; run `brain migrate` | Small | R4 |
-| R6 | Start the server on demand (optional) | Medium | owner wants it |
+| #   | Step                                                                                                                                   | Size   | Needs          |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------- |
+| R1  | Tunnel check from outside, the MCP door too ([M](door.md)): 401 with no token, 403 with no Access login, a revoked token stops at once | Small  | owner go G     |
+| R3c | A model per job: a small model kept loaded for quick jobs, the large one loaded on demand for split and enrich. Config lines, not code | Small  | owner task A   |
+| R4  | Intake in the app, on server steps. Steps 7 and 8 of [jobs-spec.md](../design/jobs-spec.md).                                           | Large  | owner task A   |
+| R5  | Remove `brain intake` and `brain thread`. Update `AGENTS.md`, `brain-cli.md`, CLI help; run `brain migrate`                            | Small  | R4             |
+| R6  | Start the server on demand (optional)                                                                                                  | Medium | owner wants it |
