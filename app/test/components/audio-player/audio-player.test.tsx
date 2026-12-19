@@ -14,30 +14,24 @@ function base64Of(bytes: string): string {
 function stubFetchOk() {
   const webmBytes = "webm opus bytes";
   const audioB64 = base64Of(webmBytes);
-  vi.stubGlobal(
-    "fetch",
-    async (path: string) => {
-      if (path.includes("/api/journal/audio?path=")) {
-        return new Response(
-          JSON.stringify({ type: "audio/webm", audio: audioB64 }),
-          { status: 200, headers: { "Content-Type": "application/json" } },
-        );
-      }
-      return new Response("", { status: 404 });
-    },
-  );
+  vi.stubGlobal("fetch", async (path: string) => {
+    if (path.includes("/api/journal/audio?path=")) {
+      return new Response(JSON.stringify({ type: "audio/webm", audio: audioB64 }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    return new Response("", { status: 404 });
+  });
 }
 
 function stubFetch404() {
-  vi.stubGlobal(
-    "fetch",
-    async (path: string) => {
-      if (path.includes("/api/journal/audio?path=")) {
-        return new Response("", { status: 404 });
-      }
+  vi.stubGlobal("fetch", async (path: string) => {
+    if (path.includes("/api/journal/audio?path=")) {
       return new Response("", { status: 404 });
-    },
-  );
+    }
+    return new Response("", { status: 404 });
+  });
 }
 
 function stubAudioPlay() {
@@ -52,7 +46,10 @@ function stubAudioPlay() {
     currentTime: 0,
     duration: 10,
   } as unknown as HTMLAudioElement;
-  vi.stubGlobal("Audio", vi.fn(() => mockAudio));
+  vi.stubGlobal(
+    "Audio",
+    vi.fn(() => mockAudio),
+  );
   return { play, pause };
 }
 
