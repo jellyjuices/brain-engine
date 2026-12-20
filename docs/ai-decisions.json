@@ -1575,6 +1575,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["ops/setup.sh", "README.md"]
+    },
+    {
+      "id": 134,
+      "date": "2026-12-20",
+      "by": "Owner, written down by Claude Fable, lead",
+      "area": "ops",
+      "decision": "The owner approved: merge staging into main with the setup --update mode, with no full gate.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["ops/setup.sh"]
     }
   ]
 }
