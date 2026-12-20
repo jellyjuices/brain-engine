@@ -1553,6 +1553,17 @@
         "engine/src/intake/session-number.ts",
         "engine/src/intake/intake-end.ts"
       ]
+    },
+    {
+      "id": 132,
+      "date": "2026-12-20",
+      "by": "Owner, written down by Claude Fable, lead",
+      "area": "intake",
+      "decision": "The owner approved: merge staging into main with the one-step intake save and the intake skill with no confirm step.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["starter/.claude/skills/intake/SKILL.md", "engine/src/intake/answer.ts"]
     }
   ]
 }
