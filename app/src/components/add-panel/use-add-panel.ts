@@ -71,6 +71,7 @@ export function useAddPanel() {
   function write({ text, tags, date, home, priority, recording }: EditorSaved) {
     if (mode === "todo")
       return addTodo({ text, tags, into: target?.into, from: target?.from, home, priority });
+    if (mode === "note" && about && target?.save) return target.save(text);
     if (mode === "note" && about)
       return saveNote(text, about, date ?? todayIso(), target?.saved?.(about.title));
     return saveJournal({ title: "", text, date: date ?? todayIso() }, recording);
