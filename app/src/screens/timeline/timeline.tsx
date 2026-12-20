@@ -16,6 +16,7 @@ import { longDate, slugOf } from "@/lib/notes/model.ts";
 import { timelineMonths } from "@/lib/notes/timeline.ts";
 import { back } from "@/lib/platform/router.ts";
 import type { Changes } from "@/lib/sync/changes-api.ts";
+import { TimelineAnswer } from "./timeline-answer.tsx";
 
 function months(changes: Changes, path: string) {
   return timelineMonths(changes.lines).map((month) => (
@@ -47,7 +48,12 @@ function body(changes: Changes | null | undefined, title: string, path: string) 
     );
   if (changes === null) return <EmptyState title={copy.ask.timelineFailed} />;
   if (changes.lines.length === 0) return <EmptyState title={copy.ask.empty(title)} />;
-  return months(changes, path);
+  return (
+    <>
+      <TimelineAnswer path={path} />
+      {months(changes, path)}
+    </>
+  );
 }
 
 export function TimelineScreen() {
