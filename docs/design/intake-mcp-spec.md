@@ -64,7 +64,7 @@ Names, inputs and what each does. Input types go in `engine/src/interface/mcp/in
 
 **`intake_ask`** (write: it records what was asked, so the same question is not asked twice). Looks at what the owner just said.
 - In: `text`.
-- Out: `ask` (one question about an unknown name) and `offers` (a second-mention prompt, "Make a note?").
+- Out: `ask` (one question about an unknown person close to the owner, like "my friend Sam") and `offers` (a prompt for a person who came up before, "Make a note?").
 
 **`intake_subject`** (write). Make a subject, or fix its role.
 - In: `name`, `type` (Person, Group, Place, Thing, Topic), `role`, `about` (a note path), `fact`, `description`.

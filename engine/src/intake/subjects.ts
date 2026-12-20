@@ -4,8 +4,8 @@ import { addNoteLine } from "../todos/todos.ts";
 import { type Note, titleOf, today } from "../core/notes.ts";
 import { loadAll, writeAtomic, writeNote } from "../core/files.ts";
 import { findNote } from "../reports/find.ts";
-import { guessKind, knownNames, namesIn, secondMentions } from "../reports/mentions.ts";
-import { lowerWords } from "../reports/names.ts";
+import { knownNames, peopleAgain } from "../reports/mentions.ts";
+import { hasTie, lowerWords, namesIn } from "../reports/names.ts";
 import { change } from "../todos/undo.ts";
 
 const SESSION_FILE = ".reports/intake-session.json";
@@ -55,23 +55,18 @@ const key = (name: string) => name.trim().toLowerCase();
 
 export interface Prompts {
   ask?: { name: string; question: string; kind: string };
-  offers: { name: string; prompt: string; kind?: string }[];
-}
-
-function questionFor(name: string, text: string): string {
-  if (/\b(project|working on|building|launch|client|contract|pitch|part in)\b/i.test(text)) return `What is your part in ${name}?`;
-  return guessKind(name) === "Person" ? `Who is ${name} to you?` : `What is ${name}?`;
+  offers: { name: string; prompt: string; kind: string }[];
 }
 
 export function intakePrompts(root: string, text: string, notes = loadAll(root)): Prompts {
   const session = readSession(root);
   const known = knownNames(notes);
-  const again = secondMentions(root, text, notes);
+  const again = peopleAgain(root, text, notes);
   const againKeys = new Set(again.map((m) => key(m.name)));
-  const offers = again.filter((m) => !session.offered.includes(key(m.name))).map((m) => ({ name: m.name, prompt: `${m.name} came up again. Make a note?`, kind: m.suggest }));
+  const offers = again.filter((m) => !session.offered.includes(key(m.name))).map((m) => ({ name: m.name, prompt: `${m.name} came up again. Make a note?`, kind: "Person" }));
   const lower = lowerWords([...notes.map((n) => n.body), text]);
-  const unknown = [...new Set(namesIn(text, lower))].filter((n) => !known.has(key(n)) && !againKeys.has(key(n)) && !session.asked.includes(key(n)));
-  const ask = unknown[0] ? { name: unknown[0], question: questionFor(unknown[0], text), kind: guessKind(unknown[0]) ?? "" } : undefined;
+  const unknown = [...new Set(namesIn(text, lower))].filter((n) => hasTie(n, text) && !known.has(key(n)) && !againKeys.has(key(n)) && !session.asked.includes(key(n)));
+  const ask = unknown[0] ? { name: unknown[0], question: `Who is ${unknown[0]} to you?`, kind: "Person" } : undefined;
   writeSession(root, { ...session, asked: ask ? [...session.asked, key(ask.name)] : session.asked, offered: [...session.offered, ...offers.map((o) => key(o.name))] });
   return { ask, offers };
 }
