@@ -360,8 +360,8 @@ echo
 if [ "$DRY" = 1 ]; then
   ok "Dry run finished."
 elif [ "$UPDATE" = 1 ]; then
-  ok "Updated. Nothing was asked, and your keys and settings stay as they are."
-  say "To add a key, voice, a plugin or the phone app, run: ops/setup.sh"
+  ok "Update complete. Your notes, keys and settings did not change."
+  say "To add a key, voice, a plugin or the phone app: ops/setup.sh"
 else
   ok "All set. Type: brain"
   say "Your app: http://127.0.0.1:8787"
