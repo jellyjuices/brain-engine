@@ -24,6 +24,8 @@ export const ask = {
   addedTo: (name: string) => `Added to Today and ${name}`,
   empty: (name: string) => `No notes or to-dos name ${name} yet.`,
   timelineFailed: "The home server did not answer. Try again soon.",
+  edited: "Edited",
+  deleted: "Deleted",
   origin: { you: "You", helper: "Helper", file: "File" },
   notNow: "Not what I think now",
   viewIn: (name: string) => `View in ${name}`,

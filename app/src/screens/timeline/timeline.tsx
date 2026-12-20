@@ -8,6 +8,7 @@ import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { copy } from "@/content/index.ts";
+import { openTimelineLine } from "@/flows/timeline-flow.ts";
 import { useChanges } from "@/hooks/use-changes.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { useRoute } from "@/hooks/use-route.ts";
@@ -16,7 +17,7 @@ import { timelineMonths } from "@/lib/notes/timeline.ts";
 import { back } from "@/lib/platform/router.ts";
 import type { Changes } from "@/lib/sync/changes-api.ts";
 
-function months(changes: Changes) {
+function months(changes: Changes, path: string) {
   return timelineMonths(changes.lines).map((month) => (
     <section key={month.month}>
       <SectionHeader title={month.label} count={month.lines.length} />
@@ -29,6 +30,7 @@ function months(changes: Changes) {
             sub={longDate(line.date)}
             end={copy.ask.origin[line.origin]}
             mark={line.isNew ? copy.ask.newMark : undefined}
+            onClick={() => void openTimelineLine(line, path)}
           />
         ))}
       </List>
@@ -36,7 +38,7 @@ function months(changes: Changes) {
   ));
 }
 
-function body(changes: Changes | null | undefined, title: string) {
+function body(changes: Changes | null | undefined, title: string, path: string) {
   if (changes === undefined)
     return (
       <List>
@@ -45,7 +47,7 @@ function body(changes: Changes | null | undefined, title: string) {
     );
   if (changes === null) return <EmptyState title={copy.ask.timelineFailed} />;
   if (changes.lines.length === 0) return <EmptyState title={copy.ask.empty(title)} />;
-  return months(changes);
+  return months(changes, path);
 }
 
 export function TimelineScreen() {
@@ -77,7 +79,7 @@ export function TimelineScreen() {
             <Chip variant="check" icon={CheckIcon} label={copy.ask.noneNew} />
           ))}
       </PageHeader>
-      {body(changes, title)}
+      {body(changes, title, path)}
     </>
   );
 }
