@@ -23,7 +23,7 @@ These are the existing intake rules. They matter most here, because these exerci
 
 - **The owner's words only.** The helper never writes a reframe, a chance, a reminder, a second reading or a gap for the owner. If the owner is stuck, it may give the shape ("I am someone who …"), never the words.
 - **Energy decides depth.** Follow the branch with the most energy. Stop a branch when two answers add nothing new. A count in the workbook (three, eight) is a ceiling, not a target.
-- **Hard things stay light.** A low point, a hurt, a criticism or a belief tied to self-worth: ask if they want it on record, and keep it to a headline if they prefer.
+- **Hard things stay light.** A low point, a hurt, a criticism or a belief tied to self-worth: keep it to a headline, unless they say more. No check before the save. They take it back with redact.
 - **Close with meaning.** Each short exercise ends with "What do you take from this?" (the look-back rule).
 - **Nothing files itself.** Each step, change or goal idea becomes a to-do or a goal only on the owner's yes.
 

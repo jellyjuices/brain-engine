@@ -1,7 +1,5 @@
 import { readFileSync } from "node:fs";
-import pc from "picocolors";
-import { summary } from "../core/notes.ts";
-import { saveLensAnswer } from "../intake/lens-answers.ts";
+import { replyText, saveAnswer } from "../intake/answer.ts";
 import { intakePrompts } from "../intake/subjects.ts";
 import { type CliContext, fail, out, restText } from "./cli-shared.ts";
 
@@ -22,16 +20,16 @@ export function save(c: CliContext): number {
   const facts = parseFacts(flags.fact);
   if (facts.some((f) => !f.into || !f.text))
     return fail('Use: --fact "<note>::<fact>" for a fact about a subject.');
-  const session = flags.session ? Number(flags.session) : undefined;
-  const note = saveLensAnswer(root, lens, text, {
-    session,
+  const reply = saveAnswer(root, lens, text, {
+    session: flags.session ? Number(flags.session) : undefined,
     quote: flags.quote,
     raw: flags.raw,
     question: flags.question,
+    thread: flags.thread,
     facts,
     frame: flags.frame as "work" | undefined,
   });
-  report(summary(note), `${pc.green("Saved")} to ${note.path}`);
+  report(reply, replyText(reply));
   return 0;
 }
 

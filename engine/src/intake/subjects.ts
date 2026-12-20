@@ -14,7 +14,7 @@ export const LINKABLE = ["Person", "Group", "Place", "Thing", "Topic", "Project"
 export const HEADING_OF: Record<string, string> = { Person: "# People", Group: "# Groups", Project: "# Projects", Place: "# Places", Thing: "# Things", Topic: "# Topics" };
 
 export interface SessionChange {
-  kind: "new" | "relation" | "fact" | "todo";
+  kind: "new" | "relation" | "fact" | "todo" | "named";
   subject: string;
   type?: string;
   text: string;

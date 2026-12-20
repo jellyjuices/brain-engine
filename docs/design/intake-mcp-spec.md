@@ -50,10 +50,11 @@ Names, inputs and what each does. Input types go in `engine/src/interface/mcp/in
 - Out: `threads` with `question`, `lens`, `depth`, `from`, `starred`, `privacy`. With a file context (row 24), the file's `# Intake` questions come first, marked `source: file`.
 - Replaces `brain thread list` and `thread next`.
 
-**`intake_save`** (write). One lens line.
-- In: `lens`, `question`, `line`, `raw`, `quote` (120 characters at most), `session` (a number), `facts` (a list of `{ into, text }`: a fact about a subject goes to that note, not the lens), `by`.
-- Out: `path`, `raw_path` (when kept), `undo_id`.
-- Adds what the CLI has and the tool lacks: `quote`, `session`, `facts`.
+**`intake_save`** (write). One answer, one change. Same code as `brain intake save` (`saveAnswer` in `engine/src/intake/answer.ts`).
+- In: `lens`, `question`, `line`, `raw`, `quote` (120 characters at most), `thread` (words that find the open thread it answers), `facts` (a list of `{ into, text }`: a fact about a subject goes to that note, not the lens), `by`. No `session`: the save picks the number.
+- Out: `path`, `session`, `line` (as saved, with its links), `raw`, `closed_thread`, `facts`, `subjects` (each named subject, what its note says, and whether it got a fact), `ask` and `offers` (the name check), `undo_id`, `next` (plain steps for the agent).
+- A question that matches an open thread closes it, also with no `thread`.
+- Adds what the CLI has and the tool lacks: `quote`, `thread`, `facts` and the reply.
 
 ### New
 
