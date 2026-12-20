@@ -5,7 +5,7 @@ import { helperConfig } from "../helper/config.ts";
 import { folderOf, titleOf, type Note } from "../core/notes.ts";
 import { type Issue, loadSchema, type Schema, validate } from "../core/schema.ts";
 import { goalTreeIssues } from "../core/schema-kinds.ts";
-import { MAX_WARN_LINES, type Mention, mentionedTwice, unlinkedMentions } from "./mentions.ts";
+import { MAX_WARN_LINES, type Mention, peopleToAdd, unlinkedMentions } from "./mentions.ts";
 
 type Found = [string, Issue];
 
@@ -24,10 +24,7 @@ function sameTitleIssues(notes: Note[]): Found[] {
   return dupes.flatMap((paths) => paths.map((path): Found => [path, { level: "warn", message: `same title as ${paths.filter((x) => x !== path).join(", ")}` }]));
 }
 
-function mentionMessage(m: Mention): string {
-  const person = m.suggest === "Person";
-  return `${m.name} shows in ${m.notes.length} notes, no note. Make ${person ? "a Person" : "one"}?${person ? "" : " Who, where, doing, have, or know?"}`;
-}
+const mentionMessage = (m: Mention) => `${m.name} shows in ${m.notes.length} notes, no note. Make a Person?`;
 
 function helperIssues(): Found[] {
   const url = configValue("BRAIN_HELPER_URL")?.trim();
@@ -44,6 +41,6 @@ export function allIssues(root: string, notes: Note[]): Found[] {
     ...sameTitleIssues(notes),
     ...goalTreeIssues(root, notes),
     ...unlinkedMentions(notes).map(([p, message]): Found => [p, { level: "warn", message }]),
-    ...mentionedTwice(notes).slice(0, MAX_WARN_LINES).map((m): Found => [m.notes[0], { level: "warn", message: mentionMessage(m) }]),
+    ...peopleToAdd(notes).slice(0, MAX_WARN_LINES).map((m): Found => [m.notes[0], { level: "warn", message: mentionMessage(m) }]),
   ];
 }

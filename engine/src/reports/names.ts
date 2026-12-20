@@ -55,18 +55,28 @@ export function withoutSplitTails(names: string[]): string[] {
   return names.filter((n) => n.includes(" ") || !tails.has(n.toLowerCase()));
 }
 
-const CUE_BEFORE = "with|call|called|calling|met|meet|ask|asked|tell|told|email|emailed|text|texted|thank|thanks to|talk to|talked to|spoke to|spoke with|saw|visit|visited";
+const CUE_BEFORE = "call|met|meet|ask|asked|tell|told|email|emailed|text|texted|thank|thanks to|talk to|talked to|spoke to|spoke with";
 const CUE_AFTER = "said|says|told|asked|called|replied|thinks|wants|emailed|texted|mentioned";
+const TIES =
+  "friend|partner|boyfriend|girlfriend|husband|wife|ex|fiancée?|brother|sister|sibling|mom|mum|mother|dad|father|son|daughter|cousin|aunt|uncle|grandma|grandpa|grandmother|grandfather|niece|nephew|roommate|neighbou?r|boss|manager|mentor|coach|therapist|doctor|dentist|teacher|co-?founder|colleague|co-?worker|landlord";
 
-function cued(name: string, text: string): boolean {
-  const n = reEsc(name);
-  return new RegExp(`\\b(?:${CUE_BEFORE}) ${n}\\b|\\b${n} (?:${CUE_AFTER})\\b`, "i").test(text);
+function says(text: string, pattern: string, name: string): boolean {
+  return [...text.matchAll(new RegExp(pattern, "gi"))].some((m) => m[1] === name);
 }
 
-export function guessKind(name: string, text = ""): "Person" | undefined {
+export function hasTie(name: string, text: string): boolean {
+  const n = `(${reEsc(name)})\\b`;
+  const tie = `my (?:[\\w-]+ ){0,2}(?:${TIES})`;
+  return says(text, `\\b${tie},? ${n}`, name) || says(text, `\\b${n}(?:,| is| was) ${tie}\\b`, name);
+}
+
+function hasCue(name: string, text: string): boolean {
+  const n = `(${reEsc(name)})\\b`;
+  return says(text, `\\b(?:${CUE_BEFORE}) ${n}`, name) || says(text, `\\b${n} (?:${CUE_AFTER})\\b`, name);
+}
+
+export function isPerson(name: string, text: string): boolean {
   const words = name.split(" ");
-  if (PLACE_WORDS.has(name.toLowerCase()) || words.some((w) => isStop(w))) return undefined;
-  const known = FIRST_NAMES.has(words[0].toLowerCase());
-  if (words.length === 1) return known || cued(name, text) ? "Person" : undefined;
-  return words.length === 2 && known ? "Person" : undefined;
+  if (PLACE_WORDS.has(name.toLowerCase()) || words.some(isStop) || words.length > 2) return false;
+  return FIRST_NAMES.has(words[0].toLowerCase()) || hasTie(name, text) || (words.length === 1 && hasCue(name, text));
 }

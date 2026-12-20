@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { check } from "../src/reports/reports.ts";
-import { secondMentions } from "../src/reports/mentions.ts";
+import { peopleAgain } from "../src/reports/mentions.ts";
 import { makeBrain } from "./fixture.ts";
 
 const note = (root: string, rel: string, type: string, title: string, body: string, extra = "") =>
@@ -16,6 +16,7 @@ function brain(): string {
   note(root, "projects/linked.md", "Project", "Linked", "# Notes\n\n- 2026-11-01 · [Omar](../people/omar.md) said yes, and Omar again.\n");
   note(root, "projects/code.md", "Project", "Code", "# Notes\n\nSee `Omar` and [Omar](https://x.test).\n\n```\nOmar\n```\n");
   note(root, "projects/one.md", "Project", "One", "# Notes\n\n- 2026-11-01 · Lunch with Tessa soon. Tessa Park is kind.\n- Mon · talked to Priya.\n");
+  note(root, "projects/three.md", "Project", "Three", "# Notes\n\n- 2026-11-03 · Tessa and Priya agreed.\n");
   note(root, "projects/two.md", "Project", "Two", "# Notes\n\n- 2026-11-02 · we saw Tessa today.\n\nThe Weather was nice. we called Priya\n");
   return root;
 }
@@ -38,20 +39,12 @@ test("check ignores the inbox and the archive for plain mentions", () => {
   assert.equal(w[".archive/old.md"], undefined);
 });
 
-test("check warns once for a name with no note in 2+ subjects, and guesses the kind", () => {
+test("check warns once for a person with no note in 3+ subjects", () => {
   const all = Object.values(warns(brain())).flat();
-  assert.deepEqual(["Priya shows in 2 notes, no note. Make a Person?"].filter((v) => !all.includes(v)), []);
-  assert.match(all.join("\n"), /^Tessa shows in 2 notes, no note\. Make a Person\?/m);
+  assert.deepEqual(["Priya shows in 3 notes, no note. Make a Person?"].filter((v) => !all.includes(v)), []);
+  assert.match(all.join("\n"), /^Tessa shows in 3 notes, no note\. Make a Person\?/m);
   assert.deepEqual(all.filter((m) => /^Tessa Park/.test(m)), []);
   assert.deepEqual(all.filter((m) => /^(Omar|The|Weather|Mon)\b.*no note/.test(m)), []);
-});
-
-test("a name that is more than a first name asks who, where, doing, have, or know", () => {
-  const root = brain();
-  note(root, "projects/three.md", "Project", "Three", "# Notes\n\n- 2026-11-03 · we visit Art Fundamentals.\n");
-  note(root, "projects/four.md", "Project", "Four", "# Notes\n\n- 2026-11-03 · we joined Art Fundamentals.\n");
-  const all = Object.values(warns(root)).flat();
-  assert.deepEqual(["Art Fundamentals shows in 2 notes, no note. Make one? Who, where, doing, have, or know?"].filter((w) => !all.includes(w)), []);
 });
 
 test("each warning kind is capped at 10 lines", () => {
@@ -60,48 +53,37 @@ test("each warning kind is capped at 10 lines", () => {
   const met = `# Notes\n\n- 2026-11-01 · Met ${names.join(", ")}.\n`;
   note(root, "projects/a.md", "Project", "Pa", met);
   note(root, "projects/b.md", "Project", "Pb", met);
+  note(root, "projects/c.md", "Project", "Pc", met);
   assert.equal(Object.values(warns(root)).flat().filter((m) => /no note/.test(m)).length, 10);
 });
 
-test("secondMentions finds a name in new text that already shows in a note", () => {
+test("peopleAgain finds a person in new text who already shows in enough notes", () => {
   const root = brain();
-  const m = secondMentions(root, "Ask Priya about Friday. Omar agreed.");
-  assert.deepEqual(m.map((x) => [x.name, x.suggest, x.notes]), [["Priya", "Person", ["projects/one.md", "projects/two.md"]]]);
-  assert.deepEqual(secondMentions(root, "Ask Zed about Friday"), []);
-  assert.deepEqual(secondMentions(root, "Nothing here"), []);
+  const m = peopleAgain(root, "Ask Priya about Friday. Omar agreed.");
+  assert.deepEqual(m, [{ name: "Priya", notes: ["projects/one.md", "projects/three.md", "projects/two.md"] }]);
+  assert.deepEqual(peopleAgain(root, "Ask Zed about Friday"), []);
+  assert.deepEqual(peopleAgain(root, "Nothing here"), []);
 });
 
-function twoNotes(first: string, second: string, third = ""): string[] {
+function flagged(...lines: string[]): string[] {
   const root = makeBrain();
-  note(root, "projects/a.md", "Project", "Pa", `# Notes\n\n${first}\n`);
-  note(root, "projects/b.md", "Project", "Pb", `# Notes\n\n${second}\n`);
-  if (third) note(root, "projects/c.md", "Project", "Pc", `# Notes\n\n${third}\n`);
+  lines.forEach((line, i) => note(root, `projects/n${i}.md`, "Project", `Proj${i}`, `# Notes\n\n- 2026-11-01 · ${line}\n`));
   return Object.values(warns(root)).flat().filter((m) => /no note/.test(m));
 }
+const thrice = (line: string) => [line, line, line];
+const person = (name: string, count: number) => [`${name} shows in ${count} notes, no note. Make a Person?`];
 
-const ASK_ONE = "shows in 2 notes, no note. Make one? Who, where, doing, have, or know?";
-
-const TWO_NOTES = [
-  { name: "a common word capitalised only at the start of a sentence is not a name", first: "Harvest went well.\nLearning helps.", second: "Harvest was late.\nLearning again.", third: "We should harvest early.", found: [] },
-  { name: "a faith or nationality word is not a name", first: "- 2026-11-01 · Read about Buddhist art and Canadian food.", second: "- 2026-11-02 · More on the Buddhist calendar, Canadian dishes.", third: "", found: [] },
-  { name: "a small leading word is trimmed from a name", first: "- 2026-11-01 · Off Gridwork is hard.", second: "- 2026-11-02 · we love Off Gridwork soon.", third: "", found: [`Gridwork ${ASK_ONE}`] },
-  { name: "a possessive name stays whole and its last word is not split off", first: "- 2026-11-01 · we bought Marlowe's Thistle tea.", second: "- 2026-11-02 · we want more Marlowe's Thistle tea, and Thistle again.", third: "", found: [`Marlowe's Thistle ${ASK_ONE}`] },
-  { name: "a name with no cue and no first name is not called a Person", first: "- 2026-11-01 · Zorbex is back.", second: "- 2026-11-02 · Zorbex again.", third: "", found: [`Zorbex ${ASK_ONE}`] },
-  { name: "a first name list hit is called a Person", first: "- 2026-11-01 · Fiona is back.", second: "- 2026-11-02 · Fiona again.", third: "", found: ["Fiona shows in 2 notes, no note. Make a Person?"] },
+const CASES: { name: string; lines: string[]; found: string[] }[] = [
+  { name: "a common word that starts a sentence is not a name", lines: thrice("Harvest went well. Learning helps."), found: [] },
+  { name: "a faith or nationality word is not a name", lines: thrice("Read about Buddhist art and Canadian food."), found: [] },
+  { name: "an app, brand or medicine is not flagged", lines: thrice("we use Zorbex with Gridwork and bought Marlowe's Thistle tea."), found: [] },
+  { name: "a thing the owner is with, saw or called is not a person", lines: thrice("help with Zorbex, saw Gridwork, an app called Loonly."), found: [] },
+  { name: "a place or a language is not flagged", lines: thrice("Talk to Mac and Vancouver folks, my English is fine."), found: [] },
+  { name: "a title of two words is not flagged", lines: thrice("we visit Art Fundamentals."), found: [] },
+  { name: "a person in only 2 notes is not flagged", lines: ["lunch with Fiona.", "saw Fiona."], found: [] },
+  { name: "a person from the first name list in 3 notes is flagged", lines: thrice("lunch with Fiona."), found: person("Fiona", 3) },
+  { name: "a person with a less common name is flagged when a line treats them as one", lines: ["I told Zorana.", "Lunch, Zorana too.", "with Zorana."], found: person("Zorana", 3) },
+  { name: "a person close to the owner is flagged at 2 notes", lines: ["my old friend Zorana came.", "lunch with Zorana."], found: person("Zorana", 2) },
 ];
 
-for (const c of TWO_NOTES) {
-  test(c.name, () => {
-    assert.deepEqual(twoNotes(c.first, c.second, c.third), c.found);
-  });
-}
-
-test("languages and place words are not guessed as a Person", () => {
-  const root = makeBrain();
-  const talk = "# Notes\n\n- 2026-11-01 · Talk to Mac and Vancouver folks, my English is fine, French too.\n";
-  note(root, "projects/a.md", "Project", "Pa", talk);
-  note(root, "projects/b.md", "Project", "Pb", talk);
-  const all = Object.values(warns(root)).flat();
-  assert.deepEqual(all.filter((m) => /^(Mac|English|French)\b/.test(m)), []);
-  assert.deepEqual(["Vancouver shows in 2 notes, no note. Make one? Who, where, doing, have, or know?"].filter((w) => !all.includes(w)), []);
-});
+for (const c of CASES) test(c.name, () => assert.deepEqual(flagged(...c.lines), c.found));

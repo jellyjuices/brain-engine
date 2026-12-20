@@ -1586,6 +1586,32 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["ops/setup.sh"]
+    },
+    {
+      "id": 135,
+      "date": "2026-12-20",
+      "by": "Claude (lead)",
+      "area": "intake",
+      "decision": "Only a person is offered a note. A person needs 3 mentions in separate notes, or 2 when the owner says what they are to them, like 'my friend Sam'. Intake asks 'Who is X to you?' only with such a tie. The kind guess and the 'What is X?' question are gone.",
+      "why": "The owner said too many proper nouns and unimportant people were flagged. Only 1 of 27 flagged names looked like a person.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/src/reports/names.ts",
+        "engine/src/reports/mentions.ts",
+        "docs/intent/helpers.md"
+      ]
+    },
+    {
+      "id": 136,
+      "date": "2026-12-20",
+      "by": "Owner, written down by Claude (lead)",
+      "area": "intake",
+      "decision": "The owner approved: merge staging into main with the name flag fix (only people are offered a note), without a gate run.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["engine/src/reports/names.ts", "docs/intent/helpers.md"]
     }
   ]
 }

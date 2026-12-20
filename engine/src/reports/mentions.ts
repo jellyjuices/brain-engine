@@ -2,11 +2,11 @@ import { posix } from "node:path";
 import { DIRS, folderOf, type Note, titleOf, typeOf } from "../core/notes.ts";
 import { loadAll } from "../core/files.ts";
 import { SUBJECT_TYPES } from "./card.ts";
-import { guessKind, lowerWords, namesIn, plainText, withoutSplitTails } from "./names.ts";
-
-export { guessKind, namesIn };
+import { hasTie, isPerson, lowerWords, namesIn, plainText, withoutSplitTails } from "./names.ts";
 
 export const MAX_WARN_LINES = 10;
+const NOTES_NEEDED = 3;
+const NOTES_NEEDED_WITH_TIE = 2;
 const MENTION_TYPES = ["Person", "Group", "Place", "Thing", "Topic", "Project"];
 const filed = (n: Note) => folderOf(n) !== "inbox" && folderOf(n) !== DIRS.archive && folderOf(n) !== "journal";
 
@@ -29,7 +29,6 @@ export function unlinkedMentions(notes: Note[]): [string, string][] {
 export interface Mention {
   name: string;
   notes: string[];
-  suggest: "Person" | undefined;
 }
 
 export function knownNames(notes: Note[]): Set<string> {
@@ -68,19 +67,26 @@ function collectNames(notes: Note[]): Map<string, Seen> {
   return seen;
 }
 
-const mention = (name: string, seen: Seen, extra = ""): Mention => ({ name, notes: [...seen.paths].sort(), suggest: guessKind(name, seen.text + extra) });
+function worthNote(name: string, text: string, places: number): boolean {
+  return isPerson(name, text) && places >= (hasTie(name, text) ? NOTES_NEEDED_WITH_TIE : NOTES_NEEDED);
+}
 
-export function mentionedTwice(notes: Note[]): Mention[] {
+const mention = (name: string, seen: Seen): Mention => ({ name, notes: [...seen.paths].sort() });
+
+export function peopleToAdd(notes: Note[]): Mention[] {
   return [...collectNames(notes).entries()]
-    .filter(([, seen]) => seen.paths.size >= 2)
+    .filter(([name, seen]) => worthNote(name, seen.text, seen.paths.size))
     .map(([name, seen]) => mention(name, seen))
     .sort((a, b) => b.notes.length - a.notes.length || a.name.localeCompare(b.name));
 }
 
-export function secondMentions(root: string, text: string, notes = loadAll(root)): Mention[] {
+export function peopleAgain(root: string, text: string, notes = loadAll(root)): Mention[] {
   const used = collectNames(notes);
   const known = knownNames(notes);
   const lower = lowerWords(notes.map((n) => n.body));
   const names = withoutSplitTails([...new Set(namesIn(text, lower))]).filter((x) => !known.has(x.toLowerCase()));
-  return names.filter((name) => used.has(name)).map((name) => mention(name, used.get(name)!, `\n${text}`));
+  return names.flatMap((name) => {
+    const seen = used.get(name);
+    return seen && worthNote(name, `${seen.text}\n${text}`, seen.paths.size + 1) ? [mention(name, seen)] : [];
+  });
 }
