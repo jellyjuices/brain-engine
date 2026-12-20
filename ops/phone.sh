@@ -236,6 +236,14 @@ put_secret PASSWORD "$PASSWORD"
 put_secret SESSION_SECRET "$(file_value "$WEB_ENV" SESSION_SECRET)"
 put_secret RELAY_TOKEN "$(file_value "$RELAY_ENV" RELAY_TOKEN)"
 put_secret SERVER_TOKEN "$SERVER_TOKEN"
+CAL_TOKEN="$(file_value "$WEB_ENV" CAL_TOKEN)"
+if [ -z "$CAL_TOKEN" ]; then
+  :
+elif [ "${#CAL_TOKEN}" -ge 32 ]; then
+  put_secret CAL_TOKEN "$CAL_TOKEN"
+else
+  say "CAL_TOKEN in web.env needs 32 characters or more. The calendar stays off."
+fi
 echo
 if [ "$DRY" = 1 ]; then
   ok "Dry run finished."
