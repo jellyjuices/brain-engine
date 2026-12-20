@@ -1601,6 +1601,17 @@
         "engine/src/reports/mentions.ts",
         "docs/intent/helpers.md"
       ]
+    },
+    {
+      "id": 136,
+      "date": "2026-12-20",
+      "by": "Owner, written down by Claude (lead)",
+      "area": "intake",
+      "decision": "The owner approved: merge staging into main with the name flag fix (only people are offered a note), without a gate run.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["engine/src/reports/names.ts", "docs/intent/helpers.md"]
     }
   ]
 }
