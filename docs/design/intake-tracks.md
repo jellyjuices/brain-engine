@@ -172,7 +172,7 @@ Care rules for this lens:
 - The owner writes the reframe. The helper never offers one first. If the owner is stuck, the helper can give the shape ("I am … and …"), never the words.
 - The helper never names a belief as limiting. The owner sorts their own thoughts.
 - Origin is the owner's link only (the existing "Do you see a link?" rule). No "this is because of".
-- A belief tied to trauma or self-worth gets the low-point rule: ask if they want it on record, headline only.
+- A belief tied to trauma or self-worth gets the low-point rule: headline only, unless they say more. No check before the save.
 - Not therapy. A belief that keeps coming back with distress points to care: suggest a therapist and save it as a to-do.
 
 ## Lines from the work track

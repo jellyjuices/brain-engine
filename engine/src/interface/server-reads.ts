@@ -105,7 +105,7 @@ export function intakeSave(c: Ctx) {
   if (!intakeWriters().includes(by)) throw new HttpError(400, `"by" must be one of: ${intakeWriters().join(", ")}.`);
   const raw = text(c.body.raw, "raw", false)?.trim();
   const keepRaw = asUserError(() => lensPrivacy(c.root, lens) === "full");
-  const note = asUserError(() => afterWrite(c.root, () => saveLensAnswer(c.root, lens, line, { question, raw: keepRaw ? raw : undefined, by, thread: question })));
+  const note = asUserError(() => afterWrite(c.root, () => saveLensAnswer(c.root, lens, line, { question, raw: keepRaw ? raw : undefined, by })));
   const care = needsCare(line, raw);
   const job = c.caller === "agent" ? undefined : jobForAnswer(c.root, lens, care);
   return { path: note.path, ...(job && { job }), ...(care && { care: true }) };

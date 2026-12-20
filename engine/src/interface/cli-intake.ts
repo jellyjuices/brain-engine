@@ -4,7 +4,7 @@ import { brainDump } from "../capture/actions.ts";
 import { summary } from "../core/notes.ts";
 import { setLensPrivacy, setTrack } from "../intake/lenses.ts";
 import { markStage as markStageScoped, workScoped } from "../intake/scoped.ts";
-import { redact } from "../intake/lens-answers.ts";
+import { redact } from "../intake/redact.ts";
 import { intakeStatus, intakeStatusMarkdown } from "../intake/intake-status.ts";
 import { addSubjectFact, setRole } from "../intake/subjects.ts";
 import { saveSubject } from "../intake/subject-save.ts";

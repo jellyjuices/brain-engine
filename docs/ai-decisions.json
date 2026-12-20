@@ -1510,6 +1510,49 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/roadmap.md", ".claude/playbook/workflow.md"]
+    },
+    {
+      "id": 129,
+      "date": "2026-12-20",
+      "by": "Owner, written down by Claude Fable, lead",
+      "area": "intake",
+      "decision": "The owner approved: the chat intake has no confirm step. The agent saves each answer at once and never asks the owner to confirm a line. The owner fixes a wrong save with undo or redact.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/me-and-intake.md", "starter/.claude/skills/intake/SKILL.md"]
+    },
+    {
+      "id": 130,
+      "date": "2026-12-20",
+      "by": "Claude Fable, lead",
+      "area": "intake",
+      "decision": "Removed the 'ask if they want it on record' check for a hard memory from the intake skill and three specs. A hard memory now saves like any answer, headline only unless the owner says more.",
+      "why": "The owner said to delete the confirm step in intake. This check is a second confirm before a save. Redact and undo still take a line back. The self-harm rule stays.",
+      "rank": "high",
+      "told_owner": false,
+      "links": [
+        "starter/.claude/skills/intake/SKILL.md",
+        "docs/design/intake-tracks.md",
+        "docs/design/intake-exercises.md",
+        "docs/design/intake-work-track.md"
+      ]
+    },
+    {
+      "id": 131,
+      "date": "2026-12-20",
+      "by": "Claude Fable, lead",
+      "area": "intake",
+      "decision": "brain intake save is one change per answer: the lens line, the raw answer, each --fact in its subject note (with the raw link) and the open thread it answers. The save picks the session number and refuses a --session that is not this session. Its reply changed shape: path, session, line, closed_thread, facts, subjects (with what each note says), ask, offers, undo_id, next. brain intake end lists subjects that were named and got nothing. The intake_save route closes a thread only on an exact question match, and no longer fails on a question with no thread.",
+      "why": "On 2026-12-20 an agent made up a session number, left a thread open, kept subject facts in the lens and said a link was missing. Each was a separate step the skill asked the agent to remember. The tool now does them or shows them at the save.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/src/intake/answer.ts",
+        "engine/src/intake/lens-answers.ts",
+        "engine/src/intake/session-number.ts",
+        "engine/src/intake/intake-end.ts"
+      ]
     }
   ]
 }
