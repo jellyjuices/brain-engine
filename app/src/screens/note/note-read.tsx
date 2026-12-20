@@ -33,6 +33,7 @@ import { copy } from "@/content/index.ts";
 import { OpenQuestions } from "./open-questions.tsx";
 import { AudioPlayer } from "@/components/audio-player/audio-player.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
+import { TimelineLink } from "@/components/timeline-link/timeline-link.tsx";
 
 export function NoteRead({ path, editing = false }: { path: string; editing?: boolean }) {
   const notes = useNotes();
@@ -89,6 +90,7 @@ export function NoteRead({ path, editing = false }: { path: string; editing?: bo
       <RelatedGoals goals={goals} />
       {status.waiting && <p className={styles.pending}>{copy.notes.editWaiting}</p>}
       {cardPart}
+      {isSubject(note) && <TimelineLink path={note.path} />}
       {file ? (
         <>
           <FileBody note={note} />

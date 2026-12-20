@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { AnswerRow } from "./answer-row.tsx";
 import { useDeviceFind } from "./use-device-find.ts";
 import { copy } from "@/content/index.ts";
+import { TimelineLink } from "@/components/timeline-link/timeline-link.tsx";
 import type { ReactNode } from "react";
 import { readQuestion } from "@shared/ask/question.ts";
 
@@ -45,6 +46,7 @@ export function FindResults({ q, notes, remote, generated }: FindResultsProps) {
     return generatedPart ?? <EmptyState size="sm" title={copy.common.nothingFound} />;
   return (
     <>
+      {card && <TimelineLink path={card.subject.path} sub={card.subject.title} />}
       {generatedPart}
       {card && <SubjectCard card={card} heading bare={!cardHasContent(card) && !others.length} />}
       {!isQuestion && answer && answerNote && (

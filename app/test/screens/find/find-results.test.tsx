@@ -30,7 +30,7 @@ describe("find results", () => {
     ];
     render(<FindResults q="alex" notes={people} remote={null} />);
     const links = await screen.findAllByRole("link");
-    expect(links.map((link) => link.textContent).slice(0, 2)).toEqual([
+    expect(links.map((link) => link.textContent).slice(1, 3)).toEqual([
       "AlexPerson",
       "Notes Alex called about the sample quote.Home",
     ]);
