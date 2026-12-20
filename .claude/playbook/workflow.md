@@ -56,7 +56,7 @@ How work moves in every repo: from an idea to a merged, checked change. The `pro
 1. Each step runs on its own branch in a worktree: `jelly/<id>` for a local task, its own branch for a Claude subagent.
 2. A step that passes its checks joins into `staging`. jelly joins local tasks and runs their checks again there. The lead merges each passed subagent branch into `staging`.
 3. The `project-cycle` lead reviews the batch on `staging`, runs the full gate and merges it into `main` with `git merge --no-ff`.
-4. The owner pushes `main`.
+4. The owner pushes `main` when they want to. Never tell the owner to push, never list it as a next step, never give the push command.
 
 Every brief sets `base: staging` and `into: staging`. `staging` has its own worktree at `<repo>-worktrees/staging`. Never check it out in the main checkout. Unreviewed work never reaches `main`, and a break stays on `staging`.
 
@@ -72,7 +72,7 @@ Only these:
 
 - A new screen, a new feature a user sees, or a redesign. the owner approves it as a mock first ([mocks.md](mocks.md)).
 - A choice only the owner can make: scope, stack, a data format, cost, a download, a global setting.
-- Deploy and push to `main`.
+- Deploy.
 
 Everything else lands without his yes. A fix for a bug the owner flagged lands at once, and he gets one line: "check <what> after the deploy". A visual check after a build never blocks a step.
 

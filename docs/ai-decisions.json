@@ -1499,6 +1499,17 @@
       "rank": "low",
       "told_owner": false,
       "links": ["engine/src/interface/server-reads.ts", "engine/src/interface/routes/table.ts"]
+    },
+    {
+      "id": 128,
+      "date": "2026-12-20",
+      "by": "Owner, written down by Claude Opus 5.5, project-cycle lead",
+      "area": "process",
+      "decision": "The owner approved the merge of all of staging into main. The owner pushes main when they want to: an agent never tells the owner to push, never lists it as a next step and never gives the command.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", ".claude/playbook/workflow.md"]
     }
   ]
 }
