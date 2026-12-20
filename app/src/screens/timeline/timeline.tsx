@@ -1,0 +1,69 @@
+import { CheckIcon } from "@phosphor-icons/react";
+import { Chip } from "@/components/chip/chip.tsx";
+import { EmptyState } from "@/components/empty-state/empty-state.tsx";
+import { List } from "@/components/list/list.tsx";
+import { ListRow } from "@/components/list/list-row.tsx";
+import { PageHeader } from "@/components/page-header/page-header.tsx";
+import { SectionHeader } from "@/components/section-header/section-header.tsx";
+import { copy } from "@/content/index.ts";
+import { useChanges } from "@/hooks/use-changes.ts";
+import { useNotes } from "@/hooks/use-notes.ts";
+import { useRoute } from "@/hooks/use-route.ts";
+import { longDate, slugOf } from "@/lib/notes/model.ts";
+import { timelineMonths } from "@/lib/notes/timeline.ts";
+import { back } from "@/lib/platform/router.ts";
+import type { Changes } from "@/lib/sync/changes-api.ts";
+
+function months(changes: Changes) {
+  return timelineMonths(changes.lines).map((month) => (
+    <section key={month.month}>
+      <SectionHeader title={month.label} count={month.lines.length} />
+      <List>
+        {month.lines.map((line) => (
+          <ListRow
+            key={`${line.path}:${line.date}:${line.text}`}
+            title={line.text}
+            clamp
+            sub={longDate(line.date)}
+            end={copy.ask.origin[line.origin]}
+            mark={line.isNew ? copy.ask.newMark : undefined}
+          />
+        ))}
+      </List>
+    </section>
+  ));
+}
+
+function body(changes: Changes | null | undefined, title: string) {
+  if (changes === undefined)
+    return (
+      <List>
+        <ListRow title={copy.ask.timeline} busy />
+      </List>
+    );
+  if (changes === null) return <EmptyState title={copy.ask.timelineFailed} />;
+  if (changes.lines.length === 0) return <EmptyState title={copy.ask.empty(title)} />;
+  return months(changes);
+}
+
+export function TimelineScreen() {
+  const { rest: path } = useRoute();
+  const note = useNotes()?.find((n) => n.path === path);
+  const title = note?.title ?? slugOf(path);
+  const changes = useChanges(path);
+  const hasLines = !!changes && changes.lines.length > 0;
+
+  return (
+    <>
+      <PageHeader kicker={title} title={copy.ask.timeline} onBack={() => back()}>
+        {hasLines &&
+          (changes.after > 0 ? (
+            <Chip variant="accent" label={copy.ask.newCount(changes.after)} />
+          ) : (
+            <Chip variant="check" icon={CheckIcon} label={copy.ask.noneNew} />
+          ))}
+      </PageHeader>
+      {body(changes, title)}
+    </>
+  );
+}

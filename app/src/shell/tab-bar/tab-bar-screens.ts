@@ -22,6 +22,7 @@ export const TAB_BAR_RULES: Record<ScreenName, TabBarRule> = {
   build: "hide",
   resource: "hide",
   check: "hide",
+  timeline: "show",
 };
 
 export function showsTabBar(route: Route): boolean {
