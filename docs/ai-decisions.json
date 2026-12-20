@@ -1530,7 +1530,7 @@
       "decision": "Removed the 'ask if they want it on record' check for a hard memory from the intake skill and three specs. A hard memory now saves like any answer, headline only unless the owner says more.",
       "why": "The owner said to delete the confirm step in intake. This check is a second confirm before a save. Redact and undo still take a line back. The self-harm rule stays.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": [
         "starter/.claude/skills/intake/SKILL.md",
         "docs/design/intake-tracks.md",
