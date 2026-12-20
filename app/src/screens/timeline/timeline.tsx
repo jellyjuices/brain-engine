@@ -1,4 +1,6 @@
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon, PlusIcon } from "@phosphor-icons/react";
+import { requestAdd } from "@/components/add-panel/add-request.ts";
+import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { Chip } from "@/components/chip/chip.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { List } from "@/components/list/list.tsx";
@@ -6,6 +8,7 @@ import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { copy } from "@/content/index.ts";
+import { openTimelineLine } from "@/flows/timeline-flow.ts";
 import { useChanges } from "@/hooks/use-changes.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { useRoute } from "@/hooks/use-route.ts";
@@ -13,8 +16,9 @@ import { longDate, slugOf } from "@/lib/notes/model.ts";
 import { timelineMonths } from "@/lib/notes/timeline.ts";
 import { back } from "@/lib/platform/router.ts";
 import type { Changes } from "@/lib/sync/changes-api.ts";
+import { TimelineAnswer } from "./timeline-answer.tsx";
 
-function months(changes: Changes) {
+function months(changes: Changes, path: string) {
   return timelineMonths(changes.lines).map((month) => (
     <section key={month.month}>
       <SectionHeader title={month.label} count={month.lines.length} />
@@ -27,6 +31,7 @@ function months(changes: Changes) {
             sub={longDate(line.date)}
             end={copy.ask.origin[line.origin]}
             mark={line.isNew ? copy.ask.newMark : undefined}
+            onClick={() => void openTimelineLine(line, path)}
           />
         ))}
       </List>
@@ -34,7 +39,7 @@ function months(changes: Changes) {
   ));
 }
 
-function body(changes: Changes | null | undefined, title: string) {
+function body(changes: Changes | null | undefined, title: string, path: string) {
   if (changes === undefined)
     return (
       <List>
@@ -43,7 +48,12 @@ function body(changes: Changes | null | undefined, title: string) {
     );
   if (changes === null) return <EmptyState title={copy.ask.timelineFailed} />;
   if (changes.lines.length === 0) return <EmptyState title={copy.ask.empty(title)} />;
-  return months(changes);
+  return (
+    <>
+      <TimelineAnswer path={path} />
+      {months(changes, path)}
+    </>
+  );
 }
 
 export function TimelineScreen() {
@@ -55,7 +65,19 @@ export function TimelineScreen() {
 
   return (
     <>
-      <PageHeader kicker={title} title={copy.ask.timeline} onBack={() => back()}>
+      <PageHeader
+        kicker={title}
+        title={copy.ask.timeline}
+        onBack={() => back()}
+        action={
+          <IconButton
+            icon={PlusIcon}
+            variant="secondary"
+            label={copy.ask.addTo(title)}
+            onClick={() => requestAdd({ about: path, saved: copy.ask.addedTo })}
+          />
+        }
+      >
         {hasLines &&
           (changes.after > 0 ? (
             <Chip variant="accent" label={copy.ask.newCount(changes.after)} />
@@ -63,7 +85,7 @@ export function TimelineScreen() {
             <Chip variant="check" icon={CheckIcon} label={copy.ask.noneNew} />
           ))}
       </PageHeader>
-      {body(changes, title)}
+      {body(changes, title, path)}
     </>
   );
 }
