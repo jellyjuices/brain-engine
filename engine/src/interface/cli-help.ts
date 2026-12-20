@@ -19,7 +19,7 @@ ${pc.bold("Intake")}
   brain intake status           progress per stage, threads and open to-dos; --json also gives the current stage, open threads and the last question
   brain intake stage <n>        one stage's row and its module, from the brain's stages file (0 to 11)
   brain intake save <lens> "…"  save one answer: the line in me/<lens>.md, facts in subject notes, the thread closed; it picks the session number   [--raw "full answer" --question "…" --thread "words" --fact "<note>::<fact>" --quote "…"]
-  brain intake ask "what the owner said"  the one question for an unknown subject, and offers to make a note   [--json]
+  brain intake ask "what the owner said"  the one question for an unknown person, and offers to make a note   [--json]
   brain intake subject "Name"   make a subject note from his answer   [--type person|group|place|thing|topic --role "…" --about <note> --fact "…"]
   brain intake fact <note> "…"  add a fact to a subject note
   brain intake role <subject> --about <note> --role "…"   fix a role on a relation line
