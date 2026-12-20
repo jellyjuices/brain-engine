@@ -1,5 +1,6 @@
 import { HttpError } from "../server-auth.ts";
 import type { Ctx } from "../server-context.ts";
+import { TextBody } from "../server-send.ts";
 import {
   loadPlugins,
   readPluginSaved,
@@ -7,8 +8,9 @@ import {
   type PluginManifest,
   type PluginSaved,
 } from "../../plugins/plugins.ts";
-import { pluginState } from "../../plugins/plugin-state.ts";
+import { pluginOn, pluginState } from "../../plugins/plugin-state.ts";
 import { copyValue, savedPlugins } from "../../plugins/plugin-values.ts";
+import { calendarFeed } from "../../todos/calendar.ts";
 
 interface SetupEntry {
   key: string;
@@ -107,4 +109,9 @@ export function putPlugin(c: Ctx): { plugins: PluginEntry[] } {
   const all = { ...readPluginSaved(), [manifest.name]: entry };
   writePluginSaved(all);
   return { plugins: [buildEntry(manifest, entry, c.caller)] };
+}
+
+export function calendarRoute(c: Ctx): TextBody {
+  if (!pluginOn("calendar")) throw new HttpError(404, "The calendar feed is off.");
+  return new TextBody(calendarFeed(c.root), "text/calendar; charset=utf-8");
 }

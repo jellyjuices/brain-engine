@@ -1,12 +1,13 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AddressInfo } from "node:net";
 import { once } from "node:events";
 import { calendarEntries, calendarFeed, foldLine, icsText } from "../src/todos/calendar.ts";
 import { createServer } from "../src/interface/server.ts";
 import { makeBrain } from "./fixture.ts";
+import { writePluginSaved } from "../src/plugins/plugins.ts";
 
 function brain(): string {
   const root = makeBrain();
@@ -40,7 +41,8 @@ test("text is escaped and long lines fold without breaking characters", () => {
 });
 
 async function serveFeed(t: TestContext): Promise<string> {
-  const server = createServer(brain(), "test-token");
+  const root = brain();
+  const server = createServer(root, "test-token");
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   t.after(() => server.close());
@@ -52,10 +54,26 @@ test("brain serve refuses the feed with no token", async (t) => {
 });
 
 test("brain serve sends the feed at /api/cal.ics with the token", async (t) => {
+  const configDir = mkdtempSync(join("/tmp", "brain-config-"));
+  process.env.BRAIN_CONFIG = configDir;
+  writePluginSaved({ calendar: { on: true, setup: {} } });
   const res = await fetch(await serveFeed(t), { headers: { Authorization: "Bearer test-token" } });
   assert.equal(res.status, 200);
   assert.match(res.headers.get("content-type")!, /^text\/calendar/);
   assert.match(await res.text(), /SUMMARY:Checkup/);
+});
+
+test("the feed is 404 when no plugins.json exists", async (t) => {
+  const root = makeBrain();
+  const configDir = mkdtempSync(join("/tmp", "brain-config-"));
+  process.env.BRAIN_CONFIG = configDir;
+  const server = createServer(root, "test-token");
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => server.close());
+  const port = (server.address() as AddressInfo).port;
+  const res = await fetch(`http://127.0.0.1:${port}/api/cal.ics`, { headers: { Authorization: "Bearer test-token" } });
+  assert.equal(res.status, 404);
 });
 
 test("a to-do with a Markdown link shows only the name in the feed", () => {
