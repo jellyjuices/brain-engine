@@ -67,6 +67,30 @@ test("a second setup run keeps an extra key in env", () => {
   assert.equal(envOf(s), `${first}EXTRA_KEY=keep\n`);
 });
 
+test("an update replaces a changed agent file, keeps the env and the notes, and asks nothing", () => {
+  const s = sandbox();
+  runSetup(s);
+  const starterAgents = readFileSync(join(s.brain, "AGENTS.md"), "utf8");
+  const env = envOf(s);
+  appendFileSync(join(s.brain, "AGENTS.md"), "An old line.\n");
+  appendFileSync(join(s.brain, "inbox", "mine.md"), "My note.\n");
+  const out = runSetup(s, "--update");
+  assert.equal(readFileSync(join(s.brain, "AGENTS.md"), "utf8"), starterAgents);
+  assert.equal(readFileSync(join(s.brain, "inbox", "mine.md"), "utf8"), "My note.\n");
+  assert.equal(envOf(s), env);
+  assert.match(out, /: 0 starter files added, [1-9]\d* agent files replaced/);
+  assert.match(out, /Updated\. Nothing was asked, and your keys and settings stay as they are\./);
+  assert.doesNotMatch(out, /Press Enter|\[y\/N\]|All set/);
+});
+
+test("an update with no brain set up stops and writes nothing", () => {
+  const s = sandbox();
+  const run = spawnSync("bash", [SETUP, "--brain", s.brain, "--no-jobs", "--no-install", "--update"], { env: s.env, input: "", encoding: "utf8" });
+  assert.equal(run.status, 1);
+  assert.match(run.stdout, /No brain is set up at .* yet\. Run ops\/setup\.sh first\./);
+  assert.equal(existsSync(s.brain), false);
+});
+
 test("a dry run writes no brain folder and no env", () => {
   const s = sandbox();
   const out = runSetup(s, "--dry-run");
