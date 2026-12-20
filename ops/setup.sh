@@ -210,6 +210,13 @@ send_hex_test() {
 ask_hex() {
   if [ "$DRY" = 1 ]; then would "ask about the Hex plugin, which sends voice notes from Hex to the brain"; return; fi
   [ -t 0 ] || return 0
+  if doctor_text | plugin_on hex; then
+    ok "The Hex plugin is on"
+    url="$(config_value BRAIN_URL)"
+    say "Paste this into Hex, in the command that runs after a dictation:"
+    printf '  BRAIN_URL=%s bash %s\n' "$url" "$ENGINE/ops/scripts/hex-to-brain.sh"
+    return 0
+  fi
   local answer url
   read -r -p "Turn on the Hex plugin? It sends voice notes from Hex to the brain. [y/N] " answer || return 0
   case "$answer" in y|Y|yes|YES) ;; *) return 0 ;; esac
@@ -226,9 +233,13 @@ ask_hex() {
     { [ -z "$kept" ] || printf '%s\n' "$kept"; printf 'BRAIN_URL=%q\n' "$url"; } > "$CONFIG/env"
     ok "Hex plugin address saved in $CONFIG/env"
   fi
-  say "Paste this into Hex, in the command that runs after a dictation:"
-  printf '  BRAIN_URL=%s bash %s\n' "$url" "$ENGINE/ops/scripts/hex-to-brain.sh"
-  send_hex_test "$url"
+  if doctor_text | plugin_on hex; then
+    say "Paste this into Hex, in the command that runs after a dictation:"
+    printf '  BRAIN_URL=%s bash %s\n' "$url" "$ENGINE/ops/scripts/hex-to-brain.sh"
+    send_hex_test "$url"
+  else
+    say "Hex is off in Settings. Turn it on there."
+  fi
 }
 
 link_command() {
@@ -320,6 +331,7 @@ link_command
 init_git
 if [ "$JOBS" = 1 ]; then install_jobs; link_swiftbar; else say "Skipped jobs and SwiftBar (--no-jobs)"; fi
 first_run
+. "$ENGINE/ops/scripts/setup-plugins.sh"
 ask_hex
 . "$ENGINE/ops/scripts/setup-keys.sh"
 if [ "$KEYS" = 0 ]; then say "Skipped the optional keys (--no-keys)"
