@@ -6,6 +6,7 @@ import type { GroupsResponse } from "@shared/groups/index.ts";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { groupsState, resetGroups } from "@/lib/sync/groups.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
+import { clearStore } from "@/lib/storage/store.ts";
 import { FileResults } from "@/screens/note/file-results.tsx";
 import { copy } from "@/content/index.ts";
 import { note, unlockTestVault } from "../../helpers.ts";
@@ -39,7 +40,8 @@ async function draw(asks?: string[]) {
 
 beforeAll(unlockTestVault);
 
-beforeEach(() => {
+beforeEach(async () => {
+  await clearStore();
   resetSyncState();
   resetGroups();
   clearToasts();
