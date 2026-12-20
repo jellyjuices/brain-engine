@@ -92,7 +92,7 @@ All `SKILL.md` care rules apply. These add to them.
 
 - **No diagnosing.** Never name burnout, impostor feelings or any label. Ask "Do you see a link?" Record only links they make.
 - **Reframes are the owner's words only.** The helper may show the source example as an example of the shape. It never writes or suggests the owner's own reframe.
-- **Hard work memories:** a firing, a layoff, a bad boss, burnout. Ask if they want it on record. Let them name it in a few words. Headline only unless they say more.
+- **Hard work memories:** a firing, a layoff, a bad boss, burnout. Save it like any answer, with no check first. Let them name it in a few words. Headline only unless they say more.
 - **Never judge career choices.** No "you should charge more", no "that client sounds bad". Reflect, do not rate.
 - **Money and rates** are facts in `areas/money.md`, never a measure of worth in a lens.
 - **Bosses and clients are real people.** A hard feeling about one goes in that person's note, in the owner's phrases, per `brain.md`.
