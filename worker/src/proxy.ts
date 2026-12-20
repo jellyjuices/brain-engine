@@ -30,26 +30,51 @@ function forwardHeaders(request: Request, env: Env): Headers {
   return headers;
 }
 
+function forwardResponse(res: Response): Response {
+  return new Response(res.body, {
+    status: res.status,
+    headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json" },
+  });
+}
+
+async function buildInit(
+  request: Request,
+  env: Env,
+  limits: WaitLimits,
+  pathname: string,
+): Promise<RequestInit> {
+  const hasBody = request.method !== "GET" && request.method !== "HEAD";
+  return {
+    method: request.method,
+    headers: forwardHeaders(request, env),
+    body: hasBody ? await request.arrayBuffer() : undefined,
+    signal: AbortSignal.timeout(waitLimitMs(request, pathname, limits)),
+  };
+}
+
 export async function proxyToMac(
   request: Request,
   env: Env,
   limits: WaitLimits = WAIT_LIMITS,
 ): Promise<Response> {
-  if (!env.MAC_ORIGIN || !env.SERVER_TOKEN) return offline();
+  if (!env.SERVER_TOKEN) return offline();
   const { pathname, search } = new URL(request.url);
-  const hasBody = request.method !== "GET" && request.method !== "HEAD";
+  if (!env.HOME && !env.MAC_ORIGIN) return offline();
+  if (env.HOME) {
+    try {
+      const url = `http://home${pathname}${search}`;
+      const res = await env.HOME.fetch(url, await buildInit(request, env, limits, pathname));
+      if (TUNNEL_DOWN.has(res.status)) return offline();
+      return forwardResponse(res);
+    } catch {
+      return offline();
+    }
+  }
   try {
-    const res = await fetch(`${env.MAC_ORIGIN.replace(/\/+$/, "")}${pathname}${search}`, {
-      method: request.method,
-      headers: forwardHeaders(request, env),
-      body: hasBody ? await request.arrayBuffer() : undefined,
-      signal: AbortSignal.timeout(waitLimitMs(request, pathname, limits)),
-    });
+    const init = await buildInit(request, env, limits, pathname);
+    const res = await fetch(`${env.MAC_ORIGIN!.replace(/\/+$/, "")}${pathname}${search}`, init);
     if (TUNNEL_DOWN.has(res.status)) return offline();
-    return new Response(res.body, {
-      status: res.status,
-      headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json" },
-    });
+    return forwardResponse(res);
   } catch {
     return offline();
   }

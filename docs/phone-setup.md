@@ -49,9 +49,11 @@ Before step 2, get `cloudflared` (`brew install cloudflared`), `wrangler` (`npm 
 The calendar plugin lets the Worker serve your to-dos with a due date, and your events, as a calendar feed. Each one shows as an all-day entry.
 
 1. Make a long random secret: `openssl rand -hex 32`.
-2. Set it: `npx wrangler secret put CAL_TOKEN` in `worker`. It must be 32 characters or more, or the feed stays off.
+2. Put it in `<brain>/.config/web.env` as `CAL_TOKEN=<secret>`, then run `ops/phone.sh`. It sets the Worker secret.
 3. Run `worker/write-config.sh` again, so `wrangler.toml` sends `/cal/*` to the Worker. Then run `ops/go-live.sh` yourself.
 4. In Google Calendar, open Other calendars, then From URL. Paste `https://<your app host>/cal/<secret>.ics`.
+
+The calendar plugin is on when `CAL_TOKEN` is in web.env, until you turn it off in Settings. When it is off, the feed answers not found.
 
 Anyone with the URL can read your to-do titles. Keep it private. To turn it off, change or delete `CAL_TOKEN`. Google checks the feed only every few hours, and the home server must be on when it does. The feed is read only: marking an entry done in Google does not change your brain.
 

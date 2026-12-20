@@ -19,6 +19,8 @@ import { TodosScreen } from "@/screens/todos/todos.tsx";
 import { BuildScreen } from "@/screens/build/build.tsx";
 import { ResourceScreen } from "@/screens/resource/resource.tsx";
 import { UnsyncedScreen } from "@/screens/unsynced/unsynced.tsx";
+import { TimelineScreen } from "@/screens/timeline/timeline.tsx";
+import { AskScreen } from "@/screens/ask/ask.tsx";
 import { copy } from "@/content/index.ts";
 
 export const SCREENS: Record<ScreenName, { title: string; Component: ComponentType }> = {
@@ -41,4 +43,6 @@ export const SCREENS: Record<ScreenName, { title: string; Component: ComponentTy
   unsynced: { title: copy.sync.unableTitle, Component: UnsyncedScreen },
   care: { title: copy.care.title, Component: CareScreen },
   check: { title: copy.inbox.sortTitle, Component: CheckScreen },
+  timeline: { title: copy.ask.timeline, Component: TimelineScreen },
+  ask: { title: copy.ask.title, Component: AskScreen },
 };

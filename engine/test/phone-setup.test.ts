@@ -245,3 +245,29 @@ test("a duplicate from_path column does not stop the phone setup", () => {
   const out = runOk(s);
   assert.match(out, /from_path column already exists in inbox/);
 });
+
+test("CAL_TOKEN with 32+ characters sets the Worker secret", () => {
+  const s = sandbox();
+  mkdirSync(s.config, { recursive: true });
+  writeFileSync(join(s.config, "web.env"), "CAL_TOKEN=" + "c".repeat(40) + "\n");
+  runOk(s);
+  assert.equal(secret(s, "CAL_TOKEN"), "c".repeat(40));
+  assert.doesNotMatch(calls(s), /c{40}/);
+});
+
+test("CAL_TOKEN shorter than 32 characters does not set the secret", () => {
+  const s = sandbox();
+  mkdirSync(s.config, { recursive: true });
+  writeFileSync(join(s.config, "web.env"), "CAL_TOKEN=short\n");
+  const out = runOk(s);
+  assert.equal(existsSync(join(s.home, ".secrets", "CAL_TOKEN")), false);
+  assert.match(out, /32 characters or more/);
+});
+
+test("no CAL_TOKEN line does not set the secret", () => {
+  const s = sandbox();
+  mkdirSync(s.config, { recursive: true });
+  writeFileSync(join(s.config, "web.env"), "APP_HOST=kept.example.com\n");
+  runOk(s);
+  assert.equal(existsSync(join(s.home, ".secrets", "CAL_TOKEN")), false);
+});

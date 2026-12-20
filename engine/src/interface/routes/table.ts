@@ -1,7 +1,5 @@
-import { calendarFeed } from "../../todos/calendar.ts";
 import { HttpError } from "../server-auth.ts";
 import type { Ctx } from "../server-context.ts";
-import { TextBody } from "../server-send.ts";
 import { addFile, addPerson, addSubject, doneRoute, dropRoute, editNote, editTodoRoute, inboxDrop, moveRoute, reopenRoute, setBirthday, skipRoute, stopRepeatRoute, undoRoute } from "../server-writes.ts";
 import { cardRoute, changesRoute, intakeNext, intakeSave, intakeSkip, intakeStatusRoute, listRoute, notesSince, oneNote, report, todayRoute } from "../server-reads.ts";
 import { newAgentToken, revokeAgent } from "./agent.ts";
@@ -24,7 +22,7 @@ import { groupsRoute, keepGroupRoute, queueGroupsRoute } from "./groups.ts";
 import { declineIdeaRoute, goalIdeasRoute } from "./ideas.ts";
 
 import { getLook, putLook } from "./look.ts";
-import { getPlugins, putPlugin } from "./plugins.ts";
+import { calendarRoute, getPlugins, putPlugin } from "./plugins.ts";
 import { voiceRoute, voiceStatusRoute } from "./voice.ts";
 import { readAudioRoute, saveAudioRoute } from "./journal-audio.ts";
 export type Method = "GET" | "POST" | "PUT" | "DELETE";
@@ -104,7 +102,7 @@ export const ROUTES: Route[] = [
   r("GET", "/api/card", "card", "The subject card for some words.", "Use for all about one person or subject.", cardRoute, HIDDEN),
   r("GET", "/api/changes", "changes", "Every dated line about one subject, newest first, with where each came from.", "Use to see how a subject changed.", changesRoute),
   r("GET", "/api/list", "list", "List notes by type, tag, area or status.", "Use to browse.", listRoute, HIDDEN),
-  r("GET", "/api/cal.ics", "calendar", "The calendar feed.", "Use for dated items as iCalendar text.", (c) => new TextBody(calendarFeed(c.root), "text/calendar; charset=utf-8"), HIDDEN),
+  r("GET", "/api/cal.ics", "calendar", "The calendar feed.", "Use for dated items as iCalendar text.", calendarRoute, HIDDEN),
   r("GET", "/api/reports/", "report", "A report: today, weekly or area/<slug>.", "Use for a Markdown summary.", report, { prefix: true, ...HIDDEN }),
   r("POST", "/api/inbox", "inbox", "The app's add. A to-do waits in the inbox to be sorted, unless it has a date and a reference.", "Prefer add.", appAddRoute, HIDDEN),
   r("POST", "/api/people", "add_person", "Make a Person note.", "Use when someone new comes up.", addPerson, HIDDEN),

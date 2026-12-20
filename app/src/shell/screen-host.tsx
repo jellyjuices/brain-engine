@@ -6,7 +6,7 @@ import { DEFAULT_ROUTE, type Route } from "@/lib/platform/router.ts";
 import { SCREENS } from "./screens.ts";
 import { copy } from "@/content/index.ts";
 
-const PADDED = new Set(["today", "find", "areas", "note"]);
+const PADDED = new Set(["today", "find", "areas", "note", "timeline"]);
 const FLUSH = new Set(["journal"]);
 
 function screenKey(route: Route): string {

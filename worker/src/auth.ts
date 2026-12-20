@@ -6,7 +6,8 @@ export interface Env {
   SESSION_SECRET: string;
   RELAY_TOKEN: string;
   SERVER_TOKEN: string;
-  MAC_ORIGIN: string;
+  MAC_ORIGIN?: string;
+  HOME?: Fetcher;
   NO_PASSWORD?: string;
   CAL_TOKEN?: string;
 }
