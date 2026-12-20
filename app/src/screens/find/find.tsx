@@ -9,6 +9,7 @@ import { rememberSearch } from "@/lib/notes/recent-searches.ts";
 import { fromAsk, fromServerSearch, type RemoteSearch } from "@/lib/notes/server-search.ts";
 import { api } from "@/lib/sync/api.ts";
 import { FindOutcome } from "./find-outcome.tsx";
+import { FindAnswer } from "./find-answer.tsx";
 import { RecentChips } from "./recent-chips.tsx";
 import { copy } from "@/content/index.ts";
 import { isTagSearch } from "@/lib/notes/tag-find.ts";
@@ -80,7 +81,16 @@ export function FindScreen() {
             }}
           />
         ) : (
-          <FindOutcome q={q} notes={notes} state={state} remote={remote} onRetry={retry} />
+          <FindOutcome
+            q={q}
+            notes={notes}
+            state={state}
+            remote={remote}
+            onRetry={retry}
+            generated={
+              readQuestion(q).isQuestion ? <FindAnswer q={q} remote={remote} /> : undefined
+            }
+          />
         )}
       </div>
     </>

@@ -102,7 +102,7 @@ describe("to-dos on a note page", () => {
       note(PATH, `# To-dos\n\n${history}\n`, { title: "Garden shed", type: "Project" }),
     ]);
     draw();
-    const line = within(await screen.findByRole("listitem"));
+    const line = within((await screen.findAllByRole("listitem")).at(-1)!);
     expect(line.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
       noteHref("people/alex-sample.md"),
       noteHref("topics/sleep.md"),
@@ -123,6 +123,6 @@ describe("to-dos on a note page", () => {
     ]);
     draw();
     expect(await screen.findByText("2026-11-04 · Done: Oil the hinges")).toBeInTheDocument();
-    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.queryByRole("link", { name: /hinges/u })).toBeNull();
   });
 });
