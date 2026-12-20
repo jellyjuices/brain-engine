@@ -50,3 +50,8 @@ test("the feed is read only and says offline when the Mac is down", async () => 
   assert.equal((await call(env(), `/cal/${TOKEN}.ics`, { method: "POST" })).status, 405);
   assert.equal((await call(env(), `/cal/${TOKEN}.ics`)).status, 503);
 });
+
+test("the feed URL with the right token is 404 when the Mac returns 404", async () => {
+  stub(() => new Response("Not found", { status: 404 }));
+  assert.equal((await call(env(), `/cal/${TOKEN}.ics`)).status, 404);
+});
