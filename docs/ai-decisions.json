@@ -1564,6 +1564,28 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["starter/.claude/skills/intake/SKILL.md", "engine/src/intake/answer.ts"]
+    },
+    {
+      "id": 133,
+      "date": "2026-12-20",
+      "by": "Claude Fable, lead",
+      "area": "ops",
+      "decision": "ops/setup.sh has an --update mode for after a pull: it installs packages, replaces the agent files, restarts the jobs and asks nothing. It skips brain check, and stops when no brain is set up.",
+      "why": "The owner ran setup to get new agent files and it asked for four keys and the phone app again. The plain run stays the place to add keys.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["ops/setup.sh", "README.md"]
+    },
+    {
+      "id": 134,
+      "date": "2026-12-20",
+      "by": "Owner, written down by Claude Fable, lead",
+      "area": "ops",
+      "decision": "The owner approved: merge staging into main with the setup --update mode, with no full gate.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["ops/setup.sh"]
     }
   ]
 }

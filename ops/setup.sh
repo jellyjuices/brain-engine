@@ -3,9 +3,11 @@ set -euo pipefail
 
 usage() {
   cat <<'TXT'
-Use: setup.sh [--brain PATH] [--no-jobs] [--no-install] [--no-keys] [--force-agent-files] [--dry-run]
+Use: setup.sh [--update] [--brain PATH] [--no-jobs] [--no-install] [--no-keys] [--force-agent-files] [--dry-run]
 
-  --brain PATH          the brain folder (default: BRAIN_HOME, then the one in your config, then ~/brain)
+  --update              after you pull a new engine version: install packages, replace the agent files, restart the
+                        jobs. It asks nothing and keeps your keys and settings. It needs a brain that is set up
+  --brain PATH         the brain folder (default: BRAIN_HOME, then the one in your config, then ~/brain)
   --no-jobs             skip the launchd jobs and the SwiftBar plugin
   --no-install          skip npm install and the app build
   --no-keys             skip the optional keys (outside tool tokens and the Cloudflare token)
@@ -17,7 +19,7 @@ Node, the engine and the brain are. When BRAIN_CONFIG is set, everything goes th
 TXT
 }
 
-DRY=0 JOBS=1 INSTALL=1 KEYS=1 FORCE_AGENT=0 BRAIN_ARG=""
+DRY=0 JOBS=1 INSTALL=1 KEYS=1 FORCE_AGENT=0 UPDATE=0 BRAIN_ARG=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --brain) BRAIN_ARG="${2:?--brain needs a path}"; shift 2 ;;
@@ -25,11 +27,13 @@ while [ $# -gt 0 ]; do
     --no-install) INSTALL=0; shift ;;
     --no-keys) KEYS=0; shift ;;
     --force-agent-files) FORCE_AGENT=1; shift ;;
+    --update) UPDATE=1; FORCE_AGENT=1; shift ;;
     --dry-run) DRY=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) usage; exit 1 ;;
   esac
 done
+[ "$UPDATE" = 0 ] || exec </dev/null
 
 ENGINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 POINTER="${BRAIN_CONFIG:-$HOME/.config/brain}"
@@ -66,6 +70,7 @@ else
   BRAIN_HOME="$(expand_home "$answer")"
 fi
 case "$BRAIN_HOME" in "$ENGINE"|"$ENGINE"/*) stop "The brain folder cannot be inside the engine." ;; esac
+if [ "$UPDATE" = 1 ] && [ ! -f "$BRAIN_HOME/AGENTS.md" ]; then stop "No brain is set up at $BRAIN_HOME yet. Run ops/setup.sh first."; fi
 if [ -n "${BRAIN_CONFIG:-}" ]; then
   CONFIG="$BRAIN_CONFIG"
 elif [ ! -d "$BRAIN_HOME/.config" ] && [ -n "$(ls -A "$POINTER" 2>/dev/null | grep -v -x env || true)" ]; then
@@ -317,6 +322,7 @@ link_swiftbar() {
 first_run() {
   if [ "$DRY" = 1 ]; then would "run brain index and brain check in $BRAIN_HOME"; return; fi
   BRAIN_HOME="$BRAIN_HOME" "$NODE_BIN" --disable-warning=ExperimentalWarning "$ENGINE/engine/bin/brain.ts" index
+  [ "$UPDATE" = 0 ] || return 0
   BRAIN_HOME="$BRAIN_HOME" "$NODE_BIN" --disable-warning=ExperimentalWarning "$ENGINE/engine/bin/brain.ts" check || true
 }
 check_tools
@@ -353,6 +359,9 @@ fi
 echo
 if [ "$DRY" = 1 ]; then
   ok "Dry run finished."
+elif [ "$UPDATE" = 1 ]; then
+  ok "Updated. Nothing was asked, and your keys and settings stay as they are."
+  say "To add a key, voice, a plugin or the phone app, run: ops/setup.sh"
 else
   ok "All set. Type: brain"
   say "Your app: http://127.0.0.1:8787"
