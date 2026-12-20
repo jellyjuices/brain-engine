@@ -1,6 +1,7 @@
 import styles from "./find.module.css";
 import { useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
+import { AskButton } from "@/components/ask-button/ask-button.tsx";
 import { SearchInput } from "@/components/field/search-input.tsx";
 import { SyncStatus } from "@/components/sync-status/sync-status.tsx";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
@@ -56,7 +57,7 @@ export function FindScreen() {
 
   return (
     <>
-      <PageHeader title={copy.nav.find} />
+      <PageHeader title={copy.nav.find} action={<AskButton />} />
       <SearchInput
         inputRef={input}
         placeholder={copy.notes.findPlaceholder}
