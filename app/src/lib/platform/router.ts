@@ -29,6 +29,7 @@ const SCREEN_NAMES = [
   "unsynced",
   "care",
   "check",
+  "timeline",
 ] as const;
 export type ScreenName = (typeof SCREEN_NAMES)[number];
 
