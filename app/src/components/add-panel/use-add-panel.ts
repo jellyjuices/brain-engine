@@ -11,6 +11,7 @@ import { pickSubject, saveJournal, saveNote } from "@/flows/create-flow.ts";
 import { addTodo } from "@/flows/add-flow.ts";
 import { todayIso, type StoredNote } from "@/lib/notes/model.ts";
 import { go } from "@/lib/platform/router.ts";
+import { getNote } from "@/lib/storage/store.ts";
 
 export type Mode = "closed" | "open" | "todo" | "journal" | "note";
 
@@ -56,10 +57,13 @@ export function useAddPanel() {
     if (editing) requestAnimationFrame(() => box.current?.focus());
   }, [editing, restored]);
 
-  useAddRequests((request) => {
+  useAddRequests(async (request) => {
+    const subject = request.about ? await getNote(request.about) : undefined;
+    if (request.about && !subject) return;
     setTarget(request);
+    setAbout(subject ?? null);
     setClosing(false);
-    setMode("todo");
+    setMode(subject ? "note" : "todo");
   });
 
   useEscape(mode !== "closed", () => close());
@@ -67,7 +71,8 @@ export function useAddPanel() {
   function write({ text, tags, date, home, priority, recording }: EditorSaved) {
     if (mode === "todo")
       return addTodo({ text, tags, into: target?.into, from: target?.from, home, priority });
-    if (mode === "note" && about) return saveNote(text, about, date ?? todayIso());
+    if (mode === "note" && about)
+      return saveNote(text, about, date ?? todayIso(), target?.saved?.(about.title));
     return saveJournal({ title: "", text, date: date ?? todayIso() }, recording);
   }
 

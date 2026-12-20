@@ -1,4 +1,6 @@
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon, PlusIcon } from "@phosphor-icons/react";
+import { requestAdd } from "@/components/add-panel/add-request.ts";
+import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { Chip } from "@/components/chip/chip.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { List } from "@/components/list/list.tsx";
@@ -55,7 +57,19 @@ export function TimelineScreen() {
 
   return (
     <>
-      <PageHeader kicker={title} title={copy.ask.timeline} onBack={() => back()}>
+      <PageHeader
+        kicker={title}
+        title={copy.ask.timeline}
+        onBack={() => back()}
+        action={
+          <IconButton
+            icon={PlusIcon}
+            variant="secondary"
+            label={copy.ask.addTo(title)}
+            onClick={() => requestAdd({ about: path, saved: copy.ask.addedTo })}
+          />
+        }
+      >
         {hasLines &&
           (changes.after > 0 ? (
             <Chip variant="accent" label={copy.ask.newCount(changes.after)} />
