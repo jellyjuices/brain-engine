@@ -79,7 +79,7 @@ test("an update replaces a changed agent file, keeps the env and the notes, and 
   assert.equal(readFileSync(join(s.brain, "inbox", "mine.md"), "utf8"), "My note.\n");
   assert.equal(envOf(s), env);
   assert.match(out, /: 0 starter files added, [1-9]\d* agent files replaced/);
-  assert.match(out, /Updated\. Nothing was asked, and your keys and settings stay as they are\./);
+  assert.match(out, /Update complete\. Your notes, keys and settings did not change\./);
   assert.doesNotMatch(out, /Press Enter|\[y\/N\]|All set/);
 });
 
