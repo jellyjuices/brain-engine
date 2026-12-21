@@ -32,20 +32,28 @@ function inChain(value: string, at: number): boolean {
   return /^[@#]/.test(value.slice(start, at));
 }
 
+function tagTrigger(start: number, query: string): Trigger | null {
+  const open = query === "" || (!/\s/.test(query) && isTagWord(query));
+  return open ? { kind: "tag", start, query } : null;
+}
+
+function mentionTrigger(start: number, query: string): Trigger | null {
+  return MENTION_QUERY.test(query) ? { kind: "mention", start, query } : null;
+}
+
+function startsWord(value: string, at: number): boolean {
+  const prev = value[at - 1];
+  return prev === undefined || /\s/.test(prev) || inChain(value, at);
+}
+
 export function findTrigger(value: string, caret: number): Trigger | null {
   for (let i = caret - 1; i >= Math.max(0, caret - REACH); i--) {
     const ch = value[i];
     if (ch === "\n") return null;
     if (ch !== "@" && ch !== "#") continue;
-    const prev = value[i - 1];
-    if (prev !== undefined && !/\s/.test(prev) && !inChain(value, i)) return null;
+    if (!startsWord(value, i)) return null;
     const query = value.slice(i + 1, caret);
-    const kind: TriggerKind = ch === "@" ? "mention" : "tag";
-    if (kind === "tag") {
-      if (query === "" || (!/\s/.test(query) && isTagWord(query))) return { kind, start: i, query };
-      return null;
-    }
-    return MENTION_QUERY.test(query) ? { kind, start: i, query } : null;
+    return ch === "@" ? mentionTrigger(i, query) : tagTrigger(i, query);
   }
   return null;
 }

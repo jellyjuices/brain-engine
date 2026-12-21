@@ -17,10 +17,14 @@ export const WAIT_DAYS: Record<string, number> = {
   identity: 730,
 };
 
+function isBlocked(line: LensLine, lens: string, s: LineState | undefined): boolean {
+  if (s?.settled || line.text.includes(" · hard")) return true;
+  return LONG_LENSES.includes(lens) && (s?.held ?? 0) >= 1;
+}
+
 function isReady(line: LensLine, lens: string, s: LineState | undefined, now: number): boolean {
   const held = s?.held ?? 0;
-  if (s?.settled || line.text.includes(" · hard")) return false;
-  if (LONG_LENSES.includes(lens) && held >= 1) return false;
+  if (isBlocked(line, lens, s)) return false;
   const start = Date.parse(s?.looked ?? line.date);
   return (now - start) / DAY_MS >= WAIT_DAYS[lens] * 2 ** held;
 }
