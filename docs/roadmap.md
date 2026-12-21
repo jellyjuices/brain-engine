@@ -24,7 +24,7 @@ Updated 2026-12-21. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. Sonnet builders (owner, 2026-12-21, this cycle) have P24 on `claude/record-view` (built, in review), E22 on `claude/e22-link-reader` and a second Mocks / Targets round (to-dos under a target) on `claude/u8-target-mock-2`. T5, W3, W7, S6b and all of N7 are on `staging`. Land the rest, run the lean gate on `staging`, then send S7, Y6, P23, E28, E29, E23 to E27 and UP1 to UP3.
+1. Sonnet builders (owner, 2026-12-21, this cycle) have P24 on `claude/record-view` (built, in review) and E22 on `claude/e22-link-reader`. T5, W3, W7, S6b, all of N7 and the Mocks / Targets stories (T0 to T8) are on `staging`. The owner talks the goal flow through in a UX session before U8 gets a scope. Land the rest, run the lean gate on `staging`, then send S7, Y6, P23, E28, E29, E23 to E27 and UP1 to UP3.
 2. The Y3, U2, N6b and N8 mocks with `design-mock`. H (Workers VPC check) unblocks W1.
 3. After that: E16 (never-subject words) on Qwen. E19 (settings out of `me/`) after N7b. X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I, U8 after L. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. U6, goals rethought, last. Then V2.
 
