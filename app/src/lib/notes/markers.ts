@@ -1,10 +1,10 @@
+import { lineWithoutTag, tagSlug, tagsInLine } from "@shared/tags/index.ts";
+
 export interface Edit {
   value: string;
   start: number;
   end: number;
 }
-
-const GAP = /[ \t]/;
 
 function lineRange(value: string, start: number, end: number): [number, number] {
   const last = end > start && value[end - 1] === "\n" ? end - 1 : end;
@@ -33,7 +33,7 @@ export function prefixLines(value: string, start: number, end: number, prefix: s
 }
 
 export function pasteText(value: string, start: number, end: number, pasted: string): Edit {
-  const clean = pasted.replace(/\r\n?/g, "\n").replace(/ /g, " ");
+  const clean = pasted.replace(/\r\n?/g, "\n").replace(/\u00a0/g, " ");
   const at = start + clean.length;
   return { value: value.slice(0, start) + clean + value.slice(end), start: at, end: at };
 }
@@ -46,18 +46,19 @@ export function insertTrigger(value: string, start: number, end: number, char: s
   return { value: before + pad + char + query + value.slice(end), start: at, end: at };
 }
 
-function escaped(text: string) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 export function pullTags(text: string, tags: string[]): { text: string; tags: string[] } {
-  let rest = text;
-  const found: string[] = [];
-  for (const tag of new Set(tags)) {
-    const pattern = new RegExp(`(^|\\s)#${escaped(tag)}(?=\\s|$)`, "g");
-    if (!pattern.test(rest)) continue;
-    found.push(tag);
-    rest = rest.replace(pattern, (_: string, lead: string) => (GAP.test(lead) ? "" : lead));
-  }
-  return { text: rest.trim(), tags: found };
+  const wanted = new Set(tags.map((t) => tagSlug(t)));
+  const found = new Set<string>();
+  const lines = text.split("\n").map((line) =>
+    tagsInLine(line)
+      .filter((t) => wanted.has(t.slug))
+      .reduce((rest, t) => {
+        found.add(t.slug);
+        return lineWithoutTag(rest, t.slug);
+      }, line),
+  );
+  return {
+    text: lines.join("\n").trim(),
+    tags: [...new Set(tags)].filter((t) => found.has(tagSlug(t))),
+  };
 }

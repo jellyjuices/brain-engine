@@ -20,7 +20,12 @@ export function save(c: CliContext): number {
   const facts = parseFacts(flags.fact);
   if (facts.some((f) => !f.into || !f.text))
     return fail('Use: --fact "<note>::<fact>" for a fact about a subject.');
+  const { revisits, held, changed } = flags;
+  if (revisits !== undefined && Boolean(held) === Boolean(changed))
+    return fail("Use: --revisits <line id> with --held or --changed.");
   const reply = saveAnswer(root, lens, text, {
+    revisits,
+    held: revisits === undefined ? undefined : Boolean(held),
     session: flags.session ? Number(flags.session) : undefined,
     quote: flags.quote,
     raw: flags.raw,

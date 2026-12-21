@@ -32,8 +32,8 @@ export async function checkVoiceReady(): Promise<boolean> {
   return ready;
 }
 
-export function sendVoice(wav: Blob): Promise<ApiResult<{ text?: unknown }>> {
-  return api<{ text?: unknown }>("/api/voice", { raw: wav });
+export function sendVoice(wav: Blob, quiet401 = false): Promise<ApiResult<{ text?: unknown }>> {
+  return api<{ text?: unknown }>("/api/voice", { raw: wav, quiet401 });
 }
 
 function sendRecording(clientId: string, recording: Blob): Promise<ApiResult> {

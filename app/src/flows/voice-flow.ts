@@ -14,6 +14,17 @@ export async function startVoice(): Promise<Recording | null> {
   }
 }
 
+export async function liveText(recording: Recording): Promise<string> {
+  try {
+    const piece = await recording.piece();
+    const wav = piece && (await toWav(piece));
+    const said = wav && (await sendVoice(wav, true));
+    return said && said.ok ? spokenText(said.data) : "";
+  } catch {
+    return "";
+  }
+}
+
 async function failed(): Promise<null> {
   toast(copy.voice.failed, { tone: "error" });
   return null;

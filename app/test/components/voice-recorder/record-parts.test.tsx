@@ -20,6 +20,23 @@ describe("RecordArea", () => {
   });
 });
 
+describe("live words", () => {
+  it("show below the wave", () => {
+    render(
+      <RecordArea
+        step="recording"
+        seconds={3}
+        wave={wave}
+        words={[
+          { id: 0, text: "Call" },
+          { id: 1, text: "Mika" },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Call").parentElement?.textContent).toBe("CallMika");
+  });
+});
+
 describe("RecordTools", () => {
   it("calls onPause when Pause is tapped", async () => {
     const user = userEvent.setup();
@@ -32,5 +49,29 @@ describe("RecordTools", () => {
   it("says Continue when paused and has no Done button", () => {
     render(<RecordTools paused onPause={vi.fn()} />);
     expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Continue"]);
+  });
+
+  it("paused: Play and Continue, and Play says Pause while it plays", () => {
+    const { rerender } = render(<RecordTools paused canPlay onPause={vi.fn()} onPlay={vi.fn()} />);
+    const resting = screen.getAllByRole("button").map((button) => button.textContent);
+    rerender(<RecordTools paused canPlay playing onPause={vi.fn()} onPlay={vi.fn()} />);
+    const playing = screen.getAllByRole("button").map((button) => button.textContent);
+    expect([resting, playing]).toEqual([
+      ["Play", "Continue"],
+      ["Pause", "Continue"],
+    ]);
+  });
+
+  it("shows no Play while recording", () => {
+    render(<RecordTools paused={false} canPlay onPause={vi.fn()} onPlay={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: "Play" })).toBeNull();
+  });
+
+  it("calls onPlay when Play is tapped", async () => {
+    const user = userEvent.setup();
+    const onPlay = vi.fn();
+    render(<RecordTools paused canPlay onPause={vi.fn()} onPlay={onPlay} />);
+    await user.click(screen.getByRole("button", { name: "Play" }));
+    expect(onPlay).toHaveBeenCalledOnce();
   });
 });

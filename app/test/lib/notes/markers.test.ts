@@ -52,4 +52,9 @@ describe("pullTags", () => {
       tags: ["money"],
     });
   });
+
+  it("removes a new tag and leaves unknown tags in the text", () => {
+    const result = pullTags("Buy #Beans today #other", ["beans"]);
+    expect(result).toEqual({ text: "Buy today #other", tags: ["beans"] });
+  });
 });

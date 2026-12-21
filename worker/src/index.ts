@@ -1,6 +1,14 @@
 import { hasValidSession, requireRelayToken, type Env } from "./auth.ts";
 import { json, jsonError, withHeaders } from "./headers.ts";
 import { calendarFeed } from "./calendar.ts";
+import {
+  findDevice,
+  missingDatabase,
+  notPaired,
+  pairingRequired,
+  withRenewedKey,
+} from "./devices.ts";
+import { deleteDevice, listDevices, mintCode, pair } from "./pair.ts";
 import { proxyToMac } from "./proxy.ts";
 import { ack, addToInbox, pending } from "./relay.ts";
 import { lock, unlock, unlockStatus } from "./unlock.ts";
@@ -29,7 +37,10 @@ const MAC_ONLY = "/api/agent-token";
 const LOCKED_API: Record<string, Methods> = {
   "/api/lock": { POST: () => lock() },
   "/api/inbox": { POST: (request, env) => addToInbox(env, request) },
+  "/api/devices": { GET: (request, env) => listDevices(env, request) },
 };
+
+const DEVICE_PREFIX = "/api/devices/";
 
 function byMethod(methods: Methods, request: Request, env: Env): Response | Promise<Response> {
   const handler = Object.hasOwn(methods, request.method) ? methods[request.method] : undefined;
@@ -43,15 +54,37 @@ async function relay(request: Request, env: Env, pathname: string): Promise<Resp
   return methods ? byMethod(methods, request, env) : jsonError("Not found", 404);
 }
 
-async function api(request: Request, env: Env, pathname: string): Promise<Response> {
-  if (pathname === "/api/health") return json({ ok: true });
-  if (pathname.toLowerCase().startsWith(MAC_ONLY))
-    return jsonError("Do this on your home server", 403);
+const PAIR_API: Record<string, Methods> = {
+  "/api/pair": { POST: (request, env) => pair(env, request) },
+  "/api/pair/code": { POST: (request, env) => mintCode(env, request) },
+};
+
+async function pairedApi(request: Request, env: Env, pathname: string): Promise<Response> {
   const open = OPEN_API[pathname];
   if (open) return byMethod(open, request, env);
   if (!(await hasValidSession(env, request))) return jsonError("This brain is locked", 401);
   const locked = LOCKED_API[pathname];
-  return locked ? byMethod(locked, request, env) : proxyToMac(request, env);
+  if (locked) return byMethod(locked, request, env);
+  const deviceId = pathname.startsWith(DEVICE_PREFIX) ? pathname.slice(DEVICE_PREFIX.length) : "";
+  if (deviceId && !deviceId.includes("/"))
+    return request.method === "DELETE"
+      ? deleteDevice(env, request, decodeURIComponent(deviceId))
+      : methodNotAllowed();
+  return proxyToMac(request, env);
+}
+
+async function api(request: Request, env: Env, pathname: string): Promise<Response> {
+  if (pathname === "/api/health") return json({ ok: true });
+  if (pathname.toLowerCase().startsWith(MAC_ONLY))
+    return jsonError("Do this on your home server", 403);
+  const open = PAIR_API[pathname];
+  if (open) return byMethod(open, request, env);
+  if (!pairingRequired(env, request)) return pairedApi(request, env, pathname);
+  const noDb = missingDatabase(env);
+  if (noDb) return noDb;
+  const device = await findDevice(env, request);
+  if (!device) return notPaired();
+  return withRenewedKey(await pairedApi(request, env, pathname), device);
 }
 
 async function route(request: Request, env: Env): Promise<Response> {

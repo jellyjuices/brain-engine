@@ -2,6 +2,8 @@ import { quickChoices } from "./due.ts";
 import { referenceText } from "./insert.ts";
 import { isLive, type StoredNote } from "./model.ts";
 import { isPickable, SUBJECT_TYPES } from "./types.ts";
+import { isTagWord, tagSlug } from "@shared/tags/index.ts";
+import { copy } from "@/content/index.ts";
 
 export type TriggerKind = "mention" | "tag";
 
@@ -22,7 +24,6 @@ export interface Suggestion {
 
 const REACH = 40;
 const LIMIT = 6;
-const TAG_QUERY = /^[\w-]*$/;
 const MENTION_QUERY = /^(?! )(?!.* {2})[^\n@#]*$/;
 
 function inChain(value: string, at: number): boolean {
@@ -31,17 +32,28 @@ function inChain(value: string, at: number): boolean {
   return /^[@#]/.test(value.slice(start, at));
 }
 
+function tagTrigger(start: number, query: string): Trigger | null {
+  const open = query === "" || (!/\s/.test(query) && isTagWord(query));
+  return open ? { kind: "tag", start, query } : null;
+}
+
+function mentionTrigger(start: number, query: string): Trigger | null {
+  return MENTION_QUERY.test(query) ? { kind: "mention", start, query } : null;
+}
+
+function startsWord(value: string, at: number): boolean {
+  const prev = value[at - 1];
+  return prev === undefined || /\s/.test(prev) || inChain(value, at);
+}
+
 export function findTrigger(value: string, caret: number): Trigger | null {
   for (let i = caret - 1; i >= Math.max(0, caret - REACH); i--) {
     const ch = value[i];
     if (ch === "\n") return null;
     if (ch !== "@" && ch !== "#") continue;
-    const prev = value[i - 1];
-    if (prev !== undefined && !/\s/.test(prev) && !inChain(value, i)) return null;
+    if (!startsWord(value, i)) return null;
     const query = value.slice(i + 1, caret);
-    const kind: TriggerKind = ch === "@" ? "mention" : "tag";
-    const fits = kind === "tag" ? TAG_QUERY : MENTION_QUERY;
-    return fits.test(query) ? { kind, start: i, query } : null;
+    return ch === "@" ? mentionTrigger(i, query) : tagTrigger(i, query);
   }
   return null;
 }
@@ -98,11 +110,17 @@ export function dateSuggestions(now: string, query = ""): Suggestion[] {
 }
 
 export function tagSuggestions(known: string[], taken: string[], query: string): Suggestion[] {
-  return known
+  const slug = tagSlug(query);
+  const listed: Suggestion[] = known
     .filter((t) => !taken.includes(t) && matches(t, query))
     .sort(startsFirst(query))
     .slice(0, LIMIT)
     .map((t) => ({ key: `tag:${t}`, kind: "tag", title: `#${t}`, value: t }));
+  const exists = [...known, ...taken].some((t) => tagSlug(t) === slug);
+  if (listed.length > 0 || query === "" || !isTagWord(query) || exists) return listed;
+  return [
+    { key: `tag:${slug}`, kind: "tag", title: `#${slug}`, sub: copy.common.add, value: slug },
+  ];
 }
 
 export function replaceTrigger(value: string, trigger: Trigger, caret: number, text: string) {

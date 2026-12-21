@@ -1612,6 +1612,92 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["engine/src/reports/names.ts", "docs/intent/helpers.md"]
+    },
+    {
+      "id": 137,
+      "date": "2026-12-21",
+      "by": "Owner, written down by Claude, project-cycle lead",
+      "area": "voice-audio",
+      "decision": "The owner approved: the recording view hides the text box, shows Play and Continue (circle icon) when paused, shows live words below the wave through whisper.cpp in short pieces, shows the recording as a player after Done, and Save sends the text through the normal journal add. This reverses 'no live words' of 2026-12-14. This cycle's Claude builders run on Sonnet.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/design/voice-spec.md", "docs/roadmap/polish.md", "docs/roadmap.md"]
+    },
+    {
+      "id": 138,
+      "date": "2026-12-21",
+      "by": "Sonnet builder, n7a; logged by the lead",
+      "area": "N",
+      "decision": "A look back is saved with brain intake save --revisits <line id> --held|--changed. The line id is the first 8 hex of the sha1 of the lens line. The new line ends with ' · revisits <id> · held|changed'. The look-back state (last looked at, times held, settled at 2 holds) lives in the hidden file .brain/look-back.json.",
+      "why": "The n7a brief asked for it; the state stays out of the notes.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/intake/look-back.ts", "engine/src/intake/lens-answers.ts"]
+    },
+    {
+      "id": 139,
+      "date": "2026-12-21",
+      "by": "Sonnet builder, W7; logged by the lead",
+      "area": "W",
+      "decision": "Worker device keys: D1 tables devices(id, key_hash, name, created_at, last_seen, revoked_at) and pair_codes(code_hash, created_at, expires_at), in worker/migrations/0001_devices.sql and worker/schema.sql. Routes POST /api/pair, POST /api/pair/code, GET /api/devices, DELETE /api/devices/:id. The key is 64 hex in the cookie brain_device, stored as a SHA-256 hash. A code is 8 characters, lives 10 minutes and works once. Delete is soft (revoked_at). The check runs only when the Worker var PAIRING is 1. The lead turned PAIRING off in wrangler.example.toml, so a deploy does not lock every device out before the app has its pairing screen (W8).",
+      "why": "The spec asks for the check; with it on by default the next deploy would answer 401 to every device, and no screen can pair yet.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "worker/src/devices.ts",
+        "worker/src/pair.ts",
+        "worker/src/index.ts",
+        "worker/wrangler.example.toml"
+      ]
+    },
+    {
+      "id": 140,
+      "date": "2026-12-21",
+      "by": "Sonnet builder, W3; logged by the lead",
+      "area": "W",
+      "decision": "write-config.sh writes workers_dev = true always, the custom domain route only when APP_HOST is set, and the HOME VPC binding only when VPC_SERVICE_ID is set. MAC_HOST is optional when VPC_SERVICE_ID is set. The template marks optional lines with a #@NAME prefix. New worker/src/home.ts holds the one fetch to the home server, used by the proxy and the calendar feed. For an owner with a domain, the next deploy also opens the workers.dev address.",
+      "why": "The no-domain spec asks for it; one helper stops the HOME or MAC_ORIGIN choice from being copied.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["worker/write-config.sh", "worker/wrangler.example.toml", "worker/src/home.ts"]
+    },
+    {
+      "id": 141,
+      "date": "2026-12-21",
+      "by": "Sonnet builder, P24; logged by the lead",
+      "area": "voice-audio",
+      "decision": "Live words use a second MediaRecorder on the same mic stream, restarted every 4 seconds, so each piece is a whole file that whisper.cpp can read. The main recorder now asks for mono Opus at 16 kbit/s as decision 110 says; before today it asked for no options, so a kept file can be smaller from now on. A 401 on a live piece does not lock the app. VoiceChip is deleted; a RecordedPlayer built on the audio player takes its place.",
+      "why": "A later chunk of one recorder has no header, so whisper cannot read it alone. The review found the missing recorder options.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "app/src/lib/platform/recorder.ts",
+        "app/src/components/add-panel/use-live-words.ts",
+        "app/src/components/audio-player/audio-player.tsx"
+      ]
+    },
+    {
+      "id": 142,
+      "date": "2026-12-21",
+      "by": "Claude, project-cycle lead",
+      "area": "process",
+      "decision": "Builder worktrees that share node_modules by a symlink also share the Vite cache. Two app test runs at once then fail to load @phosphor-icons_react.js. A brief for an app step now says: when a test file fails to load a module from .vite, run that file again alone before you call it a fail.",
+      "why": "Two builders hit it on 2026-12-21 and it looked like a broken test.",
+      "rank": "low",
+      "told_owner": false,
+      "links": [".claude/CLAUDE.md"]
+    },
+    {
+      "id": 143,
+      "date": "2026-12-21",
+      "by": "Owner, written down by Claude lead (project-cycle)",
+      "area": "process",
+      "decision": "The owner approved the merge of staging into main as version 0.153.0 (P24, T5, E22, S6b, S7, W3, W7, N7, Mocks/Targets), and the delete of the dead branches jelly/q6b-timeline-screen, jelly/q6c-timeline-links and jelly/q9c-find-answer. The owner set the targets mocks and ways aside: the goal spec starts from the problem, in the owner's own UX chat.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", "docs/design/target-vs-todo.md"]
     }
   ]
 }

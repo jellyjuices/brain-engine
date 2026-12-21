@@ -92,12 +92,17 @@ export async function guessItem(root: string, item: PendingItem, embedder: Embed
 
 export const phoneMark = (id: string) => `(phone ${id})`;
 
+function defaultWhen(item: PendingItem, text: string): When {
+  const dated = !item.kind && inlineParts(text).due;
+  return item.kind === "todo" || dated ? { kind: "date" } : { kind: "note" };
+}
+
 function whenOfItem(item: PendingItem): { w: When; text: string } {
   const explicit = item.when ? whenFrom(item.when) : undefined;
   if (item.kind === "fact" || item.kind === "feeling") return { w: { kind: "note" }, text: item.text.trim() };
   if (explicit) return { w: explicit, text: item.text.trim() };
   const { when, text } = splitPrefix(item.text);
-  return { w: when ?? (item.kind === "todo" ? { kind: "date" } : { kind: "note" }), text };
+  return { w: when ?? defaultWhen(item, text), text };
 }
 
 function fileOnNote(root: string, notes: Note[], target: Note, item: PendingItem, picked: { with: string[]; re: string[] }, check: boolean): void {

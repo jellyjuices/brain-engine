@@ -11,6 +11,7 @@ export interface AddInputProps {
   words?: { label: string; hint: string };
   hint?: string;
   full?: boolean;
+  hidden?: boolean;
   onInput: (e: FormEvent) => void;
   onPaste: (e: ClipboardEvent) => void;
   onSelect: () => void;
@@ -31,6 +32,7 @@ export function AddInput({
   words = inputWords(kind, about),
   hint = words.hint,
   full = false,
+  hidden = false,
   onInput,
   onPaste,
   onSelect,
@@ -44,6 +46,7 @@ export function AddInput({
         variant === "primary" && kind !== "todo" && styles.addInputJournal,
         full && styles.isFull,
       )}
+      hidden={hidden}
       role="textbox"
       tabIndex={0}
       aria-multiline="true"

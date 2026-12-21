@@ -41,12 +41,16 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-async function openRun(known: StoredNote[] = [cycling, garage]) {
+const dated = { path: "inbox/2026-11-25-0930-a.md", text: "2026-12-20: Hang @Garage shelf" };
+const mention = { path: "inbox/2026-11-25-0931-b.md", text: "Hang @Garage shelf" };
+const dateOnly = { path: "inbox/2026-11-25-0932-c.md", text: "2026-12-20: Hang a shelf" };
+
+async function openRun(known: StoredNote[] = [cycling, garage], list = rows) {
   await putNotes(known);
   const user = userEvent.setup({ delay: null });
   let closed = false;
   await act(async () => {
-    void sortRunSheet(rows, known, subjects, actions).then(() => {
+    void sortRunSheet(list, known, subjects, actions).then(() => {
       closed = true;
     });
   });
@@ -173,5 +177,37 @@ describe("sort run sheet", () => {
     expect(screen.queryByRole("status")).toBeNull();
     expect(actions.sortToGuess).toHaveBeenCalledTimes(1);
     expect(actions.remove).toHaveBeenCalledWith(rows[2]);
+  });
+
+  it("sorts a row with a date and a mention at once, then shows the next row", async () => {
+    await openRun([cycling, garage], [dated, ...rows]);
+
+    await waitFor(() =>
+      expect(actions.sortToGuess).toHaveBeenCalledWith(dated, garage, "2026-12-20"),
+    );
+    expect(await screen.findByText("Wax the old frame")).toBeInTheDocument();
+  });
+
+  it("shows the date step first for a row with only a mention", async () => {
+    await openRun([cycling, garage], [mention, ...rows]);
+
+    expect(await screen.findByText(copy.sort.pickDate)).toBeInTheDocument();
+    expect(actions.sortToGuess).not.toHaveBeenCalled();
+  });
+
+  it("goes back from that date step to the subject picker", async () => {
+    const { user } = await openRun([cycling, garage], [mention, ...rows]);
+    await tap(user, copy.common.back);
+
+    expect(screen.getByText(copy.sort.pickSubject)).toBeInTheDocument();
+  });
+
+  it("skips the date step for a row with only a date, after the subject is chosen", async () => {
+    const { user } = await openRun([cycling, garage], [dateOnly, ...rows]);
+    await tap(user, copy.sort.pickSubject);
+    await tap(user, /Garage/);
+
+    expect(actions.pick).toHaveBeenCalledWith(dateOnly, { note: garage }, "2026-12-20");
+    expect(screen.getByText("Wax the old frame")).toBeInTheDocument();
   });
 });

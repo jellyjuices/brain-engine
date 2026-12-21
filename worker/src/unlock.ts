@@ -7,7 +7,7 @@ import {
   isPasswordOff,
   isSessionConfigured,
   safeEqual,
-  waitBeforeTry,
+  tooManyTries,
   type Env,
 } from "./auth.ts";
 import { json, jsonError } from "./headers.ts";
@@ -21,9 +21,8 @@ export async function unlock(env: Env, request: Request): Promise<Response> {
   if (!isSessionConfigured(env))
     return jsonError("The app password is not configured: set PASSWORD and SESSION_SECRET", 503);
   const key = clientKey(request);
-  const wait = await waitBeforeTry(env, key);
-  if (wait > 0)
-    return jsonError("Too many attempts. Try again later", 429, { "Retry-After": String(wait) });
+  const tooMany = await tooManyTries(env, key);
+  if (tooMany) return tooMany;
 
   const body = (await request.json().catch(() => ({}))) as { password?: unknown };
   if (typeof body.password !== "string" || !(await safeEqual(body.password, env.PASSWORD)))

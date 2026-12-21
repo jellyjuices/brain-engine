@@ -1,5 +1,6 @@
 import { safeEqual, type Env } from "./auth.ts";
 import { jsonError } from "./headers.ts";
+import { fetchFromHome, homeConfigured } from "./home.ts";
 
 const TIMEOUT_MS = 8000;
 const FEED_PATH = /^\/cal\/([A-Za-z0-9_-]{32,})\.ics$/;
@@ -16,9 +17,10 @@ export async function calendarFeed(request: Request, env: Env): Promise<Response
   const token = env.CAL_TOKEN ?? "";
   if (!match || token.length < MIN_TOKEN_LENGTH || !(await safeEqual(match[1]!, token)))
     return notFound();
-  if (!env.MAC_ORIGIN || !env.SERVER_TOKEN) return jsonError("Your home server is offline", 503);
+  if (!homeConfigured(env) || !env.SERVER_TOKEN)
+    return jsonError("Your home server is offline", 503);
   try {
-    const res = await fetch(`${env.MAC_ORIGIN.replace(/\/+$/, "")}/api/cal.ics`, {
+    const res = await fetchFromHome(env, "/api/cal.ics", {
       headers: { Accept: "text/calendar", Authorization: `Bearer ${env.SERVER_TOKEN}` },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
