@@ -5,6 +5,7 @@ import { summary } from "../core/notes.ts";
 import { setLensPrivacy, setTrack } from "../intake/lenses.ts";
 import { markStage as markStageScoped, workScoped } from "../intake/scoped.ts";
 import { lookBackAllowed, relatedLines } from "../intake/look-back-related.ts";
+import { lookBackList } from "../intake/look-back-yearly.ts";
 import { redact } from "../intake/redact.ts";
 import { intakeStatus, intakeStatusMarkdown } from "../intake/intake-status.ts";
 import { addSubjectFact, setRole } from "../intake/subjects.ts";
@@ -156,10 +157,16 @@ function related(c: CliContext): number {
   return 0;
 }
 
+function lookBack(c: CliContext): number {
+  const result = lookBackList(c.root);
+  c.report(result, `${plural(result.threads.length, "look-back thread")}, ${plural(result.lines.length, "old line")}.`);
+  return 0;
+}
+
 function dump(c: CliContext): number {
   if (c.args[0] || process.stdin.isTTY)
     return fail(
-      "Use: brain intake <status|stage|save|ask|related|subject|fact|role|todo|end|redact|privacy|done|track>, or pipe text in: one line is one note.",
+      "Use: brain intake <status|stage|save|ask|related|look-back|subject|fact|role|todo|end|redact|privacy|done|track>, or pipe text in: one line is one note.",
     );
   const notes = brainDump(c.root, readFileSync(0, "utf8"), {
     single: c.flags.single,
@@ -175,6 +182,7 @@ const INTAKE: Record<string, Handler> = {
   save,
   ask,
   related,
+  "look-back": lookBack,
   subject,
   fact,
   role,
