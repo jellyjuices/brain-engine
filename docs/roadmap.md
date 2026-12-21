@@ -1,12 +1,12 @@
 # Roadmap
 
-Updated 2026-12-20. The map of what is left to build. Each track has one file in [roadmap/](roadmap/) with its "Done when" checks and its steps. Open a track file only when you work on that track. The intent for every part is in [intent/](intent/README.md). When the roadmap and the intent disagree, the intent wins.
+Updated 2026-12-21. The map of what is left to build. Each track has one file in [roadmap/](roadmap/) with its "Done when" checks and its steps. Open a track file only when you work on that track. The intent for every part is in [intent/](intent/README.md). When the roadmap and the intent disagree, the intent wins.
 
 ## Tracks
 
 | Track                                        | Goal                                                                                                                            | Open steps                | State                                                                                        |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------- |
-| [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P5, P22, P23              | P5 waits on E, P22 on D. P23 ready                                                           |
+| [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P5, P22, P23, P24         | P5 waits on E, P22 on D. P23 ready. P24 on `claude/record-view` (Sonnet)                     |
 | [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5, S6b, S7               | S7 failed to start on Qwen, after E22. S6b after T5. S5 waits on F                           |
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4, T5                    | T5 failed on Qwen (types), work on `jelly/t5-hash-makes-tag`. T4 waits on C                  |
 | [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E11, E16, E19, E22 to E29 | E22 after T5. E23 to E27 after it. E28, E29 need a brief. E11 waits on U6                    |
@@ -24,27 +24,27 @@ Updated 2026-12-20. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. Build the steps that Qwen did not finish, in two chains: T5, E22, S7, and `n7a`, `n7c`, `n7b`. Their briefs are ready. A failed Qwen step goes to Claude on Opus, or to a larger thinking Qwen overnight (owner, 2026-12-17). Then send S6b (it shares `capture/pull.ts` with T5), W3, W7 and Y6, and write briefs for P23, E28, E29, E23 to E27 and UP1 to UP3. A Claude builder runs on Opus.
+1. Sonnet builders (owner, 2026-12-21, this cycle) have T5 on `jelly/t5-hash-makes-tag`, `n7a` on `jelly/n7a-look-back-save`, W7 on `claude/w7-device-keys`, P24 on `claude/record-view` and the U8 mock (way A) on `claude/u8-target-mock`. Land them, then send the chains E22, S7 and `n7c`, `n7b`, then S6b (it shares `capture/pull.ts` with T5), W3, Y6, P23, E28, E29, E23 to E27 and UP1 to UP3.
 2. The Y3, U2, N6b and N8 mocks with `design-mock`. H (Workers VPC check) unblocks W1.
 3. After that: E16 (never-subject words) on Qwen. E19 (settings out of `me/`) after N7b. X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I, U8 after L. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. U6, goals rethought, last. Then V2.
 
 ## For the owner
 
-| #   | Task or choice                                                                                                                                                                                        | Unblocks   |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| A   | Local model setup: another agent builds it. When it is done, give the harness and model details                                                                                                       | R4, R3c    |
-| C   | Old tags (frontmatter `tags:`): read them as tags, or rewrite them once with `brain migrate`                                                                                                          | T4         |
-| D   | Say where a note can go when it moves                                                                                                                                                                 | P22        |
-| E   | List what looks off on a small screen                                                                                                                                                                 | P5         |
-| F   | Run the hit-rate check on the real brain                                                                                                                                                              | S5         |
-| G   | Say go for the tunnel check from outside                                                                                                                                                              | R1         |
-| J   | Review [lab.html](design/brand/lab.html) and [setup-helper.html](design/brand/setup-helper.html): the shape sets and softness, the five looks, the setup helper, and yes or no to 3 new font packages | L6 to L10b |
-| K   | Run the door setup script, then connect one AI app to the door                                                                                                                                        | M4, M5     |
-| P   | Sign in to Figma, Slack and Google with OAuth 2, once the X12 sign-in is built                                                                                                                        | X12        |
-| I   | Pick one editor way: read [editor-audit.md](design/editor-audit.md), then the stories in Mocks / Editor pages (E1 one editor page, E2 one edit sheet, E3 edit in place). Agent pick: E1               | U7         |
-| L   | Pick one way for targets: read [target-vs-todo.md](design/target-vs-todo.md). Agent pick: 1, a target is a rung on a ladder with its own look                                                         | U8         |
-| H   | Say go for a test Worker and a Workers VPC service on your Cloudflare account. Nothing live changes                                                                                                   | W1         |
-| O   | After W4: run the new setup and deploy, check the app and voice from outside, then delete the home server's public DNS name                                                                           | W done     |
+| #   | Task or choice                                                                                                                                                                                            | Unblocks   |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| A   | Local model setup: another agent builds it. When it is done, give the harness and model details                                                                                                           | R4, R3c    |
+| C   | Old tags (frontmatter `tags:`): read them as tags, or rewrite them once with `brain migrate`                                                                                                              | T4         |
+| D   | Say where a note can go when it moves                                                                                                                                                                     | P22        |
+| E   | List what looks off on a small screen                                                                                                                                                                     | P5         |
+| F   | Run the hit-rate check on the real brain                                                                                                                                                                  | S5         |
+| G   | Say go for the tunnel check from outside                                                                                                                                                                  | R1         |
+| J   | Review [lab.html](design/brand/lab.html) and [setup-helper.html](design/brand/setup-helper.html): the shape sets and softness, the five looks, the setup helper, and yes or no to 3 new font packages     | L6 to L10b |
+| K   | Run the door setup script, then connect one AI app to the door                                                                                                                                            | M4, M5     |
+| P   | Sign in to Figma, Slack and Google with OAuth 2, once the X12 sign-in is built                                                                                                                            | X12        |
+| I   | Pick one editor way: read [editor-audit.md](design/editor-audit.md), then the stories in Mocks / Editor pages (E1 one editor page, E2 one edit sheet, E3 edit in place). Agent pick: E1                   | U7         |
+| L   | Pick one way for targets: read [target-vs-todo.md](design/target-vs-todo.md). Agent pick: A, a target is a rung on a ladder with its own look. A mock of way A is in the works on `claude/u8-target-mock` | U8         |
+| H   | Say go for a test Worker and a Workers VPC service on your Cloudflare account. Nothing live changes                                                                                                       | W1         |
+| O   | After W4: run the new setup and deploy, check the app and voice from outside, then delete the home server's public DNS name                                                                               | W done     |
 
 ## V2
 

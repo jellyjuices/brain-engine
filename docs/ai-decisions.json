@@ -1612,6 +1612,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["engine/src/reports/names.ts", "docs/intent/helpers.md"]
+    },
+    {
+      "id": 137,
+      "date": "2026-12-21",
+      "by": "Owner, written down by Claude, project-cycle lead",
+      "area": "voice-audio",
+      "decision": "The owner approved: the recording view hides the text box, shows Play and Continue (circle icon) when paused, shows live words below the wave through whisper.cpp in short pieces, shows the recording as a player after Done, and Save sends the text through the normal journal add. This reverses 'no live words' of 2026-12-14. This cycle's Claude builders run on Sonnet.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/design/voice-spec.md", "docs/roadmap/polish.md", "docs/roadmap.md"]
     }
   ]
 }
