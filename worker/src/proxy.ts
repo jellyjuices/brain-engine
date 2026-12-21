@@ -1,5 +1,6 @@
 import type { Env } from "./auth.ts";
 import { json } from "./headers.ts";
+import { fetchFromHome, homeConfigured } from "./home.ts";
 
 export interface WaitLimits {
   readonly homeServerMs: number;
@@ -59,20 +60,10 @@ export async function proxyToMac(
 ): Promise<Response> {
   if (!env.SERVER_TOKEN) return offline();
   const { pathname, search } = new URL(request.url);
-  if (!env.HOME && !env.MAC_ORIGIN) return offline();
-  if (env.HOME) {
-    try {
-      const url = `http://home${pathname}${search}`;
-      const res = await env.HOME.fetch(url, await buildInit(request, env, limits, pathname));
-      if (TUNNEL_DOWN.has(res.status)) return offline();
-      return forwardResponse(res);
-    } catch {
-      return offline();
-    }
-  }
+  if (!homeConfigured(env)) return offline();
   try {
     const init = await buildInit(request, env, limits, pathname);
-    const res = await fetch(`${env.MAC_ORIGIN!.replace(/\/+$/, "")}${pathname}${search}`, init);
+    const res = await fetchFromHome(env, `${pathname}${search}`, init);
     if (TUNNEL_DOWN.has(res.status)) return offline();
     return forwardResponse(res);
   } catch {
