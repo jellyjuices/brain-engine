@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { writeAtomic } from "../core/files.ts";
+import { today } from "../core/notes.ts";
 
 export function lineId(line: string): string {
   const hash = createHash("sha1").update(line.trim()).digest("hex");
@@ -68,22 +69,14 @@ export function readLookBack(root: string): LookBack {
 }
 
 export function recordLook(root: string, id: string, held: boolean): LineState {
-  const today = process.env.BRAIN_TODAY ?? new Date().toISOString().slice(0, 10);
+  const day = today();
   const full = join(root, ".brain", "look-back.json");
-  if (!existsSync(full)) {
-    mkdirSync(join(root, ".brain"), { recursive: true });
-  }
+  mkdirSync(join(root, ".brain"), { recursive: true });
   const lb = readLookBack(root);
-  const state: LineState = held
-    ? { looked: today, held: (lb.lines[id]?.held ?? 0) + 1, settled: false }
-    : { looked: today, held: 0, settled: false };
-  if (state.held >= 2) {
-    state.settled = true;
-  }
+  const count = held ? (lb.lines[id]?.held ?? 0) + 1 : 0;
+  const state: LineState = { looked: day, held: count, settled: count >= 2 };
   lb.lines[id] = state;
-  if (!lb.sessions.includes(today)) {
-    lb.sessions.push(today);
-  }
+  if (!lb.sessions.includes(day)) lb.sessions.push(day);
   writeAtomic(full, JSON.stringify(lb, null, 2));
   return state;
 }
