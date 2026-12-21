@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { openSheet, type Finish } from "@/components/sheet/open-sheet.tsx";
+import { captureText } from "@shared/line/index.ts";
+import { useNotes } from "@/hooks/use-notes.ts";
+import { knownInLine } from "@/lib/notes/known-in-line.ts";
 import { todayIso, type StoredNote } from "@/lib/notes/model.ts";
 import { InboxDoneStep } from "./inbox-done-step.tsx";
 import { InboxSubjectStep } from "./inbox-subject-step.tsx";
@@ -30,8 +33,16 @@ function InboxSheet({ item, start, finish }: InboxSheetProps) {
   const [step, setStep] = useState<InboxStep>(start);
   const [into, setInto] = useState("");
   const [happened, setHappened] = useState<string | null>(null);
+  const notes = useNotes() ?? [];
+  const known = knownInLine(notes, captureText(item.body), item.path, todayIso());
   function show(next: InboxStep) {
     if (next === "menu") setHappened(null);
+    if (next === "about" && known.into && step === "menu") {
+      if (known.when) return finish({ kind: "sort", into: known.into, when: known.when });
+      setInto(known.into);
+      return setStep("when");
+    }
+    if (next === "about" && known.into && step === "when") return setStep("menu");
     setStep(next);
   }
   const props = { item, finish, show };
@@ -40,6 +51,14 @@ function InboxSheet({ item, start, finish }: InboxSheetProps) {
       <InboxDoneStep
         {...props}
         onDone={(said) => {
+          if (known.into)
+            return finish({
+              kind: "sort",
+              into: known.into,
+              when: "today",
+              done: true,
+              happened: said,
+            });
           setHappened(said);
           setStep("about");
         }}
@@ -52,6 +71,7 @@ function InboxSheet({ item, start, finish }: InboxSheetProps) {
         onPick={(path) => {
           if (happened !== null)
             return finish({ kind: "sort", into: path, when: "today", done: true, happened });
+          if (known.when) return finish({ kind: "sort", into: path, when: known.when });
           setInto(path);
           setStep("when");
         }}
