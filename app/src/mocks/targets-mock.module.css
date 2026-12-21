@@ -194,3 +194,62 @@
   margin: 0;
   color: var(--text-secondary);
 }
+
+.group {
+  display: grid;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-body-lg);
+  text-align: start;
+  cursor: pointer;
+}
+
+.count {
+  flex: none;
+  font-size: var(--font-size-body-sm);
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.todos {
+  margin-inline-start: 0.6875rem;
+  padding-inline-start: var(--space-md);
+  border-inline-start: 0.125rem solid var(--border-primary);
+}
+
+.addRow {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm) 0 var(--space-md);
+}
+
+.addButtons {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.landing {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-sm);
+}
+
+.add > .landing {
+  padding-top: var(--space-xs);
+}
+
+.line {
+  margin: 0;
+  padding-inline: var(--space-lg);
+  color: var(--text-primary);
+  font-size: var(--font-size-body-md);
+}
