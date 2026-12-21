@@ -12,6 +12,15 @@ import { useSound, type Sound } from "./use-sound.ts";
 const SHAPE = stillWave(0.9, 400);
 const HEIGHT = "2.5rem";
 
+function progress(at: number, heard: number, known?: number) {
+  const duration = Number.isFinite(heard) && heard > 0 ? heard : known;
+  if (duration === undefined || duration <= 0) return { played: 0, time: clock(Math.floor(at)) };
+  return {
+    played: Math.min(100, (at / duration) * 100),
+    time: clock(Math.ceil(Math.max(0, duration - at))),
+  };
+}
+
 function Player({
   sound,
   known,
@@ -22,10 +31,7 @@ function Player({
   onRemove?: () => void;
 }) {
   const { audio, playing, at } = sound;
-  const duration = Number.isFinite(sound.duration) && sound.duration > 0 ? sound.duration : known;
-  const hasLength = duration !== undefined && duration > 0;
-  const played = hasLength ? Math.min(100, (at / duration) * 100) : 0;
-  const time = clock(hasLength ? Math.ceil(Math.max(0, duration - at)) : Math.floor(at));
+  const { played, time } = progress(at, sound.duration, known);
 
   function toggle() {
     if (playing) audio.pause();

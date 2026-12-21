@@ -3,7 +3,7 @@ import { liveText } from "@/flows/voice-flow.ts";
 import type { Recording } from "@/lib/platform/recorder.ts";
 
 const PIECE_MS = 4000;
-const GONE_MS = 4200;
+export const LIVE_MS = 4200;
 
 export type LiveWord = { id: number; text: string };
 
@@ -30,7 +30,7 @@ export function useLiveWords(recording: RefObject<Recording | null>, hearing: bo
       const timer = setTimeout(() => {
         timers.delete(timer);
         setWords((list) => list.filter((word) => !ids.has(word.id)));
-      }, GONE_MS);
+      }, LIVE_MS);
       timers.add(timer);
     }
 

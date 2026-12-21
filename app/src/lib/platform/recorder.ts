@@ -5,7 +5,7 @@ export interface Recording {
   level: () => number;
   swing: () => number;
   piece: () => Promise<Blob | null>;
-  sofar?: () => Promise<Blob>;
+  sofar?: () => Promise<Blob | null>;
   type: string;
 }
 
@@ -14,8 +14,17 @@ interface Piece {
   chunks: Blob[];
 }
 
+const KINDS = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"];
+const BITS_PER_SECOND = 16000;
+const SO_FAR_MS = 1000;
+
+function recorderOptions(): MediaRecorderOptions {
+  const supported = KINDS.find((kind) => MediaRecorder.isTypeSupported?.(kind));
+  return { ...(supported && { mimeType: supported }), audioBitsPerSecond: BITS_PER_SECOND };
+}
+
 function startPiece(stream: MediaStream): Piece {
-  const recorder = new MediaRecorder(stream);
+  const recorder = new MediaRecorder(stream, recorderOptions());
   const chunks: Blob[] = [];
   recorder.addEventListener("dataavailable", (e) => chunks.push(e.data));
   recorder.start();
@@ -38,8 +47,8 @@ export function canRecord(): boolean {
 }
 
 export async function startRecording(): Promise<Recording> {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const recorder = new MediaRecorder(stream);
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
+  const recorder = new MediaRecorder(stream, recorderOptions());
   const chunks: Blob[] = [];
   recorder.addEventListener("dataavailable", (e) => chunks.push(e.data));
   recorder.start();
@@ -86,13 +95,17 @@ export async function startRecording(): Promise<Recording> {
     current = startPiece(stream);
     return endPiece(old);
   }
-  function sofar(): Promise<Blob> {
+  function sofar(): Promise<Blob | null> {
     return new Promise((resolve) => {
-      recorder.addEventListener(
-        "dataavailable",
-        () => resolve(new Blob(chunks, { type: recorder.mimeType })),
-        { once: true },
-      );
+      function answer() {
+        clearTimeout(giveUp);
+        resolve(new Blob(chunks, { type: recorder.mimeType }));
+      }
+      const giveUp = setTimeout(() => {
+        recorder.removeEventListener("dataavailable", answer);
+        resolve(null);
+      }, SO_FAR_MS);
+      recorder.addEventListener("dataavailable", answer, { once: true });
       recorder.requestData();
     });
   }

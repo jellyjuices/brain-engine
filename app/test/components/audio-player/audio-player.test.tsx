@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AudioPlayer } from "@/components/audio-player/audio-player.tsx";
+import { AudioPlayer, RecordedPlayer } from "@/components/audio-player/audio-player.tsx";
 import { copy } from "@/content/index.ts";
 import { reply } from "../../shell/shell-setup.tsx";
 
@@ -171,5 +171,43 @@ describe("AudioPlayer", () => {
     await waitFor(() => expect(read).toHaveBeenCalled());
     await act(async () => {});
     expect(sound.createUrl).not.toHaveBeenCalled();
+  });
+});
+
+describe("RecordedPlayer", () => {
+  const take = new Blob(["webm opus bytes"], { type: "audio/webm" });
+
+  it("counts down from the length it was given when the file has none", async () => {
+    const { container } = render(<RecordedPlayer audio={take} seconds={74} onRemove={vi.fn()} />);
+    const player = await screen.findByRole("region", { name: copy.voice.recordingOf("1:14") });
+    expect([player.textContent, playedPart(container)]).toEqual(["1:14", "0%"]);
+  });
+
+  it("shows the part played against the given length", async () => {
+    const { container } = render(<RecordedPlayer audio={take} seconds={80} onRemove={vi.fn()} />);
+    await userEvent.setup().click(await screen.findByRole("button", PLAY));
+    report(sound.play.mock.contexts[0] as HTMLMediaElement, {
+      currentTime: 20,
+      duration: Infinity,
+    });
+    expect([
+      screen.getByRole("region", { name: copy.voice.recordingOf("1:00") }) !== null,
+      playedPart(container),
+    ]).toEqual([true, "25%"]);
+  });
+
+  it("calls onRemove from the delete button", async () => {
+    const onRemove = vi.fn();
+    render(<RecordedPlayer audio={take} seconds={5} onRemove={onRemove} />);
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("button", { name: copy.voice.removeAudio }));
+    expect(onRemove).toHaveBeenCalledOnce();
+  });
+
+  it("has no delete button when it is only a player", async () => {
+    render(<AudioPlayer path={WALK} />);
+    await screen.findByRole("button", PLAY);
+    expect(screen.queryByRole("button", { name: copy.voice.removeAudio })).toBeNull();
   });
 });

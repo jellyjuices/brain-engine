@@ -26,7 +26,7 @@ export function RecordTools({
             {playing ? copy.voice.pausePlay : copy.voice.play}
           </button>
         )}
-        <button type="button" className={styles.pauseButton} onClick={onPause}>
+        <button type="button" className={styles.pauseButton} onClick={onPause} autoFocus>
           <Icon icon={paused ? RecordIcon : PauseIcon} />
           {paused ? copy.voice.resume : copy.voice.pause}
         </button>

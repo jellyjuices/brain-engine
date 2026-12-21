@@ -1,5 +1,6 @@
 import styles from "./voice-recorder.module.css";
 import clsx from "clsx";
+import type { LiveWord } from "@/components/add-panel/use-live-words.ts";
 import { copy } from "@/content/index.ts";
 import { clock, stillWave, type Wave } from "./levels.ts";
 import { LiveWords } from "./live-words.tsx";
@@ -14,7 +15,7 @@ export function RecordArea({
   step: "recording" | "paused" | "working";
   seconds: number;
   wave: Wave;
-  words?: { id: number; text: string }[];
+  words?: LiveWord[];
 }) {
   const working = step === "working";
   return (

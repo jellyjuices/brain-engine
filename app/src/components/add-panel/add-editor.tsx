@@ -1,6 +1,7 @@
 import {
   useEffect,
   useImperativeHandle,
+  useRef,
   type MutableRefObject,
   type ReactNode,
   type Ref,
@@ -19,6 +20,7 @@ import { AddDrawer } from "./add-drawer.tsx";
 import { AddToolbarButton } from "./add-toolbar-button.tsx";
 import { PriorityPicker } from "./priority-picker.tsx";
 import type { AddDraft } from "./add-draft.ts";
+import { focusAtEnd } from "./focus-end.ts";
 import { toolPressed } from "./tool-pressed.ts";
 import { useAddBox } from "./use-add-box.ts";
 import { useAddHomes } from "./use-add-homes.ts";
@@ -71,9 +73,15 @@ function toolsFor(speech: Speech, bar: ReactNode) {
 
 function useVoiceReport(
   speech: Speech,
+  box: RefObject<HTMLDivElement | null>,
   onVoice: (step: VoiceState) => void,
   finishVoiceRef: MutableRefObject<() => void>,
 ) {
+  const before = useRef(speech.state);
+  useEffect(() => {
+    if (before.current === "working" && speech.state === "rest") focusAtEnd(box.current);
+    before.current = speech.state;
+  }, [speech.state, box]);
   useEffect(() => {
     finishVoiceRef.current = speech.toggle;
   });
@@ -121,7 +129,7 @@ export function AddEditor({
   const { home, setHome, shown } = useAddHomes(kind, words.text);
   const priority = useAddPriority(when.close);
   const speech = useVoice(voice, (said) => words.insert({ text: said }));
-  useVoiceReport(speech, onVoice, finishVoiceRef);
+  useVoiceReport(speech, box, onVoice, finishVoiceRef);
   useImperativeHandle(reader, () => () => ({
     ...words.saved(),
     home,

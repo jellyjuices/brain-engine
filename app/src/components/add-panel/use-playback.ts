@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 type Sound = { audio: HTMLAudioElement; url: string };
 
-export function usePlayback(sofar: () => Promise<Blob> | undefined) {
+export function usePlayback(sofar: () => Promise<Blob | null> | undefined) {
   const [playing, setPlaying] = useState(false);
   const sound = useRef<Sound | null>(null);
   const turn = useRef(0);

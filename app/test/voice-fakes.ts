@@ -49,9 +49,22 @@ export function fakeServer(start: Partial<FakeServer> = {}): FakeServer {
   return server;
 }
 
+export const recorderCalls = {
+  options: [] as unknown[],
+  constraints: [] as unknown[],
+  noPartial: false,
+};
+
 class FakeRecorder extends EventTarget {
+  static isTypeSupported(type: string) {
+    return type !== "audio/webm;codecs=opus";
+  }
   mimeType = "audio/webm";
   state: "inactive" | "recording" | "paused" = "inactive";
+  constructor(_stream?: unknown, options?: unknown) {
+    super();
+    recorderCalls.options.push(options);
+  }
   start() {
     this.state = "recording";
   }
@@ -62,6 +75,7 @@ class FakeRecorder extends EventTarget {
     this.state = "recording";
   }
   requestData() {
+    if (recorderCalls.noPartial) return;
     this.dispatchEvent(
       Object.assign(new Event("dataavailable"), {
         data: new Blob(["so far"], { type: "audio/webm" }),
@@ -87,8 +101,14 @@ class FakeAudioContext {
 
 export function fakeMic(allowed = true) {
   const track = { stop: vi.fn() };
+  recorderCalls.options = [];
+  recorderCalls.constraints = [];
+  recorderCalls.noPartial = false;
   const getUserMedia = allowed
-    ? vi.fn(async () => ({ getTracks: () => [track] }))
+    ? vi.fn(async (constraints: unknown) => {
+        recorderCalls.constraints.push(constraints);
+        return { getTracks: () => [track] };
+      })
     : vi.fn(async () => {
         throw new DOMException("Permission denied", "NotAllowedError");
       });

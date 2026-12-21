@@ -11,7 +11,14 @@ import { list } from "@/lib/sync/outbox.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { unlockTestVault } from "../../helpers.ts";
 import { typeInto } from "../../live-box.ts";
-import { SAID, fakeMic, fakeServer, headerOf, type FakeServer } from "../../voice-fakes.ts";
+import {
+  SAID,
+  fakeMic,
+  fakeServer,
+  headerOf,
+  recorderCalls,
+  type FakeServer,
+} from "../../voice-fakes.ts";
 
 vi.mock("@/lib/platform/router.ts", () => ({ go: vi.fn(), navigate: vi.fn() }));
 
@@ -172,6 +179,14 @@ describe("recording", () => {
       expect(screen.getByRole("button", { name: "Continue" })).toBeInTheDocument();
     });
 
+    it("goes back to Play when no data comes", async () => {
+      const user = await paused();
+      recorderCalls.noPartial = true;
+      await user.click(screen.getByRole("button", { name: "Play" }));
+      expect(await screen.findByRole("button", { name: "Play" }, { timeout: 3000 })).toBeVisible();
+      expect(play).not.toHaveBeenCalled();
+    });
+
     it("stops playing when the owner taps Continue", async () => {
       const user = await paused();
       await user.click(screen.getByRole("button", { name: "Play" }));
@@ -242,6 +257,24 @@ describe("recording", () => {
     await user.click(screen.getByRole("button", { name: "Done" }));
     expect([recording, paused]).toEqual([null, null]);
     expect(await screen.findByRole("textbox", { name: "Journal" })).toBeInTheDocument();
+  });
+
+  it("moves focus to the Pause button when recording starts and to the end of the text after Done", async () => {
+    const { user } = await openJournal(fakeServer());
+    await user.click(await screen.findByRole("button", { name: "Speak" }));
+    const pause = await screen.findByRole("button", { name: "Pause" });
+    const onPause = document.activeElement === pause;
+    await user.click(await screen.findByRole("button", { name: "Done" }));
+    const box = await screen.findByRole("textbox", { name: "Journal" });
+    await waitFor(() => expect(editableText(box)).toBe(SAID));
+    const caret = window.getSelection()?.getRangeAt(0);
+    expect([
+      onPause,
+      document.activeElement === box,
+      caret?.collapsed,
+      caret && box.contains(caret.endContainer),
+      caret?.endOffset === (caret?.endContainer.childNodes.length ?? caret?.endOffset),
+    ]).toEqual([true, true, true, true, true]);
   });
 
   it("a spoken entry makes the same journal add as a typed entry with the same text", async () => {
