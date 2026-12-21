@@ -9,7 +9,7 @@ function add(c: CliContext): number {
   const question = restText(args);
   if (!question || !flags.lens) return fail('Use: brain thread add "question" --lens <lens>');
   const depth = flags.depth ? Number(flags.depth) : undefined;
-  const thread = addThread(root, { question, lens: flags.lens, area: flags.area, from: flags.from, depth, privacy: flags.privacy, star: flags.star });
+  const thread = addThread(root, { question, lens: flags.lens, area: flags.area, from: flags.from, depth, privacy: flags.privacy, star: flags.star, revisits: flags.revisits });
   report(thread, `${pc.green("Saved thread")} in ${thread.path}`);
   return 0;
 }
