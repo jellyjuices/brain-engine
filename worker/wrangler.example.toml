@@ -21,8 +21,9 @@ not_found_handling = "single-page-application"
 # The Mac tunnel hostname. Not a secret.
 [vars]
 MAC_ORIGIN = "https://__MAC_HOST__"
-# "1" makes every /api/* route need a paired device key. Mint the first code before you rely on it.
-PAIRING = "1"
+# PAIRING = "1" makes every /api/* route need a paired device key. It stays off until the
+# app has its pairing screen and the setup shows the first code.
+# PAIRING = "1"
 
 # wrangler dev keeps localhost as the request host, so dev-only switches can tell they are local.
 [dev]
