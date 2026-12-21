@@ -24,7 +24,7 @@ Updated 2026-12-21. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. Sonnet builders (owner, 2026-12-21, this cycle) put P24, T5, E22, W3, W7, S6b, S7, all of N7 and the Mocks / Targets stories (T0 to T8) on `staging`. The lean gate on `staging` passed every test and failed only the audit; a builder fixes the findings on `claude/audit-fixes`. Land that, run the lean gate again, then ask the owner for the merge into `main`. The owner talks the goal flow through in a UX session before U8 gets a scope. Then send Y6, P23, E28, E29, E23 to E27 and UP1 to UP3.
+1. Sonnet builders (owner, 2026-12-21, this cycle) put P24, T5, E22, W3, W7, S6b, S7, all of N7 and the Mocks / Targets stories (T0 to T8) on `staging`. The lean gate passes on `staging` (2026-12-21). The merge into `main` waits for the owner's yes, then the full gate and one version bump. The owner talks the goal flow through in a UX session before U8 gets a scope. Then send Y6, P23, E28, E29, E23 to E27 and UP1 to UP3.
 2. The Y3, U2, N6b and N8 mocks with `design-mock`. H (Workers VPC check) unblocks W1.
 3. After that: E16 (never-subject words) on Qwen. E19 (settings out of `me/`) after N7b. X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I, U8 after L. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. U6, goals rethought, last. Then V2.
 
