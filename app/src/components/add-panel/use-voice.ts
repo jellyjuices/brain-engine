@@ -3,6 +3,8 @@ import { startVoice, voiceText } from "@/flows/voice-flow.ts";
 import { canRecord, type Recording } from "@/lib/platform/recorder.ts";
 import { checkVoiceReady, knownVoiceReady } from "@/lib/sync/voice.ts";
 import { useLevels, type Heard } from "@/components/voice-recorder/levels.ts";
+import { useLiveWords } from "./use-live-words.ts";
+import { usePlayback } from "./use-playback.ts";
 
 export type VoiceState = "rest" | "starting" | "recording" | "paused" | "working";
 
@@ -29,6 +31,9 @@ export function useVoice(on: boolean, onText: (text: string) => void) {
   const [audioSeconds, setAudioSeconds] = useState<number | null>(null);
   const { wave, listen } = useRecordingWave(state === "paused");
   const recording = useRef<Recording | null>(null);
+  const [canPlay, setCanPlay] = useState(false);
+  const playback = usePlayback(() => recording.current?.sofar?.());
+  const words = useLiveWords(recording, state === "recording");
   const mounted = useRef(false);
   const latest = useRef(onText);
   useEffect(() => {
@@ -70,6 +75,7 @@ export function useVoice(on: boolean, onText: (text: string) => void) {
     const started = await startVoice();
     if (!mounted.current) return void started?.stop();
     recording.current = started;
+    setCanPlay(!!started?.sofar);
     setSeconds(0);
     listen(started);
     setState(started ? "recording" : "rest");
@@ -77,6 +83,7 @@ export function useVoice(on: boolean, onText: (text: string) => void) {
 
   async function finish(taken: Recording) {
     recording.current = null;
+    playback.stop();
     listen(null);
     setState("working");
     try {
@@ -101,8 +108,10 @@ export function useVoice(on: boolean, onText: (text: string) => void) {
     const taken = recording.current;
     if (!taken || !isRecording(state)) return;
     const paused = state === "paused";
-    if (paused) taken.resume();
-    else taken.pause();
+    if (paused) {
+      playback.stop();
+      taken.resume();
+    } else taken.pause();
     setState(paused ? "recording" : "paused");
   }
 
@@ -114,6 +123,10 @@ export function useVoice(on: boolean, onText: (text: string) => void) {
     toggle,
     pause,
     wave,
+    words,
+    canPlay,
+    playing: playback.playing,
+    play: playback.toggle,
     audio,
     audioSeconds,
     clearAudio,

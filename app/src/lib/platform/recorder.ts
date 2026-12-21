@@ -4,7 +4,33 @@ export interface Recording {
   resume: () => void;
   level: () => number;
   swing: () => number;
+  piece: () => Promise<Blob | null>;
+  sofar?: () => Promise<Blob>;
   type: string;
+}
+
+interface Piece {
+  recorder: MediaRecorder;
+  chunks: Blob[];
+}
+
+function startPiece(stream: MediaStream): Piece {
+  const recorder = new MediaRecorder(stream);
+  const chunks: Blob[] = [];
+  recorder.addEventListener("dataavailable", (e) => chunks.push(e.data));
+  recorder.start();
+  return { recorder, chunks };
+}
+
+function endPiece({ recorder, chunks }: Piece): Promise<Blob> {
+  return new Promise((resolve) => {
+    recorder.addEventListener(
+      "stop",
+      () => resolve(new Blob(chunks, { type: recorder.mimeType })),
+      { once: true },
+    );
+    recorder.stop();
+  });
 }
 
 export function canRecord(): boolean {
@@ -48,17 +74,42 @@ export async function startRecording(): Promise<Recording> {
     }
     return Math.max(-1, Math.min(1, strongest * 4));
   }
+  let current: Piece | null = startPiece(stream);
+  function dropPiece() {
+    const old = current;
+    current = null;
+    if (old && old.recorder.state !== "inactive") void endPiece(old);
+  }
+  async function piece(): Promise<Blob | null> {
+    const old = current;
+    if (!old || state !== "recording") return null;
+    current = startPiece(stream);
+    return endPiece(old);
+  }
+  function sofar(): Promise<Blob> {
+    return new Promise((resolve) => {
+      recorder.addEventListener(
+        "dataavailable",
+        () => resolve(new Blob(chunks, { type: recorder.mimeType })),
+        { once: true },
+      );
+      recorder.requestData();
+    });
+  }
   function pause() {
     if (state !== "recording") return;
     if (typeof recorder.pause === "function") recorder.pause();
+    dropPiece();
     state = "paused";
   }
   function resume() {
     if (state !== "paused") return;
     recorder.resume();
+    current = startPiece(stream);
     state = "recording";
   }
   function stop() {
+    dropPiece();
     return new Promise<Blob>((resolve) => {
       recorder.addEventListener(
         "stop",
@@ -72,5 +123,6 @@ export async function startRecording(): Promise<Recording> {
       recorder.stop();
     });
   }
-  return { stop, pause, resume, level, swing, type: recorder.mimeType };
+  const partial = typeof recorder.requestData === "function" ? { sofar } : {};
+  return { stop, pause, resume, level, swing, piece, type: recorder.mimeType, ...partial };
 }

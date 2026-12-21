@@ -1,13 +1,31 @@
 import bar from "@/components/add-panel/add-toolbar.module.css";
 import styles from "./voice-recorder.module.css";
-import { PauseIcon, RecordIcon } from "@phosphor-icons/react";
+import { PauseIcon, PlayIcon, RecordIcon } from "@phosphor-icons/react";
 import { Icon } from "@/components/icon/icon.tsx";
 import { copy } from "@/content/index.ts";
 
-export function RecordTools({ paused, onPause }: { paused: boolean; onPause: () => void }) {
+export function RecordTools({
+  paused,
+  onPause,
+  canPlay = false,
+  playing = false,
+  onPlay,
+}: {
+  paused: boolean;
+  onPause: () => void;
+  canPlay?: boolean;
+  playing?: boolean;
+  onPlay?: () => void;
+}) {
   return (
     <div className={bar.addToolbar}>
       <div className={styles.recordTools} role="toolbar" aria-label={copy.voice.recording}>
+        {paused && canPlay && (
+          <button type="button" className={styles.pauseButton} onClick={onPlay}>
+            <Icon icon={playing ? PauseIcon : PlayIcon} />
+            {playing ? copy.voice.pausePlay : copy.voice.play}
+          </button>
+        )}
         <button type="button" className={styles.pauseButton} onClick={onPause}>
           <Icon icon={paused ? RecordIcon : PauseIcon} />
           {paused ? copy.voice.resume : copy.voice.pause}

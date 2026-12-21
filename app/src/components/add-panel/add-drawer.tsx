@@ -6,7 +6,7 @@ import { DateChip } from "./date-chip.tsx";
 import { keepFocus } from "./keep-focus.ts";
 import type { useAddText } from "./use-add-text.ts";
 import type { useVoice } from "./use-voice.ts";
-import { VoiceChip } from "./voice-chip.tsx";
+import { RecordedPlayer } from "@/components/audio-player/audio-player.tsx";
 
 type AddDrawerProps = Pick<ReturnType<typeof useAddText>, "mentions" | "when"> & {
   journal: boolean;
@@ -42,11 +42,13 @@ export function AddDrawer({ mentions, when, journal, voice }: AddDrawerProps) {
   }
   if (voice?.audio)
     return (
-      <VoiceChip
-        seconds={voice.audioSeconds ?? 0}
-        audio={voice.audio}
-        onRemove={voice.clearAudio}
-      />
+      <div className={styles.recorded} onPointerDown={keepFocus} onMouseDown={keepFocus}>
+        <RecordedPlayer
+          seconds={voice.audioSeconds ?? 0}
+          audio={voice.audio}
+          onRemove={voice.clearAudio}
+        />
+      </div>
     );
   if (journal && when.date) return <DateChip date={when.date} onRemove={when.clear} />;
   return null;

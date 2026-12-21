@@ -70,6 +70,12 @@ async function kinds() {
   return (await list()).map((item) => item.kind);
 }
 
+function journalAdds(server: FakeServer) {
+  return server.sent
+    .filter((s) => s.method === "POST" && s.path === "/api/journal")
+    .map((s) => s.body);
+}
+
 function journalPaths(server: FakeServer) {
   return server.sent
     .filter((s) => s.method === "POST" && s.path.startsWith("/api/journal"))
@@ -140,6 +146,72 @@ describe("recording", () => {
     ]).toEqual(["0:00 · Paused", true]);
   });
 
+  describe("playback while paused", () => {
+    let play: ReturnType<typeof vi.spyOn>;
+    let pause: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+      pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockReturnValue(undefined);
+      vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:so-far");
+      vi.spyOn(URL, "revokeObjectURL").mockReturnValue(undefined);
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    async function paused() {
+      const opened = await openJournal(fakeServer());
+      await opened.user.click(await screen.findByRole("button", { name: "Speak" }));
+      await opened.user.click(screen.getByRole("button", { name: "Pause" }));
+      return opened.user;
+    }
+
+    it("shows Play and Continue, and Play turns to Pause while it plays", async () => {
+      const user = await paused();
+      await user.click(screen.getByRole("button", { name: "Play" }));
+      await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
+      expect(await screen.findByRole("button", { name: "Pause" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Continue" })).toBeInTheDocument();
+    });
+
+    it("stops playing when the owner taps Continue", async () => {
+      const user = await paused();
+      await user.click(screen.getByRole("button", { name: "Play" }));
+      await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
+      await user.click(screen.getByRole("button", { name: "Continue" }));
+      expect(pause).toHaveBeenCalled();
+      expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
+    });
+
+    it("stops playing when the owner taps Done", async () => {
+      const user = await paused();
+      await user.click(screen.getByRole("button", { name: "Play" }));
+      await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
+      await user.click(screen.getByRole("button", { name: "Done" }));
+      expect(pause).toHaveBeenCalled();
+    });
+  });
+
+  it("hides Play when the browser gives no partial data", async () => {
+    vi.stubGlobal(
+      "MediaRecorder",
+      class extends EventTarget {
+        mimeType = "audio/webm";
+        start() {}
+        pause() {}
+        resume() {}
+        stop() {
+          this.dispatchEvent(new Event("stop"));
+        }
+      },
+    );
+    const { user } = await openJournal(fakeServer());
+    await user.click(await screen.findByRole("button", { name: "Speak" }));
+    await user.click(screen.getByRole("button", { name: "Pause" }));
+    expect([
+      screen.queryByRole("button", { name: "Play" }),
+      screen.queryByRole("button", { name: "Continue" }) !== null,
+    ]).toEqual([null, true]);
+  });
+
   it("Continue goes back to recording", async () => {
     const { user } = await openJournal(fakeServer());
     await user.click(await screen.findByRole("button", { name: "Speak" }));
@@ -155,7 +227,39 @@ describe("recording", () => {
     const server = fakeServer();
     const { box } = await speak(server);
     await waitFor(() => expect(editableText(box)).toBe(SAID));
-    expect(screen.getByRole("button", { name: "Delete the recording" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Delete the recording" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
+  });
+
+  it("hides the text box while it records and while it is paused, and brings it back after Done", async () => {
+    const { user } = await openJournal(fakeServer());
+    await user.click(await screen.findByRole("button", { name: "Speak" }));
+    await screen.findByRole("button", { name: "Done" });
+    const recording = screen.queryByRole("textbox", { name: "Journal" });
+    await user.click(screen.getByRole("button", { name: "Pause" }));
+    const paused = screen.queryByRole("textbox", { name: "Journal" });
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    expect([recording, paused]).toEqual([null, null]);
+    expect(await screen.findByRole("textbox", { name: "Journal" })).toBeInTheDocument();
+  });
+
+  it("a spoken entry makes the same journal add as a typed entry with the same text", async () => {
+    const spoken = fakeServer();
+    const first = await speak(spoken);
+    await waitFor(() => expect(editableText(first.box)).toBe(SAID));
+    await first.user.click(await saveButton());
+    await waitFor(async () => expect(await kinds()).toContain("draft-drop"));
+    cleanup();
+
+    const typed = fakeServer();
+    const second = await openJournal(typed);
+    typeInto(second.box, SAID);
+    await second.user.click(await saveButton());
+    await waitFor(() => expect(journalAdds(typed)).toHaveLength(1));
+    const [a] = journalAdds(spoken);
+    const [b] = journalAdds(typed);
+    expect({ ...(a as object), client_id: "" }).toEqual({ ...(b as object), client_id: "" });
   });
 
   it("Delete the recording takes the chip away", async () => {

@@ -61,6 +61,13 @@ class FakeRecorder extends EventTarget {
   resume() {
     this.state = "recording";
   }
+  requestData() {
+    this.dispatchEvent(
+      Object.assign(new Event("dataavailable"), {
+        data: new Blob(["so far"], { type: "audio/webm" }),
+      }),
+    );
+  }
   stop() {
     const chunk = Object.assign(new Event("dataavailable"), {
       data: new Blob(["webm opus bytes"], { type: "audio/webm" }),

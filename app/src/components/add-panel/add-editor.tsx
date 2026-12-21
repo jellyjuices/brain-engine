@@ -43,14 +43,12 @@ function recordStep(state: VoiceState) {
   return null;
 }
 
-function voiceHint(speech: Speech) {
-  return recordStep(speech.state) ? "" : undefined;
-}
-
 function recordAreaFor(speech: Speech) {
   const step = recordStep(speech.state);
   if (!step) return null;
-  return <RecordArea step={step} seconds={speech.seconds} wave={speech.wave} />;
+  return (
+    <RecordArea step={step} seconds={speech.seconds} wave={speech.wave} words={speech.words} />
+  );
 }
 
 function savedExtras(kind: AddKind, priority: PriorityPick, audio: Blob | null) {
@@ -60,7 +58,15 @@ function savedExtras(kind: AddKind, priority: PriorityPick, audio: Blob | null) 
 
 function toolsFor(speech: Speech, bar: ReactNode) {
   if (!isRecording(speech.state)) return bar;
-  return <RecordTools paused={speech.state === "paused"} onPause={speech.pause} />;
+  return (
+    <RecordTools
+      paused={speech.state === "paused"}
+      onPause={speech.pause}
+      canPlay={speech.canPlay}
+      playing={speech.playing}
+      onPlay={speech.play}
+    />
+  );
 }
 
 function useVoiceReport(
@@ -177,7 +183,7 @@ export function AddEditor({
         ref={box}
         kind={kind}
         about={about}
-        hint={voiceHint(speech)}
+        hidden={recordStep(speech.state) !== null}
         full={full}
         {...words.events}
         onInput={(e) => {
