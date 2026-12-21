@@ -10,6 +10,7 @@ import { changeFiles } from "../core/log.ts";
 import { findNote } from "../reports/find.ts";
 import { addNoteLine } from "../todos/todos.ts";
 import { ensureLens, lensPath, lensPrivacy, needLens } from "./lenses.ts";
+import { lensLines, recordLook } from "./look-back.ts";
 import { matchThread, updateThread, waitingThread } from "./threads.ts";
 
 export interface SaveOptions {
@@ -22,6 +23,8 @@ export interface SaveOptions {
   facts?: { into: string; text: string }[];
   thread?: string;
   frame?: "work";
+  revisits?: string;
+  held?: boolean;
 }
 
 export interface SavedFact {
@@ -83,8 +86,16 @@ function threadFor(root: string, opts: SaveOptions) {
   return opts.question ? waitingThread(root, opts.question) : undefined;
 }
 
+function revisitedText(root: string, slug: string, text: string, opts: SaveOptions): string {
+  const id = opts.revisits;
+  if (id === undefined) return text;
+  if (!lensLines(root, slug).some((l) => l.id === id)) throw new Error(`No ${slug} line has the id ${id}.`);
+  return `${text.trim()} · revisits ${id} · ${opts.held ? "held" : "changed"}`;
+}
+
 export function saveLens(root: string, slug: string, text: string, opts: SaveOptions = {}): Saved {
   const quote = checkedQuote(root, slug, opts);
+  text = revisitedText(root, slug, text, opts);
   const rawRel = opts.raw?.trim() ? rawPath(today(), opts.session) : undefined;
   const facts = factTargets(root, opts.facts, rawRel);
   const thread = threadFor(root, opts);
@@ -94,6 +105,7 @@ export function saveLens(root: string, slug: string, text: string, opts: SaveOpt
   const written = changeFiles(root, paths, msg, () => {
     const saved = writeLensLine(root, slug, text, quote, { ...opts, question });
     if (thread) updateThread(root, thread.question, { status: "talked" });
+    if (opts.revisits !== undefined) recordLook(root, opts.revisits, opts.held === true);
     for (const f of facts) addNoteLine(root, f.path, f.text);
     return saved;
   });
