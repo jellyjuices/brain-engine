@@ -18,6 +18,7 @@ When to run each, how steps commit and merge, and what waits for the owner: `.cl
 - The lead runs `npm run gates` once on `staging`, after a branch joins it.
 - The lead runs `npm run gates:full` once, right before the merge into `main`. The pre-push hook runs it again on push.
 - Run `npm run health:save` only after a cleanup lowers the count.
+- Builder worktrees share `node_modules` by a symlink, so they share the Vite cache. When an app test file fails to load a module from `.vite` (for example `@phosphor-icons_react.js`), another run was writing the cache. Run that file again alone before you call it a fail.
 
 The playbook and the roadmap, project-cycle and local-qwen skills live in this repo. Qwen runs through jelly on the home server only; a cloud session starts a Remote Control session for it.
 
