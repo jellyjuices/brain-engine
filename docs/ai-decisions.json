@@ -1623,6 +1623,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/design/voice-spec.md", "docs/roadmap/polish.md", "docs/roadmap.md"]
+    },
+    {
+      "id": 138,
+      "date": "2026-12-21",
+      "by": "Sonnet builder, n7a; logged by the lead",
+      "area": "N",
+      "decision": "A look back is saved with brain intake save --revisits <line id> --held|--changed. The line id is the first 8 hex of the sha1 of the lens line. The new line ends with ' · revisits <id> · held|changed'. The look-back state (last looked at, times held, settled at 2 holds) lives in the hidden file .brain/look-back.json.",
+      "why": "The n7a brief asked for it; the state stays out of the notes.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/intake/look-back.ts", "engine/src/intake/lens-answers.ts"]
     }
   ]
 }
