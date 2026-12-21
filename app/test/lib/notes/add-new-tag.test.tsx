@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { selectEditable } from "@/lib/platform/editable.ts";
+import { typeMore } from "../../live-box.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { fixture, note, unlockTestVault } from "../../helpers.ts";
 import { openAddBox } from "../../components/add-panel/add-box.tsx";
@@ -33,24 +33,10 @@ beforeEach(async () => {
 
 describe("add new tag", () => {
   it("creates a new tag from the suggestion and saves it with the to-do", async () => {
-    const user = (await import("@testing-library/user-event")).default;
-    const { box } = await openAddBox("To-do", "Buy");
-    await user.click(screen.getByRole("button", { name: "Tag" }));
-    selectEditable(box, 4, 4);
-    fireEvent.input(box);
-    box.focus();
-    box.textContent = "Buy #Beans";
-    selectEditable(box, 9, 9);
-    fireEvent.input(box);
-    const suggestion = await screen.findByRole("button", { name: /^#beans$/ });
-    await user.click(suggestion);
+    const { user, box } = await openAddBox("To-do", "Buy");
+    typeMore(box, " #Beans");
+    await user.click(await screen.findByRole("button", { name: /^#beans/ }));
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(queueInbox).toHaveBeenCalledWith(
-      "Buy #Beans",
-      undefined,
-      ["beans"],
-      undefined,
-      undefined,
-    );
+    expect(queueInbox).toHaveBeenCalledWith("Buy", undefined, ["beans"], undefined, undefined);
   });
 });

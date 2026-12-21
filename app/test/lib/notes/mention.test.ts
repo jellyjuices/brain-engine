@@ -101,9 +101,10 @@ describe("tagSuggestions", () => {
     const got = tagSuggestions([], ["beans"], "beans");
     expect(got).toEqual([]);
   });
-  it("gives nothing for an empty query", () => {
+  it("adds no new tag for an empty query", () => {
     const got = tagSuggestions(["money"], [], "");
-    expect(got).toEqual([]);
+    expect(got.map((s) => s.value)).toEqual(["money"]);
+    expect(tagSuggestions([], [], "")).toEqual([]);
   });
 });
 

@@ -1,4 +1,4 @@
-import { lineWithoutTag, tagsInLine } from "@shared/tags/index.ts";
+import { lineWithoutTag, tagSlug, tagsInLine } from "@shared/tags/index.ts";
 
 export interface Edit {
   value: string;
@@ -47,28 +47,18 @@ export function insertTrigger(value: string, start: number, end: number, char: s
 }
 
 export function pullTags(text: string, tags: string[]): { text: string; tags: string[] } {
-  const lines = text.split("\n");
-  const tagSet = new Set(tags.map((t) => t.toLowerCase()));
-  const found: string[] = [];
-  const result = lines.map((line) => {
-    const lineTags = tagsInLine(line);
-    for (const t of lineTags) {
-      if (tagSet.has(t.slug)) {
-        if (!found.includes(t.slug)) {
-          found.push(t.slug);
-        }
-      }
-    }
-    let result = line;
-    for (const t of lineTags) {
-      if (tagSet.has(t.slug)) {
-        result = lineWithoutTag(result, t.word);
-      }
-    }
-    return result;
-  });
+  const wanted = new Set(tags.map((t) => tagSlug(t)));
+  const found = new Set<string>();
+  const lines = text.split("\n").map((line) =>
+    tagsInLine(line)
+      .filter((t) => wanted.has(t.slug))
+      .reduce((rest, t) => {
+        found.add(t.slug);
+        return lineWithoutTag(rest, t.slug);
+      }, line),
+  );
   return {
-    text: result.join("\n").trimEnd(),
-    tags: tags.filter((t) => found.includes(t.toLowerCase())),
+    text: lines.join("\n").trim(),
+    tags: [...new Set(tags)].filter((t) => found.has(tagSlug(t))),
   };
 }

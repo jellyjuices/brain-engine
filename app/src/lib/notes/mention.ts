@@ -102,22 +102,17 @@ export function dateSuggestions(now: string, query = ""): Suggestion[] {
 }
 
 export function tagSuggestions(known: string[], taken: string[], query: string): Suggestion[] {
-  if (query === "") return [];
   const slug = tagSlug(query);
-  const takenSlugs = new Set(taken.map((t) => tagSlug(t)));
-  const knownTags = known
+  const listed: Suggestion[] = known
     .filter((t) => !taken.includes(t) && matches(t, query))
     .sort(startsFirst(query))
     .slice(0, LIMIT)
     .map((t) => ({ key: `tag:${t}`, kind: "tag", title: `#${t}`, value: t }));
-  if (knownTags.length === 0 && isTagWord(query)) {
-    if (!takenSlugs.has(slug) && !known.some((t) => tagSlug(t) === slug)) {
-      return [
-        { key: `tag:${slug}`, kind: "tag", title: `#${slug}`, sub: copy.common.add, value: slug },
-      ];
-    }
-  }
-  return knownTags;
+  const exists = [...known, ...taken].some((t) => tagSlug(t) === slug);
+  if (listed.length > 0 || query === "" || !isTagWord(query) || exists) return listed;
+  return [
+    { key: `tag:${slug}`, kind: "tag", title: `#${slug}`, sub: copy.common.add, value: slug },
+  ];
 }
 
 export function replaceTrigger(value: string, trigger: Trigger, caret: number, text: string) {
