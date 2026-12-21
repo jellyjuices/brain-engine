@@ -1650,6 +1650,17 @@
         "worker/src/index.ts",
         "worker/wrangler.example.toml"
       ]
+    },
+    {
+      "id": 140,
+      "date": "2026-12-21",
+      "by": "Sonnet builder, W3; logged by the lead",
+      "area": "W",
+      "decision": "write-config.sh writes workers_dev = true always, the custom domain route only when APP_HOST is set, and the HOME VPC binding only when VPC_SERVICE_ID is set. MAC_HOST is optional when VPC_SERVICE_ID is set. The template marks optional lines with a #@NAME prefix. New worker/src/home.ts holds the one fetch to the home server, used by the proxy and the calendar feed. For an owner with a domain, the next deploy also opens the workers.dev address.",
+      "why": "The no-domain spec asks for it; one helper stops the HOME or MAC_ORIGIN choice from being copied.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["worker/write-config.sh", "worker/wrangler.example.toml", "worker/src/home.ts"]
     }
   ]
 }
