@@ -1634,6 +1634,22 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["engine/src/intake/look-back.ts", "engine/src/intake/lens-answers.ts"]
+    },
+    {
+      "id": 139,
+      "date": "2026-12-21",
+      "by": "Sonnet builder, W7; logged by the lead",
+      "area": "W",
+      "decision": "Worker device keys: D1 tables devices(id, key_hash, name, created_at, last_seen, revoked_at) and pair_codes(code_hash, created_at, expires_at), in worker/migrations/0001_devices.sql and worker/schema.sql. Routes POST /api/pair, POST /api/pair/code, GET /api/devices, DELETE /api/devices/:id. The key is 64 hex in the cookie brain_device, stored as a SHA-256 hash. A code is 8 characters, lives 10 minutes and works once. Delete is soft (revoked_at). The check runs only when the Worker var PAIRING is 1. The lead turned PAIRING off in wrangler.example.toml, so a deploy does not lock every device out before the app has its pairing screen (W8).",
+      "why": "The spec asks for the check; with it on by default the next deploy would answer 401 to every device, and no screen can pair yet.",
+      "rank": "high",
+      "told_owner": false,
+      "links": [
+        "worker/src/devices.ts",
+        "worker/src/pair.ts",
+        "worker/src/index.ts",
+        "worker/wrangler.example.toml"
+      ]
     }
   ]
 }
