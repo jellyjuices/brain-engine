@@ -137,8 +137,13 @@ class FakeStatement {
     throw new Error(`FakeD1 all: unknown SQL ${this.sql}`);
   }
 
-  async run(): Promise<{ success: true }> {
-    if (this.runDevice()) return { success: true };
+  private addFromPath(): void {
+    if (this.db.hasFromPath)
+      throw new Error("D1_ERROR: duplicate column name: from_path: SQLITE_ERROR");
+    this.db.hasFromPath = true;
+  }
+
+  private insertInbox(): void {
     const [a, b, c, d, e, f, g] = this.args as [
       string,
       string,
@@ -148,25 +153,29 @@ class FakeStatement {
       string | null,
       string | null,
     ];
+    if (this.db.inbox.has(a)) return;
+    this.db.inbox.set(a, {
+      client_id: a,
+      created_at: b,
+      text: c,
+      tags: d,
+      received_at: e,
+      into_path: f ?? null,
+      from_path: g ?? null,
+    });
+  }
+
+  async run(): Promise<{ success: true }> {
+    if (this.runDevice()) return { success: true };
+    const [a, b] = this.args as [string, string];
     this.needColumns();
     if (this.sql === "ALTER TABLE inbox ADD COLUMN from_path TEXT") {
-      if (this.db.hasFromPath)
-        throw new Error("D1_ERROR: duplicate column name: from_path: SQLITE_ERROR");
-      this.db.hasFromPath = true;
+      this.addFromPath();
     } else if (this.sql.startsWith("DELETE FROM login_attempts")) {
       this.db.attempts.delete(a);
       this.db.attempts.delete(b);
     } else if (this.sql.startsWith("INSERT OR IGNORE INTO inbox")) {
-      if (!this.db.inbox.has(a))
-        this.db.inbox.set(a, {
-          client_id: a,
-          created_at: b,
-          text: c,
-          tags: d,
-          received_at: e,
-          into_path: f ?? null,
-          from_path: g ?? null,
-        });
+      this.insertInbox();
     } else if (this.sql.startsWith("DELETE FROM inbox")) {
       this.db.inbox.delete(a);
     } else {

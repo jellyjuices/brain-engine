@@ -1687,6 +1687,17 @@
       "rank": "low",
       "told_owner": false,
       "links": [".claude/CLAUDE.md"]
+    },
+    {
+      "id": 143,
+      "date": "2026-12-21",
+      "by": "Owner, written down by Claude lead (project-cycle)",
+      "area": "process",
+      "decision": "The owner approved the merge of staging into main as version 0.153.0 (P24, T5, E22, S6b, S7, W3, W7, N7, Mocks/Targets), and the delete of the dead branches jelly/q6b-timeline-screen, jelly/q6c-timeline-links and jelly/q9c-find-answer. The owner set the targets mocks and ways aside: the goal spec starts from the problem, in the owner's own UX chat.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", "docs/design/target-vs-todo.md"]
     }
   ]
 }
