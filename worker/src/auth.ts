@@ -10,6 +10,7 @@ export interface Env {
   HOME?: Fetcher;
   NO_PASSWORD?: string;
   CAL_TOKEN?: string;
+  PAIRING?: string;
 }
 
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
@@ -31,7 +32,7 @@ function toBase64Url(buffer: ArrayBuffer): string {
   return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 
-async function sha256(text: string): Promise<string> {
+export async function sha256(text: string): Promise<string> {
   return toBase64Url(await crypto.subtle.digest("SHA-256", encoder.encode(text)));
 }
 
@@ -75,7 +76,7 @@ export function clearSessionCookie(): string {
   return `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
 }
 
-function readCookie(request: Request, name: string): string | undefined {
+export function readCookie(request: Request, name: string): string | undefined {
   for (const part of (request.headers.get("Cookie") ?? "").split(";")) {
     const [k, ...rest] = part.trim().split("=");
     if (k === name) return rest.join("=");
@@ -131,6 +132,13 @@ export async function waitBeforeTry(
 ): Promise<number> {
   const client = await takeTry(env, key, MAX_FAILURES, nowSeconds);
   return client || takeTry(env, ALL_CLIENTS, MAX_ALL_CLIENTS, nowSeconds);
+}
+
+export async function tooManyTries(env: Env, key: string): Promise<Response | null> {
+  const wait = await waitBeforeTry(env, key);
+  return wait > 0
+    ? jsonError("Too many attempts. Try again later", 429, { "Retry-After": String(wait) })
+    : null;
 }
 
 export async function clearTries(env: Env, key: string): Promise<void> {

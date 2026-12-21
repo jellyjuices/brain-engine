@@ -12,7 +12,18 @@ interface InboxRow {
   from_path: string | null;
 }
 
+interface DeviceRecord {
+  id: string;
+  key_hash: string;
+  name: string;
+  created_at: number;
+  last_seen: number;
+  revoked_at: number | null;
+}
+
 export class FakeD1 {
+  devices = new Map<string, DeviceRecord>();
+  codes = new Map<string, { created_at: number; expires_at: number }>();
   attempts = new Map<string, Attempt>();
   inbox = new Map<string, InboxRow>();
   hasFromPath = true;
@@ -53,7 +64,53 @@ class FakeStatement {
     return next;
   }
 
+  firstDevice<T>(): T | null | undefined {
+    const [a, b] = this.args as [string, number];
+    if (this.sql.startsWith("SELECT id, last_seen FROM devices")) {
+      const row = [...this.db.devices.values()].find((d) => d.key_hash === a && !d.revoked_at);
+      return (row ? { id: row.id, last_seen: row.last_seen } : null) as T | null;
+    }
+    if (this.sql.startsWith("DELETE FROM pair_codes WHERE code_hash")) {
+      const row = this.db.codes.get(a);
+      if (!row || row.expires_at <= b) return null;
+      this.db.codes.delete(a);
+      return { code_hash: a } as T;
+    }
+    if (this.sql.startsWith("UPDATE devices SET revoked_at")) {
+      const row = this.db.devices.get(b as unknown as string);
+      if (!row || row.revoked_at) return null;
+      row.revoked_at = a as unknown as number;
+      return { id: row.id } as T;
+    }
+    return undefined;
+  }
+
+  runDevice(): boolean {
+    const [a, b, c, d, e] = this.args as [string, string, string | number, number, number];
+    if (this.sql.startsWith("INSERT INTO devices"))
+      this.db.devices.set(a, {
+        id: a,
+        key_hash: b,
+        name: c as string,
+        created_at: d,
+        last_seen: e,
+        revoked_at: null,
+      });
+    else if (this.sql.startsWith("INSERT INTO pair_codes"))
+      this.db.codes.set(a, { created_at: b as unknown as number, expires_at: c as number });
+    else if (this.sql.startsWith("DELETE FROM pair_codes WHERE expires_at")) {
+      for (const [hash, row] of this.db.codes)
+        if (row.expires_at <= (a as unknown as number)) this.db.codes.delete(hash);
+    } else if (this.sql.startsWith("UPDATE devices SET last_seen")) {
+      const row = this.db.devices.get(b);
+      if (row) row.last_seen = a as unknown as number;
+    } else return false;
+    return true;
+  }
+
   async first<T>(): Promise<T | null> {
+    const device = this.firstDevice<T>();
+    if (device !== undefined) return device;
     const [a] = this.args as [string];
     if (this.sql.startsWith("INSERT INTO login_attempts")) return this.takeTry() as T;
     if (this.sql.startsWith("SELECT client_id, received_at FROM inbox"))
@@ -62,6 +119,12 @@ class FakeStatement {
   }
 
   async all<T>(): Promise<{ results: T[] }> {
+    if (this.sql.startsWith("SELECT id, name, created_at, last_seen FROM devices")) {
+      const rows = [...this.db.devices.values()]
+        .filter((d) => !d.revoked_at)
+        .map(({ id, name, created_at, last_seen }) => ({ id, name, created_at, last_seen }));
+      return { results: rows as T[] };
+    }
     this.needColumns();
     if (
       this.sql.startsWith(
@@ -75,6 +138,7 @@ class FakeStatement {
   }
 
   async run(): Promise<{ success: true }> {
+    if (this.runDevice()) return { success: true };
     const [a, b, c, d, e, f, g] = this.args as [
       string,
       string,

@@ -10,6 +10,7 @@ routes = [{ pattern = "__APP_HOST__", custom_domain = true }]
 binding = "DB"
 database_name = "brain_inbox"
 database_id = "__D1_ID__"
+migrations_dir = "migrations"
 
 # The phone app (built by app). The Worker runs first only for the API and relay.
 [assets]
@@ -20,6 +21,9 @@ not_found_handling = "single-page-application"
 # The Mac tunnel hostname. Not a secret.
 [vars]
 MAC_ORIGIN = "https://__MAC_HOST__"
+# PAIRING = "1" makes every /api/* route need a paired device key. It stays off until the
+# app has its pairing screen and the setup shows the first code.
+# PAIRING = "1"
 
 # wrangler dev keeps localhost as the request host, so dev-only switches can tell they are local.
 [dev]
