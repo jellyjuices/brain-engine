@@ -186,3 +186,41 @@ test("S9: a held add is not added twice on retry", async (t) => {
   assert.equal(again.skipped, 1);
   assert.equal(readdirSync(join(root, "inbox")).length, 1);
 });
+
+function brainWithAlex(): string {
+  const root = makeBrain();
+  writeFileSync(join(root, "people/alex.md"), "---\ntype: Person\ntitle: Alex\ndescription: A friend.\n---\n\n# To-dos\n\n# Notes\n");
+  return root;
+}
+
+test("S6b: an add with a leading date and no kind files as a dated to-do, @name kept", () => {
+  const root = brainWithAlex();
+  assert.equal(saveItem(root, item("d1", "2026-12-20 Call @Alex")).saved, "filed");
+  const body = read(root, "people/alex.md");
+  assert.match(body, /^- \[ \] .*Call @Alex.* · due 2026-12-20/m);
+  assert.doesNotMatch(body, /# Notes\n[\s\S]*Call/);
+});
+
+test("S6b: a trailing date, and a past date, also file as a to-do", () => {
+  const root = brainWithAlex();
+  saveItem(root, item("d2", "Call @Alex 2026-12-22"));
+  saveItem(root, item("d3", "2020-01-02 Pay @Alex back"));
+  const body = read(root, "people/alex.md");
+  assert.match(body, /^- \[ \] .*Call @Alex.* · due 2026-12-22/m);
+  assert.match(body, /^- \[ \] .*Pay @Alex back.* · due 2020-01-02/m);
+});
+
+test("S6b: an explicit kind keeps its kind with a date in the text", () => {
+  const root = brainWithAlex();
+  saveItem(root, { ...item("d4", "2026-12-20 Alex moved"), kind: "fact" as const });
+  const body = read(root, "people/alex.md");
+  assert.doesNotMatch(body, /- \[ \] .*Alex moved/);
+  assert.match(body, /Alex moved/);
+});
+
+test("S6b: a date in the middle of a note stays a note, and no date stays where it files today", () => {
+  const root = brainWithAlex();
+  saveItem(root, item("d5", "We met @Alex on 2026-12-20 and talked for hours"));
+  assert.doesNotMatch(read(root, "people/alex.md"), /- \[ \]/);
+  assert.equal(saveItem(root, item("d6", "a loose thought")).saved, "inbox");
+});
