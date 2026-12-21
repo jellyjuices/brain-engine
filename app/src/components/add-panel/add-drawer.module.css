@@ -3,6 +3,10 @@
   max-height: none;
 }
 
+.recorded {
+  padding: var(--space-xs) var(--space-lg);
+}
+
 .priorityPicker {
   composes: mentionSuggestions from "../mention-suggestions/mention-suggestions.module.css";
 }

@@ -1,6 +1,7 @@
 import {
   useEffect,
   useImperativeHandle,
+  useRef,
   type MutableRefObject,
   type ReactNode,
   type Ref,
@@ -19,6 +20,7 @@ import { AddDrawer } from "./add-drawer.tsx";
 import { AddToolbarButton } from "./add-toolbar-button.tsx";
 import { PriorityPicker } from "./priority-picker.tsx";
 import type { AddDraft } from "./add-draft.ts";
+import { focusAtEnd } from "./focus-end.ts";
 import { toolPressed } from "./tool-pressed.ts";
 import { useAddBox } from "./use-add-box.ts";
 import { useAddHomes } from "./use-add-homes.ts";
@@ -43,14 +45,12 @@ function recordStep(state: VoiceState) {
   return null;
 }
 
-function voiceHint(speech: Speech) {
-  return recordStep(speech.state) ? "" : undefined;
-}
-
 function recordAreaFor(speech: Speech) {
   const step = recordStep(speech.state);
   if (!step) return null;
-  return <RecordArea step={step} seconds={speech.seconds} wave={speech.wave} />;
+  return (
+    <RecordArea step={step} seconds={speech.seconds} wave={speech.wave} words={speech.words} />
+  );
 }
 
 function savedExtras(kind: AddKind, priority: PriorityPick, audio: Blob | null) {
@@ -60,14 +60,28 @@ function savedExtras(kind: AddKind, priority: PriorityPick, audio: Blob | null) 
 
 function toolsFor(speech: Speech, bar: ReactNode) {
   if (!isRecording(speech.state)) return bar;
-  return <RecordTools paused={speech.state === "paused"} onPause={speech.pause} />;
+  return (
+    <RecordTools
+      paused={speech.state === "paused"}
+      onPause={speech.pause}
+      canPlay={speech.canPlay}
+      playing={speech.playing}
+      onPlay={speech.play}
+    />
+  );
 }
 
 function useVoiceReport(
   speech: Speech,
+  box: RefObject<HTMLDivElement | null>,
   onVoice: (step: VoiceState) => void,
   finishVoiceRef: MutableRefObject<() => void>,
 ) {
+  const before = useRef(speech.state);
+  useEffect(() => {
+    if (before.current === "working" && speech.state === "rest") focusAtEnd(box.current);
+    before.current = speech.state;
+  }, [speech.state, box]);
   useEffect(() => {
     finishVoiceRef.current = speech.toggle;
   });
@@ -115,7 +129,7 @@ export function AddEditor({
   const { home, setHome, shown } = useAddHomes(kind, words.text);
   const priority = useAddPriority(when.close);
   const speech = useVoice(voice, (said) => words.insert({ text: said }));
-  useVoiceReport(speech, onVoice, finishVoiceRef);
+  useVoiceReport(speech, box, onVoice, finishVoiceRef);
   useImperativeHandle(reader, () => () => ({
     ...words.saved(),
     home,
@@ -177,7 +191,7 @@ export function AddEditor({
         ref={box}
         kind={kind}
         about={about}
-        hint={voiceHint(speech)}
+        hidden={recordStep(speech.state) !== null}
         full={full}
         {...words.events}
         onInput={(e) => {
