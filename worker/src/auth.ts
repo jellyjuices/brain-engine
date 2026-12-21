@@ -125,7 +125,7 @@ async function takeTry(env: Env, key: string, limit: number, nowSeconds: number)
   return Math.max(1, row.first_at + WINDOW_SECONDS - nowSeconds);
 }
 
-export async function waitBeforeTry(
+async function waitBeforeTry(
   env: Env,
   key: string,
   nowSeconds = Math.floor(Date.now() / 1000),

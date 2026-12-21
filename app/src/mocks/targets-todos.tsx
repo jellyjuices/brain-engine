@@ -25,7 +25,7 @@ function Mark({ done, isNext, text }: { done: boolean; isNext: boolean; text: st
   return <span className={isNext ? styles.ring : styles.dot} />;
 }
 
-export function AddRow({ hint, onHit }: { hint?: string; onHit?: () => void }) {
+function AddRow({ hint, onHit }: { hint?: string; onHit?: () => void }) {
   return (
     <div className={styles.addRow}>
       <div className={styles.addButtons}>

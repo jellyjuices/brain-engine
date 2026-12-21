@@ -12,7 +12,7 @@ export interface TestEnv {
 export function makeEnv(overrides: Partial<Env> = {}): TestEnv {
   const db = new FakeD1();
   const env = {
-    DB: db as unknown as D1Database,
+    DB: { prepare: (sql: string) => db.prepare(sql) } as unknown as D1Database,
     PASSWORD,
     SESSION_SECRET: "s3cret",
     RELAY_TOKEN: "relay-tok",

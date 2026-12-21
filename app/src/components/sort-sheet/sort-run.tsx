@@ -36,6 +36,20 @@ interface BodyProps {
   finish: Finish<true>;
 }
 
+function applyTarget(actions: SortRunActions, r: SortRunRow, t: SortTarget, when: string) {
+  if ("guess" in t) actions.sortToGuess(r, t.guess, when);
+  else actions.pick(r, t.pick, when);
+}
+
+function shownTarget(
+  target: SortTarget | null,
+  skipMenu: boolean,
+  note: StoredNote | null | undefined,
+): SortTarget | null {
+  if (target) return target;
+  return skipMenu && note ? { guess: note } : null;
+}
+
 function SortRunBody({ rows, notes, subjects, actions, finish }: BodyProps) {
   const [index, setIndex] = useState(0);
   const [step, setStep] = useState<"menu" | "pick">("menu");
@@ -59,11 +73,6 @@ function SortRunBody({ rows, notes, subjects, actions, finish }: BodyProps) {
     }
   }
 
-  function apply(r: SortRunRow, t: SortTarget, when: string) {
-    if ("guess" in t) actions.sortToGuess(r, t.guess, when);
-    else actions.pick(r, t.pick, when);
-  }
-
   function then(act: (r: SortRunRow) => void) {
     if (!row) return;
     act(row);
@@ -72,17 +81,12 @@ function SortRunBody({ rows, notes, subjects, actions, finish }: BodyProps) {
 
   function choose(t: SortTarget) {
     const when = known.when;
-    if (when) then((r) => apply(r, t, when));
+    if (when) then((r) => applyTarget(actions, r, t, when));
     else setTarget(t);
   }
 
-  function skip() {
-    advance();
-  }
-
   if (!row || known.auto) return null;
-  const shown: SortTarget | null =
-    target ?? (known.skipMenu && known.note ? { guess: known.note } : null);
+  const shown = shownTarget(target, known.skipMenu, known.note);
   if (shown)
     return (
       <SortRunDateStep
@@ -91,7 +95,7 @@ function SortRunBody({ rows, notes, subjects, actions, finish }: BodyProps) {
           if (!target) setStep("pick");
           setTarget(null);
         }}
-        onPick={(when) => then((r) => apply(r, shown, when))}
+        onPick={(when) => then((r) => applyTarget(actions, r, shown, when))}
       />
     );
   if (step === "pick")
@@ -111,7 +115,7 @@ function SortRunBody({ rows, notes, subjects, actions, finish }: BodyProps) {
       total={rows.length}
       onGuess={() => guess && choose({ guess })}
       onElse={() => setStep("pick")}
-      onSkip={skip}
+      onSkip={advance}
       onDetails={() => {
         actions.details(row);
         finish(true);
