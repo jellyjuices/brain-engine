@@ -22,6 +22,7 @@ import {
   TodayGoal,
 } from "./targets-goal.tsx";
 import styles from "./targets-mock.module.css";
+import { T5View, T6View, T7View, T8View } from "./targets-todos-views.tsx";
 
 const meta = {
   title: "Mocks/Targets",
@@ -136,4 +137,24 @@ export const T4NoTargets: Story = {
       <AddPair />
     </GoalFrame>
   ),
+};
+
+export const T5TodosUnderTarget: Story = {
+  name: "T5 To-dos under a target",
+  render: () => <T5View />,
+};
+
+export const T6OpenRung: Story = {
+  name: "T6 Open a rung",
+  render: () => <T6View />,
+};
+
+export const T7AddToTarget: Story = {
+  name: "T7 Add a to-do to a target",
+  render: () => <T7View />,
+};
+
+export const T8HitWithOpen: Story = {
+  name: "T8 Hit a target with open to-dos",
+  render: () => <T8View />,
 };
