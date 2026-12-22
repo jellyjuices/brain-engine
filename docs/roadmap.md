@@ -42,7 +42,7 @@ Updated 2026-12-22. The map of what is left to build. Each track has one file in
 | K   | Run the door setup script, then connect one AI app to the door                                                                                                                                        | M4, M5     |
 | P   | Sign in to Figma, Slack and Google with OAuth 2, once the X12 sign-in is built                                                                                                                        | X12        |
 | I   | Pick one editor way: read [editor-audit.md](design/editor-audit.md), then the stories in Mocks / Editor pages (E1 one editor page, E2 one edit sheet, E3 edit in place). Agent pick: E1               | U7         |
-| S   | Check mocks: goals (G1 action first, G2 why first), on `claude/goals-mocks` in Mocks / Goals. Pick one, or a mix                                                                                      | U6a        |
+| S   | Check the changed goals mock G1, on `claude/goals-mocks` in Mocks / Goals. The owner picked G1 over G2 (2026-12-22), with tabs Now, Linked and History on the goal page. Say yes, or what to change   | U6a        |
 | H   | Say go for a test Worker and a Workers VPC service on your Cloudflare account. Nothing live changes                                                                                                   | W1         |
 | O   | After W4: run the new setup and deploy, check the app and voice from outside, then delete the home server's public DNS name                                                                           | W done     |
 
