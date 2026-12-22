@@ -1,9 +1,8 @@
-import { ClockCounterClockwiseIcon } from "@phosphor-icons/react";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { List } from "@/components/list/list.tsx";
-import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
+import { ViewTabs } from "@/components/view-tabs/view-tabs.tsx";
 import { ActionList, firstTodo } from "./goals-actions.tsx";
 import { useGoalsMock } from "./goals-context.ts";
 import { dayLabel } from "./goals-dates.ts";
@@ -21,7 +20,7 @@ import {
   StopNote,
 } from "./goals-page-parts.tsx";
 import { GoalTodos } from "./goals-todos.tsx";
-import type { Goal } from "./goals-types.ts";
+import type { Goal, GoalPageView } from "./goals-types.ts";
 import { GOALS_WORDS as W } from "./goals-words.ts";
 import styles from "./goals-page.module.css";
 
@@ -46,8 +45,7 @@ export function GoalsPageG1() {
   );
 }
 
-function GoalBodyG1({ goal }: { goal: Goal }) {
-  const { open } = useGoalsMock();
+function NowView({ goal }: { goal: Goal }) {
   const next = goal.stop ? undefined : firstTodo(goal);
   const rest = goal.todos.filter((todo) => todo !== next);
   return (
@@ -70,33 +68,12 @@ function GoalBodyG1({ goal }: { goal: Goal }) {
         <GoalTodos goal={goal} title={next ? W.moreTodos : W.todos} todos={rest} />
       )}
       {!isNew(goal) && goal.lines.length === 0 && <SetMarkButton goal={goal} />}
-      <LinksPanel goal={goal} />
-      {goal.history.length > 0 && (
-        <List>
-          <ListRow
-            icon={ClockCounterClockwiseIcon}
-            title={W.history}
-            end={goal.history.length}
-            chevron
-            onClick={() => open(goal.id, "history")}
-          />
-        </List>
-      )}
     </>
   );
 }
 
-export function GoalPageG1({ goal, history }: { goal: Goal; history: boolean }) {
-  const { back } = useGoalsMock();
-  if (history)
-    return (
-      <>
-        <PageHeader title={W.history} kicker={goal.title} areas={goal.areas} onBack={back} />
-        <div className={styles.page}>
-          <GoalHistory goal={goal} />
-        </div>
-      </>
-    );
+export function GoalPageG1({ goal, view }: { goal: Goal; view: GoalPageView }) {
+  const { back, swap } = useGoalsMock();
   return (
     <>
       <PageHeader
@@ -109,7 +86,23 @@ export function GoalPageG1({ goal, history }: { goal: Goal; history: boolean }) 
       <div className={styles.page}>
         <StopNote goal={goal} />
         <WhyLine goal={goal} />
-        <GoalBodyG1 goal={goal} />
+        {isNew(goal) && goal.history.length === 0 ? (
+          <NowView goal={goal} />
+        ) : (
+          <ViewTabs
+            views={W.goalViews}
+            value={view}
+            label={W.views}
+            onValueChange={(next) => swap(goal.id, next as GoalPageView)}
+            renderPanel={(shown) => (
+              <div className={styles.view}>
+                {shown === "now" && <NowView goal={goal} />}
+                {shown === "linked" && <LinksPanel goal={goal} />}
+                {shown === "history" && <GoalHistory goal={goal} />}
+              </div>
+            )}
+          />
+        )}
       </div>
     </>
   );

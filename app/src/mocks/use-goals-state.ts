@@ -3,7 +3,6 @@ import { FULL_GOAL, NEW_GOAL, scenarioData } from "./goals-data.ts";
 import { newId, TODAY } from "./goals-dates.ts";
 import { inOrder, makeTie } from "./goals-links.ts";
 import type {
-  Approach,
   Goal,
   GoalPageView,
   GoalStop,
@@ -26,7 +25,7 @@ function goalPlace(id: string, view: GoalPageView = "now"): Place {
 const STARTS: Record<Start, Place[]> = {
   goals: [HOME],
   goal: [HOME, goalPlace(FULL_GOAL)],
-  history: [HOME, goalPlace(FULL_GOAL), goalPlace(FULL_GOAL, "history")],
+  history: [HOME, goalPlace(FULL_GOAL, "history")],
   new: [HOME, goalPlace(NEW_GOAL)],
 };
 
@@ -37,17 +36,12 @@ function putLine(lines: Line[], id: string, line: Line | undefined) {
     : [...lines, line];
 }
 
-function startTrail(approach: Approach, start: Start) {
-  const trail = STARTS[start];
-  return approach === "G2" ? [...new Set([HOME, ...trail.slice(-1)])] : trail;
-}
-
-export function useGoalsState(approach: Approach, scenario: Scenario, start: Start) {
+export function useGoalsState(scenario: Scenario, start: Start) {
   const [data] = useState(() => scenarioData(scenario));
   const [goals, setGoals] = useState<Goal[]>(data.goals);
   const [ties, setTies] = useState<Tie[]>(data.ties);
   const [order, setOrder] = useState<string[] | null>(null);
-  const [trail, setTrail] = useState<Place[]>(() => startTrail(approach, start));
+  const [trail, setTrail] = useState<Place[]>(STARTS[start]);
   const [sheet, setSheet] = useState<SheetAsk | null>(null);
 
   function change(id: string, next: (goal: Goal) => Goal) {

@@ -62,22 +62,19 @@
   gap: var(--space-sm);
 }
 
-.from {
-  display: inline-flex;
+.action {
+  display: flex;
   align-items: center;
-  gap: var(--space-xs);
+  padding-inline-end: var(--space-lg);
 }
 
-.inToday {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  color: var(--text-accent);
+.action > :first-child {
+  flex: 1;
+  min-width: 0;
 }
 
-.inToday svg {
-  width: 1.25rem;
-  height: 1.25rem;
+.action > button {
+  flex: none;
 }
 
 .ordering {

@@ -47,7 +47,7 @@ function CurrentScreen({ approach }: { approach: Approach }) {
   if (place.name === "stopped") return <StoppedPage />;
   if (place.name === "goal" && goal)
     return approach === "G1" ? (
-      <GoalPageG1 goal={goal} history={place.view === "history"} />
+      <GoalPageG1 goal={goal} view={place.view} />
     ) : (
       <GoalPageG2 goal={goal} view={place.view} />
     );
@@ -61,7 +61,7 @@ interface GoalsAppProps {
 }
 
 function GoalsApp({ approach, scenario, start }: GoalsAppProps) {
-  const state = useGoalsState(approach, scenario, start);
+  const state = useGoalsState(scenario, start);
   return (
     <GoalsContext value={state}>
       <main className={styles.screen}>

@@ -48,7 +48,7 @@ export function readLine(line: Line): LineReading {
       now: W.since(dayLabel(line.from)),
       sub: line.until ? W.lookBackOn(dayLabel(line.until)) : W.setLookBack,
     };
-  return { sub: line.kind === "see" ? W.see : W.act };
+  return { sub: line.note };
 }
 
 export function markText(line: Line) {

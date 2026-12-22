@@ -49,6 +49,11 @@
   gap: var(--space-md);
 }
 
+.fields input {
+  border: 0.0625rem solid var(--border-primary);
+  background: var(--background-primary);
+}
+
 @keyframes arrive {
   from {
     opacity: 0;

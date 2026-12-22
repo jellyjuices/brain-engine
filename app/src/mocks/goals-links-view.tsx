@@ -21,7 +21,7 @@ function useLinks(goal: Goal) {
 
 export function LinksPanel({ goal }: { goal: Goal }) {
   const { links, opener } = useLinks(goal);
-  if (links.length === 0) return null;
+  if (links.length === 0) return <EmptyState size="sm" title={W.noLinks} />;
   return (
     <Panel label={W.linked}>
       {[...new Set(links.map((link) => link.label))].map((label) => (

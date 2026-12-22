@@ -1,8 +1,7 @@
 import { CheckIcon, PlusIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { WhenChip } from "@/components/when-chip/when-chip.tsx";
-import { toast } from "@/components/toast/toast-store.ts";
-import { useTodoChange } from "./goals-actions.tsx";
+import { useTodoMoves } from "./goals-actions.tsx";
 import { useGoalsMock } from "./goals-context.ts";
 import { isNew } from "./goals-page-parts.tsx";
 import type { Goal, GoalTodo } from "./goals-types.ts";
@@ -31,34 +30,21 @@ export function WhyLine({ goal }: { goal: Goal }) {
 }
 
 export function NextAction({ goal, todo }: { goal: Goal; todo: GoalTodo }) {
-  const patch = useTodoChange(goal.id);
+  const { finish, toggleToday } = useTodoMoves(goal.id, todo);
   return (
     <section className={styles.nextAction} aria-label={W.doNext}>
       <p className={styles.eyebrow}>{W.doNext}</p>
       <h2 className={styles.actionText}>{todo.text}</h2>
       {todo.when && <WhenChip label={todo.when} status="due" />}
       <div className={styles.actionButtons}>
-        <Button
-          variant="outlined"
-          icon={CheckIcon}
-          onClick={() => {
-            patch(todo.id, { done: true });
-            toast(W.done, {
-              detail: todo.text,
-              action: { label: W.undo, onClick: () => patch(todo.id, { done: false }) },
-            });
-          }}
-        >
+        <Button variant="outlined" icon={CheckIcon} onClick={finish}>
           {W.markDone}
         </Button>
         <Button
           variant={todo.inToday ? "secondary" : "primary"}
           icon={todo.inToday ? CheckIcon : PlusIcon}
           aria-pressed={todo.inToday ?? false}
-          onClick={() => {
-            patch(todo.id, { inToday: !todo.inToday });
-            if (!todo.inToday) toast(W.addedToToday, { detail: todo.text });
-          }}
+          onClick={toggleToday}
         >
           {todo.inToday ? W.inToday : W.addToTodayShort}
         </Button>

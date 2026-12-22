@@ -1,11 +1,10 @@
 import { CheckIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { AreaIndicator } from "@/components/area-indicator/area-indicator.tsx";
 import { Button } from "@/components/button/button.tsx";
-import { Icon } from "@/components/icon/icon.tsx";
+import { Checkbox } from "@/components/checkbox/checkbox.tsx";
 import { List } from "@/components/list/list.tsx";
-import { ListRow } from "@/components/list/list-row.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
+import { TodoRow } from "@/components/todo-row/todo-row.tsx";
 import { useGoalsMock } from "./goals-context.ts";
 import type { Goal, GoalTodo } from "./goals-types.ts";
 import { GOALS_WORDS as W } from "./goals-words.ts";
@@ -27,33 +26,44 @@ export function useTodoChange(goalId: string) {
   };
 }
 
+export function useTodoMoves(goalId: string, todo: GoalTodo) {
+  const patch = useTodoChange(goalId);
+  return {
+    finish: () => {
+      patch(todo.id, { done: true });
+      toast(W.done, {
+        detail: todo.text,
+        action: { label: W.undo, onClick: () => patch(todo.id, { done: false }) },
+      });
+    },
+    toggleToday: () => {
+      patch(todo.id, { inToday: !todo.inToday });
+      if (!todo.inToday) toast(W.addedToToday, { detail: todo.text });
+    },
+  };
+}
+
 function ActionRow({ goal, todo }: { goal: Goal; todo: GoalTodo }) {
-  const patch = useTodoChange(goal.id);
+  const { finish, toggleToday } = useTodoMoves(goal.id, todo);
   const say = todo.inToday ? W.takeFromToday : W.addToToday;
   return (
-    <ListRow
-      title={todo.text}
-      sub={
-        <span className={styles.from}>
-          <AreaIndicator areas={goal.areas} /> {goal.title}
-        </span>
-      }
-      label={say(todo.text)}
-      end={
-        todo.inToday ? (
-          <span className={styles.inToday}>
-            <Icon icon={CheckIcon} />
-            {W.inToday}
-          </span>
-        ) : (
-          <Icon icon={PlusIcon} />
-        )
-      }
-      onClick={() => {
-        patch(todo.id, { inToday: !todo.inToday });
-        if (!todo.inToday) toast(W.addedToToday, { detail: todo.text });
-      }}
-    />
+    <div className={styles.action}>
+      <TodoRow
+        title={todo.text}
+        goal={goal.title}
+        goalAreas={goal.areas}
+        start={<Checkbox checked={false} label={todo.text} onCheckedChange={finish} />}
+      />
+      <Button
+        variant={todo.inToday ? "secondary" : "outlined"}
+        size="sm"
+        icon={todo.inToday ? CheckIcon : PlusIcon}
+        aria-label={say(todo.text)}
+        onClick={toggleToday}
+      >
+        {W.inToday}
+      </Button>
+    </div>
   );
 }
 
