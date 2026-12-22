@@ -1737,6 +1737,17 @@
         "docs/roadmap.md",
         "docs/roadmap/screens.md"
       ]
+    },
+    {
+      "id": 147,
+      "date": "2026-12-22",
+      "by": "Owner, written down by Claude, lead",
+      "area": "screens",
+      "decision": "The owner approved the direction for goal targets: one form with a name and any number of free text rows. No special types and no fixed now and next boxes. Goal to-dos use the shared to-do row.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/goals.md", "docs/roadmap/screens.md"]
     }
   ]
 }

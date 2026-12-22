@@ -15,8 +15,8 @@ The facts behind this file: [goals-problem-scope.md](../design/goals-problem-sco
 ## Aims
 
 1. The why is easy to reach. It is in the owner's own words.
-2. Each line under a goal shows its own progress, in the way that fits its kind. For example "3 of 12 books", or the number now next to the number to hit.
-3. When the owner hits something, they confirm it, cross it off and celebrate. Then they can set the next mark.
+2. A goal holds targets. A target has a name and as many rows as the owner wants to add, each in free text. For example "Squat" with the rows "285 lb × 8" and "300 lb × 8".
+3. When the owner reaches a row, they tick it and celebrate. The row goes to the history. The owner can add more rows at any time.
 4. In free time, the owner sees a look across their goals, with quick actions that move any goal forward. They can put a quick action into their day.
 5. When the owner works on related things, the goal is there with them.
 6. A goal can start as one vague line. The owner fills it out over time.
@@ -41,11 +41,12 @@ The owner, at one of four moments: they feel down, they work on related things, 
 ### Progress
 
 - A goal has no percent and no bar for the whole goal.
-- The kinds of line to support are in the scope doc: a step-up number, a moving number, a number with a condition, a thing to see, a one-time act, a period, and a thing that must not happen. A count to a total and a rate over a period also count.
-- A period is a look back at its end. It is not a strict count.
-- No streaks. A miss never resets a line.
-- One line can sit under two goals.
-- To cross off a line and to set the next mark are two acts.
+- There is one kind of target. No special types, no special fields such as weight and reps, and no fixed "now" and "next" boxes. The scope doc lists the cases that free text must cover.
+- A target with no rows is one thing to tick.
+- To change a target, the owner adds, changes or removes rows in one form.
+- The history shows what happened and the date, in plain words. It has no labels for the type of entry.
+- No streaks. A miss never resets a target.
+- One target can sit under two goals.
 
 ### Ties between goals
 
@@ -70,6 +71,11 @@ The owner, at one of four moments: they feel down, they work on related things, 
 
 - Paused, done and archived goals are out of the way of the active goals.
 - To stop a goal is not a failure. The words on screen never say that it is.
+
+### To-dos of a goal
+
+- A to-do of a goal uses the same row part as every other to-do: the same swipes, and the same menu on a long press or a right click.
+- A swipe right puts the to-do into today. It shows a calendar and the word "Today". The row has no extra button.
 
 ### Pushes
 
