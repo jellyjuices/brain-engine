@@ -96,7 +96,7 @@ Before you list an ask for the owner, look for the answer in the roadmap and the
 
 ## Words the owner sees
 
-Use only these words in any screen, menu, help text or agent doc: **add, done, move, delete, find, to-do, note, subject, goal, decision, sort, view, priority, journal, intake, resource, plugin, Inbox, When, About what.** Never say absorb, triage, loop, outcome, drop, park or schedule. Code names may still use them. The list comes from [docs/intent/README.md](docs/intent/README.md).
+Use only these words in any screen, menu, help text or agent doc: **add, done, move, delete, archive, find, to-do, note, subject, goal, decision, sort, view, priority, journal, intake, resource, plugin, Inbox, When, About what.** Never say absorb, triage, loop, outcome, drop, park or schedule. Code names may still use them. The list comes from [docs/intent/README.md](docs/intent/README.md).
 
 Name machines by their role, not their brand. The engine is for anyone, on any hardware.
 

@@ -1698,6 +1698,45 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/roadmap.md", "docs/design/target-vs-todo.md"]
+    },
+    {
+      "id": 144,
+      "date": "2026-12-22",
+      "by": "Owner, written down by Claude, UX intake",
+      "area": "goals",
+      "decision": "The owner approved the word archive for the list of words the owner sees.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["AGENTS.md", "docs/intent/README.md", "docs/design/goals-problem-scope.md"]
+    },
+    {
+      "id": 145,
+      "date": "2026-12-22",
+      "by": "Owner, written down by Claude, UX intake",
+      "area": "goals",
+      "decision": "The owner decided that goals are not split into active and passive. That split describes tasks, not goals.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/design/goals-problem-scope.md"]
+    },
+    {
+      "id": 146,
+      "date": "2026-12-22",
+      "by": "Owner, written down by Claude, goals lead",
+      "area": "goals",
+      "decision": "The owner approved the new goals spec: no percent for a whole goal and a redesign of the whole experience; a goal is the result and a project is the work; ties are Related to, Blocked by and Blocking, in place of parent and subgoal; default order is closest date, then last moved, and the owner's order wins; a paused goal is active again on its date with no touch; a goal can link to a person and may show notes from that person; history sits out of the way of active items.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": [
+        "docs/intent/goals.md",
+        "docs/intent/README.md",
+        "docs/design/goals-problem-scope.md",
+        "docs/roadmap.md",
+        "docs/roadmap/screens.md"
+      ]
     }
   ]
 }
