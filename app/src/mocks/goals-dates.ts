@@ -1,6 +1,7 @@
 import { niceDate } from "@/lib/notes/model.ts";
 
 export const TODAY = "2026-12-22";
+export const TOMORROW = "2026-12-23";
 
 function monthsApart(day: string) {
   const [year = 0, month = 0] = day.split("-").map(Number);

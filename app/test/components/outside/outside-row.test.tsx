@@ -64,6 +64,6 @@ describe("a to-do line with an outside link", () => {
   it("an old to-do with no link keeps only its subject chip", () => {
     jobsServer([], retried);
     const { container } = row("Book the movers for Friday");
-    expect(container.textContent).toBe("Do nowDeleteBook the movers for FridayCheckout redesign");
+    expect(container.textContent).toBe("TodayDeleteBook the movers for FridayCheckout redesign");
   });
 });

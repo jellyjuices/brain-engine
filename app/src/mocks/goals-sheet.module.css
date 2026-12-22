@@ -43,13 +43,19 @@
   text-wrap: balance;
 }
 
-.fields {
+.formRow {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.form {
+  display: grid;
   gap: var(--space-md);
 }
 
-.fields input {
+.form input {
   border: 0.0625rem solid var(--border-primary);
   background: var(--background-primary);
 }

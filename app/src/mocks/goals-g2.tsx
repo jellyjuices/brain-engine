@@ -70,10 +70,10 @@ function NowView({ goal }: { goal: Goal }) {
   if (isNew(goal)) return <FirstRows goal={goal} />;
   return (
     <>
-      <section aria-label={W.nowAndNext}>
+      <section aria-label={W.targets}>
         <List variant="plain">
           {goal.lines.map((line) => (
-            <LineRow key={line.id} goal={goal} line={line} size="lg" />
+            <LineRow key={line.id} goal={goal} line={line} />
           ))}
         </List>
         <SetMarkButton goal={goal} />

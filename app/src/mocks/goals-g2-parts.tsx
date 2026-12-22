@@ -6,8 +6,6 @@ import glow from "@/components/subgoal-card/subgoal-card.module.css";
 import { mixGradient } from "@/lib/design/area-mix.ts";
 import { useGoalsMock } from "./goals-context.ts";
 import { dayLabel } from "./goals-dates.ts";
-import { LinePips, NextNumber } from "./goals-line-parts.tsx";
-import { readLine } from "./goals-lines.ts";
 import type { Goal } from "./goals-types.ts";
 import { GOALS_WORDS as W } from "./goals-words.ts";
 import styles from "./goals-feature.module.css";
@@ -15,17 +13,11 @@ import styles from "./goals-feature.module.css";
 function AliveLine({ goal }: { goal: Goal }) {
   const line = goal.lines[0];
   if (!line) return null;
-  const { now, next } = readLine(line);
+  const first = line.rows[0];
   return (
     <div className={styles.alive}>
       <p className={styles.lineName}>{line.name}</p>
-      {now && (
-        <p className={styles.reading}>
-          <span className={styles.now}>{now}</span>
-          {next && <NextNumber value={next} />}
-        </p>
-      )}
-      <LinePips line={line} />
+      {first && <p className={styles.now}>{first.text}</p>}
     </div>
   );
 }

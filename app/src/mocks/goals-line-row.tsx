@@ -1,46 +1,41 @@
-import { UserIcon } from "@phosphor-icons/react";
 import clsx from "clsx";
-import { Icon } from "@/components/icon/icon.tsx";
+import { Checkbox } from "@/components/checkbox/checkbox.tsx";
 import { useGoalsMock } from "./goals-context.ts";
-import { LineMark, LinePips, NextNumber } from "./goals-line-parts.tsx";
-import { readLine } from "./goals-lines.ts";
+import { LineItemRow, PersonNote } from "./goals-line-parts.tsx";
 import type { Goal, Line } from "./goals-types.ts";
+import { useLineSteps } from "./use-line-steps.ts";
 import styles from "./goals-line.module.css";
 
 export interface LineRowProps {
   goal: Goal;
   line: Line;
-  size?: "md" | "lg";
 }
 
-export function LineRow({ goal, line, size = "md" }: LineRowProps) {
+export function LineRow({ goal, line }: LineRowProps) {
   const { ask } = useGoalsMock();
-  const { now, next, sub } = readLine(line);
+  const { finish, finishRow } = useLineSteps(goal, line);
   const person = goal.people?.find((p) => p.lineId === line.id);
+  const hasRows = line.rows.length > 0;
   return (
-    <button
-      type="button"
-      className={clsx(styles.row, styles[size], !now && !next && styles.isPlain)}
-      onClick={() => ask({ kind: "hit", goalId: goal.id, line })}
-    >
-      <LineMark line={line} />
-      <span className={styles.name}>{line.name}</span>
-      {(now || next) && (
-        <span className={styles.reading}>
-          {now && <span className={styles.now}>{now}</span>}
-          {next && <NextNumber value={next} />}
-        </span>
+    <div className={styles.line}>
+      <div className={styles.head}>
+        {!hasRows && <Checkbox checked={false} label={line.name} onCheckedChange={finish} />}
+        <button
+          type="button"
+          className={clsx(styles.name, hasRows && styles.isGroup)}
+          onClick={() => ask({ kind: "line", goalId: goal.id, line })}
+        >
+          {line.name}
+          {person && <PersonNote person={person} />}
+        </button>
+      </div>
+      {hasRows && (
+        <ul className={styles.items}>
+          {line.rows.map((row) => (
+            <LineItemRow key={row.id} text={row.text} onFinish={() => finishRow(row)} />
+          ))}
+        </ul>
       )}
-      <span className={styles.extra}>
-        <LinePips line={line} />
-        {sub && <span className={styles.sub}>{sub}</span>}
-        {person && (
-          <span className={styles.person}>
-            <Icon icon={UserIcon} />
-            {person.name} · {person.note}
-          </span>
-        )}
-      </span>
-    </button>
+    </div>
   );
 }

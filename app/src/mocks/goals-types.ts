@@ -1,62 +1,28 @@
 import type { KindName } from "@/lib/notes/kinds.ts";
+import type { Priority } from "@shared/line/index.ts";
 
 export type Approach = "G1" | "G2";
 export type Start = "goals" | "goal" | "history" | "new";
 export type Scenario = "full" | "back" | "one" | "none";
 export type GoalPageView = "now" | "linked" | "history";
 
-interface LineBase {
+export interface LineItem {
+  id: string;
+  text: string;
+}
+
+export interface Line {
   id: string;
   name: string;
-  note?: string;
+  rows: LineItem[];
 }
-
-interface Lift {
-  weight: number;
-  reps: number;
-}
-
-export interface StepLine extends LineBase {
-  kind: "step";
-  now?: Lift;
-  next?: Lift;
-}
-
-export interface MovingLine extends LineBase {
-  kind: "moving";
-  unit: string;
-  now: number;
-  next?: number;
-  before?: { value: number; date: string };
-}
-
-export interface CountLine extends LineBase {
-  kind: "count" | "rate";
-  unit: string;
-  done: number;
-  total: number;
-  by?: string;
-}
-
-export interface PeriodLine extends LineBase {
-  kind: "period";
-  from: string;
-  until?: string;
-}
-
-export interface OnceLine extends LineBase {
-  kind: "see" | "act";
-}
-
-export type Line = StepLine | MovingLine | CountLine | PeriodLine | OnceLine;
-export type LineKind = Line["kind"];
 
 export interface GoalTodo {
   id: string;
   text: string;
-  when?: string;
-  repeats?: boolean;
-  inToday?: boolean;
+  due?: string;
+  every?: string;
+  priority?: Priority;
   done?: boolean;
 }
 
@@ -68,7 +34,6 @@ export interface GoalPerson {
 
 export interface HistoryEntry {
   date: string;
-  kind: "hit" | "look back" | "done";
   text: string;
   words?: string;
 }
@@ -108,8 +73,8 @@ export type Place =
 export type TextFieldName = "goal" | "why" | "todo";
 
 export type SheetAsk =
-  | { kind: "hit"; goalId: string; line: Line }
+  | { kind: "kept"; goalId: string; text: string; before: Goal }
+  | { kind: "line"; goalId: string; line?: Line }
   | { kind: "options"; goalId: string }
-  | { kind: "mark"; goalId: string }
   | { kind: "text"; field: TextFieldName; goalId?: string }
   | { kind: "actions" };

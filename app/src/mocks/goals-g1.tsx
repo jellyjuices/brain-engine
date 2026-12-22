@@ -6,7 +6,7 @@ import { ViewTabs } from "@/components/view-tabs/view-tabs.tsx";
 import { ActionList, firstTodo } from "./goals-actions.tsx";
 import { useGoalsMock } from "./goals-context.ts";
 import { dayLabel } from "./goals-dates.ts";
-import { NextAction, WhyLine } from "./goals-g1-parts.tsx";
+import { NextTodo, WhyLine } from "./goals-g1-parts.tsx";
 import { LineRow } from "./goals-line-row.tsx";
 import { LinksPanel } from "./goals-links-view.tsx";
 import { GoalsList, StoppedLink } from "./goals-list.tsx";
@@ -50,10 +50,10 @@ function NowView({ goal }: { goal: Goal }) {
   const rest = goal.todos.filter((todo) => todo !== next);
   return (
     <>
-      {next && <NextAction goal={goal} todo={next} />}
+      {next && <NextTodo goal={goal} todo={next} />}
       {goal.lines.length > 0 && (
-        <section aria-label={W.nowAndNext}>
-          <SectionHeader title={W.nowAndNext} />
+        <section aria-label={W.targets}>
+          <SectionHeader title={W.targets} />
           <List variant="plain">
             {goal.lines.map((line) => (
               <LineRow key={line.id} goal={goal} line={line} />

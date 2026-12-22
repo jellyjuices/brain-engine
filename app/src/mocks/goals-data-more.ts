@@ -11,19 +11,19 @@ export const MORE_GOALS: Goal[] = [
     lines: [
       {
         id: "finished",
-        kind: "count",
         name: "Books finished",
-        done: 3,
-        total: 12,
-        unit: "books",
-        by: "2027-09-30",
+        rows: [
+          { id: "finished-1", text: "6 books" },
+          { id: "finished-2", text: "9 books" },
+          { id: "finished-3", text: "12 books" },
+        ],
       },
     ],
-    todos: [{ id: "read", text: "Read before bed", when: "Every night", repeats: true }],
+    todos: [{ id: "read", text: "Read before bed", every: "day" }],
     history: [
-      { date: "2026-12-20", kind: "hit", text: "Books finished: 3 of 12 books" },
-      { date: "2026-11-22", kind: "hit", text: "Books finished: 2 of 12 books" },
-      { date: "2026-10-25", kind: "hit", text: "Books finished: 1 of 12 books" },
+      { date: "2026-12-20", text: "Books finished: 3 of 12 books" },
+      { date: "2026-11-22", text: "Books finished: 2 of 12 books" },
+      { date: "2026-10-25", text: "Books finished: 1 of 12 books" },
     ],
   },
   {
@@ -42,28 +42,17 @@ export const MORE_GOALS: Goal[] = [
     why: "On a good night I am kind, and the day is easy.",
     moved: "2026-12-21",
     lines: [
-      {
-        id: "eight",
-        kind: "period",
-        name: "Sleep 8 hours",
-        from: "2026-12-04",
-        until: "2027-01-04",
-      },
+      { id: "eight", name: "Sleep 8 hours", rows: [{ id: "eight-1", text: "One full month" }] },
       {
         id: "headache",
-        kind: "period",
         name: "Free of headaches",
-        from: "2026-11-14",
-        until: "2027-02-14",
+        rows: [{ id: "headache-1", text: "Three months" }],
       },
     ],
-    todos: [
-      { id: "phone", text: "Leave my phone in the kitchen", when: "Every night", repeats: true },
-    ],
+    todos: [{ id: "phone", text: "Leave my phone in the kitchen", every: "day" }],
     history: [
       {
         date: "2026-12-03",
-        kind: "look back",
         text: "In bed by 11, for a month",
         words: "It went well. Sundays are the hard ones.",
       },
@@ -78,16 +67,16 @@ export const MORE_GOALS: Goal[] = [
     lines: [
       {
         id: "saved",
-        kind: "moving",
         name: "Months of costs saved",
-        unit: "months",
-        now: 3.5,
-        next: 4,
-        before: { value: 3, date: "2026-10-01" },
+        rows: [
+          { id: "saved-1", text: "4 months" },
+          { id: "saved-2", text: "5 months" },
+          { id: "saved-3", text: "6 months" },
+        ],
       },
     ],
     todos: [{ id: "bill", text: "Cancel the second phone plan" }],
-    history: [{ date: "2026-10-01", kind: "hit", text: "Months of costs saved: 3 months" }],
+    history: [{ date: "2026-10-01", text: "Months of costs saved: 3 months" }],
   },
   {
     id: "cook",
@@ -95,7 +84,7 @@ export const MORE_GOALS: Goal[] = [
     areas: ["home", "health"],
     why: "It is how I look after people.",
     moved: "2026-12-10",
-    lines: [{ id: "bread", kind: "see", name: "A loaf with an open crumb" }],
+    lines: [{ id: "bread", name: "A loaf with an open crumb", rows: [] }],
     todos: [{ id: "starter", text: "Ask Ines for some sourdough starter" }],
     people: [{ name: "Ines", note: "Bakes every Sunday" }],
     history: [],
@@ -105,8 +94,8 @@ export const MORE_GOALS: Goal[] = [
     title: "Speak Spanish with my neighbour",
     areas: ["sense-of-self"],
     moved: "2026-11-29",
-    lines: [{ id: "talk", kind: "act", name: "A whole talk with no English" }],
-    todos: [{ id: "lesson", text: "One short lesson", when: "Tue, Sat", repeats: true }],
+    lines: [{ id: "talk", name: "A whole talk with no English", rows: [] }],
+    todos: [{ id: "lesson", text: "One short lesson", every: "3 days" }],
     history: [],
   },
   {
@@ -118,16 +107,15 @@ export const MORE_GOALS: Goal[] = [
     lines: [
       {
         id: "distance",
-        kind: "moving",
         name: "Longest run",
-        unit: "km",
-        now: 12,
-        next: 15,
-        before: { value: 10, date: "2026-09-06" },
+        rows: [
+          { id: "distance-1", text: "15 km" },
+          { id: "distance-2", text: "18 km" },
+        ],
       },
     ],
-    todos: [{ id: "easy", text: "One easy run", when: "Sun", repeats: true }],
-    history: [{ date: "2026-10-18", kind: "hit", text: "Longest run 12 km" }],
+    todos: [{ id: "easy", text: "One easy run", every: "sunday" }],
+    history: [{ date: "2026-10-18", text: "Longest run: 12 km" }],
     stop: { kind: "paused", date: "2027-03-22" },
   },
   {
@@ -139,9 +127,9 @@ export const MORE_GOALS: Goal[] = [
     lines: [],
     todos: [],
     history: [
-      { date: "2026-10-04", kind: "done", text: "Finish the garden shed" },
-      { date: "2026-08-16", kind: "hit", text: "The roof is on" },
-      { date: "2026-06-07", kind: "hit", text: "Poured the floor" },
+      { date: "2026-10-04", text: "Finish the garden shed" },
+      { date: "2026-08-16", text: "The roof is on" },
+      { date: "2026-06-07", text: "Poured the floor" },
     ],
     stop: { kind: "done", date: "2026-10-04" },
   },
@@ -150,9 +138,9 @@ export const MORE_GOALS: Goal[] = [
     title: "Play the cello",
     areas: ["rest-and-fun"],
     moved: "2026-05-11",
-    lines: [{ id: "song", kind: "act", name: "One full song from memory" }],
+    lines: [{ id: "song", name: "One full song from memory", rows: [] }],
     todos: [],
-    history: [{ date: "2026-04-20", kind: "hit", text: "Played for my sister" }],
+    history: [{ date: "2026-04-20", text: "Played for my sister" }],
     stop: { kind: "archived", date: "2026-05-11" },
   },
 ];

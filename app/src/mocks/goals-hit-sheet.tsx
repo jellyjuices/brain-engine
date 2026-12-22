@@ -1,84 +1,67 @@
+import { CheckIcon } from "@phosphor-icons/react";
+import { AreaSwatch } from "@/components/area-swatch/area-swatch.tsx";
 import { Button } from "@/components/button/button.tsx";
+import { Icon } from "@/components/icon/icon.tsx";
 import { SheetActions } from "@/components/sheet/sheet-actions.tsx";
-import { SheetHead } from "@/components/sheet/sheet-head.tsx";
+import { toast } from "@/components/toast/toast-store.ts";
 import { useGoalsMock } from "./goals-context.ts";
-import { DayStep } from "./goals-day-step.tsx";
-import { KeptStep, LookBackStep, NextStep, NumberStep } from "./goals-hit-steps.tsx";
-import { askWords, isCount, needsNext, readLine } from "./goals-lines.ts";
+import { dayLabel, TODAY } from "./goals-dates.ts";
+import { LineForm } from "./goals-hit-steps.tsx";
+import { lineText } from "./goals-lines.ts";
 import type { Goal, Line } from "./goals-types.ts";
-import { SHEET_WORDS as S } from "./goals-words.ts";
-import { useLineSteps, type LineStep } from "./use-line-steps.ts";
+import { GOALS_WORDS as W, SHEET_WORDS as S } from "./goals-words.ts";
 import styles from "./goals-sheet.module.css";
 
-function nextLabel(line: Line) {
-  if (line.kind === "period") return S.whenLookBack;
-  return isCount(line) && !needsNext(line) ? undefined : S.setNext;
+export interface KeptSheetProps {
+  goal: Goal;
+  text: string;
+  before: Goal;
 }
 
-export function HitSheet({ goal, line: asked }: { goal: Goal; line: Line }) {
-  const { closeSheet } = useGoalsMock();
-  const steps = useLineSteps(goal, asked);
-  const { line, step, kept, setStep } = steps;
-
-  if (step === "next") return <NextStep line={line} onSet={steps.setNext} />;
-  if (step === "lookBack")
-    return <LookBackStep name={line.name} onBack={() => setStep("ask")} onSave={steps.lookBack} />;
-  if (step === "day" && line.kind === "period")
-    return (
-      <DayStep
-        title={S.whenLookBack}
-        start={kept ? undefined : line.until}
-        say={S.lookBackOn}
-        onPick={(until) => steps.setDay(line, until)}
-      />
-    );
-  if (step === "number" && line.kind === "moving")
-    return (
-      <NumberStep
-        line={line}
-        onBack={() => setStep("ask")}
-        onSave={(now) => steps.setNumber(line, now)}
-      />
-    );
-  if (step === "kept")
-    return (
-      <KeptStep
-        goal={goal}
-        text={kept}
-        nextLabel={nextLabel(line)}
-        onNext={() => setStep(line.kind === "period" ? "day" : "next")}
-        onDone={closeSheet}
-      />
-    );
-  return <AskStep line={line} onHit={steps.hit} onStep={setStep} onClose={closeSheet} />;
-}
-
-interface AskStepProps {
-  line: Line;
-  onHit: () => void;
-  onStep: (step: LineStep) => void;
-  onClose: () => void;
-}
-
-function AskStep({ line, onHit, onStep, onClose }: AskStepProps) {
-  const { title, yes } = askWords(line);
-  const { now, sub } = readLine(line);
-  const isPeriod = line.kind === "period";
+export function KeptSheet({ goal, text, before }: KeptSheetProps) {
+  const { change, closeSheet } = useGoalsMock();
+  function undo() {
+    change(goal.id, () => before);
+    closeSheet();
+  }
   return (
     <>
-      <SheetHead title={title} />
-      <p className={styles.quiet}>{[now, sub].filter(Boolean).join(" · ")}</p>
+      <div className={styles.kept}>
+        <span className={styles.badge} aria-hidden>
+          <AreaSwatch
+            areas={goal.areas.length ? goal.areas : ["general"]}
+            shape="toast-success"
+            size="lg"
+          />
+          <Icon icon={CheckIcon} />
+        </span>
+        <h2 className={styles.keptText}>{text}</h2>
+        <p className={styles.quiet}>
+          {dayLabel(TODAY)} · {goal.title}
+        </p>
+        {goal.why && <p className={styles.why}>{goal.why}</p>}
+      </div>
       <SheetActions>
-        {line.kind === "moving" && (
-          <Button variant="outlined" onClick={() => onStep("number")}>
-            {S.changeNow}
-          </Button>
-        )}
-        <Button variant="outlined" onClick={isPeriod ? () => onStep("day") : onClose}>
-          {isPeriod ? S.moveLookBack : S.notYet}
+        <Button variant="outlined" onClick={undo}>
+          {W.undo}
         </Button>
-        <Button onClick={isPeriod ? () => onStep("lookBack") : onHit}>{yes}</Button>
+        <Button onClick={closeSheet}>{S.close}</Button>
       </SheetActions>
     </>
+  );
+}
+
+export function LineSheet({ goal, line }: { goal: Goal; line?: Line }) {
+  const { saveLine, closeSheet } = useGoalsMock();
+  return (
+    <LineForm
+      title={line ? S.editTarget : S.addTarget}
+      line={line}
+      onSave={(next) => {
+        saveLine(goal.id, next.id, next);
+        closeSheet();
+        toast(line ? S.changed : S.added, { detail: lineText(next) });
+      }}
+    />
   );
 }

@@ -1,16 +1,14 @@
 import clsx from "clsx";
 import { AreaSwatch } from "@/components/area-swatch/area-swatch.tsx";
 import { dayLabel } from "./goals-dates.ts";
-import { readLine } from "./goals-lines.ts";
+import { lineText } from "./goals-lines.ts";
 import type { Goal } from "./goals-types.ts";
 import { GOALS_WORDS as W } from "./goals-words.ts";
 import styles from "./goals-row.module.css";
 
 function liveWords(goal: Goal) {
   const line = goal.lines[0];
-  if (!line) return undefined;
-  const { now } = readLine(line);
-  return now ? `${line.name} · ${now}` : line.name;
+  return line && lineText(line);
 }
 
 export function stopWords({ stop }: Goal) {

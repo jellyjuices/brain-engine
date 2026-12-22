@@ -5,11 +5,10 @@ import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
-import { TimelineEntry } from "@/components/timeline-entry/timeline-entry.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { kindLook } from "@/lib/notes/kinds.ts";
+import { niceDate } from "@/lib/notes/model.ts";
 import { useGoalsMock } from "./goals-context.ts";
-import { dayLabel } from "./goals-dates.ts";
 import { stopWords } from "./goals-row.tsx";
 import type { Goal } from "./goals-types.ts";
 import { GOALS_WORDS as W } from "./goals-words.ts";
@@ -73,7 +72,7 @@ export function FirstRows({ goal }: { goal: Goal }) {
         title={W.addWhy}
         onClick={() => ask({ kind: "text", field: "why", goalId })}
       />
-      <ListRow icon={TargetIcon} title={W.setMark} onClick={() => ask({ kind: "mark", goalId })} />
+      <ListRow icon={TargetIcon} title={W.setMark} onClick={() => ask({ kind: "line", goalId })} />
       <ListRow
         icon={kindLook("todo").icon}
         title={W.addTodo}
@@ -91,7 +90,7 @@ export function SetMarkButton({ goal }: { goal: Goal }) {
         variant="ghost"
         size="sm"
         icon={PlusIcon}
-        onClick={() => ask({ kind: "mark", goalId: goal.id })}
+        onClick={() => ask({ kind: "line", goalId: goal.id })}
       >
         {W.setMark}
       </Button>
@@ -105,18 +104,18 @@ export function GoalHistory({ goal }: { goal: Goal }) {
   return years.map((year) => (
     <section key={year} aria-label={year}>
       <SectionHeader title={year} />
-      {goal.history
-        .filter((entry) => entry.date.startsWith(year))
-        .map((entry) => (
-          <TimelineEntry
-            key={`${entry.date} ${entry.text}`}
-            date={entry.date}
-            dateLabel={dayLabel(entry.date)}
-            kind={entry.kind}
-            text={entry.text}
-            before={entry.words}
-          />
-        ))}
+      <List variant="plain">
+        {goal.history
+          .filter((entry) => entry.date.startsWith(year))
+          .map((entry) => (
+            <ListRow
+              key={`${entry.date} ${entry.text}`}
+              title={entry.text}
+              sub={entry.words}
+              end={niceDate(entry.date)}
+            />
+          ))}
+      </List>
     </section>
   ));
 }

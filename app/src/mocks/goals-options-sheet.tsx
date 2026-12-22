@@ -89,7 +89,7 @@ function OptionsMenu({ goal, onStep }: { goal: Goal; onStep: (step: Step) => voi
   const goalId = goal.id;
 
   function finish(kind: "done" | "archived") {
-    const entry = { date: TODAY, kind: "done" as const, text: goal.title };
+    const entry = { date: TODAY, text: goal.title };
     stop(goalId, { kind, date: TODAY }, kind === "done" ? entry : undefined);
     closeSheet();
     toast(kind === "done" ? W.done : S.archived, { detail: goal.title });
@@ -111,7 +111,7 @@ function OptionsMenu({ goal, onStep }: { goal: Goal; onStep: (step: Step) => voi
               id: "mark",
               icon: TargetIcon,
               title: W.setMark,
-              onClick: () => ask({ kind: "mark", goalId }),
+              onClick: () => ask({ kind: "line", goalId }),
             },
             {
               id: "date",

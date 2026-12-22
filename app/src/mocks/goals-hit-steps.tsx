@@ -1,134 +1,80 @@
-import { CheckIcon } from "@phosphor-icons/react";
+import { PlusIcon, XIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { AreaSwatch } from "@/components/area-swatch/area-swatch.tsx";
 import { Button } from "@/components/button/button.tsx";
-import { Chip } from "@/components/chip/chip.tsx";
-import { Chips } from "@/components/chip/chips.tsx";
 import { TextField } from "@/components/field/text-field.tsx";
-import { Icon } from "@/components/icon/icon.tsx";
+import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { SheetActions } from "@/components/sheet/sheet-actions.tsx";
 import { SheetHead } from "@/components/sheet/sheet-head.tsx";
-import { dayLabel, TODAY } from "./goals-dates.ts";
-import { isCount, nextGuess, nextLine } from "./goals-lines.ts";
-import type { Goal, Line, MovingLine } from "./goals-types.ts";
+import { blankRow, lineFrom, type LineDraft } from "./goals-lines.ts";
+import type { Line } from "./goals-types.ts";
 import { SHEET_WORDS as S } from "./goals-words.ts";
 import styles from "./goals-sheet.module.css";
 
-export interface KeptStepProps {
-  goal: Goal;
-  text: string;
-  nextLabel?: string;
-  onNext: () => void;
-  onDone: () => void;
+function useLineDraft(line?: Line) {
+  const [draft, setDraft] = useState<LineDraft>(() => ({
+    name: line?.name ?? "",
+    rows: line?.rows ?? [],
+  }));
+  const [newest, setNewest] = useState<string>();
+
+  return {
+    draft,
+    newest,
+    rename: (name: string) => setDraft((old) => ({ ...old, name })),
+    addRow: () => {
+      const row = blankRow();
+      setNewest(row.id);
+      setDraft((old) => ({ ...old, rows: [...old.rows, row] }));
+    },
+    changeRow: (id: string, text: string) =>
+      setDraft((old) => ({
+        ...old,
+        rows: old.rows.map((row) => (row.id === id ? { ...row, text } : row)),
+      })),
+    removeRow: (id: string) =>
+      setDraft((old) => ({ ...old, rows: old.rows.filter((row) => row.id !== id) })),
+  };
 }
 
-export function KeptStep({ goal, text, nextLabel, onNext, onDone }: KeptStepProps) {
+export interface LineFormProps {
+  title: string;
+  line?: Line;
+  onSave: (line: Line) => void;
+}
+
+export function LineForm({ title, line, onSave }: LineFormProps) {
+  const { draft, newest, rename, addRow, changeRow, removeRow } = useLineDraft(line);
   return (
     <>
-      <div className={styles.kept}>
-        <span className={styles.badge} aria-hidden>
-          <AreaSwatch
-            areas={goal.areas.length ? goal.areas : ["general"]}
-            shape="toast-success"
-            size="lg"
-          />
-          <Icon icon={CheckIcon} />
-        </span>
-        <h2 className={styles.keptText}>{text}</h2>
-        <p className={styles.quiet}>
-          {dayLabel(TODAY)} · {goal.title}
-        </p>
-        {goal.why && <p className={styles.why}>{goal.why}</p>}
-      </div>
-      <SheetActions>
-        {nextLabel && (
-          <Button variant="outlined" onClick={onNext}>
-            {nextLabel}
-          </Button>
-        )}
-        <Button onClick={onDone}>{S.finish}</Button>
-      </SheetActions>
-    </>
-  );
-}
-
-function firstLabel(line: Line) {
-  if (line.kind === "step") return S.weight;
-  if (isCount(line)) return S.total;
-  return line.kind === "moving" ? S.number : S.words;
-}
-
-export function NextStep({ line, onSet }: { line: Line; onSet: (line: Line) => void }) {
-  const [first, setFirst] = useState(nextGuess(line)[0]);
-  const [second, setSecond] = useState(nextGuess(line)[1]);
-  const next = nextLine(line, first, second);
-  const isOnce = line.kind === "see" || line.kind === "act";
-  return (
-    <>
-      <SheetHead title={isOnce ? S.setNext : S.nextTitle(line.name)} />
-      <div className={styles.fields}>
-        <TextField label={firstLabel(line)} value={first} onChange={setFirst} />
-        {line.kind === "step" && <TextField label={S.reps} value={second} onChange={setSecond} />}
-      </div>
-      <SheetActions>
-        <Button disabled={!next} onClick={() => next && onSet(next)}>
-          {S.setNext}
-        </Button>
-      </SheetActions>
-    </>
-  );
-}
-
-export interface NumberStepProps {
-  line: MovingLine;
-  onBack: () => void;
-  onSave: (now: number) => void;
-}
-
-export function NumberStep({ line, onBack, onSave }: NumberStepProps) {
-  const [value, setValue] = useState(String(line.now));
-  return (
-    <>
-      <SheetHead title={S.nowIs(line.name)} onBack={onBack} />
-      <TextField label={`${S.nowNumber} (${line.unit})`} value={value} onChange={setValue} />
-      <SheetActions>
-        <Button disabled={!(Number(value) > 0)} onClick={() => onSave(Number(value))}>
-          {S.save}
-        </Button>
-      </SheetActions>
-    </>
-  );
-}
-
-export interface LookBackStepProps {
-  name: string;
-  onBack: () => void;
-  onSave: (words: string) => void;
-}
-
-export function LookBackStep({ name, onBack, onSave }: LookBackStepProps) {
-  const [feel, setFeel] = useState("");
-  const [words, setWords] = useState("");
-  return (
-    <>
-      <SheetHead title={S.lookBackTitle(name)} onBack={onBack} />
-      <Chips>
-        {S.feels.map((label) => (
-          <Chip
-            key={label}
-            label={label}
-            variant={feel === label ? "accent" : "tag"}
-            icon={feel === label ? CheckIcon : undefined}
-            onClick={() => setFeel(label)}
-          />
+      <SheetHead title={title} />
+      <div className={styles.form}>
+        <TextField label={S.name} value={draft.name} onChange={rename} onEnter={addRow} />
+        {draft.rows.map((row, index) => (
+          <div key={row.id} className={styles.formRow}>
+            <TextField
+              label={S.row(index + 1)}
+              hideLabel
+              autoFocus={row.id === newest}
+              enterKeyHint="next"
+              value={row.text}
+              onChange={(text) => changeRow(row.id, text)}
+              onEnter={addRow}
+            />
+            <IconButton
+              icon={XIcon}
+              label={S.removeRow(index + 1)}
+              onClick={() => removeRow(row.id)}
+            />
+          </div>
         ))}
-      </Chips>
-      <TextField label={S.lookBackWords} multiline value={words} onChange={setWords} />
+        <div>
+          <Button variant="ghost" size="sm" icon={PlusIcon} onClick={addRow}>
+            {S.addRow}
+          </Button>
+        </div>
+      </div>
       <SheetActions>
-        <Button
-          disabled={!feel}
-          onClick={() => onSave([feel, words.trim()].filter(Boolean).join(". "))}
-        >
+        <Button disabled={!draft.name.trim()} onClick={() => onSave(lineFrom(draft, line?.id))}>
           {S.save}
         </Button>
       </SheetActions>

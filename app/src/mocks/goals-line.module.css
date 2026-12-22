@@ -1,165 +1,63 @@
-.row {
+.line {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "mark name reading"
-    "mark extra reading";
-  align-items: start;
-  gap: var(--space-2xs) var(--space-md);
-  width: 100%;
-  min-height: 3.25rem;
-  padding: var(--space-md) var(--space-lg);
-  border: 0;
-  background: none;
-  color: var(--text-primary);
-  text-align: start;
+  padding: var(--space-sm) var(--space-lg);
 }
 
-.row:active {
-  background: var(--background-pressed);
-}
-
-.mark {
-  grid-area: mark;
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 0.125rem solid var(--border-strong);
-  border-radius: var(--radius-full);
-  color: var(--text-secondary);
-}
-
-.mark svg {
-  width: 0.875rem;
-  height: 0.875rem;
-}
-
-.isHit {
-  border-color: var(--background-accent);
-  background: var(--background-accent);
-  color: var(--text-on-accent);
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
 }
 
 .name {
-  grid-area: name;
+  display: grid;
+  flex: 1;
+  align-content: center;
+  min-width: 0;
+  min-height: var(--size-control);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
   font-size: var(--font-size-body-lg);
-  line-height: 1.5rem;
+  text-align: start;
   overflow-wrap: anywhere;
 }
 
-.reading {
-  grid-area: reading;
+.isGroup {
+  font-weight: 600;
+}
+
+.items {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  font-family: var(--font-number);
+  align-items: center;
+  gap: var(--space-md);
+  min-height: var(--size-control);
 }
 
-.now {
-  font-size: var(--font-size-number-md);
-  font-weight: 700;
-  line-height: 1.5rem;
+.itemText {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.next {
+.person {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  color: var(--text-secondary);
-  font-size: var(--font-size-number-sm);
-  line-height: var(--font-leading-normal);
-}
-
-.next svg {
-  width: 0.875rem;
-  height: 0.875rem;
-}
-
-.extra {
-  grid-area: extra;
-  display: grid;
-  gap: var(--space-xs);
-}
-
-.extra:empty {
-  display: none;
-}
-
-.sub,
-.person {
   color: var(--text-secondary);
   font-size: var(--font-size-body-md);
-  line-height: var(--font-leading-normal);
-}
-
-.person {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
+  font-weight: 400;
 }
 
 .person svg {
   flex: none;
   width: 1rem;
   height: 1rem;
-}
-
-.pips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-  padding-block: var(--space-xs);
-}
-
-.pip {
-  width: 0.625rem;
-  height: 0.625rem;
-  border: 0.0938rem solid var(--border-strong);
-  border-radius: var(--radius-full);
-}
-
-.pip.isFull {
-  border-color: var(--background-accent);
-  background: var(--background-accent);
-}
-
-.lg {
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas:
-    "mark name"
-    "mark reading"
-    "mark extra";
-  padding-block: var(--space-lg);
-}
-
-.lg .name {
-  color: var(--text-secondary);
-  font-size: var(--font-size-body-md);
-}
-
-.lg.isPlain .name {
-  color: var(--text-primary);
-  font-size: var(--font-size-body-lg);
-}
-
-.lg .reading {
-  flex-flow: row wrap;
-  align-items: baseline;
-  gap: var(--space-2xs) var(--space-md);
-}
-
-.lg .now {
-  font-size: var(--font-size-number-lg);
-  line-height: var(--font-leading-normal);
-}
-
-.lg .next {
-  font-size: var(--font-size-number-md);
-}
-
-@media (hover: hover) {
-  .row:hover {
-    background: var(--background-hover);
-  }
 }
