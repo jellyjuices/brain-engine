@@ -1,0 +1,58 @@
+.kept {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg) var(--space-sm);
+  text-align: center;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--space-sm);
+  animation: arrive var(--motion-pop) var(--motion-easing);
+}
+
+.badge > * {
+  grid-area: 1 / 1;
+}
+
+.badge > svg {
+  z-index: 1;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.keptText {
+  font-family: var(--font-display);
+  font-size: var(--font-size-display-xl);
+  font-weight: 400;
+  line-height: var(--font-leading-snug);
+  text-wrap: balance;
+}
+
+.quiet {
+  color: var(--text-secondary);
+}
+
+.why {
+  margin-top: var(--space-md);
+  font-family: var(--font-display);
+  font-size: var(--font-size-display-sm);
+  line-height: var(--font-leading-normal);
+  text-wrap: balance;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-md);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    scale: 0.5;
+    rotate: -20deg;
+  }
+}
