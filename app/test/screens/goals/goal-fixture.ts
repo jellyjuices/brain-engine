@@ -22,7 +22,7 @@ export const SAMPLE_GOAL: GoalView = {
     goal: GOAL,
     ref: "projects/sample-project.md::Book a sample visit",
   },
-  targets: [{ text: "Second sample target", done: false, path: GOAL, goal: GOAL }],
+  targets: [{ text: "Second sample target", done: false, path: GOAL, goal: GOAL, rows: [] }],
   toward: [
     {
       text: "Book a sample visit",

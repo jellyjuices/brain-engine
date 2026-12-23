@@ -1,4 +1,4 @@
-import { parseTodoLine, SEP, type TodoLine } from "../line/index.ts";
+import { parseTodoLine, rowLinesIn, SEP, type TodoLine } from "../line/index.ts";
 import { toEntries, type Draft } from "./entry.ts";
 import { readHead } from "./note.ts";
 import { plainLine, plainText } from "./plain.ts";
@@ -49,6 +49,7 @@ function sectionDrafts(section: Section, head: NoteHead): Draft[] {
 export function chunkNote(path: string, source: string): Entry[] {
   const lines = source.replace(/\r\n?/g, "\n").split("\n");
   const head = readHead(path, lines);
+  const rows = new Set(rowLinesIn(lines).map((row) => row.at));
   const drafts: Draft[] = [cardDraft(head)];
   const sections: Section[] = [];
   let section: Section = { heading: "", line: head.bodyStart + 1, body: [] };
@@ -62,7 +63,7 @@ export function chunkNote(path: string, source: string): Entry[] {
       section = { heading: raw.trim(), line, body: [] };
       return;
     }
-    const todo = fenced ? null : parseTodoLine(raw.trim());
+    const todo = fenced || rows.has(line - 1) ? null : parseTodoLine(raw.trim());
     const dated = fenced || todo ? null : raw.match(DATED);
     if (todo) drafts.push(todoDraft(todo, raw, line, head));
     else if (dated) drafts.push(datedDraft(dated[1] ?? "", dated[2] ?? "", raw, line));

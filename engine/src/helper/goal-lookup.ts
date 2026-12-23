@@ -1,4 +1,4 @@
-import { fieldsOf, parseTodoLine } from "../../shared/line/index.ts";
+import { fieldsOf, parseTodoLine, rowLinesIn } from "../../shared/line/index.ts";
 import { DIRS, folderOf, type Note, titleOf } from "../core/notes.ts";
 import { targetsOf } from "../reports/goals.ts";
 import { sortHits } from "../sort/hits.ts";
@@ -68,10 +68,16 @@ export const GOAL_RULES = [
 
 export const openGoalTitles = (notes: readonly Note[]) => notes.filter(isOpenGoal).map(titleOf);
 
+function linesWithoutRows(n: Note): string[] {
+  const lines = n.body.split("\n");
+  const rows = new Set(rowLinesIn(lines).map((row) => row.at));
+  return lines.filter((_, at) => !rows.has(at));
+}
+
 export function openTodoTexts(notes: readonly Note[]): string[] {
   return notes
     .filter((n) => folderOf(n) !== DIRS.archive)
-    .flatMap((n) => n.body.split("\n"))
+    .flatMap(linesWithoutRows)
     .map((line) => parseTodoLine(line.trim()))
     .flatMap((todo) => (todo && !todo.done ? [fieldsOf(todo).text] : []));
 }
