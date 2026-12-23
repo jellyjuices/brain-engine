@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
 import { configDir } from "../../engine/src/core/home.ts";
 
 const SKIPPED = /(^|\/)(node_modules\/|package-lock\.json$|[^/]*\.lock$|pnpm-lock\.yaml$)|^LICENSE$/;
@@ -24,14 +24,18 @@ if (words.length === 0) {
   process.exit(0);
 }
 
-const root = process.env.BRAIN_PRIVACY_ROOT ?? process.cwd();
-const files = execFileSync("git", ["ls-files", "-z"], {
-  cwd: root,
-  encoding: "utf8",
-  maxBuffer: 64 * 1024 * 1024,
-})
-  .split("\0")
-  .filter((file) => file !== "" && !SKIPPED.test(file));
+const folder = process.argv[2];
+const root = folder ?? process.env.BRAIN_PRIVACY_ROOT ?? process.cwd();
+const listed = folder
+  ? readdirSync(folder, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => relative(folder, join(entry.parentPath, entry.name)))
+  : execFileSync("git", ["ls-files", "-z"], {
+      cwd: root,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    }).split("\0");
+const files = listed.filter((file) => file !== "" && !SKIPPED.test(file));
 
 let hits = 0;
 for (const file of files) {
