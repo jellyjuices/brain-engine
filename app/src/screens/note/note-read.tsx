@@ -89,8 +89,12 @@ export function NoteRead({ path, editing = false }: { path: string; editing?: bo
       <NoteTags note={note} />
       <RelatedGoals goals={goals} />
       {status.waiting && <p className={styles.pending}>{copy.notes.editWaiting}</p>}
-      {cardPart}
-      {isSubject(note) && <TimelineLink path={note.path} />}
+      {isSubject(note) && (
+        <div className={styles.about}>
+          {cardPart}
+          <TimelineLink path={note.path} />
+        </div>
+      )}
       {file ? (
         <>
           <FileBody note={note} />

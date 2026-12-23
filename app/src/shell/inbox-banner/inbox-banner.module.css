@@ -7,3 +7,7 @@
 :not([data-layout="wide"]) > .inboxBanner {
   margin: 0;
 }
+
+:not([data-layout="wide"]) > .inboxBanner + .inboxBanner {
+  margin-top: var(--space-sm);
+}

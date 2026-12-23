@@ -6,4 +6,5 @@
   border: 0.0625rem solid var(--border-primary);
   border-radius: var(--radius-md);
   background: var(--background-secondary);
+  overflow-wrap: anywhere;
 }

@@ -64,8 +64,8 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 - Label "Add" hidden whenever not closed. `add-panel/add-panel.module.css`
 - Button label becomes Save when editing, Close when open. `add-panel/add-panel.tsx`
 - Blob shapes: add (cookie), todo (scallop), journal (house). `add-panel/add-panel.module.css`
-- Journal blob is 120vw; full screen makes it fill the height. `add-panel/add-panel.module.css`
-- Note uses the journal blob and box. Tap Note: a sheet asks "Add a note to which subject?" first. Close the sheet and the menu stays. A pick opens the box with the placeholder "Write a note for <name>". Save writes it into that subject's own note, under `# Notes`, with the date, through `POST /api/note-entry`. No journal entry. The toast says "Added to <name>" with Undo. `add-panel/use-add-panel.ts`, `flows/create-flow.ts`
+- Journal blob is 120vw, and at most 120dvh so the words stay on a wide screen; full screen makes it fill the height. `add-panel/add-panel.module.css`
+- Note uses the journal box in the note shape, made larger so the words and the tool bar stay inside it. Tap Note: a sheet asks "Add a note to which subject?" first. Close the sheet and the menu stays. A pick opens the box with the placeholder "Write a note for <name>". Save writes it into that subject's own note, under `# Notes`, with the date, through `POST /api/note-entry`. No journal entry. The toast says "Added to <name>" with Undo. `add-panel/use-add-panel.ts`, `flows/create-flow.ts`
 
 ## Click-away and keyboard
 
@@ -90,7 +90,7 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 ## Text inputs
 
 - Todo and journal boxes are `contentEditable="plaintext-only"` with placeholder from `data-placeholder`, spell check on and a capital at the start of a sentence. The note page's editor is the same box with `variant="secondary"`. `add-input/add-input.tsx`, `live-input/use-live-text.ts`
-- Box takes focus on the next frame after opening. `add-panel/add-panel.tsx`
+- Box takes focus on the next frame after opening, with the caret after the last word of a kept draft. `add-panel/use-add-panel.ts`
 - Full-screen toggle (journal only), at the end of the tool bar, keeps the caret in view after the transition. `add-panel/add-expand-button.tsx`, `add-panel.tsx`
 - Fields use border focus colour, no outline offset. `field/field.module.css`
 - Search input has no native clear button; own clear button. `field/field.module.css`
@@ -105,3 +105,5 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 ## Wide screens
 
 - Add sits at the top of the rail as a row with a label. `add-panel/add-panel.module.css (`layout="rail"`)`
+- The tool bar is centred on the blob. `add-panel/add-toolbar.module.css`
+- Full screen keeps the words in a centred column, clear of the Save button. `add-input/add-input.module.css`

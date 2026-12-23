@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { AddPanel } from "@/components/add-panel/add-panel.tsx";
 import { requestAdd } from "@/components/add-panel/add-request.ts";
-import { editableText } from "@/lib/platform/editable.ts";
+import { editableSelection, editableText } from "@/lib/platform/editable.ts";
 import { clearStore } from "@/lib/storage/store.ts";
 import { readDraft, storeDraft } from "@/lib/storage/drafts.ts";
 import { list } from "@/lib/sync/outbox.ts";
@@ -76,6 +76,17 @@ describe("a draft in an Add box", () => {
         expect(editableText(screen.getByRole("textbox", { name: "Journal" }))).toBe("Slept badly"),
       KEPT_MS,
     );
+  });
+
+  it("comes back with the caret after its last word", async () => {
+    await storeDraft("add-todo", { text: "Call mom", tags: [] });
+    await openEmpty("To-do");
+    const end = "Call mom".length;
+    await vi.waitFor(() => {
+      const box = screen.getByRole("textbox", { name: "To-do" });
+      expect(box).toHaveFocus();
+      expect(editableSelection(box)).toEqual({ start: end, end });
+    }, KEPT_MS);
   });
 
   it("is dropped, locally and on the server, once the add saves", async () => {

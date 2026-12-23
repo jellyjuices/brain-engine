@@ -111,7 +111,7 @@
 }
 
 .addInputJournal {
-  inset-inline: calc((var(--add-blob-w) - 100vw) / 2 + var(--space-xl));
+  inset-inline: max(calc((var(--add-blob-w) - 100vw) / 2 + var(--space-xl)), 12%);
   font-size: var(--font-size-body-xl);
   text-align: start;
   inset-block: 30% calc(20% + var(--layout-tabbar) / 2 + var(--add-tools));
@@ -144,4 +144,11 @@
 .addInput.isFull {
   inset-block: calc(env(safe-area-inset-top) + var(--space-3xl))
     calc(var(--layout-tabbar) + env(safe-area-inset-bottom) + var(--add-tools));
+  inset-inline: var(--space-xl);
+}
+
+@media (min-width: 48rem) {
+  .addInput.isFull {
+    inset-inline: max(calc(var(--size-control) + var(--space-3xl)), calc((100vw - 44rem) / 2));
+  }
 }

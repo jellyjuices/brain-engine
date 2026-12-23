@@ -17,6 +17,7 @@
 .rail .addMain {
   flex-direction: row;
   gap: var(--space-md);
+  min-height: calc(3.625rem + var(--space-xs) * 2);
   color: var(--text-primary);
   font-size: var(--font-size-body-lg);
 }
@@ -133,8 +134,8 @@
 }
 
 .addSurfaceJournal {
-  --add-blob-w: 120vw;
-  --add-blob-h: 120vw;
+  --add-blob-w: min(120vw, 120dvh);
+  --add-blob-h: min(120vw, 120dvh);
   top: calc(
     var(--vvt, 0rem) + var(--vvh, 100dvh) - var(--layout-tabbar) / 2 - env(safe-area-inset-bottom) -
       var(--add-blob-h) * 0.8
@@ -155,6 +156,16 @@
 
 .addSurfaceNote::before {
   clip-path: var(--shape-kind-note);
+}
+
+.addSurfaceNote:not(.isFull)::before {
+  inset: -36%;
+}
+
+@media (min-width: 48rem) {
+  .addSurfaceNote:not(.isFull)::before {
+    inset: -14%;
+  }
 }
 
 .addSurfaceJournal.isFull::before {

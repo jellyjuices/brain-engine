@@ -58,7 +58,7 @@ export function PageHeader({
         </div>
         {action && <div className={styles.action}>{action}</div>}
       </div>
-      {children}
+      {children && <div className={styles.below}>{children}</div>}
     </header>
   );
 }

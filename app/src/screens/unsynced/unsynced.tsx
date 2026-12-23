@@ -16,6 +16,7 @@ export function UnsyncedScreen() {
         title={copy.sync.unableTitle}
         kicker={copy.sync.unableHint}
         onBack={() => back()}
+        wrap
       />
       {items.length === 0 ? (
         <EmptyState title={copy.sync.none} />
