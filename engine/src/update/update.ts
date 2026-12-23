@@ -1,5 +1,6 @@
 import { basename } from "node:path";
 import { engineVersion } from "../core/engine.ts";
+import { UPDATE_JOB } from "../core/job-control.ts";
 import type { UpdateRun, UpdateStep } from "../interface/api-types-update.ts";
 import { changeOver } from "./change-over.ts";
 import { endDeadRun } from "./dead-run.ts";
@@ -7,11 +8,11 @@ import { deployApp } from "./deploy-app.ts";
 import { downloadRelease } from "./download.ts";
 import { loadJobs } from "./held-jobs.ts";
 import { installRelease, pruneReleases } from "./install.ts";
+import { forgetOldJobFiles, settleJobFiles } from "./job-files.ts";
 import { type Job, type JobOptions, makeJob, mustBeReady, mustBeRelease, Progress, reasonOf, type Release } from "./job.ts";
 import { UpdateError } from "./outside.ts";
 import { holdLock, isLive, isWaiting, putBack, readRun, savedRun, saveRun } from "./run-state.ts";
 
-const JOB = "com.brain.update";
 const BUSY = "An update is running now.";
 const NO_JOB = "The update job did not start. Run ops/setup.sh on the home server.";
 
@@ -24,8 +25,10 @@ async function sendApp(progress: Progress, dir: string): Promise<UpdateRun> {
   }
 }
 
-function dropOldReleases({ outside, engine, to }: Job, base: string): void {
+function dropOldVersions(job: Job, base: string): void {
+  const { outside, engine, to } = job;
   try {
+    forgetOldJobFiles(job);
     pruneReleases(base, [to, basename(engine)]);
   } catch (err) {
     outside.log(`Old versions stay: ${(err as Error).message}`);
@@ -36,6 +39,7 @@ async function runSteps(job: Job, { base, repo }: Release): Promise<UpdateRun> {
   const progress = new Progress(job, "download");
   let dir: string;
   try {
+    await settleJobFiles(job);
     await loadJobs(job);
     const archive = await progress.run("download", () => downloadRelease(repo, job.to, job.outside));
     dir = await progress.run("install", () => installRelease(base, job.to, archive, job.outside));
@@ -43,7 +47,7 @@ async function runSteps(job: Job, { base, repo }: Release): Promise<UpdateRun> {
   } catch (err) {
     return progress.end("failed", reasonOf(err, job.outside));
   }
-  dropOldReleases(job, base);
+  dropOldVersions(job, base);
   return sendApp(progress, dir);
 }
 
@@ -67,6 +71,7 @@ async function runStep(job: Job, step: UpdateStep): Promise<UpdateRun> {
   try {
     if (step !== "app") return await runSteps(job, mustBeReady(job));
     mustBeRelease(job);
+    await settleJobFiles(job);
     await loadJobs(job);
   } catch (err) {
     return progress.end(step === "app" ? "appFailed" : "failed", reasonOf(err, job.outside));
@@ -93,10 +98,10 @@ function askJob(job: Job, step: "download" | "app"): void {
   const before = savedRun(job.root);
   if (isLive(job.root, before)) throw new UpdateError(BUSY);
   saveRun(job.root, { to: job.to, step, state: "running", waiting: true });
-  const started = job.outside.run("launchctl", ["kickstart", `gui/${process.getuid?.() ?? 501}/${JOB}`]);
+  const started = job.outside.run("launchctl", ["kickstart", `gui/${process.getuid?.() ?? 501}/${UPDATE_JOB}`]);
   if (started.ok) return;
   putBack(job.root, before);
-  job.outside.log(`The job ${JOB} did not start\n${started.out}`);
+  job.outside.log(`The job ${UPDATE_JOB} did not start\n${started.out}`);
   throw new UpdateError(NO_JOB);
 }
 

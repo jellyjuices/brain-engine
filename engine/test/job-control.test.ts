@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { controlJob, type RunCommand, scriptRunsJob } from "../src/core/job-control.ts";
-import { loadJob, startService, stopService, type Run, unloadJob } from "../src/interface/service.ts";
+import { hasJobFile, loadJob, startService, stopService, type Run, unloadJob } from "../src/interface/service.ts";
 
 const SCRIPT = "/home/sample/brain-jobs.sh";
 
@@ -78,6 +78,13 @@ test("serve needs no launchd file for a job that the script runs", async () => {
   assert.deepEqual(r.lines, ["Device access is on."]);
   assert.deepEqual([h.states.get("serve"), h.states.get("tunnel")], ["running", "running"]);
   assert.deepEqual(h.calls.filter((c) => /^launchctl (bootstrap|enable)/.test(c)), []);
+});
+
+test("an old launchd file of a job that the script runs does not count as its job file", () => {
+  const agentsDir = mkdtempSync(join(tmpdir(), "brain-agents-"));
+  writeFileSync(join(agentsDir, "com.brain.pull.plist"), "<plist/>");
+  const answers = ["com.brain.pull", "com.brain.daily"].map((label) => [hasJobFile(label, { agentsDir }), hasJobFile(label, { agentsDir, isScripted: () => true })]);
+  assert.deepEqual(answers, [[true, false], [false, false]]);
 });
 
 test("the pull job is held by bootout and comes back with bootstrap", () => {

@@ -27,9 +27,19 @@ function setupWith(jobs: string) {
   delete env.BRAIN_HOME;
   const run = spawnSync("bash", [SETUP, "--brain", join(root, "brain"), "--no-install"], { env, input: "", encoding: "utf8" });
   assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
-  const plist = (label: string) => existsSync(join(home, "Library", "LaunchAgents", `${label}.plist`));
-  return { calls: readFileSync(log, "utf8"), plist };
+  const file = (label: string) => join(home, "Library", "LaunchAgents", `${label}.plist`);
+  const plist = (label: string) => existsSync(file(label));
+  return { calls: readFileSync(log, "utf8"), plist, text: (label: string) => readFileSync(file(label), "utf8"), root };
 }
+
+test("setup fills every word of a job file", () => {
+  const { text, root } = setupWith("serve");
+  const daily = text("com.brain.daily");
+  assert.doesNotMatch(daily.replace(/<!--.*?-->/s, ""), /__/);
+  assert.match(daily, /<string>\/.*\/ops\/daily\.sh<\/string>/);
+  assert.ok(daily.includes(`<key>BRAIN_HOME</key><string>${join(root, "brain")}</string>`), daily);
+  assert.ok(daily.includes(`<string>${join(root, "home", "Library", "Logs", "brain", "daily.log")}</string>`), daily);
+});
 
 test("setup restarts a listed job with the owner's script and loads the others in launchd", () => {
   const { calls, plist } = setupWith("serve pull");
