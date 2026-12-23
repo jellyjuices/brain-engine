@@ -1,6 +1,5 @@
-import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { webEnvPath } from "../core/home.ts";
+import { envFileValue, webEnvPath } from "../core/home.ts";
 import type { Job } from "./job.ts";
 import { must } from "./outside.ts";
 
@@ -9,7 +8,7 @@ const NO_TABLES = "The online store for your devices did not change, so the new 
 const NOT_SENT = "The new app did not reach your devices.";
 
 export function deployApp({ root, outside }: Job, dir: string): void {
-  if (!existsSync(webEnvPath())) return outside.log("There is no web.env, so there is no app to put online.");
+  if (!envFileValue(webEnvPath(), "D1_ID")) return outside.log("There is no D1_ID in web.env, so there is no app to put online.");
   const worker = join(dir, "worker");
   const wrangler = join(dir, "node_modules", ".bin", "wrangler");
   const opts = { cwd: worker, env: { BRAIN_HOME: root }, minutes: 10 };
