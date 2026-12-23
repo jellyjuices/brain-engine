@@ -4,6 +4,7 @@ import { loadAll, readNote, writeNote } from "../core/files.ts";
 import { log } from "../core/log.ts";
 import {
   appendToSection,
+  entryLine,
   fieldsOf,
   formatTodoLine,
   LOOPS_HEADING,
@@ -12,7 +13,6 @@ import {
   NOTES_HEADING,
   parseTodoLine,
   rollTodoIn,
-  SEP,
   tickTodo,
   type TodoPatch,
   updateTodo,
@@ -61,15 +61,9 @@ export function addLoop(root: string, rel: string, l: TodoPatch & { text: string
   return writeNote(root, rel, note.meta, appendToSection(note.body, LOOPS_HEADING, newTodoLine(patch)));
 }
 
-function noteLine(date: string, text: string, whole: boolean): string {
-  if (!whole) return `- ${date}${SEP}${text.replace(/\s*\n\s*/g, " ").trim()}`;
-  const [first = "", ...rest] = text.replace(/\r\n?/g, "\n").trim().split("\n");
-  return [`- ${date}${SEP}${first.trim()}`, ...rest.map((l) => (l.trim() ? `  ${l.trimEnd()}` : ""))].join("\n");
-}
-
 export function addNoteLine(root: string, rel: string, text: string, date = today(), whole = false): Note {
   const note = readNote(root, rel);
-  const line = noteLine(date, text, whole);
+  const line = entryLine(date, text, whole);
   return writeNote(root, rel, note.meta, appendToSection(note.body, NOTES_HEADING, line));
 }
 
