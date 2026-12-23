@@ -2,7 +2,7 @@ import { api } from "./api.ts";
 import { notePath } from "./edit-send.ts";
 import { enqueue, registerHandler } from "./outbox.ts";
 
-interface NoteDeletePayload {
+export interface NoteDeletePayload {
   path: string;
   links?: boolean;
 }

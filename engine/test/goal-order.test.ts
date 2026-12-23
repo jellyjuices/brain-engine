@@ -62,6 +62,14 @@ test("the order of the owner wins, then the closest date, then the latest tick, 
   assert.deepEqual(goalLists(loadAll(root)).goals.map((g) => g.title), ["i-first", "h-second", "g-close", "f-far", "d-row", "e-todo", "c-target", "a-plain", "b-words"]);
 });
 
+test("a goal in the list says its own order and its latest tick, so the app can place it", () => {
+  const root = makeBrain();
+  put(root, "goals/squat.md", "type: Goal\ntitle: Squat\nstatus: active\norder: 3", "# Targets\n\n- [x] Squat 60 kg · done 2026-10-03\n- [ ] Squat 80 kg\n");
+  put(root, "goals/read.md", "type: Goal\ntitle: Read\nstatus: active");
+  const places = goalLists(loadAll(root)).goals.map(({ title, order, lastTick }) => [title, order, lastTick]);
+  assert.deepEqual(places, [["Squat", 3, "2026-10-03"], ["Read", undefined, undefined]]);
+});
+
 test("stopped has the paused goals by the date they come back, then the others by the date they stopped, and no deleted goal", () => {
   const root = makeBrain();
   const stopped = (path: string, front: string) => put(root, path, `type: Goal\ntitle: ${path}\n${front}`);

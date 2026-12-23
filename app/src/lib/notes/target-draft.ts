@@ -1,3 +1,4 @@
+import { tidyText } from "@shared/line/index.ts";
 import type { GoalRow, GoalTarget } from "@shared/todos/index.ts";
 
 export interface TargetDraftRow {
@@ -40,7 +41,7 @@ export function draftOf(target?: GoalTarget): TargetDraft {
 
 function filledRows(draft: TargetDraft): TargetRowRequest[] {
   return draft.rows
-    .map(({ text, was }) => ({ text: text.trim(), ...(was !== undefined && { was }) }))
+    .map(({ text, was }) => ({ text: tidyText(text), ...(was !== undefined && { was }) }))
     .filter((row) => row.text !== "");
 }
 
@@ -48,7 +49,7 @@ export function targetRequest(path: string, draft: TargetDraft) {
   const { was } = draft;
   return {
     path,
-    text: draft.text.trim(),
+    text: tidyText(draft.text),
     ...(was !== undefined && { was }),
     rows: filledRows(draft),
   };

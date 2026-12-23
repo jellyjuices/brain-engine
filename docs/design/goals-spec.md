@@ -113,7 +113,7 @@ interface GoalTie {
 
 | Where                   | Fields                                                                                                                                                                                                                                                                      |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A goal in a list        | `state`, `back`, `stopped`, `backToday`, `when`, `next` (an open to-do with its `ref`, never a target), `lead` (the first open target or row in words, such as "Squat: 285 lb × 8")                                                                                         |
+| A goal in a list        | `state`, `back`, `stopped`, `backToday`, `when`, `next` (an open to-do with its `ref`, never a target), `lead` (the first open target or row in words, such as "Squat: 285 lb × 8"), `order`, `lastTick` (the date of the latest tick)                                      |
 | One goal (`GoalView`)   | The same, plus `targets: GoalTarget[]`, `history: GoalHistoryEntry[]` and `ties: GoalTie[]`. `toward` stays the list of to-dos. A person in `people` has their words in `role`                                                                                              |
 | `GET /api/goals`        | `goals`: active goals in order. `stopped`: paused, done and archived goals, the last stopped first                                                                                                                                                                          |
 | `POST /api/targets`     | `{ path, text, rows: { text, was? }[], was? }`. No `was`: a new target. With `was`: the words it has now. `rows` holds the open rows in order. An open row left out is removed. Ticked rows always stay. `{ path, was, remove: true }` deletes the target with all its rows |
@@ -157,6 +157,15 @@ From the mock G1, which is built and removed. The words are in `app/src/content/
 - Loading, offline, error and missing: keep the `EmptyState` of today's `goals.tsx` and `goal.tsx`. Offline shows the kept copy when there is one.
 - A date reads as `niceDate`, with the year when it is 12 months away or more. A `when` in words shows as it is.
 - A to-do is `TodoRefRow` with `tickNow`, `showSubject={false}` and `done` when ticked. Swipe: "Today" and Delete. Tap: its menu. Add a `goalAreas` prop.
+
+### Offline and lost answers
+
+- A change that waits shows at once, on the goal page and in both lists of goals. A new name, date, life areas, stop, "Bring back", delete and order show in the lists. The goal goes to the list and the place that the home server gives it.
+- `order` and `lastTick` come with each goal in the list, so the app sorts with the same code (`goalListsOf`).
+- A waiting to-do, target or row shows in the words that the home server saves: "Friday: buy a belt" is "buy a belt" with a date, and "Bench · 3 sets" is "Bench - 3 sets". The app and the home server read the words with the same shared code (`splitPrefix`, `datedTodo`, `tidyText`).
+- A to-do that starts with "note:" is saved as a note, so the goal page shows no to-do for it.
+- When the home server refuses a change of a field, a target, a tick or a link, the app reads the goal once. When the goal already has the change, it counts as saved. Else it stays refused. For a tick, the date must be the day of the tick or later.
+- A sheet with one field asks "Leave without saving?" before typed words are lost.
 
 ### Goals page
 
@@ -213,7 +222,7 @@ History tab: one section per year, newest first. `ListRow` with the entry text a
 
 | Sheet                                     | Content and words                                                                                                                                                                                             | Send and toast                                                                                          |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Add goal                                  | "Add a goal". `TextField` "Goal". Button "Add goal", off when empty                                                                                                                                           | `POST /api/notes` with the title. No toast. Opens the new goal                                          |
+| Add goal                                  | "Add a goal". `TextField` "Goal". Button "Add goal", off when empty                                                                                                                                           | `POST /api/notes` with the title. Opens the `path` it answers. No toast. When a goal has that name: "You already have this goal", no Undo |
 | Why                                       | "Write the why". Multiline "Why", filled with the why. Button "Save why", off when empty                                                                                                                      | `goal-fields` `why`. Toast as today's field save                                                        |
 | Add to-do                                 | "Add a to-do". `TextField` "To-do". Button "Add to-do"                                                                                                                                                        | The GO3 write into `# To-dos`. Toast "Added"                                                            |
 | Target                                    | "Add a target" or "Change the target". "Name". "Row 1", "Row 2" (label hidden), each with an X "Remove row 1". Ghost "Add a row"; Enter adds one too and focuses it. "Save" off with no name. Empty rows drop | `POST /api/targets` `{ path, text, rows, was? }`. Toast "Added" or "Changed", detail "name · first row" |

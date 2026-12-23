@@ -1,9 +1,8 @@
 import type { GoalTie, GoalTieKind } from "@shared/todos/index.ts";
 import { copy } from "@/content/index.ts";
-import { isGoalView } from "@/lib/notes/goals.ts";
 import { api, type ApiResult } from "./api.ts";
 import { stillReads, type GoalFields, type SeenFields } from "./goal-patch.ts";
-import { goalUrl } from "./goals-api.ts";
+import { checkRefusal } from "./goal-saved.ts";
 import { enqueue, isPermanent, registerHandler, type OutboxItem } from "./outbox.ts";
 import { rememberRefusal } from "./refusal-words.ts";
 import type { GoalRequest } from "@/lib/notes/goal-draft.ts";
@@ -24,7 +23,7 @@ export interface GoalTodoPayload {
   into: string;
 }
 
-interface GoalOrderPayload {
+export interface GoalOrderPayload {
   paths: string[];
 }
 
@@ -53,7 +52,8 @@ function refusalText(status: number, error: string): string {
 }
 
 async function sendGoalWrite(url: string, item: OutboxItem, body: unknown = item.payload) {
-  const res = await api(url, { body });
+  const { path } = item.payload as { path: string };
+  const { res } = await checkRefusal(item, path, await api(url, { body }));
   if (!res.ok && !res.offline && isPermanent(res.status))
     rememberRefusal(item.id, refusalText(res.status, res.error));
   return res;
@@ -63,13 +63,12 @@ function isConflict(res: ApiResult) {
   return !res.ok && !res.offline && res.status === 409;
 }
 
-async function sendFields({ was, ...patch }: GoalFieldsPayload): Promise<ApiResult> {
-  const res = await api("/api/goal-fields", { body: patch });
-  if (!isConflict(res) || !was) return res;
-  const latest = await api(goalUrl(patch.path));
-  if (!latest.ok) return latest;
-  if (!isGoalView(latest.data) || !stillReads(latest.data, was)) return res;
-  return api("/api/goal-fields", { body: { ...patch, base: latest.data.hash ?? patch.base } });
+async function sendFields(item: OutboxItem): Promise<ApiResult> {
+  const { was, ...patch } = item.payload as GoalFieldsPayload;
+  const first = await api("/api/goal-fields", { body: patch });
+  const { res, goal } = await checkRefusal(item, patch.path, first);
+  if (!isConflict(res) || !was || !goal || !stillReads(goal, was)) return res;
+  return api("/api/goal-fields", { body: { ...patch, base: goal.hash ?? patch.base } });
 }
 
 export function registerGoalWrites() {
@@ -100,7 +99,7 @@ export function registerGoalWrites() {
     api("/api/edit-todo", { body: item.payload as TowardPayload }),
   );
   registerHandler("goal-fields", async (item) => {
-    const res = await sendFields(item.payload as GoalFieldsPayload);
+    const res = await sendFields(item);
     if (!res.ok && !res.offline && res.status === 409) rememberRefusal(item.id, res.error);
     return res;
   });

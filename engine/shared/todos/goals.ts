@@ -66,6 +66,8 @@ export interface GoalSummary extends GoalStops {
   title: string;
   status: string;
   areas: string[];
+  order?: number;
+  lastTick?: string;
   next?: GoalStep;
   lead?: string;
   decisions: DecisionRef[];

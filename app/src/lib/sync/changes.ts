@@ -1,5 +1,6 @@
 import { applyDecision, type Decision, type TodoRef } from "./local-edit.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
+import { forgetGoalEdit } from "./goal-edits.ts";
 import { flush, has, isSending, remove } from "./outbox.ts";
 import { getNote, putNotes } from "@/lib/storage/store.ts";
 import { syncNow } from "./sync.ts";
@@ -55,6 +56,7 @@ export async function undoWrite(itemId: string): Promise<boolean> {
   }
   const id = takeUndoId(itemId);
   if (!id) return false;
+  forgetGoalEdit(itemId);
   await queueUndo(id);
   return true;
 }

@@ -45,6 +45,15 @@ describe("the write for a target", () => {
     });
   });
 
+  it("sends the name and the rows in the words that the home server saves", () => {
+    const rows = [{ id: "a", text: "60 kg · 5 times" }];
+    expect(targetRequest(GOAL, { text: "Bench press · 3 sets", rows })).toEqual({
+      path: GOAL,
+      text: "Bench press - 3 sets",
+      rows: [{ text: "60 kg - 5 times" }],
+    });
+  });
+
   it("drops empty rows, and has no old words for a new target", () => {
     const draft = { text: "Squat", rows: [{ id: "a", text: "  " }] };
     expect(targetRequest(GOAL, draft)).toEqual({ path: GOAL, text: "Squat", rows: [] });
