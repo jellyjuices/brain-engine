@@ -86,6 +86,11 @@ export interface GoalSummary extends GoalRef, GoalStops {
   decisions: DecisionRef[];
 }
 
+export interface GoalLists {
+  goals: GoalSummary[];
+  stopped: GoalSummary[];
+}
+
 export interface GoalLinks {
   projects: GoalLink[];
   people: GoalLink[];

@@ -27,7 +27,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Kind of thing (to-do, journal, person, place): `KindIcon` or `ListRow shape`. Get the shape and icon from `typeLook()`, `folderLook()` or `kindLook()` in `lib/notes/kinds.ts` and spread it into the part. Add a new kind there, and give it a shape in `kindShapes` in `app/tokens/shape-roles.ts`. One shape per kind. Two kinds never share a shape. The `add` shape is only for the add button.
 - Add button and its quick add: `AddPanel` in `TabBar`.
 - Text you format as you type (bold, italic, list, names, undo): `AddInput` with `useLiveText()` from `components/live-input/`. On a page, `AddInput variant="secondary"`. Its tool bar is `AddToolbar`, with `variant="secondary"` on a page. The journal screen still uses `Toolbar` and `TextArea`.
-- Tappable line: `ListRow`. Its one state mark, the accent dot: `ListRow mark` with the mark's label.
+- Tappable line: `ListRow`. Its one state mark, the accent dot: `ListRow mark` with the mark's label. A row that shows its life area colours in the kind's shape: `ListRow shape areas`.
 - The "N to sort" banner on To-dos: `InboxBanner` in `shell/inbox-banner/`. It opens the Inbox screen. Words on screen say Inbox, never Unsorted. The engine route keeps the name `/api/unsorted`.
 - A journal entry or intake answer the helper reads, in Inbox: `FoundRow`. Checking what it found: the check screen at `/check/<group id>`.
 - Drag to reorder cards or rows, with a handle and arrow keys: `ReorderList`.
@@ -52,7 +52,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - To-do line: `TodoRow`. For a `TodoRef` from `makeTodo()`: `TodoRefRow`.
 - A filed fact or feeling line on a note page: `FiledLineRow`, with a Delete row action. It calls `deleteFiledLine()` in `flows/line-flow.ts`.
 - When a to-do is due: `WhenChip`. Build its label with `whenLabel()` from `lib/notes/when-label.ts`.
-- Goals: `GoalProgress` (big percent and bar), `SubgoalLink` (a subgoal inside a Goals card), `GoalTodos` (pick to-dos for a goal). GO18 deletes them, with `GoalStepRow` and `SubgoalCard`: never use them on a new screen.
+- Goals: `GoalProgress` (big percent and bar), `GoalTodos` (pick to-dos for a goal). GO18 deletes them, with `GoalStepRow` and `SubgoalCard`: never use them on a new screen.
 - Add or change a target of a goal, with its rows: `targetSheet()` through `editTarget()` in `flows/target-flow.ts`.
 - Ask for one line of text in a sheet (a new to-do, a new goal): `oneFieldSheet()`. Ask before typed words are lost: `leaveUnsaved()`.
 - Goal ideas the helper kept: one `Banner` on Goals, "See" opens `goalIdeasSheet()` (rows, then Make a goal or Decline in the same sheet) through `seeGoalIdeas()` in `flows/goal-ideas-flow.ts`. Make a goal opens `/build/goal?idea=&text=`.
@@ -101,7 +101,7 @@ The code is the source of truth for every value. This file names where values li
 - Pick many from a list: `ListRow checked`. It draws a checkbox on the left, green when checked, and sets `aria-pressed`. Pick one: a `CheckIcon` in `end`.
 - Picking subjects looks like the `@` drawer: rows with the kind's `KindIcon` and icon (spread `typeLook()`), the type as secondary text, a tick when picked. Multi-select. A "Suggested" group comes first, then the rest.
 - Pick notes to add to a subject: an Add pill in the row's end (`Chip`), "Added" with `CheckIcon` once picked. This is the one place a chip sits in a row's end.
-- Wizard steps fill the screen. The buttons sit at the bottom. A new person, place or thing is a three-step builder at `/build/<kind>` (name, what it goes with, notes to add). A new goal is a four-step builder at `/build/goal` (name, why, to-dos, life areas). It saves once, on the last step, because a goal needs a life area. Its back arrow goes back one step. `WizardStep` draws the same `PageHeader` as intake (back arrow top left, step count at the end). A button that saves says the action ("Add person", "Add <name> to <area>"). Every step after the first saves nothing until tapped and has Skip.
+- Wizard steps fill the screen. The buttons sit at the bottom. A new person, place or thing is a three-step builder at `/build/<kind>` (name, what it goes with, notes to add). A new goal is one sheet, `addGoal()` in `flows/add-goal-flow.ts`. A goal made from an idea is a four-step builder at `/build/goal` (name, why, to-dos, life areas). It saves once, on the last step, because a goal needs a life area. Its back arrow goes back one step. `WizardStep` draws the same `PageHeader` as intake (back arrow top left, step count at the end). A button that saves says the action ("Add person", "Add <name> to <area>"). Every step after the first saves nothing until tapped and has Skip.
 - A resource's page is the note page: `FileBody` and `FileResults` take the place of the body. A section still waiting on an ask shows a busy `ListRow`. Its words say it waits for a helper; never say it is working when nothing runs.
 - A picked or done state is green (`accent`) and past tense: "Added", with `CheckIcon`.
 - A helper answer shows as plain sentences in large type on an accent-soft card, labelled "Generated" with `SparkleIcon`. The notes it came from follow as rows (title, date, the line). Never show a raw path or a `path:line` cite. A helper action uses `SparkleIcon`.
@@ -124,7 +124,7 @@ The code is the source of truth for every value. This file names where values li
 | --- | --- | --- |
 | `Row` | a tappable row in a list, built on `ListRow` | `TodoRow`, `GoalStepRow` |
 | `Entry` | a dated record of text | `TimelineEntry` |
-| `Link` | a link to one place | `NoteLink`, `SubgoalLink` |
+| `Link` | a link to one place | `NoteLink`, `TimelineLink` |
 | `List` | a list of rows | `SearchList` |
 | `Sheet` / `Step` | a bottom sheet / one step in a sheet or wizard | `TodoSheet`, `TodoDateStep`, `WizardStep` |
 | `Menu` | a list of actions | `AddMenu`, `MenuGroups` |

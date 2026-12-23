@@ -12,9 +12,9 @@ export interface DoneToast extends ToastOptions {
   undo?: boolean;
 }
 
-type Done = string | DoneToast | ((item: OutboxItem) => Promise<string | DoneToast>);
+type Done = string | DoneToast | ((item: OutboxItem) => Promise<string | DoneToast | null>);
 
-async function doneToast(done: Done, item: OutboxItem): Promise<DoneToast> {
+async function doneToast(done: Done, item: OutboxItem): Promise<DoneToast | null> {
   const made = typeof done === "function" ? await done(item) : done;
   return typeof made === "string" ? { message: made } : made;
 }
@@ -62,6 +62,13 @@ export async function quietSave(write: () => Promise<OutboxItem>): Promise<Quiet
   }
 }
 
+async function showDone(done: Done, item: OutboxItem, restore?: () => Promise<void>) {
+  const made = await doneToast(done, item);
+  if (!made) return;
+  const { message, undo = true, ...opts } = made;
+  toast(message, undo && hasUndoId(item.id) ? withUndo(opts, item.id, restore) : opts);
+}
+
 export type SaveOutcome = "saved" | "refused" | "failed";
 
 export async function saveOutcome(
@@ -75,10 +82,7 @@ export async function saveOutcome(
     if (refused) return "refused";
     if (await has(item.id))
       toast(queuedText(), withUndo({ tone: "offline", ms: 5000 }, item.id, restore));
-    else {
-      const { message, undo = true, ...opts } = await doneToast(done, item);
-      toast(message, undo && hasUndoId(item.id) ? withUndo(opts, item.id, restore) : opts);
-    }
+    else await showDone(done, item, restore);
     return "saved";
   } catch {
     toast(copy.toast.failed, { tone: "error" });

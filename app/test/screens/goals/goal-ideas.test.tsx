@@ -36,7 +36,7 @@ function serve() {
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string, init?: RequestInit) => {
-      if (url === "/api/goals") return Promise.resolve(reply(200, { goals: [] }));
+      if (url === "/api/goals") return Promise.resolve(reply(200, { goals: [], stopped: [] }));
       if (url === "/api/goal-ideas") return Promise.resolve(reply(200, { ideas: waiting }));
       if (url === "/api/goal-ideas/decline") {
         if (offline) return Promise.reject(new TypeError("offline"));

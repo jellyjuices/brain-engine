@@ -1,5 +1,5 @@
-import type { GoalSummary, GoalView } from "@shared/todos/index.ts";
-import { type GoalChip, goalSummariesOf, isGoalView } from "@/lib/notes/goals.ts";
+import type { GoalLists, GoalView } from "@shared/todos/index.ts";
+import { type GoalChip, isGoalLists, isGoalView } from "@/lib/notes/goals.ts";
 import { getMeta, setMeta } from "@/lib/storage/store.ts";
 import { META } from "@/lib/storage/keys.ts";
 import { api } from "./api.ts";
@@ -46,13 +46,8 @@ export async function fetchNoteGoals(path: string): Promise<Loaded<GoalChip[]>> 
     : { kind: "error" };
 }
 
-function isSummaries(data: unknown): data is GoalSummary[] {
-  return Array.isArray(data) && goalSummariesOf({ goals: data })?.length === data.length;
-}
-
-export async function fetchGoals(): Promise<Loaded<GoalSummary[]>> {
+export async function fetchGoals(): Promise<Loaded<GoalLists>> {
   const res = await api("/api/goals");
-  if (!res.ok) return keptOr(META.goals, res, isSummaries);
-  const goals = goalSummariesOf(res.data);
-  return goals ? keep(META.goals, goals) : { kind: "error" };
+  if (!res.ok) return keptOr(META.goals, res, isGoalLists);
+  return isGoalLists(res.data) ? keep(META.goals, res.data) : { kind: "error" };
 }
