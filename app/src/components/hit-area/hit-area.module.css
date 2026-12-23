@@ -1,8 +1,10 @@
-.area {
+.area,
+.checkbox :global(.goose-Checkbox-box) {
   position: relative;
 }
 
-.area::after {
+.area::after,
+.checkbox :global(.goose-Checkbox-box)::after {
   content: "";
   position: absolute;
   top: 50%;

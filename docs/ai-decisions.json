@@ -1938,6 +1938,22 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/roadmap/goals.md"]
+    },
+    {
+      "id": 163,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "design-system",
+      "decision": "The app takes goose-ds 0.6.0 (a file in vendor/) and @base-ui/react. Button, IconButton, Switch, Checkbox, Banner, ProgressBar, Chip, ViewTabs, Select, Calendar, DateField and TextField render Goose parts. react-day-picker is gone.",
+      "why": "The owner wants Goose to hold the behaviour while the app keeps its look, and asked to land the branch. Each part keeps its name, props and CSS Module. Toast and TextArea stay as they are.",
+      "rank": "high",
+      "told_owner": false,
+      "links": [
+        "package.json",
+        "vendor/goose-ds-0.6.0.tgz",
+        "app/src/styles/goose-theme.css",
+        ".claude/rules/design-system.md"
+      ]
     }
   ]
 }

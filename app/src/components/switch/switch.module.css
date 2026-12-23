@@ -1,31 +1,36 @@
 .switch {
+  display: contents;
+}
+
+.track {
   position: relative;
   flex: none;
   width: calc(1.5rem * 2 + var(--space-xs) * 2);
   height: var(--space-2xl);
+  padding: 0;
   border: 0;
   border-radius: var(--radius-full);
   background: var(--border-primary);
   transition: background var(--motion-fast) var(--motion-easing);
 }
 
-.switch::after {
-  content: "";
+.thumb {
   position: absolute;
   top: var(--space-xs);
   left: var(--space-xs);
   width: 1.5rem;
   height: 1.5rem;
+  margin: 0;
   border-radius: var(--radius-full);
   background: var(--background-secondary);
   box-shadow: 0 0.0625rem 0.125rem color-mix(in oklch, var(--color-neutral-900) 4%, transparent);
   transition: transform var(--motion-fast) var(--motion-easing);
 }
 
-.switch[aria-checked="true"] {
+.track[data-checked] {
   background: var(--background-accent);
 }
 
-.switch[aria-checked="true"]::after {
+.track[data-checked] .thumb {
   transform: translateX(1.5rem);
 }

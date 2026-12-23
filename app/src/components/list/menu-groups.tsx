@@ -1,7 +1,7 @@
 import { CheckIcon } from "@phosphor-icons/react";
 import { copy } from "@/content/index.ts";
 import { Icon } from "../icon/icon.tsx";
-import visually from "../visually-hidden/visually-hidden.module.css";
+import { VisuallyHidden } from "goose-ds";
 import { ListDivider } from "./list-divider.tsx";
 import { List } from "./list.tsx";
 import { ListRow, type ListRowProps } from "./list-row.tsx";
@@ -24,7 +24,7 @@ function CurrentMark() {
   return (
     <>
       <Icon icon={CheckIcon} />
-      <span className={visually.hidden}>{copy.common.current}</span>
+      <VisuallyHidden>{copy.common.current}</VisuallyHidden>
     </>
   );
 }

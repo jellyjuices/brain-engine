@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import type { CSSProperties } from "react";
+import { Chip as GooseChip } from "goose-ds";
 import { XIcon, type Icon } from "@phosphor-icons/react";
 import { areaSurface, areaVar, splitAreas } from "@/lib/design/area-mix.ts";
 import { copy } from "@/content/index.ts";
@@ -39,42 +40,35 @@ export function Chip({
   areas,
   tint,
 }: ChipProps) {
-  const Body = onClick ? "button" : "span";
   const shownDots = splitAreas(areas);
   const look = tintLook(tint, disabled);
   return (
-    <span
+    <GooseChip
       className={clsx(styles.chip, styles[variant], look.className, disabled && styles.disabled)}
       style={look.style}
+      classNames={{
+        button: clsx(styles.slot, styles.labelSlot, onClick && hit.area),
+        label: styles.text,
+        remove: clsx(styles.slot, styles.removeSlot, hit.area),
+      }}
+      aria-label={onClick ? undefined : ariaLabel}
+      buttonProps={onClick ? { "aria-label": ariaLabel, "aria-pressed": pressed } : undefined}
+      startIcon={Glyph && <Glyph aria-hidden />}
+      onClick={onClick}
+      disabled={disabled}
+      removeLabel={onRemove ? (removeLabel ?? copy.common.remove(label)) : undefined}
+      onRemove={onRemove}
+      removeIcon={<XIcon weight="bold" aria-hidden />}
     >
-      <Body
-        className={clsx(styles.slot, styles.labelSlot, onClick && hit.area)}
-        aria-label={ariaLabel}
-        aria-pressed={pressed}
-        {...(onClick ? { type: "button" as const, onClick, disabled } : {})}
-      >
-        {Glyph && <Glyph aria-hidden />}
-        {shownDots.shown.length > 0 && (
-          <span className={styles.dots} aria-hidden>
-            {shownDots.shown.map((a) => (
-              <span key={a} className={styles.dot} style={{ background: areaVar(a, "accent") }} />
-            ))}
-            {shownDots.extra > 0 && <span className={styles.dotsExtra}>+{shownDots.extra}</span>}
-          </span>
-        )}
-        {label}
-      </Body>
-      {onRemove && (
-        <button
-          type="button"
-          className={clsx(styles.slot, styles.removeSlot, hit.area)}
-          aria-label={removeLabel ?? copy.common.remove(label)}
-          onClick={onRemove}
-          disabled={disabled}
-        >
-          <XIcon weight="bold" aria-hidden />
-        </button>
+      {shownDots.shown.length > 0 && (
+        <span className={styles.dots} aria-hidden>
+          {shownDots.shown.map((a) => (
+            <span key={a} className={styles.dot} style={{ background: areaVar(a, "accent") }} />
+          ))}
+          {shownDots.extra > 0 && <span className={styles.dotsExtra}>+{shownDots.extra}</span>}
+        </span>
       )}
-    </span>
+      {label}
+    </GooseChip>
   );
 }

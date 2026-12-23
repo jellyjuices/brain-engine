@@ -107,7 +107,7 @@ describe("note edit tools", () => {
     const { view, box } = await openNote("Call mom now");
     selectEditable(box, 4, 4);
     await user.click(screen.getByRole("button", { name: "Date" }));
-    const day = await screen.findByRole("button", { name: /November 22nd, 2026/ });
+    const day = await screen.findByRole("button", { name: /Sunday, November 22, 2026/ });
     selectEditable(box, 12, 12);
     await user.click(day);
     expect(await sentBody(view)).toBe("Call2026-11-22 mom now");

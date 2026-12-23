@@ -1,3 +1,5 @@
+import "goose-ds/styles.css";
+import "@/styles/goose-theme.css";
 import "@/styles/global.css";
 import {
   BookOpenIcon,

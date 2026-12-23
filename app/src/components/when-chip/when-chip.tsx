@@ -8,7 +8,7 @@ import {
 } from "@phosphor-icons/react";
 import type { WhenStatus } from "@/lib/design/when.ts";
 import { copy } from "@/content/index.ts";
-import visually from "../visually-hidden/visually-hidden.module.css";
+import { VisuallyHidden } from "goose-ds";
 import styles from "./when-chip.module.css";
 
 export type WhenChipProps = {
@@ -34,7 +34,7 @@ export function WhenChip({ label, status, statusLabel }: WhenChipProps) {
         weight={status === "overdue" ? "bold" : "regular"}
         className={styles.glyph}
       />
-      {statusLabel && <span className={visually.hidden}>{statusLabel} </span>}
+      {statusLabel && <VisuallyHidden>{statusLabel} </VisuallyHidden>}
       {status === "waiting" && label !== copy.todos.waiting ? "@" : ""}
       {label}
     </span>

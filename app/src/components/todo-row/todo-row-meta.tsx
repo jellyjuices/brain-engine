@@ -8,7 +8,7 @@ import { WhenChip } from "../when-chip/when-chip.tsx";
 import { PriorityChip } from "../chip/priority-chip.tsx";
 import { hasPriorityMark } from "@/lib/notes/priority.ts";
 import type { TodoRowProps } from "./todo-row.tsx";
-import visually from "../visually-hidden/visually-hidden.module.css";
+import { VisuallyHidden } from "goose-ds";
 import styles from "./todo-row-meta.module.css";
 
 type MetaProps = Pick<
@@ -52,7 +52,7 @@ function Extra({ glyph: Glyph, mark, hidden, children }: ExtraProps) {
   return (
     <span className={styles.extra}>
       {mark ?? <Glyph aria-hidden className={styles.extraGlyph} />}
-      {hidden && <span className={visually.hidden}>{hidden} </span>}
+      {hidden && <VisuallyHidden>{hidden} </VisuallyHidden>}
       {children}
     </span>
   );

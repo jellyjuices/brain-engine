@@ -43,6 +43,30 @@
   color: var(--text-secondary);
 }
 
+.box {
+  composes: inputBase;
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  outline: none;
+}
+
+.box:has(:focus-visible) {
+  box-shadow: 0 0 0 0.0625rem var(--border-focus);
+  outline: none;
+}
+
+.boxControl {
+  width: 100%;
+  min-height: 0;
+  resize: none;
+  font-size: inherit;
+}
+
+.boxControl::placeholder {
+  color: var(--text-secondary);
+}
+
 .search,
 .pick {
   position: relative;
@@ -123,7 +147,7 @@
   cursor: pointer;
 }
 
-.controlTrigger[data-state="open"] {
+.controlTrigger[data-popup-open] {
   box-shadow: 0 0 0 0.0625rem var(--border-focus);
 }
 

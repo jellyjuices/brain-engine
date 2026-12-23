@@ -8,6 +8,11 @@
   color: var(--text-accent);
 }
 
+.banner :global(.goose-Banner-icon) {
+  block-size: auto;
+  font-size: inherit;
+}
+
 .icon {
   flex: none;
   width: 1.5rem;

@@ -119,7 +119,7 @@ describe("stopping a goal from its options", () => {
   it("Pause has no day of today, because a goal is back on that day", async () => {
     const { user } = await openOptions();
     await tap(user, "Pause");
-    expect(sheet().getByRole("button", { name: /November 5th, 2026/ })).toBeDisabled();
+    expect(sheet().getByRole("button", { name: /Thursday, November 5, 2026/ })).toBeDisabled();
   });
 
   it("Pause saves the day, and the page says when the goal is back", async () => {
@@ -169,7 +169,7 @@ describe("the date of a goal", () => {
   it("is set to a day of the calendar", async () => {
     const { server, user } = await openOptions();
     await tap(user, "Set a date");
-    await tap(user, /November 20th, 2026/);
+    await tap(user, /Friday, November 20, 2026/);
     await tap(user, "Set to Nov 20");
     const shown = await lastToast();
     expect(await screen.findByText("By Nov 20")).toBeInTheDocument();

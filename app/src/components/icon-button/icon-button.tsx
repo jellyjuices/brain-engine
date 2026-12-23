@@ -1,6 +1,10 @@
 import clsx from "clsx";
 import type { ComponentProps } from "react";
 import type { Icon } from "@phosphor-icons/react";
+import {
+  IconButton as GooseIconButton,
+  type IconButtonProps as GooseIconButtonProps,
+} from "goose-ds";
 import hit from "../hit-area/hit-area.module.css";
 import styles from "./icon-button.module.css";
 
@@ -22,11 +26,13 @@ export function IconButton({
   ...rest
 }: IconButtonProps) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={pressed}
+    <GooseIconButton
       title={label}
+      {...(rest as Omit<GooseIconButtonProps, "label" | "icon">)}
+      label={label}
+      pressed={pressed}
+      variant={variant}
+      size={size}
       className={clsx(
         styles.iconButton,
         hit.area,
@@ -34,13 +40,13 @@ export function IconButton({
         size !== "md" && styles[size],
         className,
       )}
-      {...rest}
-    >
-      <Glyph
-        aria-hidden
-        weight={variant === "primary" ? "bold" : "regular"}
-        className={styles.glyph}
-      />
-    </button>
+      icon={
+        <Glyph
+          aria-hidden
+          weight={variant === "primary" ? "bold" : "regular"}
+          className={styles.glyph}
+        />
+      }
+    />
   );
 }

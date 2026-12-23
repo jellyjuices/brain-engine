@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { Checkbox as RadixCheckbox } from "radix-ui";
+import { Checkbox as GooseCheckbox } from "goose-ds";
 import { CheckIcon } from "@phosphor-icons/react";
 import hit from "../hit-area/hit-area.module.css";
 import styles from "./checkbox.module.css";
@@ -27,16 +27,13 @@ export function Checkbox({
       </span>
     );
   return (
-    <RadixCheckbox.Root
-      className={clsx(className, hit.area)}
+    <GooseCheckbox
+      className={clsx(styles.field, hit.checkbox, styles[shape], disabled && styles.isDisabled)}
       checked={checked}
       disabled={disabled}
       aria-label={label}
       onCheckedChange={(value) => onCheckedChange(value === true)}
-    >
-      <RadixCheckbox.Indicator className={styles.mark}>
-        <CheckIcon weight="bold" aria-hidden />
-      </RadixCheckbox.Indicator>
-    </RadixCheckbox.Root>
+      checkIcon={<CheckIcon weight="bold" aria-hidden />}
+    />
   );
 }
