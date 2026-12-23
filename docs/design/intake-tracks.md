@@ -13,7 +13,7 @@ Stage 0 stays shared. After the three-line explanation, privacy and the stop wor
 
 | Answer | Saves | Next stage |
 | --- | --- | --- |
-| Work | `track: work` in `me/settings.yaml` | Work track, first stage |
+| Work | `track: work` in `.brain/settings.json` | Work track, first stage |
 | Self, or no clear pick | `track: self` | Self track, stage 1 (brain dump) |
 
 - One question, two choices. No third "both" choice. Reason: a tired owner needs one clear path.
