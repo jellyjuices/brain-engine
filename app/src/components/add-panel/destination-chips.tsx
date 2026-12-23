@@ -1,5 +1,5 @@
 import styles from "./destination-chips.module.css";
-import { AtIcon, CheckIcon, HashIcon } from "@phosphor-icons/react";
+import { AtIcon, CheckIcon, HashIcon, TargetIcon } from "@phosphor-icons/react";
 import { Chip } from "@/components/chip/chip.tsx";
 import type { Suggestion } from "@/lib/notes/mention.ts";
 import { keepFocus } from "./keep-focus.ts";
@@ -8,16 +8,20 @@ import { copy } from "@/content/index.ts";
 export function DestinationChips({
   suggestions,
   picked,
-  onPick,
+  onToggle,
 }: {
   suggestions: Suggestion[];
-  picked: string | null;
-  onPick: (s: Suggestion | null) => void;
+  picked: string[];
+  onToggle: (s: Suggestion) => void;
 }) {
   return (
     <div className={styles.destinationChips} role="group" aria-label={copy.sort.homeList}>
       {suggestions.map((s, i) => {
-        const on = picked === s.key;
+        const on = picked.includes(s.key);
+        const goal = s.kind === "goal";
+        const offered = goal ? copy.sort.linkGoal : copy.sort.sortTo;
+        const chosen = goal ? copy.sort.goalPicked : copy.sort.picked;
+        const mark = goal ? TargetIcon : s.kind === "tag" ? HashIcon : AtIcon;
         return (
           <span
             key={s.key}
@@ -29,9 +33,9 @@ export function DestinationChips({
             <Chip
               label={s.title}
               variant="accent"
-              icon={on ? CheckIcon : s.kind === "tag" ? HashIcon : AtIcon}
-              ariaLabel={on ? copy.sort.picked(s.title) : copy.sort.sortTo(s.title)}
-              onClick={() => onPick(on ? null : s)}
+              icon={on ? CheckIcon : mark}
+              ariaLabel={on ? chosen(s.title) : offered(s.title)}
+              onClick={() => onToggle(s)}
             />
           </span>
         );

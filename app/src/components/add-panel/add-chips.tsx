@@ -14,15 +14,15 @@ export function AddChips({
   onClearPriority,
   homes,
   picked,
-  onPick,
+  onToggle,
 }: {
   date: string | null;
   onClearDate: () => void;
   priority: PriorityPick;
   onClearPriority: () => void;
   homes: Suggestion[];
-  picked: string | null;
-  onPick: (s: Suggestion | null) => void;
+  picked: string[];
+  onToggle: (s: Suggestion) => void;
 }) {
   const marked = hasPriorityMark(priority);
   if (!date && !marked && homes.length === 0) return null;
@@ -34,7 +34,9 @@ export function AddChips({
           <PriorityChip priority={priority} onRemove={onClearPriority} accentOnly />
         </div>
       )}
-      {homes.length > 0 && <DestinationChips suggestions={homes} picked={picked} onPick={onPick} />}
+      {homes.length > 0 && (
+        <DestinationChips suggestions={homes} picked={picked} onToggle={onToggle} />
+      )}
     </div>
   );
 }

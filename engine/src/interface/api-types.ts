@@ -37,6 +37,7 @@ export interface AddRequest {
   title?: string;
   priority?: "high" | "low";
   from?: string;
+  toward?: string;
 }
 
 export interface AddResponse extends WriteResult {
