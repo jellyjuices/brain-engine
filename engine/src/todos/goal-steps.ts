@@ -5,6 +5,8 @@ import { isDay, targetsIn, type GoalStep, type GoalTarget } from "../../shared/t
 import { ref } from "./day-list.ts";
 import { allLoops, type Loop } from "./todos.ts";
 
+const ONE_LINK = /^\[[^\]]*\]\([^)]*\)$/;
+
 type ProjectLinks = Map<string, Set<string>>;
 
 export interface StepSources {
@@ -34,7 +36,15 @@ function projectLinks(notes: Note[]): ProjectLinks {
   return out;
 }
 
-export const stepSources = (notes: Note[]): StepSources => ({ links: projectLinks(notes), loops: allLoops(notes) });
+function namesOnlyPerson(l: Loop, people: ReadonlySet<string>): boolean {
+  const [to] = ONE_LINK.test(l.text) ? extractLinks(l.path, l.text) : [];
+  return to !== undefined && people.has(to);
+}
+
+export function stepSources(notes: Note[]): StepSources {
+  const people = new Set(notes.filter((n) => typeOf(n) === "Person").map((n) => n.path));
+  return { links: projectLinks(notes), loops: allLoops(notes).filter((l) => !namesOnlyPerson(l, people)) };
+}
 
 function stepOf(l: Loop, goal: string): GoalStep {
   return { text: l.text, done: l.done, ...(l.doneAt && { doneAt: l.doneAt }), ...(l.due && { due: l.due }), ...(l.every && { every: l.every }), ...(l.priority && { priority: l.priority }), path: l.path, goal, ref: ref(l.path, l.text) };

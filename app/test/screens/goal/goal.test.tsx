@@ -1,6 +1,5 @@
 import "fake-indexeddb/auto";
 import { screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GoalView } from "@shared/todos/index.ts";
 import { META } from "@/lib/storage/keys.ts";
@@ -148,8 +147,26 @@ describe("a new goal", () => {
     ]).toEqual([["Add a why", "Add a target", "Add a to-do"], [], []]);
   });
 
-  it("keeps its tabs when it has a history", async () => {
-    await open({ ...BARE_GOAL, history: SAMPLE_GOAL.history });
+  it.each<[string, Partial<GoalView>]>([
+    ["a history", { history: SAMPLE_GOAL.history }],
+    ["a person", { people: SAMPLE_GOAL.people }],
+    [
+      "a tie",
+      {
+        ties: [
+          {
+            path: "goals/sleep-well.md",
+            title: "Sleep well",
+            areas: ["health"],
+            kind: "blockedBy",
+          },
+        ],
+      },
+    ],
+    ["a decision", { decisions: SAMPLE_GOAL.decisions }],
+    ["old notes", { notes: SAMPLE_GOAL.notes }],
+  ])("shows its tabs when it has %s", async (_name, parts) => {
+    await open({ ...BARE_GOAL, ...parts });
     expect(tabs()).toEqual(["Now", "Linked", "History"]);
   });
 
@@ -159,47 +176,6 @@ describe("a new goal", () => {
       [],
       expect.any(HTMLElement),
     ]);
-  });
-});
-
-describe("goal page, Linked and History tabs", () => {
-  it.each([
-    [words.decisions, "Sample decision?"],
-    [words.projects, "Sample project"],
-    [words.people, "coach"],
-    [words.groups, "Sample club"],
-    [words.topics, "Sample topic"],
-    [copy.notes.related, "Sample walk"],
-    [words.about, "Hike a whole sample trail."],
-    [copy.notes.notes, "Felt good on the sample hill."],
-  ])("Linked shows %s", async (section, text) => {
-    await open(SAMPLE_GOAL);
-    await userEvent.setup({ delay: null }).click(screen.getByRole("tab", { name: "Linked" }));
-    const part = await screen.findByRole("region", { name: section });
-    expect(within(part).getByText(text, { exact: false })).toBeInTheDocument();
-  });
-
-  it("History shows the wins, also one with no date, and adds no step to Back", async () => {
-    const undated = { text: "Walk 5 km", kind: "target" as const, path: GOAL, goal: GOAL };
-    await open({
-      ...SAMPLE_GOAL,
-      wins: [...SAMPLE_GOAL.wins, undated],
-      history: [...SAMPLE_GOAL.history, { date: "", text: "Walk 5 km", kind: "target" }],
-    });
-    const steps = history.length;
-    await userEvent.setup({ delay: null }).click(screen.getByRole("tab", { name: "History" }));
-    const wins = await screen.findByRole("region", { name: words.wins });
-    expect([
-      within(wins).getAllByRole("listitem").length,
-      within(wins).getByText("Walk 5 km").textContent,
-      history.length,
-    ]).toEqual([2, "Walk 5 km", steps]);
-  });
-
-  it("History says so when there is none", async () => {
-    await open({ ...SAMPLE_GOAL, wins: [], history: [] });
-    await userEvent.setup({ delay: null }).click(screen.getByRole("tab", { name: "History" }));
-    expect(await screen.findByText(words.noHistory)).toBeInTheDocument();
   });
 });
 

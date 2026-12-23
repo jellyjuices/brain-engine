@@ -3,17 +3,15 @@ import styles from "./goal.module.css";
 
 export interface GoalTextProps {
   text: string;
-  label?: string;
   quote?: boolean;
   onEdit: () => void;
 }
 
-export function GoalText({ text, label, quote = false, onEdit }: GoalTextProps) {
+export function GoalText({ text, quote = false, onEdit }: GoalTextProps) {
   return (
     <button
       type="button"
-      className={clsx(styles.text, quote && styles.quote)}
-      aria-label={label}
+      className={clsx(styles.text, quote ? styles.quote : styles.lines)}
       onClick={onEdit}
     >
       {text}

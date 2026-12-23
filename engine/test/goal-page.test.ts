@@ -50,6 +50,12 @@ test("a goal view sorts the notes it links and the notes that link it by kind, w
   );
 });
 
+test("a person on a goal keeps all the words after their name", () => {
+  const root = linkedBrain();
+  goal(root, "run-far", "# People\n\n- [Alex Sample](../people/alex-sample.md) · Runs 10 km · twice a week\n");
+  assert.deepEqual(pick(goalView(loadAll(root), RUN)!.people), [["people/alex-sample.md", "Runs 10 km · twice a week"]]);
+});
+
 test("a goal view leaves out archived notes, and its subgoals and decisions from the linked lists", () => {
   const v = goalView(loadAll(linkedBrain()), RUN)!;
   const linked = [...v.projects, ...v.people, ...v.groups, ...v.topics, ...v.related].map((l) => l.path);

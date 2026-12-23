@@ -34,8 +34,9 @@
   background: var(--background-secondary);
 }
 
-.notes {
-  padding-inline: var(--space-lg);
+.freeTexts {
+  display: grid;
+  gap: var(--space-md);
 }
 
 .text {
@@ -52,6 +53,10 @@
   text-align: start;
   overflow-wrap: anywhere;
   cursor: pointer;
+}
+
+.lines {
+  white-space: pre-wrap;
 }
 
 .quote {
