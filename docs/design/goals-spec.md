@@ -109,16 +109,16 @@ interface GoalTie {
 }
 ```
 
-| Where                   | New fields                                                                                                                                                                                              |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A goal in a list        | `state`, `back`, `stopped`, `backToday`, `when`, `next` (an open to-do with its `ref`, never a target), `lead` (the first open target or row in words, such as "Squat: 285 lb × 8")                     |
-| One goal (`GoalView`)   | The same, plus `targets: GoalTarget[]`, `history: GoalHistoryEntry[]` and `ties: GoalTie[]`. `toward` stays the list of to-dos. A person in `people` has their words in `role`                          |
-| `GET /api/goals`        | `goals`: active goals in order. `stopped`: paused, done and archived goals, the last stopped first                                                                                                      |
-| `POST /api/targets`     | `{ path, text, rows: { text, was? }[], was? }`. No `was`: a new target. With `was`: the words it has now. `rows` holds the open rows in order. An open row left out is removed. Ticked rows always stay |
-| `POST /api/cross-off`   | `{ path, text, row? }`. Ticks the target, or one of its rows                                                                                                                                            |
-| `POST /api/goal-ties`   | `{ path, to, kind }`, where `kind` is `related`, `blockedBy`, `blocking` or `none`. Two goals have one tie at most. A new one replaces it. `none` removes it                                            |
-| `POST /api/goal-fields` | `status` with `back` for a pause. The engine writes and clears `back` and `stopped`                                                                                                                     |
-| `POST /api/notes`       | A Goal needs a title only                                                                                                                                                                               |
+| Where                   | New fields                                                                                                                                                                                                                                                                  |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A goal in a list        | `state`, `back`, `stopped`, `backToday`, `when`, `next` (an open to-do with its `ref`, never a target), `lead` (the first open target or row in words, such as "Squat: 285 lb × 8")                                                                                         |
+| One goal (`GoalView`)   | The same, plus `targets: GoalTarget[]`, `history: GoalHistoryEntry[]` and `ties: GoalTie[]`. `toward` stays the list of to-dos. A person in `people` has their words in `role`                                                                                              |
+| `GET /api/goals`        | `goals`: active goals in order. `stopped`: paused, done and archived goals, the last stopped first                                                                                                                                                                          |
+| `POST /api/targets`     | `{ path, text, rows: { text, was? }[], was? }`. No `was`: a new target. With `was`: the words it has now. `rows` holds the open rows in order. An open row left out is removed. Ticked rows always stay. `{ path, was, remove: true }` deletes the target with all its rows |
+| `POST /api/cross-off`   | `{ path, text, row? }`. Ticks the target, or one of its rows                                                                                                                                                                                                                |
+| `POST /api/goal-ties`   | `{ path, to, kind }`, where `kind` is `related`, `blockedBy`, `blocking` or `none`. Two goals have one tie at most. A new one replaces it. `none` removes it                                                                                                                |
+| `POST /api/goal-fields` | `status` with `back` for a pause. The engine writes and clears `back` and `stopped`                                                                                                                                                                                         |
+| `POST /api/notes`       | A Goal needs a title only                                                                                                                                                                                                                                                   |
 
 `state` is worked out: a paused goal with a `back` date of today or earlier is `active`. Each write gives an undo id, as every write does.
 
@@ -195,6 +195,8 @@ Now tab, in order:
 
 Linked tab (`goals-links-view.tsx`, `LinksPanel`): `Panel` with a `SubjectCardSection` for each group that has lines. Order: People (name · their words), Blocked by, Blocking, Related to, then Projects, Decisions, Groups, Topics, Related. A tap on a title opens that goal or note. Nothing to show: small `EmptyState` "No links".
 
+Old free text (**pick**): when a goal has a `description` or text under `# Notes`, the Linked tab shows it last, under "Notes". A tap opens today's `goalFieldSheet` for it. A goal with no such text shows nothing, and no button adds one.
+
 History tab (`GoalHistory`): one section per year, newest first. `ListRow` with the entry text and its date on the right. No tap. Empty: "No history".
 
 ### Target row and tick (`goals-line-row.tsx`, `goals-line-parts.tsx`, `use-line-steps.ts`)
@@ -215,7 +217,7 @@ History tab (`GoalHistory`): one section per year, newest first. `ListRow` with 
 | Pause (same file)                         | "Pause {goal}". Same parts. Button "Pause until {day}"                                                                                                                                                        | `goal-fields` `status: paused`, `back`. Toast "Paused until {day}"                                      |
 | Link (`goals-link-step.tsx`)              | "Link {goal} to a goal". Chips "Related to" (start), "Blocked by", "Blocking". Then the other goals, stopped ones too. A tap closes the sheet                                                                 | `POST /api/goal-ties` `{ path, to, kind }`. Toast is the tie word, detail the other goal                |
 | Delete a tie (**pick**: in the Link step) | A goal tied with the chosen word shows as a checked `ListRow`. A tap unticks it. A goal with another tie does not show                                                                                        | `goal-ties` `kind: none`. Toast "Deleted", detail the other goal                                        |
-| Delete a target (**pick**)                | Danger button "Delete" in "Change the target"                                                                                                                                                                 | The to-do delete on the target's `ref` (`openTodo(todo, "drop")`). Its rows go with it                  |
+| Delete a target (**pick**)                | Danger button "Delete" in "Change the target"                                                                                                                                                                 | `POST /api/targets` `{ path, was, remove: true }`. Toast "Deleted" with Undo, detail the target name    |
 
 ### Options menu (`goals-options-sheet.tsx`)
 
@@ -225,7 +227,7 @@ History tab (`GoalHistory`): one section per year, newest first. `ListRow` with 
 | -------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | "Add a why" or "Edit the why"    | always       | Why sheet                                                                                                              |
 | "Name" (**pick**)                | always       | Today's `goalFieldSheet` for `title`                                                                                   |
-| "Life areas" (**pick**)          | always       | Step with `GoalAreas` and "Save", off with no area. Sends `goal-fields` `areas`                                        |
+| "Life areas" (**pick**)          | always       | Step with `GoalAreas` and "Save". No area is fine. Sends `goal-fields` `areas`                                         |
 | "Add a target"                   | always       | Target sheet                                                                                                           |
 | "Set a date" / "Change the date" | always       | Date step                                                                                                              |
 | "Link to a goal"                 | always       | Link step                                                                                                              |
