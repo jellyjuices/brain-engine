@@ -1779,7 +1779,7 @@
       "decision": "brain migrate goals turns a subgoal into a Related to tie, and the state later into archived. A paused goal becomes active by reading its back date, with no job.",
       "why": "The new ties replace subgoals, and a stop with no date is an archive. A date read at load time cannot be missed when the server is off.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/roadmap/goals.md", "docs/design/goals-spec.md"]
     }
   ]
