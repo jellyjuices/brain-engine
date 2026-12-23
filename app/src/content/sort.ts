@@ -2,6 +2,8 @@ export const sort = {
   homeList: "Where it goes",
   sortTo: (name: string) => `Sort to ${name}`,
   picked: (name: string) => `${name}, picked`,
+  linkGoal: (name: string) => `Link to the goal ${name}`,
+  goalPicked: (name: string) => `Goal ${name}, picked`,
   addedTo: (name: string) => `Added to ${name}`,
   move: "Move",
   hasGuess: "Has a guess",

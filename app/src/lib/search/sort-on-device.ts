@@ -17,7 +17,7 @@ function aliasesOf(note: StoredNote): string[] {
     : [];
 }
 
-function toSortSubject(note: StoredNote): SortSubject {
+export function toSortSubject(note: StoredNote): SortSubject {
   return { path: note.path, type: note.type ?? "", title: note.title, aliases: aliasesOf(note) };
 }
 
@@ -36,6 +36,7 @@ export function sortOnDevice(
   text: string,
   notes: readonly StoredNote[],
   minName?: number,
+  subjects: SortSubject[] = deviceSubjects(notes),
 ): SortGuess {
   const words = sortWords(text);
   const index = syncDeviceIndex(notes);
@@ -43,7 +44,6 @@ export function sortOnDevice(
   const entries = ids
     .map((id) => index.entry(id))
     .filter((entry): entry is Entry => entry !== undefined);
-  const subjects = deviceSubjects(notes);
   const named = minName ? subjects.map((s) => longNamesOnly(s, minName)) : subjects;
   return guessHome(text, named, rank(text, entries, [ids]));
 }

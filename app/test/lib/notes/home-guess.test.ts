@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { bestHome, homeGuesses } from "@/lib/notes/home-guess.ts";
+import { bestHome, goalGuesses, homeGuesses } from "@/lib/notes/home-guess.ts";
+import type { StoredNote } from "@/lib/notes/model.ts";
 import { note } from "../../helpers.ts";
 
 const depot = note("places/depot.md", "", { title: "Depot", type: "Place" });
@@ -63,5 +64,39 @@ describe("homeGuesses with no name in the text", () => {
 describe("bestHome", () => {
   it("picks the first subject the text names", () => {
     expect(bestHome(notes, "pay the Depot fee")?.path).toBe("places/depot.md");
+  });
+});
+
+describe("goalGuesses", () => {
+  function goal(path: string, title: string, meta: Record<string, unknown> = {}) {
+    return note(path, "", { title, type: "Goal", meta });
+  }
+  const run = goal("goals/run.md", "Run 10 km");
+  function titles(found: StoredNote[], text: string) {
+    return goalGuesses(found, text).map((g) => g.title);
+  }
+
+  it("offers an active goal the text names, and not as a place to save", () => {
+    expect(titles([run], "buy shoes to run 10 km ")).toEqual(["Run 10 km"]);
+    expect(homeGuesses([run], "buy shoes to run 10 km ")).toEqual([]);
+  });
+
+  it("offers nothing while the last word of the name is still being typed", () => {
+    expect(titles([run], "buy shoes to run 10 km")).toEqual([]);
+  });
+
+  it.each(["paused", "done", "archived", "later"])("never offers a %s goal", (status) => {
+    const stopped = goal("goals/run.md", "Run 10 km", { status });
+    expect(titles([stopped], "train to run 10 km ")).toEqual([]);
+  });
+
+  it("offers a goal whose pause has ended", () => {
+    const back = goal("goals/run.md", "Run 10 km", { status: "paused", back: "2000-01-01" });
+    expect(titles([back], "train to run 10 km ")).toEqual(["Run 10 km"]);
+  });
+
+  it("offers at most three goals, also with a two-letter name", () => {
+    const many = ["Al", "Bo", "Cy", "Di"].map((name) => goal(`goals/${name}.md`, name));
+    expect(titles(many, "help al bo cy di ")).toHaveLength(3);
   });
 });

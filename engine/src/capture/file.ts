@@ -1,6 +1,6 @@
 import { unlinkSync } from "node:fs";
 import { join, posix } from "node:path";
-import { dump, type Note, titleOf, today, typeOf } from "../core/notes.ts";
+import { dump, type Note, str, titleOf, today, typeOf } from "../core/notes.ts";
 import type { Draft } from "./actions.ts";
 import { namesOf as sharedNamesOf, subjectsNamed as sharedSubjectsNamed } from "../../shared/sort/index.ts";
 import { sortSubjects, toSortSubject } from "../sort/guess.ts";
@@ -50,7 +50,7 @@ export function splitPrefix(input: string, now = today()): { when?: When; text: 
   return when ? { when, text: match![2].trim() } : { text: input.trim() };
 }
 
-export function noteLink(into: string, source: Note): string { return `[${titleOf(source)}](${posix.relative(posix.dirname(into), source.path)})`; }
+export function noteLink(into: string, source: Note): string { return `[${titleOf(source).replace(/[[\]]/g, "")}](${posix.relative(posix.dirname(into), source.path)})`; }
 
 const linkFrom = (from: string, to: Note) => `[${titleOf(to).split(",")[0]}](${posix.relative(posix.dirname(from), to.path)})`;
 
@@ -61,6 +61,7 @@ export interface FileOpts {
   about?: string;
   feeling?: boolean;
   from?: string;
+  toward?: string;
   check?: boolean;
   done?: boolean;
   priority?: Priority;
@@ -71,8 +72,13 @@ function noteLine(text: string, about: string | undefined, w: string[], re: stri
   return parts.filter(Boolean).join(SEP);
 }
 
-function loopExtras(about: string | undefined, w: string[], re: string[], opts: FileOpts) {
-  return { ...(w.length && { with: w }), ...(re.length && { re }), ...(about && { about }), ...(opts.check && { check: true }), ...(opts.from && { from: opts.from }), ...(opts.priority && { priority: opts.priority }), ...(opts.done && { done: true, doneAt: today() }) };
+function towardLinks(byPath: Map<string, Note>, into: string, path: string | undefined): string[] {
+  const goal = path && path !== into ? byPath.get(path) : undefined;
+  return goal && typeOf(goal) === "Goal" ? [noteLink(into, goal)] : [];
+}
+
+function loopExtras(about: string | undefined, w: string[], re: string[], toward: string[], opts: FileOpts) {
+  return { ...(w.length && { with: w }), ...(re.length && { re }), ...(toward.length && { toward }), ...(about && { about }), ...(opts.check && { check: true }), ...(opts.from && { from: opts.from }), ...(opts.priority && { priority: opts.priority }), ...(opts.done && { done: true, doneAt: today() }) };
 }
 
 export function fileInto(root: string, notes: Note[], into: string, sent: string, when: When, sentOpts: FileOpts = {}): string {
@@ -90,7 +96,7 @@ export function fileInto(root: string, notes: Note[], into: string, sent: string
   const outcome = when.kind === "date" ? undefined : when.kind;
   const undated = when.kind === "someday" || when.kind === "waiting";
   const due = undated ? undefined : when.due ?? (when.kind === "date" ? typedDue(text, today()) : undefined);
-  addLoop(root, into, { text, due, outcome, ...loopExtras(about, w, re, opts) });
+  addLoop(root, into, { text, due, outcome, ...loopExtras(about, w, re, towardLinks(byPath, into, opts.toward), opts) });
   return "to-do";
 }
 
@@ -113,8 +119,10 @@ function priorityOf(cap: Note): Priority | undefined {
   return isPriority(value) ? value : undefined;
 }
 
-function fileBit(root: string, notes: Note[], b: SortBit, text: string, date: string, priority?: Priority, from?: string): void {
-  fileInto(root, notes, b.into, text, b.when, { with: b.with, re: b.re, date, about: b.about, feeling: b.kind === "feeling", done: b.done, priority, from });
+type Kept = Pick<FileOpts, "date" | "priority" | "from" | "toward">;
+
+function fileBit(root: string, notes: Note[], b: SortBit, text: string, kept: Kept): void {
+  fileInto(root, notes, b.into, text, b.when, { ...kept, with: b.with, re: b.re, about: b.about, feeling: b.kind === "feeling", done: b.done });
   const happened = b.done && b.happened?.trim();
   if (happened) addNoteLine(root, b.into, `${text}${SEP}${happened}`, today());
 }
@@ -132,7 +140,7 @@ export function sortBits(root: string, notes: Note[], capturePath: string, bits:
     for (const b of bits) {
       const dated = asked && b.when.kind === "date" ? { ...b, when: { ...b.when, due: asked } } : b;
       const from = fromNote ? noteLink(b.into, fromNote) : undefined;
-      fileBit(root, notes, dated, b.text?.trim() || captureText(cap), date, priorityOf(cap), from);
+      fileBit(root, notes, dated, b.text?.trim() || captureText(cap), { date, priority: priorityOf(cap), from, toward: str(cap.meta.toward) });
     }
     unlinkSync(join(root, capturePath));
   });

@@ -12,9 +12,10 @@ interface Row {
   received_at: number;
   into_path: string | null;
   from_path: string | null;
+  toward_path: string | null;
 }
 
-const NEW_COLUMNS = ["from_path"];
+const NEW_COLUMNS = ["from_path", "toward_path"];
 
 async function addMissingColumn(env: Env, error: unknown): Promise<boolean> {
   const message = error instanceof Error ? error.message : "";
@@ -33,7 +34,7 @@ async function withNewColumns<T>(env: Env, query: () => Promise<T>): Promise<T> 
     return await query();
   } catch (error) {
     if (!(await addMissingColumn(env, error))) throw error;
-    return query();
+    return withNewColumns(env, query);
   }
 }
 
@@ -72,6 +73,7 @@ type Capture = {
   tags: unknown;
   into: string | null;
   from: string | null;
+  toward: string | null;
 };
 
 const TOO_BIG = "That capture is too big (64 KB at most)";
@@ -97,6 +99,7 @@ function readCapture(raw: string): Capture | Response {
   if (badPath(body.into)) return jsonError("into must be a note path like areas/fitness.md", 400);
   if (badPath(body.from))
     return jsonError("from must be a note path like resources/roof-quote.md", 400);
+  if (badPath(body.toward)) return jsonError("toward must be a note path like goals/run.md", 400);
   return {
     client_id,
     text,
@@ -104,6 +107,7 @@ function readCapture(raw: string): Capture | Response {
     tags: body.tags,
     into: pathOrNull(body.into),
     from: pathOrNull(body.from),
+    toward: pathOrNull(body.toward),
   };
 }
 
@@ -130,9 +134,18 @@ export async function addToInbox(env: Env, request: Request): Promise<Response> 
   const tags = JSON.stringify(cleanTags(body.tags));
   await withNewColumns(env, () =>
     env.DB.prepare(
-      "INSERT OR IGNORE INTO inbox (client_id, created_at, text, tags, received_at, into_path, from_path) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "INSERT OR IGNORE INTO inbox (client_id, created_at, text, tags, received_at, into_path, from_path, toward_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
     )
-      .bind(body.client_id, createdAt, body.text, tags, receivedAt, body.into, body.from)
+      .bind(
+        body.client_id,
+        createdAt,
+        body.text,
+        tags,
+        receivedAt,
+        body.into,
+        body.from,
+        body.toward,
+      )
       .run(),
   );
   const stored = await rowOf(env, body.client_id);
@@ -145,7 +158,7 @@ export async function addToInbox(env: Env, request: Request): Promise<Response> 
 export async function pending(env: Env): Promise<Response> {
   const { results } = await withNewColumns(env, () =>
     env.DB.prepare(
-      "SELECT client_id, created_at, text, tags, received_at, into_path, from_path FROM inbox ORDER BY received_at ASC",
+      "SELECT client_id, created_at, text, tags, received_at, into_path, from_path, toward_path FROM inbox ORDER BY received_at ASC",
     ).all<Row>(),
   );
   const items = results.map((r) => ({
@@ -155,6 +168,7 @@ export async function pending(env: Env): Promise<Response> {
     tags: JSON.parse(r.tags) as string[],
     ...(r.into_path ? { into: r.into_path } : {}),
     ...(r.from_path ? { from: r.from_path } : {}),
+    ...(r.toward_path ? { toward: r.toward_path } : {}),
   }));
   return json({ items });
 }

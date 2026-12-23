@@ -89,6 +89,7 @@ async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
     by: writer(c),
     priority,
     from,
+    toward: text(c.body.toward, "toward", false),
   };
   const holdIt = hold && !kind && waits(c, item);
   const guess = holdIt ? undefined : await guessItem(c.root, item, await routeEmbedder(c.root));
