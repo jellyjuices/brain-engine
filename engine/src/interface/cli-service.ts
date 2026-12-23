@@ -25,7 +25,7 @@ const MIGRATIONS: Record<string, () => Promise<(root: string, write: boolean, sa
   goals: async () => (await import("../../migrations/2026-12-23-goals.ts")).runGoals,
 };
 
-const BY_HAND = new Set(["config"]);
+const BY_HAND = new Set(["areas-general", "mindset", "config"]);
 
 async function migrateAll(root: string, write: boolean): Promise<number> {
   for (const [name, load] of Object.entries(MIGRATIONS)) {

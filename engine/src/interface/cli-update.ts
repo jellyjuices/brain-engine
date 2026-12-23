@@ -2,7 +2,7 @@ import { join } from "node:path";
 import type { UpdateRun, UpdateStatus } from "./api-types-update.ts";
 import { ENGINE_ROOT } from "../core/engine.ts";
 import { checkUpdate, readUpdate } from "../core/updates.ts";
-import { mustBeRelease } from "../update/job.ts";
+import { type JobOptions, mustBeRelease } from "../update/job.ts";
 import { OUTSIDE } from "../update/outside.ts";
 import { runUpdate, runWaiting } from "../update/update.ts";
 import { type CliContext, fail } from "./cli-shared.ts";
@@ -28,9 +28,14 @@ function tell(c: CliContext, run: UpdateRun): number {
   return 0;
 }
 
-async function runAsked(c: CliContext): Promise<number> {
-  const run = await runWaiting(c.root);
-  return run ? tell(c, run) : 0;
+export async function runAsked(c: CliContext, opts: JobOptions = {}): Promise<number> {
+  try {
+    const run = await runWaiting(c.root, opts);
+    if (run) tell(c, run);
+  } catch (err) {
+    fail((err as Error).message);
+  }
+  return 0;
 }
 
 async function runNow(c: CliContext): Promise<number> {
