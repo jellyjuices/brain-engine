@@ -1781,6 +1781,17 @@
       "rank": "high",
       "told_owner": true,
       "links": ["docs/roadmap/goals.md", "docs/design/goals-spec.md"]
+    },
+    {
+      "id": 151,
+      "date": "2026-12-23",
+      "by": "Owner, written down by claude",
+      "area": "jobs",
+      "decision": "The owner approved Pitchfork to run the server, the tunnel and the pull job on the home server. BRAIN_PITCHFORK turns it on. launchd stays the default and keeps the daily job.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["engine/src/core/job-control.ts", "ops/setup.sh"]
     }
   ]
 }

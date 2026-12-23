@@ -1,16 +1,13 @@
-import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { controlJob } from "../core/job-control.ts";
 
 const JOBS = ["com.brain.serve", "com.brain.tunnel"] as const;
 
 export type Run = (args: string[]) => { ok: boolean; out: string };
 
-const launchctl: Run = (args) => {
-  const proc = spawnSync("launchctl", args, { encoding: "utf8" });
-  return { ok: proc.status === 0, out: `${proc.stdout ?? ""}${proc.stderr ?? ""}`.trim() };
-};
+const launchctl: Run = (args) => controlJob(args);
 
 export interface ServiceDeps {
   run?: Run;

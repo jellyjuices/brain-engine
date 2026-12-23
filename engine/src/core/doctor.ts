@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { brainHome, configDir, configValue } from "./home.ts";
+import { controlJob } from "./job-control.ts";
 import { helperConfig } from "../helper/config.ts";
 import { readRelayConfig, relayEnvPath } from "../capture/pull.ts";
 import { voiceReady } from "../voice/transcribe.ts";
@@ -177,6 +178,7 @@ function doctorReport(parts: Part[]): string {
 
 const SYSTEM_RUNNER: Runner = {
   run(cmd, args) {
+    if (cmd === "launchctl") return controlJob(args);
     const result = spawnSync(cmd, args, { encoding: "utf8", timeout: 5000 });
     return { ok: result.status === 0, out: result.stdout ?? "" };
   },
