@@ -1814,6 +1814,21 @@
       "rank": "high",
       "told_owner": false,
       "links": ["docs/design/update-spec.md"]
+    },
+    {
+      "id": 154,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "goals",
+      "decision": "An add can carry a goal: toward on POST /api/inbox, on the MCP add tool and in the relay inbox table (toward_path). An Inbox note keeps it as toward: until it is sorted. A path that is not a goal is ignored.",
+      "why": "Adds from your devices go through the relay, so the goal must travel with the add. The Worker adds the column by itself on first use.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "worker/src/relay.ts",
+        "engine/src/capture/pull.ts",
+        "docs/design/add-panel-behaviours.md"
+      ]
     }
   ]
 }
