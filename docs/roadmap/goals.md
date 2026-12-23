@@ -15,12 +15,10 @@
 
 **Limits:** a hard swap, with no support for the old form (owner said, 2026-12-22). Each step still passes the gates: add the new part first, remove the old part in GO18. The track goes into `main` in one merge. The app needs GO10 on the brain before it runs there.
 
-**Now:** the engine parts, the goals list, `brain migrate goals`, the goal page with its tabs and the target form, and the goal suggestions in the add panel and the journal (GO1 to GO10, GO12 to GO14, GO16, GO17) are on `staging`. GO11 and GO15 are with builders.
+**Now:** every new part (GO1 to GO17) is on `staging`. GO18 is with a builder. No one has looked at the screens in the real app yet.
 
-| #    | Step                                                                                                                                                                                                                                 | Size   | Needs          |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | -------------- |
-| GO11 | **Goals page.** Next to-do for each goal, your goals, change order, and the page of stopped goals. "Add goal" is one field and replaces the Goal builder. The goal ideas banner stays                                                | Medium | GO1, GO2, GO8  |
-| GO15 | **Goal options menu.** Why, name, life areas, target, date, link, done, pause, archive, delete. Name and life areas are not in the mock: use the field sheets of today. The pencil that opens the whole note goes away               | Medium | GO6, GO7, GO12 |
-| GO18 | **Old goal parts go.** Percent, subgoals, `parent`, the "later" state, the Goal builder, the subgoal parts, the `/goal-todos` page, unused words, the Mocks / Targets and Mocks / Goals stories, and `docs/design/target-vs-todo.md` | Medium | GO10 to GO17   |
+| #    | Step                                                                                                                                                                                                                                 | Size   | Needs        |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------------ |
+| GO18 | **Old goal parts go.** Percent, subgoals, `parent`, the "later" state, the Goal builder, the subgoal parts, the `/goal-todos` page, unused words, the Mocks / Targets and Mocks / Goals stories, and `docs/design/target-vs-todo.md` | Medium | GO10 to GO17 |
 
 **Before the owner deploys:** owner task Q.
