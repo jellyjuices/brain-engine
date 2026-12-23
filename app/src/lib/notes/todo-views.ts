@@ -1,4 +1,5 @@
 import {
+  decideByOf,
   linkLabel,
   todosInView,
   type GoalNote,
@@ -7,7 +8,7 @@ import {
 } from "@shared/todos/index.ts";
 import { isActiveGoal } from "./active-goals.ts";
 import { allLoops, todoRef } from "./todos.ts";
-import { longDate, type StoredNote } from "./model.ts";
+import { isLive, longDate, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
 
 export const TODO_VIEW_TABS: { id: TodoView; label: string }[] = [
@@ -38,8 +39,17 @@ function goalNotes(notes: StoredNote[]): GoalNote[] {
     .map((n) => ({ path: n.path, title: n.title, active: isActiveGoal(n) }));
 }
 
+function decisionTodos(notes: StoredNote[]): Omit<ViewTodo, "ref">[] {
+  return notes.filter(isLive).flatMap((n) => {
+    const decide = decideByOf(n.type, n.meta, n.title);
+    return decide
+      ? { kind: "decision" as const, ...decide, done: false, path: n.path, noteTitle: n.title }
+      : [];
+  });
+}
+
 export function localView(notes: StoredNote[], view: TodoView, now: string): ViewTodo[] {
-  const todos = allLoops(notes, { done: false });
+  const todos = [...allLoops(notes, { done: false }), ...decisionTodos(notes)];
   return todosInView(view, todos, goalNotes(notes), now).map((l) => ({
     ...l,
     ref: todoRef(l.path, l.text),
