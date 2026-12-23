@@ -41,7 +41,6 @@ export interface MakeNoteRequest {
   draft_id?: string;
   fields?: Record<string, string | string[]>;
   areas?: string[];
-  parent?: string;
   sections?: Record<string, string[]>;
   relations?: { to: string; role?: string; time?: string }[];
   todos?: (string | { text: string; when?: string; toward?: string })[];

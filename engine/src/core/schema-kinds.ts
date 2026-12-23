@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
-import { join, posix } from "node:path";
+import { join } from "node:path";
 import { isDay, isGoalState } from "../../shared/todos/index.ts";
-import { areasOf, SLUG, slugOf, str, typeOf, type Note } from "./notes.ts";
+import { areasOf, SLUG, typeOf, type Note } from "./notes.ts";
 import type { Issue, Schema } from "./schema.ts";
 
 const AREAS_MIN = 1;
@@ -55,7 +55,7 @@ function decisionIssues(n: Note): Issue[] {
 function goalIssues(n: Note): Issue[] {
   const out = ["back", "stopped"].filter((f) => n.meta[f] && !isDay(n.meta[f])).map((f) => warn(`\`${f}\` is not a date (use YYYY-MM-DD)`));
   if (n.meta.status === "paused" && !n.meta.back) out.push(warn("a paused goal needs `back`, the date it comes back"));
-  if (str(n.meta.parent) && !parentSlug(n)) out.push(error("`parent` should be the slug of a note in goals/"));
+  if (n.meta.parent !== undefined) out.push(warn("`parent` is from the old goals and does nothing. Run `brain migrate goals`"));
   return out;
 }
 
@@ -65,30 +65,11 @@ export function kindIssues(n: Note): Issue[] {
   return [...areaIssues(n), ...own];
 }
 
-export function parentSlug(n: Note): string | undefined {
-  const raw = str(n.meta.parent);
-  if (!raw) return undefined;
-  const target = raw.match(/\]\(([^)\s]+)\)/)?.[1] ?? raw;
-  const slug = posix.basename(target, ".md");
-  return SLUG.test(slug) ? slug : undefined;
-}
-
-export function goalTreeIssues(root: string, notes: Note[]): [string, Issue][] {
-  const goals = new Map(notes.filter((n) => typeOf(n) === "Goal" && n.path.startsWith("goals/")).map((n) => [slugOf(n), n]));
-  const out: [string, Issue][] = [];
-  for (const n of notes) {
-    const type = typeOf(n);
-    if (usesAreas(n)) {
-      for (const a of areasOf(n)) if (SLUG.test(a) && !existsSync(join(root, "areas", `${a}.md`))) out.push([n.path, warn(`area \`${a}\` has no note in areas/`)]);
-    }
-    if (type !== "Goal" || !n.path.startsWith("goals/")) continue;
-    const slug = parentSlug(n);
-    if (slug) {
-      const parent = goals.get(slug);
-      if (!parent) out.push([n.path, error(`\`parent\` goal \`${slug}\` has no note in goals/`)]);
-      else if (parent === n) out.push([n.path, error("a goal cannot be its own parent")]);
-      else if (parentSlug(parent)) out.push([n.path, error(`\`parent\` goal \`${slug}\` is a subgoal itself. Goals go one level deep only`)]);
-    }
-  }
-  return out;
+export function missingAreaIssues(root: string, notes: Note[]): [string, Issue][] {
+  const missing = (area: string) => SLUG.test(area) && !existsSync(join(root, "areas", `${area}.md`));
+  return notes.filter(usesAreas).flatMap((n) =>
+    areasOf(n)
+      .filter(missing)
+      .map((area): [string, Issue] => [n.path, warn(`area \`${area}\` has no note in areas/`)]),
+  );
 }

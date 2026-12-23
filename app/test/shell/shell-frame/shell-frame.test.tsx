@@ -102,8 +102,7 @@ describe("ShellFrame", () => {
 describe("ShellFrame bottom nav on edit and create screens", () => {
   it.each([
     "/add",
-    "/build/goal",
-    "/goal-todos",
+    "/build/person",
     "/intake",
     "/resource",
     "/check",

@@ -442,7 +442,7 @@
   },
   {
     "name": "goal",
-    "description": "One goal: percent, targets with rows, to-dos toward it, history, wins, subgoals and decisions. Use with a goal slug or path from goals.",
+    "description": "One goal: targets with rows, to-dos toward it, history, linked goals, people, notes and decisions. Use with a goal slug or path from goals.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -754,10 +754,6 @@
             "type": "string"
           },
           "description": "Area slugs, like health."
-        },
-        "parent": {
-          "type": "string",
-          "description": "A goal path or slug. The new goal is its subgoal."
         },
         "sections": {
           "type": "object",

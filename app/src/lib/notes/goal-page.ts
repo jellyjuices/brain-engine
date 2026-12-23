@@ -36,21 +36,14 @@ export function whenWords(goal: GoalStops, now = todayIso()): string | undefined
 }
 
 export function openTargets(goal: GoalView): GoalTarget[] {
-  return goal.targets.filter((target) => !target.done && target.path === goal.path);
-}
-
-export function ownTodos(goal: GoalView): GoalStep[] {
-  const subgoals = new Set(goal.subgoals.map((sub) => sub.path));
-  return goal.toward.filter((step) => !subgoals.has(step.path));
+  return goal.targets.filter((target) => !target.done);
 }
 
 export function nextTodo(goal: GoalView, now = todayIso()): GoalStep | undefined {
   if (goal.state !== "active") return undefined;
-  return ownTodos(goal)
-    .filter((step) => !step.done)
-    .sort(todoOrder("all", now))[0];
+  return goal.toward.filter((step) => !step.done).sort(todoOrder("all", now))[0];
 }
 
 export function isNewGoal(goal: GoalView): boolean {
-  return !goal.why.trim() && openTargets(goal).length === 0 && ownTodos(goal).length === 0;
+  return !goal.why.trim() && openTargets(goal).length === 0 && goal.toward.length === 0;
 }

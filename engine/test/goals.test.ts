@@ -81,15 +81,17 @@ test("the old single area still reads, and areas wins when both exist", () => {
   assert.equal(summary(readNote(root, "goals/old.md")).area, "fitness");
 });
 
-test("a subgoal is fine, a grandchild goal fails", () => {
+test("check warns on a goal that still has a parent, and names the command that changes it", () => {
   const root = makeBrain();
   goal(root, "top");
   goal(root, "child", "areas: [fitness]\nparent: top");
-  goal(root, "grandchild", "areas: [fitness]\nparent: \"[Child](child.md)\"");
-  goal(root, "orphan", "areas: [fitness]\nparent: nowhere");
-  assert.equal(messages(root, "goals/child.md"), "");
-  assert.match(messages(root, "goals/grandchild.md"), /is a subgoal itself/);
-  assert.match(messages(root, "goals/orphan.md"), /`parent` goal `nowhere` has no note/);
+  assert.deepEqual(check(root), [{ path: "goals/child.md", issues: [{ level: "warn", message: "`parent` is from the old goals and does nothing. Run `brain migrate goals`" }] }]);
+});
+
+test("the old status later is unknown to check", () => {
+  const root = makeBrain();
+  goal(root, "swim", "areas: [fitness]", "later");
+  assert.equal(messages(root, "goals/swim.md"), "unknown status `later`");
 });
 
 test("relation sections on goals and decisions parse into the index", () => {

@@ -85,7 +85,7 @@ describe("goalGuesses", () => {
     expect(titles([run], "buy shoes to run 10 km")).toEqual([]);
   });
 
-  it.each(["paused", "done", "archived", "later"])("never offers a %s goal", (status) => {
+  it.each(["paused", "done", "archived"])("never offers a %s goal", (status) => {
     const stopped = goal("goals/run.md", "Run 10 km", { status });
     expect(titles([stopped], "train to run 10 km ")).toEqual([]);
   });

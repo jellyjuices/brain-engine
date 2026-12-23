@@ -11,8 +11,14 @@ export interface OneFieldWords {
   button: string;
 }
 
-function OneFieldForm({ words, finish }: { words: OneFieldWords; finish: Finish<string> }) {
-  const [text, setText] = useState("");
+interface OneFieldFormProps {
+  words: OneFieldWords;
+  start: string;
+  finish: Finish<string>;
+}
+
+function OneFieldForm({ words, start, finish }: OneFieldFormProps) {
+  const [text, setText] = useState(start);
   const typed = text.trim();
   function save() {
     if (typed) finish(typed);
@@ -30,6 +36,8 @@ function OneFieldForm({ words, finish }: { words: OneFieldWords; finish: Finish<
   );
 }
 
-export function oneFieldSheet(words: OneFieldWords): Promise<string | null> {
-  return openSheet<string>(words.title, (finish) => <OneFieldForm words={words} finish={finish} />);
+export function oneFieldSheet(words: OneFieldWords, start = ""): Promise<string | null> {
+  return openSheet<string>(words.title, (finish) => (
+    <OneFieldForm words={words} start={start} finish={finish} />
+  ));
 }

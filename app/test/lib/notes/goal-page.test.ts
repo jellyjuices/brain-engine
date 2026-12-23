@@ -54,15 +54,11 @@ describe("what the goal page shows", () => {
     expect(nextTodo({ ...SAMPLE_GOAL, state: "done" }, TODAY)).toBeUndefined();
   });
 
-  it("leaves out ticked targets and the targets of a subgoal", () => {
+  it("leaves out ticked targets", () => {
     const [target] = SAMPLE_GOAL.targets;
     const goal = {
       ...SAMPLE_GOAL,
-      targets: [
-        { ...target!, text: "Walk 5 km", done: true },
-        { ...target!, text: "Run 3 km", path: "goals/run-more.md" },
-        target!,
-      ],
+      targets: [{ ...target!, text: "Walk 5 km", done: true }, target!],
     };
     expect(openTargets(goal).map((one) => one.text)).toEqual(["Second sample target"]);
   });

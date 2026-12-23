@@ -29,24 +29,6 @@ export interface GoalHistoryEntry {
   kind: "target" | "row" | "win";
 }
 
-export interface GoalWin {
-  date?: string;
-  text: string;
-  kind: "target" | "todo";
-  path: string;
-  goal: string;
-}
-
-export interface GoalRef {
-  path: string;
-  title: string;
-  status: string;
-  percent: number;
-  done: number;
-  total: number;
-  areas: string[];
-}
-
 export interface DecisionRef {
   path: string;
   title: string;
@@ -68,6 +50,7 @@ export interface GoalTie {
   title: string;
   areas: string[];
   kind: GoalTieKind;
+  role?: string;
 }
 
 export interface GoalStops {
@@ -78,11 +61,13 @@ export interface GoalStops {
   when?: string;
 }
 
-export interface GoalSummary extends GoalRef, GoalStops {
-  recent: number;
+export interface GoalSummary extends GoalStops {
+  path: string;
+  title: string;
+  status: string;
+  areas: string[];
   next?: GoalStep;
   lead?: string;
-  subgoals: GoalRef[];
   decisions: DecisionRef[];
 }
 
@@ -104,11 +89,9 @@ export interface GoalView extends GoalSummary, GoalLinks {
   why: string;
   hash?: string;
   statuses?: string[];
-  parent?: string;
   ties: GoalTie[];
   targets: GoalTarget[];
   toward: GoalStep[];
-  wins: GoalWin[];
   history: GoalHistoryEntry[];
   notes: string;
 }

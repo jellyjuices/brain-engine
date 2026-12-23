@@ -13,8 +13,8 @@ const READ = "goals/read-more.md";
 const SPRINT = "goals/sprint-fast.md";
 const PLAN = "projects/plan.md";
 
-function goal(path: string, title: string, extra = "") {
-  return [path, `---\ntype: Goal\ntitle: ${title}\ndescription: A sample goal.\nstatus: active\n${extra}---\n\n# Targets\n`] as const;
+function goal(path: string, title: string) {
+  return [path, `---\ntype: Goal\ntitle: ${title}\ndescription: A sample goal.\nstatus: active\n---\n\n# Targets\n`] as const;
 }
 
 function brain(): string {
@@ -23,7 +23,7 @@ function brain(): string {
     goal(RUN, "Run far"),
     goal(SLEEP, "Sleep well"),
     goal(READ, "Read more"),
-    goal(SPRINT, "Sprint fast", "parent: run-far\n"),
+    goal(SPRINT, "Sprint fast"),
   ])
     writeFileSync(join(root, path), text);
   writeFileSync(join(root, PLAN), "---\ntype: Project\ntitle: Plan\ndescription: A sample plan.\n---\n");
@@ -42,7 +42,7 @@ function put(root: string, path: string, front: string, body = "") {
   writeFileSync(join(root, path), `---\n${front}\n---\n\n${body}`);
 }
 
-test("GET /api/goals lists goals by title when nothing else sets them apart, and a subgoal is a goal of its own", async (t) => {
+test("GET /api/goals lists goals by title when nothing else sets them apart", async (t) => {
   const { titles } = await api(t);
   assert.deepEqual(await titles(), ["Read more", "Run far", "Sleep well", "Sprint fast"]);
 });
@@ -77,10 +77,10 @@ test("stopped has the paused goals by the date they come back, then the others b
   assert.deepEqual([goals.map((g) => g.path), list.map((g) => g.path)], [["goals/g.md"], ["goals/f.md", "goals/e.md", "goals/d.md", "goals/c.md", "goals/b.md", "goals/a.md"]]);
 });
 
-test("next is an open to-do with its ref, never a target and never the to-do of a subgoal", async (t) => {
+test("next is an open to-do with its ref, never a target and never the to-do of another goal", async (t) => {
   const { a } = await api(t);
   put(a.root, RUN, "type: Goal\ntitle: Run far\nstatus: active", "# Targets\n\n- [ ] Run 5 km\n");
-  put(a.root, SPRINT, "type: Goal\ntitle: Sprint fast\nstatus: active\nparent: run-far", "# To-dos\n\n- [x] Buy shoes · done 2026-10-01\n- [ ] Find a track\n");
+  put(a.root, SPRINT, "type: Goal\ntitle: Sprint fast\nstatus: active", "# To-dos\n\n- [x] Buy shoes · done 2026-10-01\n- [ ] Find a track\n");
   put(a.root, SLEEP, "type: Goal\ntitle: Sleep well\nstatus: active", "# Projects\n\n- [Plan](../projects/plan.md)\n");
   put(a.root, PLAN, "type: Project\ntitle: Plan\ndescription: A sample plan.", "# To-dos\n\n- [ ] Buy curtains\n");
   const { goals } = (await a.call("GET", "/api/goals")).data;

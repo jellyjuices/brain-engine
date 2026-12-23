@@ -86,11 +86,6 @@ describe("a goal with writes that wait in the queue", () => {
     expect(openText(view)).toEqual([["Second sample target"], ["Row 2 km"]]);
   });
 
-  it("a write in the old form is left alone", () => {
-    const view = withGoalEdits(goal, [queued("targets", { path: GOAL, texts: ["Row 2 km"] })]);
-    expect(view).toEqual(goal);
-  });
-
   it.each([
     ["done", { ref: BAG }, ["Pack a sample bag", true, undefined]],
     ["move", { ref: BAG, when: "2026-11-09" }, ["Pack a sample bag", false, "2026-11-09"]],

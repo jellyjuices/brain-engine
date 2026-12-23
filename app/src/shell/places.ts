@@ -29,7 +29,7 @@ export const GOALS: Place = {
   label: copy.nav.goals,
   icon: TargetIcon,
   href: "/goals",
-  screens: ["goals", "goal", "goal-todos"],
+  screens: ["goals", "goal"],
 };
 
 export const FIND: Place = {

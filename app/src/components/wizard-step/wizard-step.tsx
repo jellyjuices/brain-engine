@@ -66,7 +66,7 @@ export const WizardStep = (props: WizardStepProps) => {
           )
         }
       />
-      {count > 1 && <ProgressBar label={stepLabel} done={step + 1} total={count} size="step" />}
+      {count > 1 && <ProgressBar label={stepLabel} done={step + 1} total={count} />}
       <SyncStatus writes />
       <h2 id={headingId} ref={heading} tabIndex={-1} className={styles.questionText}>
         {question}

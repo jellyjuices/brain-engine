@@ -1,13 +1,5 @@
 import type { StoredNote } from "./model.ts";
 
-export interface GoalDraft {
-  title: string;
-  why: string;
-  targets: string[];
-  areas: string[];
-  idea?: string;
-}
-
 export interface AreaChoice {
   slug: string;
   title: string;
@@ -18,8 +10,6 @@ export interface GoalRequest {
   title: string;
   areas: string[];
   idea?: string;
-  fields?: { why: string };
-  sections?: { "# Targets": string[] };
 }
 
 export function areaChoices(notes: StoredNote[]): AreaChoice[] {
@@ -29,26 +19,11 @@ export function areaChoices(notes: StoredNote[]): AreaChoice[] {
     .sort((a, b) => a.title.localeCompare(b.title));
 }
 
-function targetLines(texts: string[]): string[] {
-  return texts
-    .map((text) => text.replace(/\s+/g, " ").trim())
-    .filter(Boolean)
-    .map((text) => `- [ ] ${text}`);
-}
-
-export function pickedTitles(choices: AreaChoice[], picked: Set<string>): string[] {
-  return choices.filter((c) => picked.has(c.slug)).map((c) => c.title);
-}
-
-export function goalRequest(draft: GoalDraft): GoalRequest {
-  const why = draft.why.replace(/\s+/g, " ").trim();
-  const targets = targetLines(draft.targets);
+export function goalRequest(title: string, idea?: string): GoalRequest {
   return {
     type: "Goal",
-    title: draft.title.replace(/\s+/g, " ").trim(),
-    areas: draft.areas,
-    ...(draft.idea && { idea: draft.idea }),
-    ...(why && { fields: { why } }),
-    ...(targets.length > 0 && { sections: { "# Targets": targets } }),
+    title: title.replace(/\s+/g, " ").trim(),
+    areas: [],
+    ...(idea && { idea }),
   };
 }

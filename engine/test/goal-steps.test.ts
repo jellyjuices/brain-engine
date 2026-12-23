@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadAll } from "../src/core/files.ts";
-import { goalLists, goalView } from "../src/reports/goals.ts";
+import { goalView } from "../src/reports/goals.ts";
 import { withApi } from "./api-helpers.ts";
 import { makeBrain } from "./fixture.ts";
 
@@ -14,8 +14,8 @@ function put(root: string, rel: string, front: string, body: string) {
   writeFileSync(join(root, rel), `---\n${front}\n---\n\n${body}`);
 }
 
-function goal(root: string, slug: string, body: string, extra = "") {
-  put(root, `goals/${slug}.md`, `type: Goal\ntitle: Goal ${slug}\ndescription: A sample goal.\nwhy: Because.\nstatus: active\nareas: [health]${extra}`, `# Why\n\n# Targets\n\n# To-dos\n\n${body}\n\n# Wins\n\n# Notes\n`);
+function goal(root: string, slug: string, body: string) {
+  put(root, `goals/${slug}.md`, `type: Goal\ntitle: Goal ${slug}\ndescription: A sample goal.\nwhy: Because.\nstatus: active\nareas: [health]`, `# Why\n\n# Targets\n\n# To-dos\n\n${body}\n\n# Wins\n\n# Notes\n`);
 }
 
 function project(root: string, slug: string, todos: string[], relation = "") {
@@ -24,10 +24,12 @@ function project(root: string, slug: string, todos: string[], relation = "") {
 
 const view = (root: string, path = RUN) => goalView(loadAll(root), path)!;
 
+const towardOf = (root: string, path = RUN) => view(root, path).toward.map((s) => [s.text, s.done]);
+
 test("a goal's own to-dos are steps", () => {
   const root = makeBrain();
   goal(root, "run-far", "- [x] Buy shoes · done 2026-04-02\n- [ ] Plan a route");
-  assert.deepEqual([view(root).done, view(root).total, view(root).percent], [1, 2, 50]);
+  assert.deepEqual(towardOf(root), [["Buy shoes", true], ["Plan a route", false]]);
 });
 
 test("a step carries its priority to the app", () => {
@@ -37,35 +39,33 @@ test("a step carries its priority to the app", () => {
   assert.deepEqual(steps, [["Book the race", "high"], ["Plan a route", undefined]]);
 });
 
-test("a project linked from the project side counts", () => {
+test("the to-dos of a project linked from the project side are to-dos of the goal", () => {
   const root = makeBrain();
   goal(root, "run-far", "");
   project(root, "race", ["- [x] Sign up · done 2026-04-02", "- [ ] Train", "- [ ] Pack"], `# Goals\n\n- ${GOAL_LINK}`);
-  assert.deepEqual([view(root).done, view(root).total], [1, 3]);
+  assert.deepEqual(towardOf(root), [["Sign up", true], ["Train", false], ["Pack", false]]);
 });
 
-test("a project linked from the goal side counts", () => {
+test("the to-dos of a project linked from the goal side are to-dos of the goal", () => {
   const root = makeBrain();
   goal(root, "run-far", "");
   project(root, "race", ["- [x] Sign up · done 2026-04-02", "- [ ] Train"]);
   writeFileSync(join(root, RUN), readFileSync(join(root, RUN), "utf8") + "\n# Projects\n\n- [Project race](../projects/race.md)\n");
-  assert.deepEqual([view(root).done, view(root).total], [1, 2]);
+  assert.deepEqual(towardOf(root), [["Sign up", true], ["Train", false]]);
 });
 
-test("a project that is not linked does not count", () => {
+test("the to-dos of a project that is not linked are left out", () => {
   const root = makeBrain();
   goal(root, "run-far", "- [ ] One");
   project(root, "race", ["- [ ] Train"]);
-  assert.equal(view(root).total, 1);
+  assert.deepEqual(towardOf(root), [["One", false]]);
 });
 
-test("a to-do in a linked project and marked toward the goal counts once", () => {
+test("a to-do in a linked project and marked toward the goal shows once", () => {
   const root = makeBrain();
   goal(root, "run-far", "- [ ] Own step");
   project(root, "race", [`- [ ] Train · toward ${GOAL_LINK}`, "- [ ] Pack"], `# Goals\n\n- ${GOAL_LINK}`);
-  const v = view(root);
-  assert.equal(v.total, 3);
-  assert.equal(v.toward.filter((s) => s.text === "Train").length, 1);
+  assert.deepEqual(towardOf(root).map(([text]) => text).sort(), ["Own step", "Pack", "Train"]);
 });
 
 const THEO = "[Theo Sample](../people/theo-sample.md)";
@@ -105,15 +105,12 @@ test("a to-do that names a person and has more words stays a to-do", () => {
   assert.deepEqual(view(root).toward.map((step) => step.text), [`Call ${THEO}`]);
 });
 
-test("a subgoal's project steps count to the parent, once even if the parent links the project too", () => {
+test("a project linked to two goals gives its to-dos to both, and each goal keeps its own", () => {
   const root = makeBrain();
-  goal(root, "run-far", "- [ ] Parent step");
-  goal(root, "warm-up", "- [x] Stretch · done 2026-03-02", "\nparent: run-far");
+  goal(root, "run-far", "- [ ] Plan a route");
+  goal(root, "warm-up", "- [x] Stretch · done 2026-03-02");
   project(root, "race", ["- [ ] Train"], `# Goals\n\n- ${GOAL_LINK}\n- [Goal warm-up](../goals/warm-up.md)`);
-  const v = view(root);
-  assert.deepEqual([v.done, v.total], [1, 3]);
-  assert.deepEqual(view(root, "goals/warm-up.md").total, 2);
-  assert.equal(goalLists(loadAll(root)).goals.find((g) => g.path === RUN)!.total, 3);
+  assert.deepEqual([towardOf(root), towardOf(root, "goals/warm-up.md")], [[["Plan a route", false], ["Train", false]], [["Stretch", true], ["Train", false]]]);
 });
 
 test("steps are computed on read and no line is written to a note", () => {
@@ -132,8 +129,7 @@ test("a to-do added into a goal or project lands under its To-dos, and a project
   await a.call("POST", "/api/add", { client_id: "t2", text: "Book the bib", kind: "todo", into: p.data.path });
   assert.match(readFileSync(join(a.root, g.data.path), "utf8"), /# To-dos\n\n- \[ \] Pick a race\n/);
   assert.match(readFileSync(join(a.root, p.data.path), "utf8"), /# To-dos\n\n- \[ \] Book the bib\n/);
-  const v = goalView(loadAll(a.root), g.data.path)!;
-  assert.equal(v.total, 2);
+  assert.deepEqual(towardOf(a.root, g.data.path), [["Pick a race", false], ["Book the bib", false]]);
 }));
 
 test("add_relation from a project to a goal writes under # Goals", () => withApi(async (a) => {

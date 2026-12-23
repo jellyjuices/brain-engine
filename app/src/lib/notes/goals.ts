@@ -3,22 +3,18 @@ import {
   isGoalState,
   type GoalLink,
   type GoalLists,
-  type GoalStep,
   type GoalSummary,
   type GoalTarget,
   type GoalView,
 } from "@shared/todos/index.ts";
-import type { TodoRef } from "@/lib/sync/local-edit.ts";
 import type { Card } from "./card-types.ts";
 import { slugOf, type StoredNote } from "./model.ts";
-import { makeTodo } from "./todos.ts";
 
 const GOALS_HEADING = "# Goals";
 const TEXTS = ["why", "description", "notes"] as const;
 const LISTS = [
   "targets",
   "toward",
-  "wins",
   "history",
   "ties",
   "projects",
@@ -33,9 +29,7 @@ function isSummary(data: unknown): data is GoalSummary {
   return (
     typeof g?.path === "string" &&
     typeof g.title === "string" &&
-    typeof g.percent === "number" &&
     Array.isArray(g.areas) &&
-    Array.isArray(g.subgoals) &&
     Array.isArray(g.decisions)
   );
 }
@@ -71,12 +65,6 @@ export function decisionLinks(goal: GoalSummary): GoalLink[] {
 
 export function titleAt(notes: StoredNote[] | null, path: string): string {
   return notes?.find((n) => n.path === path)?.title ?? slugOf(path);
-}
-
-export function stepTodo(step: GoalStep, subject: string): TodoRef | undefined {
-  if (!step.ref) return undefined;
-  const { text, path, ref, due, every, priority } = step;
-  return makeTodo({ text, path, subject, ref, due, every, priority });
 }
 
 export interface GoalChip {

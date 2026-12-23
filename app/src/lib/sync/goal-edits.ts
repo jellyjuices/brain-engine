@@ -48,9 +48,6 @@ function crossOff(goal: GoalView, { path, text, row }: CrossOffPayload, day: str
       row === undefined ? { ...target, done: true, doneAt: day } : tickedRow(target, row, day),
     ]),
     history: [entry, ...goal.history],
-    ...(row === undefined && {
-      wins: [{ date: day, text, kind: "target", path, goal: path }, ...goal.wins],
-    }),
   };
 }
 
@@ -71,8 +68,6 @@ function targetsAfter(targets: GoalTarget[], request: TargetRequest): GoalTarget
 }
 
 function saveTarget(goal: GoalView, request: TargetRequest): GoalView {
-  const isOldForm = !("rows" in request) && !("remove" in request);
-  if (isOldForm) return goal;
   return { ...goal, targets: targetsAfter(goal.targets, request) };
 }
 

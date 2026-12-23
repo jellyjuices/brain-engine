@@ -126,10 +126,6 @@ export function queueGoalTodo(payload: GoalTodoPayload) {
   return enqueue<GoalTodoPayload>("goal-todo", payload);
 }
 
-export function queueToward(payload: TowardPayload) {
-  return enqueue<TowardPayload>("toward", payload);
-}
-
 export function queueGoalOrder(payload: GoalOrderPayload) {
   return enqueue<GoalOrderPayload>("goal-order", payload);
 }

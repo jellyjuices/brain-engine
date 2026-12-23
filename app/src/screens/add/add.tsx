@@ -1,6 +1,7 @@
 import { go } from "@/lib/platform/router.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
+import { addGoal } from "@/flows/add-goal-flow.ts";
 import { kindLook, type KindName } from "@/lib/notes/kinds.ts";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { copy } from "@/content/index.ts";
@@ -20,6 +21,7 @@ export function AddScreen() {
   function choose(id: ChoiceId) {
     if (id === "intake") go("/intake");
     else if (id === "resource") go("/resource");
+    else if (id === "goal") void addGoal();
     else go(`/build/${id}`);
   }
 

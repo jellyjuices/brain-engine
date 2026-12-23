@@ -51,6 +51,24 @@ for (const c of related) {
   });
 }
 
+const roles = [
+  { name: "a related line", line: "helps with", role: "helps with" },
+  { name: "a blocked by line with more words", line: "blocked by · until spring", role: "until spring" },
+  { name: "a blocked by line", line: "blocked by", role: undefined },
+];
+
+for (const c of roles) {
+  test(`${c.name} carries its other words to both goals as the role`, () => {
+    const notes = loadAll(brain({ run: `# Related\n\n- [Sleep well](sleep-well.md) · ${c.line}\n` }));
+    assert.deepEqual([RUN, SLEEP].map((path) => goalView(notes, path)!.ties.map((tie) => tie.role)), [[c.role], [c.role]]);
+  });
+}
+
+test("each goal shows its own words when both notes have a line", () => {
+  const notes = loadAll(brain({ run: "# Related\n\n- [Sleep well](sleep-well.md) · helps with\n", sleep: "# Related\n\n- [Run far](run-far.md) · needs rest\n" }));
+  assert.deepEqual([RUN, SLEEP].map((path) => goalView(notes, path)!.ties.map((tie) => tie.role)), [["helps with"], ["needs rest"]]);
+});
+
 test("two goals that each say blocked by both show it, one tie each", () => {
   const root = brain({ run: "# Related\n\n- [Sleep well](sleep-well.md) · blocked by\n", sleep: "# Related\n\n- [Run far](run-far.md) · Blocked by\n" });
   assert.deepEqual([ties(root, RUN), ties(root, SLEEP)], [[[SLEEP, "blockedBy"]], [[RUN, "blockedBy"]]]);

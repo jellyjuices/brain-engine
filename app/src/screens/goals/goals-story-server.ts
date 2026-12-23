@@ -9,12 +9,7 @@ function goal(slug: string, title: string, more: Partial<GoalSummary> = {}): Goa
     status: more.state ?? "active",
     state: "active",
     backToday: false,
-    percent: 0,
-    done: 0,
-    total: 1,
-    recent: 0,
     areas: [],
-    subgoals: [],
     decisions: [],
     ...more,
   };

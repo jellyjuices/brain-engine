@@ -71,7 +71,7 @@ export const ROUTES: Route[] = [
   r("GET", "/api/today", "today", "Today: overdue and due to-dos and events.", "Use to plan the day.", todayRoute),
   r("GET", "/api/notes/", "read_note", "Read one note with its backlinks and card.", "Use after find, with the note path.", oneNote, { prefix: true }),
   r("GET", "/api/goals", "goals", "goals: active goals in order, each with its next to-do. stopped: paused, done and archived goals.", "Use to see goal progress.", goalsRoute),
-  r("GET", "/api/goals/", "goal", "One goal: percent, targets with rows, to-dos toward it, history, wins, subgoals and decisions.", "Use with a goal slug or path from goals.", goalRoute, { prefix: true }),
+  r("GET", "/api/goals/", "goal", "One goal: targets with rows, to-dos toward it, history, linked goals, people, notes and decisions.", "Use with a goal slug or path from goals.", goalRoute, { prefix: true }),
   r("GET", "/api/note-goals", "note_goals", "The goals one note links to or is linked from.", "Use to show a note's goals.", noteGoalsRoute, HIDDEN),
   r("POST", "/api/cross-off", "cross_off", "Tick a goal target, or one of its rows, dated today.", "Use when the owner hits a target or a row.", crossOffRoute, HIDDEN),
   r("POST", "/api/targets", "save_target", "Add, change or delete one goal target with its rows. Ticked rows stay when a target changes.", "Read the goal first.", targetsRoute, HIDDEN),

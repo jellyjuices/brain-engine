@@ -33,7 +33,7 @@ paths:
 - **A name is not a subject by itself.** Make a note for a person at their third mention, or the second when they are close to the owner ("my friend Sam"). Make a note for a thing, topic, place or group only when the owner asks or it has its own facts or to-dos. Never make one for an app, brand, medicine or place that is only named in passing. Until then, it is plain words in the note that holds it.
 - **An area note is a map.** It holds a short summary, `# See also` links, `# Now` and one-line to-dos.
 - A fact about the owner goes in a lens (`me/`). A fact about a subject goes in its note. Never both. Table: `lenses.md`.
-- A **goal** needs a `title` only. It can have `why`, `when`, `areas`, `# Targets` (checklist lines), `# To-dos`, `# Wins` and `# Notes`. A subgoal sets `parent`, one level deep.
+- A **goal** needs a `title` only. It can have `why`, `when`, `areas`, `# Targets` (checklist lines), `# To-dos`, `# Wins` and `# Notes`.
   - `status` is `active`, `paused`, `done` or `archived`. A paused goal has `back: YYYY-MM-DD`, a date after today. It is active again on that date, with no change to the note. A done or archived goal has `stopped: YYYY-MM-DD`.
   - Change `status` only when the owner says so. Suggest active goals only.
   - Two goals link with one line under `# Related`: `- [Sleep well](sleep-well.md) · blocked by`. Write `blocked by` on the goal that waits. With no word, the two goals are related. The brain shows the link on both goals.

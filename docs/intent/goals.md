@@ -94,4 +94,4 @@ The owner, at one of four moments: they feel down, they work on related things, 
 
 ## Not built yet
 
-This file is the intent. The app still shows the old goals: one percent, targets, subgoals, and the states active, later and done. The new goals are track GO in [goals.md](../roadmap/goals.md). The save format is in [goals-spec.md](../design/goals-spec.md). "One target can sit under two goals" is later (V5 in the [roadmap](../roadmap.md)).
+This file is the intent. The save format and the screens are in [goals-spec.md](../design/goals-spec.md). "One target can sit under two goals" is later (V5 in the [roadmap](../roadmap.md)).

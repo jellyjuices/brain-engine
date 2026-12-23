@@ -2,7 +2,7 @@ import { writeNote } from "../core/files.ts";
 import { goalAt, goalLink, isGoal } from "../core/goal-note.ts";
 import { changeFiles } from "../core/log.ts";
 import { areasOf, titleOf, type Note } from "../core/notes.ts";
-import { relationLinesIn, relationsIn, type Relation } from "../core/relations.ts";
+import { relationLinesIn, relationsIn, relationWords, type Relation } from "../core/relations.ts";
 import { appendToSection } from "../../shared/line/index.ts";
 import type { GoalTie, GoalTieKind } from "../../shared/todos/index.ts";
 
@@ -16,6 +16,10 @@ const WORDS: Record<TieChoice, string> = { related: "Related to", blockedBy: "Bl
 
 const saysBlocked = (r: Relation) => r.role?.toLowerCase() === BLOCKED_BY;
 
+const otherWords = (r: Relation) => relationWords(saysBlocked(r) ? { time: r.time } : r);
+
+const tieTo = (goal: Note, kind: GoalTieKind, role?: string): GoalTie => ({ path: goal.path, title: titleOf(goal), areas: areasOf(goal), kind, ...(role && { role }) });
+
 export function goalTies(notes: Note[], goal: Note): GoalTie[] {
   const others = new Map(notes.filter((n) => isGoal(n) && n.path !== goal.path).map((n) => [n.path, n]));
   const own = relationsIn(goal).filter((r) => others.has(r.to));
@@ -25,9 +29,8 @@ export function goalTies(notes: Note[], goal: Note): GoalTie[] {
   for (const r of incoming) kinds.set(r.from, "related");
   for (const r of incoming.filter(saysBlocked)) kinds.set(r.from, "blocking");
   for (const r of own.filter(saysBlocked)) kinds.set(r.to, "blockedBy");
-  return [...kinds]
-    .map(([path, kind]) => ({ path, title: titleOf(others.get(path)!), areas: areasOf(others.get(path)!), kind }))
-    .sort((a, b) => a.title.localeCompare(b.title));
+  const roles = new Map([...incoming.map((r) => [r.from, otherWords(r)] as const), ...own.map((r) => [r.to, otherWords(r)] as const)].filter(([, words]) => words));
+  return [...kinds].map(([path, kind]) => tieTo(others.get(path)!, kind, roles.get(path))).sort((a, b) => a.title.localeCompare(b.title));
 }
 
 function isKept(relation: Relation, kind: TieChoice): boolean {

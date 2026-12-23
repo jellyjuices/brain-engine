@@ -23,27 +23,11 @@ async function api(t: TestContext) {
   return { a, read };
 }
 
-test("POST /api/targets adds each target at the end of # Targets and gives an undo id", async (t) => {
-  const { a, read } = await api(t);
-  const res = await a.call("POST", "/api/targets", { path: RUN, texts: ["Run 15 km", " Run 20 km "] });
-  assert.deepEqual([res.status, res.data.targets], [200, ["Run 15 km", "Run 20 km"]]);
-  assert.match(res.data.undo_id, /^[0-9a-f]{8}$/);
-  assert.match(read(RUN), /- \[ \] Run 10 km\n- \[ \] Run 15 km\n- \[ \] Run 20 km\n/);
-});
-
-test("undo with the targets' id takes both targets back out", async (t) => {
-  const { a, read } = await api(t);
-  const before = read(RUN);
-  const res = await a.call("POST", "/api/targets", { path: RUN, texts: ["Run 15 km", "Run 20 km"] });
-  await a.call("POST", "/api/undo", { id: res.data.undo_id });
-  assert.equal(read(RUN), before);
-});
-
 const badTargets = [
-  { name: "a note that is not a goal", body: { path: PLAN, texts: ["Run 15 km"] }, status: 400 },
-  { name: "no words", body: { path: RUN, texts: ["  "] }, status: 400 },
-  { name: "an empty list", body: { path: RUN, texts: [] }, status: 400 },
-  { name: "a goal that is not there", body: { path: "goals/swim-far.md", texts: ["Swim 1 km"] }, status: 404 },
+  { name: "a note that is not a goal", body: { path: PLAN, text: "Run 15 km" }, status: 400 },
+  { name: "no words", body: { path: RUN, text: "  " }, status: 400 },
+  { name: "the old list of texts", body: { path: RUN, texts: ["Run 15 km"] }, status: 400 },
+  { name: "a goal that is not there", body: { path: "goals/swim-far.md", text: "Swim 1 km" }, status: 404 },
 ];
 
 for (const c of badTargets) {

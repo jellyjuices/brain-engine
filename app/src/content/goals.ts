@@ -1,8 +1,6 @@
 export const goals = {
   title: "Goals",
   kicker: "Goal",
-  thisMonth: "this month",
-  count: (done: number, total: number) => `${done} of ${total} done`,
   targets: "Targets",
   todos: "To-dos",
   projects: "Projects",
@@ -99,9 +97,6 @@ export const goals = {
   missingBody: "This goal does not exist.",
   what: "your goals",
   whatOne: "this goal",
-  linked: (count: number, goal: string) =>
-    `Linked ${count} ${count === 1 ? "to-do" : "to-dos"} to ${goal}`,
-  targetDone: (text: string, goal: string) => `Done: ${text}. It counts toward ${goal}.`,
   ideas: {
     title: "Goal ideas",
     banner: (count: number) => `${count} ${count === 1 ? "goal idea" : "goal ideas"}`,
@@ -115,29 +110,11 @@ export const goals = {
   addGoal: "Add goal",
   moved: "Goal moved",
   addTarget: "Add a target",
-  addTodo: "Add to-do",
-  todosPlaceholder: "Find a to-do or type a new one",
-  todosAdded: "Added to this goal",
-  addTodosTitle: "Add to-dos",
-  addTodosHint: "Tick a to-do you have, or add a new one.",
-  addTodosTo: (count: number, goal: string) =>
-    `Add ${count} ${count === 1 ? "to-do" : "to-dos"} to ${goal}`,
-  build: {
-    title: "Goal",
-    name: "Goal",
-    nameQuestion: "What is your goal?",
-    nameHint: "A big aim you move toward.",
-    namePlaceholder: "Enter a goal",
-    whyQuestion: (goal: string) => `Why does ${goal} matter?`,
-    whyHint: "You read this when you feel stuck.",
-    whyLabel: "Why",
-    todosQuestion: (goal: string) => `Which to-dos lead to ${goal}?`,
-    todosHint: "Tick a to-do you have, or add a new one.",
-    areasQuestion: (goal: string) => `Which life areas is ${goal} in?`,
-    next: "Next",
-    addTo: (goal: string, areas: string[]) =>
-      areas.length <= 2
-        ? `Add ${goal} to ${areas.join(" and ")}`
-        : `Add ${goal} to ${areas.length} life areas`,
+  waiting: {
+    newGoal: (goal: string) => `New goal: ${goal}`,
+    changed: "Goal changed",
+    newTarget: (target: string) => `New target: ${target}`,
+    linked: (goal: string) => `Linked to ${goal}`,
+    unlinked: (goal: string) => `Link removed: ${goal}`,
   },
 };
