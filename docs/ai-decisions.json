@@ -1812,7 +1812,7 @@
       "decision": "An update runs in its own launchd job, com.brain.update, from the old version's folder. brain migrate --all --write is the one command an old version calls on a new one. Each update makes a commit in the brain's git before the notes change, and a roll back reverts only the notes change.",
       "why": "launchd stops everything that brain serve started, so an update cannot run inside it. The old code stays in charge until the new server answers. The notes can always go back.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/design/update-spec.md"]
     },
     {
