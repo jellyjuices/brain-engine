@@ -4,7 +4,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { loopsIn } from "../src/todos/todos.ts";
 import { readNote } from "../src/core/files.ts";
-import { parseRelationLine, relationsIn } from "../src/core/relations.ts";
+import { parseRelationLine, relationsIn, splitRelationLine } from "../shared/relations/index.ts";
 import { search } from "../src/core/search.ts";
 import { relationsOf, todosNaming } from "../src/core/index-links.ts";
 import { makeBrain } from "./fixture.ts";
@@ -20,6 +20,19 @@ test("a relation line gives the link, role and time", () => {
   assert.deepEqual(parseRelationLine("projects/acme.md", "# People", "- [Omar](../people/omar.md)"), { from: "projects/acme.md", to: "people/omar.md", heading: "People" });
   assert.equal(parseRelationLine("projects/x.md", "# People", "- Omar · co-founder"), null);
   assert.equal(parseRelationLine("projects/x.md", "# People", "- [Omar](../people/omar.md) said hi"), null);
+});
+
+test("a relation line with a date, two links or no link", () => {
+  assert.equal(splitRelationLine("- [Omar](../people/omar.md) · 2025-01-02")?.role, "2025-01-02");
+  assert.equal(splitRelationLine("- [Omar](../people/omar.md) · [Ana](ana.md)")?.role, "[Ana](ana.md)");
+  assert.equal(splitRelationLine("- [Omar](../people/omar.md) [Ana](ana.md)"), null);
+  assert.equal(splitRelationLine("-  [Omar](../people/omar.md)"), null);
+  assert.equal(splitRelationLine("- Omar"), null);
+});
+
+test("goals and decisions hold relations, and a code block does not hide a line", () => {
+  const body = "# Goals\n\n```\n- [Run](../goals/run.md)\n```\n\n# Decisions\n\n- [Move](../decisions/move.md)\n";
+  assert.deepEqual(relationsIn({ path: "people/omar.md", body }).map((r) => r.to), ["goals/run.md", "decisions/move.md"]);
 });
 
 test("relations are read only under relation headings", () => {

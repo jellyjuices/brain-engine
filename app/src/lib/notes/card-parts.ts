@@ -1,6 +1,6 @@
 import type { CardLine, CardRelation, CardSummary, CardTodo } from "./card-types.ts";
 import { loopsIn, todoRef, type Loop } from "./todos.ts";
-import { relationsIn } from "./relations.ts";
+import { relationsIn, type Relation } from "@shared/relations/index.ts";
 import { shownKinWord } from "@shared/kin/index.ts";
 import {
   eventDue,
@@ -96,12 +96,10 @@ export function cardHistory({ n, close }: CardScope): CardLine[] {
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
-type Rel = ReturnType<typeof relationsIn>[number];
-
 function relation(
   direction: "out" | "in",
   path: string,
-  r: Rel,
+  r: Relation,
   byPath: Map<string, StoredNote>,
 ): CardRelation {
   return {

@@ -43,6 +43,13 @@ describe("kin words", () => {
     expect(findPartner(ash, [ash, sam])).toMatchObject({ role: "partner" });
   });
 
+  it("names an unlinked partner and skips a line with other words after the link", () => {
+    const plain = person("kit", "", "# People\n\n- Jo Lane · wife · 2020-05-01\n");
+    expect(findPartner(plain, [plain])).toEqual({ name: "Jo Lane", role: "partner" });
+    const said = person("max", "", "# People\n\n- [Sam](sam.md) said hi · wife\n");
+    expect(findPartner(said, [said])).toBeNull();
+  });
+
   it("flips parent and child on the card", () => {
     const kid = person("kid", "he/him", "# People\n\n- [Pat](pat.md) · mom\n");
     const pat = person("pat", "she/her", "");

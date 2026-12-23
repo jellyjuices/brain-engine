@@ -1,6 +1,6 @@
 import { isGoal } from "../core/goal-note.ts";
 import { DIRS, extractLinks, folderOf, typeOf, type Note } from "../core/notes.ts";
-import { relationsIn } from "../core/relations.ts";
+import { relationsIn } from "../../shared/relations/index.ts";
 import { isDay, targetsIn, type GoalStep, type GoalTarget } from "../../shared/todos/index.ts";
 import { ref } from "./day-list.ts";
 import { allLoops, type Loop } from "./todos.ts";

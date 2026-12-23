@@ -2,7 +2,8 @@ import { writeNote } from "../core/files.ts";
 import { goalAt, goalLink, isGoal } from "../core/goal-note.ts";
 import { changeFiles } from "../core/log.ts";
 import { areasOf, titleOf, type Note } from "../core/notes.ts";
-import { relationLinesIn, relationsIn, relationWords, type Relation } from "../core/relations.ts";
+import { relationWords } from "../core/relations.ts";
+import { relationLinesIn, relationsIn, type Relation } from "../../shared/relations/index.ts";
 import { appendToSection } from "../../shared/line/index.ts";
 import type { GoalTie, GoalTieKind } from "../../shared/todos/index.ts";
 
