@@ -39,6 +39,19 @@ test("agent token: the owner makes it, a helper uses it, the owner revokes it", 
   assert.equal((await a.call("GET", "/api/unsorted", undefined, agent)).status, 401);
 }));
 
+test("agent token: every hidden route is 403, and the owner still gets in", () => withApi(async (a) => {
+  const agent = (await a.call("POST", "/api/agent-token", {})).data.token as string;
+  const hidden = ROUTES.filter((r) => r.mcp === false);
+  const seen = await Promise.all(hidden.map(async (r) => {
+    const path = r.prefix ? `${r.path}garden-shed.md` : r.path;
+    const body = r.method === "GET" || r.method === "DELETE" ? undefined : {};
+    return `${r.method} ${path} ${(await a.call(r.method, path, body, agent)).status}`;
+  }));
+  assert.ok(hidden.length > 20);
+  assert.deepEqual(seen.filter((s) => !s.endsWith(" 403")), []);
+  assert.equal((await a.call("GET", "/api/notes")).status, 200);
+}));
+
 test("agent token: calls past the rate limit get 429 with Retry-After; the owner has no limit", () => withApi(async (a) => {
   const agent = (await a.call("POST", "/api/agent-token", {})).data.token as string;
   assert.equal((await a.call("GET", "/api/log", undefined, agent)).status, 200);

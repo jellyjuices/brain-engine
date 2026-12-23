@@ -31,6 +31,7 @@ The owner, each time they open the app on one of their devices.
 - "Lock after" is kept on each device.
 - The app keeps its data on the device in an encrypted form. The password opens it.
 - The agent token is made on the home server only. The Worker refuses that request.
+- The agent token reaches only the routes that agents have as tools. Routes that export or overwrite all notes need the owner.
 - The words on the lock screen come from `app/src/content/lock.ts`.
 
 ## Open questions

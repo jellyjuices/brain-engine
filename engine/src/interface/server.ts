@@ -41,7 +41,7 @@ async function handle(root: string, token: string, url: URL, req: IncomingMessag
   const caller = authorize(req, token, agentFile, limit);
   const method = req.method ?? "GET";
   const { route, rest } = matchRoute(method, url.pathname);
-  if (route.owner && caller !== "owner") throw new HttpError(403, "Only the owner can do that.");
+  if ((route.owner || route.mcp === false) && caller !== "owner") throw new HttpError(403, "Only the owner can do that.");
   if (route.raw) return route.handler({ root, url, body: {}, caller, agentFile, req }, rest);
   const body = hasBody(method) ? await readBody(req) : {};
   return withWriteCheck(root, method, () => route.handler({ root, url, body, caller, agentFile }, rest));
