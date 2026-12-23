@@ -2141,6 +2141,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["engine/src/reports/names.ts"]
+    },
+    {
+      "id": 181,
+      "date": "2026-12-23",
+      "by": "Claude (lead)",
+      "area": "app",
+      "decision": "Inbox groups an item by the day it was added (created), never later than the day its file changed.",
+      "why": "The file day moves when anything touches the note. The cap covers old adds that were stored in UTC time.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/lib/notes/capture.ts", "app/src/lib/notes/inbox-days.ts"]
     }
   ]
 }
