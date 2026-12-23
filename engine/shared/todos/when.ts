@@ -7,16 +7,18 @@ const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "
 const DAY_WORD =
   /(?<![\p{L}\p{N}_'’-])(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?![\p{L}\p{N}_'’-])/iu;
 
+function isoWhen(word: string): { due: string; label: string } {
+  if (!isDay(word)) throw new Error(`There is no ${word}.`);
+  return { due: word, label: word };
+}
+
 export function parseWhen(when: string, now: string): { due?: string; outcome?: Outcome; label: string } {
   const word = when.trim().toLowerCase();
   if (word === "today") return { due: now, label: "today" };
   if (word === "tomorrow") return { due: addDays(now, 1), label: "tomorrow" };
   if (word === "someday") return { outcome: "someday", label: "someday" };
   if (word === "waiting") return { outcome: "waiting", label: "waiting on someone" };
-  if (/^\d{4}-\d{2}-\d{2}$/.test(word)) {
-    if (!isDay(word)) throw new Error(`There is no ${word}.`);
-    return { due: word, label: word };
-  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(word)) return isoWhen(word);
   const md = word.match(/^([a-z]{3})[a-z]*\.?\s+(\d{1,2})$/);
   const mi = md ? MONTHS.indexOf(md[1]!) : -1;
   if (md && mi !== -1) {

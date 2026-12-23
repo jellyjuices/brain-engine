@@ -8,7 +8,7 @@ export type PlanContext = {
 };
 
 export const STEP_TIMEOUT_SECONDS = 90;
-export const APP_TEST_FILE_LIMIT = 40;
+const APP_TEST_FILE_LIMIT = 40;
 export const MAX_PARALLEL_STEPS = 2;
 const MAX_DETAIL_LINES = 10;
 const MAX_OUTPUT_CHARS = 2500;
