@@ -57,6 +57,7 @@ export interface NoteEntryPayload {
   path: string;
   text: string;
   date: string;
+  closes?: string;
 }
 export interface SubjectPayload {
   type: "Place" | "Thing";

@@ -11,7 +11,8 @@ export function addNoteEntryRoute(c: Ctx) {
   const note = existingNote(c.root, path);
   if (!isSubject(note) && typeOf(note) !== "Goal") throw new HttpError(400, "A note goes into a person, a subject or a goal.");
   const clientId = text(c.body.client_id, "client_id", false);
+  const closes = text(c.body.closes, "closes", false);
   if (clientId && alreadyFiled(c.root, clientId)) return { path, created: false };
-  afterWrite(c.root, () => addNoteEntry(c.root, path, body, date, clientId ? phoneMark(clientId) : undefined));
+  afterWrite(c.root, () => addNoteEntry(c.root, path, body, date, clientId ? phoneMark(clientId) : undefined, closes));
   return { path, created: true };
 }

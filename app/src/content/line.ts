@@ -10,6 +10,8 @@ export const line = {
   tagsSaved: "Tags saved",
   openQuestions: "Open questions",
   openKind: "open question",
+  answerInIntake: "Answer in intake",
+  openFrom: (subject: string) => `Open question · ${subject}`,
   markDone: "Done, no answer needed",
   deleteQuestion: "Delete",
   markedDone: "Marked done",
