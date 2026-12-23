@@ -1,4 +1,5 @@
 import type { Priority } from "../line/index.ts";
+import type { GoalState } from "./goal-state.ts";
 
 export interface GoalStep {
   text: string;
@@ -44,7 +45,24 @@ export interface GoalLink {
   role?: string;
 }
 
-export interface GoalSummary extends GoalRef {
+export type GoalTieKind = "related" | "blockedBy" | "blocking";
+
+export interface GoalTie {
+  path: string;
+  title: string;
+  areas: string[];
+  kind: GoalTieKind;
+}
+
+export interface GoalStops {
+  state: GoalState;
+  back?: string;
+  stopped?: string;
+  backToday: boolean;
+  when?: string;
+}
+
+export interface GoalSummary extends GoalRef, GoalStops {
   recent: number;
   next?: GoalStep;
   subgoals: GoalRef[];
@@ -62,10 +80,10 @@ export interface GoalLinks {
 export interface GoalView extends GoalSummary, GoalLinks {
   description: string;
   why: string;
-  when?: string;
   hash?: string;
   statuses?: string[];
   parent?: string;
+  ties: GoalTie[];
   targets: GoalStep[];
   toward: GoalStep[];
   wins: GoalWin[];

@@ -1,4 +1,6 @@
 import { fieldsOf, parseTodoLine } from "../../shared/line/index.ts";
+import { isGoal } from "../core/goal-note.ts";
+import { goalState, isActiveGoal } from "../core/goal-state.ts";
 import { DIRS, folderOf, type Note, titleOf } from "../core/notes.ts";
 import { targetsOf } from "../reports/goals.ts";
 import { sortHits } from "../sort/hits.ts";
@@ -13,8 +15,6 @@ export interface GoalChoice {
 const MAX_GOALS = 60;
 const WITH_TARGETS = 10;
 const MAX_TARGETS = 5;
-
-const isOpenGoal = (n: Note) => n.path.startsWith("goals/") && n.meta.status !== "done";
 
 const openTargets = (n: Note) =>
   targetsOf(n)
@@ -31,13 +31,13 @@ async function goalsFound(
   return [...new Set(hits.map((h) => h.entry.subject).filter((path) => open.has(path)))];
 }
 
-/** The open goals for Sort, the ones the text finds first, each found goal with its open targets. */
+/** The active goals for Sort, the ones the text finds first, each found goal with its open targets. */
 export async function goalsFor(
   root: string,
   notes: readonly Note[],
   text: string,
 ): Promise<GoalChoice[]> {
-  const open = notes.filter(isOpenGoal);
+  const open = notes.filter(isActiveGoal);
   const found = await goalsFound(root, text, new Set(open.map((n) => n.path)));
   const withTargets = new Set(found.slice(0, WITH_TARGETS));
   const rank = (n: Note) => (found.includes(n.path) ? found.indexOf(n.path) : found.length);
@@ -66,7 +66,8 @@ export const GOAL_RULES = [
   "- A goal may list its open targets. Never give a to-do that a target already says.",
 ];
 
-export const openGoalTitles = (notes: readonly Note[]) => notes.filter(isOpenGoal).map(titleOf);
+export const goalTitlesNotDone = (notes: readonly Note[]) =>
+  notes.filter((n) => isGoal(n) && goalState(n) !== "done").map(titleOf);
 
 export function openTodoTexts(notes: readonly Note[]): string[] {
   return notes

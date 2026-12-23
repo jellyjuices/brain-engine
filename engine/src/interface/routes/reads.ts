@@ -7,6 +7,7 @@ import { find, findHits, type Filters, routeEmbedder, shortAnswer } from "../../
 import { buildCard, matchSubject } from "../../reports/card.ts";
 import { ref } from "../../todos/day-list.ts";
 import { decideByLoops } from "../../todos/decide-by.ts";
+import { keepsActiveGoal } from "../../todos/goal-todos.ts";
 import { allLoops } from "../../todos/todos.ts";
 import type { FindResponse, LogResponse, TodosResponse } from "../api-types.ts";
 import { HttpError } from "../server-auth.ts";
@@ -42,8 +43,9 @@ export function todosRoute(c: Ctx): TodosResponse {
     throw new HttpError(400, `"view" must be one of: ${TODO_VIEWS.join(", ")}.`);
   const now = today();
   const notes = loadAll(c.root);
+  const inView = view === "by-goal" ? keepsActiveGoal(notes) : () => true;
   const items = [...allLoops(notes, { done: false }), ...decideByLoops(notes)]
-    .filter((l) => !l.dropped && inTodoView(view, l, now))
+    .filter((l) => !l.dropped && inTodoView(view, l, now) && inView(l))
     .sort(todoOrder(view, now))
     .map((l) => ({ ...l, ref: ref(l.path, l.text) }));
   return { view, date: now, items };

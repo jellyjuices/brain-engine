@@ -1,12 +1,11 @@
-import { areasOf, extractLinks, titleOf, typeOf, type Note } from "../core/notes.ts";
+import { isGoal } from "../core/goal-note.ts";
+import { areasOf, extractLinks, titleOf, type Note } from "../core/notes.ts";
 
 export interface GoalChip {
   path: string;
   title: string;
   areas: string[];
 }
-
-const isGoal = (n: Note) => typeOf(n) === "Goal" && n.path.startsWith("goals/");
 
 export function goalsOfNote(notes: Note[], path: string): GoalChip[] {
   const note = notes.find((n) => n.path === path);

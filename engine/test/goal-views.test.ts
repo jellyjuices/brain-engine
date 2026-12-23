@@ -116,7 +116,7 @@ test("GET /api/goals/:slug returns the goal view", async (t) => {
   const { hash, statuses, ...view } = g.data;
   assert.deepEqual(
     [view, hash.length, statuses],
-    [JSON.parse(JSON.stringify(goalView(notes, RUN))), 64, ["active", "later", "done"]],
+    [JSON.parse(JSON.stringify(goalView(notes, RUN))), 64, ["active", "paused", "done", "archived"]],
   );
 });
 

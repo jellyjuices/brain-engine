@@ -1,4 +1,5 @@
 import { guessHome, type SortGuess, type SortSubject } from "../../shared/sort/index.ts";
+import { goalState } from "../core/goal-state.ts";
 import { DIRS, folderOf, type Note, str, titleOf, typeOf } from "../core/notes.ts";
 import type { Embedder } from "../core/embed.ts";
 import { sortHits } from "./hits.ts";
@@ -8,6 +9,7 @@ const ENDED = ["done", "cancelled"];
 
 export function isLiveSubject(note: Note): boolean {
   if (folderOf(note) === DIRS.archive || folderOf(note) === "inbox" || str(note.meta.status) === "deprecated") return false;
+  if (typeOf(note) === "Goal") return goalState(note) === "active";
   return !(typeOf(note) === "Event" && ENDED.includes(String(note.meta.status)));
 }
 

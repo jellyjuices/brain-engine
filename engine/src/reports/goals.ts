@@ -8,11 +8,13 @@ import { relationsIn } from "../core/relations.ts";
 import { allLoops, type Loop } from "../todos/todos.ts";
 import { ref } from "../todos/day-list.ts";
 import { byGoalOrder } from "../todos/goal-order.ts";
+import { goalTies } from "../todos/goal-ties.ts";
+import { isGoal } from "../core/goal-note.ts";
+import { goalStops } from "../core/goal-state.ts";
 
 const RECENT_DAYS = 30;
 
 const percentOf = (done: number, total: number) => (total ? Math.round((100 * done) / total) : 0);
-const isGoal = (n: Note) => typeOf(n) === "Goal" && n.path.startsWith("goals/");
 const live = (n: Note) => folderOf(n) !== DIRS.archive;
 
 export function targetsOf(n: Note): GoalStep[] {
@@ -135,6 +137,7 @@ function summaryOf(s: Scope, n: Note, p: Progress): GoalSummary {
   const next = nextOf(p.own.targets, p.own.toward) ?? nextOf(p.targets, p.toward);
   return {
     ...goalRef(n, p.parts),
+    ...goalStops(n),
     recent: p.wins.filter((w) => w.date && w.date >= since).length,
     ...(next && { next }),
     subgoals: p.parts.slice(1).map((sub) => goalRef(sub.note, [sub])),
@@ -149,13 +152,14 @@ export function goalView(notes: Note[], path: string): GoalView | undefined {
   const p = progressOf(s, n);
   const summary = summaryOf(s, n, p);
   const parent = parentSlug(n);
-  const shown = new Set([n.path, ...summary.subgoals.map((sub) => sub.path), ...summary.decisions.map((d) => d.path)]);
+  const ties = goalTies(notes, n);
+  const shown = new Set([n.path, ...[...summary.subgoals, ...summary.decisions, ...ties].map((x) => x.path)]);
   return {
     ...summary,
     description: descOf(n),
     why: str(n.meta.why) ?? sectionText(n, "# Why"),
     ...(parent && { parent: `goals/${parent}.md` }),
-    ...(str(n.meta.when) && { when: str(n.meta.when) }),
+    ties,
     targets: p.targets,
     toward: p.toward,
     wins: p.wins,

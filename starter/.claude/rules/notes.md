@@ -21,7 +21,7 @@ paths:
 ## Frontmatter
 
 - `type` on every note. Allowed types, folders and fields: `.schema/types.yaml`. Allowed tags: `.schema/tags.yaml`. Add a tag there before you use it, or `brain check` fails.
-- A filed note needs `title` and `description` (one line, 150 characters at most). Reason: search and lists show only these.
+- A filed note needs `title` and `description` (one line, 150 characters at most). Reason: search and lists show only these. A goal can leave `description` empty.
 - `area` is the slug of a note in `areas/`. Link notes with relative Markdown links.
 - File names are lowercase slugs: `projects/new-website.md`. A Person file holds first and last name: `people/sam-lee.md`.
 
@@ -33,7 +33,10 @@ paths:
 - **A name is not a subject by itself.** Make a note for a person at their third mention, or the second when they are close to the owner ("my friend Sam"). Make a note for a thing, topic, place or group only when the owner asks or it has its own facts or to-dos. Never make one for an app, brand, medicine or place that is only named in passing. Until then, it is plain words in the note that holds it.
 - **An area note is a map.** It holds a short summary, `# See also` links, `# Now` and one-line to-dos.
 - A fact about the owner goes in a lens (`me/`). A fact about a subject goes in its note. Never both. Table: `lenses.md`.
-- A **goal** has `# Why`, `# Targets` (checklist lines), `# Wins` and `# Notes`. A subgoal sets `parent`, one level deep.
+- A **goal** needs a `title` only. It can have `why`, `when`, `areas`, `# Targets` (checklist lines), `# To-dos`, `# Wins` and `# Notes`. A subgoal sets `parent`, one level deep.
+  - `status` is `active`, `paused`, `done` or `archived`. A paused goal has `back: YYYY-MM-DD`, a date after today. It is active again on that date, with no change to the note. A done or archived goal has `stopped: YYYY-MM-DD`.
+  - Change `status` only when the owner says so. Suggest active goals only.
+  - Two goals link with one line under `# Related`: `- [Sleep well](sleep-well.md) · blocked by`. Write `blocked by` on the goal that waits. With no word, the two goals are related. The brain shows the link on both goals.
 - A **decision** has `# Rants`, `# Buckets`, `# Options` and `# Decided`. Bits link to subjects. They are not copied.
 - A **journal note**, `journal/YYYY-MM-DD-HHMM-<slug>.md`, keeps one journal entry whole. A day can have many. It has `title` (the first words, which the owner can change), `date` and `sorted` (`false` while it waits, then the day it was sorted). Never change its text. Bits sorted from it link back.
 

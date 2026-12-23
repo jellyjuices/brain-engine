@@ -23,7 +23,7 @@ Show one table per journal note, one row per bit:
 | --- | --- | --- | --- | --- |
 
 - **Kind:** to-do, fact, feeling, or decision bit.
-- **About what:** the most specific subject. No subject: General (`areas/general.md`). A bit toward a goal gets `· toward`.
+- **About what:** the most specific subject. No subject: General (`areas/general.md`). A bit toward an active goal gets `· toward`. Never suggest a paused, done or archived goal.
 - **When:** a When token from `notes.md` for a to-do. `note` for a fact, a feeling or a decision bit.
 - A feeling keeps the owner's words and adds `· about <their words>`. Never name their mood.
 - Unsure: write your best guess and add `· check`.
