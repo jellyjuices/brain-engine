@@ -4,7 +4,8 @@ import type { Relation } from "../core/relations.ts";
 import type { Card } from "../reports/card.ts";
 import type { DecisionView } from "../reports/decisions.ts";
 import type { GoalChip } from "../reports/note-goals.ts";
-import type { GoalSummary, GoalView, TodoView } from "../../shared/todos/index.ts";
+import type { GoalLists } from "../reports/goals.ts";
+import type { GoalView, TodoView } from "../../shared/todos/index.ts";
 import type { SortHow } from "../../shared/sort/index.ts";
 import type { Group } from "./api-types-jobs.ts";
 import type { Loop } from "../todos/todos.ts";
@@ -139,9 +140,7 @@ export interface TodosResponse {
   items: TodoRow[];
 }
 
-export interface GoalsResponse {
-  goals: GoalSummary[];
-}
+export type GoalsResponse = GoalLists;
 
 export interface NoteGoalsResponse {
   path: string;

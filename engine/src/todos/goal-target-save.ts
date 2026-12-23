@@ -1,6 +1,7 @@
+import { goalAt } from "../core/goal-note.ts";
 import { titleOf, type Note } from "../core/notes.ts";
 import { appendToSection, fieldsOf, newTodoLine, type TargetLines, TARGETS_HEADING, targetLinesIn, tidyText } from "../../shared/line/index.ts";
-import { goalNote, onlyMatch, saveBody, type Written } from "./goal-note.ts";
+import { onlyMatch, saveBody, type Written } from "./goal-note.ts";
 import { layRows, newRowLine, retexted, type RowInput } from "./goal-target-rows.ts";
 
 export interface TargetInput {
@@ -44,7 +45,7 @@ function changedIn(lines: string[], target: TargetLines, text: string, rows?: Ro
 }
 
 export function saveTarget(root: string, goal: string, input: TargetInput): SavedTarget {
-  const note = goalNote(root, goal);
+  const note = goalAt(root, goal);
   const lines = note.body.split("\n");
   const text = wordsOf(input.text, "Say the words of the target.");
   const rows = input.rows?.map((row) => ({ ...row, text: wordsOf(row.text, "Say the words of each row.") }));
@@ -57,7 +58,7 @@ export function saveTarget(root: string, goal: string, input: TargetInput): Save
 }
 
 export function removeTarget(root: string, goal: string, was: string): SavedTarget {
-  const note = goalNote(root, goal);
+  const note = goalAt(root, goal);
   const lines = note.body.split("\n");
   const target = targetNamed(lines, was);
   const gone = new Set([target.at, ...target.rows.map((row) => row.at)]);

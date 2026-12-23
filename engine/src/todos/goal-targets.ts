@@ -1,10 +1,10 @@
-import { posix } from "node:path";
 import { writeNote } from "../core/files.ts";
+import { goalAt, goalLink } from "../core/goal-note.ts";
 import { changeFiles } from "../core/log.ts";
-import { extractLinks, titleOf, today, type Note } from "../core/notes.ts";
+import { extractLinks, titleOf, today } from "../core/notes.ts";
 import { appendToSection, fieldsOf, formatTodoLine, newTodoLine, type PlacedLine, rowIndentOf, TARGETS_HEADING, targetLinesIn, tickTodo, tidyText, updateTodo } from "../../shared/line/index.ts";
 import { rowWords } from "../../shared/todos/index.ts";
-import { goalNote, onlyMatch, saveBody, type Written } from "./goal-note.ts";
+import { onlyMatch, saveBody, type Written } from "./goal-note.ts";
 import { openTodoAt } from "./priority.ts";
 
 const openWith = <T extends PlacedLine>(lines: T[], text: string): T[] => lines.filter(({ todo }) => !todo.done && todo.text === text);
@@ -17,7 +17,7 @@ function lineToTick(lines: string[], text: string, row?: string): PlacedLine {
 }
 
 export function crossOff(root: string, goal: string, text: string, row?: string): Written & { text: string; row?: string } {
-  const note = goalNote(root, goal);
+  const note = goalAt(root, goal);
   const lines = note.body.split("\n");
   const { at, todo } = lineToTick(lines, text, row);
   lines[at] = `${rowIndentOf(lines[at])}${formatTodoLine(tickTodo(todo, today()))}`;
@@ -27,7 +27,7 @@ export function crossOff(root: string, goal: string, text: string, row?: string)
 }
 
 export function addTargets(root: string, goal: string, texts: string[]): Written & { targets: string[] } {
-  const note = goalNote(root, goal);
+  const note = goalAt(root, goal);
   const targets = texts.map(tidyText).filter(Boolean);
   if (!targets.length) throw new Error("Say the words of each target.");
   const body = targets.reduce((next, text) => appendToSection(next, TARGETS_HEADING, newTodoLine({ text })), note.body);
@@ -35,10 +35,8 @@ export function addTargets(root: string, goal: string, texts: string[]): Written
   return { path: goal, targets, line: `Added ${targets.length} to ${titleOf(note)} · undo` };
 }
 
-const goalLink = (from: string, goal: Note) => `[${titleOf(goal).replace(/[[\]]/g, "")}](${posix.relative(posix.dirname(from), goal.path)})`;
-
 export function towardGoal(root: string, ref: string, goal: string): Written & { text: string } {
-  const target = goalNote(root, goal);
+  const target = goalAt(root, goal);
   const { path, text, note, lines, at, todo } = openTodoAt(root, ref);
   const have = fieldsOf(todo).toward ?? [];
   const line = `Toward ${titleOf(target)}: ${text} · undo`;

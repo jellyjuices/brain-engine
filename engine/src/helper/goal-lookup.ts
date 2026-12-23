@@ -2,8 +2,8 @@ import { fieldsOf, parseTodoLine, rowLinesIn } from "../../shared/line/index.ts"
 import { isGoal } from "../core/goal-note.ts";
 import { goalState, isActiveGoal } from "../core/goal-state.ts";
 import { DIRS, folderOf, type Note, titleOf } from "../core/notes.ts";
-import { targetsOf } from "../reports/goals.ts";
 import { sortHits } from "../sort/hits.ts";
+import { targetsOf } from "../todos/goal-steps.ts";
 import { fenced } from "./subjects.ts";
 
 export interface GoalChoice {

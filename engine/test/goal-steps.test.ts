@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadAll } from "../src/core/files.ts";
-import { goalList, goalView } from "../src/reports/goals.ts";
+import { goalLists, goalView } from "../src/reports/goals.ts";
 import { withApi } from "./api-helpers.ts";
 import { makeBrain } from "./fixture.ts";
 
@@ -76,7 +76,7 @@ test("a subgoal's project steps count to the parent, once even if the parent lin
   const v = view(root);
   assert.deepEqual([v.done, v.total], [1, 3]);
   assert.deepEqual(view(root, "goals/warm-up.md").total, 2);
-  assert.equal(goalList(loadAll(root)).find((g) => g.path === RUN)!.total, 3);
+  assert.equal(goalLists(loadAll(root)).goals.find((g) => g.path === RUN)!.total, 3);
 });
 
 test("steps are computed on read and no line is written to a note", () => {
