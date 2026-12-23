@@ -4,6 +4,7 @@ import type { UpdateStatus } from "../interface/api-types-update.ts";
 import { ENGINE_ROOT, engineSource, engineVersion } from "./engine.ts";
 import { writeAtomic } from "./files.ts";
 import { configValue } from "./home.ts";
+import { readRun } from "../update/run-state.ts";
 
 const TIMEOUT_MS = 10_000;
 
@@ -13,6 +14,7 @@ interface Saved {
   notes?: string;
   checked?: string;
   etag?: string;
+  checkFailed?: true;
 }
 
 export type CheckResult = "checked" | "no-feed" | "failed";
@@ -25,7 +27,9 @@ export interface CheckOptions {
 
 const updateFile = (root: string) => join(root, ".brain", "update.json");
 
-function updatesFrom(): string | undefined {
+const save = (root: string, saved: Saved) => writeAtomic(updateFile(root), `${JSON.stringify(saved, null, 2)}\n`);
+
+export function updatesFrom(): string | undefined {
   const repo = process.env.BRAIN_UPDATES_FROM || configValue("BRAIN_UPDATES_FROM");
   return repo && /^[\w.-]+\/[\w.-]+$/.test(repo) ? repo : undefined;
 }
@@ -51,10 +55,12 @@ function readSaved(root: string): Saved {
 }
 
 export function readUpdate(root: string, engine = ENGINE_ROOT): UpdateStatus {
-  const { latest, notes, checked } = readSaved(root);
+  const { latest, notes, checked, checkFailed } = readSaved(root);
   const current = engineVersion(engine);
   const ready = !!latest && compareVersions(latest, current) > 0;
-  return { current, ...(latest && { latest }), ...(notes && { notes }), ...(checked && { checked }), ready, source: engineSource(engine) };
+  const run = readRun(root, current);
+  const saved = Object.fromEntries(Object.entries({ latest, notes, checked, checkFailed }).filter(([, value]) => value));
+  return { current, ...saved, ready, source: engineSource(engine), ...(run && { run }) };
 }
 
 async function releaseFrom(res: Response): Promise<Saved | undefined> {
@@ -87,9 +93,12 @@ async function ask(repo: string, saved: Saved, send: typeof fetch): Promise<Save
 export async function checkUpdate(root: string, opts: CheckOptions = {}): Promise<CheckResult> {
   const repo = updatesFrom();
   if (!repo) return "no-feed";
-  const answer = await ask(repo, readSaved(root), opts.fetch ?? fetch);
-  if (!answer) return "failed";
-  const next: Saved = { ...answer, current: engineVersion(opts.engine ?? ENGINE_ROOT), checked: (opts.now ?? new Date()).toISOString() };
-  writeAtomic(updateFile(root), `${JSON.stringify(next, null, 2)}\n`);
+  const saved = readSaved(root);
+  const answer = await ask(repo, saved, opts.fetch ?? fetch);
+  if (!answer) {
+    save(root, { ...saved, checkFailed: true });
+    return "failed";
+  }
+  save(root, { ...answer, checkFailed: undefined, current: engineVersion(opts.engine ?? ENGINE_ROOT), checked: (opts.now ?? new Date()).toISOString() });
   return "checked";
 }

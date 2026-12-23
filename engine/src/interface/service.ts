@@ -4,6 +4,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 const JOBS = ["com.brain.serve", "com.brain.tunnel"] as const;
+const STOP_TRIES = 120;
 
 export type Run = (args: string[]) => { ok: boolean; out: string };
 
@@ -71,6 +72,13 @@ export async function startService(d: ServiceDeps = {}): Promise<ServiceResult> 
   const up = await waitFor(health, sleep);
   lines.unshift(up ? "Device access is on." : "Started, but the server does not answer yet. Check ~/Library/Logs/brain/serve.log.");
   return { ok: up && lines.length === 1, lines };
+}
+
+export async function stopServe(d: ServiceDeps = {}): Promise<boolean> {
+  const { run, uid, sleep } = deps(d);
+  const target = `gui/${uid}/com.brain.serve`;
+  run(["bootout", target]);
+  return waitFor(() => !run(["print", target]).ok, sleep, STOP_TRIES);
 }
 
 export async function stopService(d: ServiceDeps = {}): Promise<ServiceResult> {

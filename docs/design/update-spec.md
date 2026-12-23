@@ -72,7 +72,13 @@ The mock is `app/src/mocks/update-*` (stories "Mocks / Update"). The owner said 
 - Touch the brain folder or `.config/`, except through `brain migrate`.
 - Update an engine that is a git checkout. Settings then says "This engine is a git checkout. Update it with git." This keeps the owner's own work safe.
 
-## Open questions
+## Answered questions
 
-1. Can `npm ci` run with no build tools on a new Mac? If not, the tarball ships `node_modules`.
-2. Does the restart of `brain serve` from inside a request need a helper job (`launchctl kickstart` from the daily job's side)? Pick: a one-shot launchd job that the route starts.
+1. Can `npm ci` run with no build tools on a new Mac? By inspection, yes: every install script uses a prebuilt binary. Not tested on a clean Mac.
+2. Does the restart of `brain serve` from inside a request need a helper job? Yes. launchd stops the whole process group of `brain serve`, so the update cannot run inside it. `com.brain.update` is a launchd job with no timer. `ops/setup.sh` installs it for a release. The route saves the asked version in `.brain/update-run.json` and starts the job with `launchctl kickstart`. The job runs `brain update --run` from the real folder of the old version, so the switch of `current` does not change the code that runs. A lock on `.brain/update-lock.db` lets only one update run. The system frees the lock when a process dies, so a dead run does not block the next one.
+
+## How the notes stay safe
+
+- The old server stops before the notes change. It stays on during the download and the install.
+- The brain's git gets a commit of what is there, then one commit with the changes of `brain migrate --all --write`. A roll back reverts only that second commit.
+- `brain migrate config` does not run in an update. It moves keys that git does not hold, and the tunnel job needs `ops/setup.sh` after it.

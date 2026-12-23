@@ -24,8 +24,20 @@ const MIGRATIONS: Record<string, () => Promise<(root: string, write: boolean, sa
   config: async () => (await import("../../migrations/2026-12-11-config.ts")).runConfig,
 };
 
+const BY_HAND = new Set(["config"]);
+
+async function migrateAll(root: string, write: boolean): Promise<number> {
+  for (const [name, load] of Object.entries(MIGRATIONS)) {
+    if (BY_HAND.has(name)) continue;
+    const code = (await load())(root, write, out);
+    if (code) return code;
+  }
+  return 0;
+}
+
 export async function migrateCommand(c: CliContext): Promise<number> {
   const { root, args, flags } = c;
+  if (flags.all) return migrateAll(root, !!flags.write);
   const load = MIGRATIONS[args[0] ?? ""];
   if (!load) return fail(`Name a migration: ${Object.keys(MIGRATIONS).join(", ")}. Dry run by default; add --write to apply.`);
   return (await load())(root, !!flags.write, out);

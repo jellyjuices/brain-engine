@@ -1,0 +1,98 @@
+import type { TestContext } from "node:test";
+import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { makeBrain } from "./fixture.ts";
+import { bad, type Fake, fakeOutside, FORK, linkOf, makeEngines, NEW, ok, OLD, real } from "./update-fake.ts";
+import type { JobOptions } from "../src/update/job.ts";
+import type { SavedRun } from "../src/update/run-state.ts";
+
+const HEALTH = "http://127.0.0.1:8787/api/health";
+const NOTE = "areas/health.md";
+export const MIGRATED = "Changed by the migration.\n";
+
+export interface World {
+  root: string;
+  base: string;
+  fake: Fake;
+  opts: JobOptions;
+  broken: Set<string>;
+  loaded: Set<string>;
+  seen: SavedRun[];
+  git: (...args: string[]) => string;
+  note: () => string;
+  addToNote: (text: string) => void;
+  saved: () => SavedRun;
+}
+
+function setEnv(t: TestContext, values: Record<string, string>): void {
+  for (const [key, value] of Object.entries(values)) {
+    process.env[key] = value;
+    t.after(() => delete process.env[key]);
+  }
+}
+
+function gitBrain(): string {
+  const root = makeBrain();
+  writeFileSync(join(root, ".gitignore"), ".brain/*\n");
+  for (const args of [["init", "-q"], ["config", "user.name", "Sample"], ["config", "user.email", "sample@example.com"], ["add", "-A"], ["commit", "-q", "-m", "start"]]) {
+    const done = real("git", args, root);
+    if (!done.ok) throw new Error(done.out);
+  }
+  return root;
+}
+
+function launchd(w: World) {
+  return ([verb, target, plist]: string[]) => {
+    const label = (plist ?? target).split("/").pop()!.replace(".plist", "");
+    if (verb === "print") return w.loaded.has(label) ? ok() : bad();
+    if (verb === "bootout") w.loaded.delete(label);
+    if (verb === "bootstrap") w.loaded.add(label);
+    return ok();
+  };
+}
+
+export function makeWorld(t: TestContext): World {
+  const root = gitBrain();
+  const base = makeEngines(OLD);
+  const dir = mkdtempSync(join(tmpdir(), "brain world-"));
+  writeFileSync(join(dir, "com.brain.serve.plist"), "<plist/>");
+  writeFileSync(join(dir, "web.env"), "D1_ID=made-up\n");
+  setEnv(t, { BRAIN_UPDATES_FROM: FORK, BRAIN_WEB_ENV: join(dir, "web.env") });
+  const fake = fakeOutside();
+  const runFile = join(root, ".brain", "update-run.json");
+  const w: World = {
+    root,
+    base,
+    fake,
+    opts: { outside: fake, engine: join(base, "releases", OLD), agentsDir: dir },
+    broken: new Set(),
+    loaded: new Set(["com.brain.serve"]),
+    seen: [],
+    git: (...args) => real("git", ["-C", root, ...args]).out.trim(),
+    note: () => readFileSync(join(root, NOTE), "utf8"),
+    addToNote: (text) => appendFileSync(join(root, NOTE), text),
+    saved: () => JSON.parse(readFileSync(runFile, "utf8")) as SavedRun,
+  };
+  fake.web[HEALTH] = () => {
+    const version = linkOf(base);
+    if (!w.loaded.has("com.brain.serve") || w.broken.has(version)) throw new TypeError("fetch failed");
+    return new Response(JSON.stringify({ ok: true, version }));
+  };
+  const look = <T>(answer: T): T => (w.seen.push(w.saved()), answer);
+  Object.assign(fake.answers, {
+    git: (args: string[]) => real("git", args),
+    launchctl: launchd(w),
+    npm: () => look(ok()),
+    node: () => (w.addToNote(MIGRATED), look(ok())),
+    bash: () => look(ok()),
+    wrangler: () => look(ok()),
+  });
+  setLatest(root, NEW);
+  return w;
+}
+
+export function setLatest(root: string, latest: string): void {
+  real("mkdir", ["-p", join(root, ".brain")]);
+  writeFileSync(join(root, ".brain", "update.json"), JSON.stringify({ latest }));
+}

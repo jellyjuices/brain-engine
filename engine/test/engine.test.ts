@@ -73,7 +73,7 @@ test("setup from a release points every path at current, and a second run keeps 
   assert.ok(first.includes(`BRAIN_ENGINE=${current.replaceAll(" ", "\\ ")}\n`), first);
   assert.equal(readlinkSync(join(s.home, ".local", "bin", "brain")), join(current, "engine", "bin", "brain.ts"));
   assert.equal(readlinkSync(join(s.swiftbar, "brain.5m.sh")), join(current, "ops", "swiftbar", "brain.5m.sh"));
-  for (const job of ["daily", "serve"]) {
+  for (const job of ["daily", "serve", "update"]) {
     const plist = readFileSync(join(s.home, "Library", "LaunchAgents", `com.brain.${job}.plist`), "utf8");
     assert.ok(plist.includes(`${current}/`), plist);
     assert.ok(!plist.includes("releases"), plist);

@@ -62,7 +62,7 @@ test("a feed with no release clears the old one", async (t) => {
   assert.equal(readUpdate(root).ready, false);
 });
 
-test("a bad body, a refusal and no network change nothing and try once", async (t) => {
+test("a bad body, a refusal and no network keep the last good answer, say so and try once", async (t) => {
   useFeed(t);
   const root = makeBrain();
   await checkUpdate(root, { fetch: feed(release("v999.0.0")).send });
@@ -72,8 +72,11 @@ test("a bad body, a refusal and no network change nothing and try once", async (
     const { send, seen } = feed(answer);
     assert.equal(await checkUpdate(root, { fetch: send }), "failed");
     assert.equal(seen.length, 1);
-    assert.deepEqual(saved(root), before);
+    assert.deepEqual(saved(root), { ...before, checkFailed: true });
   }
+  assert.equal(readUpdate(root).checkFailed, true);
+  assert.equal(await checkUpdate(root, { fetch: feed(new Response(null, { status: 304 })).send }), "checked");
+  assert.equal(readUpdate(root).checkFailed, undefined);
 });
 
 test("no feed set, or a bad one, means no call", async (t) => {
@@ -104,15 +107,20 @@ test("the read route never calls out, and the check route calls once", async (t)
   const checked = await api.call("POST", "/api/update/check", {});
   assert.equal(checked.status, 200);
   assert.equal(checked.data.latest, "999.0.0");
-  assert.equal((await api.call("POST", "/api/update/check", {})).status, 502);
+  const failed = await api.call("POST", "/api/update/check", {});
+  assert.equal(failed.status, 200);
+  assert.deepEqual(failed.data, { ...checked.data, checkFailed: true });
   assert.deepEqual(outside, [FEED, FEED]);
 });
 
-test("brain update needs --check, and says when no address is set", () => {
+test("brain update refuses a git checkout, and --check says when no address is set", () => {
   const root = makeBrain();
   const env = { ...process.env, BRAIN_HOME: root, BRAIN_CONFIG: TEST_CONFIG };
   const run = (...args: string[]) => spawnSync(process.execPath, ["--disable-warning=ExperimentalWarning", BIN, "update", ...args], { env, encoding: "utf8" });
-  assert.equal(run().status, 1);
+  const update = run();
+  assert.equal(update.status, 1);
+  assert.match(update.stderr, /This engine is a git checkout\. Update it with git\./);
+  assert.equal(run("--run").status, 0);
   const check = run("--check");
   assert.equal(check.status, 0, check.stderr);
   assert.match(check.stdout, /No release address is set/);
