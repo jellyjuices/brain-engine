@@ -1,18 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { readNote, writeAtomic } from "../core/files.ts";
+import { writeAtomic } from "../core/files.ts";
 import { changeFiles } from "../core/log.ts";
-import { type Note, typeOf } from "../core/notes.ts";
+import type { Note } from "../core/notes.ts";
 
 export interface Written {
   path: string;
   line: string;
-}
-
-export function goalNote(root: string, path: string): Note {
-  const note = readNote(root, path);
-  if (typeOf(note) !== "Goal") throw new Error(`${path} is not a goal.`);
-  return note;
 }
 
 export function saveBody(root: string, note: Note, msg: string, body: string): void {

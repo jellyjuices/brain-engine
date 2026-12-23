@@ -1,12 +1,14 @@
 import { goalStateOf, isDay, isGoalState, type GoalState, type GoalStops } from "../../shared/todos/index.ts";
 import { isGoal } from "./goal-note.ts";
-import { DIRS, folderOf, type Meta, type Note, str, today } from "./notes.ts";
+import { DIRS, folderOf, type Meta, type Note, str, summary, today, typeOf } from "./notes.ts";
 
 export function goalState(n: Note): GoalState {
   return folderOf(n) === DIRS.archive ? "archived" : goalStateOf(n.meta.status, n.meta.back, today());
 }
 
 export const isActiveGoal = (n: Note) => isGoal(n) && goalState(n) === "active";
+
+export const hasStatus = (n: Note, status: string) => (typeOf(n) === "Goal" ? goalState(n) : summary(n).status) === status;
 
 export function goalStops(n: Note): GoalStops {
   const { status, back, stopped } = n.meta;

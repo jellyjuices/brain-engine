@@ -22,6 +22,7 @@ const MIGRATIONS: Record<string, () => Promise<(root: string, write: boolean, sa
   "areas-general": async () => (await import("../../migrations/2026-11-14-areas-general.ts")).runAreasGeneral,
   mindset: async () => (await import("../../migrations/2026-12-10-mindset.ts")).runMindset,
   config: async () => (await import("../../migrations/2026-12-11-config.ts")).runConfig,
+  goals: async () => (await import("../../migrations/2026-12-23-goals.ts")).runGoals,
 };
 
 const BY_HAND = new Set(["config"]);

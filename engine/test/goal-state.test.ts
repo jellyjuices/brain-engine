@@ -6,7 +6,8 @@ import { addDays, isDay } from "../shared/todos/index.ts";
 import { goalState } from "../src/core/goal-state.ts";
 import { loadAll, readNote } from "../src/core/files.ts";
 import { goalsFor, goalTitlesNotDone } from "../src/helper/goal-lookup.ts";
-import { goalList } from "../src/reports/goals.ts";
+import { list, search } from "../src/core/search.ts";
+import { goalLists } from "../src/reports/goals.ts";
 import { check } from "../src/reports/reports.ts";
 import { sortSubjects } from "../src/sort/guess.ts";
 import { now, startApi } from "./api-helpers.ts";
@@ -57,7 +58,8 @@ test("a goal in a list carries its state, its dates and its when", () => {
   goal(root, "a", `status: paused\nback: ${now}\nwhen: in the summer`);
   goal(root, "b", `status: paused\nback: ${TOMORROW}`);
   goal(root, "c", `status: done\nstopped: ${YESTERDAY}`);
-  const pick = goalList(loadAll(root)).map(({ state, back, stopped, backToday, when }) => ({ state, back, stopped, backToday, when }));
+  const { goals, stopped: stops } = goalLists(loadAll(root));
+  const pick = [...goals, ...stops].map(({ state, back, stopped, backToday, when }) => ({ state, back, stopped, backToday, when }));
   assert.deepEqual(pick, [
     { state: "active", back: now, stopped: undefined, backToday: true, when: "in the summer" },
     { state: "paused", back: TOMORROW, stopped: undefined, backToday: false, when: undefined },
@@ -74,6 +76,32 @@ function mixedBrain(): string {
   goal(root, "archived", "status: archived");
   return root;
 }
+
+const byStatus = [
+  { status: "active", paths: ["goals/active.md", "goals/back.md", "projects/plan.md"] },
+  { status: "paused", paths: ["goals/paused.md"] },
+  { status: "done", paths: ["goals/done.md"] },
+  { status: "archived", paths: [".archive/old.md", "goals/archived.md"] },
+];
+
+for (const { status, paths } of byStatus) {
+  test(`Find and the list with status ${status} read a goal by its state today`, () => {
+    const root = mixedBrain();
+    goal(root, "old", "status: active", ".archive/old.md");
+    writeFileSync(join(root, "projects/plan.md"), "---\ntype: Project\ntitle: Goal plan\ndescription: A sample plan.\nstatus: active\n---\n");
+    const found = [list(root, { status }), search(root, "", { status }), search(root, "goal", { status })];
+    assert.deepEqual(found.map((notes) => notes.map((n) => n.path).sort()), [paths, paths, paths]);
+  });
+}
+
+test("a goal shows up in Find with status active on the day its pause ends, with no change to the note", (t) => {
+  const root = mixedBrain();
+  const active = () => search(root, "", { status: "active", type: "goal" }).map((n) => n.path).sort();
+  assert.deepEqual(active(), ["goals/active.md", "goals/back.md"]);
+  t.after(() => { process.env.BRAIN_TODAY = now; });
+  process.env.BRAIN_TODAY = TOMORROW;
+  assert.deepEqual(active(), ["goals/active.md", "goals/back.md", "goals/paused.md"]);
+});
 
 test("only active goals are suggested, by the helper and by the guess for a to-do", async () => {
   const root = mixedBrain();

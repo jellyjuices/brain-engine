@@ -53,8 +53,12 @@ function sideOf(note: Note, other: Note, kind: TieChoice): Side {
   return { note, body: gone.size ? withoutLines(note.body, gone) : note.body, says: gone.size < lines.length };
 }
 
+export function withTie(body: string, from: string, other: Note, role?: string): string {
+  return appendToSection(body, RELATED_HEADING, [`- ${goalLink(from, other)}`, role].filter(Boolean).join(" · "));
+}
+
 function addTie(side: Side, other: Note, role?: string): void {
-  side.body = appendToSection(side.body, RELATED_HEADING, [`- ${goalLink(side.note.path, other)}`, role].filter(Boolean).join(" · "));
+  side.body = withTie(side.body, side.note.path, other, role);
 }
 
 export function setGoalTie(root: string, path: string, to: string, kind: TieChoice): { path: string; to: string; kind: TieChoice; line: string } {

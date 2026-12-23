@@ -4,13 +4,14 @@ import type { DatabaseSync } from "node:sqlite";
 import { chunkNote } from "../../shared/search/index.ts";
 import { tagUses } from "../../shared/tags/index.ts";
 import { loopsIn } from "../todos/todos.ts";
+import { hasStatus } from "./goal-state.ts";
 import { relationsIn } from "./relations.ts";
 import { areasOf, descOf, type Note, summary, type Summary, tagsOf, titleOf, typeOf } from "./notes.ts";
 import { loadAll, notePaths, readNote, statMtime } from "./files.ts";
 import { type Embedder, MODEL, queryVector } from "./embed.ts";
 import { dropEntries, syncEntries, type EntryChanges } from "./search/entries.ts";
 import { feedVectors, type FeedVector } from "./search/feed.ts";
-import { recentNotes, type Filters } from "./search/filters.ts";
+import { recentNotes, type Filters, type StatusFilters } from "./search/filters.ts";
 import { findIn, type FindOptions, type FindResult, type NoteHit } from "./search/fused.ts";
 import { openIndex, prepareIndex } from "./search/schema.ts";
 
@@ -91,10 +92,17 @@ export function updateIndex(root: string, full = false): IndexResult {
   }
 }
 
-export function findEntries(root: string, q: string, f: Filters = {}, opts: Partial<FindOptions> = {}): FindResult {
+function goalsWithStatus(db: DatabaseSync, root: string, status: string | undefined): string[] {
+  if (!status) return [];
+  const goals = db.prepare("SELECT path FROM notes WHERE type = 'Goal'").all() as { path: string }[];
+  return goals.map((row) => row.path).filter((path) => hasStatus(readNote(root, path), status));
+}
+
+export function findEntries(root: string, q: string, filters: Filters = {}, opts: Partial<FindOptions> = {}): FindResult {
   updateIndex(root);
   const db = openIndex(root);
   try {
+    const f: StatusFilters = { ...filters, goalsWithStatus: goalsWithStatus(db, root, filters.status) };
     if (!q.trim()) {
       const notes = recentNotes(db, f, f.limit ?? 20).map((r) => ({ ...(JSON.parse(r.summary) as Summary), snippet: "", score: 0 }));
       return { hits: [], answer: null, notes, meaning: "off" };
@@ -126,11 +134,11 @@ export function search(root: string, q: string, f: Filters = {}): Hit[] {
 
 export function list(root: string, f: Filters = {}): Summary[] {
   return loadAll(root)
+    .filter((n) => !f.status || hasStatus(n, f.status))
     .map(summary)
     .filter((s) => !f.type || s.type?.toLowerCase() === f.type.toLowerCase())
     .filter((s) => !f.tag || s.tags.includes(f.tag))
     .filter((s) => !f.area || s.area === f.area || !!s.areas?.includes(f.area) || s.tags.includes(f.area) || s.path === `areas/${f.area}.md`)
-    .filter((s) => !f.status || s.status === f.status)
     .filter((s) => !f.folder || s.path.startsWith(f.folder + "/"))
     .sort((a, b) => b.modified.localeCompare(a.modified) || a.title.localeCompare(b.title))
     .slice(0, f.limit ?? Infinity);

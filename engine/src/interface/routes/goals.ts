@@ -1,7 +1,7 @@
 import { loadAll } from "../../core/files.ts";
 import { GOAL_STATES } from "../../../shared/todos/index.ts";
 import { decisionView } from "../../reports/decisions.ts";
-import { goalList, goalView } from "../../reports/goals.ts";
+import { goalLists, goalView } from "../../reports/goals.ts";
 import { editGoal, type GoalFields } from "../../todos/goal-fields.ts";
 import { orderGoals } from "../../todos/goal-order.ts";
 import { setGoalTie, TIE_KINDS } from "../../todos/goal-ties.ts";
@@ -22,7 +22,7 @@ function pathOf(rest: string, dir: string): string {
 }
 
 export function goalsRoute(c: Ctx): GoalsResponse {
-  return { goals: goalList(loadAll(c.root)) };
+  return goalLists(loadAll(c.root));
 }
 
 export function goalRoute(c: Ctx, rest: string): GoalResponse {

@@ -69,7 +69,7 @@ areas: [fitness, health]
 
 - A paused goal with a `back` date of today or earlier reads as active. No job runs, and the note does not have to change. The list marks it "Back today" on that date.
 - A pause with no date is refused.
-- Delete uses the delete that every note has. Its words on screen are the same too.
+- Delete uses the delete that every note has. Its words on screen are the same too. A deleted goal is in no list of goals.
 
 ### Order
 
@@ -135,7 +135,7 @@ The owner is the only user, and pushes only when the whole track is done. So the
 | A target line    | No change. It is a target with no rows                        |
 | A date in words  | A date when the When parser can read it. Else no change       |
 
-It loses no line, and a second run changes nothing.
+A done goal with no stop date gets the date of its latest tick, or today. It loses no line, and a second run changes nothing.
 
 ## Suggest a goal
 

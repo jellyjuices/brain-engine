@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { loadAll } from "../src/core/files.ts";
 import { addDays, today } from "../src/core/notes.ts";
 import { decisionView } from "../src/reports/decisions.ts";
-import { goalList, goalView } from "../src/reports/goals.ts";
+import { goalLists, goalView } from "../src/reports/goals.ts";
 import { dayList } from "../src/todos/day-list.ts";
 import { apiFor } from "./api-helpers.ts";
 import { makeBrain } from "./fixture.ts";
@@ -65,7 +65,7 @@ test("subgoals roll up into the parent bar, one level, and keep their own percen
   assert.deepEqual(parent.subgoals.map((s) => [s.path, s.percent]), [[WARM, 50]]);
   assert.equal(goalView(loadAll(root), WARM)!.percent, 50);
   assert.equal(goalView(loadAll(root), WARM)!.parent, RUN);
-  assert.deepEqual(goalList(loadAll(root)).map((g) => [g.path, g.percent]), [[RUN, 50]]);
+  assert.deepEqual(goalLists(loadAll(root)).goals.map((g) => [g.path, g.percent]), [[RUN, 50], [WARM, 50]]);
 });
 
 test("wins come from done targets and done to-dos toward the goal, newest first", () => {
@@ -75,7 +75,7 @@ test("wins come from done targets and done to-dos toward the goal, newest first"
   const v = goalView(loadAll(root), RUN)!;
   assert.deepEqual(v.wins.map((w) => [w.text, w.kind]), [["Buy shoes", "todo"], ["Run 5 km", "target"], ["Old win", "todo"]]);
   assert.equal(v.recent, 2);
-  assert.equal(v.next?.text, "Run 10 km");
+  assert.deepEqual([v.next, v.lead], [undefined, "Run 10 km"]);
 });
 
 test("a decide_by decision is a to-do on its date, until it is decided", () => {
@@ -126,9 +126,9 @@ test("GET /api/goals/:path returns the same view as the slug", async (t) => {
   assert.deepEqual(byPath.data, (await a.call("GET", "/api/goals/run-far")).data);
 });
 
-test("GET /api/goals lists every goal", async (t) => {
+test("GET /api/goals gives the active goals and the stopped ones", async (t) => {
   const { a, notes } = await goalApi(t);
-  assert.deepEqual((await a.call("GET", "/api/goals")).data.goals, goalList(notes));
+  assert.deepEqual((await a.call("GET", "/api/goals")).data, goalLists(notes));
 });
 
 test("GET /api/decisions/:slug returns the decision view", async (t) => {

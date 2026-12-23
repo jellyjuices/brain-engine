@@ -429,7 +429,7 @@
   },
   {
     "name": "goals",
-    "description": "Every goal with its percent. A subgoal counts toward its parent. Use to see goal progress.",
+    "description": "goals: active goals in order, each with its next to-do. stopped: paused, done and archived goals. Use to see goal progress.",
     "inputSchema": {
       "type": "object",
       "additionalProperties": false

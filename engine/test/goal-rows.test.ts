@@ -6,7 +6,7 @@ import { chunkNote } from "../shared/search/index.ts";
 import { loadAll } from "../src/core/files.ts";
 import { openTodoTexts } from "../src/helper/goal-lookup.ts";
 import { allIssues } from "../src/reports/check-issues.ts";
-import { goalList, goalView } from "../src/reports/goals.ts";
+import { goalLists, goalView } from "../src/reports/goals.ts";
 import { withApi } from "./api-helpers.ts";
 import { makeBrain } from "./fixture.ts";
 
@@ -58,7 +58,7 @@ const leads = [
 
 for (const c of leads) {
   test(`the lead of a goal in the list is ${c.name}`, () => {
-    assert.equal(goalList(loadAll(brain(c.lines)))[0]!.lead, c.want);
+    assert.equal(goalLists(loadAll(brain(c.lines))).goals[0]!.lead, c.want);
   });
 }
 

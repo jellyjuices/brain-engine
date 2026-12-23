@@ -1,72 +1,40 @@
-import { addDays, areasOf, descOf, extractLinks, folderOf, slugOf, str, titleOf, today, typeOf, DIRS, type Note } from "../core/notes.ts";
+import { addDays, areasOf, descOf, slugOf, str, titleOf, today, type Note } from "../core/notes.ts";
 import { parentSlug } from "../core/schema-kinds.ts";
 import { decisionsUnder } from "./decisions.ts";
 import { goalLinks, sectionText } from "./goal-links.ts";
 import { NOTES_HEADING } from "../../shared/line/index.ts";
-import { historyIn, leadOf, targetsIn, todoOrder, type GoalRef, type GoalStep, type GoalSummary, type GoalTarget, type GoalView, type GoalWin } from "../../shared/todos/index.ts";
-import { relationsIn } from "../core/relations.ts";
-import { allLoops, type Loop } from "../todos/todos.ts";
-import { ref } from "../todos/day-list.ts";
+import { historyIn, leadOf, todoOrder, type GoalRef, type GoalStep, type GoalSummary, type GoalTarget, type GoalView, type GoalWin } from "../../shared/todos/index.ts";
 import { byGoalOrder } from "../todos/goal-order.ts";
+import { ownSteps, stepSources, type OwnSteps, type StepSources } from "../todos/goal-steps.ts";
 import { goalTies } from "../todos/goal-ties.ts";
 import { isGoal } from "../core/goal-note.ts";
 import { goalStops } from "../core/goal-state.ts";
 
 const RECENT_DAYS = 30;
+const NO_BACK_DATE = "9998";
+const AFTER_PAUSED = "9999";
 
 const percentOf = (done: number, total: number) => (total ? Math.round((100 * done) / total) : 0);
-const live = (n: Note) => folderOf(n) !== DIRS.archive;
-
-export const targetsOf = (n: Note): GoalTarget[] => targetsIn(n.body, n.path);
-
-type ProjectLinks = Map<string, Set<string>>;
-
-function goalProject(goals: ReadonlySet<string>, projects: ReadonlySet<string>, from: string, to: string): [string, string] | undefined {
-  if (goals.has(from) && projects.has(to)) return [from, to];
-  return projects.has(from) && goals.has(to) ? [to, from] : undefined;
-}
-
-function projectLinks(notes: Note[]): ProjectLinks {
-  const goals = new Set(notes.filter(isGoal).map((n) => n.path));
-  const projects = new Set(notes.filter((n) => typeOf(n) === "Project" && live(n)).map((n) => n.path));
-  const out: ProjectLinks = new Map();
-  const pairs = notes.flatMap((n) => relationsIn(n).map((r) => goalProject(goals, projects, r.from, r.to))).filter((p) => p !== undefined);
-  for (const [goal, project] of pairs) out.set(goal, (out.get(goal) ?? new Set()).add(project));
-  return out;
-}
 
 interface Scope {
   notes: Note[];
-  links: ProjectLinks;
-  loops: Loop[];
-  subs: Map<string, Note[]>;
+  sources: StepSources;
+  subs: Map<string, OwnSteps[]>;
 }
 
-function subgoalMap(notes: Note[]): Map<string, Note[]> {
-  const out = new Map<string, Note[]>();
+function subgoalMap(notes: Note[], sources: StepSources): Map<string, OwnSteps[]> {
+  const out = new Map<string, OwnSteps[]>();
   for (const n of notes) {
-    const parent = isGoal(n) && live(n) ? parentSlug(n) : undefined;
-    if (parent) out.set(parent, [...(out.get(parent) ?? []), n]);
+    const parent = isGoal(n) ? parentSlug(n) : undefined;
+    if (parent) out.set(parent, [...(out.get(parent) ?? []), ownSteps(sources, n)]);
   }
   for (const list of out.values()) list.sort(byGoalOrder);
   return out;
 }
 
-const scopeOf = (notes: Note[]): Scope => ({ notes, links: projectLinks(notes), loops: allLoops(notes), subs: subgoalMap(notes) });
-
-function stepOf(l: Loop, goal: string): GoalStep {
-  return { text: l.text, done: l.done, ...(l.doneAt && { doneAt: l.doneAt }), ...(l.due && { due: l.due }), ...(l.every && { every: l.every }), ...(l.priority && { priority: l.priority }), path: l.path, goal, ref: ref(l.path, l.text) };
-}
-
-function stepsOf(s: Scope, goal: string): GoalStep[] {
-  const projects = s.links.get(goal);
-  const out: GoalStep[] = [];
-  for (const l of s.loops) {
-    const mine = l.path === goal || projects?.has(l.path) || l.toward?.some((v) => extractLinks(l.path, v).includes(goal));
-    if (l.dropped || !mine) continue;
-    out.push(stepOf(l, goal));
-  }
-  return out;
+function scopeOf(notes: Note[]): Scope {
+  const sources = stepSources(notes);
+  return { notes, sources, subs: subgoalMap(notes, sources) };
 }
 
 const uniq = (steps: GoalStep[]) => [...new Map(steps.map((s) => [`${s.path}\n${s.text}`, s])).values()];
@@ -81,56 +49,48 @@ function winsOf(targets: GoalStep[], toward: GoalStep[]): GoalWin[] {
   return wins.sort(byDate);
 }
 
-function nextOf(targets: GoalStep[], toward: GoalStep[]): GoalStep | undefined {
-  const open = toward.filter((s) => !s.done).sort(todoOrder("all", today()));
-  return open[0] ?? targets.find((s) => !s.done);
-}
-
-interface Own {
-  note: Note;
-  targets: GoalTarget[];
-  toward: GoalStep[];
+function nextOf(toward: GoalStep[]): GoalStep | undefined {
+  return toward.filter((s) => !s.done).sort(todoOrder("all", today()))[0];
 }
 
 interface Progress {
-  own: Own;
-  parts: Own[];
+  own: OwnSteps;
+  parts: OwnSteps[];
   targets: GoalTarget[];
   toward: GoalStep[];
   wins: GoalWin[];
 }
 
-const ownOf = (s: Scope, n: Note): Own => ({ note: n, targets: targetsOf(n), toward: stepsOf(s, n.path) });
-const tally = (parts: Own[]) => {
+const tally = (parts: OwnSteps[]) => {
   const steps = [...uniq(parts.flatMap((p) => p.targets)), ...uniq(parts.flatMap((p) => p.toward))];
   const done = steps.filter((s) => s.done).length;
   return { done, total: steps.length, percent: percentOf(done, steps.length) };
 };
 
-function goalRef(n: Note, parts: Own[]): GoalRef {
+function goalRef(n: Note, parts: OwnSteps[]): GoalRef {
   return { path: n.path, title: titleOf(n), status: str(n.meta.status) ?? "active", areas: areasOf(n), ...tally(parts) };
 }
 
-function progressOf(s: Scope, n: Note): Progress {
-  const own = ownOf(s, n);
-  const parts = [own, ...(s.subs.get(slugOf(n)) ?? []).map((sub) => ownOf(s, sub))];
+function progressOf(s: Scope, own: OwnSteps): Progress {
+  const parts = [own, ...(s.subs.get(slugOf(own.note)) ?? [])];
   const targets = parts.flatMap((p) => p.targets);
   const toward = uniq(parts.flatMap((p) => p.toward));
   return { own, parts, targets, toward, wins: winsOf(targets, toward) };
 }
 
-function summaryOf(s: Scope, n: Note, p: Progress): GoalSummary {
+function summaryOf(s: Scope, p: Progress): GoalSummary {
+  const { note, targets, toward } = p.own;
   const since = addDays(today(), -RECENT_DAYS);
-  const next = nextOf(p.own.targets, p.own.toward) ?? nextOf(p.targets, p.toward);
-  const lead = leadOf(p.own.targets);
+  const next = nextOf(toward);
+  const lead = leadOf(targets);
   return {
-    ...goalRef(n, p.parts),
-    ...goalStops(n),
+    ...goalRef(note, p.parts),
+    ...goalStops(note),
     recent: p.wins.filter((w) => w.date && w.date >= since).length,
     ...(next && { next }),
     ...(lead && { lead }),
     subgoals: p.parts.slice(1).map((sub) => goalRef(sub.note, [sub])),
-    decisions: decisionsUnder(s.notes, n.path),
+    decisions: decisionsUnder(s.notes, note.path),
   };
 }
 
@@ -138,8 +98,8 @@ export function goalView(notes: Note[], path: string): GoalView | undefined {
   const n = notes.find((x) => x.path === path && isGoal(x));
   if (!n) return undefined;
   const s = scopeOf(notes);
-  const p = progressOf(s, n);
-  const summary = summaryOf(s, n, p);
+  const p = progressOf(s, ownSteps(s.sources, n));
+  const summary = summaryOf(s, p);
   const parent = parentSlug(n);
   const ties = goalTies(notes, n);
   const shown = new Set([n.path, ...[...summary.subgoals, ...summary.decisions, ...ties].map((x) => x.path)]);
@@ -158,10 +118,26 @@ export function goalView(notes: Note[], path: string): GoalView | undefined {
   };
 }
 
-export function goalList(notes: Note[]): GoalSummary[] {
+const backOf = (goal: GoalSummary) => (goal.state === "paused" ? (goal.back ?? NO_BACK_DATE) : AFTER_PAUSED);
+
+function byStop(a: GoalSummary, b: GoalSummary): number {
+  return backOf(a).localeCompare(backOf(b)) || (b.stopped ?? "").localeCompare(a.stopped ?? "") || a.title.localeCompare(b.title);
+}
+
+export interface GoalLists {
+  goals: GoalSummary[];
+  stopped: GoalSummary[];
+}
+
+export function goalLists(notes: Note[]): GoalLists {
   const s = scopeOf(notes);
-  return notes
-    .filter((n) => isGoal(n) && live(n) && !parentSlug(n))
+  const all = notes
+    .filter(isGoal)
+    .map((n) => ownSteps(s.sources, n))
     .sort(byGoalOrder)
-    .map((n) => summaryOf(s, n, progressOf(s, n)));
+    .map((own) => summaryOf(s, progressOf(s, own)));
+  return {
+    goals: all.filter((goal) => goal.state === "active"),
+    stopped: all.filter((goal) => goal.state !== "active").sort(byStop),
+  };
 }
