@@ -33,5 +33,6 @@ export const LOCAL = {
   careOff: "brain:care-off",
   lockAfter: "brain:lock-after",
   voiceReady: "brain:voice-ready",
+  updateRun: "brain:update-run",
   legacyRecent: "brain.recent",
 } as const;

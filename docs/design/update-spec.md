@@ -58,13 +58,16 @@ The app shows each step and its state, like a job ([jobs-spec.md](jobs-spec.md))
 
 ## Screen
 
-The mock is `app/src/mocks/update-*` (stories "Mocks / Update"). The owner said to build it and give feedback after (2026-12-23).
+Built in `app/src/screens/settings/`. Look at the stories "Screens / Settings" (the real screen with made-up answers) and "Screens / Settings / Update steps". The owner said to build it and give feedback after (2026-12-23).
 
 - The "App" section becomes "Home server" (version, Check now, update) and "This device" (today's reload, now named "Reload").
 - "Update ready" is a row. A tap opens a sheet with the notes, "Update" and "Not now".
 - The steps show on the page, not in the sheet, so the owner can leave and come back.
 - While the server restarts, the screen keeps the last step it knew and asks again. It shows no offline or error row. After 2 minutes it says that this takes longer than usual.
+- The device keeps the last answer of a run in progress, so the steps still show when the owner comes back during the restart.
+- The screen asks every 3 seconds during a run, and only then. Without a run it reads once when it opens, and again when the device is back online.
 - The "Updated to" row stays for one day.
+- A git checkout has no Update. A second row, "Latest version", has Check now.
 
 ## What it never does
 

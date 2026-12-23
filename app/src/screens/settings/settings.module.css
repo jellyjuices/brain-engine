@@ -4,3 +4,40 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.failure {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.failureHint {
+  display: block;
+  margin-top: var(--space-2xs);
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-md);
+}
+
+.waiting,
+.hint {
+  color: var(--text-secondary);
+}
+
+.hint {
+  margin: 0;
+}
+
+.working {
+  display: grid;
+}
+
+.working svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  animation: turn 0.8s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
