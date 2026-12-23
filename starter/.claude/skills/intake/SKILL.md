@@ -58,6 +58,16 @@ Keep going from branch to branch and stage to stage without asking. Mark a finis
 - **skip:** pass on this question. Save nothing for it.
 - **redact:** ask which words if not clear, run `brain intake redact "words"`, and say what got removed.
 
+## Ask an open question back
+
+A subject's note can hold an open question (`· open ·`). Ask one back when the talk is already about that subject.
+
+- **When:** a branch about a subject ends and the owner has energy. Run `brain intake status --json` and read `openQuestions`. It lists only the subjects this session talks about. An empty list: go on, and say nothing about it.
+- **How many:** one per session at most, unless the owner asks for more. It never opens a new branch.
+- **Never** ask a low point, a hard memory or a painful question, also when the list holds it.
+- **How:** "On <date> you left a question open about <subject>: '<text>'. What do you think now?"
+- **Save the answer:** `brain intake save <lens> "line" --revisits <id> --fact "<note>::<answer>" --question "<text>"`, with the `q-` id from the list and no `--held` or `--changed`. The save closes the question, and one undo opens it again. An error that the question changed or is gone: read the list again. No answer, or "I don't know": save nothing for it, and leave it open.
+
 ## Subjects and to-dos
 
 The save checks each answer for names. Its reply says what to do under "Next".
@@ -68,7 +78,7 @@ The save checks each answer for names. Its reply says what to do under "Next".
 - **Known name:** the save links it, and the reply shows what its note says. A fact or a feeling about a subject goes to its note (`--fact "<note>::<fact>"` in the save, or `brain intake fact <note> "fact"` after), not the lens.
 - **Fix a role:** `brain intake role <subject> --about <note> --role "…"`.
 - **To-dos:** ask About what? and When?, then `brain intake todo "text" --when today|tomorrow|<date>|someday|waiting|note --about <note>`. Never `inbox/`.
-- **Fix a mistake:** one save is one change: the line, the raw answer, its facts and the thread it closed. The reply has its undo id. Pass it to `undo` to put back that save and nothing else, then save the right lines. Undo with no id only reverses the newest change, and refuses if that one cannot be undone. For subjects, use the fix lines that `brain intake end` prints.
+- **Fix a mistake:** one save is one change: the line, the raw answer, its facts, and the thread or open question it closed. The reply has its undo id. Pass it to `undo` to put back that save and nothing else, then save the right lines. Undo with no id only reverses the newest change, and refuses if that one cannot be undone. For subjects, use the fix lines that `brain intake end` prints.
 
 ## Care
 

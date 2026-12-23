@@ -48,10 +48,12 @@ Before step 2, get `cloudflared` (`brew install cloudflared`), `wrangler` (`npm 
 
 The calendar plugin lets the Worker serve your to-dos with a due date, and your events, as a calendar feed. Each one shows as an all-day entry.
 
-1. Make a long random secret: `openssl rand -hex 32`.
-2. Put it in `<brain>/.config/web.env` as `CAL_TOKEN=<secret>`, then run `ops/phone.sh`. It sets the Worker secret.
-3. Run `worker/write-config.sh` again, so `wrangler.toml` sends `/cal/*` to the Worker. Then run `ops/go-live.sh` yourself.
-4. In Google Calendar, open Other calendars, then From URL. Paste `https://<your app host>/cal/<secret>.ics`.
+1. Run `ops/setup.sh` and say yes to "Turn on the calendar?". It makes the secret, saves it as `CAL_TOKEN` in `<brain>/.config/web.env` and sets the Worker secret. You copy no secret. When the app on your devices is not set up yet, `ops/phone.sh` sets the Worker secret later.
+2. Run `ops/go-live.sh` yourself.
+3. In the app, open Settings and copy the calendar "Feed URL".
+4. In Google Calendar, open Other calendars, then From URL. Paste the address.
+
+`ops/setup.sh` asks only while `CAL_TOKEN` is not set, and it never replaces one.
 
 The calendar plugin is on when `CAL_TOKEN` is in web.env, until you turn it off in Settings. When it is off, the feed answers not found.
 

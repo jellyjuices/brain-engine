@@ -8,6 +8,7 @@ import { lookBackAllowed, relatedLines } from "../intake/look-back-related.ts";
 import { lookBackList } from "../intake/look-back-yearly.ts";
 import { redact } from "../intake/redact.ts";
 import { intakeStatus, intakeStatusMarkdown } from "../intake/intake-status.ts";
+import { type OpenQuestion, sessionQuestions } from "../intake/open-questions.ts";
 import { addSubjectFact, setRole } from "../intake/subjects.ts";
 import { saveSubject } from "../intake/subject-save.ts";
 import { fileIntakeTodo } from "../intake/intake-todo.ts";
@@ -129,9 +130,16 @@ function track(c: CliContext): number {
   }
 }
 
+function questionRows(questions: OpenQuestion[]): string {
+  if (!questions.length) return "";
+  const rows = questions.map((q) => `- ${q.id} · ${q.subject} · ${q.date} · ${q.text}`);
+  return `\n\n**Open questions to ask back:**\n${rows.join("\n")}`;
+}
+
 function status(c: CliContext): number {
   const st = intakeStatus(c.root);
-  c.report(st, intakeStatusMarkdown(st));
+  const openQuestions = sessionQuestions(c.root);
+  c.report({ ...st, openQuestions }, intakeStatusMarkdown(st) + questionRows(openQuestions));
   return 0;
 }
 
