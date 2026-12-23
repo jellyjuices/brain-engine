@@ -36,6 +36,8 @@ done
 [ "$UPDATE" = 0 ] || exec </dev/null
 
 ENGINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+. "$ENGINE/ops/scripts/engine-dir.sh"
+RELEASE_BASE="$(release_base "$ENGINE" || true)"
 POINTER="${BRAIN_CONFIG:-$HOME/.config/brain}"
 CONFIG=""
 AGENTS_DIR="$HOME/Library/LaunchAgents"
@@ -69,7 +71,7 @@ else
   if [ -z "$answer" ]; then answer="$HOME/brain"; fi
   BRAIN_HOME="$(expand_home "$answer")"
 fi
-case "$BRAIN_HOME" in "$ENGINE"|"$ENGINE"/*) stop "The brain folder cannot be inside the engine." ;; esac
+case "$BRAIN_HOME" in "${RELEASE_BASE:-$ENGINE}"|"${RELEASE_BASE:-$ENGINE}"/*) stop "The brain folder cannot be inside the engine." ;; esac
 if [ "$UPDATE" = 1 ] && [ ! -f "$BRAIN_HOME/AGENTS.md" ]; then stop "No brain is set up at $BRAIN_HOME yet. Run ops/setup.sh first."; fi
 if [ -n "${BRAIN_CONFIG:-}" ]; then
   CONFIG="$BRAIN_CONFIG"
@@ -79,6 +81,15 @@ elif [ ! -d "$BRAIN_HOME/.config" ] && [ -n "$(ls -A "$POINTER" 2>/dev/null | gr
 else
   CONFIG="$BRAIN_HOME/.config"
 fi
+use_current() {
+  [ -n "$RELEASE_BASE" ] || return 0
+  if [ ! -e "$RELEASE_BASE/current" ]; then
+    if [ "$DRY" = 1 ]; then would "point $RELEASE_BASE/current at this version"; return 0; fi
+    ln -sfn "releases/$(basename "$ENGINE")" "$RELEASE_BASE/current"
+  fi
+  ENGINE="$RELEASE_BASE/current"
+}
+
 check_tools() {
   if ! command -v git >/dev/null 2>&1; then
     stop "git is missing. Run: xcode-select --install   Then run this again."
@@ -251,7 +262,7 @@ link_command() {
   if [ "$DRY" = 1 ]; then would "link brain to ~/.local/bin/brain and the global npm bin"; return; fi
   mkdir -p "$HOME/.local/bin"
   ln -sfn "$ENGINE/engine/bin/brain.ts" "$HOME/.local/bin/brain"
-  (cd "$ENGINE/engine" && PATH="$NODE_DIR:$PATH" npm link --silent >/dev/null 2>&1) || true
+  [ -n "$RELEASE_BASE" ] || (cd "$ENGINE/engine" && PATH="$NODE_DIR:$PATH" npm link --silent >/dev/null 2>&1) || true
   case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *)
     grep -q '.local/bin' "$HOME/.zshrc" 2>/dev/null || echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshrc"
     say "Open a new terminal tab to use brain" ;;
@@ -325,6 +336,7 @@ first_run() {
   [ "$UPDATE" = 0 ] || return 0
   BRAIN_HOME="$BRAIN_HOME" "$NODE_BIN" --disable-warning=ExperimentalWarning "$ENGINE/engine/bin/brain.ts" check || true
 }
+use_current
 check_tools
 check_node
 install_packages
