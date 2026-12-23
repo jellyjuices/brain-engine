@@ -3,7 +3,7 @@ import { parentSlug } from "../core/schema-kinds.ts";
 import { decisionsUnder } from "./decisions.ts";
 import { goalLinks, sectionText } from "./goal-links.ts";
 import { NOTES_HEADING } from "../../shared/line/index.ts";
-import { leadOf, targetsIn, todoOrder, type GoalRef, type GoalStep, type GoalSummary, type GoalTarget, type GoalView, type GoalWin } from "../../shared/todos/index.ts";
+import { historyIn, leadOf, targetsIn, todoOrder, type GoalRef, type GoalStep, type GoalSummary, type GoalTarget, type GoalView, type GoalWin } from "../../shared/todos/index.ts";
 import { relationsIn } from "../core/relations.ts";
 import { allLoops, type Loop } from "../todos/todos.ts";
 import { ref } from "../todos/day-list.ts";
@@ -148,6 +148,7 @@ export function goalView(notes: Note[], path: string): GoalView | undefined {
     targets: p.targets,
     toward: p.toward,
     wins: p.wins,
+    history: historyIn(n.body, p.own.targets),
     ...goalLinks(notes, n, shown),
     notes: sectionText(n, NOTES_HEADING),
   };

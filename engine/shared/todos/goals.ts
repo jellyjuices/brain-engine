@@ -22,6 +22,12 @@ export interface GoalTarget extends GoalStep {
   rows: GoalRow[];
 }
 
+export interface GoalHistoryEntry {
+  date: string;
+  text: string;
+  kind: "target" | "row" | "win";
+}
+
 export interface GoalWin {
   date?: string;
   text: string;
@@ -80,5 +86,6 @@ export interface GoalView extends GoalSummary, GoalLinks {
   targets: GoalTarget[];
   toward: GoalStep[];
   wins: GoalWin[];
+  history: GoalHistoryEntry[];
   notes: string;
 }
