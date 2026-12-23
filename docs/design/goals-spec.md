@@ -2,7 +2,7 @@
 
 How the new goals are saved, and how they behave. Intent: [goals.md](../intent/goals.md). Steps: [goals.md](../roadmap/goals.md). The owner approved the mock G1 and the save format on 2026-12-22.
 
-This file holds the save format. Step GO1 adds the screens from the mock, in a "Screens" part.
+This file holds the save format, the API and, in "Screens", the screens from the mock G1.
 
 ## Save format
 
@@ -143,3 +143,93 @@ It loses no line, and a second run changes nothing.
 - **In a journal entry:** the helper gets the active goals with their open targets and rows. A to-do it finds can point to a goal, and the check screen shows the goal.
 - Paused, done and archived goals are never suggested.
 - Nothing links itself. The owner taps.
+
+## Screens
+
+From the mock G1. Mock files are `app/src/mocks/goals-*`. Words go in `app/src/content/goals.ts`; copy them from `goals-words.ts`. **Pick** marks what the mock does not show.
+
+### All screens
+
+- Every write goes through `saveFlow`. Its toast has Undo. Offline, it shows the queued toast, as today.
+- A sheet is `openSheet` with `SheetHead` and `SheetActions`. A step inside a sheet has a back arrow to its menu.
+- Loading, offline, error and missing: keep the `EmptyState` of today's `goals.tsx` and `goal.tsx`. Offline shows the kept copy when there is one.
+- A date reads as `niceDate`, with the year when it is 12 months away or more. A `when` in words shows as it is.
+- A to-do is `TodoRefRow` with `tickNow`, `showSubject={false}` and `done` when ticked. Swipe: "Today" and Delete. Tap: its menu. Add a `goalAreas` prop.
+
+### Goals page (`goals-g1.tsx`, `goals-list.tsx`, `goals-row.tsx`, `goals-actions.tsx`)
+
+| Order, part                 | When hidden         | Tap, send, words                                                                                                              |
+| --------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `PageHeader` "Goals"        | never               | Secondary button "Add goal" opens the add goal sheet                                                                          |
+| Goal ideas `Banner`         | no ideas            | As today                                                                                                                      |
+| `EmptyState`                | has active goals    | "No goals yet", "Tap Add goal to start one."                                                                                  |
+| "Next to-do for each goal"  | no goal has `next`  | To-do rows with the goal name and colours. First 4, then ghost button "Show 3 more" shows all                                 |
+| "Your goals" rows           | no active goals     | `AreaSwatch` (goal shape; `general` if no areas), title, `lead`. Right: "Back today" or the date. Tap opens the goal          |
+| "Change order" by the title | fewer than 2 active | Rows go in a `ReorderList` and do not open. Button reads "Done". Sends `POST /api/goal-order` `{ paths }`, toast "Goal moved" |
+| `ListRow` with archive icon | no stopped goals    | "Paused, done and archived", the count, chevron. Opens `/goals/stopped`                                                       |
+
+### Stopped goals page (`goals-mock.tsx`, `StoppedPage`)
+
+- `PageHeader` "Paused, done and archived" with back. Data: `stopped` from `GET /api/goals`.
+- Sections "Paused", "Done", "Archived", in that order. An empty section is hidden.
+- Each row is a goal row with no right date. Its second line: "Back on {day}", "Done on {day}" or "Archived on {day}". Tap opens the goal.
+
+### Goal page (`goals-g1.tsx`, `goals-g1-parts.tsx`, `goals-page-parts.tsx`, `goals-todos.tsx`)
+
+- `PageHeader`: title, goal colours, back to Goals. Kicker "By {day}", hidden when no `when` or when stopped. A `when` in words is the kicker as it is.
+- Right: `IconButton` with three dots, "Options for {goal}". No pencil, no area chips, no rename on the title.
+- Stopped goal only: the stop words and a small outlined button "Bring back". Sends `goal-fields` `status: active`. Toast "{goal} is active".
+- Why: the text, as a button that opens the why sheet. No why: ghost button "Add a why". Hidden on a new goal.
+- `ViewTabs` "Now", "Linked", "History" (label "Goal views"). A tab change adds no step to Back.
+- **New goal** (no why, no open target, no to-do): it shows 3 `ListRow`s, "Add a why", "Add a target" and "Add a to-do". A stopped one shows none. With no history, there are no tabs.
+
+Now tab, in order:
+
+| Part           | When hidden                | Content                                                                                                              |
+| -------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| "Next to-do"   | no `next`, or stopped      | One to-do row for `next`                                                                                             |
+| "Targets"      | no open target             | Target rows, then ghost button "Add a target"                                                                        |
+| To-dos         | new goal                   | `toward` without the Next one, ticked ones too. Title "More to-dos" under a Next, else "To-dos". No title when empty |
+| "Add a to-do"  | new goal                   | Ghost button under the to-dos                                                                                        |
+| "Add a target" | has open targets or is new | Ghost button, last                                                                                                   |
+
+Linked tab (`goals-links-view.tsx`, `LinksPanel`): `Panel` with a `SubjectCardSection` for each group that has lines. Order: People (name · their words), Blocked by, Blocking, Related to, then Projects, Decisions, Groups, Topics, Related. A tap on a title opens that goal or note. Nothing to show: small `EmptyState` "No links".
+
+History tab (`GoalHistory`): one section per year, newest first. `ListRow` with the entry text and its date on the right. No tap. Empty: "No history".
+
+### Target row and tick (`goals-line-row.tsx`, `goals-line-parts.tsx`, `use-line-steps.ts`)
+
+- A target with no open rows: a `Checkbox` and its name. With open rows: the name, then each open row with its own `Checkbox`. Ticked targets and rows do not show.
+- Tap a name: "Change the target". Tap a circle: `POST /api/cross-off` `{ path, text, row? }`.
+- Toast "Done" in the goal colours (`areas`, or `general`), detail "Squat: 285 lb × 8" or the target name. Undo puts it back. No sheet, no full screen.
+
+### Sheets
+
+| Sheet (mock file)                         | Content and words                                                                                                                                                                                             | Send and toast                                                                                          |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Add goal (`goals-add-sheets.tsx`)         | "Add a goal". `TextField` "Goal". Button "Add goal", off when empty                                                                                                                                           | `POST /api/notes` with the title. No toast. Opens the new goal                                          |
+| Why (same file)                           | "Write the why". Multiline "Why", filled with the why. Button "Save why", off when empty                                                                                                                      | `goal-fields` `why`. Toast as today's field save                                                        |
+| Add to-do (same file)                     | "Add a to-do". `TextField` "To-do". Button "Add to-do"                                                                                                                                                        | The GO3 write into `# To-dos`. Toast "Added"                                                            |
+| Target (`goals-hit-steps.tsx`)            | "Add a target" or "Change the target". "Name". "Row 1", "Row 2" (label hidden), each with an X "Remove row 1". Ghost "Add a row"; Enter adds one too and focuses it. "Save" off with no name. Empty rows drop | `POST /api/targets` `{ path, text, rows, was? }`. Toast "Added" or "Changed", detail "name · first row" |
+| Date (`goals-day-step.tsx`)               | "Set the date for {goal}". Chips "In 1 month", "In 3 months", "In 6 months". `Calendar` from today. Button "Pick a day", then "Set to {day}"                                                                  | `goal-fields` `when`. Toast "Set to {day}", detail the goal                                             |
+| Pause (same file)                         | "Pause {goal}". Same parts. Button "Pause until {day}"                                                                                                                                                        | `goal-fields` `status: paused`, `back`. Toast "Paused until {day}"                                      |
+| Link (`goals-link-step.tsx`)              | "Link {goal} to a goal". Chips "Related to" (start), "Blocked by", "Blocking". Then the other goals, stopped ones too. A tap closes the sheet                                                                 | `POST /api/goal-ties` `{ path, to, kind }`. Toast is the tie word, detail the other goal                |
+| Delete a tie (**pick**: in the Link step) | A goal tied with the chosen word shows as a checked `ListRow`. A tap unticks it. A goal with another tie does not show                                                                                        | `goal-ties` `kind: none`. Toast "Deleted", detail the other goal                                        |
+| Delete a target (**pick**)                | Danger button "Delete" in "Change the target"                                                                                                                                                                 | The to-do delete on the target's `ref` (`openTodo(todo, "drop")`). Its rows go with it                  |
+
+### Options menu (`goals-options-sheet.tsx`)
+
+`MenuGroups` under the goal title, in 3 groups. After Done, Pause and Archive the sheet closes and the page stays.
+
+| Row                              | Shows when   | Does                                                                                                                   |
+| -------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| "Add a why" or "Edit the why"    | always       | Why sheet                                                                                                              |
+| "Name" (**pick**)                | always       | Today's `goalFieldSheet` for `title`                                                                                   |
+| "Life areas" (**pick**)          | always       | Step with `GoalAreas` and "Save", off with no area. Sends `goal-fields` `areas`                                        |
+| "Add a target"                   | always       | Target sheet                                                                                                           |
+| "Set a date" / "Change the date" | always       | Date step                                                                                                              |
+| "Link to a goal"                 | always       | Link step                                                                                                              |
+| "Done"                           | active       | `status: done`. No confirm. Toast "Done", detail the goal                                                              |
+| "Pause"                          | active       | Pause step                                                                                                             |
+| "Archive" (danger)               | not archived | `status: archived`. No confirm. Toast "Archived", detail the goal                                                      |
+| "Delete" (danger)                | always       | The delete of every note (`deleteNote` in `delete-note-flow.ts`): its sheet, words and toast. Then open the Goals page |
