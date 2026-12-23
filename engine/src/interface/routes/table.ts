@@ -4,7 +4,8 @@ import { addFile, addPerson, addSubject, doneRoute, dropRoute, editNote, editTod
 import { cardRoute, changesRoute, intakeNext, intakeSave, intakeSkip, intakeStatusRoute, listRoute, notesSince, oneNote, report, todayRoute } from "../server-reads.ts";
 import { newAgentToken, revokeAgent } from "./agent.ts";
 import { addRoute, appAddRoute, sortRoute, unsortedRoute } from "./capture.ts";
-import { addTargetsRoute, crossOffRoute, decisionRoute, editGoalRoute, goalOrderRoute, goalRoute, goalsRoute, noteGoalsRoute } from "./goals.ts";
+import { decisionRoute, editGoalRoute, goalOrderRoute, goalRoute, goalsRoute, noteGoalsRoute } from "./goals.ts";
+import { crossOffRoute, targetsRoute } from "./goal-targets.ts";
 import { fileNamesRoute } from "./file-names.ts";
 import { addJournal } from "./journal.ts";
 import { addNoteEntryRoute } from "./note-entry.ts";
@@ -69,10 +70,10 @@ export const ROUTES: Route[] = [
   r("GET", "/api/today", "today", "Today: overdue and due to-dos and events.", "Use to plan the day.", todayRoute),
   r("GET", "/api/notes/", "read_note", "Read one note with its backlinks and card.", "Use after find, with the note path.", oneNote, { prefix: true }),
   r("GET", "/api/goals", "goals", "Every goal with its percent. A subgoal counts toward its parent.", "Use to see goal progress.", goalsRoute),
-  r("GET", "/api/goals/", "goal", "One goal: percent, targets, to-dos toward it, wins, subgoals and decisions.", "Use with a goal slug or path from goals.", goalRoute, { prefix: true }),
+  r("GET", "/api/goals/", "goal", "One goal: percent, targets with rows, to-dos toward it, history, wins, subgoals and decisions.", "Use with a goal slug or path from goals.", goalRoute, { prefix: true }),
   r("GET", "/api/note-goals", "note_goals", "The goals one note links to or is linked from.", "Use to show a note's goals.", noteGoalsRoute, HIDDEN),
-  r("POST", "/api/cross-off", "cross_off", "Cross off a goal target, dated today.", "Use when the owner hits a target.", crossOffRoute, HIDDEN),
-  r("POST", "/api/targets", "add_targets", "Add targets to the end of a goal's # Targets.", "Use for a new rung on a goal's ladder.", addTargetsRoute, HIDDEN),
+  r("POST", "/api/cross-off", "cross_off", "Tick a goal target, or one of its rows, dated today.", "Use when the owner hits a target or a row.", crossOffRoute, HIDDEN),
+  r("POST", "/api/targets", "save_target", "Add, change or delete one goal target with its rows. Ticked rows stay when a target changes.", "Read the goal first.", targetsRoute, HIDDEN),
   r("POST", "/api/file-names", "fix_file_names", "Give each note the file name of its title and fix every link to it.", "Use in a clean-up. Dry run first.", fileNamesRoute),
   r("POST", "/api/goal-order", "order_goals", "Set the order of goals that share one parent.", "Use to sort goals or subgoals.", goalOrderRoute, HIDDEN),
   r("POST", "/api/goal-fields", "edit_goal", "Change a goal's name, about, why, when, status, life areas or notes.", "Use to edit a goal's fields.", editGoalRoute, HIDDEN),

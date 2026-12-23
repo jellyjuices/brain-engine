@@ -438,7 +438,7 @@
   },
   {
     "name": "goal",
-    "description": "One goal: percent, targets, to-dos toward it, wins, subgoals and decisions. Use with a goal slug or path from goals.",
+    "description": "One goal: percent, targets with rows, to-dos toward it, history, wins, subgoals and decisions. Use with a goal slug or path from goals.",
     "inputSchema": {
       "type": "object",
       "properties": {

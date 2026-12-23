@@ -1,5 +1,6 @@
 import { type AddRelationRequest, type AddRequest, type DeleteTodoRequest, type DoneRequest, DRAFT_KINDS, type MakeNoteRequest, type MoveLineRequest, type MoveRequest, type SaveDraftRequest, type SortBitRequest, type SortRequest, type TagsRequest, type DraftKind } from "../api-types.ts";
 import { TODO_VIEWS, type TodoView } from "../../../shared/todos/index.ts";
+import type { RowInput } from "../../todos/goal-target-rows.ts";
 import { type Input, bool, int, NONE, obj, oneOf, req, shape, str, strs } from "./schema.ts";
 
 interface Words { q: string; limit?: number }
@@ -13,6 +14,8 @@ interface Subject { type: string; name: string }
 interface TextFile { title: string; text: string }
 interface Birthday { path: string; birthday: string }
 interface TodoWords { ref: string; text?: string; priority?: "high" | "normal" | "low" }
+interface CrossOff { path: string; text: string; row?: string }
+interface SaveTarget { path: string; text?: string; was?: string; rows?: RowInput[]; remove?: boolean }
 interface IntakeSave { lens: string; question: string; line: string; by?: string; raw?: string }
 
 const REF = "A to-do ref from todos or today.";
@@ -76,6 +79,14 @@ export const INPUTS: Record<string, Input> = {
   find_references: notePath(false),
   goals: NONE,
   goal: obj<NotePath>({ path: req(str("A goal slug or path, like goals/run-far.md.")) }, "path"),
+  cross_off: obj<CrossOff>({ path: req(str("A goal path, like goals/run-far.md.")), text: req(str("The words of the target.")), row: str("The words of one open row of the target. Without it, the target itself is ticked.") }),
+  save_target: obj<SaveTarget>({
+    path: req(str("A goal path, like goals/run-far.md.")),
+    text: str("The words of the target. Needed unless remove is true."),
+    was: str("The words the target has now. Leave it out for a new target."),
+    rows: { type: "array", description: "Each open row, in order. An open row left out is removed. Leave out rows to keep them as they are.", items: shape<RowInput>({ text: req(str("The words of the row.")), was: str("The words the row has now. Leave it out for a new row.") }) },
+    remove: bool("With was: true deletes the target and all its rows, ticked rows too."),
+  }),
   decision: obj<NotePath>({ path: req(str("A decision slug or path, like decisions/move-city.md.")) }, "path"),
   sort: obj<SortRequest>({
     path: req(str("A path from unsorted: a capture in inbox/ or a journal note in journal/.")),

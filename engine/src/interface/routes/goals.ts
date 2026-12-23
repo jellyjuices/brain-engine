@@ -3,7 +3,6 @@ import { loadSchema } from "../../core/schema.ts";
 import { decisionView } from "../../reports/decisions.ts";
 import { goalList, goalView } from "../../reports/goals.ts";
 import { editGoal, type GoalFields } from "../../todos/goal-fields.ts";
-import { addTargets, crossOff } from "../../todos/goal-targets.ts";
 import { orderGoals } from "../../todos/goal-order.ts";
 import { goalsOfNote } from "../../reports/note-goals.ts";
 import type { DecisionResponse, GoalResponse, GoalsResponse, NoteGoalsResponse } from "../api-types.ts";
@@ -43,12 +42,6 @@ export function goalPath(root: string, raw: unknown, name: string): string {
   return path;
 }
 
-export function crossOffRoute(c: Ctx) {
-  const path = goalPath(c.root, c.body.path, "path");
-  const target = text(c.body.text, "text")!;
-  return afterWrite(c.root, () => asUserError(() => crossOff(c.root, path, target)));
-}
-
 export function editGoalRoute(c: Ctx) {
   const path = goalPath(c.root, c.body.path, "path");
   const base = text(c.body.base, "base")!;
@@ -70,13 +63,6 @@ export function goalOrderRoute(c: Ctx) {
   if (!raw?.length) throw new HttpError(400, `Missing "paths".`);
   const paths = raw.map((p) => goalPath(c.root, p, "paths"));
   return afterWrite(c.root, () => asUserError(() => orderGoals(c.root, paths)));
-}
-
-export function addTargetsRoute(c: Ctx) {
-  const path = goalPath(c.root, c.body.path, "path");
-  const texts = textList(c.body.texts, "texts");
-  if (!texts?.length) throw new HttpError(400, `Missing "texts".`);
-  return afterWrite(c.root, () => asUserError(() => addTargets(c.root, path, texts)));
 }
 
 export function decisionRoute(c: Ctx, rest: string): DecisionResponse {
