@@ -35,6 +35,37 @@ describe("Today from the local copy", () => {
     expect(texts).not.toContain("Book a sample visit");
   });
 
+  it("lists a decision that is due, in the shape of the home server's reply", () => {
+    function decision(path: string, meta: Record<string, unknown>) {
+      return note(path, "", { type: "Decision", title: "Pick a plan", meta });
+    }
+    const items = computeToday(
+      [
+        decision("decisions/late.md", { decide_by: "2026-11-01", status: "open" }),
+        decision("decisions/now.md", { decide_by: NOW }),
+        decision("decisions/done.md", { decide_by: NOW, status: "decided" }),
+        decision("decisions/dropped.md", { decide_by: NOW, status: "dropped" }),
+        decision("decisions/later.md", { decide_by: "2027-01-01" }),
+        decision("decisions/none.md", {}),
+        decision(".archive/old.md", { decide_by: NOW }),
+      ],
+      NOW,
+    ).items;
+    expect(items.map((i) => [i.group, i.path])).toEqual([
+      ["overdue", "decisions/late.md"],
+      ["today", "decisions/now.md"],
+    ]);
+    expect(items[1]).toEqual({
+      group: "today",
+      kind: "decision",
+      text: "Decide: Pick a plan",
+      path: "decisions/now.md",
+      subject: "Pick a plan",
+      due: NOW,
+      ref: "decisions/now.md::Decide: Pick a plan",
+    });
+  });
+
   it("counts done today but not dropped", () => {
     expect(t.doneToday).toBe(1);
   });

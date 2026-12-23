@@ -1,7 +1,7 @@
 import { isPriority, type Priority } from "@shared/line/index.ts";
-import { type DayGroup, dayOrder, groupOf } from "@shared/todos/index.ts";
+import { type DayGroup, dayOrder, decideByOf, groupOf } from "@shared/todos/index.ts";
 import { allLoops, todoRef } from "./todos.ts";
-import { eventDue, isArchived, type StoredNote } from "./model.ts";
+import { eventDue, isArchived, isLive, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
 
 export const GROUPS: { id: DayGroup; label: string }[] = [
@@ -22,44 +22,62 @@ export interface TodayItem {
   ref: string;
 }
 
+const DECISION = "decision" as TodayItem["kind"];
+
 export interface TodayData {
   date: string;
   items: TodayItem[];
   doneToday: number;
 }
 
-export function computeToday(notes: StoredNote[], now: string): TodayData {
-  const raw: TodayItem[] = [];
-  for (const l of allLoops(notes, { done: false })) {
+function todoItems(notes: StoredNote[], now: string): TodayItem[] {
+  return allLoops(notes, { done: false }).flatMap((l) => {
     const group = groupOf(l.due, l.outcome, now);
-    if (group)
-      raw.push({
-        group,
-        kind: "todo",
-        text: l.text,
-        path: l.path,
-        subject: l.noteTitle,
-        ...(l.due && { due: l.due }),
-        ...(l.every && { every: l.every }),
-        ...(l.priority && { priority: l.priority }),
-        ref: todoRef(l.path, l.text),
-      });
-  }
-  for (const n of notes) {
+    if (!group) return [];
+    return {
+      group,
+      kind: "todo",
+      text: l.text,
+      path: l.path,
+      subject: l.noteTitle,
+      ...(l.due && { due: l.due }),
+      ...(l.every && { every: l.every }),
+      ...(l.priority && { priority: l.priority }),
+      ref: todoRef(l.path, l.text),
+    };
+  });
+}
+
+function decisionItems(notes: StoredNote[], now: string): TodayItem[] {
+  return notes.filter(isLive).flatMap((n) => {
+    const decide = decideByOf(n.type, n.meta, n.title);
+    const group = decide && groupOf(decide.due, undefined, now);
+    if (!group) return [];
+    const ref = todoRef(n.path, decide.text);
+    return { group, kind: DECISION, ...decide, path: n.path, subject: n.title, ref };
+  });
+}
+
+function eventItems(notes: StoredNote[], now: string): TodayItem[] {
+  return notes.flatMap((n) => {
     const due = eventDue(n);
-    if (!due || isArchived(n)) continue;
+    if (!due || isArchived(n)) return [];
     const group = groupOf(due, undefined, now);
-    if (group)
-      raw.push({
-        group,
-        kind: "event",
-        text: n.title,
-        path: n.path,
-        subject: n.title,
-        due,
-        ref: n.path,
-      });
-  }
+    if (!group) return [];
+    return {
+      group,
+      kind: "event",
+      text: n.title,
+      path: n.path,
+      subject: n.title,
+      due,
+      ref: n.path,
+    };
+  });
+}
+
+export function computeToday(notes: StoredNote[], now: string): TodayData {
+  const raw = [todoItems, decisionItems, eventItems].flatMap((read) => read(notes, now));
   const doneToday = allLoops(notes, { done: true }).filter(
     (l) => !l.dropped && l.doneAt === now,
   ).length;
