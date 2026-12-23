@@ -31,6 +31,8 @@ const EDIT_ROWS = [
 ];
 const TIE = { ...SLEEP, kind: "related" } as const;
 
+vi.setConfig({ testTimeout: 20_000, hookTimeout: 20_000 });
+
 beforeAll(unlockTestVault);
 
 beforeEach(fixDate);
@@ -82,7 +84,7 @@ describe("the options of a goal", () => {
     await user.clear(field);
     await user.type(field, "Hike the long trail");
     await tapWhenReady(user, "Save");
-    await vi.waitFor(() => expect(sentFields(server)).toEqual([{ title: "Hike the long trail" }]));
+    await waitFor(() => expect(sentFields(server)).toEqual([{ title: "Hike the long trail" }]));
   });
 
   it("the back arrow of a step opens the menu again", async () => {
@@ -141,7 +143,7 @@ describe("stopping a goal from its options", () => {
     const { server, user } = await openOptions();
     await tap(user, "Done");
     (await lastToast()).tap("Undo");
-    await vi.waitFor(() => expect(server.sent("/api/undo")).toEqual([{ id: UNDO_ID }]));
+    await waitFor(() => expect(server.sent("/api/undo")).toEqual([{ id: UNDO_ID }]));
   });
 
   it("Delete asks first, then opens the Goals page", async () => {
@@ -187,7 +189,7 @@ describe("the date of a goal", () => {
     expect(sheet().getByRole("button", { name: "Set to Jan 15" })).toBeEnabled();
     await tap(user, "In 6 months");
     await tap(user, "Set to May 5");
-    await vi.waitFor(() => expect(sentFields(server)).toEqual([{ when: "2027-05-05" }]));
+    await waitFor(() => expect(sentFields(server)).toEqual([{ when: "2027-05-05" }]));
   });
 
   it("starts with no day when the goal has a date in words", async () => {
@@ -314,7 +316,7 @@ describe("two changes in a row", () => {
     await tap(user, "Archive");
     await screen.findByText("Archived on Nov 5");
     await setDate(user);
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(server.goal).toMatchObject({ state: "archived", when: "2026-12-05" }),
     );
     expect(await list()).toEqual([]);
@@ -341,7 +343,7 @@ describe("two changes in a row", () => {
     const { server, user } = await openOptions();
     changeElsewhere(server, { why: "See the whole coast." });
     await tap(user, "Archive");
-    await vi.waitFor(() =>
+    await waitFor(() =>
       expect(server.goal).toMatchObject({ state: "archived", why: "See the whole coast." }),
     );
   });

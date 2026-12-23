@@ -100,7 +100,7 @@ test("the exact tunnel name brain is found and not made again", () => {
   assert.match(run.stdout, /Tunnel brain \(id-real\)/);
 });
 
-test("a failed build shows its error, keeps a log and stops before the deploy", () => {
+test("a build that stops is shown and logged, and no deploy runs", () => {
   const s = sandbox(["id-real brain"], { FAKE_BUILD_FAIL: "1" });
   const run = runGoLive(s);
   assert.equal(run.status, 1);
@@ -111,7 +111,7 @@ test("a failed build shows its error, keeps a log and stops before the deploy", 
   assert.doesNotMatch(run.stdout, /Phone app deployed/);
 });
 
-test("a failed deploy shows its error, keeps a log and stops before relay.env", () => {
+test("a deploy that stops is shown and logged, and relay.env is not made", () => {
   const s = sandbox(["id-real brain"], { FAKE_DEPLOY_FAIL: "1" });
   const run = runGoLive(s);
   assert.equal(run.status, 1);
