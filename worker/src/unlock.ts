@@ -1,7 +1,6 @@
 import {
   clearSessionCookie,
   clearTries,
-  clientKey,
   createSessionCookie,
   hasValidSession,
   isPasswordOff,
@@ -20,14 +19,13 @@ export async function unlockStatus(env: Env, request: Request): Promise<Response
 export async function unlock(env: Env, request: Request): Promise<Response> {
   if (!isSessionConfigured(env))
     return jsonError("The app password is not configured: set PASSWORD and SESSION_SECRET", 503);
-  const key = clientKey(request);
-  const tooMany = await tooManyTries(env, key);
+  const tooMany = await tooManyTries(env, "unlock", request);
   if (tooMany) return tooMany;
 
   const body = (await request.json().catch(() => ({}))) as { password?: unknown };
   if (typeof body.password !== "string" || !(await safeEqual(body.password, env.PASSWORD)))
     return jsonError("That password is not right", 401);
-  await clearTries(env, key);
+  await clearTries(env, "unlock", request);
   return json({ unlocked: true }, 200, { "Set-Cookie": await createSessionCookie(env) });
 }
 

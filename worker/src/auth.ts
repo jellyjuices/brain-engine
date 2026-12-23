@@ -104,12 +104,17 @@ export async function hasValidSession(env: Env, request: Request): Promise<boole
   );
 }
 
-export function clientKey(request: Request): string {
+function clientKey(request: Request): string {
   return request.headers.get("CF-Connecting-IP") || "unknown";
 }
 
-const ALL_CLIENTS = "*";
-const MAX_ALL_CLIENTS = 30;
+const MAX_ALL_CLIENTS = 200;
+
+export type TryKind = "unlock" | "pair";
+
+function tryKeys(kind: TryKind, request: Request): { client: string; all: string } {
+  return { client: `${kind}:${clientKey(request)}`, all: `${kind}:*` };
+}
 
 export const TAKE_TRY = `INSERT INTO login_attempts (ip, count, first_at) VALUES (?1, 1, ?2)
   ON CONFLICT(ip) DO UPDATE SET
@@ -127,23 +132,28 @@ async function takeTry(env: Env, key: string, limit: number, nowSeconds: number)
 
 async function waitBeforeTry(
   env: Env,
-  key: string,
+  keys: { client: string; all: string },
   nowSeconds = Math.floor(Date.now() / 1000),
 ): Promise<number> {
-  const client = await takeTry(env, key, MAX_FAILURES, nowSeconds);
-  return client || takeTry(env, ALL_CLIENTS, MAX_ALL_CLIENTS, nowSeconds);
+  const client = await takeTry(env, keys.client, MAX_FAILURES, nowSeconds);
+  return client || takeTry(env, keys.all, MAX_ALL_CLIENTS, nowSeconds);
 }
 
-export async function tooManyTries(env: Env, key: string): Promise<Response | null> {
-  const wait = await waitBeforeTry(env, key);
+export async function tooManyTries(
+  env: Env,
+  kind: TryKind,
+  request: Request,
+): Promise<Response | null> {
+  const wait = await waitBeforeTry(env, tryKeys(kind, request));
   return wait > 0
     ? jsonError("Too many attempts. Try again later", 429, { "Retry-After": String(wait) })
     : null;
 }
 
-export async function clearTries(env: Env, key: string): Promise<void> {
+export async function clearTries(env: Env, kind: TryKind, request: Request): Promise<void> {
+  const keys = tryKeys(kind, request);
   await env.DB.prepare("DELETE FROM login_attempts WHERE ip = ? OR ip = ?")
-    .bind(key, ALL_CLIENTS)
+    .bind(keys.client, keys.all)
     .run();
 }
 

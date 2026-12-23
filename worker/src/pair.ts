@@ -1,6 +1,5 @@
 import {
   clearTries,
-  clientKey,
   hasValidSession,
   requireRelayToken,
   sha256,
@@ -68,8 +67,7 @@ export async function mintCode(env: Env, request: Request): Promise<Response> {
 export async function pair(env: Env, request: Request): Promise<Response> {
   const noDb = missingDatabase(env);
   if (noDb) return noDb;
-  const key = `pair:${clientKey(request)}`;
-  const tooMany = await tooManyTries(env, key);
+  const tooMany = await tooManyTries(env, "pair", request);
   if (tooMany) return tooMany;
   const body = (await request.json().catch(() => ({}))) as { code?: unknown; name?: unknown };
   const code = normalCode(body.code);
@@ -81,7 +79,7 @@ export async function pair(env: Env, request: Request): Promise<Response> {
     .bind(await sha256(code), now)
     .first<{ code_hash: string }>();
   if (!used) return jsonError(BAD_CODE, 400);
-  await clearTries(env, key);
+  await clearTries(env, "pair", request);
   const deviceKey = newDeviceKey();
   const id = crypto.randomUUID();
   await env.DB.prepare(

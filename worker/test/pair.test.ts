@@ -287,3 +287,13 @@ test("a missing D1 binding is a plain 500 with no stack", async () => {
     });
   }
 });
+
+test("a stranger's bad pairing codes from many addresses leave unlock open", async () => {
+  const { env } = makeEnv();
+  const ips = Array.from({ length: 220 }, (_, i) => `2001:db8::2:${i + 1}`);
+  const guesses = ips.map((ip) => call(env, "/api/pair", { ...post({ code: "AAAAAAAA" }), ip }));
+  const statuses = (await Promise.all(guesses)).map((res) => res.status);
+  assert.equal(statuses.filter((status) => status === 429).length, 20);
+  const res = await call(env, "/api/unlock", post({ password: PASSWORD }));
+  assert.equal(res.status, 200);
+});

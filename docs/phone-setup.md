@@ -44,6 +44,15 @@ Before step 2, get `cloudflared` (`brew install cloudflared`), `wrangler` (`npm 
 
 `ops/phone.sh` sets the four Worker secrets: `RELAY_TOKEN`, `SERVER_TOKEN`, `SESSION_SECRET` and `PASSWORD`. To change one later, run `npx wrangler secret put <NAME>` in `worker`. For `wrangler dev`, put them in `worker/.dev.vars` (gitignored).
 
+## Local development
+
+1. Copy `worker/.dev.vars.example` to `worker/.dev.vars`. Keep its made-up values. Never put a real token or a real server address in this file.
+2. Make a test brain: copy `starter/` to a new folder outside your real brain.
+3. Start a test server on it: write `local-test-server-token` to a file, then run `BRAIN_HOME=<test folder> BRAIN_TOKEN_FILE=<file> node engine/bin/brain.ts serve --foreground --port 8799`.
+4. Run `npm run worker:dev` and unlock with `local-test-password`.
+
+`NO_PASSWORD` turns the lock screen off. The Worker obeys it only for a request to `localhost`, `127.0.0.1` or `[::1]`. Do not set it in the example file.
+
 ## Calendar plugin (optional)
 
 The calendar plugin lets the Worker serve your to-dos with a due date, and your events, as a calendar feed. Each one shows as an all-day entry.

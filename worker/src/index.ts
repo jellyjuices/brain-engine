@@ -11,6 +11,7 @@ import {
 import { deleteDevice, listDevices, mintCode, pair } from "./pair.ts";
 import { proxyToMac } from "./proxy.ts";
 import { ack, addToInbox, pending } from "./relay.ts";
+import { isCrossOrigin } from "./same-origin.ts";
 import { lock, unlock, unlockStatus } from "./unlock.ts";
 
 function methodNotAllowed() {
@@ -88,6 +89,7 @@ async function api(request: Request, env: Env, pathname: string): Promise<Respon
 }
 
 async function route(request: Request, env: Env): Promise<Response> {
+  if (isCrossOrigin(request)) return jsonError("That origin may not change this brain", 403);
   const { pathname } = new URL(request.url);
   if (pathname.startsWith("/relay/")) return relay(request, env, pathname);
   if (pathname.startsWith("/cal/")) return calendarFeed(request, env);
