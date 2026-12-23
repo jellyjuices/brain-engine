@@ -53,7 +53,7 @@ function setEnv(t: TestContext, values: Record<string, string>): void {
 
 function gitBrain(): string {
   const root = makeBrain();
-  writeFileSync(join(root, ".gitignore"), ".brain/*\n!.brain/settings.json\n");
+  writeFileSync(join(root, ".gitignore"), ".brain/*\n!.brain/settings.json\n!.brain/never-subjects.txt\n");
   for (const args of [["init", "-q"], ["config", "user.name", "Sample"], ["config", "user.email", "sample@example.com"], ["add", "-A"], ["commit", "-q", "-m", "start"]]) {
     const done = real("git", args, root);
     if (!done.ok) throw new Error(done.out);
