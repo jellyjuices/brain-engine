@@ -52,6 +52,8 @@ export interface ServiceResult {
   lines: string[];
 }
 
+const isSurelyOn = ({ ok, out }: ReturnType<Run>) => ok && !/^\s*state = unknown$/m.test(out);
+
 export async function startService(d: ServiceDeps = {}): Promise<ServiceResult> {
   const { run, uid, agentsDir, sleep, health } = deps(d);
   const lines: string[] = [];
@@ -61,7 +63,7 @@ export async function startService(d: ServiceDeps = {}): Promise<ServiceResult> 
   for (const job of present) {
     const target = `gui/${uid}/${job}`;
     run(["enable", target]);
-    if (run(["print", target]).ok) continue;
+    if (isSurelyOn(run(["print", target]))) continue;
     const loaded = run(["bootstrap", `gui/${uid}`, join(agentsDir, `${job}.plist`)]);
     if (!loaded.ok) lines.push(`Could not start ${job}: ${loaded.out}`);
   }
@@ -91,7 +93,7 @@ export const isInstalled = (job: string, d: ServiceDeps = {}) => deps(d).isScrip
 export async function loadJob(job: string, d: ServiceDeps = {}): Promise<boolean> {
   const { run, uid, sleep } = deps(d);
   const plist = plistOf(job, d);
-  return waitFor(() => run(["print", `gui/${uid}/${job}`]).ok || run(["bootstrap", `gui/${uid}`, plist]).ok, sleep);
+  return waitFor(() => isSurelyOn(run(["print", `gui/${uid}/${job}`])) || run(["bootstrap", `gui/${uid}`, plist]).ok, sleep);
 }
 
 export async function stopService(d: ServiceDeps = {}): Promise<ServiceResult> {

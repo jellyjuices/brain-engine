@@ -61,10 +61,14 @@ export function isLive(root: string, run = savedRun(root)): boolean {
   return run?.state === "running" && (isWaiting(run) || !lockIsFree(root));
 }
 
+export function endOfDeadRun({ to, step, at }: SavedRun, current: string): UpdateRun {
+  return { to, step, state: to === current ? "appFailed" : "failed", reason: STOPPED, finished: at };
+}
+
 export function readRun(root: string, current: string): UpdateRun | undefined {
   const run = savedRun(root);
   if (!run) return undefined;
   const { to, step, state, reason, finished } = run;
   if (state !== "running" || isLive(root, run)) return { to, step, state, ...(reason && { reason }), ...(finished && { finished }) };
-  return { to, step, state: to === current ? "appFailed" : "failed", reason: STOPPED, finished: run.at };
+  return endOfDeadRun(run, current);
 }

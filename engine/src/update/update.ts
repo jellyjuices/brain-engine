@@ -1,7 +1,8 @@
 import { basename } from "node:path";
 import { engineVersion } from "../core/engine.ts";
-import type { UpdateRun } from "../interface/api-types-update.ts";
+import type { UpdateRun, UpdateStep } from "../interface/api-types-update.ts";
 import { changeOver } from "./change-over.ts";
+import { endDeadRun } from "./dead-run.ts";
 import { deployApp } from "./deploy-app.ts";
 import { downloadRelease } from "./download.ts";
 import { loadJobs } from "./held-jobs.ts";
@@ -46,7 +47,7 @@ async function runSteps(job: Job, { base, repo }: Release): Promise<UpdateRun> {
   return sendApp(progress, dir);
 }
 
-async function whileLocked(root: string, work: () => Promise<UpdateRun>): Promise<UpdateRun> {
+async function whileLocked<T>(root: string, work: () => Promise<T>): Promise<T> {
   const release = holdLock(root);
   if (!release) throw new UpdateError(BUSY);
   try {
@@ -61,21 +62,31 @@ export function runUpdate(root: string, to: string, opts: JobOptions = {}): Prom
   return whileLocked(root, async () => runSteps(job, mustBeReady(job)));
 }
 
-export function runWaiting(root: string, opts: JobOptions = {}): Promise<UpdateRun | undefined> {
-  const asked = savedRun(root);
-  if (!isWaiting(asked)) return Promise.resolve(undefined);
-  const job = makeJob(root, asked.to, opts);
-  return whileLocked(root, async () => {
-    const progress = new Progress(job, asked.step);
-    try {
-      if (asked.step !== "app") return await runSteps(job, mustBeReady(job));
-      mustBeRelease(job);
-      await loadJobs(job);
-    } catch (err) {
-      return progress.end(asked.step === "app" ? "appFailed" : "failed", reasonOf(err, job.outside));
-    }
-    return sendApp(progress, job.engine);
-  });
+async function runStep(job: Job, step: UpdateStep): Promise<UpdateRun> {
+  const progress = new Progress(job, step);
+  try {
+    if (step !== "app") return await runSteps(job, mustBeReady(job));
+    mustBeRelease(job);
+    await loadJobs(job);
+  } catch (err) {
+    return progress.end(step === "app" ? "appFailed" : "failed", reasonOf(err, job.outside));
+  }
+  return sendApp(progress, job.engine);
+}
+
+async function takeUp(root: string, opts: JobOptions): Promise<UpdateRun | undefined> {
+  const run = savedRun(root);
+  if (run?.state !== "running") return undefined;
+  const job = makeJob(root, run.to, opts);
+  if (isWaiting(run)) return runStep(job, run.step);
+  await endDeadRun(job, run);
+  return undefined;
+}
+
+export async function runWaiting(root: string, opts: JobOptions = {}): Promise<UpdateRun | undefined> {
+  const run = savedRun(root);
+  const isDead = run?.state === "running" && !isLive(root, run);
+  return isWaiting(run) || isDead ? whileLocked(root, () => takeUp(root, opts)) : undefined;
 }
 
 function askJob(job: Job, step: "download" | "app"): void {

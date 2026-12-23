@@ -38,15 +38,16 @@ async function attempt<T>(job: Job, work: () => T | Promise<T>): Promise<T | und
 
 async function notesGoBack(job: Job, notes: NotesChange): Promise<boolean> {
   if (notes.state === "untouched") return true;
-  const late = await attempt(job, () => saveNotes(job.root, `Before the return from version ${job.to}`, job.outside));
-  const commit = notes.state === "saved" ? notes.commit : late;
+  const late = await attempt(job, () => ({ commit: saveNotes(job.root, `Before the return from version ${job.to}`, job.outside) }));
+  if (notes.state === "changing" && !late) return false;
+  const commit = notes.state === "saved" ? notes.commit : late?.commit;
   return !commit || !!(await attempt(job, () => takeBack(job.root, commit, job.outside)));
 }
 
 async function goBack(job: Job, base: string, from: string, notes: NotesChange): Promise<string | undefined> {
   await attempt(job, () => stopServer(job));
-  const clean = await notesGoBack(job, notes);
   await attempt(job, () => switchTo(base, basename(job.engine)));
+  const clean = await notesGoBack(job, notes);
   const up = await attempt(job, () => waitForServer(job, from));
   await attempt(job, () => removeRelease(base, job.to));
   if (!up) return OLD_IS_DOWN;
@@ -61,8 +62,8 @@ export async function changeOver(progress: Progress, base: string, dir: string, 
       await holdJobs(job);
       await stopServer(job);
       saveNotes(job.root, `Before the update to version ${job.to}`, job.outside);
-      switchTo(base, job.to);
       migrate(job, dir, notes);
+      switchTo(base, job.to);
     });
     await progress.run("restart", () => startServer(job, job.to));
     await progress.run("check", async () => {

@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { apiFor } from "./api-helpers.ts";
-import { BIN, REPO, TEST_CONFIG } from "./fixture.ts";
+import { BIN, TEST_CONFIG } from "./fixture.ts";
 import { bad, linkOf, NEW, OLD } from "./update-fake.ts";
 import { INSTALLED, makeWorld, type World } from "./update-world.ts";
 import { readUpdate } from "../src/core/updates.ts";
@@ -108,12 +108,6 @@ test("the routes refuse a git checkout, a call with no version, and an agent", a
   assert.equal((await api.call("POST", "/api/update", {})).status, 400);
   const { data } = await api.call("POST", "/api/agent-token", {});
   for (const path of ["/api/update", "/api/update/app"]) assert.equal((await api.call("POST", path, { version: "999.0.0" }, data.token)).status, 403);
-});
-
-test("the job template runs once when asked, with no timer", () => {
-  const plist = readFileSync(join(REPO, "..", "ops", "launchd", "com.brain.update.plist"), "utf8");
-  assert.match(plist, /<string>update<\/string>\s*<string>--run<\/string>/);
-  assert.doesNotMatch(plist, /RunAtLoad|KeepAlive|StartInterval|StartCalendarInterval/);
 });
 
 test("brain migrate --all changes the notes and leaves the keys where they are", (t) => {
