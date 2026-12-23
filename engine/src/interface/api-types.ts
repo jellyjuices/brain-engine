@@ -199,4 +199,3 @@ export interface LogResponse {
 
 export * from "./api-types-flows.ts";
 export * from "./api-types-sorted.ts";
-export type { UpdateStatus } from "./api-types-update.ts";
