@@ -1,11 +1,12 @@
-import { existsSync, readFileSync } from "node:fs";
-import YAML from "yaml";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { type Meta, type Note, nowStamp, str, today } from "../core/notes.ts";
-import { readNote, writeAtomic, writeNote } from "../core/files.ts";
+import { readNote, writeNote } from "../core/files.ts";
 import { log } from "../core/log.ts";
 import { findStage, SELF_STAGES, type Stage, stageLabel, WORK_STAGES } from "./stages.ts";
+import { readSettings, writeSettings } from "./settings.ts";
 export { STAGES, findStage, type Stage } from "./stages.ts";
+export { readSettings } from "./settings.ts";
 export const THREADS_HEADING = "# Open threads";
 
 export interface Lens {
@@ -34,7 +35,6 @@ export const LENSES: Lens[] = [
   { slug: "profile", title: "At a glance", description: "A short summary built from the other lens notes. The owner verifies every line.", privacy: "full", boundary: "Summary only. It links to other notes and repeats nothing at length." },
 ];
 
-const SETTINGS_PATH = "me/settings.yaml";
 export const lensPath = (slug: string) => `me/${slug}.md`;
 const lensBySlug = (slug: string) => LENSES.find((l) => l.slug === slug);
 
@@ -86,18 +86,6 @@ export function setLensPrivacy(root: string, slug: string, level: string, by = "
   const note = writeNote(root, rel, { ...n.meta, privacy: level }, n.body);
   log(root, `lens ${slug} privacy set to ${level}`);
   return note;
-}
-
-export function readSettings(root: string): Meta {
-  const full = join(root, SETTINGS_PATH);
-  if (!existsSync(full)) return {};
-  const data = YAML.parse(readFileSync(full, "utf8")) ?? {};
-  return typeof data === "object" && !Array.isArray(data) ? (data as Meta) : {};
-}
-
-function writeSettings(root: string, meta: Meta): void {
-  const head = "# Intake settings. Stage 0 fills these in. The agent reads them at the start of every session.\n# stages_done is set by `brain intake done <stage>`. Do not edit it by hand.\n";
-  writeAtomic(join(root, SETTINGS_PATH), head + YAML.stringify(meta, { lineWidth: 0 }));
 }
 
 const TRACKS = ["self", "work"] as const;

@@ -22,5 +22,5 @@ Lenses (`me/`) are about who the owner is and how they feel. Areas (`areas/`) ar
 | mindset | The thoughts that come up most, what sets them off, the beliefs being rewritten (`belief → reframe · from: <origin>`) | Things to do for their sense of self: `areas/sense-of-self.md` |
 | profile | A short summary that links out | Nothing |
 
-- Write to lens notes only through `brain intake save` and `brain thread add`. Reason: they apply the privacy level in `me/settings.yaml`.
+- Write to lens notes only through `brain intake save` and `brain thread add`. Reason: they apply the privacy level in the `privacy` field of the lens note.
 - Never diagnose, label or explain the owner to themselves in a lens note. Record only links they make.
