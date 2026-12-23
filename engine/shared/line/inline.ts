@@ -18,10 +18,9 @@ function realDate(value: string | undefined): string | undefined {
 
 function without(text: string, due: string | undefined, names: string[]): string {
   const dated = due ? text.replace(LEADING.exec(text)?.[1] === due ? LEADING : TRAILING, "") : text;
-  return names.reduce(
-    (shown, name) => shown.replace(new RegExp(`(?<![\\p{L}\\p{N}_.])@${escapeRegex(name)}`, "gu"), ""),
-    dated,
-  );
+  const wholeName = (name: string) =>
+    new RegExp(`(?<![\\p{L}\\p{N}_.])@${escapeRegex(name)}(?!['’_-]*[\\p{L}\\p{N}])`, "gu");
+  return names.reduce((shown, name) => shown.replace(wholeName(name), ""), dated);
 }
 
 export function inlineParts(text: string): InlineParts {

@@ -29,7 +29,8 @@ describe("todoTitle", () => {
     ["Call @Robin about [it](a.md) 2026-11-23", "Call about it"],
     ["2026-11-23 Call 2026-11-23", "Call 2026-11-23"],
     ["Pay on 2026-11-23 the rent", "Pay on 2026-11-23 the rent"],
-    ["Ask @Sam and @Samantha", "Ask and antha"],
+    ["Ask @Sam and @Samantha", "Ask and"],
+    ["Ask @Sam for @Sam's keys", "Ask for keys"],
     ["Ask @Sam_, robin@example.com", "Ask _, robin@example.com"],
   ])("%s", (text, title) => {
     expect(todoTitle(text)).toBe(title);
