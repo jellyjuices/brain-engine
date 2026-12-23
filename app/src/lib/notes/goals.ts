@@ -2,6 +2,7 @@ import { sectionRange } from "@shared/line/index.ts";
 import {
   isGoalState,
   type GoalLink,
+  type GoalLists,
   type GoalStep,
   type GoalSummary,
   type GoalTarget,
@@ -55,9 +56,13 @@ export function isGoalView(data: unknown): data is GoalView {
   );
 }
 
-export function goalSummariesOf(data: unknown): GoalSummary[] | null {
-  const goals = (data as { goals?: unknown } | null)?.goals;
-  return Array.isArray(goals) ? goals.filter(isSummary) : null;
+function isListed(data: unknown): data is GoalSummary {
+  return isSummary(data) && isGoalState(data.state);
+}
+
+export function isGoalLists(data: unknown): data is GoalLists {
+  const lists = data as Partial<GoalLists> | null;
+  return [lists?.goals, lists?.stopped].every((l) => Array.isArray(l) && l.every(isListed));
 }
 
 export function decisionLinks(goal: GoalSummary): GoalLink[] {

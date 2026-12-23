@@ -3,7 +3,7 @@ import { parentSlug } from "../core/schema-kinds.ts";
 import { decisionsUnder } from "./decisions.ts";
 import { goalLinks, sectionText } from "./goal-links.ts";
 import { NOTES_HEADING } from "../../shared/line/index.ts";
-import { historyIn, leadOf, todoOrder, type GoalRef, type GoalStep, type GoalSummary, type GoalTarget, type GoalView, type GoalWin } from "../../shared/todos/index.ts";
+import { historyIn, leadOf, todoOrder, type GoalLists, type GoalRef, type GoalStep, type GoalSummary, type GoalTarget, type GoalView, type GoalWin } from "../../shared/todos/index.ts";
 import { byGoalOrder } from "../todos/goal-order.ts";
 import { ownSteps, stepSources, type OwnSteps, type StepSources } from "../todos/goal-steps.ts";
 import { goalTies } from "../todos/goal-ties.ts";
@@ -122,11 +122,6 @@ const backOf = (goal: GoalSummary) => (goal.state === "paused" ? (goal.back ?? N
 
 function byStop(a: GoalSummary, b: GoalSummary): number {
   return backOf(a).localeCompare(backOf(b)) || (b.stopped ?? "").localeCompare(a.stopped ?? "") || a.title.localeCompare(b.title);
-}
-
-export interface GoalLists {
-  goals: GoalSummary[];
-  stopped: GoalSummary[];
 }
 
 export function goalLists(notes: Note[]): GoalLists {

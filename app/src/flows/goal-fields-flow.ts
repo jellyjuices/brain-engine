@@ -14,6 +14,6 @@ export function bringBackGoal(goal: GoalView) {
   );
 }
 
-export function orderGoals(paths: string[]) {
-  return saveFlow(() => queueGoalOrder({ paths }), copy.goals.moved);
+export function orderGoals(paths: string[], restore?: () => Promise<void>) {
+  return saveFlow(() => queueGoalOrder({ paths }), copy.goals.moved, false, restore);
 }

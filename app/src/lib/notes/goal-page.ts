@@ -17,7 +17,7 @@ function monthsBetween(day: string, now: string): number {
   return Math.abs((year - thisYear) * YEAR_MONTHS + month - thisMonth);
 }
 
-function goalDay(day: string, now = todayIso()): string {
+export function goalDay(day: string, now = todayIso()): string {
   const near = monthsBetween(day, now) < YEAR_MONTHS;
   return near ? niceDate(day) : `${niceDate(day)}, ${day.slice(0, 4)}`;
 }

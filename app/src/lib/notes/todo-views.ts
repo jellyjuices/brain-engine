@@ -1,6 +1,7 @@
 import { inTodoView, todoOrder, type TodoView } from "@shared/todos/index.ts";
+import { isActiveGoal } from "./active-goals.ts";
 import { allLoops, todoRef, type Loop } from "./todos.ts";
-import { longDate, type StoredNote } from "./model.ts";
+import { extractLinks, longDate, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
 
 export const TODO_VIEW_TABS: { id: TodoView; label: string }[] = [
@@ -23,9 +24,19 @@ export interface TodoGroup {
   items: ViewTodo[];
 }
 
+function keepsActiveGoal(notes: StoredNote[]): (todo: Loop) => boolean {
+  const goals = notes.filter((n) => n.type === "Goal");
+  const stopped = new Set(goals.filter((n) => !isActiveGoal(n)).map((n) => n.path));
+  return (todo) => {
+    const links = (todo.toward ?? []).flatMap((link) => extractLinks(todo.path, link));
+    return !links.length || links.some((path) => !stopped.has(path));
+  };
+}
+
 export function localView(notes: StoredNote[], view: TodoView, now: string): ViewTodo[] {
+  const inView = view === "by-goal" ? keepsActiveGoal(notes) : () => true;
   return allLoops(notes, { done: false })
-    .filter((l) => !l.dropped && inTodoView(view, l, now))
+    .filter((l) => !l.dropped && inTodoView(view, l, now) && inView(l))
     .sort(todoOrder(view, now))
     .map((l) => ({ ...l, ref: todoRef(l.path, l.text) }));
 }
