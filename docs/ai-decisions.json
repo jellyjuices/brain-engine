@@ -2119,6 +2119,28 @@
       "rank": "high",
       "told_owner": true,
       "links": ["engine/src/intake/settings.ts", "engine/migrations/2026-12-23-settings.ts"]
+    },
+    {
+      "id": 179,
+      "date": "2026-12-23",
+      "by": "Claude (lead)",
+      "area": "intake",
+      "decision": "A word the owner says is not a subject goes in .brain/never-subjects.txt, one word per line, kept in git. brain intake subject \"Word\" --type none adds it, with undo. Questions, second-mention offers and brain check all skip it.",
+      "why": "The brain asked again about capitalised words that are not subjects. A hidden text file keeps YAML out of the folders the owner sees.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/intake/never-subjects.ts", "engine/src/reports/names.ts"]
+    },
+    {
+      "id": 180,
+      "date": "2026-12-23",
+      "by": "Claude (lead)",
+      "area": "engine",
+      "decision": "The name search reads a name with accents whole, such as Élodie.",
+      "why": "The old search only knew plain letters, so it cut or missed names with accents.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/reports/names.ts"]
     }
   ]
 }
