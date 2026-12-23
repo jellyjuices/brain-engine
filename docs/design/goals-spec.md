@@ -195,9 +195,11 @@ Now tab, in order:
 
 Linked tab (`goals-links-view.tsx`, `LinksPanel`): `Panel` with a `SubjectCardSection` for each group that has lines. Order: People (name · their words), Blocked by, Blocking, Related to, then Projects, Decisions, Groups, Topics, Related. A tap on a title opens that goal or note. Nothing to show: small `EmptyState` "No links".
 
+A person never shows as a to-do of a goal. The engine leaves a checklist line that only links to a person out of `toward`. "Call Theo" stays a to-do.
+
 Old free text (**pick**): when a goal has a `description` or text under `# Notes`, the Linked tab shows it last, under "Notes". A tap opens today's `goalFieldSheet` for it. A goal with no such text shows nothing, and no button adds one.
 
-History tab (`GoalHistory`): one section per year, newest first. `ListRow` with the entry text and its date on the right. No tap. Empty: "No history".
+History tab (`GoalHistory`): one section per year, newest first. `ListRow` with the entry text and its date on the right. Entries with no date come last, under "No date". No tap. Empty: "No history".
 
 ### Target row and tick (`goals-line-row.tsx`, `goals-line-parts.tsx`, `use-line-steps.ts`)
 

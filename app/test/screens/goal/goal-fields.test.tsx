@@ -95,19 +95,22 @@ describe("the why of a goal", () => {
   });
 });
 
-describe("the old About text", () => {
-  it("opens its field sheet from the Linked tab", async () => {
+describe("the old free text on the Linked tab", () => {
+  it.each([
+    ["the About text", words.about, "description", SAMPLE_GOAL.description],
+    ["the notes", copy.notes.notes, "notes", SAMPLE_GOAL.notes],
+  ])("a tap on %s edits it", async (_name, label, field, text) => {
     const server = await startGoalServer(SAMPLE_GOAL);
     const user = userEvent.setup({ delay: null });
     openGoal();
     await user.click(await screen.findByRole("tab", { name: "Linked" }));
-    await openSheetWith(user, words.fields.edit(words.about));
+    await openSheetWith(user, text);
     const dialog = within(screen.getByRole("dialog"));
-    await user.type(dialog.getByRole("textbox", { name: words.about }), " Often.");
+    await user.type(dialog.getByRole("textbox", { name: label }), " Often.");
     await user.click(dialog.getByRole("button", { name: copy.common.save }));
     await vi.waitFor(() =>
       expect(server.sent("/api/goal-fields")).toEqual([
-        { path: GOAL, base: SAMPLE_GOAL.hash, description: "Hike a whole sample trail. Often." },
+        { path: GOAL, base: SAMPLE_GOAL.hash, [field]: `${text} Often.` },
       ]),
     );
   });

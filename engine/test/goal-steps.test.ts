@@ -68,6 +68,43 @@ test("a to-do in a linked project and marked toward the goal counts once", () =>
   assert.equal(v.toward.filter((s) => s.text === "Train").length, 1);
 });
 
+const THEO = "[Theo Sample](../people/theo-sample.md)";
+
+function theo(root: string) {
+  put(root, "people/theo-sample.md", "type: Person\ntitle: Theo Sample\ndescription: A sample friend.", "# Notes\n");
+}
+
+const peopleAndTodos = (root: string) => [view(root).people.map((person) => [person.title, person.role]), view(root).toward.map((step) => step.text)];
+
+test("a person linked under # People is in people, never in the to-dos", () => {
+  const root = makeBrain();
+  theo(root);
+  goal(root, "run-far", `- [ ] Plan a route\n\n# People\n\n- ${THEO} · Benches 340 lb`);
+  assert.deepEqual(peopleAndTodos(root), [[["Theo Sample", "Benches 340 lb"]], ["Plan a route"]]);
+});
+
+test("a checklist line under # To-dos that only names a person is a person, not a to-do", () => {
+  const root = makeBrain();
+  theo(root);
+  goal(root, "run-far", `- [ ] ${THEO} · Benches 340 lb\n- [ ] Plan a route`);
+  assert.deepEqual([...peopleAndTodos(root), view(root).next?.text], [[["Theo Sample", undefined]], ["Plan a route"], "Plan a route"]);
+});
+
+test("a person who is a line in a linked project does not show in the goal's to-dos", () => {
+  const root = makeBrain();
+  theo(root);
+  goal(root, "run-far", "- [ ] Plan a route");
+  project(root, "race", [`- [ ] ${THEO}`, "- [ ] Train"], `# Goals\n\n- ${GOAL_LINK}`);
+  assert.deepEqual(view(root).toward.map((step) => step.text), ["Plan a route", "Train"]);
+});
+
+test("a to-do that names a person and has more words stays a to-do", () => {
+  const root = makeBrain();
+  theo(root);
+  goal(root, "run-far", `- [ ] Call ${THEO}`);
+  assert.deepEqual(view(root).toward.map((step) => step.text), [`Call ${THEO}`]);
+});
+
 test("a subgoal's project steps count to the parent, once even if the parent links the project too", () => {
   const root = makeBrain();
   goal(root, "run-far", "- [ ] Parent step");

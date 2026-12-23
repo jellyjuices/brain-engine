@@ -1,6 +1,6 @@
 import { DIRS, folderOf, titleOf, typeOf, type Note } from "../core/notes.ts";
-import { relationsIn } from "../core/relations.ts";
-import { sectionRange } from "../../shared/line/index.ts";
+import { relationsIn, type Relation } from "../core/relations.ts";
+import { sectionRange, SEP } from "../../shared/line/index.ts";
 import type { GoalLink, GoalLinks } from "../../shared/todos/index.ts";
 
 const GROUP_OF_TYPE: Record<string, keyof GoalLinks> = { Project: "projects", Person: "people", Group: "groups", Topic: "topics" };
@@ -15,10 +15,12 @@ export function sectionText(n: Note, heading: string): string {
   return range ? lines.slice(range[0], range[1]).join("\n").trim() : "";
 }
 
+const wordsOf = ({ role, time }: Relation) => [role, time].filter(Boolean).join(SEP);
+
 function rolesOf(notes: Note[], goal: Note): Map<string, string> {
   const out = new Map<string, string>();
-  for (const r of relationsIn(goal)) if (r.role) out.set(r.to, r.role);
-  for (const n of notes) for (const r of relationsIn(n)) if (r.to === goal.path && r.role && !out.has(n.path)) out.set(n.path, r.role);
+  for (const r of relationsIn(goal)) if (r.role) out.set(r.to, wordsOf(r));
+  for (const n of notes) for (const r of relationsIn(n)) if (r.to === goal.path && r.role && !out.has(n.path)) out.set(n.path, wordsOf(r));
   return out;
 }
 
