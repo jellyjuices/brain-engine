@@ -9,6 +9,8 @@ import { SheetHead } from "@/components/sheet/sheet-head.tsx";
 import { fieldLabel, fieldText, type GoalField } from "@/lib/notes/goal-fields.ts";
 import { copy } from "@/content/index.ts";
 
+const CAN_BE_EMPTY: ReadonlySet<GoalField> = new Set(["description", "notes"]);
+
 interface Draft {
   text?: string;
 }
@@ -49,7 +51,7 @@ export async function goalFieldSheet(
 function GoalFieldForm({ goal, field, draft, finish }: FormProps) {
   const words = sheetWords(goal, field);
   const [text, setText] = useState(draft.text ?? fieldText(goal, field));
-  const ready = field === "description" || text.trim() !== "";
+  const ready = CAN_BE_EMPTY.has(field) || text.trim() !== "";
 
   function edit(next: string) {
     draft.text = next;

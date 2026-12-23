@@ -53,7 +53,7 @@ describe("goal page header", () => {
     expect(within(header).getByText(kicker)).toBeInTheDocument();
   });
 
-  it("keeps the pencil, and has no life areas and no name to type into", async () => {
+  it("has the options in place of the pencil, no life areas and no name to type into", async () => {
     await open(SAMPLE_GOAL);
     const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
     expect([
@@ -61,7 +61,7 @@ describe("goal page header", () => {
         .getAllByRole("button")
         .map((button) => button.getAttribute("aria-label")),
       within(header).queryByRole("textbox"),
-    ]).toEqual([[copy.common.back, words.edit("Sample goal")], null]);
+    ]).toEqual([[copy.common.back, "Options for Sample goal"], null]);
   });
 });
 

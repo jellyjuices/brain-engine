@@ -96,6 +96,21 @@ describe("the why of a goal", () => {
 });
 
 describe("the old free text on the Linked tab", () => {
+  it("the notes can be cleared", async () => {
+    const server = await startGoalServer(SAMPLE_GOAL);
+    const user = userEvent.setup({ delay: null });
+    openGoal();
+    await user.click(await screen.findByRole("tab", { name: "Linked" }));
+    await openSheetWith(user, SAMPLE_GOAL.notes);
+    await user.clear(screen.getByRole("textbox", { name: copy.notes.notes }));
+    await user.click(screen.getByRole("button", { name: copy.common.save }));
+    await vi.waitFor(() =>
+      expect(server.sent("/api/goal-fields")).toEqual([
+        { path: GOAL, base: SAMPLE_GOAL.hash, notes: "" },
+      ]),
+    );
+  });
+
   it.each([
     ["the About text", words.about, "description", SAMPLE_GOAL.description],
     ["the notes", copy.notes.notes, "notes", SAMPLE_GOAL.notes],

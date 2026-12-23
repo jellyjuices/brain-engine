@@ -6,6 +6,5 @@ import { goalFieldSheet } from "./goal-field-sheet.tsx";
 export async function editGoalField(goal: GoalView, field: GoalField) {
   const text = await goalFieldSheet(goal, field);
   if (text === null || !changesField(goal, field, text)) return;
-  const target = { path: goal.path, base: goal.hash ?? "", [field]: text };
-  await saveGoalField(target, fieldLabel(field), goal.title);
+  await saveGoalField(goal, { [field]: text }, fieldLabel(field));
 }

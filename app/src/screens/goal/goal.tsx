@@ -1,12 +1,12 @@
-import { PencilSimpleIcon } from "@phosphor-icons/react";
+import { DotsThreeIcon } from "@phosphor-icons/react";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
-import { openEditor } from "@/flows/edit-flow.ts";
 import { useGoal } from "@/hooks/use-goal.ts";
 import { useRoute } from "@/hooks/use-route.ts";
 import { whenWords } from "@/lib/notes/goal-page.ts";
 import { GoalBody } from "./goal-body.tsx";
+import { openGoalOptions } from "./open-goal-options.ts";
 import { copy } from "@/content/index.ts";
 
 export function GoalScreen() {
@@ -23,9 +23,9 @@ export function GoalScreen() {
         action={
           ready && (
             <IconButton
-              icon={PencilSimpleIcon}
-              label={copy.goals.edit(ready.title)}
-              onClick={() => openEditor(ready.path)}
+              icon={DotsThreeIcon}
+              label={copy.goals.options.open(ready.title)}
+              onClick={() => void openGoalOptions(ready)}
             />
           )
         }

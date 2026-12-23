@@ -6,7 +6,7 @@ import { api } from "./api.ts";
 import { beginGoalFetch, endGoalFetch } from "./goal-edits.ts";
 import { failed, type Loaded } from "./loaded.ts";
 
-function goalUrl(path: string) {
+export function goalUrl(path: string) {
   return `/api/goals/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
 
