@@ -2152,6 +2152,28 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["app/src/lib/notes/capture.ts", "app/src/lib/notes/inbox-days.ts"]
+    },
+    {
+      "id": 182,
+      "date": "2026-12-23",
+      "by": "Claude (lead)",
+      "area": "engine",
+      "decision": "GET /api/todos and the todos tool mark a decision row with kind: decision, and give the goal titles (goals) in the by-goal view. A to-do shows under each active goal it is for, also the goal whose note it sits in.",
+      "why": "The app drew decisions as to-dos that could not be done, and By goal missed to-dos in a goal's own note.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/interface/api-types.ts", "engine/shared/todos/by-goal.ts"]
+    },
+    {
+      "id": 183,
+      "date": "2026-12-23",
+      "by": "Claude (lead)",
+      "area": "engine",
+      "decision": "A time that a device sends with a zone is stored as the home server's local time. Notes that are stored already do not change.",
+      "why": "An evening add got tomorrow's day, because the zone was cut off.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/core/notes.ts", "engine/src/capture/actions.ts"]
     }
   ]
 }
