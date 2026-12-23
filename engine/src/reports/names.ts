@@ -20,10 +20,10 @@ export interface NameWords {
   never: Set<string>;
 }
 
-export function nameWords(root: string | undefined, bodies: string[]): NameWords {
+export function nameWords(root: string, bodies: string[]): NameWords {
   const lower = new Set<string>();
   for (const body of bodies) for (const m of plainText(body).matchAll(LOWER_WORD)) lower.add(m[0]);
-  return { lower, never: root ? neverSubjects(root) : new Set() };
+  return { lower, never: neverSubjects(root) };
 }
 
 const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

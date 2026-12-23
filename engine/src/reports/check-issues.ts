@@ -41,6 +41,6 @@ export function allIssues(root: string, notes: Note[]): Found[] {
     ...sameTitleIssues(notes),
     ...missingAreaIssues(root, notes),
     ...unlinkedMentions(notes).map(([p, message]): Found => [p, { level: "warn", message }]),
-    ...peopleToAdd(notes).slice(0, MAX_WARN_LINES).map((m): Found => [m.notes[0], { level: "warn", message: mentionMessage(m) }]),
+    ...peopleToAdd(notes, root).slice(0, MAX_WARN_LINES).map((m): Found => [m.notes[0], { level: "warn", message: mentionMessage(m) }]),
   ];
 }

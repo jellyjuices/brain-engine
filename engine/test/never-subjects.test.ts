@@ -7,6 +7,7 @@ import { undo } from "../src/todos/undo.ts";
 import { addNeverSubject, NEVER_PATH, neverSubjects } from "../src/intake/never-subjects.ts";
 import { saveSubject } from "../src/intake/subject-save.ts";
 import { intakePrompts } from "../src/intake/subjects.ts";
+import { allIssues } from "../src/reports/check-issues.ts";
 import { peopleAgain, peopleToAdd } from "../src/reports/mentions.ts";
 import { nameWords, namesIn } from "../src/reports/names.ts";
 import { makeBrain } from "./fixture.ts";
@@ -23,6 +24,9 @@ function listed(text: string): string {
   writeFileSync(join(root, NEVER_PATH), text);
   return root;
 }
+
+const noNoteWarnings = (root: string) =>
+  allIssues(root, loadAll(root)).filter(([, issue]) => issue.message.startsWith("Priya shows in"));
 
 const names = (list: string, body: string) => namesIn(body, nameWords(listed(list), []));
 
@@ -90,7 +94,9 @@ test("a listed word gets no second-mention offer and no check warning", () => {
     note(root, `projects/${n}.md`, n, "- 2026-11-01 · Lunch with Priya soon.");
   assert.equal(peopleToAdd(loadAll(root), root).length, 1);
   assert.equal(peopleAgain(root, "Ask Priya about it.").length, 1);
+  assert.equal(noNoteWarnings(root).length, 1);
   addNeverSubject(root, "Priya");
+  assert.deepEqual(noNoteWarnings(root), []);
   assert.deepEqual(peopleToAdd(loadAll(root), root), []);
   assert.deepEqual(peopleAgain(root, "Ask Priya about it."), []);
 });

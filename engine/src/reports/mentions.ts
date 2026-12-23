@@ -50,7 +50,7 @@ interface Seen {
   text: string;
 }
 
-const wordsOf = (root: string | undefined, notes: Note[]) => nameWords(root, notes.map((n) => n.body));
+const wordsOf = (root: string, notes: Note[]) => nameWords(root, notes.map((n) => n.body));
 
 function collectNames(notes: Note[], words: NameWords): Map<string, Seen> {
   const known = knownNames(notes);
@@ -74,7 +74,7 @@ function worthNote(name: string, text: string, places: number): boolean {
 
 const mention = (name: string, seen: Seen): Mention => ({ name, notes: [...seen.paths].sort() });
 
-export function peopleToAdd(notes: Note[], root?: string): Mention[] {
+export function peopleToAdd(notes: Note[], root: string): Mention[] {
   return [...collectNames(notes, wordsOf(root, notes)).entries()]
     .filter(([name, seen]) => worthNote(name, seen.text, seen.paths.size))
     .map(([name, seen]) => mention(name, seen))
