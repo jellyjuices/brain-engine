@@ -49,7 +49,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Suggest a note while typing `@` or `#`: `MentionSuggestions` with `useMentions()`. A person named in text: `Mention`.
 - Note text: `Markdown`. Subject summary on a note: `SubjectCard`. Fact on a note: `Fact`, `AddFact`.
 - Pull down to refresh: `PullToRefresh`. Sync state line: `SyncStatus`. Bottom tabs: `TabBar`. Padded box: `Panel`. Load a text file: `FilePicker`.
-- To-do line: `TodoRow`. For a `TodoRef` from `makeTodo()`: `TodoRefRow`.
+- To-do line: `TodoRow`. For a `TodoRef` from `makeTodo()`: `TodoRefRow`. For a decision with a date in a to-do list (no circle, no menu): `DecisionRow`.
 - A filed fact or feeling line on a note page: `FiledLineRow`, with a Delete row action. It calls `deleteFiledLine()` in `flows/line-flow.ts`.
 - When a to-do is due: `WhenChip`. Build its label with `whenLabel()` from `lib/notes/when-label.ts`.
 - Add or change a target of a goal, with its rows: `targetSheet()` through `editTarget()` in `flows/target-flow.ts`.

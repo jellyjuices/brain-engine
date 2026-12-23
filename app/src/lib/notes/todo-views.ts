@@ -14,6 +14,7 @@ export const TODO_VIEW_TABS: { id: TodoView; label: string }[] = [
 ];
 
 export interface ViewTodo extends ReadLoop {
+  kind?: "decision";
   ref: string;
 }
 
