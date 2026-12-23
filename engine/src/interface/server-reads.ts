@@ -1,6 +1,5 @@
 import { engineVersion } from "../core/engine.ts";
-import { buildCard, cardScope, matchSubject } from "../reports/card.ts";
-import { cardHistory } from "../reports/card-parts.ts";
+import { buildCard, cardScope, fullHistory, matchSubject } from "../reports/card.ts";
 import { buildChanges } from "../../shared/ask/changes.ts";
 import { SLUG, summary } from "../core/notes.ts";
 import { loadAll, notePaths } from "../core/files.ts";
@@ -55,7 +54,7 @@ export function changesRoute(c: Ctx) {
   const notes = loadAll(c.root);
   const n = notes.find((x) => x.path === path);
   if (!n) throw new HttpError(404, `No note at ${path}.`);
-  return buildChanges(cardHistory(cardScope(c.root, notes, n)));
+  return buildChanges(fullHistory(cardScope(c.root, notes, n)));
 }
 
 export function report(c: Ctx, rawName: string) {

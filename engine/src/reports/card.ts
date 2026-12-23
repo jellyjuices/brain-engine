@@ -1,13 +1,11 @@
-import { summary, titleOf, typeOf, type Note, type Summary } from "../core/notes.ts";
-import type { Priority } from "../../shared/line/index.ts";
-import type { CardLine, CardRelation } from "../../shared/card/index.ts";
-import { cardHistory, cardRelated, cardRelations, cardTodos, nextDated, notArchived, type CardScope } from "./card-parts.ts";
+import { eventDue, summary, titleOf, today, typeOf, type Note, type Summary } from "../core/notes.ts";
+import { cardHistory, cardTodos, nextDated, type CardLine, type CardRelation, type CardTodo } from "../../shared/card/index.ts";
+import { cardNote, cardRelated, cardRelations, namingNotes, notArchived, type CardScope } from "./card-parts.ts";
 
 export const SUBJECT_TYPES = ["Area", "Project", "Person", "Group", "Place", "Thing", "Topic", "Event", "Note", "Lens"];
 const NOT_LINKED = ["Area", "Lens", "Journal", "Capture"];
 
-export interface CardTodo { text: string; path: string; noteTitle: string; due?: string; every?: string; priority?: Priority }
-export type { CardLine, CardRelation };
+export type { CardLine, CardRelation, CardTodo };
 
 export interface Card {
   subject: Summary;
@@ -47,15 +45,18 @@ export function cardScope(root: string, notes: Note[], n: Note): CardScope {
   return { root, n, byPath, linking, close };
 }
 
+export const fullHistory = ({ n, close }: CardScope): CardLine[] => cardHistory(cardNote(n), close.map(cardNote));
+
 export function buildCard(root: string, notes: Note[], n: Note): Card {
   const scope = cardScope(root, notes, n);
-  const todo = cardTodos(scope);
-  const next = nextDated(scope, todo);
+  const own = [n, ...scope.close];
+  const todo = cardTodos(own.map(cardNote), namingNotes(scope).map(cardNote), n.path);
+  const next = nextDated(own.map((x) => ({ path: x.path, title: titleOf(x), due: eventDue(x) })), todo, today());
   const relations = cardRelations(scope);
   const mentions = scope.linking.filter((x) => typeOf(x) === "Lens").map(summary);
   const skip = new Set([n.path, ...relations.map((r) => r.path), ...mentions.map((m) => m.path)]);
   const related = cardRelated(scope, skip);
-  return { subject: summary(n), todo, ...(next && { next }), history: cardHistory(scope).slice(0, 3), relations, related, mentions };
+  return { subject: summary(n), todo, ...(next && { next }), history: fullHistory(scope).slice(0, 3), relations, related, mentions };
 }
 
 export function cardLines(c: Card): string[] {
