@@ -1,10 +1,16 @@
-.check {
+.field {
+  display: contents;
+}
+
+.check,
+.field :global(.goose-Checkbox-box) {
   z-index: 1;
   display: grid;
   place-items: center;
   flex: none;
   width: 1.5rem;
   height: 1.5rem;
+  min-height: 0;
   padding: 0;
   border: 0.125rem solid var(--border-strong);
   background: transparent;
@@ -16,24 +22,28 @@
     scale var(--motion-fast) var(--motion-easing);
 }
 
-.round {
+.round,
+.round :global(.goose-Checkbox-box) {
   border-radius: var(--radius-full);
 }
 
-.square {
+.square,
+.square :global(.goose-Checkbox-box) {
   border-radius: var(--radius-sm);
 }
 
-.check[data-state="checked"] {
+.check[data-state="checked"],
+.field :global(.goose-Checkbox-box[data-checked]) {
   border-color: var(--status-done);
   background: var(--status-done);
 }
 
-button.check:active:not(:disabled) {
+.field :global(.goose-Checkbox-box):active:not([data-disabled]) {
   scale: 0.9;
 }
 
-.mark {
+.mark,
+.field :global(.goose-Checkbox-indicator) {
   display: grid;
   place-items: center;
   width: var(--font-size-body-xs);
@@ -41,12 +51,14 @@ button.check:active:not(:disabled) {
   animation: pop var(--motion-pop) var(--motion-easing) 1;
 }
 
-.mark svg {
+.mark svg,
+.field :global(.goose-Checkbox-indicator) svg {
   width: 100%;
   height: 100%;
 }
 
-.isDisabled {
+.isDisabled,
+.isDisabled :global(.goose-Checkbox-box) {
   border-style: dashed;
   border-color: var(--text-disabled);
   background: var(--background-disabled);
@@ -66,17 +78,18 @@ button.check:active:not(:disabled) {
 }
 
 @media (hover: hover) {
-  button.check:hover:not(:disabled) {
+  .field :global(.goose-Checkbox-box):hover:not([data-disabled]) {
     border-color: var(--status-done);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button.check:active:not(:disabled) {
+  .field :global(.goose-Checkbox-box):active:not([data-disabled]) {
     scale: 1;
   }
 
-  .mark {
+  .mark,
+  .field :global(.goose-Checkbox-indicator) {
     animation: none;
   }
 }

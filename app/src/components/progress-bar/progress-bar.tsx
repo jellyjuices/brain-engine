@@ -1,6 +1,6 @@
-import styles from "./progress-bar.module.css";
-import { Progress } from "radix-ui";
+import { Progress } from "goose-ds";
 import { percentOf } from "@/lib/design/percent.ts";
+import styles from "./progress-bar.module.css";
 
 export type ProgressBarProps = {
   label: string;
@@ -11,13 +11,11 @@ export type ProgressBarProps = {
 export const ProgressBar = ({ label, done, total }: ProgressBarProps) => {
   const percent = percentOf(done, total);
   return (
-    <Progress.Root
-      className={styles.track}
+    <Progress
+      className={styles.progress}
       value={percent}
       aria-label={label}
-      getValueLabel={(value) => `${value}%`}
-    >
-      <Progress.Indicator className={styles.fillBar} style={{ width: `${percent}%` }} />
-    </Progress.Root>
+      aria-valuetext={`${percent}%`}
+    />
   );
 };

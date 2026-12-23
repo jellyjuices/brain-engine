@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
-import { CircleNotchIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { Button as GooseButton, type ButtonProps as GooseButtonProps } from "goose-ds";
+import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { Icon } from "@/components/icon/icon.tsx";
 import styles from "./button.module.css";
 
@@ -30,7 +31,7 @@ type AsLink = Look &
 export type ButtonProps = AsButton | AsLink;
 
 export function Button(props: ButtonProps) {
-  const { variant = "primary", size = "md", block, icon, children, className } = props;
+  const { variant = "primary", size = "md", block, icon, children, className, ...rest } = props;
   const classes = clsx(
     styles.button,
     styles[variant],
@@ -40,44 +41,15 @@ export function Button(props: ButtonProps) {
     props.busy && styles.busy,
     className,
   );
-  if (props.href !== undefined) {
-    const {
-      variant: _v,
-      size: _s,
-      block: _b,
-      icon: _i,
-      className: _c,
-      children: _ch,
-      ...link
-    } = props;
-    return (
-      <a {...link} className={classes}>
-        {icon && <Icon icon={icon} />}
-        {children}
-      </a>
-    );
-  }
-  const {
-    variant: _v,
-    size: _s,
-    block: _b,
-    icon: _i,
-    className: _c,
-    children: _ch,
-    busy,
-    type = "button",
-    ...rest
-  } = props;
   return (
-    <button
-      type={type}
-      {...rest}
+    <GooseButton
+      {...(rest as GooseButtonProps)}
+      variant={variant === "outlined" ? "outline" : variant}
+      size={size}
       className={classes}
-      disabled={rest.disabled || busy}
-      aria-busy={busy || undefined}
+      startIcon={icon ? <Icon icon={icon} /> : undefined}
     >
-      {(busy || icon) && <Icon icon={busy || !icon ? CircleNotchIcon : icon} />}
       {children}
-    </button>
+    </GooseButton>
   );
 }

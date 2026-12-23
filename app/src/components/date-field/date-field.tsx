@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { Popover } from "radix-ui";
+import { DatePicker } from "goose-ds";
 import { CalendarBlankIcon } from "@phosphor-icons/react";
-import { Calendar } from "@/components/calendar/calendar.tsx";
-import { longDate, todayIso } from "@/lib/notes/model.ts";
+import { CALENDAR_LABELS, FIRST_YEAR_DAY } from "@/components/calendar/calendar-parts.tsx";
+import calendar from "@/components/calendar/calendar.module.css";
+import { longDate } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
 import styles from "./date-field.module.css";
 
@@ -17,6 +17,14 @@ export type DateFieldProps = {
   yearSteps?: boolean;
 };
 
+const CLASS_NAMES = {
+  popup: styles.popover,
+  trigger: styles.control,
+  value: styles.value,
+  icon: styles.icon,
+  calendar: calendar.calendar,
+};
+
 export function DateField({
   label,
   value,
@@ -27,37 +35,26 @@ export function DateField({
   max,
   yearSteps,
 }: DateFieldProps) {
-  const [open, setOpen] = useState(false);
   const shown = value ? longDate(value) : placeholder;
   return (
     <div className={styles.dateField}>
       <span className={styles.label}>{label}</span>
-      <Popover.Root open={open} onOpenChange={setOpen}>
-        <Popover.Trigger
-          className={styles.trigger}
-          disabled={disabled}
-          aria-label={`${label}: ${shown}`}
-        >
-          <CalendarBlankIcon aria-hidden className={styles.icon} />
-          <span className={value ? undefined : styles.placeholder}>{shown}</span>
-        </Popover.Trigger>
-        <Popover.Portal>
-          <Popover.Content className={styles.popover} sideOffset={6} align="start">
-            <Calendar
-              today={todayIso()}
-              value={value}
-              min={min}
-              max={max}
-              yearSteps={yearSteps}
-              autoFocus
-              onPick={(iso) => {
-                onChange(iso);
-                setOpen(false);
-              }}
-            />
-          </Popover.Content>
-        </Popover.Portal>
-      </Popover.Root>
+      <DatePicker
+        className={styles.trigger}
+        classNames={CLASS_NAMES}
+        {...CALENDAR_LABELS}
+        label={`${label}: ${shown}`}
+        sheetTitle={label}
+        value={value ?? null}
+        onValueChange={(next) => next && onChange(next)}
+        placeholder={placeholder}
+        formatValue={longDate}
+        icon={<CalendarBlankIcon aria-hidden />}
+        disabled={disabled}
+        min={min ?? (yearSteps ? FIRST_YEAR_DAY : undefined)}
+        max={max}
+        weekStartsOn={0}
+      />
     </div>
   );
 }

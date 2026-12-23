@@ -6,7 +6,7 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 
 | Track                                        | Goal                                                                                                                            | Open steps           | State                                                                                              |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------- |
-| [GO: Goals](roadmap/goals.md)                | A goal keeps the why in view, remembers what the owner hit, and holds related work                                              | none                 | GO1 to GO19 are on `main`. Waits on Q, then feedback on the screens                                |
+| [GO: Goals](roadmap/goals.md)                | A goal keeps the why in view, remembers what the owner hit, and holds related work                                              | none                 | GO1 to GO19 are on `main`. Waits for feedback on the screens                                       |
 | [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P5, P22, P23, P24    | P5 waits on E, P22 on D. P23 ready. P24 is on `staging`, reviewed                                  |
 | [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5, S6b, S7          | S6b and S7 are on `staging`. S5 waits on F                                                         |
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4, T5               | T5 is on `staging`. T4 waits on C                                                                  |
@@ -47,7 +47,6 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 | H   | Say go for a test Worker and a Workers VPC service on your Cloudflare account. Nothing live changes                                                                                                   | W1         |
 | O   | After W4: run the new setup and deploy, check the app and voice from outside, then delete the home server's public DNS name                                                                           | W done     |
 | R   | Make the first two releases with `ops/release.sh`, and say which spare machine can test an update                                                                                                     | UP7        |
-| Q   | Ready now: run `brain migrate goals --write` before you open the new app. You read the list of changes on 2026-12-23                                                                                  | GO done    |
 
 ## V2
 

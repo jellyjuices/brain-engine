@@ -1,4 +1,6 @@
 import type { Preview } from "@storybook/react-vite";
+import "goose-ds/styles.css";
+import "../src/styles/goose-theme.css";
 import "../src/styles/global.css";
 
 const preview: Preview = {

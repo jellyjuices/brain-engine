@@ -1,11 +1,20 @@
 .chip {
   display: inline-flex;
   align-items: center;
+  min-block-size: 0;
   border-radius: var(--radius-full);
+  font-family: inherit;
   font-size: var(--font-size-body-sm);
   font-weight: 500;
   line-height: var(--font-leading-snug);
   white-space: nowrap;
+}
+
+.text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  overflow: visible;
 }
 
 .slot {

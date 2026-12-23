@@ -1,3 +1,4 @@
+import { Switch as GooseSwitch } from "goose-ds";
 import styles from "./switch.module.css";
 
 export function Switch({
@@ -10,13 +11,12 @@ export function Switch({
   onToggle: () => void;
 }) {
   return (
-    <button
+    <GooseSwitch
       className={styles.switch}
-      type="button"
-      role="switch"
-      aria-checked={on}
+      classNames={{ control: styles.track, thumb: styles.thumb }}
+      checked={on}
       aria-labelledby={labelledBy}
-      onClick={onToggle}
+      onCheckedChange={() => onToggle()}
     />
   );
 }

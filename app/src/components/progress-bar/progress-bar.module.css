@@ -1,4 +1,4 @@
-.track {
+.progress :global(.goose-Progress-track) {
   position: relative;
   overflow: hidden;
   height: 0.5rem;
@@ -6,7 +6,7 @@
   background: color-mix(in oklch, var(--text-primary) 10%, transparent);
 }
 
-.fillBar {
+.progress :global(.goose-Progress-indicator) {
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--progress-fill-start), var(--progress-fill-end));
