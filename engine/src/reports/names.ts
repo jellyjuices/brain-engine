@@ -1,3 +1,4 @@
+import { wordKey, neverSubjects } from "../intake/never-subjects.ts";
 import { COMMON, FIRST_NAMES, PLACE_WORDS, STOP } from "./name-words.ts";
 
 export function plainText(body: string): string {
@@ -10,10 +11,19 @@ export function plainText(body: string): string {
     .replace(/[*_]{1,3}/g, "");
 }
 
-export function lowerWords(bodies: string[]): Set<string> {
-  const out = new Set<string>();
-  for (const body of bodies) for (const m of plainText(body).matchAll(/\b[a-z]{3,}\b/g)) out.add(m[0]);
-  return out;
+const WORD_START = "(?<![\\p{L}\\p{M}\\p{N}_])";
+const WORD_END = "(?![\\p{L}\\p{M}\\p{N}_])";
+const LOWER_WORD = new RegExp(`${WORD_START}\\p{Ll}[\\p{Ll}\\p{M}]{2,}${WORD_END}`, "gu");
+
+export interface NameWords {
+  lower: Set<string>;
+  never: Set<string>;
+}
+
+export function nameWords(root: string | undefined, bodies: string[]): NameWords {
+  const lower = new Set<string>();
+  for (const body of bodies) for (const m of plainText(body).matchAll(LOWER_WORD)) lower.add(m[0]);
+  return { lower, never: root ? neverSubjects(root) : new Set() };
 }
 
 const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -42,12 +52,16 @@ function nameFrom(line: string, match: RegExpMatchArray, lower: Set<string>): st
   return weak ? undefined : words.join(" ");
 }
 
-const NAME = /\b(?:(?:St|Mt|Dr|Mr|Mrs|Ms)\. )?[A-Z][a-z]+(?:['’]s)?(?: [A-Z][a-z]+(?:['’]s)?){0,2}\b/g;
+const CAPITALISED = "\\p{Lu}[\\p{Ll}\\p{M}]+(?:['’]s)?";
+const NAME = new RegExp(`${WORD_START}(?:(?:St|Mt|Dr|Mr|Mrs|Ms)\\. )?${CAPITALISED}(?: ${CAPITALISED}){0,2}${WORD_END}`, "gu");
 
-export function namesIn(body: string, lower: Set<string> = new Set()): string[] {
+const isListed = (name: string, never: Set<string>) => never.has(wordKey(name)) || never.has(wordKey(name.replace(POSSESSIVE, "")));
+
+export function namesIn(body: string, words: NameWords): string[] {
   return plainText(body)
     .split("\n")
-    .flatMap((line) => (/^\s*#/.test(line) ? [] : [...line.matchAll(NAME)].flatMap((m) => nameFrom(line, m, lower) ?? [])));
+    .flatMap((line) => (/^\s*#/.test(line) ? [] : [...line.matchAll(NAME)].flatMap((m) => nameFrom(line, m, words.lower) ?? [])))
+    .filter((name) => !isListed(name, words.never));
 }
 
 export function withoutSplitTails(names: string[]): string[] {
@@ -61,18 +75,18 @@ const TIES =
   "friend|partner|boyfriend|girlfriend|husband|wife|ex|fiancée?|brother|sister|sibling|mom|mum|mother|dad|father|son|daughter|cousin|aunt|uncle|grandma|grandpa|grandmother|grandfather|niece|nephew|roommate|neighbou?r|boss|manager|mentor|coach|therapist|doctor|dentist|teacher|co-?founder|colleague|co-?worker|landlord";
 
 function says(text: string, pattern: string, name: string): boolean {
-  return [...text.matchAll(new RegExp(pattern, "gi"))].some((m) => m[1] === name);
+  return [...text.matchAll(new RegExp(pattern, "giu"))].some((m) => m[1] === name);
 }
 
 export function hasTie(name: string, text: string): boolean {
-  const n = `(${reEsc(name)})\\b`;
-  const tie = `my (?:[\\w-]+ ){0,2}(?:${TIES})`;
-  return says(text, `\\b${tie},? ${n}`, name) || says(text, `\\b${n}(?:,| is| was) ${tie}\\b`, name);
+  const n = `(${reEsc(name)})${WORD_END}`;
+  const tie = `my (?:[\\p{L}\\p{M}\\p{N}_-]+ ){0,2}(?:${TIES})`;
+  return says(text, `${WORD_START}${tie},? ${n}`, name) || says(text, `${WORD_START}${n}(?:,| is| was) ${tie}${WORD_END}`, name);
 }
 
 function hasCue(name: string, text: string): boolean {
-  const n = `(${reEsc(name)})\\b`;
-  return says(text, `\\b(?:${CUE_BEFORE}) ${n}`, name) || says(text, `\\b${n} (?:${CUE_AFTER})\\b`, name);
+  const n = `(${reEsc(name)})${WORD_END}`;
+  return says(text, `${WORD_START}(?:${CUE_BEFORE}) ${n}`, name) || says(text, `${WORD_START}${n} (?:${CUE_AFTER})${WORD_END}`, name);
 }
 
 export function isPerson(name: string, text: string): boolean {

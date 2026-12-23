@@ -2,11 +2,12 @@ import { existsSync, readFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { writeAtomic } from "../src/core/files.ts";
 import { changeFiles } from "../src/core/log.ts";
+import { NEVER_PATH } from "../src/intake/never-subjects.ts";
 import { OLD_SETTINGS_PATH, readOldSettings, readSettings, SETTINGS_PATH, writeSettings } from "../src/intake/settings.ts";
 import { sayResult } from "./report.ts";
 
 const IGNORE = ".gitignore";
-const KEEP_IN_GIT = `!${SETTINGS_PATH}`;
+const KEEP_IN_GIT = [`!${SETTINGS_PATH}`, `!${NEVER_PATH}`];
 const AGENT_FILES = [
   ".claude/rules/lenses.md",
   ".claude/skills/intake/SKILL.md",
@@ -34,9 +35,11 @@ function ignoreEdit(root: string): Edit | undefined {
   const full = join(root, IGNORE);
   if (!existsSync(full)) return;
   const text = readFileSync(full, "utf8");
-  if (text.split("\n").some((line) => line.trim() === KEEP_IN_GIT)) return;
-  const next = `${text}${text && !text.endsWith("\n") ? "\n" : ""}${KEEP_IN_GIT}\n`;
-  return { path: IGNORE, what: `gets the line ${KEEP_IN_GIT}, so the history keeps the settings`, paths: [IGNORE], apply: () => writeAtomic(full, next) };
+  const lines = text.split("\n").map((line) => line.trim());
+  const missing = KEEP_IN_GIT.filter((line) => !lines.includes(line));
+  if (!missing.length) return;
+  const next = `${text}${text && !text.endsWith("\n") ? "\n" : ""}${missing.join("\n")}\n`;
+  return { path: IGNORE, what: `gets ${missing.join(" and ")}, so the history keeps those files`, paths: [IGNORE], apply: () => writeAtomic(full, next) };
 }
 
 function settingsEdit(root: string): Edit | SettingsChange | undefined {

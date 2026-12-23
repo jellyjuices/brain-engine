@@ -10,7 +10,7 @@ import { redact } from "../intake/redact.ts";
 import { intakeStatus, intakeStatusMarkdown } from "../intake/intake-status.ts";
 import { type OpenQuestion, sessionQuestions } from "../intake/open-questions.ts";
 import { addSubjectFact, setRole } from "../intake/subjects.ts";
-import { saveSubject } from "../intake/subject-save.ts";
+import { saveSubject, type SubjectResult } from "../intake/subject-save.ts";
 import { fileIntakeTodo } from "../intake/intake-todo.ts";
 import { endSummary } from "../intake/intake-end.ts";
 import { stageText, validStages } from "../intake/intake-resume.ts";
@@ -34,11 +34,13 @@ function subject(c: CliContext): number {
     fact: flags.fact?.[0],
     description: flags.description,
   });
-  report(
-    result,
-    result.skipped ? `Skipped ${name}. Nothing written.` : `${pc.green("Added")} ${result.path}`,
-  );
+  report(result, subjectReply(name, result));
   return 0;
+}
+
+function subjectReply(name: string, result: SubjectResult): string {
+  if (result.never) return `${name} is not a subject. The brain does not ask about it again.`;
+  return result.skipped ? `Skipped ${name}. Nothing written.` : `${pc.green("Added")} ${result.path}`;
 }
 
 function fact(c: CliContext): number {

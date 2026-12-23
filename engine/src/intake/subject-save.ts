@@ -6,6 +6,7 @@ import { type Note, nowStamp, titleOf, typeOf } from "../core/notes.ts";
 import { loadAll, readNote, writeNote } from "../core/files.ts";
 import { findNote } from "../reports/find.ts";
 import { change } from "../todos/undo.ts";
+import { addNeverSubject } from "./never-subjects.ts";
 import { HEADING_OF, label, record, rel, SUBJECT_KINDS } from "./subjects.ts";
 
 export interface SubjectInput {
@@ -22,7 +23,10 @@ export interface SubjectResult {
   skipped: boolean;
   path?: string;
   lines: string[];
+  never?: string;
 }
+
+const NOT_A_SUBJECT = "none";
 
 interface Made {
   root: string;
@@ -97,11 +101,18 @@ function writeRelations(m: Made, about?: Note) {
 
 const skippedAll = (input: SubjectInput, role?: string, fact?: string) => !role && !fact && !trimmed(input.description) && !input.about;
 
+function notASubject(root: string, name: string, bare: boolean): SubjectResult {
+  if (!bare) throw new Error(`--type ${NOT_A_SUBJECT} takes the word only.`);
+  addNeverSubject(root, name);
+  return { skipped: false, never: name, lines: [] };
+}
+
 export function saveSubject(root: string, input: SubjectInput): SubjectResult {
   const name = input.name.trim();
   const role = trimmed(input.role);
   const fact = trimmed(input.fact);
   if (!name) throw new Error("Give the name.");
+  if (input.type?.toLowerCase() === NOT_A_SUBJECT) return notASubject(root, name, skippedAll(input, role, fact));
   if (skippedAll(input, role, fact)) return { skipped: true, lines: [] };
   const type = kindOf(input.type);
   const notes = loadAll(root);
