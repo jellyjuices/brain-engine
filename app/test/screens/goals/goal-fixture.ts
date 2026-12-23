@@ -13,7 +13,9 @@ export const SAMPLE_GOAL: GoalView = {
   why: "Feel strong on hikes.",
   areas: ["health"],
   hash: "5d41402abc4b2a76b9719d911017c592a1c5b7d4d6f0e8f3b2c1a9e8d7c6b5a4",
-  statuses: ["active", "later", "done"],
+  statuses: ["active", "paused", "done", "archived"],
+  state: "active",
+  backToday: false,
   recent: 2,
   next: {
     text: "Book a sample visit",

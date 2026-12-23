@@ -76,7 +76,7 @@ export const ROUTES: Route[] = [
   r("POST", "/api/file-names", "fix_file_names", "Give each note the file name of its title and fix every link to it.", "Use in a clean-up. Dry run first.", fileNamesRoute),
   r("POST", "/api/goal-order", "order_goals", "Set the order of goals that share one parent.", "Use to sort goals or subgoals.", goalOrderRoute, HIDDEN),
   r("POST", "/api/goal-ties", "link_goals", "Link two goals: related, blockedBy or blocking. none removes the link.", "Use when one goal waits on another.", goalTiesRoute, HIDDEN),
-  r("POST", "/api/goal-fields", "edit_goal", "Change a goal's name, about, why, when, status, life areas or notes.", "Use to edit a goal's fields.", editGoalRoute, HIDDEN),
+  r("POST", "/api/goal-fields", "edit_goal", "Change a goal's name, about, why, when, status, life areas or notes.", "Use to edit, pause, finish or archive a goal. A pause needs back, a date.", editGoalRoute, HIDDEN),
   r("GET", "/api/decisions/", "decision", "One decision: status, decide-by to-do, goals and what was decided.", "Use with a decision slug or path.", decisionRoute, { prefix: true }),
   r("POST", "/api/sort", "sort", "Sort a capture or journal note into subjects. A capture is deleted; a journal stays whole.", "Use on an item from unsorted.", sortRoute),
   r("GET", "/api/unsorted", "unsorted", "How many captures and journal notes wait, and which.", "Use before you sort.", unsortedRoute),

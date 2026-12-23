@@ -31,18 +31,18 @@ async function api(t: TestContext) {
 test("GET /api/goals/<path> carries the hash of the file", async (t) => {
   const { a, baseOf } = await api(t);
   const first = await baseOf();
-  await a.call("POST", "/api/goal-fields", { path: RUN, base: first, status: "later" });
+  await a.call("POST", "/api/goal-fields", { path: RUN, base: first, status: "archived" });
   assert.deepEqual([first.length, (await baseOf()) === first], [64, false]);
 });
 
 test("POST /api/goal-fields changes the named fields only and gives an undo id", async (t) => {
   const { read, edit } = await api(t);
-  const res = await edit({ title: " Run very far ", status: "later", when: "next year", description: "Run a marathon." });
+  const res = await edit({ title: " Run very far ", status: "archived", when: "next year", description: "Run a marathon." });
   assert.deepEqual([res.status, res.data.changed], [200, ["title", "description", "when", "status"]]);
   assert.match(res.data.undo_id, /^[0-9a-f]{8}$/);
   const text = read(RUN);
   assert.match(text, /title: Run very far\n/);
-  assert.match(text, /status: later\n/);
+  assert.match(text, /status: archived\n/);
   assert.match(text, /when: next year\n/);
   assert.match(text, /# Targets\n\n- \[ \] Run 10 km\n/);
 });
@@ -95,6 +95,16 @@ test("areas are saved as a list, and the goal page shows when", async (t) => {
   assert.deepEqual([goal.data.areas, goal.data.when], [["health", "work"], "this year"]);
 });
 
+test("a goal may leave its life areas empty, also an older goal with one area", async (t) => {
+  const { a, read, edit } = await api(t);
+  const res = await edit({ areas: [] });
+  assert.deepEqual([res.status, res.data.check], [200, undefined]);
+  assert.doesNotMatch(read(RUN), /areas/);
+  writeFileSync(join(a.root, RUN), read(RUN).replace("status: active", "status: active\narea: health"));
+  await edit({ areas: [] });
+  assert.doesNotMatch(read(RUN), /area/);
+});
+
 test("undo with the edit's id puts every field back", async (t) => {
   const { a, read, edit } = await api(t);
   const before = read(RUN);
@@ -114,7 +124,7 @@ test("a write that changes nothing says so, gives no undo id and logs nothing", 
 test("a stale base is 409 and changes nothing", async (t) => {
   const { a, read, baseOf } = await api(t);
   const stale = await baseOf();
-  await a.call("POST", "/api/goal-fields", { path: RUN, base: stale, status: "later" });
+  await a.call("POST", "/api/goal-fields", { path: RUN, base: stale, status: "archived" });
   const after = read(RUN);
   const res = await a.call("POST", "/api/goal-fields", { path: RUN, base: stale, status: "done" });
   assert.deepEqual([res.status, res.data.error, read(RUN)], [409, "This goal changed since you read it.", after]);
@@ -124,7 +134,7 @@ const bad = [
   { name: "no fields", body: {}, status: 400, error: "Say which field to change." },
   { name: "an empty title", body: { title: "  " }, status: 400, error: "A goal needs a name." },
   { name: "a status that is not allowed", body: { status: "dreaming" }, status: 400, error: `"dreaming" is not a goal status.` },
-  { name: "no life areas", body: { areas: [] }, status: 400, error: "A goal needs at least one life area." },
+  { name: "the old status later", body: { status: "later" }, status: 400, error: `"later" is not a goal status.` },
   { name: "a life area that is not there", body: { areas: ["nowhere"] }, status: 400, error: `No life area "nowhere".` },
   { name: "a field that is not text", body: { why: 5 }, status: 400, error: `"why" must be text.` },
   { name: "notes with a line that starts a section", body: { notes: "Fine.\n# Targets\n- [ ] Sneaky" }, status: 400, error: `The notes cannot have a line that starts with "# ". Use "## " instead.` },
@@ -143,7 +153,7 @@ for (const c of bad) {
 test("POST /api/goal-fields without a base is 400", async (t) => {
   const { a, read } = await api(t);
   const before = read(RUN);
-  const res = await a.call("POST", "/api/goal-fields", { path: RUN, status: "later" });
+  const res = await a.call("POST", "/api/goal-fields", { path: RUN, status: "archived" });
   assert.deepEqual([res.status, res.data.error, read(RUN)], [400, `Missing "base".`, before]);
 });
 

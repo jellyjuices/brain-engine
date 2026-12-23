@@ -10,6 +10,7 @@ import { ref } from "../todos/day-list.ts";
 import { byGoalOrder } from "../todos/goal-order.ts";
 import { goalTies } from "../todos/goal-ties.ts";
 import { isGoal } from "../core/goal-note.ts";
+import { goalStops } from "../core/goal-state.ts";
 
 const RECENT_DAYS = 30;
 
@@ -136,6 +137,7 @@ function summaryOf(s: Scope, n: Note, p: Progress): GoalSummary {
   const next = nextOf(p.own.targets, p.own.toward) ?? nextOf(p.targets, p.toward);
   return {
     ...goalRef(n, p.parts),
+    ...goalStops(n),
     recent: p.wins.filter((w) => w.date && w.date >= since).length,
     ...(next && { next }),
     subgoals: p.parts.slice(1).map((sub) => goalRef(sub.note, [sub])),
@@ -157,7 +159,6 @@ export function goalView(notes: Note[], path: string): GoalView | undefined {
     description: descOf(n),
     why: str(n.meta.why) ?? sectionText(n, "# Why"),
     ...(parent && { parent: `goals/${parent}.md` }),
-    ...(str(n.meta.when) && { when: str(n.meta.when) }),
     ties,
     targets: p.targets,
     toward: p.toward,

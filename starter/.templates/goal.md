@@ -5,7 +5,7 @@ description: ""
 why: ""
 when: ""
 status: active
-areas: [general]
+areas: []
 tags: []
 ---
 

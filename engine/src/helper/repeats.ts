@@ -1,7 +1,7 @@
 import { SEP } from "../../shared/line/index.ts";
 import type { Note } from "../core/notes.ts";
 import type { GroupItem } from "../interface/api-types-jobs.ts";
-import { openGoalTitles, openTodoTexts } from "./goal-lookup.ts";
+import { goalTitlesNotDone, openTodoTexts } from "./goal-lookup.ts";
 import { listJobs } from "./store.ts";
 
 type Match = "same" | "near" | "like";
@@ -109,5 +109,5 @@ export function withoutRepeats(root: string, jobId: string, notes: readonly Note
     if (!lines.has(into)) lines.set(into, linesOf(byPath.get(into)?.body ?? ""));
     return lines.get(into)!;
   };
-  return siftItems(items, stored, pendingTexts(root, jobId), { todos: openTodoTexts(notes), goals: openGoalTitles(notes) });
+  return siftItems(items, stored, pendingTexts(root, jobId), { todos: openTodoTexts(notes), goals: goalTitlesNotDone(notes) });
 }

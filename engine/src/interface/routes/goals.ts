@@ -1,5 +1,5 @@
 import { loadAll } from "../../core/files.ts";
-import { loadSchema } from "../../core/schema.ts";
+import { GOAL_STATES } from "../../../shared/todos/index.ts";
 import { decisionView } from "../../reports/decisions.ts";
 import { goalList, goalView } from "../../reports/goals.ts";
 import { editGoal, type GoalFields } from "../../todos/goal-fields.ts";
@@ -29,7 +29,7 @@ export function goalsRoute(c: Ctx): GoalsResponse {
 export function goalRoute(c: Ctx, rest: string): GoalResponse {
   const view = goalView(loadAll(c.root), pathOf(rest, "goals"));
   if (!view) throw new HttpError(404, `No goal at ${rest}.`);
-  return { ...view, hash: hash(fileText(c.root, view.path)), statuses: loadSchema(c.root).goalStatus };
+  return { ...view, hash: hash(fileText(c.root, view.path)), statuses: [...GOAL_STATES] };
 }
 
 export function noteGoalsRoute(c: Ctx): NoteGoalsResponse {
@@ -54,7 +54,7 @@ export function editGoalRoute(c: Ctx) {
   const path = goalPath(c.root, c.body.path, "path");
   const base = text(c.body.base, "base")!;
   const fields: GoalFields = {};
-  for (const key of ["title", "description", "why", "when", "status", "notes"] as const) {
+  for (const key of ["title", "description", "why", "when", "status", "back", "notes"] as const) {
     const v = c.body[key];
     if (v === undefined) continue;
     if (typeof v !== "string") throw new HttpError(400, `"${key}" must be text.`);

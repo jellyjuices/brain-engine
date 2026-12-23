@@ -42,15 +42,20 @@ test("Goal and Decision status, dates and sections are checked", () => {
   assert.match(decision, /missing section `# Options`/);
 });
 
-test("areas must list at least 1 area where required", () => {
+test("a decision must list at least 1 area, and a goal can have none", () => {
   const root = makeBrain();
   goal(root, "none", "areas: []");
   goal(root, "missing", "tags: []");
+  const front = "type: Decision\ndescription: A sample choice.\nstatus: open";
+  write(root, "decisions/none.md", `${front}\ntitle: None?\nareas: []`, DECISION_BODY);
+  write(root, "decisions/missing.md", `${front}\ntitle: Missing?`, DECISION_BODY);
   goal(root, "four", "areas: [home, money, health, career]");
   goal(root, "six", "areas: [home, money, health, career, fitness, general]");
   goal(root, "ghost", "areas: [not-an-area]");
-  assert.match(messages(root, "goals/none.md"), /must list at least 1 area/);
-  assert.match(messages(root, "goals/missing.md"), /must list at least 1 area/);
+  assert.match(messages(root, "decisions/none.md"), /must list at least 1 area/);
+  assert.match(messages(root, "decisions/missing.md"), /must list at least 1 area/);
+  assert.equal(messages(root, "goals/none.md"), "");
+  assert.equal(messages(root, "goals/missing.md"), "");
   assert.equal(messages(root, "goals/four.md"), "");
   assert.equal(messages(root, "goals/six.md"), "");
   assert.match(messages(root, "goals/ghost.md"), /area `not-an-area` has no note in areas\//);

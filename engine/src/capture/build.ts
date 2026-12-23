@@ -6,7 +6,8 @@ import { nextAreaColor } from "../core/area-colors.ts";
 import { readNote } from "../core/files.ts";
 import { headingForType } from "../core/relations.ts";
 import { loadSchema } from "../core/schema.ts";
-import { parentSlug, statusesFor } from "../core/schema-kinds.ts";
+import { withGoalStatus } from "../core/goal-state.ts";
+import { parentSlug, statusChoices } from "../core/schema-kinds.ts";
 import { type Alongside, draftNote, writeDraft } from "./actions.ts";
 import { whenFrom } from "./file.ts";
 
@@ -41,20 +42,27 @@ const DATE_FIELDS = ["date", "decide_by", "birthday", "renews"];
 const isDay = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 const clean = (v: string | undefined) => v?.replace(/[·\n]/g, " ").trim() || undefined;
 
+function statusMeta(meta: Meta, type: string, root: string): Meta {
+  if (meta.status === undefined) return meta;
+  const status = String(meta.status);
+  const choices = statusChoices(type, loadSchema(root));
+  if (!choices.includes(status)) throw new Error(`"status" must be one of: ${choices.join(", ")}.`);
+  return type === "Goal" ? withGoalStatus(meta, status) : meta;
+}
+
 function fieldMeta(fields: BuildSpec["fields"], type: string, root: string): Meta {
   const out: Meta = {};
   for (const [key, value] of Object.entries(fields ?? {})) {
     if (!FIELD_NAMES.includes(key)) throw new Error(`"fields" cannot set ${key}. Use one of: ${FIELD_NAMES.join(", ")}.`);
     if (DATE_FIELDS.includes(key) && value !== "" && !(typeof value === "string" && isDay(value))) throw new Error(`"${key}" must look like 2026-11-20.`);
-    if (key === "status" && !statusesFor(type, loadSchema(root)).includes(String(value))) throw new Error(`"status" must be one of: ${statusesFor(type, loadSchema(root)).join(", ")}.`);
     out[key] = value;
   }
-  return out;
+  return statusMeta(out, type, root);
 }
 
-function areaMeta(root: string, areas: string[] | undefined): Meta {
+function areaMeta(root: string, type: string, areas: string[] | undefined): Meta {
   if (!areas) return {};
-  if (!areas.length) throw new Error(`"areas" needs at least one area.`);
+  if (!areas.length && type !== "Goal") throw new Error(`"areas" needs at least one area.`);
   for (const a of areas) if (!SLUG.test(a) || !existsSync(join(root, "areas", `${a}.md`))) throw new Error(`No area "${a}". Areas are notes in areas/.`);
   return { areas: [...new Set(areas)] };
 }
@@ -103,7 +111,7 @@ function todoPatch(t: TodoInput, rel: string, root: string): TodoPatch & { text:
 export function buildNote(root: string, spec: BuildSpec): Note {
   const fields = fieldMeta(spec.fields, spec.type, root);
   const color = spec.type === "Area" ? nextAreaColor(root) : undefined;
-  const extra: Meta = { ...(color && { color }), ...fields, ...areaMeta(root, spec.areas), ...parentMeta(root, spec.type, spec.parent), description: spec.description ?? "", ...spec.extra };
+  const extra: Meta = { ...(color && { color }), ...fields, ...areaMeta(root, spec.type, spec.areas), ...parentMeta(root, spec.type, spec.parent), description: spec.description ?? "", ...spec.extra };
   const draft = draftNote(root, spec.type, spec.title, extra);
   if (spec.areas) delete draft.meta.area;
   let body = draft.body;
