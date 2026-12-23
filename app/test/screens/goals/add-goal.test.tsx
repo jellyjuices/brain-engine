@@ -80,6 +80,17 @@ describe("Add a goal", () => {
     ]);
   });
 
+  it("with the name of a goal that is there opens that goal and says so, with no Undo", async () => {
+    const path = "goals/speak-spanish.md";
+    serveNewGoal(() => reply(200, { path, created: false, undo_id: "4f1c9a2e" }));
+    await addSpanish();
+    await waitFor(() => expect(location.pathname).toBe(`/goal/${path}`));
+    await waitFor(() => expect(toastSnapshot()).not.toEqual([]));
+    expect(toastSnapshot().map(({ message, actions }) => [message, actions])).toEqual([
+      ["You already have this goal", []],
+    ]);
+  });
+
   it("waits on this device when offline, and stays on Goals", async () => {
     serveNewGoal(() => {
       throw new TypeError("offline");

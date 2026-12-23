@@ -82,6 +82,7 @@ export const goals = {
   whySheet: { title: "Write the why", button: "Save why" },
   todoSheet: { title: "Add a to-do", label: "To-do", button: "Add to-do" },
   addSheet: { title: "Add a goal", label: "Goal", button: "Add goal" },
+  haveGoal: "You already have this goal",
   nextForEach: "Next to-do for each goal",
   showMore: (count: number) => `Show ${count} more`,
   yourGoals: "Your goals",

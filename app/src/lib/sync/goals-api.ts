@@ -4,6 +4,7 @@ import { getMeta, setMeta } from "@/lib/storage/store.ts";
 import { META } from "@/lib/storage/keys.ts";
 import { api } from "./api.ts";
 import { beginGoalFetch, endGoalFetch } from "./goal-edits.ts";
+import { listEdits } from "./goal-list-edits.ts";
 import { failed, type Loaded } from "./loaded.ts";
 
 export function goalUrl(path: string) {
@@ -47,7 +48,11 @@ export async function fetchNoteGoals(path: string): Promise<Loaded<GoalChip[]>> 
 }
 
 export async function fetchGoals(): Promise<Loaded<GoalLists>> {
+  const began = listEdits.begin();
   const res = await api("/api/goals");
   if (!res.ok) return keptOr(META.goals, res, isGoalLists);
-  return isGoalLists(res.data) ? keep(META.goals, res.data) : { kind: "error" };
+  if (!isGoalLists(res.data)) return { kind: "error" };
+  const kept = await keep(META.goals, res.data);
+  listEdits.end(began);
+  return kept;
 }

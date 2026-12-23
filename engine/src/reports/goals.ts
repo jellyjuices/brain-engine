@@ -1,16 +1,13 @@
-import { areasOf, descOf, str, titleOf, today, type Note } from "../core/notes.ts";
+import { areasOf, descOf, str, today, type Note } from "../core/notes.ts";
 import { decisionsUnder } from "./decisions.ts";
 import { goalLinks, sectionText } from "./goal-links.ts";
 import { NOTES_HEADING } from "../../shared/line/index.ts";
-import { historyIn, leadOf, todoOrder, type GoalLists, type GoalStep, type GoalSummary, type GoalView } from "../../shared/todos/index.ts";
-import { byGoalOrder } from "../todos/goal-order.ts";
+import { goalListsOf, historyIn, leadOf, todoOrder, type GoalLists, type GoalStep, type GoalSummary, type GoalView } from "../../shared/todos/index.ts";
+import { goalPlace } from "../todos/goal-order.ts";
 import { ownSteps, stepSources, type OwnSteps } from "../todos/goal-steps.ts";
 import { goalTies } from "../todos/goal-ties.ts";
 import { isGoal } from "../core/goal-note.ts";
 import { goalStops } from "../core/goal-state.ts";
-
-const NO_BACK_DATE = "9998";
-const AFTER_PAUSED = "9999";
 
 const uniq = (steps: GoalStep[]) => [...new Map(steps.map((s) => [`${s.path}\n${s.text}`, s])).values()];
 
@@ -18,14 +15,15 @@ function nextOf(toward: GoalStep[]): GoalStep | undefined {
   return toward.filter((s) => !s.done).sort(todoOrder("all", today()))[0];
 }
 
-function summaryOf(notes: Note[], { note, targets, toward }: OwnSteps): GoalSummary {
-  const next = nextOf(toward);
-  const lead = leadOf(targets);
+function summaryOf(notes: Note[], own: OwnSteps): GoalSummary {
+  const { note } = own;
+  const next = nextOf(own.toward);
+  const lead = leadOf(own.targets);
   return {
     path: note.path,
-    title: titleOf(note),
     status: str(note.meta.status) ?? "active",
     areas: areasOf(note),
+    ...goalPlace(own),
     ...goalStops(note),
     ...(next && { next }),
     ...(lead && { lead }),
@@ -53,21 +51,7 @@ export function goalView(notes: Note[], path: string): GoalView | undefined {
   };
 }
 
-const backOf = (goal: GoalSummary) => (goal.state === "paused" ? (goal.back ?? NO_BACK_DATE) : AFTER_PAUSED);
-
-function byStop(a: GoalSummary, b: GoalSummary): number {
-  return backOf(a).localeCompare(backOf(b)) || (b.stopped ?? "").localeCompare(a.stopped ?? "") || a.title.localeCompare(b.title);
-}
-
 export function goalLists(notes: Note[]): GoalLists {
   const sources = stepSources(notes);
-  const all = notes
-    .filter(isGoal)
-    .map((n) => ownSteps(sources, n))
-    .sort(byGoalOrder)
-    .map((own) => summaryOf(notes, own));
-  return {
-    goals: all.filter((goal) => goal.state === "active"),
-    stopped: all.filter((goal) => goal.state !== "active").sort(byStop),
-  };
+  return goalListsOf(notes.filter(isGoal).map((n) => summaryOf(notes, ownSteps(sources, n))));
 }
