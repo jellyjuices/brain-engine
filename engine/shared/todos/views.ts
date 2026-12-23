@@ -1,5 +1,6 @@
 import type { TodoFields } from "../line/index.ts";
 import { addDays } from "./dates.ts";
+import { DAY_GROUPS, type DayGroup } from "./loops.ts";
 
 export const TODO_VIEWS = ["today", "soon", "no-date", "on-hold", "by-goal", "all"] as const;
 export type TodoView = (typeof TODO_VIEWS)[number];
@@ -42,4 +43,11 @@ export function todoOrder(view: TodoView, now: string): (a: Ordered, b: Ordered)
   if (view === "today") return (a, b) => lateRank(a, now) - lateRank(b, now) || byPriority(a, b) || byDue(a, b);
   if (view === "soon") return (a, b) => byDate(a, b) || byPriority(a, b) || byWords(a, b);
   return (a, b) => byPriority(a, b) || byDue(a, b);
+}
+
+type Grouped = Ordered & { group: DayGroup };
+
+export function dayOrder(now: string): (a: Grouped, b: Grouped) => number {
+  const inGroup = todoOrder("today", now);
+  return (a, b) => DAY_GROUPS.indexOf(a.group) - DAY_GROUPS.indexOf(b.group) || inGroup(a, b);
 }

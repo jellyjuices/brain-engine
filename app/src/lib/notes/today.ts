@@ -1,5 +1,5 @@
 import { isPriority, type Priority } from "@shared/line/index.ts";
-import { type DayGroup, groupOf } from "@shared/todos/index.ts";
+import { type DayGroup, dayOrder, groupOf } from "@shared/todos/index.ts";
 import { allLoops, todoRef } from "./todos.ts";
 import { eventDue, isArchived, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
@@ -26,17 +26,6 @@ export interface TodayData {
   date: string;
   items: TodayItem[];
   doneToday: number;
-}
-
-function sortItems(items: TodayItem[]): TodayItem[] {
-  const order = GROUPS.map((g) => g.id);
-  return items.sort(
-    (a, b) =>
-      order.indexOf(a.group) - order.indexOf(b.group) ||
-      Number(!a.due) - Number(!b.due) ||
-      (a.due ?? "").localeCompare(b.due ?? "") ||
-      a.subject.localeCompare(b.subject),
-  );
 }
 
 export function computeToday(notes: StoredNote[], now: string): TodayData {
@@ -74,7 +63,7 @@ export function computeToday(notes: StoredNote[], now: string): TodayData {
   const doneToday = allLoops(notes, { done: true }).filter(
     (l) => !l.dropped && l.doneAt === now,
   ).length;
-  return { date: now, items: sortItems(raw), doneToday };
+  return { date: now, items: raw.sort(dayOrder(now)), doneToday };
 }
 
 export function fromServer(data: unknown): { date: string; items: TodayItem[] } | null {
@@ -91,5 +80,5 @@ export function fromServer(data: unknown): { date: string; items: TodayItem[] } 
     ...(typeof x.priority === "string" && isPriority(x.priority) && { priority: x.priority }),
     ref: String(x.ref),
   }));
-  return { date: d.date, items: sortItems(items) };
+  return { date: d.date, items: items.sort(dayOrder(d.date)) };
 }
