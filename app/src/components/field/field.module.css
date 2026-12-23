@@ -1,9 +1,13 @@
 .field {
   display: flex;
-  flex: 1 1 12rem;
   flex-direction: column;
   gap: var(--space-sm);
   min-width: 0;
+}
+
+.pickField {
+  composes: field;
+  flex: 1 1 12rem;
 }
 
 .label {
@@ -61,6 +65,10 @@
   min-height: 0;
   resize: none;
   font-size: inherit;
+}
+
+.boxControl:focus-visible {
+  outline: none;
 }
 
 .boxControl::placeholder {
