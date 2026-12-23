@@ -8,68 +8,58 @@ export interface JobResult {
 
 export type RunCommand = (cmd: string, args: string[]) => JobResult;
 
-const PITCHFORK_NAMES: Record<string, string> = {
-  "com.brain.serve": "brain-serve",
-  "com.brain.tunnel": "brain-tunnel",
-  "com.brain.pull": "brain-pull",
+const JOB_NAMES: Record<string, string> = {
+  "com.brain.serve": "serve",
+  "com.brain.tunnel": "tunnel",
+  "com.brain.pull": "pull",
+  "com.brain.daily": "daily",
 };
-const ON_A_SCHEDULE = new Set(["brain-pull"]);
-const NOT_LOADED = new Set(["stopped", "available"]);
-
-interface Daemon {
-  id: string;
-  status: string;
-  disabled: boolean;
-  pid: number | null;
-}
+const DONE: JobResult = { ok: true, out: "" };
+const LONGEST_STOP_MS = 90_000;
 
 const runCommand: RunCommand = (cmd, args) => {
-  const proc = spawnSync(cmd, args, { encoding: "utf8" });
+  const proc = spawnSync(cmd, args, { encoding: "utf8", timeout: LONGEST_STOP_MS });
   return { ok: proc.status === 0, out: `${proc.stdout ?? ""}${proc.stderr ?? ""}`.trim() };
 };
 
+const ownerScript = () => configValue("BRAIN_JOB_CONTROL");
+
 const labelOf = (args: string[]) => (args.at(-1) ?? "").split("/").pop()!.replace(/\.plist$/, "");
 
-function findDaemon(name: string, result: JobResult): Daemon | undefined {
-  try {
-    return (JSON.parse(result.out) as Daemon[]).find((d) => d.id === `global/${name}`);
-  } catch {
-    return undefined;
-  }
+export const runsInBackground = () => process.env.XPC_SERVICE_NAME === "com.brain.serve" || process.env.BRAIN_BACKGROUND === "1";
+
+export function scriptRunsJob(label: string, run: RunCommand = runCommand, script = ownerScript()): boolean {
+  const name = JOB_NAMES[label];
+  if (!script || !name) return false;
+  const jobs = run(script, ["jobs"]);
+  return !jobs.ok || jobs.out.split(/\s+/).includes(name);
 }
 
-function printJob(name: string, result: JobResult): JobResult {
-  const daemon = findDaemon(name, result);
-  if (!daemon) return { ok: true, out: `state = unknown. Pitchfork does not know ${name}.` };
-  if (daemon.pid) return { ok: true, out: "state = running" };
-  const waits = !daemon.disabled && (ON_A_SCHEDULE.has(name) || !NOT_LOADED.has(daemon.status));
-  return { ok: waits, out: `state = ${daemon.disabled ? "disabled" : daemon.status}` };
+function jobState(answer: JobResult): JobResult {
+  const state = answer.ok && answer.out ? answer.out : "unknown";
+  return { ok: state !== "off", out: `state = ${state}` };
 }
 
-function all(...results: JobResult[]): JobResult {
-  return { ok: results.every((r) => r.ok), out: results.map((r) => r.out).filter(Boolean).join("\n") };
-}
-
-export function controlJob(args: string[], run: RunCommand = runCommand, pitchfork = configValue("BRAIN_PITCHFORK")): JobResult {
+export function controlJob(args: string[], run: RunCommand = runCommand, script = ownerScript()): JobResult {
   const launchctl = () => run("launchctl", args);
-  const name = PITCHFORK_NAMES[labelOf(args)];
-  if (!pitchfork || !name) return launchctl();
-  const tell = (verb: string) => run(pitchfork, [verb, name]);
+  const label = labelOf(args);
+  if (!script || !scriptRunsJob(label, run, script)) return launchctl();
+  const ask = (verb: string) => run(script, [verb, JOB_NAMES[label]]);
   switch (args[0]) {
     case "print": {
-      const old = launchctl();
-      return old.ok ? old : printJob(name, run(pitchfork, ["list", "--json"]));
+      const inLaunchd = launchctl();
+      return inLaunchd.ok ? inLaunchd : jobState(ask("state"));
     }
     case "bootstrap":
-      return all(tell("enable"), tell("start"));
+      return ask("start");
     case "bootout":
       launchctl();
-      return ON_A_SCHEDULE.has(name) ? all(tell("disable"), tell("stop")) : tell("stop");
+      return ask("stop");
     case "disable":
       launchctl();
-      return tell("disable");
+      return DONE;
     case "enable":
-      return tell("enable");
+      return DONE;
     default:
       return launchctl();
   }

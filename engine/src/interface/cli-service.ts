@@ -57,7 +57,7 @@ async function serveHere(c: CliContext): Promise<number> {
 }
 
 export async function serveCommand(c: CliContext): Promise<number> {
-  const { runByLaunchd } = await import("./service.ts");
-  const here = c.flags.foreground || runByLaunchd();
+  const { runsInBackground } = await import("../core/job-control.ts");
+  const here = c.flags.foreground || runsInBackground();
   return here ? serveHere(c) : startInBackground(c);
 }

@@ -1,90 +1,82 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { controlJob, type RunCommand } from "../src/core/job-control.ts";
+import { controlJob, type RunCommand, scriptRunsJob } from "../src/core/job-control.ts";
 import { startService, stopService, type Run } from "../src/interface/service.ts";
 
-const PITCHFORK = "/bin/pitchfork";
-const NAMES = ["brain-serve", "brain-tunnel", "brain-pull"];
+const SCRIPT = "/home/sample/brain-jobs.sh";
 
 function fakeHome(running: string[] = [], inLaunchd: string[] = []) {
   const calls: string[] = [];
   const launchd = new Set(inLaunchd);
-  const daemons = new Map(NAMES.map((n) => [n, { up: running.includes(n), disabled: false }]));
-  const listed = () => [...daemons].map(([n, d]) => ({ id: `global/${n}`, status: d.up ? "running" : "stopped", disabled: d.disabled, pid: d.up ? 9 : null }));
+  const states = new Map(["serve", "tunnel", "pull"].map((n) => [n, running.includes(n) ? "running" : "waiting"]));
+  const launchctl = ([verb, target]: string[]) => {
+    const label = target.split("/").pop()!;
+    if (verb === "bootout") launchd.delete(label);
+    return { ok: verb !== "print" || launchd.has(label), out: "" };
+  };
+  const script = ([verb, name]: string[]) => {
+    if (verb === "jobs") return { ok: true, out: [...states.keys()].join("\n") };
+    if (verb === "stop") states.set(name, "off");
+    if (verb === "start") states.set(name, "running");
+    return { ok: true, out: verb === "state" ? states.get(name)! : "" };
+  };
   const run: RunCommand = (cmd, args) => {
     calls.push([cmd, ...args].join(" "));
-    const label = args.at(-1)!.split("/").pop()!;
-    if (cmd === "launchctl") {
-      if (args[0] === "bootout") launchd.delete(label);
-      return { ok: args[0] !== "print" || launchd.has(label), out: "" };
-    }
-    if (args[0] === "list") return { ok: true, out: JSON.stringify(listed()) };
-    const daemon = daemons.get(args[1])!;
-    if (args[0] === "stop") daemon.up = false;
-    if (args[0] === "start" && !daemon.disabled) daemon.up = true;
-    if (args[0] === "disable") daemon.disabled = true;
-    if (args[0] === "enable") daemon.disabled = false;
-    return { ok: true, out: "" };
+    return cmd === "launchctl" ? launchctl(args) : script(args);
   };
-  const job: Run = (args) => controlJob(args, run, PITCHFORK);
-  return { run, job, calls, daemons, launchd };
-}
-
-function agents() {
-  const dir = mkdtempSync(join(tmpdir(), "brain-agents-"));
-  for (const j of ["com.brain.serve", "com.brain.tunnel"]) writeFileSync(join(dir, `${j}.plist`), "<plist/>");
-  return dir;
+  const job: Run = (args) => controlJob(args, run, SCRIPT);
+  return { run, job, calls, states, launchd };
 }
 
 const base = { uid: 501, sleep: async () => {} };
 
-test("with no Pitchfork setting, every job call goes to launchctl", () => {
+test("with no script, every job call goes to launchctl", () => {
   const h = fakeHome();
   controlJob(["print", "gui/501/com.brain.serve"], h.run, "");
   assert.deepEqual(h.calls, ["launchctl print gui/501/com.brain.serve"]);
+  assert.equal(scriptRunsJob("com.brain.serve", h.run, ""), false);
 });
 
-test("a job that Pitchfork does not run stays on launchctl", () => {
+test("a job that the script does not list stays on launchctl", () => {
   const h = fakeHome();
   h.job(["bootout", "gui/501/com.brain.daily"]);
-  assert.deepEqual(h.calls, ["launchctl bootout gui/501/com.brain.daily"]);
+  assert.deepEqual(h.calls, [`${SCRIPT} jobs`, "launchctl bootout gui/501/com.brain.daily"]);
 });
 
-test("kill stops and disables the server and the tunnel in Pitchfork", async () => {
-  const h = fakeHome(["brain-serve", "brain-tunnel"]);
-  const r = await stopService({ ...base, run: h.job });
-  assert.equal(r.ok, true);
-  assert.deepEqual([h.daemons.get("brain-serve"), h.daemons.get("brain-tunnel")], [{ up: false, disabled: true }, { up: false, disabled: true }]);
+test("kill stops the server and the tunnel through the script", async () => {
+  const h = fakeHome(["serve", "tunnel"]);
+  assert.equal((await stopService({ ...base, run: h.job })).ok, true);
+  assert.deepEqual([h.states.get("serve"), h.states.get("tunnel"), h.states.get("pull")], ["off", "off", "waiting"]);
 });
 
 test("kill also stops a copy that launchd still runs", async () => {
-  const h = fakeHome(["brain-serve"], ["com.brain.serve", "com.brain.tunnel"]);
+  const h = fakeHome(["serve"], ["com.brain.serve", "com.brain.tunnel"]);
   assert.equal((await stopService({ ...base, run: h.job })).ok, true);
   assert.equal(h.launchd.size, 0);
 });
 
-test("kill never says off when Pitchfork does not stop the job or does not answer", async () => {
-  const stuck = fakeHome(["brain-serve"]);
-  const deaf = (answer: RunCommand): Run => (args) => controlJob(args, answer, PITCHFORK);
+test("kill never says off when the script does not stop the job or does not answer", async () => {
+  const stuck = fakeHome(["serve"]);
   const noStop: RunCommand = (cmd, args) => (args[0] === "stop" ? { ok: false, out: "" } : stuck.run(cmd, args));
-  const noAnswer: RunCommand = (cmd) => ({ ok: false, out: cmd === PITCHFORK ? "no supervisor" : "" });
-  for (const answer of [noStop, noAnswer]) {
-    const r = await stopService({ ...base, run: deaf(answer) });
+  const noAnswer: RunCommand = () => ({ ok: false, out: "" });
+  const silent: RunCommand = (cmd, args) => (args[0] === "state" ? { ok: true, out: "" } : stuck.run(cmd, args));
+  for (const answer of [noStop, noAnswer, silent]) {
+    const r = await stopService({ ...base, run: (args) => controlJob(args, answer, SCRIPT) });
     assert.equal(r.ok, false);
     assert.match(r.lines[0], /still stopping/);
   }
 });
 
-test("serve after kill starts both jobs again in Pitchfork and not in launchd", async () => {
-  const h = fakeHome(["brain-serve", "brain-tunnel"]);
+test("serve needs no launchd file for a job that the script runs", async () => {
+  const h = fakeHome(["serve", "tunnel"]);
   await stopService({ ...base, run: h.job });
   h.calls.length = 0;
-  const r = await startService({ ...base, run: h.job, agentsDir: agents(), health: async () => true });
+  const r = await startService({ ...base, run: h.job, isScripted: (label) => scriptRunsJob(label, h.run, SCRIPT), health: async () => true });
   assert.deepEqual(r.lines, ["Device access is on."]);
-  assert.equal(h.daemons.get("brain-serve")!.up && h.daemons.get("brain-tunnel")!.up, true);
+  assert.deepEqual([h.states.get("serve"), h.states.get("tunnel")], ["running", "running"]);
   assert.deepEqual(h.calls.filter((c) => /^launchctl (bootstrap|enable)/.test(c)), []);
 });
 
@@ -99,6 +91,13 @@ test("the pull job is held by bootout and comes back with bootstrap", () => {
 });
 
 test("a pull that runs now says so, so an update can wait for it", () => {
-  const h = fakeHome(["brain-pull"]);
+  const h = fakeHome(["pull"]);
   assert.match(h.job(["print", "gui/501/com.brain.pull"]).out, /^\s*state = running$/m);
+});
+
+test("a real script file is called with the verb and the short job name", () => {
+  const file = join(mkdtempSync(join(tmpdir(), "brain jobs ")), "jobs.sh");
+  writeFileSync(file, '#!/bin/sh\n[ "$1" = jobs ] && echo "serve tunnel" && exit 0\necho "$1-$2"\n');
+  chmodSync(file, 0o755);
+  assert.equal(controlJob(["bootstrap", "gui/501", "/agents/com.brain.tunnel.plist"], undefined, file).out, "start-tunnel");
 });

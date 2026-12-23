@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { controlJob } from "../core/job-control.ts";
+import { controlJob, scriptRunsJob } from "../core/job-control.ts";
 
 const JOBS = ["com.brain.serve", "com.brain.tunnel"] as const;
 
@@ -13,6 +13,7 @@ export interface ServiceDeps {
   run?: Run;
   uid?: number;
   agentsDir?: string;
+  isScripted?: (label: string) => boolean;
   sleep?: (ms: number) => Promise<void>;
   health?: () => Promise<boolean>;
 }
@@ -22,6 +23,7 @@ function deps(d: ServiceDeps) {
     run: d.run ?? launchctl,
     uid: d.uid ?? process.getuid?.() ?? 501,
     agentsDir: d.agentsDir ?? join(homedir(), "Library", "LaunchAgents"),
+    isScripted: d.isScripted ?? (d.agentsDir ? () => false : (label: string) => scriptRunsJob(label)),
     sleep: d.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms))),
     health:
       d.health ??
@@ -34,8 +36,6 @@ function deps(d: ServiceDeps) {
       }),
   };
 }
-
-export const runByLaunchd = () => process.env.XPC_SERVICE_NAME === "com.brain.serve";
 
 async function waitFor(check: () => boolean | Promise<boolean>, sleep: (ms: number) => Promise<void>, tries = 20): Promise<boolean> {
   for (let i = 0; i < tries; i++) {
@@ -51,9 +51,9 @@ export interface ServiceResult {
 }
 
 export async function startService(d: ServiceDeps = {}): Promise<ServiceResult> {
-  const { run, uid, agentsDir, sleep, health } = deps(d);
+  const { run, uid, agentsDir, isScripted, sleep, health } = deps(d);
   const lines: string[] = [];
-  const present = JOBS.filter((j) => existsSync(join(agentsDir, `${j}.plist`)));
+  const present = JOBS.filter((j) => isScripted(j) || existsSync(join(agentsDir, `${j}.plist`)));
   if (!present.includes("com.brain.serve")) return { ok: false, lines: ["Device access is not set up yet. Run setup.sh in the brain engine first."] };
 
   for (const job of present) {
