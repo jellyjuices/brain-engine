@@ -1870,6 +1870,22 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["engine/src/core/job-control.ts", "docs/service-setup.md"]
+    },
+    {
+      "id": 158,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "UP",
+      "decision": "An update runs only the goals migration. The areas-general, mindset and config migrations run by hand. The update job also runs at login and after a crash, to start the server and the held jobs again after an update that died.",
+      "why": "A review showed that areas-general deletes Inbox captures on each update, and that nothing started the server again when the update process died.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/src/interface/cli-service.ts",
+        "engine/src/update/dead-run.ts",
+        "ops/launchd/com.brain.update.plist",
+        "docs/design/update-spec.md"
+      ]
     }
   ]
 }
