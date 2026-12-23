@@ -2086,6 +2086,28 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["engine/src/intake/open-questions.ts", "starter/.claude/skills/intake/SKILL.md"]
+    },
+    {
+      "id": 176,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "engine",
+      "decision": "One When parser and one Today order (priority, date, words) for the app and the home server. A date that is not on the calendar is refused in both. A word that only starts like a weekday, such as Wedding, sets no day.",
+      "why": "The two copies gave different answers, and Wedding: book the hall was filed for Wednesday.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/shared/todos/when.ts", "engine/shared/todos/views.ts"]
+    },
+    {
+      "id": 177,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "process",
+      "decision": "The quick gate runs at most the 40 app test files closest to a change. The lean gate on staging runs the rest.",
+      "why": "A change to a widely used module related to 175 files and stopped the gate at 90 seconds.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["ops/scripts/quick-gate-related.ts", "ops/scripts/quick-gate-plan.ts"]
     }
   ]
 }
