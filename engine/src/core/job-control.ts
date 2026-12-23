@@ -8,6 +8,8 @@ export interface JobResult {
 
 export type RunCommand = (cmd: string, args: string[]) => JobResult;
 
+export const UPDATE_JOB = "com.brain.update";
+
 const JOB_NAMES: Record<string, string> = {
   "com.brain.serve": "serve",
   "com.brain.tunnel": "tunnel",

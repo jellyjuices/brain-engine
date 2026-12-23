@@ -1,3 +1,4 @@
+import { readLog } from "../core/log.ts";
 import { LOG_FILE } from "../core/notes.ts";
 import { must, type Outside } from "./outside.ts";
 
@@ -10,6 +11,27 @@ export function saveNotes(root: string, message: string, outside: Outside): stri
   if (outside.run("git", inBrain(root, "diff", "--cached", "--quiet")).ok) return undefined;
   must(outside, NOT_SAVED, "git", inBrain(root, "commit", "-q", "-m", message));
   return must(outside, NOT_SAVED, "git", inBrain(root, "rev-parse", "HEAD")).trim();
+}
+
+function filesInStatus(root: string, outside: Outside): string[] {
+  const status = must(outside, NOT_SAVED, "git", inBrain(root, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all"));
+  return status.split("\0").filter(Boolean).map((entry) => entry.slice("XY ".length));
+}
+
+export function filesLoggedAfter(root: string, count: number): string[] {
+  const entries = readLog(root);
+  const files = entries.slice(0, entries.length - count).flatMap(({ undo = [] }) => undo.map(({ path }) => path));
+  return files.length ? [...files, LOG_FILE] : [];
+}
+
+export function saveFiles(root: string, files: string[], message: string, outside: Outside): string | undefined {
+  const wanted = new Set(files.map((file) => file.normalize("NFC")));
+  const changed = filesInStatus(root, outside).filter((file) => wanted.has(file.normalize("NFC")));
+  if (!changed.length) return undefined;
+  const git = (...args: string[]) => must(outside, NOT_SAVED, "git", inBrain(root, "--literal-pathspecs", ...args));
+  git("add", "-A", "--", ...changed);
+  git("commit", "-q", "-m", message, "--only", "--", ...changed);
+  return git("rev-parse", "HEAD").trim();
 }
 
 function finishWithLogAsItIs(root: string, outside: Outside): boolean {
