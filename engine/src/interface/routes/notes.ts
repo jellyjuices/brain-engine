@@ -4,7 +4,7 @@ import { buildNote } from "../../capture/build.ts";
 import { clearIdeaAlone, ideaClearing } from "../../helper/ideas.ts";
 import { loadAll, moveNote, readNote, slugify, uniquePath, writeNote } from "../../core/files.ts";
 import { changeFiles } from "../../core/log.ts";
-import { DIRS, type Meta, nowStamp, titleOf, typeOf } from "../../core/notes.ts";
+import { DIRS, folderOf, type Meta, nowStamp, titleOf, typeOf } from "../../core/notes.ts";
 import { referencesTo, unlinkLine, type ReferenceKind } from "../../core/references.ts";
 import { headingForType, relationsIn } from "../../core/relations.ts";
 import { change } from "../../todos/undo.ts";
@@ -22,7 +22,7 @@ export function makeNote(c: Ctx): MadeResponse {
   const title = text(c.body.title, "title")!.trim().replace(/\s+/g, " ");
   if (!title || title.length > 120) throw new HttpError(400, `"title" must be 1 to 120 characters.`);
   const description = text(c.body.description, "description", false)?.trim().slice(0, 150) ?? "";
-  const same = loadAll(c.root).find((n) => typeOf(n) === type && titleOf(n).toLowerCase() === title.toLowerCase());
+  const same = loadAll(c.root).find((n) => folderOf(n) !== DIRS.archive && typeOf(n) === type && titleOf(n).toLowerCase() === title.toLowerCase());
   const idea = c.caller === "agent" ? undefined : text(c.body.idea, "idea", false);
   const alongside = ideaClearing(c.root, idea);
   if (same) {

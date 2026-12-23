@@ -37,7 +37,8 @@ export function TargetForm({ title, start, onChange, onSave, onDelete }: TargetF
     change({ ...draft, rows: draft.rows.map((row) => (row.id === id ? { ...row, text } : row)) });
   }
 
-  function removeRow(id: string) {
+  function removeRow(id: string, button: HTMLElement) {
+    button.parentElement?.nextElementSibling?.querySelector("button")?.focus();
     change({ ...draft, rows: draft.rows.filter((row) => row.id !== id) });
   }
 
@@ -67,7 +68,7 @@ export function TargetForm({ title, start, onChange, onSave, onDelete }: TargetF
             <IconButton
               icon={XIcon}
               label={words.removeRow(index + 1)}
-              onClick={() => removeRow(row.id)}
+              onClick={(event) => removeRow(row.id, event.currentTarget)}
             />
           </div>
         ))}

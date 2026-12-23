@@ -288,8 +288,11 @@ describe("the life areas of a goal", () => {
     ]);
   });
 
-  it("send nothing when no tick changed", async () => {
-    const { server, user } = await openOptions();
+  it.each([
+    ["each area has a note", ["health"]],
+    ["one area has no note", ["health", "music"]],
+  ])("send nothing when no tick changed and %s", async (_name, areas) => {
+    const { server, user } = await openOptions({ areas });
     await tap(user, "Life areas");
     await tap(user, "Save");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

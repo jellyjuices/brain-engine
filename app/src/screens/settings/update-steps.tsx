@@ -10,9 +10,12 @@ import styles from "./settings.module.css";
 function StepMark({ working }: { working: boolean }) {
   if (working)
     return (
-      <span className={styles.working}>
-        <Icon icon={CircleNotchIcon} />
-      </span>
+      <>
+        <span className={visually.hidden}>{copy.settings.updateStepNow}</span>
+        <span className={styles.working}>
+          <Icon icon={CircleNotchIcon} />
+        </span>
+      </>
     );
   return (
     <>

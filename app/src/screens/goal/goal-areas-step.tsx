@@ -23,7 +23,9 @@ export function GoalAreasStep({ goal, finish, onBack }: GoalAreasStepProps) {
   const choices = areaChoices(notes);
 
   function save() {
-    const areas = choices.map((area) => area.slug).filter((slug) => picked.has(slug));
+    const slugs = choices.map((area) => area.slug);
+    const isChanged = slugs.some((slug) => picked.has(slug) !== goal.areas.includes(slug));
+    const areas = isChanged ? slugs.filter((slug) => picked.has(slug)) : goal.areas;
     finish({ kind: "areas", areas });
   }
 

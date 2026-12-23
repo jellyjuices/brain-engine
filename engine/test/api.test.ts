@@ -99,6 +99,14 @@ test("sort: one into and a When, the app's payload; no into goes to General", ()
   assert.equal((await a.call("POST", "/api/sort", { path: two.data.path, bits: [] })).status, 400);
 }));
 
+test("a new note can have the name of a deleted one", () => withApi(async (a) => {
+  const goal = { type: "Goal", title: "Run a marathon" };
+  const first = await a.call("POST", "/api/notes", goal);
+  await a.call("DELETE", `/api/notes/${first.data.path}`);
+  const { path, created } = (await a.call("POST", "/api/notes", goal)).data;
+  assert.deepEqual([path, created], ["goals/run-a-marathon.md", true]);
+}));
+
 test("make a note from a type, link it, delete it to the archive, and undo the delete", () => withApi(async (a) => {
   const made = await a.call("POST", "/api/notes", { type: "Topic", title: "Cedar wood", description: "Notes on cedar." });
   assert.equal(made.data.created, true);

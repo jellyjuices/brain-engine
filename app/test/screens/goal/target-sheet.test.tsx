@@ -73,6 +73,14 @@ describe("a change to a target", () => {
     expect(fields()).toEqual(["Squat", "285 lb × 8", "295 lb × 8"]);
   });
 
+  it("the focus goes to the next X, then to Add a row, when a row goes away", async () => {
+    const { user } = await openForm("Squat");
+    await user.click(screen.getByRole("button", { name: words.removeRow(1) }));
+    expect(screen.getByRole("button", { name: words.removeRow(1) })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("button", { name: words.addRow })).toHaveFocus();
+  });
+
   it("sends the old words, takes a row out with its X and adds one with Add a row", async () => {
     const { server, user } = await openForm("Squat");
     await user.click(screen.getByRole("button", { name: words.removeRow(1) }));

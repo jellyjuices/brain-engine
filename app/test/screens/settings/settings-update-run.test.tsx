@@ -44,6 +44,12 @@ function doneSteps() {
 }
 
 describe("while the home server updates", () => {
+  it("names the step that runs for a screen reader", async () => {
+    await open(status({ ...READY, run: run({ step: "install" }) }));
+    const working = screen.getByText(words.updateStepNow).closest("li");
+    expect(working).toHaveTextContent(words.updateSteps.install);
+  });
+
   it("asks every 3 seconds and moves to the next step", async () => {
     const { server } = await open(status({ ...READY, run: run({ step: "install" }) }));
     server.answerNext(status({ ...READY, run: run({ step: "migrate" }) }));

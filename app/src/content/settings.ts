@@ -60,6 +60,7 @@ export const settings = {
     check: "Check that it works",
     app: "Update the app on your devices",
   },
+  updateStepNow: "In progress",
   restartHint: "Your home server is away for a short time. This is normal.",
   restartSlow: "This takes longer than usual. Check that your home server is on.",
   updated: (version: string) => `Updated to ${version}`,
