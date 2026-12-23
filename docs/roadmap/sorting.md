@@ -19,5 +19,3 @@
 | #   | Step                                                                                                                                                                                        | Size   | Needs        |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------ |
 | S5  | Hit-rate check on the real brain                                                                                                                                                            | Small  | owner task F |
-| S6b | **A full add is a to-do**: an add with an inline date (`2026-12-20 Call @Alex`) and no kind files as a dated to-do, not a note line. Fix in `whenOfItem` or `saveItem` in `capture/pull.ts` | Small  | none         |
-| S7  | **Sort skips known steps**: the inbox sheet and the Sort run skip When for a row with a date and About what for a row with a reference                                                      | Medium | E22 (queued) |

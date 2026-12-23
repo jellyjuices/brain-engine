@@ -1976,6 +1976,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["app/src/components/ask-answer/use-answer.ts", "docs/design/ask-spec.md"]
+    },
+    {
+      "id": 166,
+      "date": "2026-12-23",
+      "by": "Owner, written down by Claude lead",
+      "area": "polish",
+      "decision": "The owner approved an agent sweep of a live copy of the app in place of the owner's own list of what looks off: Opus finds and fixes what looks strange and shows before and after pictures. Opus and Sonnet build this cycle.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", "docs/roadmap/polish.md"]
     }
   ]
 }
