@@ -38,7 +38,7 @@ test("a good update installs, changes the notes, restarts, checks and sends the 
   assert.deepEqual(w.seen.map((s) => [s.step, s.state]), [["install", "running"], ["migrate", "running"], ["app", "running"], ["app", "running"], ["app", "running"]]);
   assert.deepEqual(w.saved().passed, ["download", "install", "migrate", "restart", "check", "app"]);
   assert.deepEqual(w.git("log", "--format=%s", "-2").split("\n"), [`Change the notes for version ${NEW}`, `Before the update to version ${NEW}`]);
-  assert.equal(w.git("show", "--format=", "--name-only", "HEAD"), "areas/health.md");
+  assert.equal(w.git("show", "--format=", "--name-only", "HEAD"), ".log.jsonl\nareas/health.md");
   assert.equal(w.git("status", "--porcelain"), "");
 });
 

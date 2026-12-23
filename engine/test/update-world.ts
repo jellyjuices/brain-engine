@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { makeBrain } from "./fixture.ts";
 import { bad, type Fake, fakeOutside, FORK, linkOf, makeArchive, makeEngines, NEW, ok, OLD, real } from "./update-fake.ts";
+import { changeFiles } from "../src/core/log.ts";
 import type { JobOptions } from "../src/update/job.ts";
 import type { SavedRun } from "../src/update/run-state.ts";
 
@@ -39,6 +40,7 @@ export interface World {
   git: (...args: string[]) => string;
   note: () => string;
   addToNote: (text: string) => void;
+  migrate: () => void;
   saved: () => SavedRun;
 }
 
@@ -96,6 +98,7 @@ export function makeWorld(t: TestContext, archive = makeArchive()): World {
     git: (...args) => real("git", ["-C", root, ...args]).out.trim(),
     note: () => readFileSync(join(root, NOTE), "utf8"),
     addToNote: (text) => appendFileSync(join(root, NOTE), text),
+    migrate: () => changeFiles(root, [NOTE], "migrate", () => w.addToNote(MIGRATED)),
     saved: () => JSON.parse(readFileSync(runFile, "utf8")) as SavedRun,
   };
   fake.web[HEALTH] = () => {
@@ -108,7 +111,7 @@ export function makeWorld(t: TestContext, archive = makeArchive()): World {
     git: (args: string[]) => real("git", args),
     launchctl: launchd(w),
     npm: () => look(ok()),
-    node: () => (w.addToNote(MIGRATED), look(ok())),
+    node: () => (w.migrate(), look(ok())),
     bash: () => look(ok()),
     wrangler: () => look(ok()),
   });
