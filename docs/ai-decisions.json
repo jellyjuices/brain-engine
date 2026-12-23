@@ -1829,6 +1829,21 @@
         "engine/src/capture/pull.ts",
         "docs/design/add-panel-behaviours.md"
       ]
+    },
+    {
+      "id": 155,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "goals",
+      "decision": "brain migrate goals changes each old goal in place: a subgoal gets a Related to link to its old parent, later becomes archived with a stop date, a done goal gets a stop date, and a date in words becomes a date when it can. GET /api/goals answers goals and stopped apart, with no deleted goal.",
+      "why": "The new goals have no subgoals and no later state. A dry run shows each change first, and one undo takes all of it back.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "engine/migrations/2026-12-23-goals.ts",
+        "engine/src/reports/goals.ts",
+        "docs/design/goals-spec.md"
+      ]
     }
   ]
 }

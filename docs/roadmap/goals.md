@@ -15,12 +15,10 @@
 
 **Limits:** a hard swap, with no support for the old form (owner said, 2026-12-22). Each step still passes the gates: add the new part first, remove the old part in GO18. The track goes into `main` in one merge. The app needs GO10 on the brain before it runs there.
 
-**Now:** the screen spec, the mock branch, targets with rows, ties, states, history and the goal suggestion in the add panel (GO1 to GO7, GO9, GO16) are on `staging`. GO8, GO10, GO12, GO13 and GO17 are with builders.
+**Now:** the engine parts, the goals list, `brain migrate goals` and the goal suggestion in the add panel (GO1 to GO10, GO16) are on `staging`. GO11, GO12, GO13 and GO17 are with builders.
 
 | #    | Step                                                                                                                                                                                                                   | Size   | Needs           |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | --------------- |
-| GO8  | **Goals list.** The default order, active and stopped goals apart, and the next to-do for each active goal                                                                                                             | Medium | GO4, GO7        |
-| GO10 | **Migrate old goals.** `brain migrate goals`, by the table in the spec. Test it on a temp brain with subgoals, a "later" goal and done targets                                                                         | Medium | GO4, GO6, GO7   |
 | GO11 | **Goals page.** Next to-do for each goal, your goals, change order, and the page of stopped goals. "Add goal" is one field and replaces the Goal builder. The goal ideas banner stays                                  | Medium | GO1, GO2, GO8   |
 | GO12 | **Goal page, Now tab.** The why, the tabs, the next to-do, the targets with their rows, and more to-dos. To-dos use `TodoRefRow`                                                                                       | Medium | GO1 to GO3, GO5 |
 | GO13 | **Target form.** A name and any number of rows, with "Add a row" and an X on each row. For a new target and for a change                                                                                               | Small  | GO5, GO12       |
