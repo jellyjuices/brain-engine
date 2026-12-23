@@ -41,6 +41,31 @@ Settings shows "Update ready: 0.141.0", the notes, and **Update**. Any paired, u
 
 The app shows each step and its state, like a job ([jobs-spec.md](jobs-spec.md)).
 
+## API
+
+| Route                    | What it does                                                                                                                                         |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/update`        | `{ current, latest?, notes?, checked?, checkFailed?, ready, source, run? }`. `source` is `release` or `git`. `checked` is the last check that worked |
+| `POST /api/update/check` | Runs the check once. Same answer                                                                                                                     |
+| `POST /api/update`       | `{ version }`. Starts the update. Refused for a git checkout, for a version that is not `latest`, and when one runs                                  |
+| `POST /api/update/app`   | Runs only the last step again, after `appFailed`                                                                                                     |
+
+`run` is `{ to, step, state, reason?, finished? }`, kept in `.brain/update-run.json`, so the new server can read what the old one started.
+
+- `step`: `download`, `install`, `migrate`, `restart`, `check`, `app`.
+- `state`: `running`, `done`, `failed` (the old version is back) or `appFailed` (the home server is on the new version, the devices keep the old app).
+- `reason`: one short sentence in owner words.
+
+## Screen
+
+The mock is `app/src/mocks/update-*` (stories "Mocks / Update"). The owner said to build it and give feedback after (2026-12-23).
+
+- The "App" section becomes "Home server" (version, Check now, update) and "This device" (today's reload, now named "Reload").
+- "Update ready" is a row. A tap opens a sheet with the notes, "Update" and "Not now".
+- The steps show on the page, not in the sheet, so the owner can leave and come back.
+- While the server restarts, the screen keeps the last step it knew and asks again. It shows no offline or error row. After 2 minutes it says that this takes longer than usual.
+- The "Updated to" row stays for one day.
+
 ## What it never does
 
 - Update with no tap. An update runs code on the owner's home server, so the owner says yes each time.

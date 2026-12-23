@@ -1,12 +1,12 @@
 # Roadmap
 
-Updated 2026-12-22. The map of what is left to build. Each track has one file in [roadmap/](roadmap/) with its "Done when" checks and its steps. Open a track file only when you work on that track. The intent for every part is in [intent/](intent/README.md). When the roadmap and the intent disagree, the intent wins.
+Updated 2026-12-23. The map of what is left to build. Each track has one file in [roadmap/](roadmap/) with its "Done when" checks and its steps. Open a track file only when you work on that track. The intent for every part is in [intent/](intent/README.md). When the roadmap and the intent disagree, the intent wins.
 
 ## Tracks
 
 | Track                                        | Goal                                                                                                                            | Open steps           | State                                                                                              |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------- |
-| [GO: Goals](roadmap/goals.md)                | A goal keeps the why in view, remembers what the owner hit, and holds related work                                              | GO1 to GO18          | First in line. GO1 to GO4 ready. The owner approved the mock G1 and the save format                |
+| [GO: Goals](roadmap/goals.md)                | A goal keeps the why in view, remembers what the owner hit, and holds related work                                              | GO3 to GO18          | In build with Claude. GO1 and GO2 are on `staging`. GO3 to GO7 and GO9 run now                     |
 | [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P5, P22, P23, P24    | P5 waits on E, P22 on D. P23 ready. P24 is on `staging`, reviewed                                  |
 | [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5, S6b, S7          | S6b and S7 are on `staging`. S5 waits on F                                                         |
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4, T5               | T5 is on `staging`. T4 waits on C                                                                  |
@@ -20,12 +20,12 @@ Updated 2026-12-22. The map of what is left to build. Each track has one file in
 | [L: Looks](roadmap/looks.md)                 | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L6 to L10b           | L6 and L10a wait on J                                                                              |
 | [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M4, M5               | M4 waits on K                                                                                      |
 | [W: No domain](roadmap/no-domain.md)         | A new owner reaches the brain with one Cloudflare account and pairs each device with a QR, desktop and menu bar too             | W1, W3 to W12        | W1 waits on H. W3 and W7 are on `staging`, pairing check off until W8. W5, W8, W11, W12 need mocks |
-| [UP: Updates](roadmap/update.md)             | A new version reaches every owner with one tap in Settings, and the daily check costs almost nothing                            | UP1 to UP6           | UP1 to UP3 ready. UP5 needs a mock                                                                 |
+| [UP: Updates](roadmap/update.md)             | A new version reaches every owner with one tap in Settings, and the daily check costs almost nothing                            | UP1 to UP6           | In build with Claude. UP1 to UP3 run now. The UP5 mock is on `staging`. UP6 waits on W4            |
 | [Y: Plugins](roadmap/plugins.md)             | One plugin interface anyone can build on. The calendar and Hex come first, each with a switch and setup in Settings             | Y3 to Y6             | Y4d and Y4e are on `main`. Y3 needs a mock. Y6 ready                                               |
 
 ## Next, in order
 
-1. **Goals first** (owner, 2026-12-22): GO1 to GO4, then the rest of [GO](roadmap/goals.md) by its Needs. It goes into `main` in one merge, with the migration. The owner pushes after that.
+1. **Goals and Updates now** (owner, 2026-12-23: two tracks at once, on Opus and Sonnet): the rest of [GO](roadmap/goals.md) and [UP](roadmap/update.md) by their Needs. Goals goes into `main` in one merge, with the migration. The owner pushes after that. A mock does not hold a build in this cycle: the owner gives feedback after.
 2. Sonnet builders (owner, 2026-12-21, this cycle) put P24, T5, E22, W3, W7, S6b, S7, all of N7 and the Mocks / Targets stories (T0 to T8) on `staging`. The owner approved the merge into `main` (2026-12-21, version 0.153.0). Next, send Y6, P23, E28, E29, E23 to E27 and UP1 to UP3.
 3. The Y3, U2, N6b and N8 mocks, with `design-mock`. H (Workers VPC check) unblocks W1.
 4. After that: E16 (never-subject words) on Qwen. E19 (settings out of `me/`) after N7b. X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. Then V2.

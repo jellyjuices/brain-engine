@@ -1792,6 +1792,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/design/goals-spec.md"]
+    },
+    {
+      "id": 152,
+      "date": "2026-12-23",
+      "by": "Owner, written down by Claude, lead",
+      "area": "process",
+      "decision": "The owner asked for two tracks in one cycle on Opus and Sonnet, and said a mock does not hold a build in this cycle: feedback comes after. The lead picked Goals (GO) and Updates (UP).",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", "docs/roadmap/update.md"]
     }
   ]
 }

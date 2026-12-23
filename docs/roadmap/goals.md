@@ -15,12 +15,10 @@
 
 **Limits:** a hard swap, with no support for the old form (owner said, 2026-12-22). Each step still passes the gates: add the new part first, remove the old part in GO18. The track goes into `main` in one merge. The app needs GO10 on the brain before it runs there.
 
-**Now:** the owner approved the mock G1 and the save format (2026-12-22). GO1 to GO4 are ready.
+**Now:** GO1 (screen spec) and GO2 (mock branch) are on `staging`. GO3 to GO7 and GO9 are with builders.
 
 | #    | Step                                                                                                                                                                                                                   | Size   | Needs           |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | --------------- |
-| GO1  | **Screen spec.** Write the "Screens" part of the spec from the mock G1: where each part shows, what the owner taps, what is sent, the words                                                                            | Small  | none            |
-| GO2  | **Land the mock branch.** Join `claude/goals-mocks` into `staging`. It holds two real changes: the swipe says "Today" on every to-do, and a toast can take the colours of life areas                                   | Small  | none            |
 | GO3  | **To-dos save as to-dos.** "Add to-do" on a goal writes to `# To-dos` in the goal note. Today it writes a target                                                                                                       | Small  | none            |
 | GO4  | **Read targets with rows.** The shared line reader and `targetsOf` read the rows under a target. `GoalView` gets targets with rows                                                                                     | Medium | none            |
 | GO5  | **Save targets with rows.** One write adds or changes a target with all its rows. One write ticks a target or a row. Both give an undo id. Update the MCP tools                                                        | Medium | GO4             |
