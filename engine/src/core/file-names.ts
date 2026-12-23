@@ -2,8 +2,7 @@ import { existsSync } from "node:fs";
 import { join, posix } from "node:path";
 import { loadAll, moveNote, slugify, writeNote } from "./files.ts";
 import { changeFiles } from "./log.ts";
-import { extractLinks, typeOf, type Meta, type Note } from "./notes.ts";
-import { parentSlug } from "./schema-kinds.ts";
+import { extractLinks, typeOf, type Note } from "./notes.ts";
 
 const KEEP_TYPE = new Set(["Capture", "Journal", "Area", "Resource"]);
 const KEEP_FOLDER = new Set(["me", "inbox", "journal", "areas", "resources", "sources", "threads"]);
@@ -22,8 +21,6 @@ export interface NamePlan {
   moves: NameMove[];
   skipped: NameSkip[];
 }
-
-const slugOfPath = (path: string) => posix.basename(path, ".md");
 
 function wantedPath(n: Note): string | undefined {
   const title = typeof n.meta.title === "string" ? n.meta.title.trim() : "";
@@ -56,32 +53,22 @@ function relink(notePath: string, body: string, moved: Map<string, string>): str
   });
 }
 
-function reparent(n: Note, moved: Map<string, string>, slugs: Map<string, string>): Meta {
-  const now = parentSlug(n);
-  const next = now && slugs.get(now);
-  if (!next) return n.meta;
-  const raw = String(n.meta.parent);
-  return { ...n.meta, parent: raw.includes("](") ? relink(n.path, raw, moved) : next };
-}
-
 export function fixFileNames(root: string, write: boolean): NamePlan & { wrote: boolean; line: string } {
   const notes = loadAll(root);
   const plan = planFileNames(root, notes);
   const line = `${plan.moves.length} file names to change, ${plan.skipped.length} skipped`;
   if (!write || !plan.moves.length) return { ...plan, wrote: false, line };
   const moved = new Map(plan.moves.map((m) => [m.from, m.to]));
-  const slugs = new Map(plan.moves.map((m) => [slugOfPath(m.from), slugOfPath(m.to)]));
   const edits = notes.flatMap((n) => {
     const body = relink(n.path, n.body, moved);
-    const meta = reparent(n, moved, slugs);
     const to = moved.get(n.path) ?? n.path;
-    return to !== n.path || body !== n.body || meta !== n.meta ? [{ n, to, meta, body }] : [];
+    return to !== n.path || body !== n.body ? [{ n, to, body }] : [];
   });
   const paths = edits.flatMap((e) => [e.n.path, e.to]);
   changeFiles(root, paths, `file names (${plan.moves.length} notes)`, () => {
     for (const e of edits) {
-      if (e.to === e.n.path) writeNote(root, e.n.path, e.meta, e.body);
-      else moveNote(root, e.n.path, e.to, e.meta, e.body);
+      if (e.to === e.n.path) writeNote(root, e.n.path, e.n.meta, e.body);
+      else moveNote(root, e.n.path, e.to, e.n.meta, e.body);
     }
   });
   return { ...plan, wrote: true, line: `Changed ${plan.moves.length} file names · undo` };

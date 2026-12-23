@@ -86,6 +86,14 @@ describe("the Linked tab of a goal", () => {
     );
   });
 
+  it("shows the words about a linked goal after its name", async () => {
+    const ties = [{ ...TIES[0]!, role: "helps with" }];
+    const tab = await openTab({ ...BARE_GOAL, ties }, "Linked");
+    expect(
+      tab.getByRole("link", { name: "Cook food I am proud of" }).parentElement,
+    ).toHaveTextContent("Cook food I am proud of · helps with");
+  });
+
   it("opens the goal or the note of each link", async () => {
     const tab = await openTab({ ...SAMPLE_GOAL, ties: TIES }, "Linked");
     expect(tab.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([

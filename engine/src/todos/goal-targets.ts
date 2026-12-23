@@ -2,7 +2,7 @@ import { writeNote } from "../core/files.ts";
 import { goalAt, goalLink } from "../core/goal-note.ts";
 import { changeFiles } from "../core/log.ts";
 import { extractLinks, titleOf, today } from "../core/notes.ts";
-import { appendToSection, fieldsOf, formatTodoLine, newTodoLine, type PlacedLine, rowIndentOf, TARGETS_HEADING, targetLinesIn, tickTodo, tidyText, updateTodo } from "../../shared/line/index.ts";
+import { fieldsOf, formatTodoLine, type PlacedLine, rowIndentOf, targetLinesIn, tickTodo, updateTodo } from "../../shared/line/index.ts";
 import { rowWords } from "../../shared/todos/index.ts";
 import { onlyMatch, saveBody, type Written } from "./goal-note.ts";
 import { openTodoAt } from "./priority.ts";
@@ -24,15 +24,6 @@ export function crossOff(root: string, goal: string, text: string, row?: string)
   const words = row === undefined ? text : rowWords(text, row);
   saveBody(root, note, `cross off: ${words} (${goal})`, lines.join("\n"));
   return { path: goal, text, ...(row !== undefined && { row }), line: `Done: ${words} · undo` };
-}
-
-export function addTargets(root: string, goal: string, texts: string[]): Written & { targets: string[] } {
-  const note = goalAt(root, goal);
-  const targets = texts.map(tidyText).filter(Boolean);
-  if (!targets.length) throw new Error("Say the words of each target.");
-  const body = targets.reduce((next, text) => appendToSection(next, TARGETS_HEADING, newTodoLine({ text })), note.body);
-  saveBody(root, note, `targets: ${targets.join(", ")} (${goal})`, body);
-  return { path: goal, targets, line: `Added ${targets.length} to ${titleOf(note)} · undo` };
 }
 
 export function towardGoal(root: string, ref: string, goal: string): Written & { text: string } {

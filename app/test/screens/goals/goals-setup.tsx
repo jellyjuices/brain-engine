@@ -17,12 +17,7 @@ export function listedGoal(
     status: more.state ?? "active",
     state: "active",
     backToday: false,
-    percent: 0,
-    done: 0,
-    total: 1,
-    recent: 0,
     areas: ["fitness"],
-    subgoals: [],
     decisions: [],
     ...more,
   };

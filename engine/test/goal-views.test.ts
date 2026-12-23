@@ -1,6 +1,6 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadAll } from "../src/core/files.ts";
 import { addDays, today } from "../src/core/notes.ts";
@@ -31,50 +31,42 @@ function todos(root: string, lines: string[]) {
   put(root, "projects/plan.md", "type: Project\ntitle: Plan\ndescription: A sample project.", `# To-dos\n\n${lines.join("\n")}\n\n# Notes\n`);
 }
 
-const percent = (root: string, path = RUN) => goalView(loadAll(root), path)!.percent;
+const TOWARD_RUN = "toward [Run](../goals/run-far.md)";
 
-test("percent is 0 with nothing, partial with some, 100 with all done; computed on read", () => {
+test("a goal view holds its targets and the to-dos toward it, ticked ones too", () => {
   const root = makeBrain();
-  goal(root, "run-far", "");
-  assert.equal(percent(root), 0);
-  goal(root, "run-far", `- [ ] Run 5 km\n- [x] Run 3 km · done 2026-03-01\n- [ ] Run 10 km\n- [ ] Run 15 km`);
-  todos(root, ["- [x] Buy shoes · toward [Run](../goals/run-far.md) · done 2026-04-02", "- [ ] Stretch daily · toward [Run](../goals/run-far.md)", "- [ ] Unrelated"]);
+  goal(root, "run-far", "- [ ] Run 5 km\n- [x] Run 3 km · done 2026-03-01");
+  todos(root, [`- [x] Buy shoes · ${TOWARD_RUN} · done 2026-04-02`, `- [ ] Stretch daily · ${TOWARD_RUN}`, "- [ ] Unrelated"]);
   const v = goalView(loadAll(root), RUN)!;
-  assert.deepEqual([v.done, v.total, v.percent], [2, 6, 33]);
-  assert.equal(v.toward.length, 2);
-  assert.doesNotMatch(readFileSync(join(root, RUN), "utf8"), /percent/);
-  goal(root, "run-far", `- [x] Run 5 km · done 2026-03-05\n- [x] Run 3 km · done 2026-03-01`);
-  todos(root, ["- [x] Buy shoes · toward [Run](../goals/run-far.md) · done 2026-04-02"]);
-  assert.equal(percent(root), 100);
+  assert.deepEqual(
+    { targets: v.targets.map((s) => [s.text, s.done]), toward: v.toward.map((s) => [s.text, s.done]) },
+    { targets: [["Run 5 km", false], ["Run 3 km", true]], toward: [["Buy shoes", true], ["Stretch daily", false]] },
+  );
 });
 
-test("a dropped to-do and a dropped target do not count", () => {
+test("a dropped to-do and a dropped target are left out", () => {
   const root = makeBrain();
   goal(root, "run-far", "- [x] Run 5 km · done 2026-03-05\n- [x] Run 10 km · dropped");
-  todos(root, ["- [x] Old plan · toward [Run](../goals/run-far.md) · done 2026-04-02 · dropped"]);
-  assert.deepEqual([percent(root), goalView(loadAll(root), RUN)!.total], [100, 1]);
+  todos(root, [`- [x] Old plan · ${TOWARD_RUN} · done 2026-04-02 · dropped`]);
+  const v = goalView(loadAll(root), RUN)!;
+  assert.deepEqual([v.targets.map((s) => s.text), v.toward], [["Run 5 km"], []]);
 });
 
-test("subgoals roll up into the parent bar, one level, and keep their own percent", () => {
+test("a goal with an old parent is a goal of its own, and shares no target or to-do with that goal", () => {
   const root = makeBrain();
-  goal(root, "run-far", "- [x] Run 5 km · done 2026-03-05\n- [ ] Run 10 km");
-  goal(root, "warm-up", "- [x] Stretch · done 2026-03-02\n- [x] Jog · done 2026-03-03\n- [ ] Sprint\n- [ ] Hills", "\nparent: run-far");
-  todos(root, ["- [x] Buy mat · toward [Warm](../goals/warm-up.md) · done 2026-03-04", "- [ ] Foam roll · toward [Warm](../goals/warm-up.md)"]);
-  const parent = goalView(loadAll(root), RUN)!;
-  assert.deepEqual([parent.done, parent.total, parent.percent], [4, 8, 50]);
-  assert.deepEqual(parent.subgoals.map((s) => [s.path, s.percent]), [[WARM, 50]]);
-  assert.equal(goalView(loadAll(root), WARM)!.percent, 50);
-  assert.equal(goalView(loadAll(root), WARM)!.parent, RUN);
-  assert.deepEqual(goalLists(loadAll(root)).goals.map((g) => [g.path, g.percent]), [[RUN, 50], [WARM, 50]]);
+  goal(root, "run-far", "- [ ] Run 10 km");
+  goal(root, "warm-up", "- [ ] Sprint", "\nparent: run-far");
+  todos(root, ["- [ ] Foam roll · toward [Warm](../goals/warm-up.md)"]);
+  const notes = loadAll(root);
+  const lines = (path: string) => [...goalView(notes, path)!.targets, ...goalView(notes, path)!.toward].map((s) => s.text);
+  assert.deepEqual([lines(RUN), lines(WARM), goalView(notes, RUN)!.ties], [["Run 10 km"], ["Sprint", "Foam roll"], []]);
 });
 
-test("wins come from done targets and done to-dos toward the goal, newest first", () => {
+test("a goal with no open to-do has no next, and leads with its open target", () => {
   const root = makeBrain();
   goal(root, "run-far", `- [x] Run 5 km · done ${addDays(now, -3)}\n- [ ] Run 10 km`);
-  todos(root, [`- [x] Buy shoes · toward [Run](../goals/run-far.md) · done ${addDays(now, -1)}`, `- [x] Old win · toward [Run](../goals/run-far.md) · done 2020-01-01`]);
+  todos(root, [`- [x] Buy shoes · ${TOWARD_RUN} · done ${addDays(now, -1)}`]);
   const v = goalView(loadAll(root), RUN)!;
-  assert.deepEqual(v.wins.map((w) => [w.text, w.kind]), [["Buy shoes", "todo"], ["Run 5 km", "target"], ["Old win", "todo"]]);
-  assert.equal(v.recent, 2);
   assert.deepEqual([v.next, v.lead], [undefined, "Run 10 km"]);
 });
 
@@ -130,6 +122,17 @@ test("GET /api/goals gives the active goals and the stopped ones", async (t) => 
   const { a, notes } = await goalApi(t);
   assert.deepEqual((await a.call("GET", "/api/goals")).data, goalLists(notes));
 });
+
+const GONE = ["percent", "done", "total", "recent", "wins", "subgoals", "parent"];
+
+for (const path of ["/api/goals", "/api/goals/run-far"]) {
+  test(`GET ${path} gives a goal no percent, count, wins or subgoals`, async (t) => {
+    const { a } = await goalApi(t);
+    const { data } = await a.call("GET", path);
+    const goal = data.goals?.[0] ?? data;
+    assert.deepEqual([goal.path, GONE.filter((field) => field in goal)], [RUN, []]);
+  });
+}
 
 test("GET /api/decisions/:slug returns the decision view", async (t) => {
   const { a, notes } = await goalApi(t);

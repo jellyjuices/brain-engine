@@ -1,5 +1,5 @@
 import { extractLinks, type Note } from "./notes.ts";
-import { sectionRange } from "../../shared/line/index.ts";
+import { sectionRange, SEP } from "../../shared/line/index.ts";
 
 const RELATION_HEADINGS = ["# People", "# Groups", "# Projects", "# Places", "# Things", "# Topics", "# Goals", "# Decisions", "# Related"];
 
@@ -27,6 +27,8 @@ export function parseRelationLine(from: string, heading: string, line: string): 
   const [role, time] = rest.split("·").map((x) => x.trim()).filter(Boolean);
   return { from, to, heading: heading.slice(2), ...(role && { role }), ...(time && { time }) };
 }
+
+export const relationWords = ({ role, time }: Pick<Relation, "role" | "time">): string => [role, time].filter(Boolean).join(SEP);
 
 interface RelationLine {
   at: number;

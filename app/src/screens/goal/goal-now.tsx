@@ -4,7 +4,7 @@ import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { copy } from "@/content/index.ts";
 import { addGoalTodo } from "@/flows/goal-link-flow.ts";
 import { editTarget } from "@/flows/target-flow.ts";
-import { isNewGoal, nextTodo, openTargets, ownTodos } from "@/lib/notes/goal-page.ts";
+import { isNewGoal, nextTodo, openTargets } from "@/lib/notes/goal-page.ts";
 import { GoalAddButton } from "./goal-add-button.tsx";
 import { GoalFirstRows } from "./goal-first-rows.tsx";
 import { GoalSection } from "./goal-section.tsx";
@@ -16,7 +16,7 @@ export function GoalNow({ goal }: { goal: GoalView }) {
   const words = copy.goals;
   if (isNewGoal(goal)) return goal.state === "active" ? <GoalFirstRows goal={goal} /> : null;
   const next = nextTodo(goal);
-  const rest = ownTodos(goal).filter((step) => step !== next);
+  const rest = goal.toward.filter((step) => step !== next);
   const targets = openTargets(goal);
   const todosTitle = next ? words.moreTodos : words.todos;
   const addTarget = <GoalAddButton label={words.addTarget} onClick={() => void editTarget(goal)} />;

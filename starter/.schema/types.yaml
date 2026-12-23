@@ -3,7 +3,7 @@
 # Event is one dated visit, appointment or meeting. It shows in Today on its `date` until its status is done.
 # Note covers meetings, references and small ideas. Tag it to say which.
 # Project is work with an end. `finished` marks it done. An older project with `stable` counts as active.
-# Goal is a big aim, with targets and wins. It needs a title only. A goal with `parent` is a subgoal, one level deep only.
+# Goal is a big aim, with targets and wins. It needs a title only.
 # A `paused` goal needs `back`, the date it comes back. It is active again on that date. A `done` or `archived` goal has `stopped`, the date it stopped.
 # Decision is one big choice, with rants, buckets, options and what was decided.
 # `areas` lists area slugs, like [health, money]. A Decision needs 1 or more. A Goal can have none. The old single `area` still reads.

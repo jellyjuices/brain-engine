@@ -9,6 +9,7 @@ import { showGoalIdea } from "@/lib/sync/goal-ideas.ts";
 import { clearStore } from "@/lib/storage/store.ts";
 import { list } from "@/lib/sync/outbox.ts";
 import { queuedText } from "@/lib/sync/queued-text.ts";
+import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { GoalsScreen } from "@/screens/goals/goals.tsx";
 import { copy } from "@/content/index.ts";
@@ -27,40 +28,57 @@ const SECOND = {
   note: "inbox/spanish.md",
   at: "2026-11-19",
 };
+const MADE = { path: "goals/run-a-half-marathon.md", title: FIRST.text, type: "Goal" };
 const words = copy.goals.ideas;
+const sheet = copy.goals.addSheet;
 
 let waiting = [FIRST, SECOND];
 let offline = false;
+let refused = false;
+
+function decline(body: string) {
+  if (offline) throw new TypeError("offline");
+  const { id } = JSON.parse(body);
+  waiting = waiting.filter((i) => i.id !== id);
+  return reply(200, { undo_id: "1f2e3d4c" });
+}
+
+function undo() {
+  waiting = [FIRST, SECOND];
+  return reply(200, { line: "Undone" });
+}
+
+function notes(body: string) {
+  if (!body) return reply(200, { now: "2026-11-20T09:00:00.000Z", notes: [MADE] });
+  return refused ? reply(400, { error: "No" }) : reply(200, { path: MADE.path, created: true });
+}
+
+const ANSWERS: Record<string, (body: string) => Response> = {
+  "/api/goals": () => reply(200, { goals: [], stopped: [] }),
+  "/api/goal-ideas": () => reply(200, { ideas: waiting }),
+  "/api/goal-ideas/decline": decline,
+  "/api/undo": undo,
+  "/api/notes": notes,
+};
 
 function serve() {
   vi.stubGlobal(
     "fetch",
-    vi.fn((url: string, init?: RequestInit) => {
-      if (url === "/api/goals") return Promise.resolve(reply(200, { goals: [], stopped: [] }));
-      if (url === "/api/goal-ideas") return Promise.resolve(reply(200, { ideas: waiting }));
-      if (url === "/api/goal-ideas/decline") {
-        if (offline) return Promise.reject(new TypeError("offline"));
-        const { id } = JSON.parse(String(init?.body));
-        waiting = waiting.filter((i) => i.id !== id);
-        return Promise.resolve(reply(200, { undo_id: "1f2e3d4c" }));
-      }
-      if (url === "/api/undo") {
-        waiting = [FIRST, SECOND];
-        return Promise.resolve(reply(200, { line: "Undone" }));
-      }
-      return Promise.resolve(reply(404, { error: "No" }));
+    vi.fn(async (url: string, init?: RequestInit) => {
+      const answer = ANSWERS[url.split("?")[0]!];
+      return answer ? answer(String(init?.body ?? "")) : reply(404, { error: "No" });
     }),
   );
 }
 
-function declined() {
+function bodiesTo(path: string) {
   const calls = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls as [
     string,
-    RequestInit,
+    RequestInit | undefined,
   ][];
   return calls
-    .filter(([url]) => url === "/api/goal-ideas/decline")
-    .map(([, init]) => JSON.parse(String(init.body)));
+    .filter(([url, init]) => url === path && init?.body)
+    .map(([, init]) => JSON.parse(String(init?.body)));
 }
 
 beforeAll(unlockTestVault);
@@ -71,6 +89,8 @@ beforeEach(async () => {
   registerWrites();
   waiting = [FIRST, SECOND];
   offline = false;
+  refused = false;
+  resetSyncState();
   showGoalIdea(FIRST.id);
   showGoalIdea(SECOND.id);
   history.replaceState(null, "", "/goals");
@@ -98,6 +118,14 @@ async function openList() {
 async function openFirstIdea() {
   const user = await openList();
   await tapWhenReady(user, new RegExp(FIRST.text, "u"));
+  return user;
+}
+
+async function openSheetFromIdea() {
+  const user = await openFirstIdea();
+  await user.click(await screen.findByRole("button", { name: words.makeGoal }));
+  const dialog = await screen.findByRole("dialog", { name: sheet.title });
+  await vi.waitFor(() => expect(dialog).toHaveStyle({ pointerEvents: "auto" }));
   return user;
 }
 
@@ -141,19 +169,42 @@ describe("Goal ideas on the Goals tab", () => {
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
   });
 
-  it("Make a goal opens the goal builder filled in with the idea", async () => {
-    const user = await openFirstIdea();
-    await user.click(await screen.findByRole("button", { name: words.makeGoal }));
-    await vi.waitFor(() => expect(location.pathname).toBe("/build/goal"));
-    const query = new URLSearchParams(location.search);
-    expect([query.get("idea"), query.get("text")]).toEqual([FIRST.id, FIRST.text]);
+  it("Make a goal opens the Add a goal sheet filled in with the idea", async () => {
+    await openSheetFromIdea();
+    expect(screen.getByRole("textbox", { name: sheet.label })).toHaveValue(FIRST.text);
+  });
+
+  it("saving the sheet sends the idea, hides it and opens the new goal", async () => {
+    const user = await openSheetFromIdea();
+    await user.click(screen.getByRole("button", { name: sheet.button }));
+    await vi.waitFor(() => expect(location.pathname).toBe(`/goal/${MADE.path}`));
+    expect(bodiesTo("/api/notes")).toEqual([
+      { type: "Goal", title: FIRST.text, areas: [], idea: FIRST.id },
+    ]);
+    await vi.waitFor(() => expect(banner()).toHaveTextContent("1 goal idea"));
+  });
+
+  it("leaving the sheet keeps the idea and sends nothing", async () => {
+    const user = await openSheetFromIdea();
+    await user.keyboard("{Escape}");
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(banner()).toHaveTextContent("2 goal ideas");
+    expect(bodiesTo("/api/notes")).toEqual([]);
+  });
+
+  it("keeps the idea when the home server refuses the goal", async () => {
+    refused = true;
+    const user = await openSheetFromIdea();
+    await user.click(screen.getByRole("button", { name: sheet.button }));
+    expect(await screen.findByText(copy.toast.rejected)).toBeInTheDocument();
+    expect(banner()).toHaveTextContent("2 goal ideas");
   });
 
   it("Decline sends the idea, says it is removed, and Undo brings the banner count back", async () => {
     const user = await openFirstIdea();
     await user.click(await screen.findByRole("button", { name: words.decline }));
     expect(await screen.findByText(words.removed)).toBeInTheDocument();
-    expect(declined()).toEqual([{ id: FIRST.id }]);
+    expect(bodiesTo("/api/goal-ideas/decline")).toEqual([{ id: FIRST.id }]);
     await user.click(await screen.findByRole("button", { name: copy.common.close }));
     await vi.waitFor(() => expect(banner()).toHaveTextContent("1 goal idea"));
     await user.click(await screen.findByRole("button", { name: /^Undo: /u }));

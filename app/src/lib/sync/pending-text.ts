@@ -1,4 +1,5 @@
 import type { OutboxItem } from "./outbox.ts";
+import { pendingGoalText } from "./pending-goal-text.ts";
 import { copy } from "@/content/index.ts";
 
 const CHANGE_WORD = {
@@ -22,6 +23,8 @@ export function pendingText(item: OutboxItem): string {
     ref?: string;
     question?: string;
   };
+  const goalText = pendingGoalText(item);
+  if (goalText) return goalText;
   if (ADD_KINDS.has(item.kind)) return p.text?.trim() || copy.toast.emptyAdd;
   if (item.kind === "journal") return p.title?.trim() || p.text?.trim() || copy.toast.emptyAdd;
   if (item.kind === "voice") return copy.voice.kept;

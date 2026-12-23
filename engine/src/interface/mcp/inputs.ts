@@ -111,7 +111,6 @@ export const INPUTS: Record<string, Input> = {
     draft_id: str(),
     fields: { type: "object", description: "Any of why, when, date, with, decide_by, subjects, birthday, from, renews, status. Text, or a list of text.", additionalProperties: { oneOf: [{ type: "string" }, { type: "array", items: { type: "string" } }] } },
     areas: strs("Area slugs, like health."),
-    parent: str("A goal path or slug. The new goal is its subgoal."),
     sections: { type: "object", description: "Lines under headings, like { \"# Targets\": [\"- [ ] Run 5 km\"] }.", additionalProperties: { type: "array", items: { type: "string" } } },
     relations: { type: "array", description: "Links written in the new note.", items: shape<{ to: string; role?: string; time?: string }>({ to: req(str(PATH)), role: str(), time: str() }) },
     todos: { type: "array", description: "To-dos under # To-dos. Text, or an object.", items: { oneOf: [{ type: "string" }, shape<{ text: string; when?: string; toward?: string }>({ text: req(str()), when: str(WHEN), toward: str("A goal path this to-do is toward.") })] } },

@@ -1,10 +1,9 @@
 import { isGoal, isGoalOrArchived } from "../../src/core/goal-note.ts";
 import { slugOf, str, titleOf, today, type Note } from "../../src/core/notes.ts";
 import { relationsIn } from "../../src/core/relations.ts";
-import { parentSlug } from "../../src/core/schema-kinds.ts";
 import { latestTick, ownSteps, type StepSources } from "../../src/todos/goal-steps.ts";
-import { OLD_GOAL_STATE } from "../../shared/todos/index.ts";
 import type { Fields } from "./front-matter.ts";
+import { OLD_GOAL_STATE, parentSlug } from "./old-form.ts";
 import { oneDayIn } from "./one-day.ts";
 
 export interface Step {

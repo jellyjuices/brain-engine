@@ -88,22 +88,20 @@ test("add_journal with a client_id makes no copy on a retry, even with edited te
   assert.deepEqual([two.data.created, two.data.path, two.data.title], [false, one.data.path, one.data.title]);
 }));
 
-test("make_note takes fields, areas, parent, sections, relations and todos in one write, and one undo removes it", () => withApi(async (a) => {
-  await a.call("POST", "/api/notes", { type: "Goal", title: "Run far", areas: ["fitness"] });
+test("make_note takes fields, areas, sections, relations and todos in one write, and one undo removes it", () => withApi(async (a) => {
   const r = await a.call("POST", "/api/notes", {
     type: "Goal",
     title: "Warm up",
     description: "Loosen up first.",
     fields: { why: "Fewer injuries", status: "active" },
     areas: ["health", "fitness"],
-    parent: "run-far",
     sections: { "# Targets": ["- [ ] Stretch daily"] },
     relations: [{ to: "people/alex-sample.md", role: "sample role" }],
     todos: ["Buy a mat", { text: "Book a class", when: "tomorrow" }],
   });
   assert.equal(r.status, 200);
   const n = parse(file(a.root, r.data.path));
-  assert.deepEqual([n.meta.why, n.meta.areas, n.meta.parent], ["Fewer injuries", ["health", "fitness"], "run-far"]);
+  assert.deepEqual([n.meta.why, n.meta.areas], ["Fewer injuries", ["health", "fitness"]]);
   assert.match(n.body, /# Targets\n\n- \[ \] Stretch daily/);
   assert.match(n.body, /# People\n\n- \[Alex Sample\]\(\.\.\/people\/alex-sample\.md\) · sample role/);
   assert.match(n.body, new RegExp(`# To-dos\\n\\n- \\[ \\] Buy a mat\\n- \\[ \\] Book a class · due ${addDays(today(), 1)}`));
@@ -112,13 +110,12 @@ test("make_note takes fields, areas, parent, sections, relations and todos in on
   assert.equal(existsSync(join(a.root, r.data.path)), false);
 }));
 
-test("make_note refuses bad fields, areas and parents", () => withApi(async (a) => {
+test("make_note refuses bad fields, areas and links", () => withApi(async (a) => {
   const make = (extra: object) => a.call("POST", "/api/notes", { type: "Goal", title: "Bad one", ...extra });
   assert.equal((await make({ fields: { colour: "red" } })).status, 400);
   assert.equal((await make({ fields: { decide_by: "soon" } })).status, 400);
   assert.equal((await make({ fields: { status: "nope" } })).status, 400);
   assert.equal((await make({ areas: ["nowhere"] })).status, 400);
-  assert.equal((await make({ parent: "missing" })).status, 400);
   assert.equal((await make({ relations: [{ to: "people/nobody.md" }] })).status, 400);
   assert.equal(existsSync(join(a.root, "goals/bad-one.md")), false);
 }));

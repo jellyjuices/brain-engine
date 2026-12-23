@@ -1,13 +1,13 @@
 import { existsSync } from "node:fs";
 import { join, posix } from "node:path";
 import { appendToSection, LOOPS_HEADING, newTodoLine, type TodoPatch } from "../../shared/line/index.ts";
-import { type Meta, type Note, SLUG, slugOf, titleOf, today, typeOf } from "../core/notes.ts";
+import { type Meta, type Note, SLUG, titleOf, today, typeOf } from "../core/notes.ts";
 import { nextAreaColor } from "../core/area-colors.ts";
 import { readNote } from "../core/files.ts";
 import { headingForType } from "../core/relations.ts";
 import { loadSchema } from "../core/schema.ts";
 import { withGoalStatus } from "../core/goal-state.ts";
-import { parentSlug, statusChoices } from "../core/schema-kinds.ts";
+import { statusChoices } from "../core/schema-kinds.ts";
 import { type Alongside, draftNote, writeDraft } from "./actions.ts";
 import { whenFrom } from "./file.ts";
 
@@ -29,7 +29,6 @@ export interface BuildSpec {
   description?: string;
   fields?: Record<string, string | string[]>;
   areas?: string[];
-  parent?: string;
   sections?: Record<string, string[]>;
   relations?: RelationInput[];
   todos?: TodoInput[];
@@ -67,17 +66,6 @@ function areaMeta(root: string, type: string, areas: string[] | undefined): Meta
   return { areas: [...new Set(areas)] };
 }
 
-function parentMeta(root: string, type: string, raw: string | undefined): Meta {
-  if (!raw) return {};
-  if (type !== "Goal") throw new Error(`Only a Goal has a "parent".`);
-  const path = raw.endsWith(".md") ? raw : `goals/${raw}.md`;
-  if (!path.startsWith("goals/") || !existsSync(join(root, path))) throw new Error(`No goal at ${path}.`);
-  const parent = readNote(root, path);
-  if (typeOf(parent) !== "Goal") throw new Error(`${path} is not a goal.`);
-  if (parentSlug(parent)) throw new Error(`${path} is a subgoal. Goals go one level deep only.`);
-  return { parent: slugOf(parent) };
-}
-
 function target(root: string, path: string): Note {
   if (!existsSync(join(root, path))) throw new Error(`No note at ${path}.`);
   return readNote(root, path);
@@ -111,7 +99,7 @@ function todoPatch(t: TodoInput, rel: string, root: string): TodoPatch & { text:
 export function buildNote(root: string, spec: BuildSpec): Note {
   const fields = fieldMeta(spec.fields, spec.type, root);
   const color = spec.type === "Area" ? nextAreaColor(root) : undefined;
-  const extra: Meta = { ...(color && { color }), ...fields, ...areaMeta(root, spec.type, spec.areas), ...parentMeta(root, spec.type, spec.parent), description: spec.description ?? "", ...spec.extra };
+  const extra: Meta = { ...(color && { color }), ...fields, ...areaMeta(root, spec.type, spec.areas), description: spec.description ?? "", ...spec.extra };
   const draft = draftNote(root, spec.type, spec.title, extra);
   if (spec.areas) delete draft.meta.area;
   let body = draft.body;

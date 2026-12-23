@@ -1,9 +1,5 @@
 .page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-xl);
-  max-width: 44rem;
-  padding-block: var(--space-md) var(--space-3xl);
+  composes: page from "../goals/goals.module.css";
 }
 
 .view {

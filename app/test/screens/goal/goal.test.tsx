@@ -76,13 +76,9 @@ describe("goal page, Now tab", () => {
     ]);
   });
 
-  it("has no percent, no progress bar and no subgoals", async () => {
+  it("has no percent and no progress bar", async () => {
     await open(SAMPLE_GOAL);
-    expect([
-      screen.queryByRole("progressbar"),
-      screen.queryByText(/%/),
-      screen.queryByText("Run more"),
-    ]).toEqual([null, null, null]);
+    expect([screen.queryByRole("progressbar"), screen.queryByText(/%/)]).toEqual([null, null]);
   });
 
   it("a target with open rows has a circle for each open row and none of its own", async () => {

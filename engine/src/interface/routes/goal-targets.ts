@@ -1,8 +1,8 @@
 import type { RowInput } from "../../todos/goal-target-rows.ts";
 import { removeTarget, saveTarget } from "../../todos/goal-target-save.ts";
-import { addTargets, crossOff } from "../../todos/goal-targets.ts";
+import { crossOff } from "../../todos/goal-targets.ts";
 import { HttpError } from "../server-auth.ts";
-import { afterWrite, asUserError, text, textList, type Ctx } from "../server-context.ts";
+import { afterWrite, asUserError, text, type Ctx } from "../server-context.ts";
 import { goalPath } from "./goals.ts";
 
 const givenText = (value: unknown, name: string) => text(value, name, value !== undefined);
@@ -17,15 +17,8 @@ function rowsOf(raw: unknown): RowInput[] | undefined {
   });
 }
 
-function addTextsRoute(c: Ctx, path: string) {
-  const texts = textList(c.body.texts, "texts");
-  if (!texts?.length) throw new HttpError(400, `Missing "texts".`);
-  return afterWrite(c.root, () => asUserError(() => addTargets(c.root, path, texts)));
-}
-
 export function targetsRoute(c: Ctx) {
   const path = goalPath(c.root, c.body.path, "path");
-  if (c.body.texts !== undefined) return addTextsRoute(c, path);
   if (c.body.remove !== undefined && typeof c.body.remove !== "boolean") throw new HttpError(400, `"remove" must be true or false.`);
   if (c.body.remove) {
     const name = text(c.body.was, "was")!;

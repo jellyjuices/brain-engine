@@ -4,10 +4,10 @@ import { loadAll, writeAtomic } from "../src/core/files.ts";
 import { isGoalOrArchived } from "../src/core/goal-note.ts";
 import { changeFiles } from "../src/core/log.ts";
 import { DIRS, folderOf, slugOf, type Note } from "../src/core/notes.ts";
-import { parentSlug } from "../src/core/schema-kinds.ts";
 import { stepSources } from "../src/todos/goal-steps.ts";
 import { withTie } from "../src/todos/goal-ties.ts";
 import { editedText } from "./goals/front-matter.ts";
+import { parentSlug } from "./goals/old-form.ts";
 import { settingEdits, type Edit } from "./goals/settings.ts";
 import { parentOf, stepsFor, type Step } from "./goals/steps.ts";
 

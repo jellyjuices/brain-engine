@@ -18,12 +18,7 @@ const health = {
   status: "active",
   state: "active",
   backToday: false,
-  percent: 40,
-  done: 2,
-  total: 5,
   areas: ["health"],
-  recent: 1,
-  subgoals: [],
   decisions: [],
 };
 

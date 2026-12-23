@@ -15,14 +15,14 @@ function put(root: string, rel: string, front: string, body: string) {
   writeFileSync(join(root, rel), `---\n${front}\n---\n\n${body}`);
 }
 
-function goal(root: string, slug: string, body: string, extra = "") {
-  put(root, `goals/${slug}.md`, `type: Goal\ntitle: Goal ${slug}\ndescription: Run a long way.\nstatus: active\nareas: [health, fitness]${extra}`, body);
+function goal(root: string, slug: string, body: string) {
+  put(root, `goals/${slug}.md`, `type: Goal\ntitle: Goal ${slug}\ndescription: Run a long way.\nstatus: active\nareas: [health, fitness]`, body);
 }
 
 function linkedBrain(): string {
   const root = makeBrain();
   goal(root, "run-far", `# Why\n\nI want to finish a marathon.\n\n# Targets\n\n- [x] Run 5 km · done 2026-10-01\n- [ ] Run 10 km\n- [ ] Run 20 km\n- [ ] Run 20 km\n\n# People\n\n- [Alex Sample](../people/alex-sample.md) · coach\n\n# Projects\n\n- [Race day](../projects/race-day.md)\n\n# Notes\n\n- 2026-11-02 · Felt good on the hills.\n`);
-  goal(root, "warm-up", "# Targets\n\n- [ ] Stretch\n\n# Related\n\n- [Run far](run-far.md)\n", "\nparent: run-far");
+  goal(root, "warm-up", "# Targets\n\n- [ ] Stretch\n\n# Related\n\n- [Run far](run-far.md)\n");
   put(root, "people/alex-sample.md", "type: Person\ntitle: Alex Sample\ndescription: A sample coach.", "# Notes\n");
   put(root, "projects/race-day.md", "type: Project\ntitle: Race day\ndescription: A sample race.", "# To-dos\n");
   put(root, "projects/plan.md", "type: Project\ntitle: Plan\ndescription: A sample plan.", `# To-dos\n\n- [ ] Stretch daily · toward ${LINK}\n`);
@@ -56,7 +56,7 @@ test("a person on a goal keeps all the words after their name", () => {
   assert.deepEqual(pick(goalView(loadAll(root), RUN)!.people), [["people/alex-sample.md", "Runs 10 km · twice a week"]]);
 });
 
-test("a goal view leaves out archived notes, and its subgoals and decisions from the linked lists", () => {
+test("a goal view leaves out archived notes, and its tied goals and decisions from the linked lists", () => {
   const v = goalView(loadAll(linkedBrain()), RUN)!;
   const linked = [...v.projects, ...v.people, ...v.groups, ...v.topics, ...v.related].map((l) => l.path);
   assert.deepEqual(linked.filter((p) => [".archive/old-plan.md", "goals/warm-up.md", "decisions/shoes.md"].includes(p)), []);
@@ -73,12 +73,12 @@ async function api(t: TestContext) {
   return a;
 }
 
-test("GET /api/goals gives each top goal its areas, next step, subgoals and decisions", async (t) => {
+test("GET /api/goals gives each goal its areas, next to-do and decisions", async (t) => {
   const a = await api(t);
   const [run] = (await a.call("GET", "/api/goals")).data.goals;
   assert.deepEqual(
-    [run.path, run.areas, run.next?.text, run.subgoals.map((s: { path: string; areas: string[] }) => [s.path, s.areas]), run.decisions.map((d: { path: string }) => d.path)],
-    [RUN, ["health", "fitness"], "Stretch daily", [["goals/warm-up.md", ["health", "fitness"]]], ["decisions/shoes.md"]],
+    [run.path, run.areas, run.next?.text, run.decisions.map((d: { path: string }) => d.path)],
+    [RUN, ["health", "fitness"], "Stretch daily", ["decisions/shoes.md"]],
   );
 });
 

@@ -34,7 +34,6 @@ const states = [
   { front: "status: paused\nback: 2026-02-31", state: "paused" },
   { front: `status: done\nstopped: ${YESTERDAY}`, state: "done" },
   { front: `status: archived\nstopped: ${YESTERDAY}`, state: "archived" },
-  { front: "status: later", state: "archived" },
 ];
 
 for (const c of states) {
@@ -230,9 +229,8 @@ for (const c of checked) {
   });
 }
 
-test("check takes the new states and later, also when the brain's own list is old", () => {
+test("check takes the new states, also when the brain's own list is old", () => {
   const root = mixedBrain();
-  goal(root, "later", "status: later");
   const types = join(root, ".schema/types.yaml");
   writeFileSync(types, readFileSync(types, "utf8").replace(/^goal_status: .*$/m, "goal_status: [active, later, done]"));
   assert.deepEqual(check(root), []);

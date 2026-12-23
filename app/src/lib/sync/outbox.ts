@@ -99,11 +99,6 @@ export async function has(id: string): Promise<boolean> {
   return (await run("readonly", (s) => s.getKey(id))) !== undefined;
 }
 
-export async function isWaiting(id: string): Promise<boolean> {
-  const row = await run("readonly", (s) => s.get(id) as IDBRequest<Row | undefined>);
-  return row !== undefined && row.refused === undefined;
-}
-
 export async function remove(id: string) {
   await run("readwrite", (s) => s.delete(id));
   changed();
