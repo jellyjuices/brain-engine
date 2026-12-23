@@ -29,7 +29,7 @@ The owner, when they have the energy to reflect. Never at a set time.
 ## Constraints
 
 - Lenses: now, day, people, values, wellbeing, story, identity, future, mindset, profile. One note each in `me/`. Mindset holds the thoughts that come up most, what sets them off, beliefs being rewritten, what the owner resists and the chances they find in a challenge.
-- Lens writes apply the privacy level in `me/settings.yaml`.
+- Lens writes apply the privacy level in the `privacy` field of the lens note.
 - Raw talks live in `sources/intake/` and are never edited.
 - Never diagnose, label or explain the owner to themselves. Record only links they make.
 - Sense of self is a life area (`areas/sense-of-self.md`). It holds to-dos and links for building their sense of self. The values, story and identity lenses hold who they are.

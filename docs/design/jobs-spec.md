@@ -138,7 +138,7 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 ## Privacy
 
 - The rules from intake-mcp-spec hold for every job: privacy per lens, raw talks never edited, one change per write with an undo id, owner words, `by` on every line.
-- Never sent to the model: a `skip` lens; the raw answer of a `headline` lens; `me/settings.yaml`; `sources/` except this session's raw answers on `full` lenses; `.archive/`; tokens and config.
+- Never sent to the model: a `skip` lens; the raw answer of a `headline` lens; `.brain/settings.json`; `sources/` except this session's raw answers on `full` lenses; `.archive/`; tokens and config.
 - `split`, `enrich` and `questions` never read or write `me/`. A lens line comes only from `intake_save`. An `intake_summary` reads one answer from `me/` and `sources/intake/`, and never writes there: its subject list leaves `me/` out, and the keep refuses a `me/` path.
 - Job records and the server log hold paths, counts and reasons. A job record also holds its plan's items, after the group closes too, so an undo can open it again. They never hold the source text or the model's raw reply.
 - `intake_redact` also clears matching items on job records. A group left with no items closes. An answer taken back before its job runs fails with "The answer is gone." and never reaches the model.

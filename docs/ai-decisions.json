@@ -2108,6 +2108,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["ops/scripts/quick-gate-related.ts", "ops/scripts/quick-gate-plan.ts"]
+    },
+    {
+      "id": 178,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "engine",
+      "decision": "The intake settings live in .brain/settings.json, not me/settings.yaml. brain migrate settings moves an old file, keeps it in git, and changes the file name in the intake guide of the brain. It runs in each update. Until then the engine reads the old file.",
+      "why": "The owner wants no YAML in the folders they see.",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["engine/src/intake/settings.ts", "engine/migrations/2026-12-23-settings.ts"]
     }
   ]
 }

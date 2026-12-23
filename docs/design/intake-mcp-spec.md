@@ -12,7 +12,7 @@ Goal: any AI that connects to `brain serve` can run a full intake with no shell 
 
 | The skill does | Today | After |
 | --- | --- | --- |
-| Where things stand | `brain intake status`, reads `me/settings.yaml` | `intake_status` |
+| Where things stand | `brain intake status`, reads `.brain/settings.json` | `intake_status` |
 | Open questions | `intake_next` | `intake_next` (more fields) |
 | Save a lens line | `intake_save` | `intake_save` (more fields) |
 | Pass on a question | `intake_skip` | `intake_thread_set` (status parked) |
@@ -59,7 +59,7 @@ Names, inputs and what each does. Input types go in `engine/src/interface/mcp/in
 ### New
 
 **`intake_status`** (read). Where things stand.
-- Out: `stages` (n, key, name, state, sessions, privacy), `next`, `threads` (counts by status), `to_dos` (captured, sorted, in inbox), and `owner`: what the skill used to read from `me/settings.yaml`: called, pronouns, stop word, own words, privacy per lens.
+- Out: `stages` (n, key, name, state, sessions, privacy), `next`, `threads` (counts by status), `to_dos` (captured, sorted, in inbox), and `owner`: what the skill used to read from `.brain/settings.json`: called, pronouns, stop word, own words, privacy per lens.
 - An AI over MCP cannot read that file, so this is the only way it learns the stop word.
 
 **`intake_ask`** (write: it records what was asked, so the same question is not asked twice). Looks at what the owner just said.
