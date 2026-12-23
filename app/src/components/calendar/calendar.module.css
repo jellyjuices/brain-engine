@@ -17,6 +17,11 @@
   padding: 0 var(--space-sm);
 }
 
+.header button:disabled {
+  background: transparent;
+  color: var(--text-disabled);
+}
+
 .title {
   gap: var(--space-xs);
   font-family: var(--font-display);
