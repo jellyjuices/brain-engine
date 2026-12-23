@@ -28,16 +28,23 @@ export function parseRelationLine(from: string, heading: string, line: string): 
   return { from, to, heading: heading.slice(2), ...(role && { role }), ...(time && { time }) };
 }
 
-export function relationsIn(n: Note): Relation[] {
+interface RelationLine {
+  at: number;
+  relation: Relation;
+}
+
+export function relationLinesIn(n: Note): RelationLine[] {
   const lines = n.body.split("\n");
-  const out: Relation[] = [];
+  const out: RelationLine[] = [];
   for (const heading of RELATION_HEADINGS) {
     const range = sectionRange(lines, heading);
     if (!range) continue;
     for (let i = range[0]; i < range[1]; i++) {
-      const rel = parseRelationLine(n.path, heading, lines[i]);
-      if (rel) out.push(rel);
+      const relation = parseRelationLine(n.path, heading, lines[i]);
+      if (relation) out.push({ at: i, relation });
     }
   }
   return out;
 }
+
+export const relationsIn = (n: Note): Relation[] => relationLinesIn(n).map((l) => l.relation);

@@ -5,6 +5,7 @@ import { goalList, goalView } from "../../reports/goals.ts";
 import { editGoal, type GoalFields } from "../../todos/goal-fields.ts";
 import { addTargets, crossOff } from "../../todos/goal-targets.ts";
 import { orderGoals } from "../../todos/goal-order.ts";
+import { setGoalTie, TIE_KINDS } from "../../todos/goal-ties.ts";
 import { goalsOfNote } from "../../reports/note-goals.ts";
 import type { DecisionResponse, GoalResponse, GoalsResponse, NoteGoalsResponse } from "../api-types.ts";
 import { HttpError } from "../server-auth.ts";
@@ -63,6 +64,14 @@ export function editGoalRoute(c: Ctx) {
   if (areas) fields.areas = areas;
   if (hash(fileText(c.root, path)) !== base) throw new HttpError(409, "This goal changed since you read it.");
   return afterWrite(c.root, () => asUserError(() => editGoal(c.root, path, fields)));
+}
+
+export function goalTiesRoute(c: Ctx) {
+  const path = goalPath(c.root, c.body.path, "path");
+  const to = goalPath(c.root, c.body.to, "to");
+  const kind = TIE_KINDS.find((k) => k === c.body.kind);
+  if (!kind) throw new HttpError(400, `"kind" must be one of: ${TIE_KINDS.join(", ")}.`);
+  return afterWrite(c.root, () => asUserError(() => setGoalTie(c.root, path, to, kind)));
 }
 
 export function goalOrderRoute(c: Ctx) {

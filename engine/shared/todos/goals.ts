@@ -44,6 +44,15 @@ export interface GoalLink {
   role?: string;
 }
 
+export type GoalTieKind = "related" | "blockedBy" | "blocking";
+
+export interface GoalTie {
+  path: string;
+  title: string;
+  areas: string[];
+  kind: GoalTieKind;
+}
+
 export interface GoalSummary extends GoalRef {
   recent: number;
   next?: GoalStep;
@@ -66,6 +75,7 @@ export interface GoalView extends GoalSummary, GoalLinks {
   hash?: string;
   statuses?: string[];
   parent?: string;
+  ties: GoalTie[];
   targets: GoalStep[];
   toward: GoalStep[];
   wins: GoalWin[];
