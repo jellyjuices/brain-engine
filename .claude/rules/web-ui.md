@@ -52,10 +52,9 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - To-do line: `TodoRow`. For a `TodoRef` from `makeTodo()`: `TodoRefRow`.
 - A filed fact or feeling line on a note page: `FiledLineRow`, with a Delete row action. It calls `deleteFiledLine()` in `flows/line-flow.ts`.
 - When a to-do is due: `WhenChip`. Build its label with `whenLabel()` from `lib/notes/when-label.ts`.
-- Goals: `GoalProgress` (big percent and bar), `GoalTodos` (pick to-dos for a goal). GO18 deletes them, with `GoalStepRow` and `SubgoalCard`: never use them on a new screen.
 - Add or change a target of a goal, with its rows: `targetSheet()` through `editTarget()` in `flows/target-flow.ts`.
 - Ask for one line of text in a sheet (a new to-do, a new goal): `oneFieldSheet()`. Ask before typed words are lost: `leaveUnsaved()`.
-- Goal ideas the helper kept: one `Banner` on Goals, "See" opens `goalIdeasSheet()` (rows, then Make a goal or Decline in the same sheet) through `seeGoalIdeas()` in `flows/goal-ideas-flow.ts`. Make a goal opens `/build/goal?idea=&text=`.
+- Goal ideas the helper kept: one `Banner` on Goals, "See" opens `goalIdeasSheet()` (rows, then Make a goal or Decline in the same sheet) through `seeGoalIdeas()` in `flows/goal-ideas-flow.ts`. Make a goal calls `addGoal(idea)`, which opens the "Add a goal" sheet with the words of the idea.
 - Nothing to show: `EmptyState`.
 - 9-8-8: `CareScreen` at `/care`. An intake or journal save goes there through `saveWithCare` in `flows/care-flow.ts`. Never draw a second care screen. Its call and text buttons are `CarePanel`, which the check screen also shows for a care answer. Settings turns it off per device: check `careOn()` from `lib/platform/care.ts` before any 9-8-8 line.
 
@@ -101,7 +100,7 @@ The code is the source of truth for every value. This file names where values li
 - Pick many from a list: `ListRow checked`. It draws a checkbox on the left, green when checked, and sets `aria-pressed`. Pick one: a `CheckIcon` in `end`.
 - Picking subjects looks like the `@` drawer: rows with the kind's `KindIcon` and icon (spread `typeLook()`), the type as secondary text, a tick when picked. Multi-select. A "Suggested" group comes first, then the rest.
 - Pick notes to add to a subject: an Add pill in the row's end (`Chip`), "Added" with `CheckIcon` once picked. This is the one place a chip sits in a row's end.
-- Wizard steps fill the screen. The buttons sit at the bottom. A new person, place or thing is a three-step builder at `/build/<kind>` (name, what it goes with, notes to add). A new goal is one sheet, `addGoal()` in `flows/add-goal-flow.ts`. A goal made from an idea is a four-step builder at `/build/goal` (name, why, to-dos, life areas). It saves once, on the last step, because a goal needs a life area. Its back arrow goes back one step. `WizardStep` draws the same `PageHeader` as intake (back arrow top left, step count at the end). A button that saves says the action ("Add person", "Add <name> to <area>"). Every step after the first saves nothing until tapped and has Skip.
+- Wizard steps fill the screen. The buttons sit at the bottom. A new person, place or thing is a three-step builder at `/build/<kind>` (name, what it goes with, notes to add). A new goal is one sheet, `addGoal()` in `flows/add-goal-flow.ts`. `WizardStep` draws the same `PageHeader` as intake (back arrow top left, step count at the end). A button that saves says the action ("Add person", "Add <name> to <area>"). Every step after the first saves nothing until tapped and has Skip.
 - A resource's page is the note page: `FileBody` and `FileResults` take the place of the body. A section still waiting on an ask shows a busy `ListRow`. Its words say it waits for a helper; never say it is working when nothing runs.
 - A picked or done state is green (`accent`) and past tense: "Added", with `CheckIcon`.
 - A helper answer shows as plain sentences in large type on an accent-soft card, labelled "Generated" with `SparkleIcon`. The notes it came from follow as rows (title, date, the line). Never show a raw path or a `path:line` cite. A helper action uses `SparkleIcon`.
@@ -122,7 +121,7 @@ The code is the source of truth for every value. This file names where values li
 
 | Last word | Means | Example |
 | --- | --- | --- |
-| `Row` | a tappable row in a list, built on `ListRow` | `TodoRow`, `GoalStepRow` |
+| `Row` | a tappable row in a list, built on `ListRow` | `TodoRow`, `TargetRow` |
 | `Entry` | a dated record of text | `TimelineEntry` |
 | `Link` | a link to one place | `NoteLink`, `TimelineLink` |
 | `List` | a list of rows | `SearchList` |
