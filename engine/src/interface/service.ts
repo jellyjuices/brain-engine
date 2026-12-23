@@ -20,22 +20,26 @@ export interface ServiceDeps {
   health?: () => Promise<boolean>;
 }
 
+const thisUser = () => process.getuid?.() ?? 501;
+
+const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+
+async function serverAnswers(): Promise<boolean> {
+  try {
+    return (await fetch("http://127.0.0.1:8787/api/health", { signal: AbortSignal.timeout(1000) })).ok;
+  } catch {
+    return false;
+  }
+}
+
 function deps(d: ServiceDeps) {
   return {
     run: d.run ?? launchctl,
-    uid: d.uid ?? process.getuid?.() ?? 501,
+    uid: d.uid ?? thisUser(),
     agentsDir: d.agentsDir ?? join(homedir(), "Library", "LaunchAgents"),
     isScripted: d.isScripted ?? (d.agentsDir ? () => false : (label: string) => scriptRunsJob(label)),
-    sleep: d.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms))),
-    health:
-      d.health ??
-      (async () => {
-        try {
-          return (await fetch("http://127.0.0.1:8787/api/health", { signal: AbortSignal.timeout(1000) })).ok;
-        } catch {
-          return false;
-        }
-      }),
+    sleep: d.sleep ?? pause,
+    health: d.health ?? serverAnswers,
   };
 }
 
