@@ -19,6 +19,7 @@ import {
   UsersIcon,
   type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
+import { copy } from "@/content/index.ts";
 
 const KIND_ICON = {
   todo: CheckSquareIcon,
@@ -89,4 +90,8 @@ export function folderLook(folder: string): KindLook {
 
 export function typeLook(type: string | undefined): KindLook {
   return kindLook(TYPE_KIND[type ?? ""] ?? "note");
+}
+
+export function typeWord(type: string | undefined): string | undefined {
+  return type === "Capture" ? copy.inbox.tag : type;
 }

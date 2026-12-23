@@ -18,7 +18,7 @@ export function introNames(note: StoredNote): IntroNames {
   const meta = note.meta ?? {};
   const nickname = str(meta.nickname);
   const isCapture = note.type === "Capture";
-  const title = isCapture ? copy.inbox.capture : str(meta.full_name) || note.title;
+  const title = isCapture ? copy.inbox.tag : str(meta.full_name) || note.title;
   const nick = nickname ? `“${nickname}”` : otherName(title, isCapture, [note.title]);
   return { title, nick, pronouns: str(meta.pronouns) };
 }
