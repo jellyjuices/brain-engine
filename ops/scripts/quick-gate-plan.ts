@@ -1,7 +1,14 @@
+import { relatedTests, type Sources } from "./quick-gate-related.ts";
+
 export type Step = { name: string; cmd: string; args: string[] };
-export type PlanContext = { exists: (path: string) => boolean; list: (dir: string) => string[] };
+export type PlanContext = {
+  exists: (path: string) => boolean;
+  list: (dir: string) => string[];
+  sources: () => Sources;
+};
 
 export const STEP_TIMEOUT_SECONDS = 90;
+export const APP_TEST_FILE_LIMIT = 40;
 export const MAX_PARALLEL_STEPS = 2;
 const MAX_DETAIL_LINES = 10;
 const MAX_OUTPUT_CHARS = 2500;
@@ -107,23 +114,42 @@ export function nodeTestsFor(files: string[], context: PlanContext): string[] {
   return [...new Set([...all, ...named])].sort();
 }
 
-function appTestStep(files: string[]): Step | null {
+function fromApp(file: string): string {
+  return file.startsWith("app/") ? file.slice(4) : `../${file}`;
+}
+
+function vitest(name: string, args: string[]): Step {
+  return { name, cmd: "node_modules/.bin/vitest", args };
+}
+
+function appTestStep(files: string[], context: PlanContext): Step | null {
   const all = files.some(
     (file) =>
       APP_SHARED_FILE.test(file) || (CONFIG_FILE.test(file) && !/^(engine|worker)\//.test(file)),
   );
-  const related = files
-    .filter((file) => APP_FILES.test(file) || SHARED_SOURCE.test(file))
-    .map((file) => (file.startsWith("app/") ? file.slice(4) : `../${file}`));
+  const changed = files.filter((file) => APP_FILES.test(file) || SHARED_SOURCE.test(file));
   const base = ["--root", "app", "--bail=1"];
-  if (all) return { name: "app tests", cmd: "node_modules/.bin/vitest", args: ["run", ...base] };
-  return related.length
-    ? {
-        name: "app tests",
-        cmd: "node_modules/.bin/vitest",
-        args: ["related", "--run", ...base, "--passWithNoTests", ...related],
-      }
-    : null;
+  if (all) return vitest("app tests", ["run", ...base]);
+  if (!changed.length) return null;
+  const tests = relatedTests(changed, context.sources());
+  const limit = Math.max(
+    APP_TEST_FILE_LIMIT,
+    tests.filter((test) => changed.includes(test)).length,
+  );
+  if (tests.length <= limit) {
+    return vitest("app tests", [
+      "related",
+      "--run",
+      ...base,
+      "--passWithNoTests",
+      ...changed.map(fromApp),
+    ]);
+  }
+  return vitest(`app tests (${limit} closest of ${tests.length})`, [
+    "run",
+    ...base,
+    ...tests.slice(0, limit).map(fromApp),
+  ]);
 }
 
 function projectsFor(files: string[]): string[] {
@@ -158,7 +184,7 @@ export function planSteps(files: string[], context: PlanContext): Step[] {
   const linted = files.filter((file) => LINT_FILES.test(file));
   const styles = files.filter((file) => STYLE_FILES.test(file));
   const nodeTests = nodeTestsFor(files, context);
-  const appTests = appTestStep(files);
+  const appTests = appTestStep(files, context);
   const steps: (Step | null)[] = [
     appTests,
     nodeTests.length
