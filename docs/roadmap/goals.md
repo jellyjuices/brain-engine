@@ -13,12 +13,12 @@
 - A new to-do and a journal entry can both suggest an active goal.
 - `brain migrate goals` changes each old goal, loses no line, and changes nothing on a second run.
 
-**Limits:** a hard swap, with no support for the old form (owner said, 2026-12-22). Each step still passes the gates: add the new part first, remove the old part in GO18. The track goes into `main` in one merge. The app needs GO10 on the brain before it runs there.
+**Limits:** a hard swap, with no support for the old form (owner said, 2026-12-22). The track goes into `main` in one merge. `brain migrate goals --write` must run on the brain before the app runs there: until then, an old goal with the status `later` shows as active.
 
-**Now:** every new part (GO1 to GO17) is on `staging`. GO18 is with a builder. No one has looked at the screens in the real app yet.
+**Now:** GO1 to GO18 are on `staging`. The owner has not seen the screens in the real app yet.
 
-| #    | Step                                                                                                                                                                                                                                 | Size   | Needs        |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------------ |
-| GO18 | **Old goal parts go.** Percent, subgoals, `parent`, the "later" state, the Goal builder, the subgoal parts, the `/goal-todos` page, unused words, the Mocks / Targets and Mocks / Goals stories, and `docs/design/target-vs-todo.md` | Medium | GO10 to GO17 |
+| #    | Step                                                                                                                                                                | Size   | Needs |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----- |
+| GO19 | **Offline goal changes.** Fixes from a review: a change made offline shows on every goals page, a tick is never refused after it, and a small sheet keeps its words | Medium | none  |
 
 **Before the owner deploys:** owner task Q.

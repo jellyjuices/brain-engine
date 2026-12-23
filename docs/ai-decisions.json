@@ -1886,6 +1886,21 @@
         "ops/launchd/com.brain.update.plist",
         "docs/design/update-spec.md"
       ]
+    },
+    {
+      "id": 159,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "GO",
+      "decision": "No code reads the old goal form. A goal status that is not known, such as later, reads as active until brain migrate goals runs, and make_note has no parent field.",
+      "why": "The owner chose a hard swap. The migration changes the old status and the subgoals, so it must run before or with the first start of this version.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/shared/todos/goal-state.ts",
+        "engine/migrations/2026-12-23-goals.ts",
+        "docs/design/goals-spec.md"
+      ]
     }
   ]
 }
