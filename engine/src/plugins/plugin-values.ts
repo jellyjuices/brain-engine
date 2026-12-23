@@ -1,8 +1,7 @@
 import { join } from "node:path";
 import { configDir, configValue, envFileValue } from "../core/home.ts";
+import { stableEngine } from "../core/engine.ts";
 import { loadPlugins, type PluginSaved, readPluginSaved } from "./plugins.ts";
-
-const ENGINE_ROOT = join(import.meta.dirname, "..", "..", "..");
 
 function startSaved(): Record<string, PluginSaved> {
   const result: Record<string, PluginSaved> = {};
@@ -40,7 +39,7 @@ export function copyValue(
   if (name === "hex" && key === "script_line") {
     const brainUrl = saved?.setup?.brain_url;
     if (brainUrl) {
-      return `BRAIN_URL=${brainUrl} bash ${ENGINE_ROOT}/ops/scripts/hex-to-brain.sh`;
+      return `BRAIN_URL=${brainUrl} bash ${stableEngine()}/ops/scripts/hex-to-brain.sh`;
     }
     return undefined;
   }

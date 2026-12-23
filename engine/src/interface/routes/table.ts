@@ -24,6 +24,7 @@ import { declineIdeaRoute, goalIdeasRoute } from "./ideas.ts";
 import { getLook, putLook } from "./look.ts";
 import { calendarRoute, getPlugins, putPlugin } from "./plugins.ts";
 import { voiceRoute, voiceStatusRoute } from "./voice.ts";
+import { checkUpdateRoute, updateRoute } from "./update.ts";
 import { readAudioRoute, saveAudioRoute } from "./journal-audio.ts";
 export type Method = "GET" | "POST" | "PUT" | "DELETE";
 export type Handler = (c: Ctx, rest: string) => unknown;
@@ -129,6 +130,8 @@ export const ROUTES: Route[] = [
   r("GET", "/api/voice", "voice_ready", "Whether voice is set up on the home server.", "", voiceStatusRoute, HIDDEN),
   r("POST", "/api/journal/audio", "journal_audio", "Keep the recording of a spoken journal entry.", "", saveAudioRoute, { raw: true, ...HIDDEN }),
   r("GET", "/api/journal/audio", "journal_audio_read", "The recording of a spoken journal entry.", "", readAudioRoute, HIDDEN),
+  r("GET", "/api/update", "update_status", "The version, the latest release and its notes. Reads a saved file.", "", updateRoute, HIDDEN),
+  r("POST", "/api/update/check", "check_update", "Look for a new release once.", "", checkUpdateRoute, HIDDEN),
   r("POST", "/api/helper/warm", "warm_helper", "Load the home helper's model. Owner only.", "", warmHelper, { owner: true }),
 ];
 
