@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { GoalView } from "@shared/todos/index.ts";
 import { Button } from "@/components/button/button.tsx";
 import { TextField } from "@/components/field/text-field.tsx";
-import { confirmSheet } from "@/components/sheet/confirm-sheet.tsx";
+import { leaveUnsaved } from "@/components/sheet/leave-sheet.ts";
 import { openSheet, type Finish } from "@/components/sheet/open-sheet.tsx";
 import { SheetActions } from "@/components/sheet/sheet-actions.tsx";
 import { SheetHead } from "@/components/sheet/sheet-head.tsx";
@@ -20,33 +20,36 @@ interface FormProps {
   finish: Finish<string>;
 }
 
+interface SheetWords {
+  title: string;
+  button: string;
+  context?: string;
+}
+
+function sheetWords(goal: GoalView, field: GoalField): SheetWords {
+  if (field === "why") return copy.goals.whySheet;
+  const title = copy.goals.fields.change(fieldLabel(field));
+  return { title, button: copy.common.save, context: goal.title };
+}
+
 export async function goalFieldSheet(
   goal: GoalView,
   field: GoalField,
   typed?: string,
 ): Promise<string | null> {
-  const label = fieldLabel(field);
   const draft: Draft = { text: typed };
-  const text = await openSheet<string>(copy.goals.fields.change(label), (finish) => (
+  const text = await openSheet<string>(sheetWords(goal, field).title, (finish) => (
     <GoalFieldForm goal={goal} field={field} draft={draft} finish={finish} />
   ));
   const unsaved = draft.text !== undefined && draft.text.trim() !== fieldText(goal, field);
   if (text !== null || !unsaved) return text;
-  const answer = await confirmSheet(
-    copy.goals.fields.leaveTitle,
-    copy.goals.fields.leaveBody(label),
-    [
-      { id: "keep", label: copy.goals.fields.keepEditing },
-      { id: "leave", label: copy.goals.fields.leave, variant: "outlined" },
-    ],
-  );
-  return answer === "leave" ? null : goalFieldSheet(goal, field, draft.text);
+  return (await leaveUnsaved(fieldLabel(field))) ? null : goalFieldSheet(goal, field, draft.text);
 }
 
 function GoalFieldForm({ goal, field, draft, finish }: FormProps) {
-  const label = fieldLabel(field);
+  const words = sheetWords(goal, field);
   const [text, setText] = useState(draft.text ?? fieldText(goal, field));
-  const ready = field !== "title" || text.trim() !== "";
+  const ready = field === "description" || text.trim() !== "";
 
   function edit(next: string) {
     draft.text = next;
@@ -55,20 +58,19 @@ function GoalFieldForm({ goal, field, draft, finish }: FormProps) {
 
   return (
     <>
-      <SheetHead title={copy.goals.fields.change(label)} context={goal.title} />
+      <SheetHead title={words.title} context={words.context} />
       <TextField
-        label={label}
-        hideLabel
+        label={fieldLabel(field)}
+        hideLabel={field !== "why"}
         autoFocus
-        multiline={field === "description" || field === "why"}
-        placeholder={field === "when" ? copy.goals.fields.whenHint : undefined}
+        multiline={field !== "title"}
         value={text}
         onChange={edit}
         onEnter={() => ready && finish(text)}
       />
       <SheetActions>
         <Button disabled={!ready} onClick={() => finish(text)}>
-          {copy.common.save}
+          {words.button}
         </Button>
       </SheetActions>
     </>

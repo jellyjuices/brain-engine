@@ -4,26 +4,16 @@ import { GoalSection } from "./goal-section.tsx";
 import { GoalText } from "./goal-text.tsx";
 import { copy } from "@/content/index.ts";
 
-export interface GoalFreeTextProps {
-  goal: GoalView;
-  field: "description" | "why";
-  title: string;
-}
-
-export function GoalFreeText({ goal, field, title }: GoalFreeTextProps) {
-  const text = goal[field].trim();
-  const words = copy.goals.fields;
-  if (!text)
-    return (
-      <GoalText quiet label={words.addField(title)} onEdit={() => void editGoalField(goal, field)}>
-        {words.addField(title)}
-      </GoalText>
-    );
+export function GoalFreeText({ goal }: { goal: GoalView }) {
+  const title = copy.goals.about;
+  if (!goal.description.trim()) return null;
   return (
     <GoalSection title={title}>
-      <GoalText label={words.edit(title)} onEdit={() => void editGoalField(goal, field)}>
-        {goal[field]}
-      </GoalText>
+      <GoalText
+        text={goal.description}
+        label={copy.goals.fields.edit(title)}
+        onEdit={() => void editGoalField(goal, "description")}
+      />
     </GoalSection>
   );
 }

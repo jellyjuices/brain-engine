@@ -1,80 +1,177 @@
 import "fake-indexeddb/auto";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
-import { go } from "@/lib/platform/router.ts";
-import { clearStore } from "@/lib/storage/store.ts";
-import { list, remove } from "@/lib/sync/outbox.ts";
-import { registerWrites } from "@/lib/sync/writes.ts";
-import { GoalScreen } from "@/screens/goal/goal.tsx";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { copy } from "@/content/index.ts";
+import { list } from "@/lib/sync/outbox.ts";
 import { unlockTestVault } from "../../helpers.ts";
 import { reply } from "../../shell/shell-setup.tsx";
 import { SAMPLE_GOAL } from "../goals/goal-fixture.ts";
+import {
+  endGoalTest,
+  GOAL,
+  lastToast,
+  openGoal,
+  openSheetWith,
+  row,
+  SQUAT_GOAL,
+  startGoalServer,
+  target,
+  UNDO_ID,
+  type GoalServer,
+} from "./goal-setup.tsx";
 
-const UNDO_ID = "4f1c9a2e";
-
-function answer(url: string, init?: RequestInit) {
-  if (url === "/api/cross-off")
-    return reply(200, { ...JSON.parse(String(init?.body)), line: "Done", undo_id: UNDO_ID });
-  if (url.startsWith("/api/goals/")) return reply(200, SAMPLE_GOAL);
-  return reply(200, { now: "2026-11-05T09:00:00.000Z", notes: [] });
-}
-
-const server = vi.fn((url: string, init?: RequestInit) => Promise.resolve(answer(url, init)));
+const words = copy.goals;
+const ROW = "285 lb × 8";
+const SHIRT = "Wear the green linen shirt";
 
 beforeAll(unlockTestVault);
 
-beforeEach(async () => {
-  server.mockClear();
-  vi.stubGlobal("fetch", server);
-  await clearStore();
-  await Promise.all((await list()).map((item) => remove(item.id)));
-  registerWrites();
-  go("/goal/goals/sample-goal.md");
-});
+afterEach(endGoalTest);
 
-afterEach(() => {
-  cleanup();
-  clearToasts();
-  vi.unstubAllGlobals();
-});
-
-function sent(path: string) {
-  return server.mock.calls
-    .filter(([url]) => url === path)
-    .map(([, init]) => JSON.parse(String(init?.body)) as unknown);
+async function open(goal: GoalServer["goal"]) {
+  const server = await startGoalServer(goal);
+  const page = openGoal();
+  await screen.findByRole("heading", { level: 1 });
+  return { server, page, user: userEvent.setup({ delay: null }) };
 }
 
-describe("goal page actions", () => {
-  it("ticking a target crosses it off on the home server and offers Undo in a toast that names the goal", async () => {
-    const user = userEvent.setup({ delay: null });
-    render(<GoalScreen />);
-    const targets = await screen.findByRole("region", { name: copy.goals.targets });
-    await user.click(within(targets).getByRole("checkbox", { name: "Second sample target" }));
-    await vi.waitFor(() => expect(toastSnapshot()).toHaveLength(1));
-    const [shown] = toastSnapshot();
-    expect([sent("/api/cross-off"), shown?.message, shown?.actions.map((a) => a.label)]).toEqual([
-      [{ path: "goals/sample-goal.md", text: "Second sample target" }],
-      copy.goals.targetDone("Second sample target", "Sample goal"),
-      [copy.common.undo],
+function box(name: string) {
+  return screen.queryByRole("checkbox", { name });
+}
+
+describe("a tick on a target", () => {
+  it("sends the row, and the toast names it in the colours of the goal with Undo", async () => {
+    const { server, user } = await open(SQUAT_GOAL);
+    await user.click(box(ROW)!);
+    expect([await lastToast(), server.sent("/api/cross-off")]).toEqual([
+      expect.objectContaining({
+        message: "Done",
+        detail: "Squat: 285 lb × 8",
+        areas: ["fitness"],
+        actions: ["Undo"],
+      }),
+      [{ path: GOAL, text: "Squat", row: ROW }],
     ]);
   });
 
-  it("Add to-do opens the add to-dos page for that goal", async () => {
-    const user = userEvent.setup({ delay: null });
-    render(<GoalScreen />);
-    await user.click(await screen.findByRole("button", { name: copy.goals.addTodo }));
-    expect(location.pathname).toBe("/goal-todos/goals/sample-goal.md");
+  it("with no rows sends the target alone, in the general colour when it has no life area", async () => {
+    const { server, user } = await open({ ...SQUAT_GOAL, areas: [] });
+    await user.click(box(SHIRT)!);
+    expect([await lastToast(), server.sent("/api/cross-off")]).toEqual([
+      expect.objectContaining({ detail: SHIRT, areas: ["general"] }),
+      [{ path: GOAL, text: SHIRT }],
+    ]);
   });
 
-  it("ticking a to-do on the goal page marks it done on the home server", async () => {
-    const user = userEvent.setup({ delay: null });
-    render(<GoalScreen />);
-    const todos = await screen.findByRole("region", { name: copy.goals.todos });
-    await user.click(within(todos).getByRole("checkbox", { name: "Pack a sample bag" }));
-    await vi.waitFor(() => expect(sent("/api/done")).toHaveLength(1));
-    expect(sent("/api/done")).toEqual([{ ref: "goals/sample-goal.md::Pack a sample bag" }]);
+  it("Undo brings the row back", async () => {
+    const { server, user } = await open(SQUAT_GOAL);
+    await user.click(box(ROW)!);
+    const shown = await lastToast();
+    shown.tap("Undo");
+    await vi.waitFor(() => expect(server.sent("/api/undo")).toEqual([{ id: UNDO_ID }]));
+    expect(await screen.findByRole("checkbox", { name: ROW })).toBeInTheDocument();
+  });
+
+  it("that the server refuses shows a plain message, and the row comes back", async () => {
+    const { server, user } = await open(SQUAT_GOAL);
+    server.answers["/api/cross-off"] = () =>
+      reply(400, { error: `No open row matches "${ROW}" in "Squat".` });
+    await user.click(box(ROW)!);
+    expect((await lastToast()).message).toBe(words.changedElsewhere);
+    expect(await screen.findByRole("checkbox", { name: ROW })).toBeInTheDocument();
+  });
+});
+
+describe("a tick while offline", () => {
+  async function tickOffline() {
+    const opened = await open(SQUAT_GOAL);
+    opened.server.offline = true;
+    await opened.user.click(box(ROW)!);
+    await waitFor(() => expect(box(ROW)).toBeNull());
+    return opened;
+  }
+
+  it("shows at once, waits in the queue and offers Undo", async () => {
+    await tickOffline();
+    const shown = await lastToast();
+    expect([(await list()).map((item) => item.payload), shown.actions]).toEqual([
+      [{ path: GOAL, text: "Squat", row: ROW }],
+      ["Undo"],
+    ]);
+  });
+
+  it("Undo brings the row back and empties the queue", async () => {
+    await tickOffline();
+    (await lastToast()).tap("Undo");
+    expect(await screen.findByRole("checkbox", { name: ROW })).toBeInTheDocument();
+    expect(await list()).toEqual([]);
+  });
+
+  it("the row does not come back when the page opens again from the kept copy", async () => {
+    const { page } = await tickOffline();
+    page.unmount();
+    openGoal();
+    await screen.findByRole("checkbox", { name: "295 lb × 8" });
+    await waitFor(() => expect(box(ROW)).toBeNull());
+  });
+});
+
+describe("a to-do on the goal page", () => {
+  it("ticks at once on the home server", async () => {
+    const { server, user } = await open(SAMPLE_GOAL);
+    await user.click(box("Pack a sample bag")!);
+    await vi.waitFor(() =>
+      expect(server.sent("/api/done")).toEqual([{ ref: `${GOAL}::Pack a sample bag` }]),
+    );
+  });
+
+  it("opens the menu of every other to-do on a tap", async () => {
+    const { user } = await open(SAMPLE_GOAL);
+    await openSheetWith(user, "Pack a sample bag");
+    expect(screen.getByRole("dialog")).toHaveTextContent("Pack a sample bag");
+  });
+
+  it("a new one is added with one field, and shows before the next load", async () => {
+    const { server, user } = await open(SAMPLE_GOAL);
+    server.offline = true;
+    await openSheetWith(user, words.todoSheet.title);
+    await user.type(screen.getByRole("textbox", { name: "To-do" }), "Buy a lifting belt{Enter}");
+    const more = screen.getByRole("region", { name: words.moreTodos, hidden: true });
+    await waitFor(() => expect(within(more).getByText("Buy a lifting belt")).toBeInTheDocument());
+    expect((await list()).map((item) => [item.kind, item.payload])).toEqual([
+      ["goal-todo", { text: "Buy a lifting belt", into: GOAL }],
+    ]);
+  });
+
+  it("a new one says Added when the home server has it", async () => {
+    const { server, user } = await open(SAMPLE_GOAL);
+    await openSheetWith(user, words.todoSheet.title);
+    await user.type(screen.getByRole("textbox", { name: "To-do" }), "Buy a lifting belt");
+    await user.click(screen.getByRole("button", { name: words.todoSheet.button }));
+    expect([(await lastToast()).message, server.sent("/api/add")]).toEqual([
+      "Added",
+      [expect.objectContaining({ text: "Buy a lifting belt", into: GOAL, kind: "todo" })],
+    ]);
+  });
+});
+
+describe("a stopped goal", () => {
+  it("says when it is back, and Bring back makes it active", async () => {
+    const { server, user } = await open({
+      ...SQUAT_GOAL,
+      targets: [target("Squat", [row(ROW)])],
+      state: "paused",
+      back: "in spring",
+    });
+    expect([
+      screen.getByText("Paused").tagName,
+      screen.queryByRole("region", { name: words.nextTodo }),
+    ]).toEqual(["P", null]);
+    await user.click(screen.getByRole("button", { name: words.bringBack }));
+    expect([(await lastToast()).message, server.sent("/api/goal-fields")]).toEqual([
+      "Sample goal is active",
+      [{ path: GOAL, base: SAMPLE_GOAL.hash, status: "active" }],
+    ]);
   });
 });
