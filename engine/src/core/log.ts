@@ -3,6 +3,7 @@ import { appendFileSync, existsSync, readFileSync, statSync, unlinkSync } from "
 import { join } from "node:path";
 import { LOG_FILE, nowStamp, parse } from "./notes.ts";
 import { writeAtomic } from "./files.ts";
+import { refuseAgentWrite } from "./agent-writes.ts";
 
 export function diffLines(path: string, before: string, after: string): UndoStep {
   const beforeLines = before.split("\n");
@@ -57,6 +58,7 @@ function stepFor(path: string, before: string | null, after: string | null): Und
 
 export function changeFiles<T>(root: string, paths: string[], msg: string, fn: () => T): T {
   const unique = [...new Set(paths)];
+  unique.forEach(refuseAgentWrite);
   const before = unique.map((p) => readOrNull(root, p));
   const result = fn();
   const steps = unique.flatMap((p, i) => stepFor(p, before[i], readOrNull(root, p)) ?? []);
@@ -69,6 +71,7 @@ function changedSince(step: UndoStep): string {
 }
 
 function planStep(root: string, step: UndoStep, pending: Map<string, string | null>): () => void {
+  refuseAgentWrite(step.path);
   const full = join(root, step.path);
   const now = pending.has(step.path) ? pending.get(step.path)! : readOrNull(root, step.path);
   if (step.file === "made") {

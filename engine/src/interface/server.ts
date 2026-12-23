@@ -7,6 +7,7 @@ import { AGENT_RATE, agentTokenPath, callerOf, RateLimit } from "./server-agent.
 import { snapshot, withCheck, withUndoId } from "./server-check.ts";
 import { logMark } from "../core/log.ts";
 import { matchRoute } from "./routes/table.ts";
+import { runAs } from "../core/agent-writes.ts";
 import { handleMcp, isMcp } from "./mcp/http.ts";
 import { startJobs } from "../helper/worker.ts";
 
@@ -44,7 +45,7 @@ async function handle(root: string, token: string, url: URL, req: IncomingMessag
   if ((route.owner || route.mcp === false) && caller !== "owner") throw new HttpError(403, "Only the owner can do that.");
   if (route.raw) return route.handler({ root, url, body: {}, caller, agentFile, req }, rest);
   const body = hasBody(method) ? await readBody(req) : {};
-  return withWriteCheck(root, method, () => route.handler({ root, url, body, caller, agentFile }, rest));
+  return runAs(caller, root, () => withWriteCheck(root, method, () => route.handler({ root, url, body, caller, agentFile }, rest)));
 }
 
 async function withWriteCheck(root: string, method: string, run: () => unknown): Promise<unknown> {
