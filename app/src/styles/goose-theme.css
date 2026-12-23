@@ -25,10 +25,10 @@
   --goose-status-positive-on-fill: var(--text-on-accent);
   --goose-status-positive-tint: var(--background-accent-soft);
   --goose-status-positive-on-tint: var(--text-accent);
-  --goose-status-caution-fill: var(--status-late);
+  --goose-status-caution-fill: var(--status-alert);
   --goose-status-caution-on-fill: var(--text-on-accent);
-  --goose-status-caution-tint: color-mix(in oklch, var(--status-late) 16%, transparent);
-  --goose-status-caution-on-tint: var(--status-late);
+  --goose-status-caution-tint: var(--background-alert-soft);
+  --goose-status-caution-on-tint: var(--status-alert);
   --goose-status-critical-fill: var(--text-danger);
   --goose-status-critical-on-fill: var(--text-on-accent);
   --goose-status-critical-tint: color-mix(in oklch, var(--text-danger) 16%, transparent);

@@ -43,7 +43,7 @@ afterEach(async () => {
 
 async function startOrder() {
   const user = openGoals();
-  await user.click(await screen.findByRole("button", { name: copy.goals.changeOrder }));
+  await user.click(await screen.findByRole("button", { name: copy.goals.reorder }));
   return user;
 }
 
@@ -119,12 +119,12 @@ describe("Paused, done and archived row", () => {
   });
 });
 
-describe("Change order", () => {
+describe("Reorder", () => {
   it("is hidden with one active goal", async () => {
     serveGoals({ goals: [SQUAT] });
     openGoals();
     await screen.findByRole("region", { name: copy.goals.yourGoals });
-    expect(screen.queryByRole("button", { name: copy.goals.changeOrder })).toBeNull();
+    expect(screen.queryByRole("button", { name: copy.goals.reorder })).toBeNull();
   });
 
   it("gives each goal a handle and stops the rows from opening", async () => {

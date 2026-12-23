@@ -24,3 +24,6 @@ export const NoCount: Story = {
   args: { count: undefined, message: "Journal entries wait to sort" },
 };
 export const NoAction: Story = { args: { actionLabel: undefined } };
+export const Alert: Story = {
+  args: { tone: "alert", message: "Unable to sync 3 notes", actionLabel: "View" },
+};

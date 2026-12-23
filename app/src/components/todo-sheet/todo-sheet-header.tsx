@@ -1,5 +1,5 @@
 import styles from "./todo-sheet-header.module.css";
-import { CalendarBlankIcon, CalendarXIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, ClockCountdownIcon } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { Chip } from "@/components/chip/chip.tsx";
 import { Icon } from "@/components/icon/icon.tsx";
@@ -25,7 +25,7 @@ export function TodoSheetHeader({ todo, now, title, onBack }: TodoSheetHeaderPro
         <>
           <Chip label={todo.subject} />
           <span className={clsx(styles.sheetDue, late && styles.isLate)}>
-            <Icon icon={late ? CalendarXIcon : CalendarBlankIcon} />
+            <Icon icon={late ? ClockCountdownIcon : CalendarBlankIcon} />
             {dueText(todo.due, now)}
           </span>
         </>

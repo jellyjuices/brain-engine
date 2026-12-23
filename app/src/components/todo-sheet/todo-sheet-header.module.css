@@ -14,10 +14,6 @@
 }
 
 .sheetDue.isLate {
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-.sheetDue.isLate svg {
   color: var(--status-late);
+  font-weight: 600;
 }
