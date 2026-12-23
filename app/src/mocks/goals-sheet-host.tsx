@@ -4,7 +4,7 @@ import { copy } from "@/content/index.ts";
 import { ActionList } from "./goals-actions.tsx";
 import { TextSheet } from "./goals-add-sheets.tsx";
 import { useGoalsMock } from "./goals-context.ts";
-import { KeptSheet, LineSheet } from "./goals-hit-sheet.tsx";
+import { LineSheet } from "./goals-hit-sheet.tsx";
 import { OptionsSheet } from "./goals-options-sheet.tsx";
 import type { Goal, SheetAsk } from "./goals-types.ts";
 import { GOALS_WORDS as W } from "./goals-words.ts";
@@ -19,7 +19,6 @@ function SheetBody({ ask, goal }: { ask: SheetAsk; goal?: Goal }) {
     );
   if (ask.kind === "text") return <TextSheet field={ask.field} goal={goal} />;
   if (!goal) return null;
-  if (ask.kind === "kept") return <KeptSheet goal={goal} text={ask.text} before={ask.before} />;
   return ask.kind === "line" ? (
     <LineSheet goal={goal} line={ask.line} />
   ) : (

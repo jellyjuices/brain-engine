@@ -73,7 +73,6 @@ export type Place =
 export type TextFieldName = "goal" | "why" | "todo";
 
 export type SheetAsk =
-  | { kind: "kept"; goalId: string; text: string; before: Goal }
   | { kind: "line"; goalId: string; line?: Line }
   | { kind: "options"; goalId: string }
   | { kind: "text"; field: TextFieldName; goalId?: string }

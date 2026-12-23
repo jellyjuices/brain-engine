@@ -63,7 +63,6 @@ export const SHEET_WORDS = {
   row: (place: number) => `Row ${place}`,
   removeRow: (place: number) => `Remove row ${place}`,
   save: "Save",
-  close: "Close",
   text: {
     goal: { title: "Add a goal", label: "Goal", button: "Add goal" },
     why: { title: "Write the why", label: "Why", button: "Save why" },
