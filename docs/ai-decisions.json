@@ -1965,6 +1965,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["app/src/components/checkbox/checkbox.tsx"]
+    },
+    {
+      "id": 165,
+      "date": "2026-12-23",
+      "by": "Owner, written down by Claude, lead",
+      "area": "Q",
+      "decision": "The owner approved the merge of the Ask wait fix from staging into main, version 0.159.0.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["app/src/components/ask-answer/use-answer.ts", "docs/design/ask-spec.md"]
     }
   ]
 }
