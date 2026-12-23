@@ -3,15 +3,30 @@ import type { Group } from "@shared/groups/index.ts";
 import { Button } from "@/components/button/button.tsx";
 import { CarePanel } from "@/components/care-panel/care-panel.tsx";
 import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
-import { keepFound, pickFoundSubject, readAgain } from "@/flows/found-flow.ts";
+import {
+  keepFound,
+  moveOf,
+  openProposals,
+  pickFoundSubject,
+  readAgain,
+} from "@/flows/found-flow.ts";
 import { useGuarded } from "@/hooks/use-guarded.ts";
-import { checkItems, movedTo, onePlace, sourceLine, toggled } from "@/lib/notes/found-check.ts";
+import {
+  aimedAt,
+  checkItems,
+  movedTo,
+  onePlace,
+  sourceLine,
+  toggled,
+} from "@/lib/notes/found-check.ts";
+import { activeGoals } from "@/lib/notes/found-goals.ts";
 import { SECTIONS, sectionCounts, sectionOf } from "@/lib/notes/found-rows.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { careOn } from "@/lib/platform/care.ts";
 import { back } from "@/lib/platform/router.ts";
 import { copy } from "@/content/index.ts";
 import { CheckSection } from "./check-section.tsx";
+import { pickFoundPlace } from "./found-place-sheet.tsx";
 import { useCheckDraft } from "./use-check-draft.ts";
 
 export function CheckForm({ group, notes }: { group: Group; notes: StoredNote[] }) {
@@ -21,8 +36,17 @@ export function CheckForm({ group, notes }: { group: Group; notes: StoredNote[] 
   const kept = items.filter((i) => i.kept);
 
   async function move(id: string) {
-    const pick = await pickFoundSubject(notes);
-    if (pick) setDraft(movedTo(draft, id, pick));
+    const item = items.find((i) => i.id === id);
+    if (item?.kind !== "todo" || !item.aimed) {
+      const subject = await pickFoundSubject(notes);
+      if (subject) setDraft(movedTo(draft, id, subject));
+      return;
+    }
+    const goals = activeGoals(notes);
+    const pick = await pickFoundPlace(openProposals(notes), goals, item.toward ?? "");
+    if (!pick) return;
+    if ("goal" in pick) setDraft(aimedAt(draft, id, pick.goal));
+    else setDraft(movedTo(draft, id, moveOf(notes, pick)));
   }
 
   return (

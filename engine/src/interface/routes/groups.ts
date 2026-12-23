@@ -56,6 +56,11 @@ function movesOf(c: Ctx, keep: readonly string[]): Moves {
   return Object.fromEntries(keptMap(c.body.into ?? {}, keep, "into").map(([id, path]) => [id, safeNotePath(text(path, `into.${id}`)!, true)]));
 }
 
+function goalsOf(c: Ctx, keep: readonly string[]): Moves {
+  const pairs = keptMap(c.body.toward ?? {}, keep, "toward");
+  return Object.fromEntries(pairs.map(([id, path]) => [id, path === "" ? "" : safeNotePath(text(path, `toward.${id}`)!, true)]));
+}
+
 function freshOf(c: Ctx, job: Job, keep: readonly string[], moves: Moves): Fresh {
   const pairs = keptMap(c.body.new ?? {}, keep, "new");
   const both = pairs.find(([id]) => Object.hasOwn(moves, id));
@@ -71,7 +76,8 @@ export function keepGroupRoute(c: Ctx): KeepResponse {
   const keep = keptIds(c, job);
   const moves = movesOf(c, keep);
   const fresh = freshOf(c, job, keep, moves);
-  return { group: job.id, ...asUserError(() => keepItems(c.root, job, keep, { ...moves, ...fresh.moves }, fresh.drafts)) };
+  const goals = goalsOf(c, keep);
+  return { group: job.id, ...asUserError(() => keepItems(c.root, job, keep, { ...moves, ...fresh.moves }, fresh.drafts, goals)) };
 }
 
 export function queueGroupsRoute(c: Ctx): QueueGroupsResponse {

@@ -22,7 +22,7 @@ export function FoundItem({ item, onMove }: { item: CheckItem; onMove: () => voi
         check={item.check || !!item.repeat}
         checkLabel={item.repeat ? copy.found.repeat(item.repeat) : copy.found.unsure}
         onOpen={onMove}
-        {...(item.goal && { goal: item.goal })}
+        {...(item.goal && { goal: item.goal, markLabels: { goal: copy.found.goal } })}
       />
     );
   if (item.kind === "question")
