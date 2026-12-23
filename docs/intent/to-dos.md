@@ -47,6 +47,7 @@ The owner, first thing in the day, or when they switch to work on one client.
 - To-do lines live under `# To-dos` in the most specific note. To-dos with no subject go to General, `areas/general.md` (see [add.md](add.md)).
 - One shared to-do line module reads and writes these lines everywhere. See [system.md](system.md).
 - A goal link is the token `· toward [Goal](../goals/<slug>.md)`.
+- By goal shows a to-do under each active goal that it points to, and under the active goal whose note it sits in. A goal that is paused, done or archived does not show.
 - Today reads `due` only. A `· today` token without `due` does not count.
 - Priority is the token `· priority high` or `· priority low`. On Today and Soon the date decides the group, then High, normal, Low. On the other views: priority, then date. A subject page keeps the note's order.
 
