@@ -15,17 +15,11 @@
 
 **Limits:** a hard swap, with no support for the old form (owner said, 2026-12-22). Each step still passes the gates: add the new part first, remove the old part in GO18. The track goes into `main` in one merge. The app needs GO10 on the brain before it runs there.
 
-**Now:** GO1 (screen spec) and GO2 (mock branch) are on `staging`. GO3 to GO7 and GO9 are with builders.
+**Now:** the screen spec, the mock branch, targets with rows, ties, states and history (GO1 to GO7, GO9) are on `staging`. GO8, GO10, GO12, GO13, GO16 and GO17 are with builders.
 
 | #    | Step                                                                                                                                                                                                                   | Size   | Needs           |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | --------------- |
-| GO3  | **To-dos save as to-dos.** "Add to-do" on a goal writes to `# To-dos` in the goal note. Today it writes a target                                                                                                       | Small  | none            |
-| GO4  | **Read targets with rows.** The shared line reader and `targetsOf` read the rows under a target. `GoalView` gets targets with rows                                                                                     | Medium | none            |
-| GO5  | **Save targets with rows.** One write adds or changes a target with all its rows. One write ticks a target or a row. Both give an undo id. Update the MCP tools                                                        | Medium | GO4             |
-| GO6  | **Ties between goals.** Read and write Related to, Blocked by and Blocking                                                                                                                                             | Medium | none            |
-| GO7  | **Pause, done, archive.** The four states, the `back` date and Bring back. Update the schema, the starter rules and `brain check`                                                                                      | Medium | none            |
 | GO8  | **Goals list.** The default order, active and stopped goals apart, and the next to-do for each active goal                                                                                                             | Medium | GO4, GO7        |
-| GO9  | **History.** Ticked targets and rows, plus dated `# Wins` lines, newest first                                                                                                                                          | Small  | GO4             |
 | GO10 | **Migrate old goals.** `brain migrate goals`, by the table in the spec. Test it on a temp brain with subgoals, a "later" goal and done targets                                                                         | Medium | GO4, GO6, GO7   |
 | GO11 | **Goals page.** Next to-do for each goal, your goals, change order, and the page of stopped goals. "Add goal" is one field and replaces the Goal builder. The goal ideas banner stays                                  | Medium | GO1, GO2, GO8   |
 | GO12 | **Goal page, Now tab.** The why, the tabs, the next to-do, the targets with their rows, and more to-dos. To-dos use `TodoRefRow`                                                                                       | Medium | GO1 to GO3, GO5 |
