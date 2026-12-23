@@ -1,23 +1,21 @@
+import { copy } from "@/content/index.ts";
 import { api } from "./api.ts";
-import { enqueue, registerHandler } from "./outbox.ts";
+import { enqueue, isPermanent, registerHandler, type OutboxItem } from "./outbox.ts";
 import { rememberRefusal } from "./refusal-words.ts";
 import type { GoalRequest } from "@/lib/notes/goal-draft.ts";
+import type { TargetRequest } from "@/lib/notes/target-draft.ts";
 
 interface DeclineIdeaPayload {
   id: string;
 }
 
-interface CrossOffPayload {
+export interface CrossOffPayload {
   path: string;
   text: string;
+  row?: string;
 }
 
-interface TargetsPayload {
-  path: string;
-  texts: string[];
-}
-
-interface GoalTodoPayload {
+export interface GoalTodoPayload {
   text: string;
   into: string;
 }
@@ -39,8 +37,20 @@ export interface GoalFieldsPayload {
   why?: string;
   when?: string;
   status?: string;
+  back?: string;
   areas?: string[];
   notes?: string;
+}
+
+function refusalText(status: number, error: string): string {
+  return status === 409 || error.startsWith("No ") ? copy.goals.changedElsewhere : error;
+}
+
+async function sendTargetWrite(url: string, item: OutboxItem) {
+  const res = await api(url, { body: item.payload });
+  if (!res.ok && !res.offline && isPermanent(res.status))
+    rememberRefusal(item.id, refusalText(res.status, res.error));
+  return res;
 }
 
 export function registerGoalWrites() {
@@ -48,12 +58,8 @@ export function registerGoalWrites() {
   registerHandler("decline-idea", (item) =>
     api("/api/goal-ideas/decline", { body: item.payload as DeclineIdeaPayload }),
   );
-  registerHandler("cross-off", (item) =>
-    api("/api/cross-off", { body: item.payload as CrossOffPayload }),
-  );
-  registerHandler("targets", (item) =>
-    api("/api/targets", { body: item.payload as TargetsPayload }),
-  );
+  registerHandler("cross-off", (item) => sendTargetWrite("/api/cross-off", item));
+  registerHandler("targets", (item) => sendTargetWrite("/api/targets", item));
   registerHandler("goal-todo", (item) =>
     api("/api/add", {
       body: {
@@ -89,8 +95,8 @@ export function queueCrossOff(payload: CrossOffPayload) {
   return enqueue<CrossOffPayload>("cross-off", payload);
 }
 
-export function queueTargets(payload: TargetsPayload) {
-  return enqueue<TargetsPayload>("targets", payload);
+export function queueTargets(payload: TargetRequest) {
+  return enqueue<TargetRequest>("targets", payload);
 }
 
 export function queueGoalTodo(payload: GoalTodoPayload) {

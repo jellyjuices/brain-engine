@@ -1,3 +1,4 @@
+import { oneFieldSheet } from "@/components/one-field-sheet/one-field-sheet.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
 import type { TodoPick } from "@/lib/notes/goal-link.ts";
@@ -33,6 +34,11 @@ export async function linkTodos(goal: StoredNote, picks: TodoPick[]): Promise<vo
   } catch {
     toast(copy.toast.failed, { tone: "error" });
   }
+}
+
+export async function addGoalTodo(goal: string): Promise<void> {
+  const text = await oneFieldSheet(copy.goals.todoSheet);
+  if (text) await saveFlow(() => queueGoalTodo({ text, into: goal }), copy.toast.added);
 }
 
 export async function addTodosToGoal(goal: StoredNote, items: TodoPick[]): Promise<boolean> {

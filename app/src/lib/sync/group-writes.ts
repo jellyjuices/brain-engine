@@ -13,8 +13,7 @@ export function registerGroupWrites() {
   registerHandler(
     KEEP,
     async (item) => {
-      const { id, run, keep, into, new: fresh } = item.payload as KeepPayload;
-      const body: KeepRequest = { id, run, keep, into, ...(fresh && { new: fresh }) };
+      const { note: _note, ...body } = item.payload as KeepPayload;
       const res = await api("/api/groups/keep", { body });
       if (!res.ok && !res.offline && res.status === 409) rememberRefusal(item.id, res.error);
       return res;

@@ -1848,6 +1848,21 @@
     {
       "id": 156,
       "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "goals",
+      "decision": "POST /api/groups/keep takes toward: a goal path for each kept to-do, or an empty text for no goal. The check screen shows a goal row only for a to-do that the helper gave a goal.",
+      "why": "The owner can change or take off a wrong goal before it is saved. Nothing links itself.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/src/helper/keep.ts",
+        "app/src/screens/check/found-place-sheet.tsx",
+        "docs/design/found-check-spec.md"
+      ]
+    },
+    {
+      "id": 157,
+      "date": "2026-12-23",
       "by": "Owner, written down by claude",
       "area": "jobs",
       "decision": "The owner approved Pitchfork to run the server, the tunnel and the pull job on the home server. BRAIN_PITCHFORK turns it on. launchd stays the default and keeps the daily job.",

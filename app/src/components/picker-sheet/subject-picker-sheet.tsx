@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { NewSubject } from "@shared/groups/index.ts";
 import { SearchList, type SearchItem } from "@/components/search-list/search-list.tsx";
 import { openSheet } from "@/components/sheet/open-sheet.tsx";
@@ -20,6 +20,7 @@ interface BodyProps {
   onBack?: () => void;
   placeholder?: string;
   existingOnly?: boolean;
+  lead?: ReactNode;
 }
 
 function pickItems(
@@ -46,6 +47,7 @@ export function SubjectPickerBody({
   onBack,
   placeholder = copy.add.searchNotes,
   existingOnly,
+  lead,
 }: BodyProps) {
   const [adding, setAdding] = useState<string | null>(null);
   if (adding !== null)
@@ -59,6 +61,7 @@ export function SubjectPickerBody({
   return (
     <>
       <SheetHead title={title} onBack={onBack} />
+      {lead}
       <SearchList
         placeholder={placeholder}
         items={pickItems(items, fresh)}

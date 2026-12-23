@@ -1,141 +1,220 @@
 import "fake-indexeddb/auto";
-import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GoalView } from "@shared/todos/index.ts";
-import { go } from "@/lib/platform/router.ts";
-import { GoalScreen } from "@/screens/goal/goal.tsx";
+import { META } from "@/lib/storage/keys.ts";
+import { getMeta, setMeta } from "@/lib/storage/store.ts";
 import { copy } from "@/content/index.ts";
-import { unlockTestVault } from "../../helpers.ts";
-import { reply } from "../../shell/shell-setup.tsx";
+import { endScreenTest, unlockTestVault } from "../../helpers.ts";
 import { BARE_GOAL, SAMPLE_GOAL } from "../goals/goal-fixture.ts";
+import { GOAL, openGoal, SQUAT_GOAL, startGoalServer, target } from "./goal-setup.tsx";
 
-function open(goal: GoalView) {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(() => Promise.resolve(reply(200, goal))),
-  );
-  go("/goal/goals/sample-goal.md");
-  render(<GoalScreen />);
-}
+const words = copy.goals;
 
 beforeAll(unlockTestVault);
 
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-05T12:00:00") });
 });
 
-describe("goal page", () => {
+afterEach(async () => {
+  await endScreenTest();
+  vi.useRealTimers();
+});
+
+async function open(goal: GoalView) {
+  const server = await startGoalServer(goal);
+  openGoal();
+  await screen.findByRole("heading", { level: 1, name: goal.title });
+  return server;
+}
+
+function headings() {
+  return screen.queryAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
+}
+
+function tabs() {
+  return screen.queryAllByRole("tab").map((tab) => tab.textContent);
+}
+
+function boxesIn(section: string) {
+  return within(screen.getByRole("region", { name: section }))
+    .getAllByRole("checkbox")
+    .map((box) => box.getAttribute("aria-label"));
+}
+
+describe("goal page header", () => {
   it.each([
-    [copy.goals.todos, "Book a sample visit"],
-    [copy.goals.todos, "Pack a sample bag"],
-    [copy.goals.targets, "Second sample target"],
-    [copy.goals.subgoals, "Run more"],
-    [copy.goals.wins, "First sample target"],
-    [copy.goals.decisions, "Sample decision?"],
-    [copy.goals.projects, "Sample project"],
-    [copy.goals.people, "Alex Sample"],
-    [copy.goals.groups, "Sample club"],
-    [copy.goals.topics, "Sample topic"],
+    ["a date", "2027-07-01", "By Jul 1"],
+    ["a when in words", "in the summer", "in the summer"],
+  ])("shows %s above the name", async (_name, when, kicker) => {
+    await open({ ...SAMPLE_GOAL, when });
+    const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
+    expect(within(header).getByText(kicker)).toBeInTheDocument();
+  });
+
+  it("keeps the pencil, and has no life areas and no name to type into", async () => {
+    await open(SAMPLE_GOAL);
+    const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
+    expect([
+      within(header)
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label")),
+      within(header).queryByRole("textbox"),
+    ]).toEqual([[copy.common.back, words.edit("Sample goal")], null]);
+  });
+});
+
+describe("goal page, Now tab", () => {
+  it("has the next to-do, the targets and more to-dos, in that order", async () => {
+    await open(SAMPLE_GOAL);
+    expect([tabs(), headings(), boxesIn(words.nextTodo), boxesIn(words.moreTodos)]).toEqual([
+      ["Now", "Linked", "History"],
+      [words.nextTodo, words.targets, words.moreTodos],
+      ["Book a sample visit"],
+      ["Pack a sample bag"],
+    ]);
+  });
+
+  it("has no percent, no progress bar and no subgoals", async () => {
+    await open(SAMPLE_GOAL);
+    expect([
+      screen.queryByRole("progressbar"),
+      screen.queryByText(/%/),
+      screen.queryByText("Run more"),
+    ]).toEqual([null, null, null]);
+  });
+
+  it("a target with open rows has a circle for each open row and none of its own", async () => {
+    await open(SQUAT_GOAL);
+    expect(boxesIn(words.targets)).toEqual([
+      "285 lb × 8",
+      "295 lb × 8",
+      "Wear the green linen shirt",
+    ]);
+  });
+
+  it("a target with all its rows ticked shows its own circle", async () => {
+    const rows = [{ text: "275 lb × 8", done: true, doneAt: "2026-10-18" }];
+    await open({ ...SQUAT_GOAL, targets: [target("Squat", rows)] });
+    expect(boxesIn(words.targets)).toEqual(["Squat"]);
+  });
+
+  it("a very long target name shows in full", async () => {
+    const name = "Squat with a full pause at the bottom ".repeat(8).trim();
+    await open({ ...SQUAT_GOAL, targets: [target(name)] });
+    expect(screen.getByRole("button", { name })).toHaveTextContent(name);
+  });
+
+  it("a ticked to-do stays in the list, ticked", async () => {
+    const [visit, bag] = SAMPLE_GOAL.toward;
+    await open({ ...SAMPLE_GOAL, toward: [visit!, { ...bag!, done: true }] });
+    expect(screen.getByRole("checkbox", { name: "Pack a sample bag" })).toBeChecked();
+  });
+
+  it("a to-do has the swipes of every other to-do", async () => {
+    await open(SAMPLE_GOAL);
+    const next = screen.getByRole("region", { name: words.nextTodo });
+    expect(
+      [copy.todo.swipeDoNow, copy.todo.archive].map(
+        (name) => within(next).getByRole("button", { name }).textContent,
+      ),
+    ).toEqual(["Today", "Delete"]);
+  });
+
+  it("with no open target, Add a target is last", async () => {
+    await open({ ...SAMPLE_GOAL, targets: [] });
+    const panel = screen.getByRole("tabpanel");
+    expect([headings(), within(panel).getAllByRole("button").at(-1)?.textContent]).toEqual([
+      [words.nextTodo, words.moreTodos],
+      words.addTarget,
+    ]);
+  });
+
+  it("with no why, it offers Add a why", async () => {
+    await open({ ...SAMPLE_GOAL, why: "" });
+    expect(screen.getByRole("button", { name: words.addWhy })).toBeInTheDocument();
+  });
+});
+
+describe("a new goal", () => {
+  it("shows three rows to start with, and no tabs", async () => {
+    await open(BARE_GOAL);
+    expect([
+      screen.getAllByRole("listitem").map((item) => item.textContent),
+      tabs(),
+      headings(),
+    ]).toEqual([["Add a why", "Add a target", "Add a to-do"], [], []]);
+  });
+
+  it("keeps its tabs when it has a history", async () => {
+    await open({ ...BARE_GOAL, history: SAMPLE_GOAL.history });
+    expect(tabs()).toEqual(["Now", "Linked", "History"]);
+  });
+
+  it("shows no rows when it is stopped", async () => {
+    await open({ ...BARE_GOAL, state: "archived", stopped: "2026-11-01" });
+    expect([screen.queryAllByRole("listitem"), screen.getByText("Archived on Nov 1")]).toEqual([
+      [],
+      expect.any(HTMLElement),
+    ]);
+  });
+});
+
+describe("goal page, Linked and History tabs", () => {
+  it.each([
+    [words.decisions, "Sample decision?"],
+    [words.projects, "Sample project"],
+    [words.people, "coach"],
+    [words.groups, "Sample club"],
+    [words.topics, "Sample topic"],
     [copy.notes.related, "Sample walk"],
+    [words.about, "Hike a whole sample trail."],
     [copy.notes.notes, "Felt good on the sample hill."],
-  ])("shows %s from the goal API", async (section, text) => {
-    open(SAMPLE_GOAL);
+  ])("Linked shows %s", async (section, text) => {
+    await open(SAMPLE_GOAL);
+    await userEvent.setup({ delay: null }).click(screen.getByRole("tab", { name: "Linked" }));
     const part = await screen.findByRole("region", { name: section });
     expect(within(part).getByText(text, { exact: false })).toBeInTheDocument();
   });
 
-  it("keeps a subgoal's to-dos in its card, not in To-dos", async () => {
-    open({
+  it("History shows the wins, also one with no date, and adds no step to Back", async () => {
+    const undated = { text: "Walk 5 km", kind: "target" as const, path: GOAL, goal: GOAL };
+    await open({
       ...SAMPLE_GOAL,
-      toward: [
-        ...SAMPLE_GOAL.toward,
-        { text: "Run 3 km", done: false, path: "goals/run-more.md", goal: "goals/run-more.md" },
-      ],
+      wins: [...SAMPLE_GOAL.wins, undated],
+      history: [...SAMPLE_GOAL.history, { date: "", text: "Walk 5 km", kind: "target" }],
     });
-    const todos = await screen.findByRole("region", { name: copy.goals.todos });
-    expect(within(todos).queryByText("Run 3 km")).toBeNull();
-    const subs = screen.getByRole("region", { name: copy.goals.subgoals });
-    expect(within(subs).getByRole("link", { name: /Run more/ })).toHaveAttribute(
-      "href",
-      expect.stringContaining("run-more"),
-    );
-  });
-
-  it("says Subgoal above a subgoal's title", async () => {
-    open({ ...SAMPLE_GOAL, parent: "goals/get-fit.md" });
-    expect(await screen.findByText(copy.goals.subKicker)).toBeInTheDocument();
-  });
-
-  it("shows no Next step line", async () => {
-    open(SAMPLE_GOAL);
-    await screen.findByRole("region", { name: copy.goals.todos });
-    expect(screen.queryByText("Next step")).toBeNull();
-  });
-
-  it("shows the name as a title you can type into", async () => {
-    open(SAMPLE_GOAL);
-    const title = await screen.findByRole("textbox", {
-      name: copy.goals.fields.edit(copy.goals.fields.name),
-    });
-    expect(title).toHaveTextContent("Sample goal");
-  });
-
-  it.each([
-    [copy.goals.about, "Hike a whole sample trail."],
-    [copy.goals.why, "Feel strong on hikes."],
-  ])("shows %s as page text that opens its edit", async (label, value) => {
-    open(SAMPLE_GOAL);
-    const text = await screen.findByRole("button", { name: copy.goals.fields.edit(label) });
-    expect(text).toHaveTextContent(value);
-  });
-
-  it("an empty why shows no heading and nothing to tap", async () => {
-    open({ ...SAMPLE_GOAL, why: "" });
-    await screen.findByRole("region", { name: copy.goals.about });
+    const steps = history.length;
+    await userEvent.setup({ delay: null }).click(screen.getByRole("tab", { name: "History" }));
+    const wins = await screen.findByRole("region", { name: words.wins });
     expect([
-      screen.queryByRole("region", { name: copy.goals.why }),
-      screen.queryByRole("button", { name: copy.goals.fields.edit(copy.goals.why) }),
-    ]).toEqual([null, null]);
+      within(wins).getAllByRole("listitem").length,
+      within(wins).getByText("Walk 5 km").textContent,
+      history.length,
+    ]).toEqual([2, "Walk 5 km", steps]);
   });
 
-  it("a goal with nothing to show has no section headings and no progress bar", async () => {
-    open(BARE_GOAL);
+  it("History says so when there is none", async () => {
+    await open({ ...SAMPLE_GOAL, wins: [], history: [] });
+    await userEvent.setup({ delay: null }).click(screen.getByRole("tab", { name: "History" }));
+    expect(await screen.findByText(words.noHistory)).toBeInTheDocument();
+  });
+});
+
+describe("a kept copy from before", () => {
+  it("does not crash the page when offline, and is replaced when the server answers", async () => {
+    const server = await startGoalServer(SAMPLE_GOAL);
+    const { state: _state, ties: _ties, history: _history, ...old } = SAMPLE_GOAL;
+    await setMeta(META.goal + GOAL, old);
+    server.offline = true;
+    const page = openGoal();
+    await screen.findByText(words.offlineTitle);
+    page.unmount();
+    server.offline = false;
+    openGoal();
     await screen.findByRole("heading", { level: 1, name: "Sample goal" });
-    expect([
-      screen.queryAllByRole("heading", { level: 2 }).map((h) => h.textContent),
-      screen.queryByRole("progressbar"),
-    ]).toEqual([[], null]);
-  });
-
-  it("a goal with no to-dos keeps one Add to-do button and no To-dos heading", async () => {
-    open({ ...SAMPLE_GOAL, next: undefined, toward: [] });
-    await screen.findByRole("region", { name: copy.goals.about });
-    expect([
-      screen.queryByRole("region", { name: copy.goals.todos }),
-      screen.getAllByRole("button", { name: copy.goals.addTodo }).length,
-    ]).toEqual([null, 1]);
-  });
-
-  it("a section of only spaces draws no heading", async () => {
-    open({ ...BARE_GOAL, description: "  ", why: "\n", notes: " \n " });
-    await screen.findByRole("heading", { level: 1, name: "Sample goal" });
-    expect(screen.queryAllByRole("heading", { level: 2 })).toEqual([]);
-  });
-
-  it("names each life area of the goal under the title", async () => {
-    open({ ...SAMPLE_GOAL, areas: ["health", "fitness"] });
-    const header = (await screen.findByRole("heading", { name: "Sample goal" })).closest("header");
-    expect(
-      ["Health", "Fitness"].map(
-        (name) => within(header as HTMLElement).getByRole("button", { name }).textContent,
-      ),
-    ).toEqual(["Health", "Fitness"]);
-  });
-
-  it("a person row shows the role the goal gives them", async () => {
-    open(SAMPLE_GOAL);
-    const people = await screen.findByRole("region", { name: copy.goals.people });
-    expect(within(people).getByRole("link", { name: /Alex Sample/ })).toHaveTextContent("coach");
+    expect(await getMeta(META.goal + GOAL)).toEqual(SAMPLE_GOAL);
   });
 });

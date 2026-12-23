@@ -62,24 +62,35 @@ export async function quietSave(write: () => Promise<OutboxItem>): Promise<Quiet
   }
 }
 
-export async function saveFlow(
+export type SaveOutcome = "saved" | "refused" | "failed";
+
+export async function saveOutcome(
   write: () => Promise<OutboxItem>,
   done: Done,
   full = false,
   restore?: () => Promise<void>,
-): Promise<boolean> {
+): Promise<SaveOutcome> {
   try {
     const { item, refused } = await send(write, full);
-    if (refused) return true;
+    if (refused) return "refused";
     if (await has(item.id))
       toast(queuedText(), withUndo({ tone: "offline", ms: 5000 }, item.id, restore));
     else {
       const { message, undo = true, ...opts } = await doneToast(done, item);
       toast(message, undo && hasUndoId(item.id) ? withUndo(opts, item.id, restore) : opts);
     }
-    return true;
+    return "saved";
   } catch {
     toast(copy.toast.failed, { tone: "error" });
-    return false;
+    return "failed";
   }
+}
+
+export async function saveFlow(
+  write: () => Promise<OutboxItem>,
+  done: Done,
+  full = false,
+  restore?: () => Promise<void>,
+): Promise<boolean> {
+  return (await saveOutcome(write, done, full, restore)) !== "failed";
 }

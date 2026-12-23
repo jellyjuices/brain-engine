@@ -17,6 +17,7 @@ export interface TodoRefRowProps {
   done?: boolean;
   tickNow?: boolean;
   goal?: string;
+  goalAreas?: string[];
   waiting?: boolean;
   now?: string;
   onTick?: () => void;
@@ -61,6 +62,7 @@ export function TodoRefRow(props: TodoRefRowProps) {
       people={typed.names}
       priority={todo.priority}
       goal={goal}
+      goalAreas={props.goalAreas}
       from={outsideFrom(outside.link, outside.job)}
       start={<Checkbox label={shown} onCheckedChange={tick} />}
       onOpen={onOpen ?? menu}

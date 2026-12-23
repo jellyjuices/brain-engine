@@ -1,8 +1,8 @@
 import { subjectsNamed as namedIn, type SortSubject } from "@shared/sort/index.ts";
-import { goalStateOf } from "@shared/todos/index.ts";
 import { deviceSubjects, sortOnDevice, toSortSubject } from "@/lib/search/sort-on-device.ts";
+import { isActiveGoal } from "./active-goals.ts";
 import { tagsInUse } from "./capture.ts";
-import { isLive, todayIso, type StoredNote } from "./model.ts";
+import { isLive, type StoredNote } from "./model.ts";
 import type { Suggestion } from "./mention.ts";
 
 const LIMIT = 3;
@@ -57,11 +57,6 @@ export function homeGuesses(notes: StoredNote[], text: string): Suggestion[] {
     .filter((t) => t.length >= MIN_LETTERS && said.has(t.toLowerCase()))
     .map((t) => ({ key: `tag:${t}`, kind: "tag", title: t, value: t }));
   return [...subjects, ...tags].slice(0, LIMIT);
-}
-
-function isActiveGoal(n: StoredNote): boolean {
-  if (n.type !== "Goal" || !isLive(n)) return false;
-  return goalStateOf(n.meta.status, n.meta.back, todayIso()) === "active";
 }
 
 function goalChip(n: StoredNote): Suggestion {

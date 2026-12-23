@@ -1,4 +1,5 @@
 import { fieldsOf, parseTodoLine, rowLinesIn } from "../../shared/line/index.ts";
+import { type GoalTarget, rowWords } from "../../shared/todos/index.ts";
 import { isGoal } from "../core/goal-note.ts";
 import { goalState, isActiveGoal } from "../core/goal-state.ts";
 import { DIRS, folderOf, type Note, titleOf } from "../core/notes.ts";
@@ -15,12 +16,28 @@ export interface GoalChoice {
 const MAX_GOALS = 60;
 const WITH_TARGETS = 10;
 const MAX_TARGETS = 5;
+const MAX_ROWS = 3;
+const MAX_WORDS = 80;
+const MAX_TARGET_CHARS = 2000;
+
+const clipped = (words: string) => (words.length > MAX_WORDS ? `${words.slice(0, MAX_WORDS - 1)}…` : words);
+
+function targetWords(target: GoalTarget): string[] {
+  const open = target.rows.filter((row) => !row.done).slice(0, MAX_ROWS);
+  return open.length ? open.map((row) => rowWords(target.text, row.text)) : [target.text];
+}
 
 const openTargets = (n: Note) =>
   targetsOf(n)
     .filter((t) => !t.done)
     .slice(0, MAX_TARGETS)
-    .map((t) => t.text);
+    .flatMap(targetWords)
+    .map(clipped);
+
+function withinLimit(goals: readonly GoalChoice[]): GoalChoice[] {
+  let left = MAX_TARGET_CHARS;
+  return goals.map((goal) => ({ ...goal, targets: goal.targets.filter((words) => (left -= words.length) >= 0) }));
+}
 
 async function goalsFound(
   root: string,
@@ -41,14 +58,15 @@ export async function goalsFor(
   const found = await goalsFound(root, text, new Set(open.map((n) => n.path)));
   const withTargets = new Set(found.slice(0, WITH_TARGETS));
   const rank = (n: Note) => (found.includes(n.path) ? found.indexOf(n.path) : found.length);
-  return [...open]
+  const goals = [...open]
     .sort((a, b) => rank(a) - rank(b))
     .slice(0, MAX_GOALS)
     .map((n) => ({
       path: n.path,
-      title: titleOf(n),
+      title: clipped(titleOf(n)),
       targets: withTargets.has(n.path) ? openTargets(n) : [],
     }));
+  return withinLimit(goals);
 }
 
 function goalLine(g: GoalChoice, tags: readonly string[]): string {
