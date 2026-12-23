@@ -1,6 +1,7 @@
+import { escapeRegex } from "../../shared/regex/index.ts";
+
 const WORD = /__([A-Z]+(?:_[A-Z]+)*)__/g;
 const COMMENT = /<!--.*?-->/gs;
-const REGEX_SIGN = /[.*+?^${}()|[\]\\]/g;
 
 export type JobValues = Record<string, string>;
 
@@ -18,6 +19,6 @@ export function valuesIn(template: string, filled: string): JobValues | undefine
   const seen = new Set<string>();
   const wordPattern = (name: string) => (seen.has(name) ? `\\k<${name}>` : (seen.add(name), `(?<${name}>[^<]+?)`));
   const parts = withoutComments(template).split(WORD);
-  const pattern = parts.map((part, i) => (i % 2 ? wordPattern(part) : part.replace(REGEX_SIGN, "\\$&"))).join("");
+  const pattern = parts.map((part, i) => (i % 2 ? wordPattern(part) : escapeRegex(part))).join("");
   return withoutComments(filled).match(new RegExp(`^${pattern}$`))?.groups;
 }
