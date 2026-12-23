@@ -1,19 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, renameSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { bad, linkOf, NEW, ok, OLD, sumsOf, writeRelease } from "./update-fake.ts";
-import { makeWorld, MIGRATED, setLatest, type World } from "./update-world.ts";
+import { ADD, INSTALLED, makeWorld, MIGRATED, setLatest, type World } from "./update-world.ts";
 import { runUpdate } from "../src/update/update.ts";
 
 const releases = (w: World) => readdirSync(join(w.base, "releases")).sort();
 const run = (w: World) => runUpdate(w.root, NEW, w.opts);
 const outsideCalls = (w: World) => w.fake.calls.filter((c) => !/^(git|launchctl)/.test(c));
+const stops = (w: World) => w.fake.calls.filter((c) => c.startsWith("launchctl bootout"));
 
 function assertOldIsBack(w: World): void {
   assert.equal(linkOf(w.base), OLD);
   assert.deepEqual(releases(w), [OLD]);
-  assert.equal(w.loaded.has("com.brain.serve"), true);
+  assert.deepEqual([...w.loaded].sort(), INSTALLED);
   assert.equal(w.saved().state, "failed");
   assert.ok(!w.note().includes(MIGRATED));
   assert.equal(w.git("status", "--porcelain"), "");
@@ -30,9 +31,11 @@ test("a good update installs, changes the notes, restarts, checks and sends the 
     "npm ci --include=dev --no-audit --no-fund",
     "node --disable-warning=ExperimentalWarning bin/brain.ts migrate --all --write",
     "bash worker/write-config.sh",
+    "wrangler d1 execute brain_inbox --remote --config worker/wrangler.toml --file worker/schema.sql",
     "wrangler deploy",
   ]);
-  assert.deepEqual(w.seen.map((s) => [s.step, s.state]), [["install", "running"], ["migrate", "running"], ["app", "running"], ["app", "running"]]);
+  assert.deepEqual([...w.loaded].sort(), INSTALLED);
+  assert.deepEqual(w.seen.map((s) => [s.step, s.state]), [["install", "running"], ["migrate", "running"], ["app", "running"], ["app", "running"], ["app", "running"]]);
   assert.deepEqual(w.saved().passed, ["download", "install", "migrate", "restart", "check", "app"]);
   assert.deepEqual(w.git("log", "--format=%s", "-2").split("\n"), [`Change the notes for version ${NEW}`, `Before the update to version ${NEW}`]);
   assert.equal(w.git("show", "--format=", "--name-only", "HEAD"), "areas/health.md");
@@ -46,7 +49,8 @@ test("a bad checksum changes nothing", async (t) => {
   const done = await run(w);
   assert.equal(done.step, "download");
   assert.match(done.reason!, /does not match the release/);
-  assert.deepEqual(w.fake.calls, []);
+  assert.deepEqual(outsideCalls(w), []);
+  assert.deepEqual(stops(w), []);
   assertOldIsBack(w);
 });
 
@@ -56,7 +60,7 @@ test("a failed npm ci never stops the old server", async (t) => {
   const done = await run(w);
   assert.equal(done.step, "install");
   assert.doesNotMatch(done.reason!, /\//);
-  assert.deepEqual(w.fake.calls.filter((c) => c.startsWith("launchctl")), []);
+  assert.deepEqual(stops(w), []);
   assertOldIsBack(w);
 });
 
@@ -122,7 +126,7 @@ test("a failed migration, or a commit that fails after it, takes the notes back"
 test("a server that never stops, and an old one that never starts, give their own reasons", async (t) => {
   const stuck = makeWorld(t);
   const launchctl = stuck.fake.answers.launchctl;
-  stuck.fake.answers.launchctl = (args) => (args[0] === "bootout" ? bad() : launchctl(args));
+  stuck.fake.answers.launchctl = (args) => (args[0] === "bootout" && args[1].endsWith("serve") ? bad() : launchctl(args));
   assert.match((await run(stuck)).reason!, /did not stop/);
   assertOldIsBack(stuck);
 
@@ -130,6 +134,46 @@ test("a server that never stops, and an old one that never starts, give their ow
   down.broken.add(NEW).add(OLD);
   assert.match((await run(down)).reason!, /Restart the home server/);
   assert.equal(linkOf(down.base), OLD);
+});
+
+test("an add that waits while the notes change comes in after the way back, and stays", async (t) => {
+  const w = makeWorld(t);
+  w.broken.add(NEW);
+  w.waitingAdd = "Call the roofer.\n";
+  const node = w.fake.answers.node;
+  w.fake.answers.node = (args) => {
+    w.pull();
+    return node(args);
+  };
+  await run(w);
+  assert.equal(readFileSync(join(w.root, ADD), "utf8"), "Call the roofer.\n");
+  assert.equal(w.git("log", "--format=%s", "--", ADD), "");
+  rmSync(join(w.root, ADD));
+  assertOldIsBack(w);
+});
+
+test("the update waits for the daily job, and gives up when it does not end", async (t) => {
+  const w = makeWorld(t);
+  w.busy = "com.brain.daily";
+  assert.match((await run(w)).reason!, /still works on your notes/);
+  assert.ok(!w.fake.calls.some((c) => c.includes("bootout") && c.includes("daily")));
+  assertOldIsBack(w);
+});
+
+test("a job with no file to load it from again is left alone", async (t) => {
+  const w = makeWorld(t);
+  rmSync(join(w.agentsDir, "com.brain.pull.plist"));
+  assert.equal((await run(w)).state, "done");
+  assert.ok(!w.fake.calls.some((c) => c.includes("com.brain.pull")));
+});
+
+test("a schema that fails stops the deploy and keeps the new version", async (t) => {
+  const w = makeWorld(t);
+  w.fake.answers.wrangler = (args) => (args[0] === "d1" ? bad() : ok());
+  const done = await run(w);
+  assert.deepEqual([done.step, done.state], ["app", "appFailed"]);
+  assert.ok(!outsideCalls(w).includes("wrangler deploy"));
+  assert.equal(linkOf(w.base), NEW);
 });
 
 test("a failed deploy keeps the new version", async (t) => {

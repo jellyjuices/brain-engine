@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { apiFor } from "./api-helpers.ts";
 import { BIN, REPO, TEST_CONFIG } from "./fixture.ts";
 import { bad, linkOf, NEW, OLD } from "./update-fake.ts";
-import { makeWorld, type World } from "./update-world.ts";
+import { INSTALLED, makeWorld, type World } from "./update-world.ts";
 import { readUpdate } from "../src/core/updates.ts";
 import { holdLock, saveRun } from "../src/update/run-state.ts";
 import { runWaiting, startApp, startUpdate } from "../src/update/update.ts";
@@ -75,15 +75,29 @@ test("the app step runs alone after it failed, and only then", async (t) => {
   startApp(w.root, next);
   assert.deepEqual(readUpdate(w.root, next.engine).run, { to: NEW, step: "app", state: "running" });
   assert.equal((await runWaiting(w.root, next))?.state, "done");
-  assert.deepEqual(w.fake.calls.filter((c) => !c.includes("kickstart")), ["bash worker/write-config.sh", "wrangler deploy"]);
+  assert.deepEqual(w.fake.calls.filter((c) => !c.startsWith("launchctl")).map((c) => c.split(" ").slice(0, 2).join(" ")), ["bash worker/write-config.sh", "wrangler d1", "wrangler deploy"]);
 });
 
-test("a run that died after the new version started can send the app again", (t) => {
+test("a run that died after the new version started can send the app again, and the held jobs load", async (t) => {
   const w = makeWorld(t);
+  w.loaded.delete("com.brain.pull");
+  w.loaded.delete("com.brain.daily");
   saveRun(w.root, { to: OLD, step: "check", state: "running" });
   assert.equal(status(w).run?.state, "appFailed");
   startApp(w.root, w.opts);
   assert.equal(kicks(w), 1);
+  assert.equal((await runWaiting(w.root, w.opts))?.state, "done");
+  assert.deepEqual([...w.loaded].sort(), INSTALLED);
+});
+
+test("the next update loads the jobs a dead run held, also when the download fails", async (t) => {
+  const w = makeWorld(t);
+  w.loaded.delete("com.brain.pull");
+  saveRun(w.root, { to: NEW, step: "migrate", state: "running" });
+  w.fake.web = {};
+  startUpdate(w.root, NEW, w.opts);
+  assert.equal((await runWaiting(w.root, w.opts))?.state, "failed");
+  assert.deepEqual([...w.loaded].sort(), INSTALLED);
 });
 
 test("the routes refuse a git checkout, a call with no version, and an agent", async (t) => {

@@ -9,6 +9,8 @@ import type { SavedRun } from "../src/update/run-state.ts";
 
 const HEALTH = "http://127.0.0.1:8787/api/health";
 const NOTE = "areas/health.md";
+export const ADD = "inbox/from-a-device.md";
+export const INSTALLED = ["com.brain.daily", "com.brain.pull", "com.brain.serve"];
 export const MIGRATED = "Changed by the migration.\n";
 
 export interface World {
@@ -18,6 +20,10 @@ export interface World {
   opts: JobOptions;
   broken: Set<string>;
   loaded: Set<string>;
+  agentsDir: string;
+  busy?: string;
+  waitingAdd?: string;
+  pull: () => void;
   seen: SavedRun[];
   git: (...args: string[]) => string;
   note: () => string;
@@ -45,9 +51,10 @@ function gitBrain(): string {
 function launchd(w: World) {
   return ([verb, target, plist]: string[]) => {
     const label = (plist ?? target).split("/").pop()!.replace(".plist", "");
-    if (verb === "print") return w.loaded.has(label) ? ok() : bad();
+    if (verb === "print") return w.loaded.has(label) ? ok(`\tstate = ${label === w.busy ? "running" : "not running"}\n\t\tstate = active\n`) : bad();
     if (verb === "bootout") w.loaded.delete(label);
     if (verb === "bootstrap") w.loaded.add(label);
+    if (verb === "bootstrap") w.pull();
     return ok();
   };
 }
@@ -56,7 +63,7 @@ export function makeWorld(t: TestContext): World {
   const root = gitBrain();
   const base = makeEngines(OLD);
   const dir = mkdtempSync(join(tmpdir(), "brain world-"));
-  writeFileSync(join(dir, "com.brain.serve.plist"), "<plist/>");
+  for (const job of INSTALLED) writeFileSync(join(dir, `${job}.plist`), "<plist/>");
   writeFileSync(join(dir, "web.env"), "D1_ID=made-up\n");
   setEnv(t, { BRAIN_UPDATES_FROM: FORK, BRAIN_WEB_ENV: join(dir, "web.env") });
   const fake = fakeOutside();
@@ -67,7 +74,13 @@ export function makeWorld(t: TestContext): World {
     fake,
     opts: { outside: fake, engine: join(base, "releases", OLD), agentsDir: dir },
     broken: new Set(),
-    loaded: new Set(["com.brain.serve"]),
+    loaded: new Set(INSTALLED),
+    agentsDir: dir,
+    pull: () => {
+      if (!w.waitingAdd || !w.loaded.has("com.brain.pull")) return;
+      writeFileSync(join(root, ADD), w.waitingAdd);
+      w.waitingAdd = undefined;
+    },
     seen: [],
     git: (...args) => real("git", ["-C", root, ...args]).out.trim(),
     note: () => readFileSync(join(root, NOTE), "utf8"),

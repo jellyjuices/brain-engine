@@ -1,4 +1,5 @@
 import { basename, join } from "node:path";
+import { holdJobs, loadJobs } from "./held-jobs.ts";
 import { removeRelease, switchTo } from "./install.ts";
 import type { Job, Progress } from "./job.ts";
 import { saveNotes, takeBack } from "./notes-history.ts";
@@ -57,6 +58,7 @@ export async function changeOver(progress: Progress, base: string, dir: string, 
   const notes: NotesChange = { state: "untouched" };
   try {
     await progress.run("migrate", async () => {
+      await holdJobs(job);
       await stopServer(job);
       saveNotes(job.root, `Before the update to version ${job.to}`, job.outside);
       switchTo(base, job.to);
@@ -69,5 +71,7 @@ export async function changeOver(progress: Progress, base: string, dir: string, 
   } catch (err) {
     const worse = await goBack(job, base, from, notes);
     throw worse ? new UpdateError(worse) : err;
+  } finally {
+    await loadJobs(job);
   }
 }

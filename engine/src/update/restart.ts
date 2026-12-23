@@ -1,5 +1,5 @@
 import { DEFAULT_PORT } from "../interface/server-auth.ts";
-import { type ServiceDeps, startService, stopServe } from "../interface/service.ts";
+import { type ServiceDeps, startService, unloadJob } from "../interface/service.ts";
 import type { Job } from "./job.ts";
 import { UpdateError } from "./outside.ts";
 
@@ -16,7 +16,7 @@ async function answers(send: typeof fetch, version: string): Promise<boolean> {
   }
 }
 
-const service = ({ outside, agentsDir }: Job, version: string) =>
+export const service = ({ outside, agentsDir }: Job, version: string) =>
   ({
     run: (args) => outside.run("launchctl", args),
     sleep: outside.sleep,
@@ -25,7 +25,7 @@ const service = ({ outside, agentsDir }: Job, version: string) =>
   }) satisfies ServiceDeps;
 
 export async function stopServer(job: Job): Promise<void> {
-  if (!(await stopServe(service(job, job.to)))) throw new UpdateError("The server did not stop, so the update could not go on.");
+  if (!(await unloadJob("com.brain.serve", service(job, job.to)))) throw new UpdateError("The server did not stop, so the update could not go on.");
 }
 
 export async function startServer(job: Job, version: string): Promise<boolean> {

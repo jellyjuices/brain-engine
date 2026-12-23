@@ -4,6 +4,7 @@ import type { UpdateRun } from "../interface/api-types-update.ts";
 import { changeOver } from "./change-over.ts";
 import { deployApp } from "./deploy-app.ts";
 import { downloadRelease } from "./download.ts";
+import { loadJobs } from "./held-jobs.ts";
 import { installRelease, pruneReleases } from "./install.ts";
 import { type Job, type JobOptions, makeJob, mustBeReady, mustBeRelease, Progress, reasonOf, type Release } from "./job.ts";
 import { UpdateError } from "./outside.ts";
@@ -34,6 +35,7 @@ async function runSteps(job: Job, { base, repo }: Release): Promise<UpdateRun> {
   const progress = new Progress(job, "download");
   let dir: string;
   try {
+    await loadJobs(job);
     const archive = await progress.run("download", () => downloadRelease(repo, job.to, job.outside));
     dir = await progress.run("install", () => installRelease(base, job.to, archive, job.outside));
     await changeOver(progress, base, dir, engineVersion(job.engine));
@@ -68,6 +70,7 @@ export function runWaiting(root: string, opts: JobOptions = {}): Promise<UpdateR
     try {
       if (asked.step !== "app") return await runSteps(job, mustBeReady(job));
       mustBeRelease(job);
+      await loadJobs(job);
     } catch (err) {
       return progress.end(asked.step === "app" ? "appFailed" : "failed", reasonOf(err, job.outside));
     }
