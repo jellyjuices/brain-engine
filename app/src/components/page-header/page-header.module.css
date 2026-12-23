@@ -115,8 +115,9 @@
   padding-bottom: var(--space-lg);
 }
 
-.wrap .kicker {
-  overflow: visible;
-  text-overflow: clip;
-  white-space: normal;
+.sub {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--font-size-body-md);
+  line-height: var(--font-leading-normal);
+  color: var(--text-secondary);
 }

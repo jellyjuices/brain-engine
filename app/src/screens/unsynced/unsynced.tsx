@@ -14,7 +14,7 @@ export function UnsyncedScreen() {
     <>
       <PageHeader
         title={copy.sync.unableTitle}
-        kicker={copy.sync.unableHint}
+        sub={copy.sync.unableHint}
         onBack={() => back()}
         wrap
       />

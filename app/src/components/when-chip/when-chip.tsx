@@ -2,8 +2,8 @@ import clsx from "clsx";
 import type { Icon } from "@phosphor-icons/react";
 import {
   CalendarBlankIcon,
-  CalendarXIcon,
   CircleDashedIcon,
+  ClockCountdownIcon,
   HourglassMediumIcon,
 } from "@phosphor-icons/react";
 import type { WhenStatus } from "@/lib/design/when.ts";
@@ -18,7 +18,7 @@ export type WhenChipProps = {
 };
 
 const glyphs: Record<WhenStatus, Icon> = {
-  overdue: CalendarXIcon,
+  overdue: ClockCountdownIcon,
   waiting: HourglassMediumIcon,
   today: CalendarBlankIcon,
   due: CalendarBlankIcon,

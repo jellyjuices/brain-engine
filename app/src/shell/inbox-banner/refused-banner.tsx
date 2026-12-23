@@ -10,6 +10,7 @@ export function RefusedBanner() {
   return (
     <div className={styles.inboxBanner}>
       <Banner
+        tone="alert"
         message={copy.sync.unable(count)}
         count={count}
         actionLabel={copy.sync.view}
