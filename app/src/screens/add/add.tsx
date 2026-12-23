@@ -1,4 +1,4 @@
-import { go } from "@/lib/platform/router.ts";
+import { go, HOME } from "@/lib/platform/router.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { addGoal } from "@/flows/add-goal-flow.ts";
@@ -27,7 +27,7 @@ export function AddScreen() {
 
   return (
     <>
-      <PageHeader title={copy.add.newTitle} wrap />
+      <PageHeader title={copy.add.newTitle} fallback={HOME} wrap />
       <List>
         {CHOICES.map((c) => (
           <ListRow
