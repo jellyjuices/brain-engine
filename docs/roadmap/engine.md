@@ -9,6 +9,4 @@
 - No intent doc names a command that `brain` does not have.
 - Each parser that the app and the engine both need lives once in `engine/shared`: links, relation lines, to-do lists, card parts, When words, typed dates and @names (owner said, 2026-12-15).
 
-| #   | Step                                                                                                                                                                                                                                                                                                                                                                                          | Size   | Needs     |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | --------- |
-| E27 | **Small shared helpers**: one `escapeRegex` (6 copies), `plainLine` for link words (5 copies), `inlineParts` also returns the text without date and @names (`todo-title.ts` copy)                                                                                                                                                                                                             | Small  | none      |
+**Now:** no open steps.

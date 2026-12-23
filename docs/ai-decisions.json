@@ -2185,6 +2185,21 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/design/open-questions-spec.md"]
+    },
+    {
+      "id": 185,
+      "date": "2026-12-23",
+      "by": "Claude, project lead",
+      "area": "engine",
+      "decision": "engine/shared/regex holds the one escapeRegex, engine/shared/line holds the one format of a dated note line (entryLine), and inlineParts also returns the text without the date and the @names.",
+      "why": "The app and the engine had several copies of each.",
+      "rank": "low",
+      "told_owner": false,
+      "links": [
+        "engine/shared/regex/index.ts",
+        "engine/shared/line/note-line.ts",
+        "engine/shared/line/inline.ts"
+      ]
     }
   ]
 }
