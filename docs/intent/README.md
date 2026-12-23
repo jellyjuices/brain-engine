@@ -20,7 +20,7 @@ The brain is working when:
 2. Every add shows where it went. Every view gives something back.
 3. Each subject has one full view: to-dos, facts, people, feelings and a timeline.
 4. A big choice has one page that holds every thought on it.
-5. Each goal keeps its why in view, and each line under it shows its own progress.
+5. Each goal keeps its why in view, and keeps a history of what the owner hit.
 6. The owner can tell what they wrote, what a helper wrote, and what they checked.
 7. Nothing breaks when they skip a day or a month.
 8. Upkeep is near zero: plain files, nothing paid, no manual sync.

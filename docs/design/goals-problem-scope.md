@@ -1,6 +1,6 @@
-# Goals: problem scope (U6)
+# Goals: problem scope
 
-Problem scope for roadmap step U6, goals rethought. The owner closed the intake on 2026-12-22. This doc holds the problems, the facts and the owner's answers. It holds no layouts and no data formats. Examples are made general, so no personal data is here. The rules that came out of it are in the intent: [goals.md](../intent/goals.md).
+Problem scope for the goals track ([GO](../roadmap/goals.md)). The owner closed the intake on 2026-12-22. This doc holds the problems, the facts and the owner's answers. It holds no layouts and no data formats. Examples are made general, so no personal data is here. The rules that came out of it are in the intent: [goals.md](../intent/goals.md).
 
 ## Problem
 
@@ -177,4 +177,4 @@ The owner answered the open questions on 2026-12-22.
 
 ## Not part of this scope
 
-- Possible bug: on a goal page, a tie to a person shows under To-dos. Not checked in the code.
+- Possible bug: on a goal page, a tie to a person shows under To-dos. Step GO14 checks it.

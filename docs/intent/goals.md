@@ -23,7 +23,7 @@ The facts behind this file: [goals-problem-scope.md](../design/goals-problem-sco
 7. A goal keeps its history: what the owner hit, with dates. The history is out of the way of the active lines.
 8. A goal can link to a person. What the owner notes about that person for the goal can show there, for example "Benches 340 lb".
 9. A goal shows its related decisions, people, groups, topics, projects and notes.
-10. When the owner adds a to-do, the brain suggests a goal from its subject.
+10. When the owner adds a to-do, the brain suggests a goal, next to subjects and tags. It does the same for a to-do it finds in a journal entry.
 
 ## User
 
@@ -88,9 +88,10 @@ The owner, at one of four moments: they feel down, they work on related things, 
 - A goal belongs to 1 or more life areas. Its colour is the mix of their key colours.
 - Today holds real dates only. A goal is not a row on Today. A quick action that the owner puts into their day is, because it gets a date.
 - No live data feeds. An import now and then can suggest a hit, with the owner's yes.
+- The brain suggests active goals only. Nothing links itself.
 - A helper may suggest goals from the Future lens. The owner approves each one.
-- Type **Goal** in `goals/`, one note per goal. Goals that exist today must still work.
+- Type **Goal** in `goals/`, one note per goal. One migration changes the old goals to the new form, and no line is lost.
 
 ## Not built yet
 
-This file is the intent. The app still shows the old goals: one percent, targets, subgoals, and the states active, later and done. The new experience is step U6 in [screens.md](../roadmap/screens.md). The note format is part of that step. The goal suggestion on a new to-do (aim 10) has no roadmap step.
+This file is the intent. The app still shows the old goals: one percent, targets, subgoals, and the states active, later and done. The new goals are track GO in [goals.md](../roadmap/goals.md). The save format is in [goals-spec.md](../design/goals-spec.md). "One target can sit under two goals" is later (V5 in the [roadmap](../roadmap.md)).

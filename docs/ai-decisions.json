@@ -1748,6 +1748,39 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/intent/goals.md", "docs/roadmap/screens.md"]
+    },
+    {
+      "id": 148,
+      "date": "2026-12-22",
+      "by": "Owner, written down by Claude, lead",
+      "area": "goals",
+      "decision": "The owner approved the goals mock G1 and the save format: rows sit as indented checklist lines under their target. Goals are the next track (GO).",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/goals.md", "docs/design/goals-spec.md"]
+    },
+    {
+      "id": 149,
+      "date": "2026-12-22",
+      "by": "Owner, written down by Claude, lead",
+      "area": "goals",
+      "decision": "The owner approved a hard swap to the new goals, with one migration and no support for the old form. The owner pushes only when the track and its migration are done. Goal suggestions for to-dos and journal entries are in the track, with no mock.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/goals.md", "docs/design/goals-spec.md"]
+    },
+    {
+      "id": 150,
+      "date": "2026-12-22",
+      "by": "Claude, lead",
+      "area": "goals",
+      "decision": "brain migrate goals turns a subgoal into a Related to tie, and the state later into archived. A paused goal becomes active by reading its back date, with no job.",
+      "why": "The new ties replace subgoals, and a stop with no date is an archive. A date read at load time cannot be missed when the server is off.",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["docs/roadmap/goals.md", "docs/design/goals-spec.md"]
     }
   ]
 }
