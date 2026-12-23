@@ -85,6 +85,10 @@
         "from": {
           "type": "string",
           "description": "A note path. The add files a link back to this note."
+        },
+        "toward": {
+          "type": "string",
+          "description": "A goal path this to-do is toward."
         }
       },
       "required": [

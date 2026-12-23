@@ -19,7 +19,9 @@ const NEW_COLUMNS = ["from_path", "toward_path"];
 
 async function addMissingColumn(env: Env, error: unknown): Promise<boolean> {
   const message = error instanceof Error ? error.message : "";
-  const column = NEW_COLUMNS.find((name) => message.includes(`no such column: ${name}`));
+  const column = NEW_COLUMNS.find((name) =>
+    [`no such column: ${name}`, `no column named ${name}`].some((said) => message.includes(said)),
+  );
   if (!column) return false;
   try {
     await env.DB.prepare(`ALTER TABLE inbox ADD COLUMN ${column} TEXT`).run();

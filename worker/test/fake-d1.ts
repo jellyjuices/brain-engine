@@ -52,10 +52,16 @@ class FakeStatement {
 
   needColumns() {
     if (this.sql.startsWith("ALTER")) return;
-    if (this.sql.includes("from_path") && !this.db.hasFromPath)
-      throw new Error("D1_ERROR: no such column: from_path: SQLITE_ERROR");
+    if (this.sql.includes("from_path") && !this.db.hasFromPath) throw this.noColumn("from_path");
     if (this.sql.includes("toward_path") && !this.db.hasTowardPath)
-      throw new Error("D1_ERROR: no such column: toward_path: SQLITE_ERROR");
+      throw this.noColumn("toward_path");
+  }
+
+  noColumn(name: string): Error {
+    const said = this.sql.startsWith("INSERT")
+      ? `table inbox has no column named ${name}`
+      : `no such column: ${name}`;
+    return new Error(`D1_ERROR: ${said}: SQLITE_ERROR`);
   }
 
   takeTry(): Attempt {
