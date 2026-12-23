@@ -3,6 +3,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { RunResult } from "../core/doctor.ts";
+import { controlJob } from "../core/job-control.ts";
 
 const MAX_OUTPUT = 64 * 1024 * 1024;
 
@@ -24,6 +25,7 @@ export class UpdateError extends Error {}
 export const OUTSIDE: Outside = {
   fetch: (...args) => fetch(...args),
   run(cmd, args, { cwd, env, minutes = 2 } = {}) {
+    if (cmd === "launchctl") return controlJob(args);
     const done = spawnSync(cmd, args, { cwd, env: { ...process.env, ...env }, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: minutes * 60_000, maxBuffer: MAX_OUTPUT });
     return { ok: done.status === 0, out: `${done.stdout ?? ""}${done.stderr ?? ""}${done.error ? `\n${done.error.message}` : ""}` };
   },

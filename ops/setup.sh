@@ -294,8 +294,22 @@ init_git() {
   ok "Git repo created with a first commit"
 }
 
+pitchfork_name() {
+  case "$1" in com.brain.serve|com.brain.tunnel|com.brain.pull) printf 'brain-%s' "${1##*.}" ;; esac
+}
+
+start_in_pitchfork() {
+  local label="$1" name="$2" tool="$3"
+  launchctl disable "gui/$(id -u)/$label"
+  "$tool" enable "$name" >/dev/null 2>&1 || true
+  "$tool" restart "$name" >/dev/null 2>&1 || stop "Pitchfork did not start $name. Run: $tool logs $name"
+  ok "Job $name runs in Pitchfork"
+}
+
 load_job() {
-  local label="$1" plist="$AGENTS_DIR/$1.plist" i
+  local label="$1" plist="$AGENTS_DIR/$1.plist" i name tool
+  name="$(pitchfork_name "$label")"
+  tool="$(config_value BRAIN_PITCHFORK)"
   if [ "$DRY" = 1 ]; then would "write $plist and load it"; return; fi
   local cf="${CLOUDFLARED:-/usr/bin/true}"
   sed -e "s|__NODE__|$NODE_BIN|g" -e "s|__NODE_DIR__|$NODE_DIR|g" -e "s|__GIT_DIR__|$(dirname "$(command -v git)")|g" \
@@ -308,6 +322,7 @@ load_job() {
     launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1 || break
     sleep 0.5
   done
+  if [ -n "$tool" ] && [ -n "$name" ]; then start_in_pitchfork "$label" "$name" "$tool"; return; fi
   launchctl bootstrap "gui/$(id -u)" "$plist" || {
     sleep 2
     if ! err=$(launchctl bootstrap "gui/$(id -u)" "$plist" 2>&1); then
