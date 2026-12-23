@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createSessionCookie, isValidSessionToken } from "../src/auth.ts";
 import worker from "../src/index.ts";
 import { PASSWORD, call, login, makeEnv, post } from "./helpers.ts";
@@ -176,4 +177,22 @@ test("NO_PASSWORD=1 opens the API on localhost only", async () => {
   assert.notEqual((await local("/api/today")).status, 401);
   assert.equal((await call(env, "/api/today")).status, 401);
   assert.deepEqual(await (await call(env, "/api/unlock")).json(), { unlocked: false });
+});
+
+test("NO_PASSWORD=1 counts for every local host name and no other", async () => {
+  const { env } = makeEnv({ NO_PASSWORD: "1" });
+  async function status(host: string) {
+    return (await worker.fetch(new Request(`http://${host}/api/today`), env)).status;
+  }
+  const local = await Promise.all(["localhost:8788", "127.0.0.1:8788", "[::1]:8788"].map(status));
+  assert.deepEqual(local, [503, 503, 503]);
+  const remote = ["brain.test", "192.168.1.20:8788", "localhost.example.com"];
+  assert.deepEqual(await Promise.all(remote.map(status)), [401, 401, 401]);
+});
+
+test("the local dev example has a made-up server token, a test server and no NO_PASSWORD", () => {
+  const example = readFileSync(new URL("../.dev.vars.example", import.meta.url), "utf8");
+  assert.match(example, /^SERVER_TOKEN=local-test-server-token$/m);
+  assert.match(example, /^MAC_ORIGIN=http:\/\/127\.0\.0\.1:8799$/m);
+  assert.doesNotMatch(example, /NO_PASSWORD/);
 });
