@@ -27,7 +27,6 @@ export const toast = {
     detail ? `Open ${detail}: ${message}` : `Open: ${message}`,
   changeToast: {
     done: "Done",
-    move: "Moved",
     drop: "Deleted",
     edit: "Edited",
     priority: "Priority changed",
