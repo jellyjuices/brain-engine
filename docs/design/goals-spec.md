@@ -181,7 +181,7 @@ From the mock G1. Mock files are `app/src/mocks/goals-*`. Words go in `app/src/c
 - Stopped goal only: the stop words and a small outlined button "Bring back". Sends `goal-fields` `status: active`. Toast "{goal} is active".
 - Why: the text, as a button that opens the why sheet. No why: ghost button "Add a why". Hidden on a new goal.
 - `ViewTabs` "Now", "Linked", "History" (label "Goal views"). A tab change adds no step to Back.
-- **New goal** (no why, no open target, no to-do): it shows 3 `ListRow`s, "Add a why", "Add a target" and "Add a to-do". A stopped one shows none. With no history, there are no tabs.
+- **New goal** (no why, no open target, no to-do): it shows 3 `ListRow`s, "Add a why", "Add a target" and "Add a to-do". A stopped one shows none. With no history and nothing in the Linked tab, there are no tabs.
 
 Now tab, in order:
 
