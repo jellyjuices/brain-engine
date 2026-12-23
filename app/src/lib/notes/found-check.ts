@@ -2,6 +2,7 @@ import type { Group, GroupItem, NewSubject } from "@shared/groups/index.ts";
 import type { KeepPayload } from "@/lib/sync/group-writes.ts";
 import { copy } from "@/content/index.ts";
 import { hasAreaColour } from "@/lib/design/area-mix.ts";
+import { shownGoal } from "./found-goals.ts";
 import { areasOf } from "./goals.ts";
 import { kindLook, typeLook, type KindLook } from "./kinds.ts";
 import { longDate, slugOf, type StoredNote } from "./model.ts";
@@ -19,6 +20,7 @@ export interface CheckDraft {
   run: number;
   removed: string[];
   moved: Record<string, Move>;
+  toward?: Record<string, string>;
 }
 
 export interface CheckItem extends GroupItem {
@@ -26,6 +28,7 @@ export interface CheckItem extends GroupItem {
   tag: PlaceTag;
   kept: boolean;
   fresh?: boolean;
+  aimed?: boolean;
 }
 
 export function freshDraft(run: number, items: readonly GroupItem[] = []): CheckDraft {
@@ -58,6 +61,14 @@ export function movedTo(draft: CheckDraft, id: string, move: Move): CheckDraft {
   };
 }
 
+export function aimedAt(draft: CheckDraft, id: string, goal: string): CheckDraft {
+  return {
+    ...draft,
+    removed: draft.removed.filter((r) => r !== id),
+    toward: { ...draft.toward, [id]: goal },
+  };
+}
+
 function placeOf(item: GroupItem, move: Move | undefined, notes: Map<string, StoredNote>) {
   if (item.kind === "goal_idea")
     return { place: copy.found.goals, tag: { look: kindLook("goal") } };
@@ -76,8 +87,11 @@ export function checkItems(group: Group, draft: CheckDraft, notes: StoredNote[])
   return (group.items ?? []).map((item) => {
     const move = draft.moved[item.id];
     const { place, tag, fresh } = placeOf(item, move, byPath);
+    const { toward, goal: _named, ...rest } = item;
     return {
-      ...item,
+      ...rest,
+      ...(toward && { aimed: true }),
+      ...shownGoal(item, draft.toward?.[item.id], byPath),
       ...(place && { place }),
       ...(fresh && { fresh }),
       tag,
@@ -96,6 +110,12 @@ export function onePlace(items: CheckItem[]): string | undefined {
   return new Set(kept.map((i) => i.place)).size === 1 ? kept[0]?.place : undefined;
 }
 
+function goalChanges(group: Group, items: CheckItem[]): Record<string, string> {
+  const found = new Map(group.items?.map((i) => [i.id, i.toward]));
+  const changed = items.filter((i) => i.kept && i.toward !== found.get(i.id));
+  return Object.fromEntries(changed.map((i) => [i.id, i.toward ?? ""]));
+}
+
 export function keepPayload(group: Group, draft: CheckDraft, items: CheckItem[]): KeepPayload {
   const keep = items.filter((i) => i.kept).map((i) => i.id);
   const moves = keep.flatMap((id) => {
@@ -106,11 +126,13 @@ export function keepPayload(group: Group, draft: CheckDraft, items: CheckItem[])
   const fresh = Object.fromEntries(
     moves.flatMap(([id, m]) => ("path" in m ? [] : [[id, { type: m.type, name: m.name }]])),
   );
+  const toward = goalChanges(group, items);
   return {
     id: group.id,
     run: group.run,
     keep,
     into,
+    ...(Object.keys(toward).length > 0 && { toward }),
     ...(Object.keys(fresh).length > 0 && { new: fresh }),
     ...(group.kind === "split" && { note: group.source.note }),
   };

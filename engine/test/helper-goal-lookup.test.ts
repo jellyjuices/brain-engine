@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fakeHelper, good, helperOn } from "./helper-fake.ts";
 import { makeBrain } from "./fixture.ts";
-import { apiBrain } from "./api-helpers.ts";
+import { apiBrain, apiFor } from "./api-helpers.ts";
 import {
   askAbout,
   EMPTY,
@@ -66,6 +66,90 @@ test("Sort lists the goal the text finds first, with its open targets, and the o
     { path: CABIN, title: "Build a cabin", targets: ["Pick the cabin land", "Get a cabin permit"] },
     { path: MARATHON, title: "Run a marathon", targets: [] },
   ]);
+});
+
+function goalWith(root: string, path: string, title: string, meta: string, targets: string[]) {
+  writeFileSync(
+    join(root, path),
+    `---\ntype: Goal\ntitle: ${title}\n${meta}\n---\n\n# Targets\n\n${targets.join("\n")}\n`,
+  );
+}
+
+test("a found goal gives each open target with its open rows, and a target with none as its name", async () => {
+  const root = makeBrain();
+  goal(root, CABIN, "Build a cabin", [
+    "- [ ] Cabin walls",
+    "  - [x] 2 walls",
+    "  - [ ] 3 walls",
+    "  - [ ] 4 walls",
+    "- [ ] Get a cabin permit",
+  ]);
+  const goals = await goalsFor(root, loadAll(root), "cabin walls");
+  assert.deepEqual(goals[0].targets, [
+    "Cabin walls: 3 walls",
+    "Cabin walls: 4 walls",
+    "Get a cabin permit",
+  ]);
+});
+
+test("only active goals are listed, and a goal whose pause has ended is one of them", async () => {
+  const root = makeBrain();
+  goalWith(root, "goals/back.md", "Back from a pause", "status: paused\nback: 2020-01-01", []);
+  goalWith(root, "goals/later.md", "Paused for long", "status: paused\nback: 2999-01-01", []);
+  goalWith(root, "goals/reached.md", "Reached", "status: done", []);
+  const goals = await goalsFor(root, loadAll(root), "a pause");
+  assert.deepEqual(
+    goals.map((g) => g.path),
+    ["goals/back.md"],
+  );
+});
+
+test("the targets of all goals together stay within the prompt limit", async () => {
+  const root = makeBrain();
+  const long = "cabin ".repeat(40);
+  const targets = Array.from({ length: 5 }, (_, at) => `- [ ] ${at} ${long}`);
+  Array.from({ length: 10 }, (_, at) =>
+    goal(root, `goals/cabin-${at}.md`, `Cabin ${at}`, targets),
+  );
+  const words = (await goalsFor(root, loadAll(root), "cabin")).flatMap((g) => g.targets);
+  assert.deepEqual(
+    [Math.max(...words.map((w) => w.length)), words.join("").length],
+    [80, 2000],
+  );
+});
+
+async function keptLine(
+  t: { after: (fn: () => void) => void },
+  sent: (id: string) => object = () => ({}),
+  meta?: string,
+) {
+  const { job, root } = await splitWith(t, CABIN);
+  if (meta) goalWith(root, CABIN, "Build a cabin", meta, []);
+  const id = job.items![0].id;
+  const api = await apiFor(t, root);
+  const res = await api.call("POST", "/api/groups/keep", { id: job.id, keep: [id], into: {}, ...sent(id) });
+  assert.equal(res.status, 200);
+  return readFileSync(join(root, SHED), "utf8")
+    .split("\n")
+    .find((line) => line.includes("Buy cedar for the cabin walls"))!;
+}
+
+test("a kept to-do is saved toward its goal", async (t) => {
+  assert.match(await keptLine(t), /· toward \[Build a cabin\]\(\.\.\/goals\/build-a-cabin\.md\)/);
+});
+
+test("a kept to-do with the goal taken off saves no link", async (t) => {
+  const takenOff = (id: string) => ({ toward: { [id]: "" } });
+  assert.doesNotMatch(await keptLine(t, takenOff), /toward/);
+});
+
+test("a kept to-do saves the other goal the owner picked", async (t) => {
+  const otherGoal = (id: string) => ({ toward: { [id]: MARATHON } });
+  assert.match(await keptLine(t, otherGoal), /· toward \[Run a marathon\]/);
+});
+
+test("a kept to-do saves no link for a goal paused since the helper's answer", async (t) => {
+  assert.doesNotMatch(await keptLine(t, undefined, "status: paused\nback: 2999-01-01"), /toward/);
 });
 
 test("a summary shows the model the found goal's targets in the goals list", async (t) => {
@@ -159,6 +243,7 @@ async function splitWith(t: { after: (fn: () => void) => void }, toward: string)
   startJobs(root);
   await idleJobs(root);
   return {
+    root,
     job: listJobs(root)[0],
     user: fake.seen.filter((s) => s.path === "/v1/chat/completions")[0].body.messages[1]
       .content as string,
