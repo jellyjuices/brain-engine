@@ -26,6 +26,22 @@ function viewOf(reply: AnswerState, lines: AskLine[] | undefined): AnswerView {
   return sources ? { state: "answer", answer, sources } : FAILED;
 }
 
+async function waitForReply(
+  id: string,
+  wait: () => Promise<void>,
+  alive: () => boolean,
+): Promise<AnswerState | null> {
+  let misses = 0;
+  for (let reads = 0; reads < MAX_READS && misses < MAX_MISSES; reads += 1) {
+    await wait();
+    if (!alive()) return null;
+    const reply = await readAskAnswer(id);
+    if (reply && reply.state !== "working") return reply;
+    misses = reply ? 0 : misses + 1;
+  }
+  return null;
+}
+
 export function useAnswer() {
   const [view, setView] = useState<AnswerView>({ state: "idle" });
   const generation = useRef(0);
@@ -52,15 +68,8 @@ export function useAnswer() {
       const started = await start();
       if (started === "none") return { state: "none" };
       if (started === null) return FAILED;
-      let misses = 0;
-      for (let reads = 0; reads < MAX_READS && misses < MAX_MISSES && alive(); reads += 1) {
-        await wait();
-        if (!alive()) break;
-        const reply = await readAskAnswer(started.id);
-        misses = reply ? 0 : misses + 1;
-        if (reply && reply.state !== "working") return viewOf(reply, started.lines);
-      }
-      return FAILED;
+      const reply = await waitForReply(started.id, wait, alive);
+      return reply ? viewOf(reply, started.lines) : FAILED;
     },
     [wait],
   );
