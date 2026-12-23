@@ -2009,6 +2009,50 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["engine/shared/relations/index.ts", "engine/shared/card/index.ts"]
+    },
+    {
+      "id": 169,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "updates",
+      "decision": "One template fill for launchd job files, in engine/src/core/job-template.ts. ops/setup.sh calls it through ops/scripts/fill-job.sh. An update takes the paths from the installed job files.",
+      "why": "Two copies of the fill rules would drift, and an update must not change a path.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/core/job-template.ts", "ops/scripts/fill-job.sh"]
+    },
+    {
+      "id": 170,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "updates",
+      "decision": "An update keeps the old job files in .brain/update-jobs/ until it ends, and a roll back puts them back. A changed com.brain.update file loads at the next daily check, not during the run.",
+      "why": "The update must not stop itself, and a failed update must leave every job as it was.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/update/job-files.ts"]
+    },
+    {
+      "id": 171,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "updates",
+      "decision": "A changed background job that does not start fails the update and rolls it back. A changed template replaces a job file that the owner edited by hand, as setup.sh does.",
+      "why": "A half working version is worse than the old version.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/update/change-over.ts"]
+    },
+    {
+      "id": 172,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "updates",
+      "decision": "The commit after the notes change holds only the files in the change log of the migration. When a migration fails, the commit takes every changed file, as before.",
+      "why": "A roll back must not take out words the owner typed during the update. A half done migration has no log entry to read.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/update/notes-history.ts"]
     }
   ]
 }
