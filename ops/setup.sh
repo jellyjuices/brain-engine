@@ -386,6 +386,9 @@ first_run
 . "$ENGINE/ops/scripts/setup-plugins.sh"
 ask_hex
 . "$ENGINE/ops/scripts/setup-keys.sh"
+. "$ENGINE/ops/scripts/worker-secrets.sh"
+. "$ENGINE/ops/scripts/setup-calendar.sh"
+if [ "$DRY" = 1 ] || [ -t 0 ]; then ask_calendar; fi
 if [ "$KEYS" = 0 ]; then say "Skipped the optional keys (--no-keys)"
 elif [ "$DRY" = 1 ]; then would "ask for the optional keys"
 elif [ -t 0 ]; then ask_keys; fi
