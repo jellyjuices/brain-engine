@@ -3,6 +3,7 @@ import { List } from "@/components/list/list.tsx";
 import styles from "./markdown.module.css";
 import { InlineText } from "./inline-text.tsx";
 import { ListNodes } from "./list-nodes.tsx";
+import { MarkdownTable } from "./markdown-table.tsx";
 import { checkGroups } from "./list-tree.ts";
 import type { MarkdownProps } from "./markdown.tsx";
 import { PlainCheck } from "./plain-check.tsx";
@@ -46,6 +47,7 @@ export function MarkdownBlock({
       </pre>
     );
   if (block.t === "hr") return <hr />;
+  if (block.t === "table") return <MarkdownTable head={block.head} rows={block.rows} path={path} />;
   return (
     <div className={styles.mdList}>
       {checkGroups(block.items, isRow).map((group, i) =>

@@ -94,6 +94,42 @@ describe("markdown renderer", () => {
     );
   });
 
+  it("draws a table with a header row and inline marks in its cells", () => {
+    const out = within(
+      renderMarkdown(
+        "Seeds\n| Plant | Where |\n|---|:---:|\n| **Basil** | [Shed](../places/shed.md) |\n| Mint \\| lime |\n\nDone.",
+        { path: "areas/home.md" },
+      ),
+    );
+    const table = out.getByRole("table");
+    expect(
+      within(table)
+        .getAllByRole("row")
+        .map((row) => [...row.children].map((cell) => `${cell.tagName} ${cell.textContent}`)),
+    ).toEqual([
+      ["TH Plant", "TH Where"],
+      ["TD Basil", "TD Shed"],
+      ["TD Mint | lime", "TD "],
+    ]);
+    expect(within(table).getByText("Basil").tagName).toBe("STRONG");
+    expect(within(table).getByRole("link", { name: "Shed" })).toHaveAttribute(
+      "href",
+      "/note/places/shed.md",
+    );
+    expect(out.getByText("Seeds").tagName).toBe("P");
+    expect(out.getByText("Done.").tagName).toBe("P");
+  });
+
+  it.each([
+    "Bread | milk | eggs",
+    "| Plant | Sun |\n| Basil | full |",
+    "Plant | Sun\n---",
+    "| Plant | Sun |\n|---|\n| Basil | full |",
+  ])("keeps a line with bars that is not a table as text: %j", (src) => {
+    expect(parseBlocks(src).filter((b) => b.t === "table")).toEqual([]);
+    expect(parseBlocks(src)[0]?.t).toBe("para");
+  });
+
   it("handles nested inline marks without leaking markers", () => {
     const tokens = inline("**bold with `code`** and _it_", "a/b.md");
     const { container } = render(<InlineText tokens={tokens} />);
