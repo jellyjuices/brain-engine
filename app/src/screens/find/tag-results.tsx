@@ -4,7 +4,7 @@ import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { rememberSearch } from "@/lib/notes/recent-searches.ts";
-import { typeLook } from "@/lib/notes/kinds.ts";
+import { typeLook, typeWord } from "@/lib/notes/kinds.ts";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { tagFind } from "@/lib/notes/tag-find.ts";
 import { copy } from "@/content/index.ts";
@@ -37,7 +37,7 @@ export function TagResults({ q, notes }: TagResultsProps) {
                 href={noteHref(x.path)}
                 title={x.title}
                 clamp
-                end={x.type}
+                end={typeWord(x.type)}
                 onClick={() => void rememberSearch(q)}
               />
             ))}

@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { Button } from "@/components/button/button.tsx";
 import { confirmSheet } from "@/components/sheet/confirm-sheet.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
+import { typeWord } from "@/lib/notes/kinds.ts";
 import { longDate, type StoredNote } from "@/lib/notes/model.ts";
 import { back } from "@/lib/platform/router.ts";
 import { keepMacCopy, keepMine, type Conflict } from "@/lib/sync/conflict.ts";
@@ -32,7 +33,11 @@ export function NoteConflict({ note, conflict }: { note: StoredNote; conflict: C
   const modified = conflict.current.modified;
   return (
     <>
-      <PageHeader title={copy.notes.conflictTitle} kicker={note.type} onBack={() => back()} />
+      <PageHeader
+        title={copy.notes.conflictTitle}
+        kicker={typeWord(note.type)}
+        onBack={() => back()}
+      />
       <p className={styles.lede}>{copy.notes.editConflict}</p>
       <VersionCopy
         label={copy.notes.macVersion}

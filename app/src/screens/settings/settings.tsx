@@ -4,6 +4,7 @@ import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
+import { useNotes } from "@/hooks/use-notes.ts";
 import { useOutboxCount } from "@/hooks/use-outbox-count.ts";
 import { useOutboxItems } from "@/hooks/use-outbox-items.ts";
 import { useSyncState } from "@/hooks/use-sync-state.ts";
@@ -21,6 +22,7 @@ export function SettingsScreen() {
   const waiting = useOutboxCount();
   const { offline } = useSyncState();
   const items = useOutboxItems();
+  const notes = useNotes() ?? [];
   const update = useUpdate();
   return (
     <>
@@ -46,7 +48,7 @@ export function SettingsScreen() {
             {items.map((item) => (
               <ListRow
                 key={item.id}
-                title={<span className={styles.pendingRow}>{pendingText(item)}</span>}
+                title={<span className={styles.pendingRow}>{pendingText(item, notes)}</span>}
               />
             ))}
           </>

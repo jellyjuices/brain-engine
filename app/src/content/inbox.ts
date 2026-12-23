@@ -1,6 +1,5 @@
 export const inbox = {
   tag: "Inbox",
-  capture: "Capture",
   sending: "Sending",
   waiting: "Waiting for a signal",
   saving: "Saving",

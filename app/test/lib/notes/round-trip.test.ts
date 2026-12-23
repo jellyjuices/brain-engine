@@ -38,6 +38,16 @@ describe("one box round trip", () => {
     expect(richMarkdown(parseRich(LONG_NOTE))).toBe(LONG_NOTE);
   });
 
+  it("a table comes back letter for letter", () => {
+    const table = [
+      "| Plant | Sun |  Note |",
+      "|:------|:---:|------:|",
+      "| **Basil** | full | a \\| b |",
+      "| [Mint](mint.md) | part | _spreads_ |",
+    ].join("\n");
+    expect(richMarkdown(parseRich(table))).toBe(table);
+  });
+
   it.each([
     ["Call *mom* now", "Call *mom* now"],
     ["Call _mom_ now", "Call _mom_ now"],

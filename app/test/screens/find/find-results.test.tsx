@@ -36,6 +36,19 @@ describe("find results", () => {
     ]);
   });
 
+  it("names an item that waits in Inbox as Inbox, not by its code type", async () => {
+    const waiting = [
+      note("inbox/2026-11-05-1200-call.md", "Call about the cedar fence", {
+        title: "Call about the fence",
+        type: "Capture",
+      }),
+    ];
+    render(<FindResults q="fence" notes={waiting} remote={null} />);
+    const links = await screen.findAllByRole("link");
+    expect(links.at(-1)).toHaveTextContent(/Inbox$/);
+    expect(screen.queryByText("Capture")).toBeNull();
+  });
+
   it("clamps a long answer title to two lines", async () => {
     const long = [
       note("projects/long.md", `# Plan\n\n- [ ] Buy cedar ${"boards ".repeat(40)}`, {

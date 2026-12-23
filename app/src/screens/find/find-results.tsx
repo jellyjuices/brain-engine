@@ -6,7 +6,7 @@ import { noteHref, todayIso, type StoredNote } from "@/lib/notes/model.ts";
 import { rememberSearch } from "@/lib/notes/recent-searches.ts";
 import type { RemoteSearch } from "@/lib/notes/server-search.ts";
 import { buildCard, cardHasContent, matchSubject } from "@/lib/notes/subject-card.ts";
-import { typeLook } from "@/lib/notes/kinds.ts";
+import { typeLook, typeWord } from "@/lib/notes/kinds.ts";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { AnswerRow } from "./answer-row.tsx";
 import { useDeviceFind } from "./use-device-find.ts";
@@ -75,7 +75,7 @@ function FoundNotes({ q, notes, title }: { q: string; notes: FoundNote[]; title:
             href={noteHref(x.path)}
             title={x.title}
             clamp
-            end={x.type}
+            end={typeWord(x.type)}
             sub={x.sub || undefined}
             onClick={() => void rememberSearch(q)}
           />

@@ -25,7 +25,13 @@ function rolledTo(todo: TodoRef, d: Decision, now: string): string | undefined {
   return nextDue(todo.every, due, now);
 }
 
+function movedLabel(when: string, now: string) {
+  if (when === "waiting") return copy.todo.putOnHold;
+  return copy.line.moved(when === "someday" ? copy.common.someday : dayLabel(when, now));
+}
+
 function labelFor(d: Decision, now: string, next: string | undefined) {
+  if (d.kind === "move") return movedLabel(d.when, now);
   if (!next) return copy.toast.changeToast[d.kind];
   const day = dayLabel(next, now);
   return d.kind === "skip" ? copy.todos.skippedBack(day) : copy.todos.doneBack(day);

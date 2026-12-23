@@ -1,7 +1,7 @@
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
-import { typeLook } from "@/lib/notes/kinds.ts";
+import { typeLook, typeWord } from "@/lib/notes/kinds.ts";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { backlinksOf } from "@/lib/notes/subject-card.ts";
 import { copy } from "@/content/index.ts";
@@ -25,7 +25,7 @@ export function NoteLinkedFrom({ notes, path, skip }: NoteLinkedFromProps) {
             {...typeLook(l.type)}
             href={noteHref(l.path)}
             title={l.title}
-            end={l.type}
+            end={typeWord(l.type)}
           />
         ))}
       </List>

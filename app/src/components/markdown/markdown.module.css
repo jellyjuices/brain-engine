@@ -97,6 +97,34 @@ h5.mdH {
   border-top: 0.0625rem solid var(--border-primary);
 }
 
+.mdTable {
+  max-width: 100%;
+  margin: 0 0 var(--space-sm);
+  overflow-x: auto;
+  contain: inline-size;
+}
+
+.mdTable table {
+  min-width: 100%;
+  border-collapse: collapse;
+  overflow-wrap: normal;
+  font-size: var(--font-size-body-sm);
+  line-height: var(--font-leading-normal);
+}
+
+.mdTable th,
+.mdTable td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 0.0625rem solid var(--border-primary);
+  text-align: left;
+  vertical-align: top;
+}
+
+.mdTable th {
+  background: var(--background-secondary);
+  font-weight: 500;
+}
+
 .mdList {
   margin: 0 0 var(--space-sm);
 }

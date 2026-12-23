@@ -36,15 +36,18 @@ export const sort = {
   namedWith: "Named in the same lines",
   addNotesTo: (name: string) => `Add notes to ${name}?`,
   alreadyName: (name: string) => `To-dos and notes that already name ${name}.`,
-  addCount: (count: number, name: string) => `Add ${count} to ${name}`,
+  addCount: (count: number, name: string) =>
+    count === 0 ? `Add notes to ${name}` : `Add ${count} to ${name}`,
   pickDate: "When?",
   skip: "Skip",
   progress: (position: number, total: number) => `${position} of ${total}`,
   todo: "to-do",
-  addKnown: (name: string, titles: string[]) =>
-    titles.length === 1
+  addKnown: (name: string, titles: string[]) => {
+    if (titles.length === 0) return `Add ${name} to a subject`;
+    return titles.length === 1
       ? `Add ${name} to ${titles[0]}`
-      : `Add ${name} to ${titles.length} subjects`,
+      : `Add ${name} to ${titles.length} subjects`;
+  },
   noneNamed: (name: string) => `Nothing names ${name} yet.`,
   resource: "Resource",
   openTodo: "View to-do",
