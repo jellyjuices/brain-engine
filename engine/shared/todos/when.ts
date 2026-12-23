@@ -1,12 +1,16 @@
 import { inlineParts, type Outcome } from "../line/index.ts";
-import { addDays } from "./dates.ts";
+import { addDays, isDay, WEEKDAYS } from "./dates.ts";
 
 export type When = { kind: Outcome | "date" | "note"; due?: string };
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const DAY_WORD =
   /(?<![\p{L}\p{N}_'’-])(today|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?![\p{L}\p{N}_'’-])/iu;
+
+function isoWhen(word: string): { due: string; label: string } {
+  if (!isDay(word)) throw new Error(`There is no ${word}.`);
+  return { due: word, label: word };
+}
 
 export function parseWhen(when: string, now: string): { due?: string; outcome?: Outcome; label: string } {
   const word = when.trim().toLowerCase();
@@ -14,7 +18,7 @@ export function parseWhen(when: string, now: string): { due?: string; outcome?: 
   if (word === "tomorrow") return { due: addDays(now, 1), label: "tomorrow" };
   if (word === "someday") return { outcome: "someday", label: "someday" };
   if (word === "waiting") return { outcome: "waiting", label: "waiting on someone" };
-  if (/^\d{4}-\d{2}-\d{2}$/.test(word)) return { due: word, label: word };
+  if (/^\d{4}-\d{2}-\d{2}$/.test(word)) return isoWhen(word);
   const md = word.match(/^([a-z]{3})[a-z]*\.?\s+(\d{1,2})$/);
   const mi = md ? MONTHS.indexOf(md[1]!) : -1;
   if (md && mi !== -1) {
@@ -26,7 +30,7 @@ export function parseWhen(when: string, now: string): { due?: string; outcome?: 
     if (new Date(`${due}T12:00:00`).getDate() !== day) throw new Error(`There is no ${md[1]} ${day}.`);
     return { due, label: due };
   }
-  const day = DAYS.indexOf(word.slice(0, 3));
+  const day = WEEKDAYS.indexOf(word.slice(0, 3));
   if (day !== -1) {
     const dow = new Date(`${now}T12:00:00`).getDay();
     const due = addDays(now, ((day - dow + 7) % 7) || 7);

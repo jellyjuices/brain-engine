@@ -1,6 +1,6 @@
+import { WEEKDAYS } from "@shared/todos/index.ts";
 import { addDays } from "./model.ts";
 
-const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const DAY_WORD =
   /\b(?:(mon|tue|tues|thu|thur|thurs|fri)(?:day|sday|rsday)?|(wed)nesday|(sat)urday|(sun)day)\b/i;
 
@@ -15,7 +15,7 @@ export function dayInText(text: string, now: string): string | null {
   }
   const hit = text.match(DAY_WORD);
   const word = (hit?.[1] ?? hit?.[2] ?? hit?.[3] ?? hit?.[4])?.slice(0, 3).toLowerCase();
-  const target = word ? DAYS.indexOf(word) : -1;
+  const target = word ? WEEKDAYS.indexOf(word) : -1;
   if (target < 0) return null;
   const dow = new Date(`${now}T12:00:00`).getDay();
   return addDays(now, (target - dow + 7) % 7 || 7);

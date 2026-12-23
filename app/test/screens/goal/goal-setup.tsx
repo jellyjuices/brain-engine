@@ -92,7 +92,7 @@ export async function endGoalTest() {
 }
 
 export async function lastToast() {
-  await vi.waitFor(() => expect(toastSnapshot()).not.toEqual([]));
+  await waitFor(() => expect(toastSnapshot()).not.toEqual([]));
   const shown = toastSnapshot().at(-1)!;
   return {
     message: shown.message,

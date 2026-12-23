@@ -61,6 +61,22 @@ describe("Today from the local copy", () => {
     expect([local.items[0]?.priority, server?.items[0]?.priority]).toEqual(["high", "low"]);
   });
 
+  it("orders a group as the home server does: priority, then date, then words", () => {
+    const body = [
+      "# To-dos",
+      "",
+      "- [ ] Old and low · due 2026-11-01 · priority low",
+      "- [ ] B plain · due 2026-11-02",
+      "- [ ] A plain · due 2026-11-02",
+      "- [ ] New and high · due 2026-11-04 · priority high",
+    ].join("\n");
+    const local = computeToday([note("areas/x.md", body)], NOW).items;
+    const order = ["New and high", "A plain", "B plain", "Old and low"];
+    expect(local.map((i) => i.text)).toEqual(order);
+    const reversed = fromServer({ date: NOW, items: [...local].reverse() });
+    expect(reversed?.items.map((i) => i.text)).toEqual(order);
+  });
+
   it("is empty when nothing is due", () => {
     expect(
       computeToday([note("areas/x.md", "# To-dos\n\n- [ ] Later · due 2027-01-01")], NOW).items,

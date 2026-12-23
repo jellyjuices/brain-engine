@@ -20,7 +20,60 @@ const KNOWN = new Set([
 const context = {
   exists: (path: string) => KNOWN.has(path),
   list: (dir: string) => [...KNOWN].filter((path) => path.startsWith(`${dir}/`)),
+  sources: () => new Map<string, string>(),
 };
+
+function importing(count: number): [string, string][] {
+  return Array.from({ length: count }, (_, i) => [
+    `app/test/screens/s${String(i).padStart(2, "0")}.test.tsx`,
+    'import { go } from "@/lib/router.ts";',
+  ]);
+}
+
+function appTests(files: string[], sources: [string, string][]) {
+  const steps = planSteps(files, { ...context, sources: () => new Map(sources) });
+  return steps.find((candidate) => candidate.name.startsWith("app tests"));
+}
+
+test("a module few test files import still runs every related app test", () => {
+  const found = appTests(
+    ["app/src/lib/router.ts"],
+    [["app/src/lib/router.ts", ""], ...importing(40)],
+  );
+
+  assert.equal(found?.name, "app tests");
+  assert.deepEqual(found?.args.slice(0, 2), ["related", "--run"]);
+});
+
+test("a widely used module runs only the closest test files, and the step says how many", () => {
+  const found = appTests(
+    ["app/src/lib/router.ts"],
+    [
+      ["app/src/lib/router.ts", ""],
+      ["app/src/screens/far.tsx", 'export { go } from "../lib/router.ts";'],
+      ["app/test/far.test.tsx", 'import { Far } from "@/screens/far.tsx";'],
+      ["app/test/lib/router.test.ts", 'const router = await import("@/lib/router.ts");'],
+      ["app/test/types.test.ts", 'import type { Route } from "@/lib/router.ts";'],
+      ...importing(50),
+    ],
+  );
+  const run = found?.args.slice(4) ?? [];
+
+  assert.equal(found?.name, "app tests (40 closest of 52)");
+  assert.equal(run.length, 40);
+  assert.equal(run[0], "test/lib/router.test.ts");
+  assert.ok(!run.includes("test/far.test.tsx"));
+});
+
+test("a changed test file always runs, however far the list is cut", () => {
+  const changed = "app/test/zz.test.ts";
+  const found = appTests(
+    ["app/src/lib/router.ts", changed],
+    [["app/src/lib/router.ts", ""], [changed, ""], ...importing(50)],
+  );
+
+  assert.equal(found?.args[4], "test/zz.test.ts");
+});
 
 function names(files: string[]): string[] {
   return planSteps(files, context).map((step) => step.name);

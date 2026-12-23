@@ -4,7 +4,7 @@ import { DIRS, eventDue, titleOf, today } from "../core/notes.ts";
 import { loadAll, readNote } from "../core/files.ts";
 import { decideByLoops } from "./decide-by.ts";
 import { allLoops } from "./todos.ts";
-import { type DayGroup, groupOf, todoOrder } from "../../shared/todos/index.ts";
+import { type DayGroup, dayOrder, groupOf } from "../../shared/todos/index.ts";
 
 export interface Item {
   n: number;
@@ -17,8 +17,6 @@ export interface Item {
   every?: string;
   priority?: "high" | "low";
 }
-
-const ORDER: DayGroup[] = ["overdue", "today", "waiting"];
 
 export function dayList(root: string): Item[] {
   const notes = loadAll(root);
@@ -38,8 +36,7 @@ export function dayList(root: string): Item[] {
     const group = groupOf(due, undefined, now);
     if (group) raw.push({ group, kind: "event", text: titleOf(note), path: note.path, subject: titleOf(note), due });
   }
-  const inGroup = todoOrder("all", now);
-  raw.sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group) || inGroup(a, b));
+  raw.sort(dayOrder(now));
   return raw.map((x, i) => ({ n: i + 1, ...x }));
 }
 

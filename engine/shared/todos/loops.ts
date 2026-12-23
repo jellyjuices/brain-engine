@@ -13,7 +13,8 @@ export interface ReadLoop extends TodoFields {
   subjects?: string[];
 }
 
-export type DayGroup = "overdue" | "today" | "waiting";
+export const DAY_GROUPS = ["overdue", "today", "waiting"] as const;
+export type DayGroup = (typeof DAY_GROUPS)[number];
 
 function withTyped(todo: TodoFields): TodoFields {
   const typed = inlineParts(todo.text);
