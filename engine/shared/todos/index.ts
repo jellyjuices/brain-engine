@@ -7,4 +7,5 @@ export type { GoalLists, GoalStops, GoalTie, GoalTieKind } from "./goals.ts";
 export { byGoalOrder, goalListsOf, type GoalPlace } from "./goal-order.ts";
 export { datedTodo, parseWhen, splitPrefix, type When, whenFrom } from "./when.ts";
 export { historyIn, leadOf, rowWords, targetsIn } from "./goal-targets.ts";
-export { byDue, dayOrder, inTodoView, isTodoView, TODO_VIEWS, todoOrder, type TodoView } from "./views.ts";
+export { type GoalNote, linkLabel } from "./by-goal.ts";
+export { byDue, dayOrder, inTodoView, isTodoView, TODO_VIEWS, todoOrder, todosInView, type TodoView } from "./views.ts";

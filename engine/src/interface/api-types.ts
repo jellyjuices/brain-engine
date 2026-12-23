@@ -131,6 +131,8 @@ export interface NotesSinceResponse {
 }
 
 export interface TodoRow extends Loop {
+  kind?: "decision";
+  goals?: string[];
   ref: string;
 }
 

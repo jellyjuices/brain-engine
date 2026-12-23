@@ -85,8 +85,9 @@ describe("to-do views from the local copy", () => {
   });
 });
 
-function goal(slug: string, meta: Record<string, unknown>) {
-  return note(`goals/${slug}.md`, "# Targets\n", { type: "Goal", title: slug, meta });
+function goal(slug: string, meta: Record<string, unknown>, todo?: string) {
+  const body = todo ? `# Targets\n\n# To-dos\n\n- [ ] ${todo}\n` : "# Targets\n";
+  return note(`goals/${slug}.md`, body, { type: "Goal", title: slug, meta });
 }
 
 function toward(slug: string) {
@@ -122,5 +123,20 @@ describe("to-dos of stopped goals", () => {
 
   it("All still shows a to-do whose goal has stopped", () => {
     expect(localView(STOPS, "all", NOW).map((t) => t.text)).toContain("Three");
+  });
+
+  it("By goal shows a to-do that sits in a goal's own note, under each active goal it is for", () => {
+    const own = [
+      goal("active", { status: "active" }, `In active ${toward("back")}`),
+      goal("back", { status: "paused", back: NOW }, `In back ${toward("paused")}`),
+      goal("paused", { status: "paused", back: "2026-11-06" }, "In paused"),
+      goal("done", { status: "done", stopped: "2026-11-01" }, "In done"),
+      goal("archived", { status: "archived", stopped: "2026-11-01" }, "In archived"),
+    ];
+    const groups = groupView("by-goal", localView(own, "by-goal", NOW), NOW);
+    expect(groups.map((g) => [g.title, g.items.map((t) => t.text)])).toEqual([
+      ["active", ["In active"]],
+      ["back", ["In active", "In back"]],
+    ]);
   });
 });

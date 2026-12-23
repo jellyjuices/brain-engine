@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join, posix } from "node:path";
-import { type Meta, type Note, nowStamp, str, titleOf, today, typeOf } from "../core/notes.ts";
+import { localStamp, type Meta, type Note, nowStamp, str, titleOf, today, typeOf } from "../core/notes.ts";
 import { readNote, slugify, uniquePath, writeNote } from "../core/files.ts";
 import { changeFiles, readLog } from "../core/log.ts";
 import { isOwnerWriter } from "../core/owner.ts";
@@ -29,7 +29,7 @@ export interface JournalInput {
 }
 
 export function addJournalNote(root: string, notes: Note[], input: JournalInput): { path: string; created: boolean; title: string } {
-  const at = input.at ?? nowStamp();
+  const at = localStamp(input.at ?? nowStamp());
   const day = input.day ?? (DAY.test(at.slice(0, 10)) ? at.slice(0, 10) : today());
   const time = /^\d{2}:\d{2}$/.test(at.slice(11, 16)) ? at.slice(11, 16) : nowStamp().slice(11, 16);
   const text = input.text.replace(/^\s*\n/, "").trimEnd();

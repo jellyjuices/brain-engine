@@ -9,7 +9,7 @@ import { inlineParts, type Priority } from "../../shared/line/index.ts";
 import { guessHome, type SortGuess } from "../../shared/sort/index.ts";
 import { guessFor, sortSubjects } from "../sort/guess.ts";
 import type { Embedder } from "../core/embed.ts";
-import { DIRS, extractLinks, folderOf, type Note, typeOf } from "../core/notes.ts";
+import { DIRS, extractLinks, folderOf, localStamp, type Note, typeOf } from "../core/notes.ts";
 import { personNamed } from "../todos/when-words.ts";
 import { loadAll } from "../core/files.ts";
 import { readLog } from "../core/log.ts";
@@ -113,7 +113,7 @@ function fileOnNote(root: string, notes: Note[], target: Note, item: PendingItem
   const hits = subjectsNamed(notes, withoutTags(text)).filter((n) => n.path !== target.path);
   const people = [...new Set([...picked.with, ...hits.filter((n) => typeOf(n) === "Person").map((n) => n.path)])].filter((p) => p !== target.path);
   const re = [...new Set([...picked.re, ...hits.filter((n) => typeOf(n) !== "Person").map((n) => n.path)])].filter((p) => p !== target.path);
-  const date = (item.created_at ?? "").slice(0, 10) || undefined;
+  const date = localStamp(item.created_at ?? "").slice(0, 10) || undefined;
   const fromNote = item.from ? notes.find((n) => n.path === item.from) : undefined;
   const from = fromNote ? linkBack(target.path, fromNote) : undefined;
   change(root, target.path, `added to ${target.path}: ${text} ${phoneMark(item.client_id)}`, () => {

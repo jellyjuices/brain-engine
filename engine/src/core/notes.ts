@@ -34,10 +34,17 @@ import { isoDay as localDate } from "../../shared/todos/index.ts";
 
 export { addDays } from "../../shared/todos/index.ts";
 
+const clockStamp = (date: Date) => `${localDate(date)}T${date.toTimeString().slice(0, 8)}`;
+
 export function nowStamp(): string {
-  const date = new Date();
-  const pad2 = (n: number) => String(n).padStart(2, "0");
-  return `${localDate(date)}T${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+  return clockStamp(new Date());
+}
+
+const WITH_ZONE = /T.*(?:Z|[+-]\d{2}:?\d{2})$/i;
+
+export function localStamp(sent: string): string {
+  const date = new Date(sent);
+  return WITH_ZONE.test(sent) && !Number.isNaN(date.getTime()) ? clockStamp(date) : sent;
 }
 
 function plain(v: unknown): unknown {

@@ -1,11 +1,9 @@
 import { goalState } from "../core/goal-state.ts";
-import { extractLinks, typeOf, type Note } from "../core/notes.ts";
-import type { Loop } from "./todos.ts";
+import { titleOf, typeOf, type Note } from "../core/notes.ts";
+import type { GoalNote } from "../../shared/todos/index.ts";
 
-export function keepsActiveGoal(notes: Note[]): (l: Loop) => boolean {
-  const stopped = new Set(notes.filter((n) => typeOf(n) === "Goal" && goalState(n) !== "active").map((n) => n.path));
-  return (l) => {
-    const goals = (l.toward ?? []).flatMap((v) => extractLinks(l.path, v));
-    return !goals.length || goals.some((path) => !stopped.has(path));
-  };
+export function goalNotes(notes: Note[]): GoalNote[] {
+  return notes
+    .filter((n) => typeOf(n) === "Goal")
+    .map((n) => ({ path: n.path, title: titleOf(n), active: goalState(n) === "active" }));
 }

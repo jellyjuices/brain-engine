@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { DIRS, dump, folderOf, type Meta, type Note, nowStamp, parse, tagsOf, today, typeOf } from "../core/notes.ts";
+import { DIRS, dump, folderOf, localStamp, type Meta, type Note, nowStamp, parse, tagsOf, today, typeOf } from "../core/notes.ts";
 import { loadAll, moveNote, readNote, slugify, uniquePath, writeAtomic, writeNote } from "../core/files.ts";
 import { changeFiles, log } from "../core/log.ts";
 import { loadSchema, type Schema } from "../core/schema.ts";
@@ -32,7 +32,7 @@ export function capture(root: string, input: CaptureInput): Note {
   const due = /^\s*\d{4}-\d{2}-\d{2}:/.test(input.text) ? dayPrefix.when?.due : undefined;
   const { text, priority: inText } = splitPriorityToken(due ? dayPrefix.text : input.text);
   const priority = input.priority ?? inText;
-  const created = (input.createdAt ?? nowStamp()).slice(0, 16);
+  const created = localStamp(input.createdAt ?? nowStamp()).slice(0, 16);
   const stamp = created.replace(":", "").replace("T", "-");
   const rel = uniquePath(root, "inbox", `${stamp}-${slugify(text.split("\n")[0], 40)}`);
   const meta: Meta = { type: "Capture", created };

@@ -1,3 +1,4 @@
+import { DecisionRow } from "@/components/todo-row/decision-row.tsx";
 import { TodoRefRow } from "@/components/todo-row/todo-ref-row.tsx";
 import { noteHref } from "@/lib/notes/model.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
@@ -11,6 +12,8 @@ export interface TodoListRowProps {
 }
 
 export function TodoListRow({ todo, now, showSubject }: TodoListRowProps) {
+  if (todo.kind === "decision")
+    return <DecisionRow text={todo.text} path={todo.path} due={todo.due} now={now} />;
   const ref = makeTodo({
     text: todo.text,
     path: todo.path,

@@ -51,7 +51,7 @@ function isScreen(name: string): name is ScreenName {
   return (SCREEN_NAMES as readonly string[]).includes(name);
 }
 
-const OLD_NAMES: Record<string, ScreenName> = { areas: "brain", today: "todos", report: "goals" };
+const OLD_NAMES: Record<string, ScreenName> = { areas: "brain", today: "todos" };
 
 function parse(url = here()): { name: ScreenName; params: URLSearchParams } {
   const [path = "", query = ""] = url.replace(/^#?\/?/, "").split("?");

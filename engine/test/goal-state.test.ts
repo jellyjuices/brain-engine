@@ -140,6 +140,19 @@ test("the by-goal view leaves out a to-do when every goal it is toward has stopp
   assert.deepEqual([await texts("by-goal"), (await texts("all")).length], [["Five", "Four", "One", "Two"], 5]);
 });
 
+test("the by-goal view gives a to-do each active goal whose note it sits in or that it is toward", async (t) => {
+  const root = mixedBrain();
+  const line = (path: string, text: string) => writeFileSync(join(root, path), `${readFileSync(join(root, path), "utf8")}\n# To-dos\n\n- [ ] ${text}\n`);
+  line("goals/active.md", "In active · toward [Goal](back.md)");
+  line("goals/back.md", "In back · toward [Goal](paused.md)");
+  line("goals/paused.md", "In paused");
+  line("goals/done.md", "In done");
+  line("goals/archived.md", "In archived");
+  const { a } = await api(t, root);
+  const { data } = await a.call("GET", "/api/todos?view=by-goal");
+  assert.deepEqual(data.items.map((i: { text: string; goals: string[] }) => [i.text, i.goals]), [["In active", ["Goal active", "Goal back"]], ["In back", ["Goal back"]]]);
+});
+
 test("a pause saves the date to come back, and bring back clears it", async (t) => {
   const { read, edit } = await goalApi(t);
   const res = await edit({ status: "paused", back: TOMORROW });

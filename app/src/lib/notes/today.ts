@@ -12,7 +12,7 @@ export const GROUPS: { id: DayGroup; label: string }[] = [
 
 export interface TodayItem {
   group: DayGroup;
-  kind: "todo" | "event";
+  kind: "todo" | "event" | "decision";
   text: string;
   path: string;
   subject: string;
@@ -21,8 +21,6 @@ export interface TodayItem {
   priority?: Priority;
   ref: string;
 }
-
-const DECISION = "decision" as TodayItem["kind"];
 
 export interface TodayData {
   date: string;
@@ -54,7 +52,7 @@ function decisionItems(notes: StoredNote[], now: string): TodayItem[] {
     const group = decide && groupOf(decide.due, undefined, now);
     if (!group) return [];
     const ref = todoRef(n.path, decide.text);
-    return { group, kind: DECISION, ...decide, path: n.path, subject: n.title, ref };
+    return { group, kind: "decision", ...decide, path: n.path, subject: n.title, ref };
   });
 }
 
@@ -89,7 +87,7 @@ export function fromServer(data: unknown): { date: string; items: TodayItem[] } 
   if (typeof d?.date !== "string" || !Array.isArray(d.items)) return null;
   const items = (d.items as Record<string, unknown>[]).map((x) => ({
     group: x.group as DayGroup,
-    kind: x.kind as "todo" | "event",
+    kind: x.kind as TodayItem["kind"],
     text: String(x.text),
     path: String(x.path),
     subject: String(x.subject),
