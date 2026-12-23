@@ -1901,6 +1901,21 @@
         "engine/migrations/2026-12-23-goals.ts",
         "docs/design/goals-spec.md"
       ]
+    },
+    {
+      "id": 160,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "GO",
+      "decision": "Each goal in GET /api/goals also has order and lastTick, and the day-word parser and the goal sort live in engine/shared/todos. The app and the home server use the same code.",
+      "why": "A change made offline must show in the list, place and words that the home server gives it. A second parser in the app gave a tick that the server refused.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/shared/todos/when.ts",
+        "engine/shared/todos/goal-order.ts",
+        "docs/design/goals-spec.md"
+      ]
     }
   ]
 }

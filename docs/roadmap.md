@@ -6,7 +6,7 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 
 | Track                                        | Goal                                                                                                                            | Open steps           | State                                                                                              |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------- |
-| [GO: Goals](roadmap/goals.md)                | A goal keeps the why in view, remembers what the owner hit, and holds related work                                              | GO19                 | GO1 to GO18 are on `staging`. GO19, fixes for offline changes, runs with Claude. Then Q            |
+| [GO: Goals](roadmap/goals.md)                | A goal keeps the why in view, remembers what the owner hit, and holds related work                                              | none                 | GO1 to GO19 are on `staging`. Waits on Q and the owner's yes to the merge into `main`              |
 | [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P5, P22, P23, P24    | P5 waits on E, P22 on D. P23 ready. P24 is on `staging`, reviewed                                  |
 | [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5, S6b, S7          | S6b and S7 are on `staging`. S5 waits on F                                                         |
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4, T5               | T5 is on `staging`. T4 waits on C                                                                  |
@@ -25,7 +25,7 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. **Goals and Updates now** (owner, 2026-12-23: two tracks at once, on Opus and Sonnet): the rest of [GO](roadmap/goals.md) and [UP](roadmap/update.md) by their Needs. Goals goes into `main` in one merge, with the migration. The owner pushes after that. A mock does not hold a build in this cycle: the owner gives feedback after.
+1. **Goals and Updates** (owner, 2026-12-23: two tracks at once, on Opus and Sonnet) are on `staging`. Next in [UP](roadmap/update.md): UP8 and UP9. Goals goes into `main` in one merge, with the migration. The owner pushes after that. A mock does not hold a build in this cycle: the owner gives feedback after.
 2. Sonnet builders (owner, 2026-12-21, this cycle) put P24, T5, E22, W3, W7, S6b, S7, all of N7 and the Mocks / Targets stories (T0 to T8) on `staging`. The owner approved the merge into `main` (2026-12-21, version 0.153.0). Next, send Y6, P23, E28, E29, E23 to E27 and UP1 to UP3.
 3. The Y3, U2, N6b and N8 mocks, with `design-mock`. H (Workers VPC check) unblocks W1.
 4. After that: E16 (never-subject words) on Qwen. E19 (settings out of `me/`) after N7b. X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. Then V2.

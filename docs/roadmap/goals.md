@@ -15,10 +15,6 @@
 
 **Limits:** a hard swap, with no support for the old form (owner said, 2026-12-22). The track goes into `main` in one merge. `brain migrate goals --write` must run on the brain before the app runs there: until then, an old goal with the status `later` shows as active.
 
-**Now:** GO1 to GO18 are on `staging`. The owner has not seen the screens in the real app yet.
-
-| #    | Step                                                                                                                                                                | Size   | Needs |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----- |
-| GO19 | **Offline goal changes.** Fixes from a review: a change made offline shows on every goals page, a tick is never refused after it, and a small sheet keeps its words | Medium | none  |
+**Now:** every step (GO1 to GO19) is on `staging`. The track waits for the owner's yes to the merge into `main`, and for feedback on the screens after that. The owner has not seen the screens in the real app yet.
 
 **Before the owner deploys:** owner task Q.
