@@ -13,10 +13,11 @@
 
 **Now:** the release script, the daily check, `brain update` and the Settings screen are on `staging`. Every line above except the last (`ops/start.sh`) is true in tests with fakes, but no real update has run. The owner gives feedback on the screen after the merge.
 
-| #   | Step                                                                                                                                                                                        | Size  | Needs             |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----------------- |
-| UP6 | **Start from a release.** `ops/start.sh` installs from the latest release                                                                                                                   | Small | W4                |
-| UP7 | **First real update.** Install one release on a machine with no brain, make the next release, and tap Update. Check the restart, the jobs, the notes and the app. Then break one on purpose | Small | UP6, owner task R |
-| UP8 | **Updated job files.** An update installs a launchd template that changed, and `brain doctor` lists `com.brain.update`. Today only `ops/setup.sh` installs them                             | Small | none              |
+| #   | Step                                                                                                                                                                                                                                                             | Size  | Needs             |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----------------- |
+| UP6 | **Start from a release.** `ops/start.sh` installs from the latest release                                                                                                                                                                                        | Small | W4                |
+| UP7 | **First real update.** Install one release on a machine with no brain, make the next release, and tap Update. Check the restart, the jobs, the notes and the app. Then break one on purpose                                                                      | Small | UP6, owner task R |
+| UP8 | **Updated job files.** An update installs a launchd template that changed, and `brain doctor` lists `com.brain.update`. Today only `ops/setup.sh` installs them                                                                                                  | Small | none              |
+| UP9 | **Only the notes that changed.** The commit after the notes change holds only the files that the migration changed. Today it also takes a note that the owner saved in an editor in those seconds, so a roll back takes that text out of the note (git keeps it) | Small | none              |
 
 Links: first run is [W](no-domain.md). The menu bar app rebuild joins `brain update` after W10.
