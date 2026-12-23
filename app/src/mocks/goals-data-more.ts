@@ -1,0 +1,146 @@
+import type { Goal } from "./goals-types.ts";
+
+export const MORE_GOALS: Goal[] = [
+  {
+    id: "books",
+    title: "Read 12 books",
+    areas: ["rest-and-fun"],
+    why: "It calms me.",
+    date: "2027-09-30",
+    moved: "2026-12-20",
+    lines: [
+      {
+        id: "finished",
+        name: "Books finished",
+        rows: [
+          { id: "finished-1", text: "6 books" },
+          { id: "finished-2", text: "9 books" },
+          { id: "finished-3", text: "12 books" },
+        ],
+      },
+    ],
+    todos: [{ id: "read", text: "Read before bed", every: "day" }],
+    history: [
+      { date: "2026-12-20", text: "Books finished: 3 of 12 books" },
+      { date: "2026-11-22", text: "Books finished: 2 of 12 books" },
+      { date: "2026-10-25", text: "Books finished: 1 of 12 books" },
+    ],
+  },
+  {
+    id: "sail",
+    title: "Something with boats, maybe learn to sail",
+    areas: ["rest-and-fun"],
+    moved: "2026-12-22",
+    lines: [],
+    todos: [],
+    history: [],
+  },
+  {
+    id: "sleep",
+    title: "Sleep well",
+    areas: ["health"],
+    why: "On a good night I am kind, and the day is easy.",
+    moved: "2026-12-21",
+    lines: [
+      { id: "eight", name: "Sleep 8 hours", rows: [{ id: "eight-1", text: "One full month" }] },
+      {
+        id: "headache",
+        name: "Free of headaches",
+        rows: [{ id: "headache-1", text: "Three months" }],
+      },
+    ],
+    todos: [{ id: "phone", text: "Leave my phone in the kitchen", every: "day" }],
+    history: [
+      {
+        date: "2026-12-03",
+        text: "In bed by 11, for a month",
+        words: "It went well. Sundays are the hard ones.",
+      },
+    ],
+  },
+  {
+    id: "money",
+    title: "Six months of calm money",
+    areas: ["money"],
+    why: "I want to say no to work I do not like.",
+    moved: "2026-12-15",
+    lines: [
+      {
+        id: "saved",
+        name: "Months of costs saved",
+        rows: [
+          { id: "saved-1", text: "4 months" },
+          { id: "saved-2", text: "5 months" },
+          { id: "saved-3", text: "6 months" },
+        ],
+      },
+    ],
+    todos: [{ id: "bill", text: "Cancel the second phone plan" }],
+    history: [{ date: "2026-10-01", text: "Months of costs saved: 3 months" }],
+  },
+  {
+    id: "cook",
+    title: "Cook food I am proud of",
+    areas: ["home", "health"],
+    why: "It is how I look after people.",
+    moved: "2026-12-10",
+    lines: [{ id: "bread", name: "A loaf with an open crumb", rows: [] }],
+    todos: [{ id: "starter", text: "Ask Ines for some sourdough starter" }],
+    people: [{ name: "Ines", note: "Bakes every Sunday" }],
+    history: [],
+  },
+  {
+    id: "spanish",
+    title: "Speak Spanish with my neighbour",
+    areas: ["sense-of-self"],
+    moved: "2026-11-29",
+    lines: [{ id: "talk", name: "A whole talk with no English", rows: [] }],
+    todos: [{ id: "lesson", text: "One short lesson", every: "3 days" }],
+    history: [],
+  },
+  {
+    id: "half",
+    title: "Run a half marathon",
+    areas: ["fitness"],
+    why: "I like who I am on the long quiet runs.",
+    moved: "2026-10-18",
+    lines: [
+      {
+        id: "distance",
+        name: "Longest run",
+        rows: [
+          { id: "distance-1", text: "15 km" },
+          { id: "distance-2", text: "18 km" },
+        ],
+      },
+    ],
+    todos: [{ id: "easy", text: "One easy run", every: "sunday" }],
+    history: [{ date: "2026-10-18", text: "Longest run: 12 km" }],
+    stop: { kind: "paused", date: "2027-03-22" },
+  },
+  {
+    id: "shed",
+    title: "Finish the garden shed",
+    areas: ["home"],
+    why: "A dry place to make things.",
+    moved: "2026-10-04",
+    lines: [],
+    todos: [],
+    history: [
+      { date: "2026-10-04", text: "Finish the garden shed" },
+      { date: "2026-08-16", text: "The roof is on" },
+      { date: "2026-06-07", text: "Poured the floor" },
+    ],
+    stop: { kind: "done", date: "2026-10-04" },
+  },
+  {
+    id: "cello",
+    title: "Play the cello",
+    areas: ["rest-and-fun"],
+    moved: "2026-05-11",
+    lines: [{ id: "song", name: "One full song from memory", rows: [] }],
+    todos: [],
+    history: [{ date: "2026-04-20", text: "Played for my sister" }],
+    stop: { kind: "archived", date: "2026-05-11" },
+  },
+];

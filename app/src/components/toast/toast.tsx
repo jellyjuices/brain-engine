@@ -9,9 +9,10 @@ import {
   XIcon,
   type Icon,
 } from "@phosphor-icons/react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import type { ToastAction } from "./toast-store.ts";
 import { copy } from "@/content/index.ts";
+import { mixGradient } from "@/lib/design/area-mix.ts";
 import styles from "./toast.module.css";
 
 export type ToastVariant = "success" | "deleted" | "error" | "warning" | "info" | "neutral";
@@ -53,6 +54,7 @@ export type ToastProps = {
   detail?: string;
   variant?: ToastVariant;
   icon?: Icon;
+  areas?: string[];
   actions?: ToastAction[];
   duration?: number;
   inert?: boolean;
@@ -68,6 +70,7 @@ export function Toast({
   detail,
   variant = "success",
   icon,
+  areas = [],
   actions = [],
   duration = 5000,
   inert,
@@ -94,7 +97,11 @@ export function Toast({
       inert={inert}
       onEscapeKeyDown={(e) => keepOnEscape && e.preventDefault()}
     >
-      <span className={styles.badge} aria-hidden>
+      <span
+        className={styles.badge}
+        style={areas.length ? ({ "--toast-tone": mixGradient(areas) } as CSSProperties) : undefined}
+        aria-hidden
+      >
         <span className={styles.shape} />
         <Glyph weight="regular" className={styles.icon} />
       </span>

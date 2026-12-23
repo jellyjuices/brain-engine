@@ -1,0 +1,122 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.screen {
+  --screen-pad-x: var(--layout-gutter);
+  --screen-pad-top: var(--space-xl);
+
+  flex: 1;
+  padding: var(--screen-pad-top) var(--screen-pad-x) var(--space-3xl);
+  overflow-x: clip;
+}
+
+.scenario {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding-inline-start: var(--layout-gutter);
+  border-top: 0.0625rem solid var(--border-primary);
+  background: var(--background-primary);
+}
+
+.scenario > :last-child {
+  min-width: 0;
+}
+
+.label {
+  color: var(--text-secondary);
+  font-family: var(--font-number);
+  font-size: var(--font-size-number-sm);
+  font-weight: 700;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xl);
+  max-width: 44rem;
+  padding-top: var(--space-md);
+}
+
+.view {
+  display: grid;
+  gap: var(--space-lg);
+  padding-top: var(--space-sm);
+}
+
+.lead {
+  display: grid;
+  padding-bottom: var(--space-sm);
+  border-radius: var(--radius-lg);
+  background: var(--background-accent-soft);
+}
+
+.features {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.ordering {
+  display: grid;
+}
+
+.ordering button {
+  inset-block-start: calc(50% - var(--size-control-sm) / 2);
+}
+
+.add {
+  padding-inline: var(--space-xs);
+}
+
+.stopNote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-lg);
+  background: var(--background-secondary);
+}
+
+.whyLine {
+  margin-inline: var(--space-lg);
+  padding: 0 0 0 var(--space-md);
+  border: 0;
+  border-inline-start: 0.125rem solid var(--border-primary);
+  background: none;
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: var(--font-size-display-sm);
+  line-height: var(--font-leading-normal);
+  text-align: start;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+}
+
+button.link {
+  color: var(--text-accent);
+}
+
+.linkNote {
+  color: var(--text-secondary);
+}
+
+@media (min-width: 48rem) {
+  .screen {
+    --screen-pad-x: var(--space-2xl);
+  }
+}
