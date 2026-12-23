@@ -19,7 +19,7 @@ Built from the Mocks/Ask stories after the owner's last feedback round (2026-12-
 - A5: a failed answer shows `EmptyState` (small) "No answer this time", "The helper on your home server did not answer.", and an outlined "Try again" button. The results stay.
 - An answer with no cites, or with no lines to ask about, shows "Your notes do not say. Try other words, or add a note." in large secondary type. An answer that cites a line not in the lines shows as failed.
 - C1: Find's `PageHeader` has an outlined small "Ask" button with `SparkleIcon` in the action slot. Disabled when the helper is off. The search box placeholder is "Find notes and to-dos".
-- Sent: `POST /api/ask/answer` `{ question, lines: [{ path, line }] }` gives `{ id }`. The app reads `GET /api/ask/answer?id=` every 2 s until `state` is `done` or `failed`. A 409 (busy) or any error shows as failed.
+- Sent: `POST /api/ask/answer` `{ question, lines: [{ path, line }] }` gives `{ id }`. The app reads `GET /api/ask/answer?id=` every 2 s until `state` is `done` or `failed`. It waits up to 190 s, because the home server gives a helper that must wake up 180 s. 3 missed reads in a row, a 409 (busy) or any other error shows as failed.
 
 ## Ask page (B1 to B6, C2)
 

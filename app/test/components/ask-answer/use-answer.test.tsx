@@ -45,6 +45,7 @@ const OUTSIDE = "people/sam-okafor.md:40";
 const DONE = read("done", { answer: ANSWER, cites: ["people/sam-okafor.md:12"] });
 const ASKED: Started = { id: "a1", lines: [party] };
 const FAILED: AnswerView = { state: "failed" };
+const MISSED: Reply = { ok: false, offline: true };
 
 function read(state: AnswerState["state"], extra: Partial<AnswerState> = {}): Reply {
   return { ok: true, data: { state, ...extra } };
@@ -137,11 +138,41 @@ describe("useAnswer", () => {
     expect(result.current.view).toEqual({ state: "answer", answer: ANSWER, sources: [party] });
   });
 
+  it("waits for a helper that needs 3 minutes to wake up", async () => {
+    const { result } = await started(ASKED);
+    await poll(180_000);
+    expect(result.current.view).toEqual({ state: "working" });
+    route.reads = [DONE];
+    await poll();
+    expect(result.current.view).toEqual({ state: "answer", answer: ANSWER, sources: [party] });
+  });
+
+  it("fails when the helper is still working after the home server gave up", async () => {
+    const { result } = await started(ASKED);
+    await poll(200_000);
+    expect(result.current.view).toEqual(FAILED);
+  });
+
+  it("goes on after a missed read", async () => {
+    route.reads = [MISSED, MISSED, read("working"), MISSED, DONE];
+    const { result } = await started(ASKED);
+    await poll(10_000);
+    expect(result.current.view).toEqual({ state: "answer", answer: ANSWER, sources: [party] });
+  });
+
+  it("fails after 3 missed reads in a row", async () => {
+    route.reads = [MISSED, MISSED, MISSED];
+    const { result } = await started(ASKED);
+    await poll(4000);
+    expect(result.current.view).toEqual({ state: "working" });
+    await poll();
+    expect(result.current.view).toEqual(FAILED);
+  });
+
   it.each<[string, Reply, AnswerView]>([
     ["a cite outside the asked lines", read("done", { answer: ANSWER, cites: [OUTSIDE] }), FAILED],
     ["a done answer with no cites", read("done", { answer: ANSWER, cites: [] }), { state: "none" }],
     ["a failed answer", read("failed"), FAILED],
-    ["a failed read", { ok: false, offline: true }, FAILED],
   ])("settles %s", async (_name, reply, view) => {
     route.reads = [reply];
     const { result } = await started(ASKED);
@@ -154,12 +185,6 @@ describe("useAnswer", () => {
     const { result } = await started({ id: "a1" });
     await poll();
     expect(result.current.view).toEqual({ state: "answer", answer: ANSWER, sources: [] });
-  });
-
-  it("fails after 30 reads that say working", async () => {
-    const { result } = await started(ASKED);
-    await poll(2000 * 30);
-    expect(result.current.view).toEqual(FAILED);
   });
 
   it("stays idle after a reset while a read was due", async () => {

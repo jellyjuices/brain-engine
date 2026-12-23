@@ -13,7 +13,8 @@ export type AnswerView =
 type Start = () => Promise<Started>;
 
 const POLL_MS = 2000;
-const MAX_READS = 30;
+const MAX_READS = 95;
+const MAX_MISSES = 3;
 const FAILED: AnswerView = { state: "failed" };
 
 function viewOf(reply: AnswerState, lines: AskLine[] | undefined): AnswerView {
@@ -51,12 +52,13 @@ export function useAnswer() {
       const started = await start();
       if (started === "none") return { state: "none" };
       if (started === null) return FAILED;
-      for (let reads = 0; reads < MAX_READS && alive(); reads += 1) {
+      let misses = 0;
+      for (let reads = 0; reads < MAX_READS && misses < MAX_MISSES && alive(); reads += 1) {
         await wait();
         if (!alive()) break;
         const reply = await readAskAnswer(started.id);
-        if (reply === null) return FAILED;
-        if (reply.state !== "working") return viewOf(reply, started.lines);
+        misses = reply ? 0 : misses + 1;
+        if (reply && reply.state !== "working") return viewOf(reply, started.lines);
       }
       return FAILED;
     },
