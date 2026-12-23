@@ -1,3 +1,4 @@
+import { linkWords } from "@shared/links/index.ts";
 import {
   isDay,
   type GoalHistoryEntry,
@@ -8,12 +9,6 @@ import {
 import { copy } from "@/content/index.ts";
 import { fieldText } from "./goal-fields.ts";
 import { decisionLinks } from "./goals.ts";
-
-const LINK = /\[([^\]]*)\]\([^)]*\)/g;
-
-function withoutLinks(text: string): string {
-  return text.replace(LINK, "$1");
-}
 
 export interface GoalLinkGroup {
   label: string;
@@ -46,7 +41,7 @@ export interface GoalFreeTextPart {
 
 export function freeTexts(goal: GoalView): GoalFreeTextPart[] {
   return (["description", "notes"] as const)
-    .map((field) => ({ field, text: withoutLinks(fieldText(goal, field)) }))
+    .map((field) => ({ field, text: linkWords(fieldText(goal, field)) }))
     .filter(({ text }) => text !== "");
 }
 

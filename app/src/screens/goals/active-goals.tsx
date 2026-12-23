@@ -24,7 +24,7 @@ export function ActiveGoals({ goals, onReorder }: ActiveGoalsProps) {
         action={
           canOrder && (
             <Button variant="ghost" size="sm" onClick={() => setChanging(!ordering)}>
-              {ordering ? copy.common.done : copy.goals.changeOrder}
+              {ordering ? copy.common.done : copy.goals.reorder}
             </Button>
           )
         }

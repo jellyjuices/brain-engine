@@ -10,13 +10,13 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 | [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P22, P28             | P28 needs a mock. P22 waits on D. Events on Today wait on E                                        |
 | [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5                   | S5 waits on F                                                                                      |
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4                   | T4 waits on C                                                                                      |
-| [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E27                  | E27 runs on Sonnet                                                                                 |
+| [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | none                 | Every step is built                                                                                |
 | [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I7b                  | I7b: all parts but the test waits are on `main`                                                    |
 | [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q13                  | Every app step is on `main`. Q13 (live check) is ready: 0.157.0 is live                            |
 | [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X12                  | Waits on P                                                                                         |
 | [U: Screens](roadmap/screens.md)             | Each tab does what its intent says                                                                                              | U1 to U3, U5, U7     | U7 waits on I. U2 needs a mock.                                                                    |
 | [R: Remote work](roadmap/remote.md)          | Intake and long jobs from any device, no Claude                                                                                 | R1, R3c, R4, R5, R6  | Waits on A and G                                                                                   |
-| [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N6b, N8, N11         | N6b, N8 need mocks. N11 ready                                                                      |
+| [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N6b, N8              | N6b, N8 need mocks                                                                                 |
 | [L: Looks](roadmap/looks.md)                 | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L6 to L10b           | L6 and L10a wait on J                                                                              |
 | [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M4, M5               | M4 waits on K                                                                                      |
 | [W: No domain](roadmap/no-domain.md)         | A new owner reaches the brain with one Cloudflare account and pairs each device with a QR, desktop and menu bar too             | W1, W4 to W6, W8 to W12 | W1 waits on H. The pairing check stays off until W8. W5, W8, W11, W12 need mocks                |
@@ -25,10 +25,9 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. `staging` holds this cycle (P5, P23, P25 to P27, E16, E19, E23 to E26, E28 to E30, UP8, UP9, Y6). It waits for the full gate and the owner's yes to merge into `main`.
-2. Running now, for the merge after that: E27 and N11, on Sonnet.
-3. The P28, Y3, U2, N6b and N8 mocks, with `design-mock`. H (Workers VPC check) unblocks W1.
-4. After that: X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. Then V2.
+1. `staging` holds this cycle (P5, P23, P25 to P27, E16, E19, E23 to E30, N11, UP8, UP9, Y6). The owner saw the P5 pictures and gave 5 changes (2026-12-23). They are built: "Attach", "Reorder", the help sentence under the title, the amber alert banner, and a red clock for overdue. It waits for the owner's yes to merge into `main`.
+2. The P28, Y3, U2, N6b and N8 mocks, with `design-mock`. H (Workers VPC check) unblocks W1.
+3. After that: X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. Then V2.
 
 ## For the owner
 

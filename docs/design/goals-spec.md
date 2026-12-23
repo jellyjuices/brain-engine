@@ -176,7 +176,7 @@ From the mock G1, which is built and removed. The words are in `app/src/content/
 | `EmptyState`                | has active goals    | "No goals yet", "Tap Add goal to start one."                                                                                  |
 | "Next to-do for each goal"  | no goal has `next`  | To-do rows with the goal name and colours. First 4, then ghost button "Show 3 more" shows all                                 |
 | "Your goals" rows           | no active goals     | `AreaSwatch` (goal shape; `general` if no areas), title, `lead`. Right: "Back today" or the date. Tap opens the goal          |
-| "Change order" by the title | fewer than 2 active | Rows go in a `ReorderList` and do not open. Button reads "Done". Sends `POST /api/goal-order` `{ paths }`, toast "Goal moved" |
+| "Reorder" by the title      | fewer than 2 active | Rows go in a `ReorderList` and do not open. Button reads "Done". Sends `POST /api/goal-order` `{ paths }`, toast "Goal moved" |
 | `ListRow` with archive icon | no stopped goals    | "Paused, done and archived", the count, chevron. Opens `/goals/stopped`                                                       |
 
 ### Stopped goals page
