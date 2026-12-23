@@ -24,7 +24,7 @@ The owner, each time they open the app on one of their devices.
 
 ## Constraints
 
-- The Worker checks the password and limits the tries from one device.
+- The Worker checks the password and limits the tries from one device. A higher limit counts the tries from all addresses together. Unlock and pairing count apart.
 - The Worker refuses a change that a browser sends from another origin.
 - With no session, every app route answers "locked". The exceptions are unlock and the health check.
 - The device key and the password are separate. A pairing code works once and ends after 10 minutes. Spec: [no-domain-spec.md](../design/no-domain-spec.md). Aims 6 and 7 are not built yet (track W).

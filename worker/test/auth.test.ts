@@ -67,15 +67,23 @@ test("50 wrong guesses at once from one IP: 5 reach the password check, 45 are 4
   assert.equal(other.status, 200);
 });
 
-test("after 30 wrong guesses from 30 IPs, the right password from a new IP is 429", async () => {
+test("after 200 wrong guesses from 200 IPs, the right password from a new IP is 429", async () => {
   const { env } = makeEnv();
-  const ips = Array.from({ length: 30 }, (_, i) => `2001:db8::${i + 1}`);
+  const ips = Array.from({ length: 200 }, (_, i) => `2001:db8::1:${i + 1}`);
   await Promise.all(ips.map((ip) => call(env, "/api/unlock", wrongGuess(ip))));
   const res = await call(env, "/api/unlock", {
     ...post({ password: PASSWORD }),
     ip: "2001:db8::99",
   });
   assert.equal(res.status, 429);
+});
+
+test("after 199 wrong guesses from other IPs, the right password still unlocks", async () => {
+  const { env } = makeEnv();
+  const ips = Array.from({ length: 199 }, (_, i) => `2001:db8::1:${i + 1}`);
+  await Promise.all(ips.map((ip) => call(env, "/api/unlock", wrongGuess(ip))));
+  const res = await call(env, "/api/unlock", post({ password: PASSWORD }));
+  assert.equal(res.status, 200);
 });
 
 test("a good unlock clears earlier failures", async () => {
@@ -91,7 +99,7 @@ const NOW_SECONDS = NOW / 1000;
 test("a failure window older than 15 minutes is forgotten", async (t) => {
   t.mock.timers.enable({ apis: ["Date"], now: NOW });
   const { env, db } = makeEnv();
-  db.attempts.set("1.2.3.4", { count: 5, first_at: NOW_SECONDS - 16 * 60 });
+  db.attempts.set("unlock:1.2.3.4", { count: 5, first_at: NOW_SECONDS - 16 * 60 });
   assert.equal((await call(env, "/api/unlock", post({ password: PASSWORD }))).status, 200);
 });
 
