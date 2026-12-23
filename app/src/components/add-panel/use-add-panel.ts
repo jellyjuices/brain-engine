@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { EditorSaved } from "./add-editor.tsx";
+import { focusAtEnd } from "./focus-end.ts";
 import { useHoldToPick } from "./use-hold-to-pick.ts";
 import { onAddRequest, takeAddRequest, type AddRequest } from "./add-request.ts";
 import { useAddPanelDraft } from "./use-add-panel-draft.ts";
@@ -54,7 +55,7 @@ export function useAddPanel() {
   const { restored } = draft;
 
   useEffect(() => {
-    if (editing) requestAnimationFrame(() => box.current?.focus());
+    if (editing) requestAnimationFrame(() => focusAtEnd(box.current));
   }, [editing, restored]);
 
   useAddRequests(async (request) => {
