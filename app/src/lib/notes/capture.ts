@@ -1,4 +1,5 @@
 import { isCapture } from "@shared/inbox/index.ts";
+import { addedDay } from "./inbox-days.ts";
 import { isLive, type StoredNote } from "./model.ts";
 import { splitWhen } from "./when.ts";
 
@@ -34,10 +35,24 @@ export function isFiled(n: StoredNote): boolean {
   return isLive(n) && !n.path.startsWith("inbox/") && n.type !== "Capture";
 }
 
+const DATED = /^\d{4}-\d{2}-\d{2}/;
+
+function createdOf(n: StoredNote): string | undefined {
+  const { created } = n.meta;
+  if (typeof created !== "string" || !DATED.test(created)) return undefined;
+  return Number.isNaN(Date.parse(created)) ? undefined : created;
+}
+
+export function addedAt(n: StoredNote): { at: string; day: string } {
+  const at = createdOf(n) ?? n.modified;
+  const added = addedDay(at);
+  return { at, day: n.modified && added > n.modified ? addedDay(n.modified) : added };
+}
+
 export function inboxItems(notes: StoredNote[]): StoredNote[] {
   return notes
     .filter((n) => isCapture({ path: n.path, status: n.status }))
-    .sort((a, b) => b.modified.localeCompare(a.modified));
+    .sort((a, b) => addedAt(b).at.localeCompare(addedAt(a).at));
 }
 
 export function inboxText(n: StoredNote): string {

@@ -24,7 +24,7 @@ export function inboxDayLabel(day: string, now: string): string {
 
 export function byAddedDay(rows: InboxRow[], now: string): InboxDay[] {
   const dated = rows
-    .map((row) => ({ row, day: addedDay(row.at) }))
+    .map((row) => ({ row, day: (row.kind === "capture" && row.day) || addedDay(row.at) }))
     .sort((a, b) => b.day.localeCompare(a.day));
   const days: InboxDay[] = [];
   for (const { row, day } of dated) {
