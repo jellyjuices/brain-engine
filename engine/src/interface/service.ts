@@ -53,9 +53,9 @@ export interface ServiceResult {
 }
 
 export async function startService(d: ServiceDeps = {}): Promise<ServiceResult> {
-  const { run, uid, agentsDir, isScripted, sleep, health } = deps(d);
+  const { run, uid, agentsDir, sleep, health } = deps(d);
   const lines: string[] = [];
-  const present = JOBS.filter((j) => isScripted(j) || existsSync(join(agentsDir, `${j}.plist`)));
+  const present = JOBS.filter((j) => isInstalled(j, d));
   if (!present.includes("com.brain.serve")) return { ok: false, lines: ["Device access is not set up yet. Run setup.sh in the brain engine first."] };
 
   for (const job of present) {
@@ -86,7 +86,7 @@ export async function waitForIdle(job: string, d: ServiceDeps = {}): Promise<boo
 
 const plistOf = (job: string, d: ServiceDeps) => join(deps(d).agentsDir, `${job}.plist`);
 
-export const isInstalled = (job: string, d: ServiceDeps = {}) => existsSync(plistOf(job, d));
+export const isInstalled = (job: string, d: ServiceDeps = {}) => deps(d).isScripted(job) || existsSync(plistOf(job, d));
 
 export async function loadJob(job: string, d: ServiceDeps = {}): Promise<boolean> {
   const { run, uid, sleep } = deps(d);

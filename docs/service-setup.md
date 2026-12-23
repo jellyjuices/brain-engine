@@ -85,7 +85,7 @@ To go back, remove the line from `<brain>/.config/env`. Stop the jobs in your to
 
 ## A server that is not local
 
-The scripts are tested on macOS only. Expect to fix small things on Linux.
+The scripts are tested on macOS only. Expect to fix small things on Linux. `brain update` needs launchd, so on Linux use `git pull` and then `ops/setup.sh --update`.
 
 Know this first:
 
