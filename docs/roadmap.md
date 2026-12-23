@@ -7,7 +7,7 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 | Track                                        | Goal                                                                                                                            | Open steps           | State                                                                                              |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------- |
 | [GO: Goals](roadmap/goals.md)                | A goal keeps the why in view, remembers what the owner hit, and holds related work                                              | none                 | GO1 to GO19 are on `main`. Waits for feedback on the screens                                       |
-| [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P22, P23, P25, P26, P28 | P23, P25, P26 run on Opus. P28 needs a mock. P22 waits on D                                     |
+| [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P22, P25, P26, P28   | P25 and P26 run on Opus. P28 needs a mock. P22 waits on D                                          |
 | [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5                   | S5 waits on F                                                                                      |
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4                   | T4 waits on C                                                                                      |
 | [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E27                  | E27 waits for P26, they share files                                                                |
@@ -25,7 +25,7 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. Running now (owner, 2026-12-23, this cycle): P25 with P26, and P23, on Opus.
+1. Running now (owner, 2026-12-23, this cycle): P25 with P26, on Opus.
 2. Next, because they share files with those: E27, N11.
 3. The P28, Y3, U2, N6b and N8 mocks, with `design-mock`. H (Workers VPC check) unblocks W1.
 4. After that: X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. Then V2.
