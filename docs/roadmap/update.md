@@ -11,13 +11,13 @@
 - An engine that is a git checkout is never updated. Settings says to use git.
 - `ops/start.sh` installs from a release, so a zip and a clone work the same.
 
-| #   | Step                                                                                                                            | Size   | Needs     |
-| --- | ------------------------------------------------------------------------------------------------------------------------------- | ------ | --------- |
-| UP1 | `ops/release.sh`: gates, build, tarball, `SHA256SUMS`, `release.json`, `gh release create`. The owner runs it                   | Small  |           |
-| UP2 | `brain update --check` in `daily.sh`: conditional request with the saved `ETag`, writes `.brain/update.json`. `GET /api/update` | Small  |           |
-| UP3 | `<engine>/releases/<version>/` and `<engine>/current`. `setup.sh` and the plists use `current`                                  | Medium |           |
-| UP4 | `brain update`: download, checksum, install, switch, migrate, restart, health check, roll back. Split before brief              | Large  | UP2, UP3  |
-| UP5 | Settings: "Update ready", notes, Check now, Update with each step's state. Redeploys the Worker after UP4                       | Medium | mock, UP4 |
-| UP6 | `ops/start.sh` installs from the latest release                                                                                 | Small  | UP3, W4   |
+**Now:** the release script, the daily check, `brain update` and the Settings screen are on `main`. Every line above except the last (`ops/start.sh`) is true in tests with fakes, but no real update has run. The owner has not given feedback on the screen yet.
 
-Links: first run is [W](no-domain.md). The menu bar app rebuild joins UP4 after W10.
+| #   | Step                                                                                                                                                                                                                                                             | Size  | Needs             |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----------------- |
+| UP6 | **Start from a release.** `ops/start.sh` installs from the latest release                                                                                                                                                                                        | Small | W4                |
+| UP7 | **First real update.** Install one release on a machine with no brain, make the next release, and tap Update. Check the restart, the jobs, the notes and the app. Then break one on purpose                                                                      | Small | UP6, owner task R |
+| UP8 | **Updated job files.** An update installs a launchd template that changed, and `brain doctor` lists `com.brain.update`. Today only `ops/setup.sh` installs them                                                                                                  | Small | none              |
+| UP9 | **Only the notes that changed.** The commit after the notes change holds only the files that the migration changed. Today it also takes a note that the owner saved in an editor in those seconds, so a roll back takes that text out of the note (git keeps it) | Small | none              |
+
+Links: first run is [W](no-domain.md). The menu bar app rebuild joins `brain update` after W10.

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template. setup.sh fills in the __WORDS__ and installs it for a release. It has no timer: brain serve starts it once for each update. It also runs at login and after a crash, to start the server and the jobs again when an update stopped halfway. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.brain.update</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__NODE__</string>
+    <string>--disable-warning=ExperimentalWarning</string>
+    <string>__ENGINE__/engine/bin/brain.ts</string>
+    <string>update</string>
+    <string>--run</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>BRAIN_HOME</key><string>__BRAIN_HOME__</string>
+    <key>PATH</key><string>__NODE_DIR__:__GIT_DIR__:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key><false/>
+  </dict>
+  <key>StandardOutPath</key><string>__LOGS__/update.log</string>
+  <key>StandardErrorPath</key><string>__LOGS__/update.log</string>
+</dict>
+</plist>

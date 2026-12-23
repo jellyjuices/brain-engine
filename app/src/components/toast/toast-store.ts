@@ -11,6 +11,7 @@ export interface ToastItem {
   detail?: string;
   actions: ToastAction[];
   tone?: ToastTone;
+  areas?: string[];
   href?: string;
   leaving: boolean;
 }
@@ -21,6 +22,7 @@ export interface ToastOptions {
   action?: ToastAction;
   actions?: ToastAction[];
   tone?: ToastTone;
+  areas?: string[];
   href?: string;
 }
 
@@ -102,7 +104,16 @@ export function toast(message: string, opts: number | ToastOptions = {}) {
   expiries.set(id, { left: o.ms ?? (actions.length ? 5000 : 3000), startedAt: 0 });
   publish([
     ...items,
-    { id, message, detail: o.detail, actions, tone: o.tone, href: o.href, leaving: false },
+    {
+      id,
+      message,
+      detail: o.detail,
+      actions,
+      tone: o.tone,
+      areas: o.areas,
+      href: o.href,
+      leaving: false,
+    },
   ]);
 }
 

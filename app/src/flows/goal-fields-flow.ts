@@ -1,32 +1,56 @@
 import type { GoalView } from "@shared/todos/index.ts";
+import { copy } from "@/content/index.ts";
+import { goalDay } from "@/lib/notes/goal-page.ts";
+import { goalPatch, type GoalFields } from "@/lib/sync/goal-patch.ts";
 import {
   queueGoalFields,
   queueGoalOrder,
-  queueTargets,
-  type GoalFieldsPayload,
+  queueGoalTie,
+  type GoalTiePayload,
+  type TieEnd,
 } from "@/lib/sync/goal-writes.ts";
-import { saveFlow } from "./save-flow.ts";
-import { copy } from "@/content/index.ts";
+import { saveFlow, type DoneToast } from "./save-flow.ts";
 
-export function saveGoalField(patch: GoalFieldsPayload, field: string, goal: string) {
-  return saveFlow(() => queueGoalFields(patch), copy.goals.fields.saved(field, goal));
+function saveFields(goal: GoalView, fields: GoalFields, done: string | DoneToast) {
+  return saveFlow(() => queueGoalFields(goalPatch(goal, fields)), done);
 }
 
-export function renameGoal(goal: GoalView, title: string) {
-  return saveGoalField(
-    { path: goal.path, base: goal.hash ?? "", title },
-    copy.goals.fields.name.toLowerCase(),
-    title,
-  );
+export function saveGoalField(goal: GoalView, fields: GoalFields, field: string) {
+  return saveFields(goal, fields, copy.goals.fields.saved(field, goal.title));
 }
 
-export function orderGoals(paths: string[]) {
-  return saveFlow(() => queueGoalOrder({ paths }), copy.goals.moved);
+export function bringBackGoal(goal: GoalView) {
+  return saveFields(goal, { status: "active" }, copy.goals.isActive(goal.title));
 }
 
-export function addTarget(goal: GoalView, text: string) {
+export function dateGoal(goal: GoalView, when: string) {
+  const message = copy.goals.options.setTo(goalDay(when));
+  return saveFields(goal, { when }, { message, detail: goal.title });
+}
+
+export function pauseGoal(goal: GoalView, back: string) {
+  const message = copy.goals.options.pausedUntil(goalDay(back));
+  return saveFields(goal, { status: "paused", back }, { message, detail: goal.title });
+}
+
+export function stopGoal(goal: GoalView, status: "done" | "archived") {
+  const message = status === "done" ? copy.common.done : copy.goals.options.archived;
+  return saveFields(goal, { status }, { message, detail: goal.title });
+}
+
+export function tieGoals(goal: GoalView, other: TieEnd, kind: GoalTiePayload["kind"]) {
+  const { path, title, areas } = goal;
   return saveFlow(
-    () => queueTargets({ path: goal.path, texts: [text] }),
-    copy.sort.addedTo(goal.title),
+    () => queueGoalTie({ path, to: other.path, kind, ends: [{ path, title, areas }, other] }),
+    {
+      detail: other.title,
+      ...(kind === "none"
+        ? { message: copy.goals.options.deleted, tone: "deleted" }
+        : { message: copy.goals.ties[kind] }),
+    },
   );
+}
+
+export function orderGoals(paths: string[], restore?: () => Promise<void>) {
+  return saveFlow(() => queueGoalOrder({ paths }), copy.goals.moved, false, restore);
 }

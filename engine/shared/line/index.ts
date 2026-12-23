@@ -22,8 +22,10 @@ export {
   NOTES_HEADING,
   OLD_LOOPS_HEADING,
   sectionRange,
+  TARGETS_HEADING,
   todoSectionRange,
 } from "./sections.ts";
+export { type PlacedLine, rowIndentOf, rowLinesIn, type TargetLines, targetLinesIn } from "./targets.ts";
 export {
   formatToken,
   isPriority,

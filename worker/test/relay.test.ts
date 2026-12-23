@@ -99,6 +99,7 @@ test("pending is oldest first", async () => {
       received_at: at,
       into_path: null,
       from_path: null,
+      toward_path: null,
     };
   }
   db.inbox.set("c", row("c", 300));
@@ -228,4 +229,23 @@ test("an add to an inbox table made before from_path is stored", async () => {
   db.hasFromPath = false;
   const res = await capture(env, cookie, { client_id: "a", text: "Call the roofer" });
   assert.deepEqual([res.status, db.inbox.get("a")?.text], [200, "Call the roofer"]);
+});
+
+test("an add keeps the goal it is toward, on a table made before that column", async () => {
+  const { env, db } = makeEnv();
+  const cookie = await login(env);
+  db.hasFromPath = false;
+  db.hasTowardPath = false;
+  const added = await capture(env, cookie, { client_id: "g", text: "Run", toward: "goals/run.md" });
+  const { items } = (await (
+    await call(env, "/relay/pending", { headers: relayHeaders })
+  ).json()) as { items: { toward?: string }[] };
+  assert.deepEqual([added.status, items[0]?.toward], [200, "goals/run.md"]);
+});
+
+test("inbox refuses a bad toward path", async () => {
+  const { env, db } = makeEnv();
+  const cookie = await login(env);
+  const res = await capture(env, cookie, { client_id: "g", text: "Run", toward: "../run.md" });
+  assert.deepEqual([res.status, db.inbox.size], [400, 0]);
 });

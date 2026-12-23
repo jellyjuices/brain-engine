@@ -18,7 +18,10 @@ export interface CaptureInput {
   by?: string;
   priority?: Priority;
   from?: string;
+  toward?: string;
 }
+
+const filled = (fields: Meta): Meta => Object.fromEntries(Object.entries(fields).filter(([, value]) => value));
 
 export function capture(root: string, input: CaptureInput): Note {
   if (input.clientId) {
@@ -39,7 +42,7 @@ export function capture(root: string, input: CaptureInput): Note {
   if (priority) meta.priority = priority;
   if (due) meta.day = due;
   if (input.by && !isOwnerWriter(input.by)) meta.generated = { by: input.by, at: created };
-  if (input.from) meta.from = input.from;
+  Object.assign(meta, filled({ from: input.from, toward: input.toward }));
   const note = writeNote(root, rel, meta, text);
   log(root, `added ${rel}`);
   return note;

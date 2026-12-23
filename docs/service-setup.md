@@ -23,6 +23,7 @@ You write one small script. The engine calls your script and does not know which
 Give each job these settings:
 
 - Full paths for Node, the engine and `cloudflared`.
+- For a release, use `<base>/current/engine/bin/brain.ts` and `<base>/current/ops/daily.sh`. `<base>` is the folder that holds `current` and `releases`. Never use `<base>/releases/<version>/`: it starts the old version again after an update.
 - `BRAIN_HOME`: the full path of your brain folder.
 - `PATH`: the folders of Node and git, then `/usr/bin:/bin`.
 - `BRAIN_BACKGROUND=1`, for `serve` only. It tells the server that it is the background one.
@@ -46,6 +47,7 @@ The engine calls the script with one of these commands:
 
 - `waiting` is for a scheduled job between two runs.
 - `stop` for a job that is already off must succeed.
+- `start` for a job that is already on must succeed and change nothing. The engine calls `start` when it does not know the state.
 - Exit with 0 only when the command worked.
 - When the state is not known, exit with 1. Never print `off` as a guess. `brain kill` uses this answer to tell you that access is off.
 
@@ -85,7 +87,7 @@ To go back, remove the line from `<brain>/.config/env`. Stop the jobs in your to
 
 ## A server that is not local
 
-The scripts are tested on macOS only. Expect to fix small things on Linux.
+The scripts are tested on macOS only. Expect to fix small things on Linux. `brain update` needs launchd, so on Linux use `git pull` and then `ops/setup.sh --update`.
 
 Know this first:
 

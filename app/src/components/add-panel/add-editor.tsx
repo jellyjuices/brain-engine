@@ -26,6 +26,7 @@ import type { Priority } from "@shared/line/index.ts";
 
 export interface EditorSaved extends Saved {
   home: Suggestion | null;
+  toward?: string;
   priority?: Priority;
   recording?: Blob;
 }
@@ -70,13 +71,19 @@ export function AddEditor({
 }) {
   const words = useAddBox(box, kind, initial, onSubmit, restored, onDraft);
   const { mentions, when } = words;
-  const { home, setHome, shown } = useAddHomes(kind, words.text);
+  const { home, toward, shown, picked, toggle } = useAddHomes(
+    kind,
+    words.text,
+    words.goal,
+    words.setGoal,
+  );
   const priority = useAddPriority(when.close);
   const speech = useVoice(voice, (said) => words.insert({ text: said }));
   useVoiceReport(speech, box, onVoice, finishVoiceRef);
   useImperativeHandle(reader, () => () => ({
     ...words.saved(),
     home,
+    toward,
     ...savedExtras(kind, priority.value, speech.audio),
   }));
 
@@ -111,8 +118,8 @@ export function AddEditor({
           priority={priority.value}
           onClearPriority={priority.clear}
           homes={shown}
-          picked={home?.key ?? null}
-          onPick={setHome}
+          picked={picked}
+          onToggle={toggle}
         />
       )}
       <AddInput

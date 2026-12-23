@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { ProgressBar } from "../progress-bar/progress-bar.tsx";
 import { Chip } from "../chip/chip.tsx";
 import { AreaIndicator } from "./area-indicator.tsx";
 
@@ -41,7 +40,6 @@ export const Counts: Story = {
             <AreaIndicator areas={areas} size="md" />
             <Chip label="Sample subject" areas={areas} />
           </div>
-          <ProgressBar label={name} done={5} total={12} size="step" areas={areas} />
         </section>
       ))}
     </div>

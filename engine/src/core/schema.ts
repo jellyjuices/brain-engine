@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import YAML from "yaml";
+import { GOAL_STATES } from "../../shared/todos/index.ts";
 import { DIRS, typeOf, type Note } from "./notes.ts";
 import { kindIssues } from "./schema-kinds.ts";
 import { CHECKS } from "./schema-checks.ts";
@@ -59,7 +60,7 @@ export function loadSchema(root: string): Schema {
     privacy: list(types.privacy ?? ["full", "headline", "skip"]),
     lenses: list(types.lenses),
     eventStatus: list(types.event_status ?? ["upcoming", "done", "cancelled"]),
-    goalStatus: list(types.goal_status ?? ["active", "later", "done"]),
+    goalStatus: [...new Set([...GOAL_STATES, ...list(types.goal_status)])],
     projectStatus: list(types.project_status ?? ["active", "finished", "stable", "draft", "deprecated"]),
     areaColors: list(types.area_colors),
     decisionStatus: list(types.decision_status ?? ["open", "decided", "dropped"]),

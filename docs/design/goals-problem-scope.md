@@ -174,7 +174,3 @@ The owner answered the open questions on 2026-12-22.
 | What brings a goal back?  | A paused goal is active again on its date, with no touch from the owner. The owner brings back an archived goal by hand |
 | Competition with a person | A link to the person. Notes from that person can also show, such as what they lift now. The notes part is a "maybe"     |
 | History                   | A dated list of what the owner hit, out of the way of the active items                                                  |
-
-## Not part of this scope
-
-- Possible bug: on a goal page, a tie to a person shows under To-dos. Step GO14 checks it.

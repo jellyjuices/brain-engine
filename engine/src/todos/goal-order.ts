@@ -1,29 +1,38 @@
-import { readNote, writeNote } from "../core/files.ts";
+import { loadAll, writeNote } from "../core/files.ts";
+import { goalAt, isGoal } from "../core/goal-note.ts";
 import { changeFiles } from "../core/log.ts";
-import { titleOf, typeOf, type Note } from "../core/notes.ts";
-import { parentSlug } from "../core/schema-kinds.ts";
+import { str, titleOf, type Note } from "../core/notes.ts";
+import { byGoalOrder, type GoalPlace } from "../../shared/todos/index.ts";
+import { latestTick, ownSteps, stepSources, type OwnSteps } from "./goal-steps.ts";
 
 function orderOf(n: Note): number | undefined {
   const raw = n.meta.order;
   return typeof raw === "number" && Number.isFinite(raw) ? raw : undefined;
 }
 
-export function byGoalOrder(a: Note, b: Note): number {
-  const oa = orderOf(a) ?? Number.POSITIVE_INFINITY;
-  const ob = orderOf(b) ?? Number.POSITIVE_INFINITY;
-  return oa === ob ? titleOf(a).localeCompare(titleOf(b)) : oa - ob;
+export function goalPlace(own: OwnSteps): GoalPlace {
+  const [order, when, lastTick] = [orderOf(own.note), str(own.note.meta.when), latestTick(own)];
+  return { title: titleOf(own.note), ...(order !== undefined && { order }), ...(when && { when }), ...(lastTick && { lastTick }) };
+}
+
+function otherPlacedGoals(notes: Note[], paths: string[]): Note[] {
+  const sources = stepSources(notes);
+  return notes
+    .filter((n) => isGoal(n) && orderOf(n) !== undefined && !paths.includes(n.path))
+    .map((note) => ({ note, place: goalPlace(ownSteps(sources, note)) }))
+    .sort((a, b) => byGoalOrder(a.place, b.place))
+    .map(({ note }) => note);
 }
 
 export function orderGoals(root: string, paths: string[]): { paths: string[]; line: string } {
   if (new Set(paths).size !== paths.length) throw new Error("A goal is listed twice.");
-  const notes = paths.map((p) => readNote(root, p));
-  const notGoal = notes.find((n) => typeOf(n) !== "Goal");
-  if (notGoal) throw new Error(`${notGoal.path} is not a goal.`);
-  if (new Set(notes.map((n) => parentSlug(n) ?? "")).size > 1) throw new Error("Order goals that share one parent.");
-  const moved = notes.filter((n, i) => orderOf(n) !== i + 1);
+  const named = paths.map((p) => goalAt(root, p));
+  const moved = [...named, ...otherPlacedGoals(loadAll(root), paths)]
+    .map((note, i) => ({ note, order: i + 1 }))
+    .filter(({ note, order }) => orderOf(note) !== order);
   if (!moved.length) return { paths, line: "No change to the goal order" };
-  changeFiles(root, moved.map((n) => n.path), `goal order (${paths.length} goals)`, () => {
-    for (const n of moved) writeNote(root, n.path, { ...n.meta, order: notes.indexOf(n) + 1 }, n.body);
+  changeFiles(root, moved.map(({ note }) => note.path), `goal order (${paths.length} goals)`, () => {
+    for (const { note, order } of moved) writeNote(root, note.path, { ...note.meta, order }, note.body);
   });
   return { paths, line: "Changed the goal order · undo" };
 }

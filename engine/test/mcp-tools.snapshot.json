@@ -85,6 +85,10 @@
         "from": {
           "type": "string",
           "description": "A note path. The add files a link back to this note."
+        },
+        "toward": {
+          "type": "string",
+          "description": "A goal path this to-do is toward."
         }
       },
       "required": [
@@ -425,7 +429,7 @@
   },
   {
     "name": "goals",
-    "description": "Every goal with its percent. A subgoal counts toward its parent. Use to see goal progress.",
+    "description": "goals: active goals in order, each with its next to-do. stopped: paused, done and archived goals. Use to see goal progress.",
     "inputSchema": {
       "type": "object",
       "additionalProperties": false
@@ -438,7 +442,7 @@
   },
   {
     "name": "goal",
-    "description": "One goal: percent, targets, to-dos toward it, wins, subgoals and decisions. Use with a goal slug or path from goals.",
+    "description": "One goal: targets with rows, to-dos toward it, history, linked goals, people, notes and decisions. Use with a goal slug or path from goals.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -750,10 +754,6 @@
             "type": "string"
           },
           "description": "Area slugs, like health."
-        },
-        "parent": {
-          "type": "string",
-          "description": "A goal path or slug. The new goal is its subgoal."
         },
         "sections": {
           "type": "object",

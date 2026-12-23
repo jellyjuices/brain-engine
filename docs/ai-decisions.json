@@ -1785,24 +1785,148 @@
     {
       "id": 151,
       "date": "2026-12-23",
-      "by": "Owner, written down by claude",
-      "area": "jobs",
-      "decision": "The owner approved Pitchfork to run the server, the tunnel and the pull job on the home server. BRAIN_PITCHFORK turns it on. launchd stays the default and keeps the daily job.",
-      "why": "The owner said so.",
+      "by": "Claude, lead",
+      "area": "goals",
+      "decision": "The goals API extends the routes of today: /api/targets takes a target with its rows, /api/cross-off takes a row, and one new route /api/goal-ties sets the one tie between two goals. /api/goals returns active goals and stopped goals apart.",
+      "why": "The app and the engine are built at the same time and need one shape. Extended routes keep the MCP tools and the offline queue as they are.",
       "rank": "medium",
-      "told_owner": true,
-      "links": ["engine/src/core/job-control.ts", "ops/setup.sh"]
+      "told_owner": false,
+      "links": ["docs/design/goals-spec.md"]
     },
     {
       "id": 152,
       "date": "2026-12-23",
+      "by": "Owner, written down by Claude, lead",
+      "area": "process",
+      "decision": "The owner asked for two tracks in one cycle on Opus and Sonnet, and said a mock does not hold a build in this cycle: feedback comes after. The lead picked Goals (GO) and Updates (UP).",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", "docs/roadmap/update.md"]
+    },
+    {
+      "id": 153,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "updates",
+      "decision": "An update runs in its own launchd job, com.brain.update, from the old version's folder. brain migrate --all --write is the one command an old version calls on a new one. Each update makes a commit in the brain's git before the notes change, and a roll back reverts only the notes change.",
+      "why": "launchd stops everything that brain serve started, so an update cannot run inside it. The old code stays in charge until the new server answers. The notes can always go back.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/update-spec.md"]
+    },
+    {
+      "id": 154,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "goals",
+      "decision": "An add can carry a goal: toward on POST /api/inbox, on the MCP add tool and in the relay inbox table (toward_path). An Inbox note keeps it as toward: until it is sorted. A path that is not a goal is ignored.",
+      "why": "Adds from your devices go through the relay, so the goal must travel with the add. The Worker adds the column by itself on first use.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "worker/src/relay.ts",
+        "engine/src/capture/pull.ts",
+        "docs/design/add-panel-behaviours.md"
+      ]
+    },
+    {
+      "id": 155,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "goals",
+      "decision": "brain migrate goals changes each old goal in place: a subgoal gets a Related to link to its old parent, later becomes archived with a stop date, a done goal gets a stop date, and a date in words becomes a date when it can. GET /api/goals answers goals and stopped apart, with no deleted goal.",
+      "why": "The new goals have no subgoals and no later state. A dry run shows each change first, and one undo takes all of it back.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "engine/migrations/2026-12-23-goals.ts",
+        "engine/src/reports/goals.ts",
+        "docs/design/goals-spec.md"
+      ]
+    },
+    {
+      "id": 156,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "goals",
+      "decision": "POST /api/groups/keep takes toward: a goal path for each kept to-do, or an empty text for no goal. The check screen shows a goal row only for a to-do that the helper gave a goal.",
+      "why": "The owner can change or take off a wrong goal before it is saved. Nothing links itself.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/src/helper/keep.ts",
+        "app/src/screens/check/found-place-sheet.tsx",
+        "docs/design/found-check-spec.md"
+      ]
+    },
+    {
+      "id": 157,
+      "date": "2026-12-23",
       "by": "Owner, written down by claude",
       "area": "jobs",
-      "decision": "The owner said the engine must not name or depend on a service tool. BRAIN_JOB_CONTROL names the owner's own script, which runs the jobs with any tool or on a server that is not local. This replaces BRAIN_PITCHFORK.",
+      "decision": "The owner said the engine must not name or depend on a service tool. BRAIN_JOB_CONTROL names the owner's own script, which runs the jobs with any tool or on a server that is not local. launchd stays the default.",
       "why": "The owner said so.",
       "rank": "medium",
       "told_owner": true,
       "links": ["engine/src/core/job-control.ts", "docs/service-setup.md"]
+    },
+    {
+      "id": 158,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "UP",
+      "decision": "An update runs only the goals migration. The areas-general, mindset and config migrations run by hand. The update job also runs at login and after a crash, to start the server and the held jobs again after an update that died.",
+      "why": "A review showed that areas-general deletes Inbox captures on each update, and that nothing started the server again when the update process died.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/src/interface/cli-service.ts",
+        "engine/src/update/dead-run.ts",
+        "ops/launchd/com.brain.update.plist",
+        "docs/design/update-spec.md"
+      ]
+    },
+    {
+      "id": 159,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "GO",
+      "decision": "No code reads the old goal form. A goal status that is not known, such as later, reads as active until brain migrate goals runs, and make_note has no parent field.",
+      "why": "The owner chose a hard swap. The migration changes the old status and the subgoals, so it must run before or with the first start of this version.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/shared/todos/goal-state.ts",
+        "engine/migrations/2026-12-23-goals.ts",
+        "docs/design/goals-spec.md"
+      ]
+    },
+    {
+      "id": 160,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "GO",
+      "decision": "Each goal in GET /api/goals also has order and lastTick, and the day-word parser and the goal sort live in engine/shared/todos. The app and the home server use the same code.",
+      "why": "A change made offline must show in the list, place and words that the home server gives it. A second parser in the app gave a tick that the server refused.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/shared/todos/when.ts",
+        "engine/shared/todos/goal-order.ts",
+        "docs/design/goals-spec.md"
+      ]
+    },
+    {
+      "id": 161,
+      "date": "2026-12-23",
+      "by": "Owner, written down by Claude, lead",
+      "area": "GO",
+      "decision": "The owner approved the merge of the goals and updates tracks from staging into main, after they read the dry run of brain migrate goals.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/goals.md", "docs/roadmap/update.md"]
     }
   ]
 }

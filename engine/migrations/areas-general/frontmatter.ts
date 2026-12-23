@@ -1,6 +1,6 @@
 import { str, type Meta } from "../../src/core/notes.ts";
-import { AREAS_REQUIRED } from "../../src/core/schema-kinds.ts";
 
+const AREAS_REQUIRED = ["Goal", "Decision"];
 const OLD_CAPTURE_OUTCOMES: Record<string, string> = {
   "do-now": "today",
   schedule: "date",

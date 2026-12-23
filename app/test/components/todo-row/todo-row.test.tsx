@@ -29,12 +29,12 @@ describe("TodoRow", () => {
     ]);
   });
 
-  it("offers Do now and Delete in the trays and runs them", async () => {
+  it("offers Today and Delete in the trays and runs them", async () => {
     const onNow = vi.fn();
     const onDelete = vi.fn();
     render(<TodoRow title="Call Ana" actions={[doNowAction(onNow), deleteAction(onDelete)]} />);
     const user = userEvent.setup({ delay: null });
-    await user.click(screen.getByRole("button", { name: "Do now" }));
+    await user.click(screen.getByRole("button", { name: "Today" }));
     await user.click(screen.getByRole("button", { name: "Delete" }));
     expect([onNow.mock.calls.length, onDelete.mock.calls.length]).toEqual([1, 1]);
   });

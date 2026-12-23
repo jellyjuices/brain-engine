@@ -1,6 +1,4 @@
 import styles from "./settings.module.css";
-import { ArrowClockwiseIcon } from "@phosphor-icons/react";
-import { useState } from "react";
 import { Button } from "@/components/button/button.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
@@ -12,23 +10,18 @@ import { useSyncState } from "@/hooks/use-sync-state.ts";
 import { flush } from "@/lib/sync/outbox.ts";
 import { pendingText } from "@/lib/sync/pending-text.ts";
 import { CareRow } from "./care-row.tsx";
+import { DeviceRow } from "./device-row.tsx";
 import { FingerprintRow } from "./fingerprint-row.tsx";
+import { HomeServer } from "./home-server.tsx";
 import { LockAfterRow } from "./lock-after-row.tsx";
+import { useUpdate } from "./use-update.ts";
 import { copy } from "@/content/index.ts";
-
-async function updateApp() {
-  try {
-    const reg = await navigator.serviceWorker?.getRegistration();
-    await reg?.update();
-  } catch {}
-  location.reload();
-}
 
 export function SettingsScreen() {
   const waiting = useOutboxCount();
   const { offline } = useSyncState();
   const items = useOutboxItems();
-  const [updating, setUpdating] = useState(false);
+  const update = useUpdate();
   return (
     <>
       <PageHeader title={copy.settings.title} />
@@ -59,27 +52,13 @@ export function SettingsScreen() {
           </>
         )}
       </List>
-      <SectionHeader title={copy.settings.app} />
+      <SectionHeader title={copy.settings.homeServer} />
+      <div aria-live="polite">
+        <HomeServer update={update} />
+      </div>
+      <SectionHeader title={copy.settings.thisDevice} />
       <List>
-        <ListRow
-          title={copy.settings.version}
-          sub={__APP_VERSION__}
-          end={
-            <Button
-              variant="outlined"
-              size="sm"
-              icon={ArrowClockwiseIcon}
-              disabled={updating}
-              busy={updating}
-              onClick={() => {
-                setUpdating(true);
-                void updateApp();
-              }}
-            >
-              {copy.settings.update}
-            </Button>
-          }
-        />
+        <DeviceRow loaded={update.loaded} />
       </List>
     </>
   );

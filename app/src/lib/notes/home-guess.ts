@@ -1,5 +1,6 @@
-import { subjectsNamed as namedIn } from "@shared/sort/index.ts";
-import { deviceSubjects, sortOnDevice } from "@/lib/search/sort-on-device.ts";
+import { subjectsNamed as namedIn, type SortSubject } from "@shared/sort/index.ts";
+import { deviceSubjects, sortOnDevice, toSortSubject } from "@/lib/search/sort-on-device.ts";
+import { isActiveGoal } from "./active-goals.ts";
 import { tagsInUse } from "./capture.ts";
 import { isLive, type StoredNote } from "./model.ts";
 import type { Suggestion } from "./mention.ts";
@@ -7,6 +8,7 @@ import type { Suggestion } from "./mention.ts";
 const LIMIT = 3;
 const MIN_LETTERS = 3;
 const MIN_NAME = 2;
+const GOAL_NAMED_AS = "Project";
 
 function settled(text: string): string {
   return text.replace(/[\p{L}\p{N}'-]+$/u, "");
@@ -28,14 +30,22 @@ export function subjectsNamed(notes: StoredNote[], text: string): StoredNote[] {
   );
 }
 
-export function homeGuesses(notes: StoredNote[], text: string): Suggestion[] {
+function readable(text: string): string | null {
   const done = settled(text);
-  if (done.replace(/\W/g, "").length < MIN_LETTERS) return [];
-  const guess = sortOnDevice(done, notes, MIN_NAME);
+  return done.replace(/\W/g, "").length < MIN_LETTERS ? null : done;
+}
+
+function clearPaths(done: string, notes: StoredNote[], subjects?: SortSubject[]): string[] {
+  const guess = sortOnDevice(done, notes, MIN_NAME, subjects);
   const clear =
     guess.how === "named" || guess.how === "learned" || (guess.how === "near" && guess.sure);
-  const paths = guess.into && clear ? [guess.into, ...guess.re, ...guess.people] : [];
-  const subjects: Suggestion[] = byPaths(notes, paths).map((n) => ({
+  return guess.into && clear ? [guess.into, ...guess.re, ...guess.people] : [];
+}
+
+export function homeGuesses(notes: StoredNote[], text: string): Suggestion[] {
+  const done = readable(text);
+  if (!done) return [];
+  const subjects: Suggestion[] = byPaths(notes, clearPaths(done, notes)).map((n) => ({
     key: n.path,
     kind: "subject",
     type: n.type,
@@ -47,6 +57,26 @@ export function homeGuesses(notes: StoredNote[], text: string): Suggestion[] {
     .filter((t) => t.length >= MIN_LETTERS && said.has(t.toLowerCase()))
     .map((t) => ({ key: `tag:${t}`, kind: "tag", title: t, value: t }));
   return [...subjects, ...tags].slice(0, LIMIT);
+}
+
+function goalChip(n: StoredNote): Suggestion {
+  return { key: `goal:${n.path}`, kind: "goal", type: n.type, title: n.title, value: n.path };
+}
+
+export function activeGoalChip(notes: StoredNote[], path: string): Suggestion | undefined {
+  const note = byPaths(notes, [path]).find(isActiveGoal);
+  return note && goalChip(note);
+}
+
+export function goalGuesses(notes: StoredNote[], text: string): Suggestion[] {
+  const done = readable(text);
+  if (!done) return [];
+  const goals = notes
+    .filter(isActiveGoal)
+    .map((n) => ({ ...toSortSubject(n), type: GOAL_NAMED_AS }));
+  return byPaths(notes, clearPaths(done, notes, goals))
+    .slice(0, LIMIT)
+    .map(goalChip);
 }
 
 export function bestHome(

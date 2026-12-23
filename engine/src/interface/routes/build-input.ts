@@ -44,12 +44,10 @@ function todosOf(raw: unknown): TodoInput[] | undefined {
   });
 }
 
-export function specParts(body: Record<string, unknown>): Pick<BuildSpec, "fields" | "areas" | "parent" | "sections" | "relations" | "todos"> {
-  const parent = text(body.parent, "parent", false);
+export function specParts(body: Record<string, unknown>): Pick<BuildSpec, "fields" | "areas" | "sections" | "relations" | "todos"> {
   return {
     fields: fieldsOf(body.fields),
     areas: textList(body.areas, "areas"),
-    ...(parent && { parent: parent.endsWith(".md") ? safeNotePath(parent, true) : parent }),
     sections: sectionsOf(body.sections),
     relations: relationsOf(body.relations),
     todos: todosOf(body.todos),

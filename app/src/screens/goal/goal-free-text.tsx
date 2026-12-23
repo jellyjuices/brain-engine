@@ -1,29 +1,21 @@
 import type { GoalView } from "@shared/todos/index.ts";
+import { copy } from "@/content/index.ts";
+import { freeTexts } from "@/lib/notes/goal-tabs.ts";
 import { editGoalField } from "./edit-goal-field.ts";
 import { GoalSection } from "./goal-section.tsx";
 import { GoalText } from "./goal-text.tsx";
-import { copy } from "@/content/index.ts";
+import styles from "./goal.module.css";
 
-export interface GoalFreeTextProps {
-  goal: GoalView;
-  field: "description" | "why";
-  title: string;
-}
-
-export function GoalFreeText({ goal, field, title }: GoalFreeTextProps) {
-  const text = goal[field].trim();
-  const words = copy.goals.fields;
-  if (!text)
-    return (
-      <GoalText quiet label={words.addField(title)} onEdit={() => void editGoalField(goal, field)}>
-        {words.addField(title)}
-      </GoalText>
-    );
+export function GoalFreeText({ goal }: { goal: GoalView }) {
+  const texts = freeTexts(goal);
+  if (texts.length === 0) return null;
   return (
-    <GoalSection title={title}>
-      <GoalText label={words.edit(title)} onEdit={() => void editGoalField(goal, field)}>
-        {goal[field]}
-      </GoalText>
+    <GoalSection title={copy.notes.notes}>
+      <div className={styles.freeTexts}>
+        {texts.map(({ field, text }) => (
+          <GoalText key={field} text={text} onEdit={() => void editGoalField(goal, field)} />
+        ))}
+      </div>
     </GoalSection>
   );
 }

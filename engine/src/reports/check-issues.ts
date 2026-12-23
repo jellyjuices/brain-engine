@@ -4,7 +4,7 @@ import { configValue } from "../core/home.ts";
 import { helperConfig } from "../helper/config.ts";
 import { folderOf, titleOf, type Note } from "../core/notes.ts";
 import { type Issue, loadSchema, type Schema, validate } from "../core/schema.ts";
-import { goalTreeIssues } from "../core/schema-kinds.ts";
+import { missingAreaIssues } from "../core/schema-kinds.ts";
 import { MAX_WARN_LINES, type Mention, peopleToAdd, unlinkedMentions } from "./mentions.ts";
 
 type Found = [string, Issue];
@@ -39,7 +39,7 @@ export function allIssues(root: string, notes: Note[]): Found[] {
     ...helperIssues(),
     ...notes.flatMap((note) => noteIssues(root, note, schema)),
     ...sameTitleIssues(notes),
-    ...goalTreeIssues(root, notes),
+    ...missingAreaIssues(root, notes),
     ...unlinkedMentions(notes).map(([p, message]): Found => [p, { level: "warn", message }]),
     ...peopleToAdd(notes).slice(0, MAX_WARN_LINES).map((m): Found => [m.notes[0], { level: "warn", message: mentionMessage(m) }]),
   ];

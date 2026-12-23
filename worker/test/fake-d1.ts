@@ -10,6 +10,7 @@ interface InboxRow {
   received_at: number;
   into_path: string | null;
   from_path: string | null;
+  toward_path: string | null;
 }
 
 interface DeviceRecord {
@@ -27,6 +28,7 @@ export class FakeD1 {
   attempts = new Map<string, Attempt>();
   inbox = new Map<string, InboxRow>();
   hasFromPath = true;
+  hasTowardPath = true;
 
   prepare(sql: string) {
     return new FakeStatement(this, sql.replace(/\s+/g, " ").trim(), []);
@@ -49,8 +51,17 @@ class FakeStatement {
   }
 
   needColumns() {
-    if (this.sql.includes("from_path") && !this.sql.startsWith("ALTER") && !this.db.hasFromPath)
-      throw new Error("D1_ERROR: no such column: from_path: SQLITE_ERROR");
+    if (this.sql.startsWith("ALTER")) return;
+    if (this.sql.includes("from_path") && !this.db.hasFromPath) throw this.noColumn("from_path");
+    if (this.sql.includes("toward_path") && !this.db.hasTowardPath)
+      throw this.noColumn("toward_path");
+  }
+
+  noColumn(name: string): Error {
+    const said = this.sql.startsWith("INSERT")
+      ? `table inbox has no column named ${name}`
+      : `no such column: ${name}`;
+    return new Error(`D1_ERROR: ${said}: SQLITE_ERROR`);
   }
 
   takeTry(): Attempt {
@@ -128,7 +139,7 @@ class FakeStatement {
     this.needColumns();
     if (
       this.sql.startsWith(
-        "SELECT client_id, created_at, text, tags, received_at, into_path, from_path FROM inbox ORDER BY received_at ASC",
+        "SELECT client_id, created_at, text, tags, received_at, into_path, from_path, toward_path FROM inbox ORDER BY received_at ASC",
       )
     ) {
       const rows = [...this.db.inbox.values()].sort((x, y) => x.received_at - y.received_at);
@@ -143,13 +154,20 @@ class FakeStatement {
     this.db.hasFromPath = true;
   }
 
+  private addTowardPath(): void {
+    if (this.db.hasTowardPath)
+      throw new Error("D1_ERROR: duplicate column name: toward_path: SQLITE_ERROR");
+    this.db.hasTowardPath = true;
+  }
+
   private insertInbox(): void {
-    const [a, b, c, d, e, f, g] = this.args as [
+    const [a, b, c, d, e, f, g, h] = this.args as [
       string,
       string,
       string,
       string,
       number,
+      string | null,
       string | null,
       string | null,
     ];
@@ -162,6 +180,7 @@ class FakeStatement {
       received_at: e,
       into_path: f ?? null,
       from_path: g ?? null,
+      toward_path: h ?? null,
     });
   }
 
@@ -171,6 +190,8 @@ class FakeStatement {
     this.needColumns();
     if (this.sql === "ALTER TABLE inbox ADD COLUMN from_path TEXT") {
       this.addFromPath();
+    } else if (this.sql === "ALTER TABLE inbox ADD COLUMN toward_path TEXT") {
+      this.addTowardPath();
     } else if (this.sql.startsWith("DELETE FROM login_attempts")) {
       this.db.attempts.delete(a);
       this.db.attempts.delete(b);

@@ -66,6 +66,8 @@ export function parseCli(rest: string[]) {
       revisits: { type: "string" },
       held: { type: "boolean" },
       changed: { type: "boolean" },
+      check: { type: "boolean" },
+      run: { type: "boolean" },
       port: { type: "string" },
       host: { type: "string" },
       help: { type: "boolean", short: "h" },

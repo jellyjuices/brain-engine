@@ -39,3 +39,9 @@ it("an inbox add without a from path omits the key", async () => {
   await flush();
   expect("from" in sentBodies()[0]).toBe(false);
 });
+
+it("a queued inbox add sends the goal it is toward", async () => {
+  await queueInbox("Buy shoes", undefined, [], undefined, undefined, "goals/run.md");
+  await flush();
+  expect(sentBodies()[0].toward).toBe("goals/run.md");
+});

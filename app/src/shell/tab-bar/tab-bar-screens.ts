@@ -17,7 +17,6 @@ export const TAB_BAR_RULES: Record<ScreenName, TabBarRule> = {
   care: "show",
   note: "hide-when-editing",
   add: "hide",
-  "goal-todos": "hide",
   intake: "hide",
   build: "hide",
   resource: "hide",

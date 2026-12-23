@@ -56,6 +56,7 @@ export interface KeepRequest {
   keep: string[];
   into: Record<string, string>;
   new?: Record<string, NewSubject>;
+  toward?: Record<string, string>;
 }
 
 export interface KeepResponse {

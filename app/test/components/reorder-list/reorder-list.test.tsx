@@ -12,12 +12,16 @@ const goals = [
   { path: "goals/read-more.md", title: "Read more" },
 ];
 
-function draw(onReorder = vi.fn()) {
-  render(
-    <ReorderList items={goals} keyOf={(g) => g.path} labelOf={(g) => g.title} onReorder={onReorder}>
+function listOf(items: typeof goals, onReorder = vi.fn()) {
+  return (
+    <ReorderList items={items} keyOf={(g) => g.path} labelOf={(g) => g.title} onReorder={onReorder}>
       {(g) => <p>{g.title}</p>}
-    </ReorderList>,
+    </ReorderList>
   );
+}
+
+function draw(onReorder = vi.fn()) {
+  render(listOf(goals, onReorder));
   return onReorder;
 }
 
@@ -43,6 +47,16 @@ describe("ReorderList", () => {
     screen.getByRole("button", { name: copy.common.move("Run far") }).focus();
     await user.keyboard("{ArrowUp}");
     expect([shown(), onReorder.mock.calls]).toEqual([["Run far", "Sleep well", "Read more"], []]);
+  });
+
+  it("shows the old order again when a saved move is taken back", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(listOf(goals));
+    screen.getByRole("button", { name: copy.common.move("Run far") }).focus();
+    await user.keyboard("{ArrowDown}");
+    rerender(listOf([goals[1]!, goals[0]!, goals[2]!]));
+    rerender(listOf(goals));
+    expect(shown()).toEqual(["Run far", "Sleep well", "Read more"]);
   });
 
   it("one item has no handle", () => {

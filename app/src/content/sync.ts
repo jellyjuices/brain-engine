@@ -12,6 +12,7 @@ export const sync = {
   kindWordOther: "Change",
   kindWord: {
     inbox: "Add",
+    "goal-todo": "Add",
     done: "Done",
     move: "Move",
     drop: "Delete",

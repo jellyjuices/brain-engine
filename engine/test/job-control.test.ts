@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { controlJob, type RunCommand, scriptRunsJob } from "../src/core/job-control.ts";
-import { startService, stopService, type Run } from "../src/interface/service.ts";
+import { loadJob, startService, stopService, type Run, unloadJob } from "../src/interface/service.ts";
 
 const SCRIPT = "/home/sample/brain-jobs.sh";
 
@@ -88,6 +88,18 @@ test("the pull job is held by bootout and comes back with bootstrap", () => {
   assert.equal(loaded(), false);
   h.job(["bootstrap", "gui/501", "/agents/com.brain.pull.plist"]);
   assert.equal(loaded(), true);
+});
+
+test("a job that was stopped starts again when the script does not know its state", async () => {
+  const h = fakeHome(["serve", "tunnel"]);
+  const noState: RunCommand = (cmd, args) => (args[0] === "state" ? { ok: false, out: "" } : h.run(cmd, args));
+  const deps = { ...base, run: ((args) => controlJob(args, noState, SCRIPT)) as Run, isScripted: () => true, health: async () => true };
+  await stopService(deps);
+  assert.equal(await unloadJob("com.brain.pull", deps), false);
+  assert.deepEqual([...h.states.values()], ["off", "off", "off"]);
+  assert.equal(await loadJob("com.brain.pull", deps), true);
+  assert.deepEqual((await startService(deps)).lines, ["Device access is on."]);
+  assert.deepEqual([...h.states.values()], ["running", "running", "running"]);
 });
 
 test("a pull that runs now says so, so an update can wait for it", () => {

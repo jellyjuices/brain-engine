@@ -13,7 +13,7 @@ function brainWithRenamedShed() {
   put("things/door-paint.md", "---\ntype: Thing\ntitle: Door paint\n---\n\n# Notes\n\nFor [Tool shed](../projects/garden-shed.md#notes).\n");
   put("people/alex-sample.md", "---\ntype: Person\ntitle: Alex Sample\n---\n\n# Notes\n\nHelps with [the shed](../projects/garden-shed.md).\n");
   put("goals/run-far.md", "---\ntype: Goal\ntitle: Run a long way\nareas: [fitness]\n---\n\n# Targets\n");
-  put("goals/warm-up.md", "---\ntype: Goal\ntitle: Warm up\nparent: run-far\nareas: [fitness]\n---\n\n# Targets\n");
+  put("goals/warm-up.md", "---\ntype: Goal\ntitle: Warm up\nareas: [fitness]\n---\n\n# Targets\n\n# Related\n\n- [Run a long way](run-far.md)\n");
   put("journal/2026-11-14-quiet-day.md", "---\ntype: Journal\ntitle: Shed day\ndate: 2026-11-14\n---\n\nQuiet.\n");
   return root;
 }
@@ -37,7 +37,7 @@ test("a dry run changes no file", () => {
   assert.deepEqual([result.wrote, existsSync(join(root, "projects/garden-shed.md"))], [false, true]);
 });
 
-test("write moves the files and fixes every link and parent to them", () => {
+test("write moves the files and fixes every link to them", () => {
   const root = brainWithRenamedShed();
   fixFileNames(root, true);
   assert.deepEqual(
@@ -46,7 +46,7 @@ test("write moves the files and fixes every link and parent to them", () => {
       read(root, "projects/tool-shed.md").includes("[the paint](../things/door-paint.md#colour)"),
       read(root, "things/door-paint.md").includes("[Tool shed](../projects/tool-shed.md#notes)"),
       read(root, "people/alex-sample.md").includes("[the shed](../projects/tool-shed.md)"),
-      read(root, "goals/warm-up.md").includes("parent: run-a-long-way"),
+      read(root, "goals/warm-up.md").includes("[Run a long way](run-a-long-way.md)"),
     ],
     [false, true, true, true, true],
   );

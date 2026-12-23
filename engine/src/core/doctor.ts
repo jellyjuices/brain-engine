@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { brainHome, configDir, configValue } from "./home.ts";
+import { brainHome, configDir, configValue, webEnvPath } from "./home.ts";
 import { controlJob } from "./job-control.ts";
 import { helperConfig } from "../helper/config.ts";
 import { readRelayConfig, relayEnvPath } from "../capture/pull.ts";
@@ -130,7 +130,6 @@ function readKeys(path: string): Record<string, string> | null {
   return values;
 }
 
-const webEnvPath = () => process.env.BRAIN_WEB_ENV || join(configDir(), "web.env");
 const uid = () => process.getuid?.() ?? 0;
 
 function folderPath(): string | undefined {

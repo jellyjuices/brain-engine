@@ -15,7 +15,7 @@ export interface Trigger {
 
 export interface Suggestion {
   key: string;
-  kind: "subject" | "date" | "tag";
+  kind: "subject" | "date" | "tag" | "goal";
   type?: string;
   title: string;
   sub?: string;

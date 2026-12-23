@@ -1,4 +1,5 @@
 import type { OutboxItem } from "./outbox.ts";
+import { pendingGoalText } from "./pending-goal-text.ts";
 import { copy } from "@/content/index.ts";
 
 const CHANGE_WORD = {
@@ -7,6 +8,8 @@ const CHANGE_WORD = {
   drop: copy.toast.changeDropped,
   edit: copy.toast.changeEdited,
 };
+
+const ADD_KINDS: ReadonlySet<string> = new Set(["inbox", "goal-todo"]);
 
 function isChange(kind: string): kind is keyof typeof CHANGE_WORD {
   return kind in CHANGE_WORD;
@@ -20,7 +23,9 @@ export function pendingText(item: OutboxItem): string {
     ref?: string;
     question?: string;
   };
-  if (item.kind === "inbox") return p.text?.trim() || copy.toast.emptyAdd;
+  const goalText = pendingGoalText(item);
+  if (goalText) return goalText;
+  if (ADD_KINDS.has(item.kind)) return p.text?.trim() || copy.toast.emptyAdd;
   if (item.kind === "journal") return p.title?.trim() || p.text?.trim() || copy.toast.emptyAdd;
   if (item.kind === "voice") return copy.voice.kept;
   if (item.kind === "voice-audio") return copy.voice.kept;

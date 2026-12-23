@@ -3,9 +3,10 @@
 # Event is one dated visit, appointment or meeting. It shows in Today on its `date` until its status is done.
 # Note covers meetings, references and small ideas. Tag it to say which.
 # Project is work with an end. `finished` marks it done. An older project with `stable` counts as active.
-# Goal is a big aim, with targets and wins. A goal with `parent` is a subgoal, one level deep only.
+# Goal is a big aim, with targets and wins. It needs a title only.
+# A `paused` goal needs `back`, the date it comes back. It is active again on that date. A `done` or `archived` goal has `stopped`, the date it stopped.
 # Decision is one big choice, with rants, buckets, options and what was decided.
-# `areas` lists 1 or more area slugs, like [health, money]. Goal and Decision need it. The old single `area` still reads.
+# `areas` lists area slugs, like [health, money]. A Decision needs 1 or more. A Goal can have none. The old single `area` still reads.
 # Journal is one journal entry, kept whole. `sorted: false` while it waits, then the date it was sorted.
 # "inbox" means the note stays in inbox/ until someone changes its type.
 types:
@@ -27,7 +28,7 @@ types:
 # Fields that only some values are allowed for.
 status: [draft, stable, deprecated]
 event_status: [upcoming, done, cancelled]
-goal_status: [active, later, done]
+goal_status: [active, paused, done, archived]
 project_status: [active, finished, stable, draft, deprecated]
 # The colours an area can take, in the order a new area gets them. Each is a name in the design system.
 area_colors: [health, rest-and-fun, home, money, fitness, personal-projects, client-work, career, business-admin, life-admin, relationships, love-life, sense-of-self]
@@ -39,6 +40,6 @@ thread_status: [open, talked, parked, closed]
 privacy: [full, headline, skip]
 lenses: [now, day, people, values, wellbeing, story, identity, mindset, future, profile]
 
-# A filed note (anywhere but inbox/) must have these fields.
+# A filed note (anywhere but inbox/) must have these fields. A Goal needs no description.
 filed_required: [title, description]
 description_max: 150

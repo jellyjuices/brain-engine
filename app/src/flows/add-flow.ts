@@ -17,6 +17,7 @@ export interface TodoAdd {
   home: Suggestion | null;
   priority?: Priority;
   from?: string;
+  toward?: string;
 }
 
 export async function addTodo(add: TodoAdd): Promise<boolean> {
@@ -41,5 +42,6 @@ export async function addTodo(add: TodoAdd): Promise<boolean> {
       ],
     };
   }
-  return saveFlow(() => queueInbox(add.text, into, tags, add.priority, add.from), done);
+  const goal: [toward?: string] = add.toward ? [add.toward] : [];
+  return saveFlow(() => queueInbox(add.text, into, tags, add.priority, add.from, ...goal), done);
 }

@@ -8,7 +8,7 @@ import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { resetGroups } from "@/lib/sync/groups.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { copy } from "@/content/index.ts";
-import { unlockTestVault } from "../../helpers.ts";
+import { note, unlockTestVault } from "../../helpers.ts";
 import {
   answerGroup,
   groupsServer,
@@ -24,6 +24,10 @@ const TODO = "Call the bank about the mortgage";
 const Q1 = "Should I refinance?";
 const Q2 = "Is insurance tax-deductible?";
 const NOTE = "I feel tired of the boxes";
+const CABIN = note("goals/build-a-cabin.md", "# Targets\n", {
+  type: "Goal",
+  title: "Build a cabin",
+});
 
 function openQuestionsGroup() {
   const group = answerGroup({
@@ -36,7 +40,8 @@ function openQuestionsGroup() {
         subject: "Money",
         check: false,
         from: "Money worries.",
-        goal: "Build a cabin",
+        toward: CABIN.path,
+        goal: CABIN.title,
       },
       { id: "q1a2b3c4", kind: "question", text: Q1, check: false, from: "Money worries." },
       { id: "q2b3c4d5", kind: "question", text: Q2, check: false, from: "Money worries." },
@@ -64,7 +69,7 @@ beforeEach(async () => {
   resetGroups();
   clearToasts();
   await clearStore();
-  await putNotes([journal(), sam, park, money, home]);
+  await putNotes([journal(), sam, park, money, home, CABIN]);
   groupsServer({ helper: "on", groups: [openQuestionsGroup()] });
 });
 

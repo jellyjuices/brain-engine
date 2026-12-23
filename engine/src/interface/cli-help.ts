@@ -12,7 +12,10 @@ ${pc.bold("Upkeep")}
   brain kill                    turn device access off, until the next brain serve
   brain pull                    fetch captures from the device relay into inbox/   [--json]
   brain migrate <name>          show what a one-time change to the notes would do   [--write to apply]
+  brain migrate --all           the same for the changes that an update makes to the notes   [--write to apply]
   brain swiftbar                print the menu bar icon and inbox count (used by the SwiftBar plugin)
+  brain update                  install the latest release, then restart the server and put the new app online   [--json]
+  brain update --check          look once for a new release (the daily job runs it)   [--json]
   brain doctor                  list each part of the setup as set, not set or broken, with the fix
 
 ${pc.bold("Intake")}

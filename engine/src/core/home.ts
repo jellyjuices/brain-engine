@@ -19,6 +19,8 @@ export function configDir(): string {
   return inBrain && existsSync(inBrain) ? inBrain : oldConfigDir();
 }
 
+export const webEnvPath = () => process.env.BRAIN_WEB_ENV || join(configDir(), "web.env");
+
 export function configValue(key: string): string | undefined {
   return envFileValue(join(configDir(), "env"), key) ?? envFileValue(pointerFile(), key);
 }

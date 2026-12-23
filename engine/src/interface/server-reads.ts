@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { engineVersion } from "../core/engine.ts";
 import { buildCard, cardScope, matchSubject } from "../reports/card.ts";
 import { cardHistory } from "../reports/card-parts.ts";
 import { buildChanges } from "../../shared/ask/changes.ts";
@@ -23,8 +21,7 @@ import { OWNER_BY, ownerWriters } from "../core/owner.ts";
 import { voiceReady } from "../voice/transcribe.ts";
 
 export function health(root: string) {
-  const pkg = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "package.json"), "utf8")) as { version: string };
-  return { ok: true, version: pkg.version, note_count: notePaths(root).length, voice: voiceReady() };
+  return { ok: true, version: engineVersion(), note_count: notePaths(root).length, voice: voiceReady() };
 }
 
 export function notesSince(c: Ctx): NotesSinceResponse {

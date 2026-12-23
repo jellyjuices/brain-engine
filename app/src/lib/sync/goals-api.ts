@@ -1,11 +1,13 @@
-import type { GoalSummary, GoalView } from "@shared/todos/index.ts";
-import { type GoalChip, goalSummariesOf, isGoalView } from "@/lib/notes/goals.ts";
+import type { GoalLists, GoalView } from "@shared/todos/index.ts";
+import { type GoalChip, isGoalLists, isGoalView } from "@/lib/notes/goals.ts";
 import { getMeta, setMeta } from "@/lib/storage/store.ts";
 import { META } from "@/lib/storage/keys.ts";
 import { api } from "./api.ts";
+import { beginGoalFetch, endGoalFetch } from "./goal-edits.ts";
+import { listEdits } from "./goal-list-edits.ts";
 import { failed, type Loaded } from "./loaded.ts";
 
-function goalUrl(path: string) {
+export function goalUrl(path: string) {
   return `/api/goals/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
 
@@ -28,9 +30,13 @@ async function keep<T>(key: string, data: T): Promise<Loaded<T>> {
 
 export async function fetchGoal(path: string): Promise<Loaded<GoalView>> {
   const key = META.goal + path;
+  const began = beginGoalFetch();
   const res = await api(goalUrl(path));
   if (!res.ok) return keptOr(key, res, isGoalView);
-  return isGoalView(res.data) ? keep(key, res.data) : { kind: "error" };
+  if (!isGoalView(res.data)) return { kind: "error" };
+  const kept = await keep(key, res.data);
+  endGoalFetch(began);
+  return kept;
 }
 
 export async function fetchNoteGoals(path: string): Promise<Loaded<GoalChip[]>> {
@@ -41,13 +47,12 @@ export async function fetchNoteGoals(path: string): Promise<Loaded<GoalChip[]>> 
     : { kind: "error" };
 }
 
-function isSummaries(data: unknown): data is GoalSummary[] {
-  return Array.isArray(data) && goalSummariesOf({ goals: data })?.length === data.length;
-}
-
-export async function fetchGoals(): Promise<Loaded<GoalSummary[]>> {
+export async function fetchGoals(): Promise<Loaded<GoalLists>> {
+  const began = listEdits.begin();
   const res = await api("/api/goals");
-  if (!res.ok) return keptOr(META.goals, res, isSummaries);
-  const goals = goalSummariesOf(res.data);
-  return goals ? keep(META.goals, goals) : { kind: "error" };
+  if (!res.ok) return keptOr(META.goals, res, isGoalLists);
+  if (!isGoalLists(res.data)) return { kind: "error" };
+  const kept = await keep(META.goals, res.data);
+  listEdits.end(began);
+  return kept;
 }
