@@ -2053,6 +2053,39 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["engine/src/update/notes-history.ts"]
+    },
+    {
+      "id": 173,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "plugins",
+      "decision": "Setup makes the calendar token and sets the Worker secret when the owner says yes. A stale Worker token is replaced only when web.env has none. A secret that cannot be set does not stop setup.",
+      "why": "The owner copies no secret by hand, and the calendar is optional.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["ops/scripts/setup-calendar.sh", "ops/scripts/worker-secrets.sh"]
+    },
+    {
+      "id": 174,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "updates",
+      "decision": "An update sends the app to the devices only when web.env has D1_ID, not when web.env exists.",
+      "why": "A yes to the calendar makes a web.env with only CAL_TOKEN. The next update would fail at the app step.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/update/deploy-app.ts"]
+    },
+    {
+      "id": 175,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "intake",
+      "decision": "brain intake status lists the open questions of the subjects in this session, and brain intake save --revisits with a q- id closes one. The helper asks one back in a session at most.",
+      "why": "One flag names the line an answer goes back to, for an old answer and for an open question.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/intake/open-questions.ts", "starter/.claude/skills/intake/SKILL.md"]
     }
   ]
 }

@@ -31,7 +31,10 @@ Screens for step N10 in [intake-tracks.md](../roadmap/intake-tracks.md). The own
 
 ## C1 Intake asks back
 
-Step N11, not N10. The sheet then gets a first choice, "Answer in intake".
+- `brain intake status --json` lists `openQuestions`: the open lines of the subjects that this session talks about, each with a `q-` id. An archived note, an inbox note and a line marked `· hard` stay out.
+- `brain intake save <lens> "line" --revisits <q- id>` saves the answer and closes the question. One undo opens it again. When the line changed or is gone, the save changes nothing and says so.
+- The helper asks one question back in a session at most. The intake skill holds that rule.
+- Step N11, not built: the sheet gets a first choice, "Answer in intake".
 
 ## Words
 

@@ -21,12 +21,12 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 | [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M4, M5               | M4 waits on K                                                                                      |
 | [W: No domain](roadmap/no-domain.md)         | A new owner reaches the brain with one Cloudflare account and pairs each device with a QR, desktop and menu bar too             | W1, W4 to W6, W8 to W12 | W1 waits on H. The pairing check stays off until W8. W5, W8, W11, W12 need mocks                |
 | [UP: Updates](roadmap/update.md)             | A new version reaches every owner with one tap in Settings, and the daily check costs almost nothing                            | UP6, UP7             | UP6 waits on W4, UP7 on R                                                                          |
-| [Y: Plugins](roadmap/plugins.md)             | One plugin interface anyone can build on. The calendar and Hex come first, each with a switch and setup in Settings             | Y3 to Y6             | Y4d and Y4e are on `main`. Y3 needs a mock. Y6 ready                                               |
+| [Y: Plugins](roadmap/plugins.md)             | One plugin interface anyone can build on. The calendar and Hex come first, each with a switch and setup in Settings             | Y3, Y5               | Y3 needs a mock. Y5 comes after it                                                                 |
 
 ## Next, in order
 
-1. Running now on Opus and Sonnet (owner, 2026-12-23, this cycle): P5 (an Opus agent uses a live copy of the app from start to finish, fixes what looks strange and shows before and after), E26, E28, E29, Y6, N11.
-2. Next: P23, E27.
+1. Running now on Opus and Sonnet (owner, 2026-12-23, this cycle): P5 (an Opus agent uses a live copy of the app from start to finish, fixes what looks strange and shows before and after), E26, E28, E29.
+2. Next, after P5 because they share its files: P23, E27, N11.
 3. The Y3, U2, N6b and N8 mocks, with `design-mock`. H (Workers VPC check) unblocks W1.
 4. After that: E16 (never-subject words) and E19 (settings out of `me/`). X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. Then V2.
 
