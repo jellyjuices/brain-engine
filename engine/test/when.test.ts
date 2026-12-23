@@ -10,9 +10,17 @@ test("a date that is not on the calendar is not a day", () => {
   assert.deepEqual(splitPrefix("2026-02-31: nope", NOW), { text: "2026-02-31: nope" });
 });
 
-test("a word that starts like a weekday is that weekday", () => {
-  assert.deepEqual(splitPrefix("satisfaction: send the form", NOW), {
-    when: { kind: "date", due: "2026-11-07" },
-    text: "send the form",
-  });
+test("a word that only starts like a weekday is not a day", () => {
+  const lines = ["Wedding: book the hall", "Money: pay the rent", "Friend: call back", "Satisfaction: send the form"];
+  assert.deepEqual(lines.map((line) => splitPrefix(line, NOW)), lines.map((text) => ({ text })));
+});
+
+test("a weekday reads the same in full and in short", () => {
+  const words = ["sat", "saturday", "tue", "tues", "tuesday", "wed", "weds", "wednesday", "thu", "thurs", "thursday"];
+  assert.deepEqual(words.map((word) => parseWhen(word, NOW).due), [
+    "2026-11-07", "2026-11-07",
+    "2026-11-10", "2026-11-10", "2026-11-10",
+    "2026-11-11", "2026-11-11", "2026-11-11",
+    "2026-11-12", "2026-11-12", "2026-11-12",
+  ]);
 });
