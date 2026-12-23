@@ -1,3 +1,4 @@
+import { escapeRegex } from "../../shared/regex/index.ts";
 import { wordKey, neverSubjects } from "../intake/never-subjects.ts";
 import { COMMON, FIRST_NAMES, PLACE_WORDS, STOP } from "./name-words.ts";
 
@@ -26,7 +27,6 @@ export function nameWords(root: string, bodies: string[]): NameWords {
   return { lower, never: neverSubjects(root) };
 }
 
-const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const isStop = (word: string) => STOP.has(word.toLowerCase());
 const POSSESSIVE = /['’]s$/;
 
@@ -79,13 +79,13 @@ function says(text: string, pattern: string, name: string): boolean {
 }
 
 export function hasTie(name: string, text: string): boolean {
-  const n = `(${reEsc(name)})${WORD_END}`;
+  const n = `(${escapeRegex(name)})${WORD_END}`;
   const tie = `my (?:[\\p{L}\\p{M}\\p{N}_-]+ ){0,2}(?:${TIES})`;
   return says(text, `${WORD_START}${tie},? ${n}`, name) || says(text, `${WORD_START}${n}(?:,| is| was) ${tie}${WORD_END}`, name);
 }
 
 function hasCue(name: string, text: string): boolean {
-  const n = `(${reEsc(name)})${WORD_END}`;
+  const n = `(${escapeRegex(name)})${WORD_END}`;
   return says(text, `${WORD_START}(?:${CUE_BEFORE}) ${n}`, name) || says(text, `${WORD_START}${n} (?:${CUE_AFTER})${WORD_END}`, name);
 }
 

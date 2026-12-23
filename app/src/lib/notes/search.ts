@@ -1,3 +1,4 @@
+import { linkWords } from "@shared/links/index.ts";
 import { isArchived, type StoredNote } from "./model.ts";
 
 export interface LocalHit {
@@ -17,7 +18,7 @@ function words(q: string) {
 }
 
 export function plainText(t: string) {
-  return t.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\s+/g, " ");
+  return linkWords(t).replace(/\s+/g, " ");
 }
 
 function snippetOf(body: string, terms: string[]): string {

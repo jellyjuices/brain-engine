@@ -1,4 +1,5 @@
 import { posix } from "node:path";
+import { escapeRegex } from "../../shared/regex/index.ts";
 import { DIRS, folderOf, type Note, titleOf, typeOf } from "../core/notes.ts";
 import { loadAll } from "../core/files.ts";
 import { SUBJECT_TYPES } from "./card.ts";
@@ -10,8 +11,6 @@ const NOTES_NEEDED_WITH_TIE = 2;
 const MENTION_TYPES = ["Person", "Group", "Place", "Thing", "Topic", "Project"];
 const filed = (n: Note) => folderOf(n) !== "inbox" && folderOf(n) !== DIRS.archive && folderOf(n) !== "journal";
 
-const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 export function unlinkedMentions(notes: Note[]): [string, string][] {
   const subjects = notes.filter((n) => filed(n) && MENTION_TYPES.includes(typeOf(n) ?? "") && titleOf(n).trim().length >= 3);
   const out: [string, string][] = [];
@@ -20,7 +19,7 @@ export function unlinkedMentions(notes: Note[]): [string, string][] {
     for (const note of subjects) {
       if (note.path === n.path || n.links.includes(note.path)) continue;
       const title = titleOf(note).trim();
-      if (new RegExp(`(?<![\\p{L}\\p{N}])${reEsc(title)}(?![\\p{L}\\p{N}])`, "u").test(text)) out.push([n.path, `${posix.basename(n.path)} mentions ${title}, not linked.`]);
+      if (new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegex(title)}(?![\\p{L}\\p{N}])`, "u").test(text)) out.push([n.path, `${posix.basename(n.path)} mentions ${title}, not linked.`]);
     }
   }
   return out.slice(0, MAX_WARN_LINES);

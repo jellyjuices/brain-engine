@@ -24,6 +24,9 @@ export function resolveLink(from: string, target: string): string | null {
 }
 
 const LINK_RE = /\[[^\]]*\]\(([^)\s]+)\)/g;
+const LINK_WORDS = /\[([^\]]*)\]\([^)]*\)/g;
+
+export const linkWords = (text: string): string => text.replace(LINK_WORDS, "$1");
 
 export function extractLinks(path: string, body: string): string[] {
   const out: string[] = [];

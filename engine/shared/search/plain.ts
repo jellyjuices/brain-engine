@@ -1,7 +1,7 @@
 import { parseToken, SEP } from "../line/index.ts";
+import { linkWords } from "../links/index.ts";
 
 const IMAGE = /!\[([^\]]*)\]\([^)]*\)/g;
-const LINK = /\[([^\]]*)\]\([^)]*\)/g;
 const WIKI = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
 const MARKER = /^\s*(?:#{1,6}\s+|>\s*|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+)/;
 const EMPHASIS = /(\*\*|__|\*|`|~~)/g;
@@ -18,10 +18,7 @@ function dropTokens(line: string): string {
 }
 
 export function plainLine(line: string): string {
-  return dropTokens(line)
-    .replace(MARKER, "")
-    .replace(IMAGE, "$1")
-    .replace(LINK, "$1")
+  return linkWords(dropTokens(line).replace(MARKER, "").replace(IMAGE, "$1"))
     .replace(WIKI, (_, target: string, label?: string) => label ?? target)
     .replace(EMPHASIS, "")
     .split(SEP)
