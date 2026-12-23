@@ -52,7 +52,9 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - To-do line: `TodoRow`. For a `TodoRef` from `makeTodo()`: `TodoRefRow`.
 - A filed fact or feeling line on a note page: `FiledLineRow`, with a Delete row action. It calls `deleteFiledLine()` in `flows/line-flow.ts`.
 - When a to-do is due: `WhenChip`. Build its label with `whenLabel()` from `lib/notes/when-label.ts`.
-- Goals: `GoalStepRow` (a target or step with its tick box), `GoalProgress` (big percent and bar), `SubgoalLink` (a subgoal inside a Goals card), `SubgoalCard` (a small subgoal card on a goal page), `GoalTodos` (pick to-dos for a goal).
+- Goals: `GoalProgress` (big percent and bar), `SubgoalLink` (a subgoal inside a Goals card), `GoalTodos` (pick to-dos for a goal). GO18 deletes them, with `GoalStepRow` and `SubgoalCard`: never use them on a new screen.
+- Add or change a target of a goal, with its rows: `targetSheet()` through `editTarget()` in `flows/target-flow.ts`.
+- Ask for one line of text in a sheet (a new to-do, a new goal): `oneFieldSheet()`. Ask before typed words are lost: `leaveUnsaved()`.
 - Goal ideas the helper kept: one `Banner` on Goals, "See" opens `goalIdeasSheet()` (rows, then Make a goal or Decline in the same sheet) through `seeGoalIdeas()` in `flows/goal-ideas-flow.ts`. Make a goal opens `/build/goal?idea=&text=`.
 - Nothing to show: `EmptyState`.
 - 9-8-8: `CareScreen` at `/care`. An intake or journal save goes there through `saveWithCare` in `flows/care-flow.ts`. Never draw a second care screen. Its call and text buttons are `CarePanel`, which the check screen also shows for a care answer. Settings turns it off per device: check `careOn()` from `lib/platform/care.ts` before any 9-8-8 line.

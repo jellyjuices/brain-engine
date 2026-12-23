@@ -5,6 +5,7 @@ import { startLanding } from "./landing.ts";
 import { changed, onOutboxChange, run, type Row } from "./outbox-db.ts";
 import { markRefused } from "./outbox-refused.ts";
 import { showCareFrom } from "@/lib/platform/care.ts";
+import { rememberGoalEdit } from "./goal-edits.ts";
 import { rememberLanded } from "./landed-paths.ts";
 import { rememberUndoId } from "./undo-ids.ts";
 
@@ -153,6 +154,7 @@ async function doFlush(): Promise<FlushResult> {
       rememberLanded(item.id, res.data);
       showCareFrom(res.data);
       startLanding(item, res.data);
+      rememberGoalEdit(item);
       await remove(item.id);
       result.sent.push(item.id);
     } else if (!res.offline && isPermanent(res.status)) {

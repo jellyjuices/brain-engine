@@ -3,6 +3,7 @@ import { type GoalChip, goalSummariesOf, isGoalView } from "@/lib/notes/goals.ts
 import { getMeta, setMeta } from "@/lib/storage/store.ts";
 import { META } from "@/lib/storage/keys.ts";
 import { api } from "./api.ts";
+import { beginGoalFetch, endGoalFetch } from "./goal-edits.ts";
 import { failed, type Loaded } from "./loaded.ts";
 
 function goalUrl(path: string) {
@@ -28,9 +29,13 @@ async function keep<T>(key: string, data: T): Promise<Loaded<T>> {
 
 export async function fetchGoal(path: string): Promise<Loaded<GoalView>> {
   const key = META.goal + path;
+  const began = beginGoalFetch();
   const res = await api(goalUrl(path));
   if (!res.ok) return keptOr(key, res, isGoalView);
-  return isGoalView(res.data) ? keep(key, res.data) : { kind: "error" };
+  if (!isGoalView(res.data)) return { kind: "error" };
+  const kept = await keep(key, res.data);
+  endGoalFetch(began);
+  return kept;
 }
 
 export async function fetchNoteGoals(path: string): Promise<Loaded<GoalChip[]>> {
