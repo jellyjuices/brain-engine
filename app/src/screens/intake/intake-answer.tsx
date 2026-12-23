@@ -7,12 +7,14 @@ import { copy } from "@/content/index.ts";
 export function IntakeAnswer({
   answer,
   doing,
+  nextBusyLabel = copy.intake.shortening,
   onChange,
   onLater,
   onNext,
 }: {
   answer: string;
   doing: "later" | "next" | null;
+  nextBusyLabel?: string;
   onChange: (answer: string) => void;
   onLater: () => void;
   onNext: () => void;
@@ -41,7 +43,7 @@ export function IntakeAnswer({
             disabled={!answer.trim() || doing !== null}
             onClick={onNext}
           >
-            {doing === "next" ? copy.intake.shortening : copy.intake.next}
+            {doing === "next" ? nextBusyLabel : copy.intake.next}
           </Button>
         </SheetActions>
       </div>

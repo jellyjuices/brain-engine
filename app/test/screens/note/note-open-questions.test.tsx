@@ -1,9 +1,10 @@
 import "fake-indexeddb/auto";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { clearToasts } from "@/components/toast/toast-store.ts";
 import { Toasts } from "@/components/toast/toasts.tsx";
+import { startRouter, stopRouter } from "@/lib/platform/router.ts";
 import { clearStore, getNote, putNotes } from "@/lib/storage/store.ts";
 import { resetChanges } from "@/lib/sync/changes.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
@@ -107,6 +108,25 @@ describe("Open questions on a note page", () => {
     expect(body).not.toContain(OPEN1);
     expect(body).toContain(OPEN2);
     expect(body).toContain(DONE);
+  });
+
+  it("Answer in intake is the first choice and opens intake with that question", async () => {
+    serve(false);
+    stopRouter();
+    startRouter();
+    onTestFinished(stopRouter);
+    const user = draw();
+    await user.click(await screen.findByText("Should I see a sleep doctor?"));
+    const dialog = await screen.findByRole("dialog");
+    const choices = within(dialog).getAllByRole("listitem");
+    expect(choices[0]).toHaveTextContent(copy.line.answerInIntake);
+    expect(dialog).toHaveTextContent(copy.line.markDone);
+    expect(dialog).toHaveTextContent(copy.line.deleteQuestion);
+    await user.click(within(dialog).getByRole("button", { name: copy.line.answerInIntake }));
+    await waitFor(() => expect(location.pathname).toBe("/intake"));
+    const params = new URLSearchParams(location.search);
+    expect([params.get("about"), params.get("line")]).toEqual([PATH, OPEN1]);
+    expect(await bodyNow()).toBe(BODY);
   });
 
   it("Delete posts to delete-line and removes the line", async () => {
