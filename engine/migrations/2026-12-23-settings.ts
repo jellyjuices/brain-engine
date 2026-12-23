@@ -7,6 +7,12 @@ import { sayResult } from "./report.ts";
 
 const IGNORE = ".gitignore";
 const KEEP_IN_GIT = `!${SETTINGS_PATH}`;
+const AGENT_FILES = [
+  ".claude/rules/lenses.md",
+  ".claude/skills/intake/SKILL.md",
+  ".claude/skills/intake/stages.md",
+  ".claude/skills/intake/stages-work.md",
+];
 
 export interface SettingsChange {
   path: string;
@@ -38,13 +44,13 @@ function settingsEdit(root: string): Edit | SettingsChange | undefined {
   if (!existsSync(old)) return;
   const both = existsSync(join(root, SETTINGS_PATH));
   try {
-    const meta = both ? readSettings(root) : readOldSettings(root);
+    const meta = { ...readOldSettings(root), ...(both && readSettings(root)) };
     return {
       path: OLD_SETTINGS_PATH,
-      what: both ? `goes, because ${SETTINGS_PATH} takes its place` : `moves to ${SETTINGS_PATH}`,
+      what: both ? `goes, and ${SETTINGS_PATH} gets what it did not have` : `moves to ${SETTINGS_PATH}`,
       paths: [SETTINGS_PATH, OLD_SETTINGS_PATH],
       apply: () => {
-        if (!both) writeSettings(root, meta);
+        writeSettings(root, meta);
         unlinkSync(old);
       },
     };
@@ -53,8 +59,17 @@ function settingsEdit(root: string): Edit | SettingsChange | undefined {
   }
 }
 
+function guideEdits(root: string): Edit[] {
+  return AGENT_FILES.flatMap((path) => {
+    const full = join(root, path);
+    const text = existsSync(full) ? readFileSync(full, "utf8") : "";
+    if (!text.includes(OLD_SETTINGS_PATH)) return [];
+    return { path, what: `names ${SETTINGS_PATH}`, paths: [path], apply: () => writeAtomic(full, text.replaceAll(OLD_SETTINGS_PATH, SETTINGS_PATH)) };
+  });
+}
+
 export function migrateSettings(root: string, opts: { write?: boolean } = {}): SettingsResult {
-  const found = [ignoreEdit(root), settingsEdit(root)].filter((x): x is Edit | SettingsChange => !!x);
+  const found = [ignoreEdit(root), settingsEdit(root), ...guideEdits(root)].filter((x): x is Edit | SettingsChange => !!x);
   const edits = found.filter((x): x is Edit => "apply" in x);
   const changes = edits.map(({ path, what }) => ({ path, what }));
   const kept = found.filter((x) => !("apply" in x));

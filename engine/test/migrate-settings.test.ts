@@ -66,12 +66,21 @@ test("the migration moves every key, keeps the file in git, is safe to run twice
   assert.equal(read(root, ".gitignore"), ".brain/*\n!.brain/*.md\n");
 });
 
-test("with both files, the new one wins and the old one goes", () => {
+test("with both files, the new one wins, gets what only the old one has, and the old one goes", () => {
   const root = oldBrain();
   writeNew(root, '{ "called": "Alex" }\n');
   migrateSettings(root, { write: true });
-  assert.deepEqual(readSettings(root), { called: "Alex" });
+  assert.deepEqual(readSettings(root), { ...META, called: "Alex" });
   assert.equal(has(root, OLD_SETTINGS_PATH), false);
+});
+
+test("the intake guide of an old brain names the new file, and the owner's own lines stay", () => {
+  const root = oldBrain();
+  const guide = ".claude/skills/intake/SKILL.md";
+  mkdirSync(join(root, ".claude/skills/intake"), { recursive: true });
+  writeFileSync(join(root, guide), "My own line.\nRead `me/settings.yaml` first.\n");
+  migrateSettings(root, { write: true });
+  assert.equal(read(root, guide), "My own line.\nRead `.brain/settings.json` first.\n");
 });
 
 test("a broken JSON file gives a plain error, and nothing overwrites it or the old file", () => {
