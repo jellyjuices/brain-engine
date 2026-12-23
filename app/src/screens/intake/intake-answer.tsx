@@ -1,4 +1,5 @@
 import styles from "./intake.module.css";
+import { useEffect, useRef } from "react";
 import { TextArea } from "@/components/field/text-area.tsx";
 import { Button } from "@/components/button/button.tsx";
 import { SheetActions } from "@/components/sheet/sheet-actions.tsx";
@@ -19,9 +20,20 @@ export function IntakeAnswer({
   onLater: () => void;
   onNext: () => void;
 }) {
+  const box = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    const field = box.current;
+    const end = field?.value.trimEnd().length;
+    if (!field || !end) return;
+    field.focus();
+    field.setSelectionRange(end, end);
+  }, []);
+
   return (
     <div className={styles.intakeStep}>
       <TextArea
+        ref={box}
         placeholder={copy.intake.answerPlaceholder}
         aria-label={copy.intake.answer}
         autoCapitalize="sentences"

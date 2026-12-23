@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { Toasts } from "@/components/toast/toasts.tsx";
 import { routeSnapshot } from "@/lib/platform/router.ts";
+import { readDraft } from "@/lib/storage/drafts.ts";
 import { clearStore, getNote, putNotes } from "@/lib/storage/store.ts";
 import { resetChanges } from "@/lib/sync/changes.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
@@ -134,14 +135,72 @@ describe("Answer in intake", () => {
     await waitFor(async () => expect(await bodyNow()).toBe(BODY));
   });
 
-  it("adds the answer and closes nothing when the line is gone", async () => {
+  it("keeps the box when the line goes away after words were typed, and Next adds them", async () => {
     serve("offline");
-    const user = await open("# Notes\n\n- 2026-12-01 · Slept well\n");
-    await typeAnswer(user);
+    const user = await open();
+    const box = await screen.findByLabelText(copy.intake.answer);
+    await user.type(box, "Yes, in the spring.");
+    await putNotes([note(PATH, "# Notes\n\n- 2026-12-01 · Slept well\n", { title: "Sleep" })]);
+    await user.click(screen.getByRole("button", { name: copy.intake.next }));
     await waitFor(() => expect(routeSnapshot().name).toBe("note"));
     expect(await bodyNow()).toBe(
-      "# Notes\n\n- 2026-12-01 · Slept well\n- 2026-12-13 · Yes, in the spring.\n  Ask Sam for a name.\n",
+      "# Notes\n\n- 2026-12-01 · Slept well\n- 2026-12-13 · Yes, in the spring.\n",
     );
+  });
+
+  it("shows that the question is not on the page when it closed and no words wait", async () => {
+    serve("online");
+    await open("# Notes\n\n- 2026-12-10 · done 2026-12-12 · Should I see a sleep doctor?\n");
+    expect(await screen.findByText(copy.line.noRoom)).toBeVisible();
+    expect(screen.queryByLabelText(copy.intake.answer)).toBeNull();
+    expect(screen.queryByRole("button", { name: copy.intake.next })).toBeNull();
+  });
+
+  it.each([copy.intake.later, copy.common.back])(
+    "%s keeps the words, and the question opens with the caret after the last word",
+    async (name) => {
+      serve("online");
+      const user = await open();
+      await user.type(await screen.findByLabelText(copy.intake.answer), "Not yet ");
+      await user.click(screen.getByRole("button", { name }));
+      await waitFor(() => expect(routeSnapshot().name).toBe("note"));
+      cleanup();
+      await open();
+      const box = await screen.findByLabelText<HTMLTextAreaElement>(copy.intake.answer);
+      expect(box).toHaveValue("Not yet ");
+      expect(box).toHaveFocus();
+      expect([box.selectionStart, box.selectionEnd]).toEqual([7, 7]);
+    },
+  );
+
+  it("keeps the words on this device when the app is hidden, and sends no draft", async () => {
+    serve("online");
+    const user = await open();
+    await user.type(await screen.findByLabelText(copy.intake.answer), "Half a thought");
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    fireEvent(document, new Event("visibilitychange"));
+    vi.restoreAllMocks();
+    await waitFor(async () =>
+      expect(await readDraft(`intake:${PATH}\n${OPEN}`)).toBe("Half a thought"),
+    );
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("removes the draft once saved, so the same address adds nothing more", async () => {
+    serve("online");
+    const user = await open();
+    await typeAnswer(user);
+    await waitFor(() => expect(routeSnapshot().name).toBe("note"));
+    cleanup();
+    await waitFor(async () => expect(await readDraft(`intake:${PATH}\n${OPEN}`)).toBeNull());
+    history.pushState(
+      { depth: 2 },
+      "",
+      `/intake?${new URLSearchParams({ about: PATH, line: OPEN })}`,
+    );
+    render(<IntakeScreen />);
+    expect(await screen.findByText(copy.line.noRoom)).toBeVisible();
+    expect(screen.queryByLabelText(copy.intake.answer)).toBeNull();
   });
 
   it("keeps the words and the question when the home server refuses", async () => {

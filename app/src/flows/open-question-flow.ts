@@ -54,6 +54,7 @@ export async function answerOpenQuestion(
   path: string,
   line: string,
   answer: string,
+  onSaved: () => void,
 ): Promise<void> {
   const before = await getNote(path);
   if (!before) {
@@ -73,7 +74,8 @@ export async function answerOpenQuestion(
     true,
     restore,
   );
-  if (outcome !== "saved") await restore();
+  if (outcome === "saved") onSaved();
+  else await restore();
   const leave = outcome === "saved" && routeSnapshot().key === from;
   if (outcome !== "failed" && needsCare(text) && careOn()) showCare(leave);
   else if (leave) back(noteHref(path));
