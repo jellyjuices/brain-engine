@@ -10,7 +10,7 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 | [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P5, P22, P23         | P5 runs on Opus. P22 waits on D. P23 ready                                                         |
 | [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5                   | S5 waits on F                                                                                      |
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4                   | T4 waits on C                                                                                      |
-| [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E16, E19, E23 to E29 | E23 to E25 run on Sonnet. E26 and E27 come after them. E16, E19, E28, E29 ready                    |
+| [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | E16, E19, E26 to E29 | E26, E28, E29 run on Sonnet. E27 comes after them. E16, E19 ready                                  |
 | [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I7b                  | I7b: all parts but the test waits are on `main`                                                    |
 | [Q: Ask the brain](roadmap/query.md)         | Find by words or a question; see how a subject changed and where the records differ from what the owner thinks                  | Q13                  | Every app step is on `main`. Q13 (live check) is ready: 0.157.0 is live                            |
 | [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X12                  | Waits on P                                                                                         |
@@ -25,8 +25,8 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. Running now on Opus and Sonnet (owner, 2026-12-23, this cycle): P5 (an Opus agent uses a live copy of the app from start to finish, fixes what looks strange and shows before and after), UP8, UP9, E23 to E25.
-2. Next: Y6, E28, E29, P23, E26, E27, N11.
+1. Running now on Opus and Sonnet (owner, 2026-12-23, this cycle): P5 (an Opus agent uses a live copy of the app from start to finish, fixes what looks strange and shows before and after), UP8, UP9, E26, E28, E29.
+2. Next: Y6, P23, E27, N11.
 3. The Y3, U2, N6b and N8 mocks, with `design-mock`. H (Workers VPC check) unblocks W1.
 4. After that: E16 (never-subject words) and E19 (settings out of `me/`). X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. Then V2.
 

@@ -1987,6 +1987,28 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/roadmap.md", "docs/roadmap/polish.md"]
+    },
+    {
+      "id": 167,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "engine",
+      "decision": "The engine reads a date or an @name typed inside a to-do, as the app does. Such a to-do now shows in the home server's day list, calendar feed, reports and subject card. A repeating to-do still rolls only from its due word.",
+      "why": "The app and the engine gave two answers for the same line. One reader in engine/shared/todos gives one answer.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/shared/todos/loops.ts", "engine/src/todos/todos.ts"]
+    },
+    {
+      "id": 168,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "engine",
+      "decision": "Relation lines and subject card parts are read by one module each in engine/shared. The offline card shows priority, offline relations include goals and decisions, and the home server's card leaves out to-dos from deprecated notes.",
+      "why": "Two copies had drifted apart. Each difference took the side that the current tests or the intent ask for.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/shared/relations/index.ts", "engine/shared/card/index.ts"]
     }
   ]
 }
