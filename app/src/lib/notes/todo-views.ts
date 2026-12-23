@@ -1,6 +1,6 @@
-import { inTodoView, todoOrder, type TodoView } from "@shared/todos/index.ts";
+import { inTodoView, todoOrder, type ReadLoop, type TodoView } from "@shared/todos/index.ts";
 import { isActiveGoal } from "./active-goals.ts";
-import { allLoops, todoRef, type Loop } from "./todos.ts";
+import { allLoops, todoRef } from "./todos.ts";
 import { extractLinks, longDate, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
 
@@ -13,7 +13,7 @@ export const TODO_VIEW_TABS: { id: TodoView; label: string }[] = [
   { id: "all", label: copy.todos.viewAll },
 ];
 
-export interface ViewTodo extends Loop {
+export interface ViewTodo extends ReadLoop {
   ref: string;
 }
 
@@ -24,7 +24,7 @@ export interface TodoGroup {
   items: ViewTodo[];
 }
 
-function keepsActiveGoal(notes: StoredNote[]): (todo: Loop) => boolean {
+function keepsActiveGoal(notes: StoredNote[]): (todo: ReadLoop) => boolean {
   const goals = notes.filter((n) => n.type === "Goal");
   const stopped = new Set(goals.filter((n) => !isActiveGoal(n)).map((n) => n.path));
   return (todo) => {
@@ -61,12 +61,12 @@ function linkLabel(token: string): string {
   return /\[([^\]]+)\]/.exec(token)?.[1] ?? token;
 }
 
-export function goalOf(todo: Loop): string | undefined {
+export function goalOf(todo: ReadLoop): string | undefined {
   const first = todo.toward?.[0];
   return first ? linkLabel(first) : undefined;
 }
 
-function heldBy(todo: Loop): string {
+function heldBy(todo: ReadLoop): string {
   const who = todo.with?.[0];
   return who ? linkLabel(who) : todo.noteTitle;
 }

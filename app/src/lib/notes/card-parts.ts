@@ -1,5 +1,6 @@
 import type { CardLine, CardRelation, CardSummary, CardTodo } from "./card-types.ts";
-import { loopsIn, todoRef, type Loop } from "./todos.ts";
+import { loopsIn, type ReadLoop } from "@shared/todos/index.ts";
+import { todoRef } from "./todos.ts";
 import { relationsIn, type Relation } from "@shared/relations/index.ts";
 import { shownKinWord } from "@shared/kin/index.ts";
 import {
@@ -31,7 +32,7 @@ export function cardSummary(n: StoredNote): CardSummary {
   };
 }
 
-function cardTodo({ text, path, noteTitle, due, every }: Loop): CardTodo {
+function cardTodo({ text, path, noteTitle, due, every }: ReadLoop): CardTodo {
   return { text, path, noteTitle, ...(due && { due }), ...(every && { every }) };
 }
 
@@ -45,7 +46,7 @@ function unique(todos: CardTodo[]): CardTodo[] {
   });
 }
 
-function namingLoops(x: StoredNote, subject: string): Loop[] {
+function namingLoops(x: StoredNote, subject: string): ReadLoop[] {
   if (x.path === subject || !isLive(x)) return [];
   return loopsIn(x).filter((l) => !l.done && l.subjects?.includes(subject));
 }

@@ -4,12 +4,11 @@ import { DIRS, eventDue, titleOf, today } from "../core/notes.ts";
 import { loadAll, readNote } from "../core/files.ts";
 import { decideByLoops } from "./decide-by.ts";
 import { allLoops } from "./todos.ts";
-import { todoOrder } from "../../shared/todos/index.ts";
+import { type DayGroup, groupOf, todoOrder } from "../../shared/todos/index.ts";
 
-export type Group = "overdue" | "today" | "waiting";
 export interface Item {
   n: number;
-  group: Group;
+  group: DayGroup;
   kind: "todo" | "event" | "decision";
   text: string;
   path: string;
@@ -19,14 +18,7 @@ export interface Item {
   priority?: "high" | "low";
 }
 
-const ORDER: Group[] = ["overdue", "today", "waiting"];
-
-function groupOf(due: string | undefined, outcome: string | undefined, now: string): Group | undefined {
-  if (due && due < now) return "overdue";
-  if (due === now) return "today";
-  if (outcome === "waiting") return "waiting";
-  return undefined;
-}
+const ORDER: DayGroup[] = ["overdue", "today", "waiting"];
 
 export function dayList(root: string): Item[] {
   const notes = loadAll(root);

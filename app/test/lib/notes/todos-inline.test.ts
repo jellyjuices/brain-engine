@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { loopsIn } from "@/lib/notes/todos.ts";
+import { loopsIn } from "@shared/todos/index.ts";
 import { note } from "../../helpers.ts";
 
 function first(line: string) {
