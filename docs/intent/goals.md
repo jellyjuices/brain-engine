@@ -16,7 +16,7 @@ The facts behind this file: [goals-problem-scope.md](../design/goals-problem-sco
 
 1. The why is easy to reach. It is in the owner's own words.
 2. A goal holds targets. A target has a name and as many rows as the owner wants to add, each in free text. For example "Squat" with the rows "285 lb × 8" and "300 lb × 8".
-3. When the owner reaches a row, they tick it and celebrate. The row goes to the history. The owner can add more rows at any time.
+3. When the owner reaches a row, they tick it. A toast shows a check in the colours of the goal, with Undo. No full screen opens. The row goes to the history. The owner can add more rows at any time.
 4. In free time, the owner sees a look across their goals, with quick actions that move any goal forward. They can put a quick action into their day.
 5. When the owner works on related things, the goal is there with them.
 6. A goal can start as one vague line. The owner fills it out over time.
