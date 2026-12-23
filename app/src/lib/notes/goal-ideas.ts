@@ -8,8 +8,3 @@ export function ideaSource(idea: GoalIdea): string {
     ? copy.goals.ideas.fromJournal(date)
     : copy.goals.ideas.fromNotes(date);
 }
-
-export function ideaBuildPath(idea: GoalIdea): string {
-  const query = new URLSearchParams({ idea: idea.id, text: idea.text });
-  return `/build/goal?${query}`;
-}

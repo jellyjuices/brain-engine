@@ -1,12 +1,11 @@
-import { calendarFeed } from "../../todos/calendar.ts";
 import { HttpError } from "../server-auth.ts";
 import type { Ctx } from "../server-context.ts";
-import { TextBody } from "../server-send.ts";
 import { addFile, addPerson, addSubject, doneRoute, dropRoute, editNote, editTodoRoute, inboxDrop, moveRoute, reopenRoute, setBirthday, skipRoute, stopRepeatRoute, undoRoute } from "../server-writes.ts";
-import { cardRoute, changesRoute, intakeNext, intakeSave, intakeSkip, listRoute, notesSince, oneNote, report, todayRoute } from "../server-reads.ts";
+import { cardRoute, changesRoute, intakeNext, intakeSave, intakeSkip, intakeStatusRoute, listRoute, notesSince, oneNote, report, todayRoute } from "../server-reads.ts";
 import { newAgentToken, revokeAgent } from "./agent.ts";
 import { addRoute, appAddRoute, sortRoute, unsortedRoute } from "./capture.ts";
-import { addTargetsRoute, crossOffRoute, decisionRoute, editGoalRoute, goalOrderRoute, goalRoute, goalsRoute, noteGoalsRoute } from "./goals.ts";
+import { decisionRoute, editGoalRoute, goalOrderRoute, goalRoute, goalsRoute, goalTiesRoute, noteGoalsRoute } from "./goals.ts";
+import { crossOffRoute, targetsRoute } from "./goal-targets.ts";
 import { fileNamesRoute } from "./file-names.ts";
 import { addJournal } from "./journal.ts";
 import { addNoteEntryRoute } from "./note-entry.ts";
@@ -24,8 +23,9 @@ import { groupsRoute, keepGroupRoute, queueGroupsRoute } from "./groups.ts";
 import { declineIdeaRoute, goalIdeasRoute } from "./ideas.ts";
 
 import { getLook, putLook } from "./look.ts";
-import { getPlugins, putPlugin } from "./plugins.ts";
+import { calendarRoute, getPlugins, putPlugin } from "./plugins.ts";
 import { voiceRoute, voiceStatusRoute } from "./voice.ts";
+import { checkUpdateRoute, startAppRoute, startUpdateRoute, updateRoute } from "./update.ts";
 import { readAudioRoute, saveAudioRoute } from "./journal-audio.ts";
 export type Method = "GET" | "POST" | "PUT" | "DELETE";
 export type Handler = (c: Ctx, rest: string) => unknown;
@@ -70,14 +70,15 @@ export const ROUTES: Route[] = [
   r("GET", "/api/todos", "todos", "One to-do view: today, soon, no-date, on-hold, by-goal or all.", "Use to get to-do refs.", todosRoute),
   r("GET", "/api/today", "today", "Today: overdue and due to-dos and events.", "Use to plan the day.", todayRoute),
   r("GET", "/api/notes/", "read_note", "Read one note with its backlinks and card.", "Use after find, with the note path.", oneNote, { prefix: true }),
-  r("GET", "/api/goals", "goals", "Every goal with its percent. A subgoal counts toward its parent.", "Use to see goal progress.", goalsRoute),
-  r("GET", "/api/goals/", "goal", "One goal: percent, targets, to-dos toward it, wins, subgoals and decisions.", "Use with a goal slug or path from goals.", goalRoute, { prefix: true }),
+  r("GET", "/api/goals", "goals", "goals: active goals in order, each with its next to-do. stopped: paused, done and archived goals.", "Use to see goal progress.", goalsRoute),
+  r("GET", "/api/goals/", "goal", "One goal: targets with rows, to-dos toward it, history, linked goals, people, notes and decisions.", "Use with a goal slug or path from goals.", goalRoute, { prefix: true }),
   r("GET", "/api/note-goals", "note_goals", "The goals one note links to or is linked from.", "Use to show a note's goals.", noteGoalsRoute, HIDDEN),
-  r("POST", "/api/cross-off", "cross_off", "Cross off a goal target, dated today.", "Use when the owner hits a target.", crossOffRoute, HIDDEN),
-  r("POST", "/api/targets", "add_targets", "Add targets to the end of a goal's # Targets.", "Use for a new rung on a goal's ladder.", addTargetsRoute, HIDDEN),
+  r("POST", "/api/cross-off", "cross_off", "Tick a goal target, or one of its rows, dated today.", "Use when the owner hits a target or a row.", crossOffRoute, HIDDEN),
+  r("POST", "/api/targets", "save_target", "Add, change or delete one goal target with its rows. Ticked rows stay when a target changes.", "Read the goal first.", targetsRoute, HIDDEN),
   r("POST", "/api/file-names", "fix_file_names", "Give each note the file name of its title and fix every link to it.", "Use in a clean-up. Dry run first.", fileNamesRoute),
-  r("POST", "/api/goal-order", "order_goals", "Set the order of goals that share one parent.", "Use to sort goals or subgoals.", goalOrderRoute, HIDDEN),
-  r("POST", "/api/goal-fields", "edit_goal", "Change a goal's name, about, why, when, status, life areas or notes.", "Use to edit a goal's fields.", editGoalRoute, HIDDEN),
+  r("POST", "/api/goal-order", "order_goals", "Set the order of active goals. Goals left out come after the named ones.", "Use to sort goals.", goalOrderRoute, HIDDEN),
+  r("POST", "/api/goal-ties", "link_goals", "Link two goals: related, blockedBy or blocking. none removes the link.", "Use when one goal waits on another.", goalTiesRoute, HIDDEN),
+  r("POST", "/api/goal-fields", "edit_goal", "Change a goal's name, about, why, when, status, life areas or notes.", "Use to edit, pause, finish or archive a goal. A pause needs back, a date.", editGoalRoute, HIDDEN),
   r("GET", "/api/decisions/", "decision", "One decision: status, decide-by to-do, goals and what was decided.", "Use with a decision slug or path.", decisionRoute, { prefix: true }),
   r("POST", "/api/sort", "sort", "Sort a capture or journal note into subjects. A capture is deleted; a journal stays whole.", "Use on an item from unsorted.", sortRoute),
   r("GET", "/api/unsorted", "unsorted", "How many captures and journal notes wait, and which.", "Use before you sort.", unsortedRoute),
@@ -104,7 +105,7 @@ export const ROUTES: Route[] = [
   r("GET", "/api/card", "card", "The subject card for some words.", "Use for all about one person or subject.", cardRoute, HIDDEN),
   r("GET", "/api/changes", "changes", "Every dated line about one subject, newest first, with where each came from.", "Use to see how a subject changed.", changesRoute),
   r("GET", "/api/list", "list", "List notes by type, tag, area or status.", "Use to browse.", listRoute, HIDDEN),
-  r("GET", "/api/cal.ics", "calendar", "The calendar feed.", "Use for dated items as iCalendar text.", (c) => new TextBody(calendarFeed(c.root), "text/calendar; charset=utf-8"), HIDDEN),
+  r("GET", "/api/cal.ics", "calendar", "The calendar feed.", "Use for dated items as iCalendar text.", calendarRoute, HIDDEN),
   r("GET", "/api/reports/", "report", "A report: today, weekly or area/<slug>.", "Use for a Markdown summary.", report, { prefix: true, ...HIDDEN }),
   r("POST", "/api/inbox", "inbox", "The app's add. A to-do waits in the inbox to be sorted, unless it has a date and a reference.", "Prefer add.", appAddRoute, HIDDEN),
   r("POST", "/api/people", "add_person", "Make a Person note.", "Use when someone new comes up.", addPerson, HIDDEN),
@@ -115,6 +116,7 @@ export const ROUTES: Route[] = [
   r("POST", "/api/files", "add_file", "A text file becomes a note.", "Use to keep pasted text whole.", addFile, HIDDEN),
   r("POST", "/api/birthday", "set_birthday", "Set a person's birthday.", "Use with the Person note path.", setBirthday, HIDDEN),
   r("GET", "/api/intake/next", "intake_next", "Open intake questions.", "Use to start an intake.", intakeNext),
+  r("GET", "/api/intake/status", "intake_status", "Where the intake stands: the track, each stage and the next one.", "Use before an intake to pick the next stage.", intakeStatusRoute),
   r("POST", "/api/intake/save", "intake_save", "Save an intake answer.", "Use after the owner answers.", intakeSave),
   r("POST", "/api/intake/skip", "intake_skip", "Park an intake question.", "Use when the owner passes.", intakeSkip),
   r("GET", "/api/jobs", "jobs", "Whether the home helper is on, and its jobs on file asks, newest first.", "Read before a file ask, so you skip one a job is doing.", jobsRoute),
@@ -130,6 +132,10 @@ export const ROUTES: Route[] = [
   r("GET", "/api/voice", "voice_ready", "Whether voice is set up on the home server.", "", voiceStatusRoute, HIDDEN),
   r("POST", "/api/journal/audio", "journal_audio", "Keep the recording of a spoken journal entry.", "", saveAudioRoute, { raw: true, ...HIDDEN }),
   r("GET", "/api/journal/audio", "journal_audio_read", "The recording of a spoken journal entry.", "", readAudioRoute, HIDDEN),
+  r("GET", "/api/update", "update_status", "The version, the latest release and its notes. Reads a saved file.", "", updateRoute, HIDDEN),
+  r("POST", "/api/update/check", "check_update", "Look for a new release once.", "", checkUpdateRoute, HIDDEN),
+  r("POST", "/api/update", "start_update", "Start the update to the latest version. Owner only.", "", startUpdateRoute, { owner: true, ...HIDDEN }),
+  r("POST", "/api/update/app", "start_app_update", "Put the new app on your devices again. Owner only.", "", startAppRoute, { owner: true, ...HIDDEN }),
   r("POST", "/api/helper/warm", "warm_helper", "Load the home helper's model. Owner only.", "", warmHelper, { owner: true }),
 ];
 

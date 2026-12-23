@@ -11,33 +11,45 @@ import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { AnswerRow } from "./answer-row.tsx";
 import { useDeviceFind } from "./use-device-find.ts";
 import { copy } from "@/content/index.ts";
+import { TimelineLink } from "@/components/timeline-link/timeline-link.tsx";
+import type { ReactNode } from "react";
+import { readQuestion } from "@shared/ask/question.ts";
 
 export interface FindResultsProps {
   q: string;
   notes: StoredNote[];
   remote: RemoteSearch | null;
+  generated?: ReactNode;
 }
 
-export function FindResults({ q, notes, remote }: FindResultsProps) {
-  const found = useDeviceFind(q, notes);
-  const useRemote = remote && remote.q === q ? remote : null;
-  const subject = useRemote ? null : matchSubject(notes, q);
-  const card = useRemote
-    ? useRemote.card
-    : subject
-      ? buildCard(notes, subject, todayIso())
-      : undefined;
+type FoundNote = NonNullable<ReturnType<typeof useDeviceFind>>["notes"][number];
 
-  if (!found) return null;
+function findCard(q: string, notes: StoredNote[], remote: RemoteSearch | null) {
+  if (remote?.q === q) return remote.card;
+  const subject = matchSubject(notes, q);
+  return subject ? buildCard(notes, subject, todayIso()) : undefined;
+}
+
+export function FindResults({ q, notes, remote, generated }: FindResultsProps) {
+  const found = useDeviceFind(q, notes);
+  const card = findCard(q, notes, remote);
+
+  const isQuestion = readQuestion(q).isQuestion;
+  const generatedPart = isQuestion ? generated : undefined;
+
+  if (!found) return generatedPart ?? null;
   const others = found.notes.filter((x) => x.path !== card?.subject.path);
   const answer = found.answer;
   const answerNote = answer && found.notes.find((x) => x.path === answer.path);
 
-  if (!card && !others.length) return <EmptyState size="sm" title={copy.common.nothingFound} />;
+  if (!card && !others.length)
+    return generatedPart ?? <EmptyState size="sm" title={copy.common.nothingFound} />;
   return (
     <>
+      {card && <TimelineLink path={card.subject.path} sub={card.subject.title} />}
+      {generatedPart}
       {card && <SubjectCard card={card} heading bare={!cardHasContent(card) && !others.length} />}
-      {answer && answerNote && (
+      {!isQuestion && answer && answerNote && (
         <AnswerRow
           answer={answer}
           noteTitle={answerNote.title}
@@ -45,24 +57,30 @@ export function FindResults({ q, notes, remote }: FindResultsProps) {
         />
       )}
       {others.length > 0 && (
-        <>
-          <SectionHeader title={card ? copy.notes.more : copy.notes.notes} />
-          <List>
-            {others.map((x) => (
-              <ListRow
-                key={x.path}
-                {...typeLook(x.type)}
-                href={noteHref(x.path)}
-                title={x.title}
-                clamp
-                end={x.type}
-                sub={x.sub || undefined}
-                onClick={() => void rememberSearch(q)}
-              />
-            ))}
-          </List>
-        </>
+        <FoundNotes q={q} notes={others} title={card ? copy.notes.more : copy.notes.notes} />
       )}
+    </>
+  );
+}
+
+function FoundNotes({ q, notes, title }: { q: string; notes: FoundNote[]; title: string }) {
+  return (
+    <>
+      <SectionHeader title={title} />
+      <List>
+        {notes.map((x) => (
+          <ListRow
+            key={x.path}
+            {...typeLook(x.type)}
+            href={noteHref(x.path)}
+            title={x.title}
+            clamp
+            end={x.type}
+            sub={x.sub || undefined}
+            onClick={() => void rememberSearch(q)}
+          />
+        ))}
+      </List>
     </>
   );
 }

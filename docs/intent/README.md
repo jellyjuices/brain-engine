@@ -20,7 +20,7 @@ The brain is working when:
 2. Every add shows where it went. Every view gives something back.
 3. Each subject has one full view: to-dos, facts, people, feelings and a timeline.
 4. A big choice has one page that holds every thought on it.
-5. Each goal shows how far along it is, from targets and steps the owner crosses off.
+5. Each goal keeps its why in view, and keeps a history of what the owner hit.
 6. The owner can tell what they wrote, what a helper wrote, and what they checked.
 7. Nothing breaks when they skip a day or a month.
 8. Upkeep is near zero: plain files, nothing paid, no manual sync.
@@ -38,7 +38,7 @@ The tab bar is **To-dos · Goals · + · Find · Brain**.
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | Add             | Get a thought out of their head in seconds, and show where it went                                                                       | [add.md](add.md)                         |
 | To-dos          | What to do now; opens on Today, real dates only                                                                                          | [to-dos.md](to-dos.md)                   |
-| Goals           | Big aims with a clear percent, moved forward one step at a time                                                                          | [goals.md](goals.md)                     |
+| Goals           | Keep the why in view, remember what they hit, and hold related work under one purpose                                                    | [goals.md](goals.md)                     |
 | Decisions       | One page per big choice, with every thought placed                                                                                       | [decisions.md](decisions.md)             |
 | Find            | Get anything back in seconds, by words or a question                                                                                     | [find.md](find.md)                       |
 | Brain           | Browse subjects, and deep dive on one when they need to                                                                                  | [brain.md](brain.md)                     |
@@ -78,7 +78,7 @@ The tab bar is **To-dos · Goals · + · Find · Brain**.
 
 ### Words the owner sees
 
-add, done, move, delete, find, to-do, note, subject, goal, decision, sort, view, priority, journal, intake, resource, plugin, Inbox, When, About what.
+add, done, move, delete, archive, find, to-do, note, subject, goal, decision, sort, view, priority, journal, intake, resource, plugin, Inbox, When, About what.
 
 A resource is a file or a long pasted text the owner adds. Never call it an upload or a file on screen.
 

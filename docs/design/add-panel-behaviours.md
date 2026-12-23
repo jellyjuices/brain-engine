@@ -41,6 +41,7 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 - The row is one line and never wraps. Suggested homes that do not fit are left out. `add-panel/destination-chips.module.css`
 - Chip taps keep the keyboard up: each chip cancels `pointerdown` and `mousedown` (`add-panel/keep-focus.ts`).
 - The journal has no chip row. Its picked date stays in the drawer above the tool bar. `add-panel/add-drawer.tsx`
+- An active goal can be a suggested chip too, with the goal icon, after the first suggested home. A tap links the to-do to the goal (`· toward`) and a second tap takes the link off. It is separate from where the to-do is saved, and the draft keeps it. `add-panel/use-add-homes.ts`
 
 ## Toasts
 

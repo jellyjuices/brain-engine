@@ -1,0 +1,29 @@
+import { isDay, type GoalSummary } from "@shared/todos/index.ts";
+import { ListRow } from "@/components/list/list-row.tsx";
+import { copy } from "@/content/index.ts";
+import { goalDay, stopWords } from "@/lib/notes/goal-page.ts";
+import { noteHref } from "@/lib/notes/model.ts";
+
+function dateWords(goal: GoalSummary): string | undefined {
+  if (goal.state !== "active") return undefined;
+  if (goal.backToday) return copy.goals.backToday;
+  return isDay(goal.when) ? goalDay(goal.when) : goal.when;
+}
+
+export interface GoalListRowProps {
+  goal: GoalSummary;
+  ordering?: boolean;
+}
+
+export function GoalListRow({ goal, ordering = false }: GoalListRowProps) {
+  return (
+    <ListRow
+      shape="goal"
+      areas={goal.areas.length ? goal.areas : ["general"]}
+      title={goal.title}
+      sub={stopWords(goal) ?? goal.lead}
+      end={ordering ? undefined : dateWords(goal)}
+      href={ordering ? undefined : noteHref(goal.path)}
+    />
+  );
+}

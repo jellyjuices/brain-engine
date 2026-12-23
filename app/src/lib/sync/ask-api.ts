@@ -34,6 +34,15 @@ export async function startAskAnswer(question: string, lines: AskLine[]): Promis
   return { id: res.data.id, lines: sent };
 }
 
+export async function startChangesAnswer(path: string): Promise<Started> {
+  const res = await api<{ id?: unknown }>("/api/changes/answer", {
+    method: "POST",
+    body: { path },
+  });
+  if (!res.ok || typeof res.data?.id !== "string") return null;
+  return { id: res.data.id };
+}
+
 export async function askAndStart(question: string): Promise<Started> {
   const res = await api(`/api/ask?q=${encodeURIComponent(question)}`);
   if (!res.ok) return null;

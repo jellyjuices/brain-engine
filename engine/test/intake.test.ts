@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { brainDump } from "../src/capture/actions.ts";
 import { findStage, markStageDone, readSettings, setLensPrivacy } from "../src/intake/lenses.ts";
-import { redact, saveLensAnswer } from "../src/intake/lens-answers.ts";
+import { saveLensAnswer } from "../src/intake/lens-answers.ts";
+import { redact } from "../src/intake/redact.ts";
 import { addThread, listThreads, nextThread, updateThread } from "../src/intake/threads.ts";
 import { intakeStatus } from "../src/intake/intake-status.ts";
 import { check } from "../src/reports/reports.ts";
@@ -231,9 +232,9 @@ const subjectNote = (root: string, rel: string, type: string, title: string, ext
 test("an unknown name gets one question per session, and a role is never guessed", () => {
   const root = fixture();
   subjectNote(root, "projects/acme.md", "Project", "Acme");
-  const first = intakePrompts(root, "I started a thing with Omar at Acme.");
+  const first = intakePrompts(root, "I started a thing with my friend Omar at Acme.");
   assert.equal(first.ask?.question, "Who is Omar to you?");
-  assert.equal(intakePrompts(root, "Omar called again.").ask, undefined);
+  assert.equal(intakePrompts(root, "My friend Omar called again.").ask, undefined);
   assert.equal(saveSubject(root, { name: "Omar" }).skipped, true);
   assert.equal(existsSync(join(root, "people", "omar.md")), false);
 });
@@ -241,7 +242,9 @@ test("an unknown name gets one question per session, and a role is never guessed
 const commonWordCases = [
   { name: "a common word that starts a sentence gets no question", answer: "Work life balance is a mess.", asked: undefined },
   { name: "a feeling word the owner also writes in lower case gets no question", answer: "Perfectionism shows up when I am tired. I hate my perfectionism.", asked: undefined },
-  { name: "a real name that starts a sentence still gets a question", answer: "Omar called about work.", asked: "Omar" },
+  { name: "a person close to the owner who starts a sentence gets a question", answer: "Omar is my brother.", asked: "Omar" },
+  { name: "a person named in passing gets no question", answer: "Omar called about work.", asked: undefined },
+  { name: "an app or a brand gets no question", answer: "I am working on Loon Reader and I use Figma.", asked: undefined },
 ];
 
 for (const c of commonWordCases)
@@ -284,6 +287,8 @@ test("a fixture intake session makes a relation and nothing lands in inbox", () 
 test("a name that came up before is offered a note, once", () => {
   const root = fixture();
   subjectNote(root, "projects/one.md", "Project", "One", "\n- 2026-11-01 · Lunch with Priya soon.\n");
+  assert.deepEqual(intakePrompts(root, "Ask Priya about it.").offers, []);
+  subjectNote(root, "projects/two.md", "Project", "Two", "\n- 2026-11-02 · Priya is back.\n");
   const p = intakePrompts(root, "Ask Priya about it.");
   assert.equal(p.ask, undefined);
   assert.deepEqual(p.offers.map((o) => o.prompt), ["Priya came up again. Make a note?"]);

@@ -34,6 +34,7 @@ export function useDragOrder(keys: string[], onReorder: (keys: string[]) => void
   const [picked, setPicked] = useState<string[] | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const order = picked && sameKeys(picked, keys) ? picked : keys;
+  if (picked && !drag && picked.join("\n") === keys.join("\n")) setPicked(null);
 
   useLayoutEffect(() => {
     const node = drag && nodes.current.get(drag.key);

@@ -32,7 +32,8 @@ function placeIssue(type: string | undefined, folder: string, schema: Schema): I
 function filedCheck({ note, meta, schema, type }: CheckInput): Issue[] {
   const folder = folderOf(note);
   if (folder === "inbox" || folder === DIRS.archive) return [];
-  const missing = schema.filedRequired.filter((f) => !meta[f]).map((f) => error(`filed note is missing \`${f}\``));
+  const required = schema.filedRequired.filter((f) => type !== "Goal" || f !== "description");
+  const missing = required.filter((f) => !meta[f]).map((f) => error(`filed note is missing \`${f}\``));
   return [...missing, ...placeIssue(type, folder, schema)];
 }
 

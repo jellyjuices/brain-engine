@@ -43,7 +43,7 @@ export function registerWrites() {
   registerVoiceWrite();
   registerDraftWrites();
   registerHandler("inbox", (item) => {
-    const { text, into, tags, priority, from } = item.payload as InboxPayload;
+    const { text, into, tags, priority, from, toward } = item.payload as InboxPayload;
     return api("/api/inbox", {
       body: {
         client_id: item.id,
@@ -53,6 +53,7 @@ export function registerWrites() {
         ...(tags?.length && { tags }),
         ...(priority && { priority }),
         ...(from && { from }),
+        ...(toward && { toward }),
       },
     });
   });
@@ -103,6 +104,7 @@ export function queueInbox(
   tags: string[] = [],
   priority?: Priority,
   from?: string,
+  toward?: string,
 ) {
   return enqueue<InboxPayload>("inbox", {
     text,
@@ -110,6 +112,7 @@ export function queueInbox(
     ...(tags.length && { tags }),
     ...(priority && { priority }),
     ...(from && { from }),
+    ...(toward && { toward }),
   });
 }
 

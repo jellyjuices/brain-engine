@@ -1,48 +1,62 @@
 import { sectionRange } from "@shared/line/index.ts";
-import type { GoalLink, GoalStep, GoalSummary, GoalView } from "@shared/todos/index.ts";
-import type { TodoRef } from "@/lib/sync/local-edit.ts";
+import {
+  isGoalState,
+  type GoalLink,
+  type GoalLists,
+  type GoalSummary,
+  type GoalTarget,
+  type GoalView,
+} from "@shared/todos/index.ts";
 import type { Card } from "./card-types.ts";
 import { slugOf, type StoredNote } from "./model.ts";
-import { makeTodo } from "./todos.ts";
 
 const GOALS_HEADING = "# Goals";
-const LINK_LISTS = ["projects", "people", "groups", "topics", "related"] as const;
+const TEXTS = ["why", "description", "notes"] as const;
+const LISTS = [
+  "targets",
+  "toward",
+  "history",
+  "ties",
+  "projects",
+  "people",
+  "groups",
+  "topics",
+  "related",
+] as const;
 
 function isSummary(data: unknown): data is GoalSummary {
   const g = data as Partial<GoalSummary> | null;
   return (
     typeof g?.path === "string" &&
     typeof g.title === "string" &&
-    typeof g.percent === "number" &&
     Array.isArray(g.areas) &&
-    Array.isArray(g.subgoals) &&
     Array.isArray(g.decisions)
   );
+}
+
+function isTarget(data: unknown): data is GoalTarget {
+  const target = data as Partial<GoalTarget> | null;
+  return typeof target?.text === "string" && Array.isArray(target.rows);
 }
 
 export function isGoalView(data: unknown): data is GoalView {
   const g = data as Partial<GoalView> | null;
   return (
     isSummary(data) &&
-    Array.isArray(g?.targets) &&
-    Array.isArray(g.toward) &&
-    Array.isArray(g.wins) &&
-    typeof g.notes === "string" &&
-    LINK_LISTS.every((key) => Array.isArray(g[key]))
+    isGoalState(g?.state) &&
+    TEXTS.every((key) => typeof g[key] === "string") &&
+    LISTS.every((key) => Array.isArray(g[key])) &&
+    (g.targets ?? []).every(isTarget)
   );
 }
 
-export function goalSummariesOf(data: unknown): GoalSummary[] | null {
-  const goals = (data as { goals?: unknown } | null)?.goals;
-  return Array.isArray(goals) ? goals.filter(isSummary) : null;
+function isListed(data: unknown): data is GoalSummary {
+  return isSummary(data) && isGoalState(data.state);
 }
 
-export function goalTodosHref(path: string): string {
-  return `/goal-todos/${path.split("/").map(encodeURIComponent).join("/")}`;
-}
-
-export function openSteps(goal: GoalView): GoalStep[] {
-  return goal.toward.filter((s) => !s.done);
+export function isGoalLists(data: unknown): data is GoalLists {
+  const lists = data as Partial<GoalLists> | null;
+  return [lists?.goals, lists?.stopped].every((l) => Array.isArray(l) && l.every(isListed));
 }
 
 export function decisionLinks(goal: GoalSummary): GoalLink[] {
@@ -51,12 +65,6 @@ export function decisionLinks(goal: GoalSummary): GoalLink[] {
 
 export function titleAt(notes: StoredNote[] | null, path: string): string {
   return notes?.find((n) => n.path === path)?.title ?? slugOf(path);
-}
-
-export function stepTodo(step: GoalStep, subject: string): TodoRef | undefined {
-  if (!step.ref) return undefined;
-  const { text, path, ref, due, every, priority } = step;
-  return makeTodo({ text, path, subject, ref, due, every, priority });
 }
 
 export interface GoalChip {

@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { answerCard, rank, type AnswerCard, type Hit as RankHit } from "../../../shared/search/index.ts";
 import type { Summary } from "../notes.ts";
 import { cardRows, entriesById, toEntry, type EntryRow } from "./entries.ts";
-import { allowedNotes, type Filters, type NoteRow } from "./filters.ts";
+import { allowedNotes, type NoteRow, type StatusFilters } from "./filters.ts";
 import { stringList, wordList } from "./lists.ts";
 import { hasVectors, meaningList, storedVector } from "./vectors.ts";
 
@@ -62,7 +62,7 @@ function toNotes(hits: RankHit[], notes: Map<string, NoteRow>, snippets: Map<str
   return [...byPath.values()].sort((a, b) => a.archived - b.archived || a.order - b.order).slice(0, limit).map((item) => item.hit);
 }
 
-export function findIn(db: DatabaseSync, q: string, f: Filters, opts: FindOptions): FindResult {
+export function findIn(db: DatabaseSync, q: string, f: StatusFilters, opts: FindOptions): FindResult {
   const notes = allowedNotes(db, f);
   const words = wordList(db, q);
   const strings = stringList(db, q);

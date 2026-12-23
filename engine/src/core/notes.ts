@@ -12,8 +12,6 @@ export const LOG_FILE = ".log.jsonl";
 
 export const NOTE_DIRS = ["inbox", "projects", "areas", "people", "groups", "places", "things", "topics", "events", "resources", "journal", "me", "threads", "goals", "decisions", DIRS.archive];
 
-const LINK_RE = /\[[^\]]*\]\(([^)\s]+)\)/g;
-
 export type Meta = Record<string, unknown>;
 
 export interface Note {
@@ -145,15 +143,4 @@ export function summary(n: Note): Summary {
 
 export const SLUG = /^[\p{Ll}\p{Lo}\p{Lm}\p{N}\p{M}-]+$/u;
 
-export function extractLinks(notePath: string, body: string): string[] {
-  const out: string[] = [];
-  const base = posix.dirname(notePath);
-  for (const match of body.matchAll(LINK_RE)) {
-    let target = match[1];
-    if (/^[a-z]+:/i.test(target) || target.startsWith("#")) continue;
-    target = decodeURI(target.split("#")[0]);
-    if (!target) continue;
-    out.push(posix.normalize(posix.join(base, target)));
-  }
-  return out;
-}
+export { extractLinks } from "../../shared/links/index.ts";

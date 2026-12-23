@@ -4,7 +4,9 @@ import { brainDump } from "../capture/actions.ts";
 import { summary } from "../core/notes.ts";
 import { setLensPrivacy, setTrack } from "../intake/lenses.ts";
 import { markStage as markStageScoped, workScoped } from "../intake/scoped.ts";
-import { redact } from "../intake/lens-answers.ts";
+import { lookBackAllowed, relatedLines } from "../intake/look-back-related.ts";
+import { lookBackList } from "../intake/look-back-yearly.ts";
+import { redact } from "../intake/redact.ts";
 import { intakeStatus, intakeStatusMarkdown } from "../intake/intake-status.ts";
 import { addSubjectFact, setRole } from "../intake/subjects.ts";
 import { saveSubject } from "../intake/subject-save.ts";
@@ -144,10 +146,27 @@ function stage(c: CliContext): number {
   }
 }
 
+function related(c: CliContext): number {
+  const answer = restText(c.args);
+  if (!answer || !c.flags.lens) return fail('Use: brain intake related "answer" --lens <lens>');
+  const result = {
+    allowed: lookBackAllowed(c.root),
+    lines: relatedLines(c.root, c.flags.lens, answer),
+  };
+  c.report(result, `${plural(result.lines.length, "old line")}${result.allowed ? "" : " (no look back this session)"}.`);
+  return 0;
+}
+
+function lookBack(c: CliContext): number {
+  const result = lookBackList(c.root);
+  c.report(result, `${plural(result.threads.length, "look-back thread")}, ${plural(result.lines.length, "old line")}.`);
+  return 0;
+}
+
 function dump(c: CliContext): number {
   if (c.args[0] || process.stdin.isTTY)
     return fail(
-      "Use: brain intake <status|stage|save|ask|subject|fact|role|todo|end|redact|privacy|done|track>, or pipe text in: one line is one note.",
+      "Use: brain intake <status|stage|save|ask|related|look-back|subject|fact|role|todo|end|redact|privacy|done|track>, or pipe text in: one line is one note.",
     );
   const notes = brainDump(c.root, readFileSync(0, "utf8"), {
     single: c.flags.single,
@@ -162,6 +181,8 @@ const INTAKE: Record<string, Handler> = {
   stage,
   save,
   ask,
+  related,
+  "look-back": lookBack,
   subject,
   fact,
   role,

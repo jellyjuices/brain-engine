@@ -17,9 +17,11 @@ export interface ThreadInput {
   area?: string;
   from?: string;
   privacy?: string;
+  revisits?: string;
 }
 
 export interface ThreadSummary extends Summary {
+  revisits?: string;
   question: string;
   lens: string;
   depth: number;
@@ -42,13 +44,14 @@ function parseThreadLine(line: string, lens: string): Omit<ThreadSummary, "path"
   const [question, ...tokens] = match[2].split(TSEP);
   let status: string = match[1] === " " ? "open" : "closed";
   let starred = false, depth = 1, created: string | undefined;
+  const revisits = tokens.map((x) => x.trim().match(/^revisits (\S+)$/)?.[1]).find(Boolean);
   for (const t of tokens.map((x) => x.trim())) {
     if (t === "★") starred = true;
     else if (/^depth \d+$/.test(t)) depth = Number(t.slice(6));
     else if (/^\d{4}-\d{2}-\d{2}$/.test(t)) created = t;
     else if ((THREAD_STATUS as readonly string[]).includes(t)) status = t;
   }
-  return { question: question.trim(), lens, depth, starred, created, status };
+  return { question: question.trim(), lens, depth, starred, created, status, ...(revisits ? { revisits } : {}) };
 }
 
 interface ThreadFields {
@@ -58,11 +61,12 @@ interface ThreadFields {
   depth?: number;
   created?: string;
   by?: string;
+  revisits?: string;
 }
 
 function threadTokens(t: ThreadFields, status: string): string[] {
   const stateToken = status === "open" ? undefined : status;
-  return [t.starred && "★", stateToken, (t.depth ?? 1) > 1 && `depth ${t.depth}`, t.created, t.by && byToken(t.by)].filter((x): x is string => Boolean(x));
+  return [t.starred && "★", stateToken, (t.depth ?? 1) > 1 && `depth ${t.depth}`, t.created, t.revisits && `revisits ${t.revisits}`, t.by && byToken(t.by)].filter((x): x is string => Boolean(x));
 }
 
 function formatThread(t: ThreadFields): string {
@@ -98,7 +102,7 @@ export function addThread(root: string, t: ThreadInput): ThreadSummary {
   const note = readNote(root, rel);
   const existing = threadsInLens(root, t.lens).items.find((x) => x.question.toLowerCase() === question.toLowerCase());
   if (existing) return existing;
-  const line = formatThread({ question, starred: t.star, depth: t.depth ?? 1, created: today(), by: t.by ?? "claude" });
+  const line = formatThread({ question, starred: t.star, depth: t.depth ?? 1, created: today(), by: t.by ?? "claude", revisits: t.revisits });
   const lines = note.body.replace(/\s+$/, "").split("\n");
   let range = threadRange(lines);
   if (!range) {
@@ -130,13 +134,27 @@ export function nextThread(root: string, f: { lens?: string } = {}): ThreadSumma
   return listThreads(root, { status: "open", lens: f.lens })[0];
 }
 
+type FoundThread = ThreadSummary & { line: number };
+
+const plain = (q: string) => q.toLowerCase().replace(/\s+/g, " ").trim();
+const allThreads = (root: string): FoundThread[] => LENSES.flatMap((l) => threadsInLens(root, l.slug).items);
+
+export function matchThread(root: string, query: string): FoundThread {
+  const needle = plain(query);
+  const all = allThreads(root);
+  const hit = all.find((t) => plain(t.question) === needle) ?? all.find((t) => plain(t.question).includes(needle) || t.path.toLowerCase() === needle);
+  if (!hit) throw new Error(`No thread matches "${query}".`);
+  return hit;
+}
+
+export function waitingThread(root: string, question: string): FoundThread | undefined {
+  const needle = plain(question);
+  return allThreads(root).find((t) => (t.status === "open" || t.status === "parked") && plain(t.question) === needle);
+}
+
 export function updateThread(root: string, query: string, ch: { status?: string; star?: boolean }): ThreadSummary {
   if (ch.status && !(THREAD_STATUS as readonly string[]).includes(ch.status)) throw new Error(`status must be one of: ${THREAD_STATUS.join(", ")}`);
-  const needle = query.toLowerCase().trim();
-  const all = LENSES.flatMap((l) => threadsInLens(root, l.slug).items);
-  const hits = all.filter((t) => t.question.toLowerCase() === needle || t.question.toLowerCase().includes(needle) || t.path.toLowerCase() === needle);
-  if (!hits.length) throw new Error(`No thread matches "${query}".`);
-  const hit = hits[0];
+  const hit = matchThread(root, query);
   const note = readNote(root, hit.path);
   const lines = note.body.split("\n");
   const next = { ...hit, status: ch.status ?? hit.status, starred: ch.star ?? hit.starred };

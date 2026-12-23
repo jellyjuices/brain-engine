@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readSettings, stagesDone } from "../src/intake/lenses.ts";
+import { addThread, listThreads } from "../src/intake/threads.ts";
 import { intakeCommand } from "../src/interface/cli-intake.ts";
 import { type CliContext, parseCli } from "../src/interface/cli-shared.ts";
 import { makeBrain } from "./fixture.ts";
@@ -72,4 +73,23 @@ test("intake save with a fact that has no note fails with exit 1", async () => {
   const { code, reports } = run(root, "save", "day", "Some text.", "--fact", "::no note");
   assert.equal(await code, 1);
   assert.equal(reports.length, 0);
+});
+
+test("intake save --thread closes the thread and reports the session, the line and the undo id", async () => {
+  const root = fixture();
+  process.env.BRAIN_TODAY = "2026-11-04";
+  addThread(root, { question: "What makes a week feel light?", lens: "day" });
+  const { code, reports } = run(root, "save", "day", "Free evenings.", "--thread", "feel light", "--raw", "Free evenings, mostly.");
+  assert.equal(await code, 0);
+  const reply = reports[0] as { session: number; line: string; closed_thread: string; undo_id: string };
+  assert.equal(reply.session, 1);
+  assert.equal(reply.closed_thread, "What makes a week feel light?");
+  assert.match(reply.line, /^- Free evenings\. \(\[raw\]\(\.\.\/sources\/intake\/2026-11-04-session-1\.md\)\)/);
+  assert.ok(reply.undo_id);
+  assert.deepEqual(listThreads(root, { status: "open" }), []);
+});
+
+test("intake save with a made-up --session throws and names the right number", async () => {
+  const root = fixture();
+  await assert.rejects(async () => run(root, "save", "day", "Some text.", "--session", "6").code, /This is session 1\. Leave out --session/);
 });

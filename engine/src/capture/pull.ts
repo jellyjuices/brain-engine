@@ -35,6 +35,7 @@ export interface PendingItem {
   side?: string;
   priority?: Priority;
   from?: string;
+  toward?: string;
 }
 
 export interface PullResult {
@@ -82,6 +83,8 @@ function filedNote(notes: Note[], into: unknown): Note | undefined {
   return note;
 }
 
+const goalAt = (notes: Note[], path: string | undefined) => notes.find((n) => n.path === path && typeOf(n) === "Goal")?.path;
+
 const sortText = (item: PendingItem) => splitPrefix(item.text).text;
 
 const needsGuess = (item: PendingItem) => !item.into && !item.about?.length && !item.people?.length;
@@ -92,12 +95,17 @@ export async function guessItem(root: string, item: PendingItem, embedder: Embed
 
 export const phoneMark = (id: string) => `(phone ${id})`;
 
+function defaultWhen(item: PendingItem, text: string): When {
+  const dated = !item.kind && inlineParts(text).due;
+  return item.kind === "todo" || dated ? { kind: "date" } : { kind: "note" };
+}
+
 function whenOfItem(item: PendingItem): { w: When; text: string } {
   const explicit = item.when ? whenFrom(item.when) : undefined;
   if (item.kind === "fact" || item.kind === "feeling") return { w: { kind: "note" }, text: item.text.trim() };
   if (explicit) return { w: explicit, text: item.text.trim() };
   const { when, text } = splitPrefix(item.text);
-  return { w: when ?? (item.kind === "todo" ? { kind: "date" } : { kind: "note" }), text };
+  return { w: when ?? defaultWhen(item, text), text };
 }
 
 function fileOnNote(root: string, notes: Note[], target: Note, item: PendingItem, picked: { with: string[]; re: string[] }, check: boolean): void {
@@ -109,7 +117,7 @@ function fileOnNote(root: string, notes: Note[], target: Note, item: PendingItem
   const fromNote = item.from ? notes.find((n) => n.path === item.from) : undefined;
   const from = fromNote ? linkBack(target.path, fromNote) : undefined;
   change(root, target.path, `added to ${target.path}: ${text} ${phoneMark(item.client_id)}`, () => {
-    fileInto(root, notes, target.path, text, w, { with: people, re, date, check, priority: item.priority, ...(item.kind === "feeling" && { feeling: true, about: item.side }), ...(from && { from }) });
+    fileInto(root, notes, target.path, text, w, { with: people, re, date, check, priority: item.priority, toward: item.toward, ...(item.kind === "feeling" && { feeling: true, about: item.side }), ...(from && { from }) });
   });
 }
 
@@ -156,7 +164,7 @@ export function saveItem(root: string, raw: PendingItem, guess?: SortGuess, hold
     return { saved: "filed", path: target.path };
   }
   const from = item.from ? notes.find((n) => n.path === item.from) : undefined;
-  const note = capture(root, { text: item.text, clientId: item.client_id, createdAt: item.created_at, by: item.by, priority: item.priority, from: from?.path });
+  const note = capture(root, { text: item.text, clientId: item.client_id, createdAt: item.created_at, by: item.by, priority: item.priority, from: from?.path, toward: goalAt(notes, item.toward) });
   return { saved: "inbox", path: note.path };
 }
 

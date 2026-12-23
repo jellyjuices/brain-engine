@@ -3,9 +3,11 @@ set -euo pipefail
 
 usage() {
   cat <<'TXT'
-Use: setup.sh [--brain PATH] [--no-jobs] [--no-install] [--no-keys] [--force-agent-files] [--dry-run]
+Use: setup.sh [--update] [--brain PATH] [--no-jobs] [--no-install] [--no-keys] [--force-agent-files] [--dry-run]
 
-  --brain PATH          the brain folder (default: BRAIN_HOME, then the one in your config, then ~/brain)
+  --update              after you pull a new engine version: install packages, replace the agent files, restart the
+                        jobs. It asks nothing and keeps your keys and settings. It needs a brain that is set up
+  --brain PATH         the brain folder (default: BRAIN_HOME, then the one in your config, then ~/brain)
   --no-jobs             skip the launchd jobs and the SwiftBar plugin
   --no-install          skip npm install and the app build
   --no-keys             skip the optional keys (outside tool tokens and the Cloudflare token)
@@ -17,7 +19,7 @@ Node, the engine and the brain are. When BRAIN_CONFIG is set, everything goes th
 TXT
 }
 
-DRY=0 JOBS=1 INSTALL=1 KEYS=1 FORCE_AGENT=0 BRAIN_ARG=""
+DRY=0 JOBS=1 INSTALL=1 KEYS=1 FORCE_AGENT=0 UPDATE=0 BRAIN_ARG=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --brain) BRAIN_ARG="${2:?--brain needs a path}"; shift 2 ;;
@@ -25,13 +27,17 @@ while [ $# -gt 0 ]; do
     --no-install) INSTALL=0; shift ;;
     --no-keys) KEYS=0; shift ;;
     --force-agent-files) FORCE_AGENT=1; shift ;;
+    --update) UPDATE=1; FORCE_AGENT=1; shift ;;
     --dry-run) DRY=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) usage; exit 1 ;;
   esac
 done
+[ "$UPDATE" = 0 ] || exec </dev/null
 
 ENGINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+. "$ENGINE/ops/scripts/engine-dir.sh"
+RELEASE_BASE="$(release_base "$ENGINE" || true)"
 POINTER="${BRAIN_CONFIG:-$HOME/.config/brain}"
 CONFIG=""
 AGENTS_DIR="$HOME/Library/LaunchAgents"
@@ -65,7 +71,8 @@ else
   if [ -z "$answer" ]; then answer="$HOME/brain"; fi
   BRAIN_HOME="$(expand_home "$answer")"
 fi
-case "$BRAIN_HOME" in "$ENGINE"|"$ENGINE"/*) stop "The brain folder cannot be inside the engine." ;; esac
+case "$BRAIN_HOME" in "${RELEASE_BASE:-$ENGINE}"|"${RELEASE_BASE:-$ENGINE}"/*) stop "The brain folder cannot be inside the engine." ;; esac
+if [ "$UPDATE" = 1 ] && [ ! -f "$BRAIN_HOME/AGENTS.md" ]; then stop "No brain is set up at $BRAIN_HOME yet. Run ops/setup.sh first."; fi
 if [ -n "${BRAIN_CONFIG:-}" ]; then
   CONFIG="$BRAIN_CONFIG"
 elif [ ! -d "$BRAIN_HOME/.config" ] && [ -n "$(ls -A "$POINTER" 2>/dev/null | grep -v -x env || true)" ]; then
@@ -74,6 +81,15 @@ elif [ ! -d "$BRAIN_HOME/.config" ] && [ -n "$(ls -A "$POINTER" 2>/dev/null | gr
 else
   CONFIG="$BRAIN_HOME/.config"
 fi
+use_current() {
+  [ -n "$RELEASE_BASE" ] || return 0
+  if [ ! -e "$RELEASE_BASE/current" ]; then
+    if [ "$DRY" = 1 ]; then would "point $RELEASE_BASE/current at this version"; return 0; fi
+    ln -sfn "releases/$(basename "$ENGINE")" "$RELEASE_BASE/current"
+  fi
+  ENGINE="$RELEASE_BASE/current"
+}
+
 check_tools() {
   if ! command -v git >/dev/null 2>&1; then
     stop "git is missing. Run: xcode-select --install   Then run this again."
@@ -169,6 +185,16 @@ write_config() {
   ok "Paths in $POINTER/env, keys in $CONFIG"
 }
 
+write_updates_from() {
+  [ -z "$(config_value BRAIN_UPDATES_FROM)" ] || return 0
+  local repo
+  repo="$(engine_repo "$ENGINE" "$NODE_BIN" || true)"
+  [ -n "$repo" ] || return 0
+  if [ "$DRY" = 1 ]; then would "save where releases come from in $CONFIG/env"; return; fi
+  [ ! -s "$CONFIG/env" ] || [ -z "$(tail -c 1 "$CONFIG/env")" ] || printf '\n' >> "$CONFIG/env"
+  printf 'BRAIN_UPDATES_FROM=%q\n' "$repo" >> "$CONFIG/env"
+}
+
 ask_helper() {
   if [ -n "$(config_value BRAIN_HELPER_URL)" ] && [ -n "$(config_value BRAIN_HELPER_MODEL)" ]; then ok "Home helper is already set"; return; fi
   if [ "$DRY" = 1 ]; then would "ask about the home helper"; return; fi
@@ -210,6 +236,13 @@ send_hex_test() {
 ask_hex() {
   if [ "$DRY" = 1 ]; then would "ask about the Hex plugin, which sends voice notes from Hex to the brain"; return; fi
   [ -t 0 ] || return 0
+  if doctor_text | plugin_on hex; then
+    ok "The Hex plugin is on"
+    url="$(config_value BRAIN_URL)"
+    say "Paste this into Hex, in the command that runs after a dictation:"
+    printf '  BRAIN_URL=%s bash %s\n' "$url" "$ENGINE/ops/scripts/hex-to-brain.sh"
+    return 0
+  fi
   local answer url
   read -r -p "Turn on the Hex plugin? It sends voice notes from Hex to the brain. [y/N] " answer || return 0
   case "$answer" in y|Y|yes|YES) ;; *) return 0 ;; esac
@@ -226,16 +259,20 @@ ask_hex() {
     { [ -z "$kept" ] || printf '%s\n' "$kept"; printf 'BRAIN_URL=%q\n' "$url"; } > "$CONFIG/env"
     ok "Hex plugin address saved in $CONFIG/env"
   fi
-  say "Paste this into Hex, in the command that runs after a dictation:"
-  printf '  BRAIN_URL=%s bash %s\n' "$url" "$ENGINE/ops/scripts/hex-to-brain.sh"
-  send_hex_test "$url"
+  if doctor_text | plugin_on hex; then
+    say "Paste this into Hex, in the command that runs after a dictation:"
+    printf '  BRAIN_URL=%s bash %s\n' "$url" "$ENGINE/ops/scripts/hex-to-brain.sh"
+    send_hex_test "$url"
+  else
+    say "Hex is off in Settings. Turn it on there."
+  fi
 }
 
 link_command() {
   if [ "$DRY" = 1 ]; then would "link brain to ~/.local/bin/brain and the global npm bin"; return; fi
   mkdir -p "$HOME/.local/bin"
   ln -sfn "$ENGINE/engine/bin/brain.ts" "$HOME/.local/bin/brain"
-  (cd "$ENGINE/engine" && PATH="$NODE_DIR:$PATH" npm link --silent >/dev/null 2>&1) || true
+  [ -n "$RELEASE_BASE" ] || (cd "$ENGINE/engine" && PATH="$NODE_DIR:$PATH" npm link --silent >/dev/null 2>&1) || true
   case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *)
     grep -q '.local/bin' "$HOME/.zshrc" 2>/dev/null || echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshrc"
     say "Open a new terminal tab to use brain" ;;
@@ -257,8 +294,28 @@ init_git() {
   ok "Git repo created with a first commit"
 }
 
+script_runs() {
+  local jobs
+  [ -n "$JOB_SCRIPT" ] || return 1
+  jobs="$("$JOB_SCRIPT" jobs)" || stop "$JOB_SCRIPT did not list its jobs. See docs/service-setup.md."
+  printf '%s\n' $jobs | grep -qx "$1"
+}
+
+restart_with_script() {
+  local label="$1" name="${1##*.}"
+  if [ "$DRY" = 1 ]; then would "restart $name with $JOB_SCRIPT"; return; fi
+  if command -v launchctl >/dev/null 2>&1; then
+    launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+    launchctl disable "gui/$(id -u)/$label" 2>/dev/null || true
+  fi
+  "$JOB_SCRIPT" stop "$name" >/dev/null || stop "$JOB_SCRIPT did not stop $name."
+  "$JOB_SCRIPT" start "$name" >/dev/null || stop "$JOB_SCRIPT did not start $name."
+  ok "Job $name started with your own script"
+}
+
 load_job() {
   local label="$1" plist="$AGENTS_DIR/$1.plist" i
+  if script_runs "${label##*.}"; then restart_with_script "$label"; return; fi
   if [ "$DRY" = 1 ]; then would "write $plist and load it"; return; fi
   local cf="${CLOUDFLARED:-/usr/bin/true}"
   sed -e "s|__NODE__|$NODE_BIN|g" -e "s|__NODE_DIR__|$NODE_DIR|g" -e "s|__GIT_DIR__|$(dirname "$(command -v git)")|g" \
@@ -283,9 +340,11 @@ load_job() {
 }
 
 install_jobs() {
+  JOB_SCRIPT="$(config_value BRAIN_JOB_CONTROL)"
   [ "$DRY" = 1 ] || mkdir -p "$LOGS" "$AGENTS_DIR"
   load_job com.brain.daily
   load_job com.brain.serve
+  [ -z "$RELEASE_BASE" ] || load_job com.brain.update
   if [ -f "$CONFIG/relay.env" ]; then load_job com.brain.pull
   else say "No $CONFIG/relay.env, so the phone pull is not set. See docs/phone-setup.md."; fi
   if CLOUDFLARED="$(command -v cloudflared)" && [ -f "$CONFIG/cloudflared.yml" ]; then load_job com.brain.tunnel
@@ -306,13 +365,16 @@ link_swiftbar() {
 first_run() {
   if [ "$DRY" = 1 ]; then would "run brain index and brain check in $BRAIN_HOME"; return; fi
   BRAIN_HOME="$BRAIN_HOME" "$NODE_BIN" --disable-warning=ExperimentalWarning "$ENGINE/engine/bin/brain.ts" index
+  [ "$UPDATE" = 0 ] || return 0
   BRAIN_HOME="$BRAIN_HOME" "$NODE_BIN" --disable-warning=ExperimentalWarning "$ENGINE/engine/bin/brain.ts" check || true
 }
+use_current
 check_tools
 check_node
 install_packages
 copy_starter
 write_config
+write_updates_from
 ask_helper
 . "$ENGINE/ops/scripts/setup-voice.sh"
 ask_voice
@@ -320,6 +382,7 @@ link_command
 init_git
 if [ "$JOBS" = 1 ]; then install_jobs; link_swiftbar; else say "Skipped jobs and SwiftBar (--no-jobs)"; fi
 first_run
+. "$ENGINE/ops/scripts/setup-plugins.sh"
 ask_hex
 . "$ENGINE/ops/scripts/setup-keys.sh"
 if [ "$KEYS" = 0 ]; then say "Skipped the optional keys (--no-keys)"
@@ -341,6 +404,9 @@ fi
 echo
 if [ "$DRY" = 1 ]; then
   ok "Dry run finished."
+elif [ "$UPDATE" = 1 ]; then
+  ok "Update complete. Your notes, keys and settings did not change."
+  say "To add a key, voice, a plugin or the phone app: ops/setup.sh"
 else
   ok "All set. Type: brain"
   say "Your app: http://127.0.0.1:8787"

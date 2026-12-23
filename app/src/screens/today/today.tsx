@@ -3,7 +3,6 @@ import { TrayIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState } from "react";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
-import { PullToRefresh } from "@/components/pull-to-refresh/pull-to-refresh.tsx";
 import { SyncStatus } from "@/components/sync-status/sync-status.tsx";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
 import { NotesEmptyState } from "@/components/empty-state/notes-empty-state.tsx";
@@ -57,7 +56,6 @@ export function TodayScreen() {
 
   return (
     <>
-      <PullToRefresh onRefresh={refresh} />
       <PageHeader
         title={longDate(now)}
         action={

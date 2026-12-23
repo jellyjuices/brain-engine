@@ -1,79 +1,39 @@
-import {
-  useEffect,
-  useImperativeHandle,
-  type MutableRefObject,
-  type ReactNode,
-  type Ref,
-  type RefObject,
-} from "react";
+import { useImperativeHandle, type MutableRefObject, type Ref, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { AddInput } from "@/components/add-input/add-input.tsx";
-import { RecordArea } from "@/components/voice-recorder/record-area.tsx";
-import { RecordTools } from "@/components/voice-recorder/record-tools.tsx";
 import type { Suggestion } from "@/lib/notes/mention.ts";
 import { AddToolbar } from "./add-toolbar.tsx";
-import { AddExpandButton } from "./add-expand-button.tsx";
 import { AddChips } from "./add-chips.tsx";
 import { AddDrawer } from "./add-drawer.tsx";
-import { AddToolbarButton } from "./add-toolbar-button.tsx";
+import { priorityButton } from "./editor-slots.tsx";
 import { PriorityPicker } from "./priority-picker.tsx";
 import type { AddDraft } from "./add-draft.ts";
+import {
+  journalEnd,
+  recordAreaFor,
+  recordStep,
+  toolsFor,
+  useVoiceReport,
+} from "./editor-voice.tsx";
 import { toolPressed } from "./tool-pressed.ts";
 import { useAddBox } from "./use-add-box.ts";
 import { useAddHomes } from "./use-add-homes.ts";
 import { useAddPriority } from "./use-add-priority.ts";
 import type { AddKind, Saved } from "./use-add-text.ts";
-import { isRecording, useVoice, type VoiceState } from "./use-voice.ts";
-import { VoiceButton } from "./voice-button.tsx";
-import { PRIORITY_ICON, type PriorityPick } from "@/lib/notes/priority.ts";
+import { useVoice, type VoiceState } from "./use-voice.ts";
+import { type PriorityPick } from "@/lib/notes/priority.ts";
 import type { Priority } from "@shared/line/index.ts";
-import { copy } from "@/content/index.ts";
 
 export interface EditorSaved extends Saved {
   home: Suggestion | null;
+  toward?: string;
   priority?: Priority;
   recording?: Blob;
-}
-
-type Speech = ReturnType<typeof useVoice>;
-
-function recordStep(state: VoiceState) {
-  if (isRecording(state) || state === "working") return state;
-  return null;
-}
-
-function voiceHint(speech: Speech) {
-  return recordStep(speech.state) ? "" : undefined;
-}
-
-function recordAreaFor(speech: Speech) {
-  const step = recordStep(speech.state);
-  if (!step) return null;
-  return <RecordArea step={step} seconds={speech.seconds} wave={speech.wave} />;
 }
 
 function savedExtras(kind: AddKind, priority: PriorityPick, audio: Blob | null) {
   if (kind === "todo") return priority === "normal" ? {} : { priority };
   return audio ? { recording: audio } : {};
-}
-
-function toolsFor(speech: Speech, bar: ReactNode) {
-  if (!isRecording(speech.state)) return bar;
-  return <RecordTools paused={speech.state === "paused"} onPause={speech.pause} />;
-}
-
-function useVoiceReport(
-  speech: Speech,
-  onVoice: (step: VoiceState) => void,
-  finishVoiceRef: MutableRefObject<() => void>,
-) {
-  useEffect(() => {
-    finishVoiceRef.current = speech.toggle;
-  });
-  useEffect(() => {
-    onVoice(speech.state);
-    return () => onVoice("rest");
-  }, [speech.state, onVoice]);
 }
 
 export function AddEditor({
@@ -111,13 +71,19 @@ export function AddEditor({
 }) {
   const words = useAddBox(box, kind, initial, onSubmit, restored, onDraft);
   const { mentions, when } = words;
-  const { home, setHome, shown } = useAddHomes(kind, words.text);
+  const { home, toward, shown, picked, toggle } = useAddHomes(
+    kind,
+    words.text,
+    words.goal,
+    words.setGoal,
+  );
   const priority = useAddPriority(when.close);
   const speech = useVoice(voice, (said) => words.insert({ text: said }));
-  useVoiceReport(speech, onVoice, finishVoiceRef);
+  useVoiceReport(speech, box, onVoice, finishVoiceRef);
   useImperativeHandle(reader, () => () => ({
     ...words.saved(),
     home,
+    toward,
     ...savedExtras(kind, priority.value, speech.audio),
   }));
 
@@ -138,21 +104,8 @@ export function AddEditor({
           <AddDrawer mentions={mentions} when={when} journal={kind === "journal"} voice={speech} />
         )
       }
-      end={
-        kind === "journal" ? (
-          <>
-            <VoiceButton voice={speech} />
-            <AddExpandButton full={full} onToggle={onToggleFull} />
-          </>
-        ) : (
-          <AddToolbarButton
-            icon={PRIORITY_ICON}
-            label={copy.priority.title}
-            pressed={priority.open || priority.value !== "normal"}
-            onClick={priority.toggle}
-          />
-        )
-      }
+      extra={kind === "todo" ? priorityButton(priority) : undefined}
+      end={kind === "journal" ? journalEnd(speech, full, onToggleFull) : undefined}
     />
   );
 
@@ -165,15 +118,15 @@ export function AddEditor({
           priority={priority.value}
           onClearPriority={priority.clear}
           homes={shown}
-          picked={home?.key ?? null}
-          onPick={setHome}
+          picked={picked}
+          onToggle={toggle}
         />
       )}
       <AddInput
         ref={box}
         kind={kind}
         about={about}
-        hint={voiceHint(speech)}
+        hidden={recordStep(speech.state) !== null}
         full={full}
         {...words.events}
         onInput={(e) => {

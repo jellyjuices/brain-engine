@@ -12,6 +12,7 @@ export type ChipProps = {
   variant?: "tag" | "check" | "accent";
   icon?: Icon;
   ariaLabel?: string;
+  pressed?: boolean;
   onClick?: () => void;
   onRemove?: () => void;
   removeLabel?: string;
@@ -31,6 +32,7 @@ export function Chip({
   variant = "tag",
   icon: Glyph,
   ariaLabel,
+  pressed,
   onClick,
   onRemove,
   removeLabel,
@@ -50,7 +52,7 @@ export function Chip({
         remove: clsx(styles.slot, styles.removeSlot, hit.area),
       }}
       aria-label={onClick ? undefined : ariaLabel}
-      buttonProps={onClick ? { "aria-label": ariaLabel } : undefined}
+      buttonProps={onClick ? { "aria-label": ariaLabel, "aria-pressed": pressed } : undefined}
       startIcon={Glyph && <Glyph aria-hidden />}
       onClick={onClick}
       disabled={disabled}

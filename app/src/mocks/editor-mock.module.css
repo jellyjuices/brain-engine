@@ -1,0 +1,36 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  max-width: var(--layout-max-width);
+  padding: var(--space-lg) var(--layout-gutter);
+}
+
+.label {
+  font-size: var(--font-size-body-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.note {
+  font-size: var(--font-size-body-sm);
+  color: var(--text-secondary);
+}
+
+.context {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.sheetBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}

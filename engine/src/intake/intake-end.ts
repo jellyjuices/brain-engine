@@ -1,7 +1,7 @@
 import { namesOf, subjectsNamed } from "../capture/file.ts";
 import { typedMentions } from "../capture/typed.ts";
 import { type Note, typeOf } from "../core/notes.ts";
-import { fresh, LINKABLE, readSession, rel, writeSession } from "./subjects.ts";
+import { fresh, LINKABLE, readSession, rel, type SessionChange, writeSession } from "./subjects.ts";
 
 const LINK = /\[[^\]]*\]\([^)]*\)/g;
 
@@ -37,7 +37,17 @@ export interface EndSummary {
   new: { name: string; type: string; path: string }[];
   lines: string[];
   todos: number;
+  unfiled: { name: string; path: string; answers: number }[];
   text: string[];
+}
+
+function unfiledSubjects(changes: SessionChange[]): EndSummary["unfiled"] {
+  const filed = new Set(changes.filter((c) => c.kind !== "named").map((c) => c.path));
+  const named = changes.filter((c) => c.kind === "named" && !filed.has(c.path));
+  return [...new Set(named.map((c) => c.path))].map((path) => {
+    const hits = named.filter((c) => c.path === path);
+    return { name: hits[0].subject, path, answers: hits.length };
+  });
 }
 
 export function endSummary(root: string, opts: { keep?: boolean } = {}): EndSummary {
@@ -53,6 +63,11 @@ export function endSummary(root: string, opts: { keep?: boolean } = {}): EndSumm
   if (todos) text.push(`${todos} to-do${todos === 1 ? "" : "s"} filed in subject notes. None in the inbox.`);
   if (text.length) text.push("To fix one, edit its note or tell me. To put back the last change, use undo. To remove a new note, move it to .archive/.");
   else text.push("No new subjects, facts or to-dos this session.");
+  const unfiled = unfiledSubjects(session.changes);
+  if (unfiled.length)
+    text.push(
+      `Named, with nothing added to the note: ${unfiled.map((u) => `${u.name} (${u.path}, ${u.answers} answer${u.answers === 1 ? "" : "s"})`).join(", ")}. Before you sum up, read those answers again. Add what is new about each with brain intake fact <note> "…".`,
+    );
   if (!opts.keep) writeSession(root, fresh());
-  return { new: news, lines, todos, text };
+  return { new: news, lines, todos, unfiled, text };
 }

@@ -1,5 +1,6 @@
 import { HttpError } from "../server-auth.ts";
 import type { Ctx } from "../server-context.ts";
+import { TextBody } from "../server-send.ts";
 import {
   loadPlugins,
   readPluginSaved,
@@ -7,7 +8,9 @@ import {
   type PluginManifest,
   type PluginSaved,
 } from "../../plugins/plugins.ts";
-import { pluginState } from "../../plugins/plugin-state.ts";
+import { pluginOn, pluginState } from "../../plugins/plugin-state.ts";
+import { copyValue, savedPlugins } from "../../plugins/plugin-values.ts";
+import { calendarFeed } from "../../todos/calendar.ts";
 
 interface SetupEntry {
   key: string;
@@ -27,9 +30,21 @@ interface PluginEntry {
   setup: SetupEntry[];
 }
 
+function fieldValue(
+  plugin: string,
+  field: PluginManifest["setup"][number],
+  saved: PluginSaved | undefined,
+  caller: string | undefined,
+) {
+  if (field.kind === "secret") return undefined;
+  if (field.kind !== "copy") return saved?.setup?.[field.key];
+  return caller === "agent" ? undefined : copyValue(plugin, field.key, saved);
+}
+
 function buildEntry(
   manifest: PluginManifest,
-  saved: { on: boolean; setup: Record<string, string> } | undefined,
+  saved: PluginSaved | undefined,
+  caller: string | undefined,
 ): PluginEntry {
   const status = pluginState(manifest, saved);
   const on = saved?.on ?? false;
@@ -41,12 +56,8 @@ function buildEntry(
       kind: field.kind,
       help: field.help,
     };
-    if (field.kind !== "secret" && field.kind !== "copy" && saved?.setup) {
-      const val = saved.setup[field.key];
-      if (val) {
-        entry.value = val;
-      }
-    }
+    const value = fieldValue(manifest.name, field, saved, caller);
+    if (value) entry.value = value;
     setup.push(entry);
   }
   return {
@@ -60,10 +71,10 @@ function buildEntry(
   };
 }
 
-export function getPlugins(_c: Ctx): { plugins: PluginEntry[] } {
+export function getPlugins(c: Ctx): { plugins: PluginEntry[] } {
   const manifests = loadPlugins();
-  const saved = readPluginSaved();
-  const plugins = manifests.map((m) => buildEntry(m, saved[m.name]));
+  const saved = savedPlugins();
+  const plugins = manifests.map((m) => buildEntry(m, saved[m.name], c.caller));
   return { plugins };
 }
 
@@ -89,13 +100,18 @@ export function putPlugin(c: Ctx): { plugins: PluginEntry[] } {
   const { on, setup } = c.body;
   if (on !== undefined && typeof on !== "boolean")
     throw new HttpError(400, `"on" must be a boolean.`);
-  const all = readPluginSaved();
-  const entry: PluginSaved = all[manifest.name] ?? { on: false, setup: {} };
+  const saved = savedPlugins();
+  const entry: PluginSaved = saved[manifest.name] ?? { on: false, setup: {} };
   if (typeof on === "boolean") entry.on = on;
   for (const [key, value] of Object.entries((setup ?? {}) as Record<string, unknown>)) {
     entry.setup[key] = setupValue(manifest, key, value);
   }
-  all[manifest.name] = entry;
+  const all = { ...readPluginSaved(), [manifest.name]: entry };
   writePluginSaved(all);
-  return { plugins: [buildEntry(manifest, entry)] };
+  return { plugins: [buildEntry(manifest, entry, c.caller)] };
+}
+
+export function calendarRoute(c: Ctx): TextBody {
+  if (!pluginOn("calendar")) throw new HttpError(404, "The calendar feed is off.");
+  return new TextBody(calendarFeed(c.root), "text/calendar; charset=utf-8");
 }

@@ -38,7 +38,7 @@ This file is the intent. The app does not do these parts yet. The step IDs are i
 - A row that says the home server is reachable (aim 1), storage use (aim 3) and the sort steps (aim 4). No roadmap step.
 - The Look part (aim 7). Step L9.
 - The plugin switches. Steps Y3 to Y5.
-- Built today: the list of changes not synced with Sync now, the fingerprint and Lock after rows, the 9-8-8 help switch, and the version with Update.
+- Built today: the list of changes not synced with Sync now, the fingerprint and Lock after rows, the 9-8-8 help switch, the home server's version with Check now and Update, and this device's version with Reload.
 
 ## Open questions
 

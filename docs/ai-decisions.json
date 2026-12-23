@@ -1470,37 +1470,489 @@
     {
       "id": 125,
       "date": "2026-12-18",
-      "by": "Claude builder, Adopt Goose DS",
-      "area": "design-system",
-      "decision": "Added goose-ds 0.5.0 (vendored tarball) and @base-ui/react. Button, IconButton, Switch, Checkbox, Banner, ProgressBar and VisuallyHidden uses now render Goose parts. Each project part keeps its folder, props and CSS Module. A theme file maps --goose-* tokens to app tokens.",
-      "why": "The owner wants Goose to hold the behaviour while the app keeps its look. Sheet, Toast, Select, Combobox, Tabs, Chip, List, Calendar and DateField stay as they are because Goose lacks a hook or a feature the app uses.",
-      "rank": "high",
+      "by": "Claude Opus 5.5, project-cycle lead",
+      "area": "Q",
+      "decision": "The Ask app steps are split into 15 Qwen steps (q4b to q12b). q7d lets delete-line remove any dated line, not only lines under # Notes, as ask-spec.md asks, and changes test S16 to match.",
+      "why": "Each step must fit Qwen's Medium limit, and the spec's Timeline row sheet deletes any dated line.",
+      "rank": "medium",
       "told_owner": false,
-      "links": [
-        "package.json",
-        "vendor/goose-ds-0.5.0.tgz",
-        "app/src/styles/goose-theme.css",
-        ".claude/rules/design-system.md"
-      ]
+      "links": ["docs/design/ask-spec.md", "docs/roadmap/query.md"]
     },
     {
       "id": 126,
-      "date": "2026-12-18",
-      "by": "Claude builder, Take Goose 0.6.0",
+      "date": "2026-12-19",
+      "by": "Claude Opus 5.5, project-cycle lead",
+      "area": "voice-audio",
+      "decision": "The app's security header (app/public/_headers) allows media-src 'self' blob:, so the app can play its own recordings. Nothing else is opened.",
+      "why": "With default-src 'self' alone, the browser blocks every blob: sound, so the recording chip and the entry player cannot play on the live site.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/public/_headers"]
+    },
+    {
+      "id": 127,
+      "date": "2026-12-19",
+      "by": "Claude Opus 5.5, project-cycle lead",
+      "area": "N",
+      "decision": "GET /api/intake/status and the intake_status MCP tool return the same status as brain intake status. The lead built it, not Qwen.",
+      "why": "The change is 3 lines, but the files it touches are over the Qwen read limit. N7a, N7c and N7b wait for it.",
+      "rank": "low",
+      "told_owner": false,
+      "links": ["engine/src/interface/server-reads.ts", "engine/src/interface/routes/table.ts"]
+    },
+    {
+      "id": 128,
+      "date": "2026-12-20",
+      "by": "Owner, written down by Claude Opus 5.5, project-cycle lead",
+      "area": "process",
+      "decision": "The owner approved the merge of all of staging into main. The owner pushes main when they want to: an agent never tells the owner to push, never lists it as a next step and never gives the command.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", ".claude/playbook/workflow.md"]
+    },
+    {
+      "id": 129,
+      "date": "2026-12-20",
+      "by": "Owner, written down by Claude Fable, lead",
+      "area": "intake",
+      "decision": "The owner approved: the chat intake has no confirm step. The agent saves each answer at once and never asks the owner to confirm a line. The owner fixes a wrong save with undo or redact.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/me-and-intake.md", "starter/.claude/skills/intake/SKILL.md"]
+    },
+    {
+      "id": 130,
+      "date": "2026-12-20",
+      "by": "Claude Fable, lead",
+      "area": "intake",
+      "decision": "Removed the 'ask if they want it on record' check for a hard memory from the intake skill and three specs. A hard memory now saves like any answer, headline only unless the owner says more.",
+      "why": "The owner said to delete the confirm step in intake. This check is a second confirm before a save. Redact and undo still take a line back. The self-harm rule stays.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "starter/.claude/skills/intake/SKILL.md",
+        "docs/design/intake-tracks.md",
+        "docs/design/intake-exercises.md",
+        "docs/design/intake-work-track.md"
+      ]
+    },
+    {
+      "id": 131,
+      "date": "2026-12-20",
+      "by": "Claude Fable, lead",
+      "area": "intake",
+      "decision": "brain intake save is one change per answer: the lens line, the raw answer, each --fact in its subject note (with the raw link) and the open thread it answers. The save picks the session number and refuses a --session that is not this session. Its reply changed shape: path, session, line, closed_thread, facts, subjects (with what each note says), ask, offers, undo_id, next. brain intake end lists subjects that were named and got nothing. The intake_save route closes a thread only on an exact question match, and no longer fails on a question with no thread.",
+      "why": "On 2026-12-20 an agent made up a session number, left a thread open, kept subject facts in the lens and said a link was missing. Each was a separate step the skill asked the agent to remember. The tool now does them or shows them at the save.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/src/intake/answer.ts",
+        "engine/src/intake/lens-answers.ts",
+        "engine/src/intake/session-number.ts",
+        "engine/src/intake/intake-end.ts"
+      ]
+    },
+    {
+      "id": 132,
+      "date": "2026-12-20",
+      "by": "Owner, written down by Claude Fable, lead",
+      "area": "intake",
+      "decision": "The owner approved: merge staging into main with the one-step intake save and the intake skill with no confirm step.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["starter/.claude/skills/intake/SKILL.md", "engine/src/intake/answer.ts"]
+    },
+    {
+      "id": 133,
+      "date": "2026-12-20",
+      "by": "Claude Fable, lead",
+      "area": "ops",
+      "decision": "ops/setup.sh has an --update mode for after a pull: it installs packages, replaces the agent files, restarts the jobs and asks nothing. It skips brain check, and stops when no brain is set up.",
+      "why": "The owner ran setup to get new agent files and it asked for four keys and the phone app again. The plain run stays the place to add keys.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["ops/setup.sh", "README.md"]
+    },
+    {
+      "id": 134,
+      "date": "2026-12-20",
+      "by": "Owner, written down by Claude Fable, lead",
+      "area": "ops",
+      "decision": "The owner approved: merge staging into main with the setup --update mode, with no full gate.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["ops/setup.sh"]
+    },
+    {
+      "id": 135,
+      "date": "2026-12-20",
+      "by": "Claude (lead)",
+      "area": "intake",
+      "decision": "Only a person is offered a note. A person needs 3 mentions in separate notes, or 2 when the owner says what they are to them, like 'my friend Sam'. Intake asks 'Who is X to you?' only with such a tie. The kind guess and the 'What is X?' question are gone.",
+      "why": "The owner said too many proper nouns and unimportant people were flagged. Only 1 of 27 flagged names looked like a person.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/src/reports/names.ts",
+        "engine/src/reports/mentions.ts",
+        "docs/intent/helpers.md"
+      ]
+    },
+    {
+      "id": 136,
+      "date": "2026-12-20",
+      "by": "Owner, written down by Claude (lead)",
+      "area": "intake",
+      "decision": "The owner approved: merge staging into main with the name flag fix (only people are offered a note), without a gate run.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["engine/src/reports/names.ts", "docs/intent/helpers.md"]
+    },
+    {
+      "id": 137,
+      "date": "2026-12-21",
+      "by": "Owner, written down by Claude, project-cycle lead",
+      "area": "voice-audio",
+      "decision": "The owner approved: the recording view hides the text box, shows Play and Continue (circle icon) when paused, shows live words below the wave through whisper.cpp in short pieces, shows the recording as a player after Done, and Save sends the text through the normal journal add. This reverses 'no live words' of 2026-12-14. This cycle's Claude builders run on Sonnet.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/design/voice-spec.md", "docs/roadmap/polish.md", "docs/roadmap.md"]
+    },
+    {
+      "id": 138,
+      "date": "2026-12-21",
+      "by": "Sonnet builder, n7a; logged by the lead",
+      "area": "N",
+      "decision": "A look back is saved with brain intake save --revisits <line id> --held|--changed. The line id is the first 8 hex of the sha1 of the lens line. The new line ends with ' · revisits <id> · held|changed'. The look-back state (last looked at, times held, settled at 2 holds) lives in the hidden file .brain/look-back.json.",
+      "why": "The n7a brief asked for it; the state stays out of the notes.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/intake/look-back.ts", "engine/src/intake/lens-answers.ts"]
+    },
+    {
+      "id": 139,
+      "date": "2026-12-21",
+      "by": "Sonnet builder, W7; logged by the lead",
+      "area": "W",
+      "decision": "Worker device keys: D1 tables devices(id, key_hash, name, created_at, last_seen, revoked_at) and pair_codes(code_hash, created_at, expires_at), in worker/migrations/0001_devices.sql and worker/schema.sql. Routes POST /api/pair, POST /api/pair/code, GET /api/devices, DELETE /api/devices/:id. The key is 64 hex in the cookie brain_device, stored as a SHA-256 hash. A code is 8 characters, lives 10 minutes and works once. Delete is soft (revoked_at). The check runs only when the Worker var PAIRING is 1. The lead turned PAIRING off in wrangler.example.toml, so a deploy does not lock every device out before the app has its pairing screen (W8).",
+      "why": "The spec asks for the check; with it on by default the next deploy would answer 401 to every device, and no screen can pair yet.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "worker/src/devices.ts",
+        "worker/src/pair.ts",
+        "worker/src/index.ts",
+        "worker/wrangler.example.toml"
+      ]
+    },
+    {
+      "id": 140,
+      "date": "2026-12-21",
+      "by": "Sonnet builder, W3; logged by the lead",
+      "area": "W",
+      "decision": "write-config.sh writes workers_dev = true always, the custom domain route only when APP_HOST is set, and the HOME VPC binding only when VPC_SERVICE_ID is set. MAC_HOST is optional when VPC_SERVICE_ID is set. The template marks optional lines with a #@NAME prefix. New worker/src/home.ts holds the one fetch to the home server, used by the proxy and the calendar feed. For an owner with a domain, the next deploy also opens the workers.dev address.",
+      "why": "The no-domain spec asks for it; one helper stops the HOME or MAC_ORIGIN choice from being copied.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["worker/write-config.sh", "worker/wrangler.example.toml", "worker/src/home.ts"]
+    },
+    {
+      "id": 141,
+      "date": "2026-12-21",
+      "by": "Sonnet builder, P24; logged by the lead",
+      "area": "voice-audio",
+      "decision": "Live words use a second MediaRecorder on the same mic stream, restarted every 4 seconds, so each piece is a whole file that whisper.cpp can read. The main recorder now asks for mono Opus at 16 kbit/s as decision 110 says; before today it asked for no options, so a kept file can be smaller from now on. A 401 on a live piece does not lock the app. VoiceChip is deleted; a RecordedPlayer built on the audio player takes its place.",
+      "why": "A later chunk of one recorder has no header, so whisper cannot read it alone. The review found the missing recorder options.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "app/src/lib/platform/recorder.ts",
+        "app/src/components/add-panel/use-live-words.ts",
+        "app/src/components/audio-player/audio-player.tsx"
+      ]
+    },
+    {
+      "id": 142,
+      "date": "2026-12-21",
+      "by": "Claude, project-cycle lead",
+      "area": "process",
+      "decision": "Builder worktrees that share node_modules by a symlink also share the Vite cache. Two app test runs at once then fail to load @phosphor-icons_react.js. A brief for an app step now says: when a test file fails to load a module from .vite, run that file again alone before you call it a fail.",
+      "why": "Two builders hit it on 2026-12-21 and it looked like a broken test.",
+      "rank": "low",
+      "told_owner": false,
+      "links": [".claude/CLAUDE.md"]
+    },
+    {
+      "id": 143,
+      "date": "2026-12-21",
+      "by": "Owner, written down by Claude lead (project-cycle)",
+      "area": "process",
+      "decision": "The owner approved the merge of staging into main as version 0.153.0 (P24, T5, E22, S6b, S7, W3, W7, N7, Mocks/Targets), and the delete of the dead branches jelly/q6b-timeline-screen, jelly/q6c-timeline-links and jelly/q9c-find-answer. The owner set the targets mocks and ways aside: the goal spec starts from the problem, in the owner's own UX chat.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", "docs/design/target-vs-todo.md"]
+    },
+    {
+      "id": 144,
+      "date": "2026-12-22",
+      "by": "Owner, written down by Claude, UX intake",
+      "area": "goals",
+      "decision": "The owner approved the word archive for the list of words the owner sees.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["AGENTS.md", "docs/intent/README.md", "docs/design/goals-problem-scope.md"]
+    },
+    {
+      "id": 145,
+      "date": "2026-12-22",
+      "by": "Owner, written down by Claude, UX intake",
+      "area": "goals",
+      "decision": "The owner decided that goals are not split into active and passive. That split describes tasks, not goals.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/design/goals-problem-scope.md"]
+    },
+    {
+      "id": 146,
+      "date": "2026-12-22",
+      "by": "Owner, written down by Claude, goals lead",
+      "area": "goals",
+      "decision": "The owner approved the new goals spec: no percent for a whole goal and a redesign of the whole experience; a goal is the result and a project is the work; ties are Related to, Blocked by and Blocking, in place of parent and subgoal; default order is closest date, then last moved, and the owner's order wins; a paused goal is active again on its date with no touch; a goal can link to a person and may show notes from that person; history sits out of the way of active items.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": [
+        "docs/intent/goals.md",
+        "docs/intent/README.md",
+        "docs/design/goals-problem-scope.md",
+        "docs/roadmap.md",
+        "docs/roadmap/screens.md"
+      ]
+    },
+    {
+      "id": 147,
+      "date": "2026-12-22",
+      "by": "Owner, written down by Claude, lead",
+      "area": "screens",
+      "decision": "The owner approved the direction for goal targets: one form with a name and any number of free text rows. No special types and no fixed now and next boxes. Goal to-dos use the shared to-do row.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/goals.md", "docs/roadmap/screens.md"]
+    },
+    {
+      "id": 148,
+      "date": "2026-12-22",
+      "by": "Owner, written down by Claude, lead",
+      "area": "goals",
+      "decision": "The owner approved the goals mock G1 and the save format: rows sit as indented checklist lines under their target. Goals are the next track (GO).",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/goals.md", "docs/design/goals-spec.md"]
+    },
+    {
+      "id": 149,
+      "date": "2026-12-22",
+      "by": "Owner, written down by Claude, lead",
+      "area": "goals",
+      "decision": "The owner approved a hard swap to the new goals, with one migration and no support for the old form. The owner pushes only when the track and its migration are done. Goal suggestions for to-dos and journal entries are in the track, with no mock.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/goals.md", "docs/design/goals-spec.md"]
+    },
+    {
+      "id": 150,
+      "date": "2026-12-22",
+      "by": "Claude, lead",
+      "area": "goals",
+      "decision": "brain migrate goals turns a subgoal into a Related to tie, and the state later into archived. A paused goal becomes active by reading its back date, with no job.",
+      "why": "The new ties replace subgoals, and a stop with no date is an archive. A date read at load time cannot be missed when the server is off.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/roadmap/goals.md", "docs/design/goals-spec.md"]
+    },
+    {
+      "id": 151,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "goals",
+      "decision": "The goals API extends the routes of today: /api/targets takes a target with its rows, /api/cross-off takes a row, and one new route /api/goal-ties sets the one tie between two goals. /api/goals returns active goals and stopped goals apart.",
+      "why": "The app and the engine are built at the same time and need one shape. Extended routes keep the MCP tools and the offline queue as they are.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/goals-spec.md"]
+    },
+    {
+      "id": 152,
+      "date": "2026-12-23",
+      "by": "Owner, written down by Claude, lead",
+      "area": "process",
+      "decision": "The owner asked for two tracks in one cycle on Opus and Sonnet, and said a mock does not hold a build in this cycle: feedback comes after. The lead picked Goals (GO) and Updates (UP).",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", "docs/roadmap/update.md"]
+    },
+    {
+      "id": 153,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "updates",
+      "decision": "An update runs in its own launchd job, com.brain.update, from the old version's folder. brain migrate --all --write is the one command an old version calls on a new one. Each update makes a commit in the brain's git before the notes change, and a roll back reverts only the notes change.",
+      "why": "launchd stops everything that brain serve started, so an update cannot run inside it. The old code stays in charge until the new server answers. The notes can always go back.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/update-spec.md"]
+    },
+    {
+      "id": 154,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "goals",
+      "decision": "An add can carry a goal: toward on POST /api/inbox, on the MCP add tool and in the relay inbox table (toward_path). An Inbox note keeps it as toward: until it is sorted. A path that is not a goal is ignored.",
+      "why": "Adds from your devices go through the relay, so the goal must travel with the add. The Worker adds the column by itself on first use.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "worker/src/relay.ts",
+        "engine/src/capture/pull.ts",
+        "docs/design/add-panel-behaviours.md"
+      ]
+    },
+    {
+      "id": 155,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "goals",
+      "decision": "brain migrate goals changes each old goal in place: a subgoal gets a Related to link to its old parent, later becomes archived with a stop date, a done goal gets a stop date, and a date in words becomes a date when it can. GET /api/goals answers goals and stopped apart, with no deleted goal.",
+      "why": "The new goals have no subgoals and no later state. A dry run shows each change first, and one undo takes all of it back.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "engine/migrations/2026-12-23-goals.ts",
+        "engine/src/reports/goals.ts",
+        "docs/design/goals-spec.md"
+      ]
+    },
+    {
+      "id": 156,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "goals",
+      "decision": "POST /api/groups/keep takes toward: a goal path for each kept to-do, or an empty text for no goal. The check screen shows a goal row only for a to-do that the helper gave a goal.",
+      "why": "The owner can change or take off a wrong goal before it is saved. Nothing links itself.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/src/helper/keep.ts",
+        "app/src/screens/check/found-place-sheet.tsx",
+        "docs/design/found-check-spec.md"
+      ]
+    },
+    {
+      "id": 157,
+      "date": "2026-12-23",
+      "by": "Owner, written down by claude",
+      "area": "jobs",
+      "decision": "The owner said the engine must not name or depend on a service tool. BRAIN_JOB_CONTROL names the owner's own script, which runs the jobs with any tool or on a server that is not local. launchd stays the default.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["engine/src/core/job-control.ts", "docs/service-setup.md"]
+    },
+    {
+      "id": 158,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "UP",
+      "decision": "An update runs only the goals migration. The areas-general, mindset and config migrations run by hand. The update job also runs at login and after a crash, to start the server and the held jobs again after an update that died.",
+      "why": "A review showed that areas-general deletes Inbox captures on each update, and that nothing started the server again when the update process died.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/src/interface/cli-service.ts",
+        "engine/src/update/dead-run.ts",
+        "ops/launchd/com.brain.update.plist",
+        "docs/design/update-spec.md"
+      ]
+    },
+    {
+      "id": 159,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "GO",
+      "decision": "No code reads the old goal form. A goal status that is not known, such as later, reads as active until brain migrate goals runs, and make_note has no parent field.",
+      "why": "The owner chose a hard swap. The migration changes the old status and the subgoals, so it must run before or with the first start of this version.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/shared/todos/goal-state.ts",
+        "engine/migrations/2026-12-23-goals.ts",
+        "docs/design/goals-spec.md"
+      ]
+    },
+    {
+      "id": 160,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "GO",
+      "decision": "Each goal in GET /api/goals also has order and lastTick, and the day-word parser and the goal sort live in engine/shared/todos. The app and the home server use the same code.",
+      "why": "A change made offline must show in the list, place and words that the home server gives it. A second parser in the app gave a tick that the server refused.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/shared/todos/when.ts",
+        "engine/shared/todos/goal-order.ts",
+        "docs/design/goals-spec.md"
+      ]
+    },
+    {
+      "id": 161,
+      "date": "2026-12-23",
+      "by": "Owner, written down by Claude, lead",
+      "area": "GO",
+      "decision": "The owner approved the merge of the goals and updates tracks from staging into main, after they read the dry run of brain migrate goals.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/goals.md", "docs/roadmap/update.md"]
+    },
+    {
+      "id": 162,
+      "date": "2026-12-23",
+      "by": "Owner, written down by Claude, lead",
+      "area": "GO",
+      "decision": "The owner ran brain migrate goals --write on their brain, so owner task Q is done.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/goals.md"]
+    },
+    {
+      "id": 163,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
       "area": "design-system",
-      "decision": "Took goose-ds 0.6.0 (vendored tarball). Chip, ViewTabs, Select, Calendar, DateField and TextField now render Goose parts. Switch is styled through classNames. react-day-picker is removed. ViewTabs uses the Goose indicator as the pill, because the Goose list takes no children. Select and DateField open as the Goose bottom sheet on a phone. Toast and TextArea stay as they are.",
-      "why": "The owner wants Goose to hold the behaviour while the app keeps its look. Toast keeps its Radix root because the swipe and the pile CSS sit on the same element. TextArea fills its parent and does not grow, which differs from the Goose TextArea.",
+      "decision": "The app takes goose-ds 0.6.0 (a file in vendor/) and @base-ui/react. Button, IconButton, Switch, Checkbox, Banner, ProgressBar, Chip, ViewTabs, Select, Calendar, DateField and TextField render Goose parts. react-day-picker is gone.",
+      "why": "The owner wants Goose to hold the behaviour while the app keeps its look, and asked to land the branch. Each part keeps its name, props and CSS Module. Toast and TextArea stay as they are.",
       "rank": "high",
       "told_owner": false,
       "links": [
         "package.json",
         "vendor/goose-ds-0.6.0.tgz",
-        "app/src/components/chip/chip.tsx",
-        "app/src/components/view-tabs/view-tabs.tsx",
-        "app/src/components/select/select.tsx",
-        "app/src/components/calendar/calendar.tsx",
-        "app/src/components/date-field/date-field.tsx",
-        "app/src/components/field/text-field.tsx"
+        "app/src/styles/goose-theme.css",
+        ".claude/rules/design-system.md"
       ]
     }
   ]

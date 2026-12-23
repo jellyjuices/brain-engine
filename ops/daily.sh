@@ -14,3 +14,4 @@ brain index
 brain check > /dev/null || echo "brain check found problems. Run: brain check"
 git add -A
 git commit -q -m "daily: $(date +%F)" && echo "committed" || echo "nothing to commit"
+brain update --check || true

@@ -1,17 +1,20 @@
 import styles from "./find.module.css";
 import { useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
+import { AskButton } from "@/components/ask-button/ask-button.tsx";
 import { SearchInput } from "@/components/field/search-input.tsx";
 import { SyncStatus } from "@/components/sync-status/sync-status.tsx";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
 import { useRoute } from "@/hooks/use-route.ts";
 import { rememberSearch } from "@/lib/notes/recent-searches.ts";
-import { fromServerSearch, type RemoteSearch } from "@/lib/notes/server-search.ts";
+import { fromAsk, fromServerSearch, type RemoteSearch } from "@/lib/notes/server-search.ts";
 import { api } from "@/lib/sync/api.ts";
 import { FindOutcome } from "./find-outcome.tsx";
+import { FindAnswer } from "./find-answer.tsx";
 import { RecentChips } from "./recent-chips.tsx";
 import { copy } from "@/content/index.ts";
 import { isTagSearch } from "@/lib/notes/tag-find.ts";
+import { readQuestion } from "@shared/ask/question.ts";
 
 const ASK_DELAY = 250;
 
@@ -35,8 +38,10 @@ export function FindScreen() {
     if (q.length < 2 || isTagSearch(q)) return;
     let alive = true;
     const timer = setTimeout(() => {
-      void api(`/api/card?q=${encodeURIComponent(q)}`).then((res) => {
-        if (alive && res.ok) setRemote(fromServerSearch(q, res.data));
+      const asks = readQuestion(q).isQuestion;
+      const read = asks ? fromAsk : fromServerSearch;
+      void api(`/api/${asks ? "ask" : "card"}?q=${encodeURIComponent(q)}`).then((res) => {
+        if (alive && res.ok) setRemote(read(q, res.data));
       });
     }, ASK_DELAY);
     return () => {
@@ -52,7 +57,7 @@ export function FindScreen() {
 
   return (
     <>
-      <PageHeader title={copy.nav.find} />
+      <PageHeader title={copy.nav.find} action={<AskButton />} />
       <SearchInput
         inputRef={input}
         placeholder={copy.notes.findPlaceholder}
@@ -77,7 +82,16 @@ export function FindScreen() {
             }}
           />
         ) : (
-          <FindOutcome q={q} notes={notes} state={state} remote={remote} onRetry={retry} />
+          <FindOutcome
+            q={q}
+            notes={notes}
+            state={state}
+            remote={remote}
+            onRetry={retry}
+            generated={
+              readQuestion(q).isQuestion ? <FindAnswer q={q} remote={remote} /> : undefined
+            }
+          />
         )}
       </div>
     </>

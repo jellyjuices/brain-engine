@@ -1,3 +1,4 @@
+import { resolveLink } from "../../shared/links/index.ts";
 import { sectionRange } from "../../shared/line/index.ts";
 import { relationsOf } from "./index-links.ts";
 import { extractLinks, type Note } from "./notes.ts";
@@ -45,7 +46,8 @@ const LEADING_LINK_PART = new RegExp(` ${LINK_PART.source}`, "g");
 const MD_LINK = /\[([^\]]*)\]\(([^)\s]+)\)/g;
 
 function pointsAt(notePath: string, link: string, target: string): boolean {
-  return extractLinks(notePath, link)[0] === target;
+  const href = /\(([^)\s]+)\)/.exec(link)?.[1];
+  return href !== undefined && resolveLink(notePath, href) === target;
 }
 
 export function unlinkLine(line: string, kind: ReferenceKind, notePath: string, target: string): string | null {

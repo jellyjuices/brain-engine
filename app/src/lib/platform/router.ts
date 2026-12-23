@@ -13,7 +13,6 @@ const SCREEN_NAMES = [
   "todos",
   "goals",
   "goal",
-  "goal-todos",
   "today",
   "find",
   "add",
@@ -29,6 +28,8 @@ const SCREEN_NAMES = [
   "unsynced",
   "care",
   "check",
+  "timeline",
+  "ask",
 ] as const;
 export type ScreenName = (typeof SCREEN_NAMES)[number];
 

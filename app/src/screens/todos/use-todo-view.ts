@@ -18,7 +18,6 @@ export interface TodoViewState {
   now: string;
   items: ViewTodo[] | null;
   noDate: number;
-  refresh: () => Promise<void>;
 }
 
 export function useTodoView(view: TodoView): TodoViewState {
@@ -43,13 +42,12 @@ export function useTodoView(view: TodoView): TodoViewState {
     void refresh();
   }, [refresh]);
 
-  if (!notes) return { now, items: null, noDate: 0, refresh };
+  if (!notes) return { now, items: null, noDate: 0 };
   const fresh =
     remote?.view === view && remote.date === now && remote.basis === notes && pending === 0;
   return {
     now,
     items: fresh ? remote.items : localView(notes, view, now),
     noDate: view === "today" ? localView(notes, "no-date", now).length : 0,
-    refresh,
   };
 }

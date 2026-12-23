@@ -102,8 +102,7 @@ describe("ShellFrame", () => {
 describe("ShellFrame bottom nav on edit and create screens", () => {
   it.each([
     "/add",
-    "/build/goal",
-    "/goal-todos",
+    "/build/person",
     "/intake",
     "/resource",
     "/check",
@@ -125,6 +124,7 @@ describe("ShellFrame bottom nav on edit and create screens", () => {
     const shown = Object.entries(TAB_BAR_RULES).filter(([, rule]) => rule === "show");
     expect(shown.map(([name]) => name).sort()).toEqual(
       [
+        "ask",
         "brain",
         "care",
         "find",
@@ -134,6 +134,7 @@ describe("ShellFrame bottom nav on edit and create screens", () => {
         "journal",
         "report",
         "settings",
+        "timeline",
         "today",
         "todos",
         "unsynced",

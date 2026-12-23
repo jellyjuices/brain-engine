@@ -3,13 +3,16 @@ main = "src/index.ts"
 compatibility_date = "2025-11-01"
 
 # Made by write-config.sh from <brain>/.config/web.env. Do not edit wrangler.toml by hand.
-routes = [{ pattern = "__APP_HOST__", custom_domain = true }]
+# A line that starts with #@NAME stays only when NAME is set in web.env (APP_HOST, MAC_HOST, VPC_SERVICE_ID).
+workers_dev = true
+#@APP_HOST routes = [{ pattern = "__APP_HOST__", custom_domain = true }]
 
 # Run `wrangler d1 create brain_inbox`, then put the id in D1_ID.
 [[d1_databases]]
 binding = "DB"
 database_name = "brain_inbox"
 database_id = "__D1_ID__"
+migrations_dir = "migrations"
 
 # The phone app (built by app). The Worker runs first only for the API and relay.
 [assets]
@@ -17,9 +20,16 @@ directory = "../app/dist"
 run_worker_first = ["/api/*", "/relay/*", "/cal/*"]
 not_found_handling = "single-page-application"
 
-# The Mac tunnel hostname. Not a secret.
+#@VPC_SERVICE_ID [[vpc_services]]
+#@VPC_SERVICE_ID binding = "HOME"
+#@VPC_SERVICE_ID service_id = "__VPC_SERVICE_ID__"
+
+# The home server tunnel hostname. Not a secret. Used when there is no VPC binding.
 [vars]
-MAC_ORIGIN = "https://__MAC_HOST__"
+#@MAC_HOST MAC_ORIGIN = "https://__MAC_HOST__"
+# PAIRING = "1" makes every /api/* route need a paired device key. It stays off until the
+# app has its pairing screen and the setup shows the first code.
+# PAIRING = "1"
 
 # wrangler dev keeps localhost as the request host, so dev-only switches can tell they are local.
 [dev]

@@ -1,10 +1,9 @@
 import type { GoalIdea } from "@shared/groups/index.ts";
 import { goalIdeasSheet } from "@/components/goal-ideas-sheet/goal-ideas-sheet.tsx";
-import { ideaBuildPath } from "@/lib/notes/goal-ideas.ts";
-import { go } from "@/lib/platform/router.ts";
 import { hideGoalIdea, showGoalIdea } from "@/lib/sync/goal-ideas.ts";
 import { flush } from "@/lib/sync/outbox.ts";
 import { queueDeclineIdea } from "@/lib/sync/goal-writes.ts";
+import { addGoal } from "./add-goal-flow.ts";
 import { saveFlow } from "./save-flow.ts";
 import { copy } from "@/content/index.ts";
 
@@ -24,5 +23,5 @@ async function declineGoalIdea(idea: GoalIdea): Promise<void> {
 
 export async function seeGoalIdeas(ideas: GoalIdea[]): Promise<void> {
   const picked = await goalIdeasSheet(ideas, declineGoalIdea);
-  if (picked) go(ideaBuildPath(picked));
+  if (picked) await addGoal(picked);
 }

@@ -1,14 +1,17 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { addSubjectFact } from "./subjects.ts";
+import { sectionRange } from "../../shared/line/sections.ts";
+import { record, rel as relPath } from "./subjects.ts";
 import { linkKnownNames } from "./intake-end.ts";
 import { withBy } from "../helper/mark.ts";
-import { redactJobs } from "../helper/store.ts";
-import { type Note, nowStamp, today } from "../core/notes.ts";
+import { type Note, nowStamp, titleOf, today } from "../core/notes.ts";
 import { loadAll, readNote, writeAtomic, writeNote } from "../core/files.ts";
-import { changeFiles, log } from "../core/log.ts";
-import { ensureLens, LENSES, lensPath, lensPrivacy, needLens } from "./lenses.ts";
-import { updateThread } from "./threads.ts";
+import { changeFiles } from "../core/log.ts";
+import { findNote } from "../reports/find.ts";
+import { addNoteLine } from "../todos/todos.ts";
+import { ensureLens, lensPath, lensPrivacy, needLens } from "./lenses.ts";
+import { lensLines, recordLook } from "./look-back.ts";
+import { matchThread, updateThread, waitingThread } from "./threads.ts";
 
 export interface SaveOptions {
   session?: number;
@@ -20,9 +23,26 @@ export interface SaveOptions {
   facts?: { into: string; text: string }[];
   thread?: string;
   frame?: "work";
+  revisits?: string;
+  held?: boolean;
+}
+
+export interface SavedFact {
+  subject: string;
+  path: string;
+  text: string;
+}
+
+export interface Saved {
+  note: Note;
+  line: string;
+  raw?: string;
+  closed?: string;
+  facts: SavedFact[];
 }
 
 const QUOTE_MAX = 120;
+const LOG_HEADING = "# Intake log";
 const rawPath = (date: string, session?: number) => `sources/intake/${date}${session ? `-session-${session}` : ""}.md`;
 
 function saveRaw(root: string, slug: string, raw: string, opts: { session?: number; question?: string } = {}): string {
@@ -39,7 +59,7 @@ function saveRaw(root: string, slug: string, raw: string, opts: { session?: numb
   return rel;
 }
 
-export function saveLensAnswer(root: string, slug: string, text: string, opts: SaveOptions = {}): Note {
+function checkedQuote(root: string, slug: string, opts: SaveOptions): string | undefined {
   if (opts.frame !== undefined && opts.frame !== "work") throw new Error("frame must be work.");
   needLens(slug);
   const privacy = lensPrivacy(root, slug);
@@ -47,31 +67,74 @@ export function saveLensAnswer(root: string, slug: string, text: string, opts: S
   if (privacy === "headline" && (opts.raw || opts.quote)) throw new Error(`The ${slug} lens is set to headline: save one short line only, with no quote or raw answer.`);
   const quote = opts.quote?.trim().replace(/^["“]|["”]$/g, "").replace(/\s*\n\s*/g, " ");
   if (quote && quote.length > QUOTE_MAX) throw new Error(`The quote is over ${QUOTE_MAX} characters. Keep only the phrase that matters.`);
+  return quote;
+}
+
+function factTargets(root: string, facts: SaveOptions["facts"], rawRel: string | undefined): SavedFact[] {
+  if (!facts?.length) return [];
+  const notes = loadAll(root);
+  return facts.map((f) => {
+    const note = findNote(notes, f.into);
+    if (!note) throw new Error(`No note matches "${f.into}". Nothing was saved.`);
+    const link = rawRel ? ` ([raw](${relPath(note.path, rawRel)}))` : "";
+    return { subject: titleOf(note), path: note.path, text: `${f.text.trim()}${link}` };
+  });
+}
+
+function threadFor(root: string, opts: SaveOptions) {
+  if (opts.thread) return matchThread(root, opts.thread);
+  return opts.question ? waitingThread(root, opts.question) : undefined;
+}
+
+function revisitedText(root: string, slug: string, text: string, opts: SaveOptions): string {
+  const id = opts.revisits;
+  if (id === undefined) return text;
+  if (!lensLines(root, slug).some((l) => l.id === id)) throw new Error(`No ${slug} line has the id ${id}.`);
+  return `${text.trim()} · revisits ${id} · ${opts.held ? "held" : "changed"}`;
+}
+
+export function saveLens(root: string, slug: string, text: string, opts: SaveOptions = {}): Saved {
+  const quote = checkedQuote(root, slug, opts);
+  text = revisitedText(root, slug, text, opts);
   const rawRel = opts.raw?.trim() ? rawPath(today(), opts.session) : undefined;
-  const lensPaths = opts.thread ? LENSES.map((l) => lensPath(l.slug)) : [lensPath(slug)];
-  const paths = [...lensPaths, ...(rawRel ? [rawRel] : [])];
+  const facts = factTargets(root, opts.facts, rawRel);
+  const thread = threadFor(root, opts);
+  const question = opts.thread ? thread?.question : opts.question;
+  const paths = [lensPath(slug), ...(thread ? [thread.path] : []), ...(rawRel ? [rawRel] : []), ...facts.map((f) => f.path)];
   const msg = `intake: answer saved to ${lensPath(slug)}${rawRel ? ` (raw in ${rawRel})` : ""}`;
-  const note = changeFiles(root, paths, msg, () => {
-    const saved = writeLensLine(root, slug, text, quote, opts);
-    if (opts.thread) updateThread(root, opts.thread, { status: "talked" });
+  const written = changeFiles(root, paths, msg, () => {
+    const saved = writeLensLine(root, slug, text, quote, { ...opts, question });
+    if (thread) updateThread(root, thread.question, { status: "talked" });
+    if (opts.revisits !== undefined) recordLook(root, opts.revisits, opts.held === true);
+    for (const f of facts) addNoteLine(root, f.path, f.text);
     return saved;
   });
-  for (const f of opts.facts ?? []) addSubjectFact(root, f.into, f.text);
-  return note;
+  for (const f of facts) record(root, { kind: "fact", subject: f.subject, text: f.text, path: f.path });
+  return { ...written, raw: rawRel, closed: thread?.question, facts };
 }
+
+export const saveLensAnswer = (root: string, slug: string, text: string, opts: SaveOptions = {}): Note => saveLens(root, slug, text, opts).note;
 
 function markedLine(text: string, raw: string | undefined, by = "claude"): string {
   return withBy(`- ${text}${raw ? ` ([raw](../${raw}))` : ""}`, by);
 }
 
-function writeLensLine(root: string, slug: string, text: string, quote: string | undefined, opts: SaveOptions): Note {
+function addToLog(body: string, heading: string, line: string): string {
+  const lines = body.trimEnd().split("\n");
+  if (!sectionRange(lines, LOG_HEADING)) lines.push("", LOG_HEADING);
+  const [from, to] = sectionRange(lines, LOG_HEADING)!;
+  let at = to;
+  while (at > from && lines[at - 1].trim() === "") at--;
+  const lastH2 = lines.slice(from, at).filter((l) => l.startsWith("## ")).at(-1);
+  lines.splice(at, 0, ...(lastH2 === heading ? [line] : ["", heading, "", line]));
+  return lines.join("\n");
+}
+
+function writeLensLine(root: string, slug: string, text: string, quote: string | undefined, opts: SaveOptions): { note: Note; line: string } {
   const raw = opts.raw?.trim() ? saveRaw(root, slug, opts.raw, { session: opts.session, question: opts.question }) : undefined;
   const rel = ensureLens(root, slug, opts.by);
   const n = readNote(root, rel);
   const heading = `## ${today()}${opts.session ? ` session ${opts.session}` : ""}`;
-  let body = n.body.trimEnd();
-  if (!/^# Intake log\s*$/m.test(body)) body += "\n\n# Intake log";
-  const lastH2 = [...body.matchAll(/^## .*$/gm)].at(-1)?.[0];
   const flat = text.trim().replace(/\s*\n\s*/g, " ");
   const linked = opts.link === false ? flat : linkKnownNames(loadAll(root), flat, rel);
   let line = markedLine(linked, raw, opts.by);
@@ -79,84 +142,7 @@ function writeLensLine(root: string, slug: string, text: string, quote: string |
     line = line.replace(/(\s*\u00b7 by .+)$/, ` · work$1`);
   }
   if (quote) line += `\n  - In their words: "${quote}"`;
-  body = lastH2 === heading ? `${body}\n${line}` : `${body}\n\n${heading}\n\n${line}`;
-  return writeNote(root, rel, n.meta, body);
-}
-
-export interface RedactResult {
-  lensLines: number;
-  rawAnswers: number;
-  threads: number;
-  groupItems: number;
-  files: string[];
-}
-
-export function redact(root: string, words: string): RedactResult {
-  const needle = words.trim().toLowerCase();
-  if (needle.length < 3) throw new Error("Give at least 3 characters to redact.");
-  const has = (t: string) => t.toLowerCase().includes(needle);
-  const out: RedactResult = { lensLines: 0, rawAnswers: 0, threads: 0, groupItems: 0, files: [] };
-  for (const lens of LENSES) redactLens(root, lensPath(lens.slug), has, out);
-  redactRaw(root, has, out);
-  out.groupItems = redactJobs(root, has);
-  log(root, `redacted at the owner's request: ${out.lensLines} lens lines, ${out.rawAnswers} raw answers, ${out.threads} threads, ${out.groupItems} group items`);
-  return out;
-}
-
-type Has = (t: string) => boolean;
-
-function nextDropping(line: string, dropping: boolean, has: Has): boolean {
-  if (line.startsWith("- ")) return has(line);
-  return line.startsWith("  - ") ? dropping : false;
-}
-
-function countDropped(line: string, out: RedactResult) {
-  if (/^- \[[ xX]\] /.test(line)) out.threads++;
-  else out.lensLines++;
-}
-
-function keptLines(lines: string[], has: Has, out: RedactResult): string[] {
-  const keep: string[] = [];
-  let dropping = false;
-  for (const line of lines) {
-    dropping = nextDropping(line, dropping, has);
-    const subHit = line.startsWith("  - ") && has(line);
-    if (dropping || subHit) countDropped(line, out);
-    else keep.push(line);
-  }
-  return keep;
-}
-
-function redactLens(root: string, rel: string, has: Has, out: RedactResult) {
-  if (!existsSync(join(root, rel))) return;
-  const note = readNote(root, rel);
-  const lines = note.body.split("\n");
-  const keep = keptLines(lines, has, out);
-  if (keep.length === lines.length) return;
-  writeNote(root, rel, note.meta, keep.join("\n"));
-  out.files.push(rel);
-}
-
-function redactRawFile(full: string, has: Has): number {
-  let count = 0;
-  const next = readFileSync(full, "utf8").replace(/^\*\*(Q|A):\*\* .*$/gm, (m, k: string) => {
-    if (!has(m)) return m;
-    count++;
-    return `**${k}:** [redacted at the owner's request]`;
-  });
-  if (count) writeAtomic(full, next);
-  return count;
-}
-
-function redactRaw(root: string, has: Has, out: RedactResult) {
-  const rawDir = join(root, "sources", "intake");
-  if (!existsSync(rawDir)) return;
-  for (const f of readdirSync(rawDir).filter((x) => x.endsWith(".md"))) {
-    const count = redactRawFile(join(rawDir, f), has);
-    if (!count) continue;
-    out.rawAnswers += count;
-    out.files.push(`sources/intake/${f}`);
-  }
+  return { note: writeNote(root, rel, n.meta, addToLog(n.body, heading, line)), line };
 }
 
 export function intakeBlocks(n: Note): string[] {

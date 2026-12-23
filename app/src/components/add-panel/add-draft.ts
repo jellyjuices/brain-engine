@@ -1,6 +1,7 @@
 export interface AddDraft {
   text: string;
   tags: string[];
+  goal?: string;
 }
 
 const BOXES: Record<string, string> = {
@@ -35,10 +36,11 @@ export function addDraftId(
 }
 
 export function toRemote(draft: AddDraft): Record<string, unknown> {
-  return { text: draft.text, tags: draft.tags };
+  return { text: draft.text, tags: draft.tags, ...(draft.goal && { goal: draft.goal }) };
 }
 
 export function asAddDraft(kept: Partial<AddDraft> | null): AddDraft | null {
   if (!kept || typeof kept.text !== "string" || !kept.text.trim()) return null;
-  return { text: kept.text, tags: Array.isArray(kept.tags) ? kept.tags : [] };
+  const tags = Array.isArray(kept.tags) ? kept.tags : [];
+  return { text: kept.text, tags, ...(typeof kept.goal === "string" && { goal: kept.goal }) };
 }

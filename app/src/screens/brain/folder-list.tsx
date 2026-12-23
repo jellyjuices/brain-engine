@@ -3,6 +3,7 @@ import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
+import { AskButton } from "@/components/ask-button/ask-button.tsx";
 import { SyncStatus } from "@/components/sync-status/sync-status.tsx";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
 import { NotesEmptyState } from "@/components/empty-state/notes-empty-state.tsx";
@@ -17,7 +18,7 @@ export function FolderList() {
   const rows = notes ? folderSummaries(notes, FOLDERS) : [];
   return (
     <>
-      <PageHeader title={copy.nav.brain} />
+      <PageHeader title={copy.nav.brain} action={<AskButton />} />
       <SyncStatus />
       {state !== "ready" && <NotesEmptyState state={state} onRetry={retry} />}
       <List>

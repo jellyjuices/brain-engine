@@ -1,6 +1,7 @@
 export const LOOPS_HEADING = "# To-dos";
 export const OLD_LOOPS_HEADING = "# Open loops";
 export const NOTES_HEADING = "# Notes";
+export const TARGETS_HEADING = "# Targets";
 
 export function sectionRange(lines: string[], heading: string): [number, number] | null {
   const headingIndex = lines.findIndex((line) => line.trim() === heading);

@@ -6,16 +6,36 @@ import { apiBrain, apiFor, type Api } from "./api-helpers.ts";
 
 const SHED = "projects/garden-shed.md";
 const ALEX = "people/alex-sample.md";
-const CHECKED = { client_id: "s1-c", text: "The gate latch is loose · check", into: SHED, kind: "fact" };
+const CHECKED = {
+  client_id: "s1-c",
+  text: "The gate latch is loose · check",
+  into: SHED,
+  kind: "fact",
+};
 
 async function filed(api: Api) {
-  const added = await api.call("POST", "/api/add", { client_id: "s1-a", text: "tomorrow: call the roofer", into: SHED });
+  const added = await api.call("POST", "/api/add", {
+    client_id: "s1-a",
+    text: "tomorrow: call the roofer",
+    into: SHED,
+  });
   assert.equal(added.status, 200);
-  const note = await api.call("POST", "/api/add", { client_id: "s1-b", text: "The shed door sticks", into: SHED, kind: "fact" });
+  const note = await api.call("POST", "/api/add", {
+    client_id: "s1-b",
+    text: "The shed door sticks",
+    into: SHED,
+    kind: "fact",
+  });
   assert.equal(note.status, 200);
 }
 
-const sortedLines = async (api: Api) => (await api.call("GET", "/api/sorted")).data.subjects[0].lines as { kind: string; line: string; text: string; check: boolean }[];
+const sortedLines = async (api: Api) =>
+  (await api.call("GET", "/api/sorted")).data.subjects[0].lines as {
+    kind: string;
+    line: string;
+    text: string;
+    check: boolean;
+  }[];
 const read = (root: string, path: string) => readFileSync(join(root, path), "utf8");
 
 test("S1: sorted lists filed lines by subject with kind and check", async (t) => {
@@ -25,14 +45,22 @@ test("S1: sorted lists filed lines by subject with kind and check", async (t) =>
   const res = await api.call("GET", "/api/sorted");
   assert.equal(res.status, 200);
   assert.equal(res.data.subjects.length, 1);
-  assert.deepEqual((await sortedLines(api)).map((l) => `${l.kind}:${l.check}`).sort(), ["fact:false", "fact:true", "to-do:false"]);
+  assert.deepEqual((await sortedLines(api)).map((l) => `${l.kind}:${l.check}`).sort(), [
+    "fact:false",
+    "fact:true",
+    "to-do:false",
+  ]);
 });
 
 test("S1: move-line moves a line, logs, and undoes", async (t) => {
   const api = await apiFor(t);
   await filed(api);
   const todo = (await sortedLines(api)).find((l) => l.kind === "to-do")!;
-  const moved = await api.call("POST", "/api/move-line", { path: SHED, line: todo.line, into: ALEX });
+  const moved = await api.call("POST", "/api/move-line", {
+    path: SHED,
+    line: todo.line,
+    into: ALEX,
+  });
   assert.equal(moved.status, 200);
   assert.ok(moved.data.undo_id);
   assert.match(read(api.root, ALEX), /call the roofer/);
@@ -40,7 +68,10 @@ test("S1: move-line moves a line, logs, and undoes", async (t) => {
   const sorted = (await api.call("GET", "/api/sorted")).data;
   assert.ok(sorted.subjects.some((s: { path: string }) => s.path === ALEX));
   const log = await api.call("GET", "/api/log");
-  assert.match(log.data.entries?.[0]?.msg ?? JSON.stringify(log.data), /moved to people\/alex-sample\.md/);
+  assert.match(
+    log.data.entries?.[0]?.msg ?? JSON.stringify(log.data),
+    /moved to people\/alex-sample\.md/,
+  );
   const undone = await api.call("POST", "/api/undo", { id: moved.data.undo_id });
   assert.equal(undone.status, 200);
   assert.match(read(api.root, SHED), /call the roofer/);
@@ -51,7 +82,11 @@ test("S1: moving a line that carries check clears the mark, and undo puts it bac
   const api = await apiFor(t);
   await api.call("POST", "/api/add", CHECKED);
   const unsure = (await sortedLines(api))[0];
-  const moved = await api.call("POST", "/api/move-line", { path: SHED, line: unsure.line, into: ALEX });
+  const moved = await api.call("POST", "/api/move-line", {
+    path: SHED,
+    line: unsure.line,
+    into: ALEX,
+  });
   assert.equal(moved.status, 200);
   assert.doesNotMatch(read(api.root, ALEX), /check/);
   await api.call("POST", "/api/undo", { id: moved.data.undo_id });
@@ -59,13 +94,28 @@ test("S1: moving a line that carries check clears the mark, and undo puts it bac
 });
 
 const BAD_MOVES: [string, (line: string) => Record<string, unknown>, number, RegExp][] = [
-  ["a line that is not in the note", () => ({ path: SHED, line: "- [ ] not here", into: ALEX }), 400, /not in/],
+  [
+    "a line that is not in the note",
+    () => ({ path: SHED, line: "- [ ] not here", into: ALEX }),
+    400,
+    /not in/,
+  ],
   ["the same subject", (line) => ({ path: SHED, line, into: SHED }), 400, /already/],
-  ["a path with ../", (line) => ({ path: "projects/../people/alex-sample.md", line, into: ALEX }), 400, /not valid/],
+  [
+    "a path with ../",
+    (line) => ({ path: "projects/../people/alex-sample.md", line, into: ALEX }),
+    400,
+    /not valid/,
+  ],
   ["an absolute path", (line) => ({ path: "/etc/passwd.md", line, into: ALEX }), 400, /not valid/],
   ["a missing into", (line) => ({ path: SHED, line }), 400, /Missing "into"/],
   ["a blank line", () => ({ path: SHED, line: "", into: ALEX }), 400, /Missing "line"/],
-  ["a target note that does not exist", (line) => ({ path: SHED, line, into: "people/nobody.md" }), 404, /No note/],
+  [
+    "a target note that does not exist",
+    (line) => ({ path: SHED, line, into: "people/nobody.md" }),
+    404,
+    /No note/,
+  ],
 ];
 
 for (const [name, body, status, message] of BAD_MOVES) {
@@ -75,7 +125,10 @@ for (const [name, body, status, message] of BAD_MOVES) {
     const line = (await sortedLines(api)).find((l) => l.kind === "to-do")!.line;
     const before = read(api.root, SHED);
     const res = await api.call("POST", "/api/move-line", body(line));
-    assert.deepEqual({ status: res.status, error: res.data.error }, { status, error: res.data.error });
+    assert.deepEqual(
+      { status: res.status, error: res.data.error },
+      { status, error: res.data.error },
+    );
     assert.match(res.data.error, message);
     assert.equal(read(api.root, SHED), before);
   });
@@ -83,12 +136,23 @@ for (const [name, body, status, message] of BAD_MOVES) {
 
 test("S1: undoing a move restores a relative link as it was", async (t) => {
   const root = apiBrain();
-  writeFileSync(join(root, "projects/pergola.md"), "---\ntype: Project\ntitle: Pergola\ndescription: A shade frame.\n---\n\n# To-dos\n\n# Notes\n");
+  writeFileSync(
+    join(root, "projects/pergola.md"),
+    "---\ntype: Project\ntitle: Pergola\ndescription: A shade frame.\n---\n\n# To-dos\n\n# Notes\n",
+  );
   const api = await apiFor(t, root);
-  await api.call("POST", "/api/add", { client_id: "s1-d", text: "tomorrow: stain the Pergola rails", into: SHED });
+  await api.call("POST", "/api/add", {
+    client_id: "s1-d",
+    text: "tomorrow: stain the Pergola rails",
+    into: SHED,
+  });
   const linked = (await sortedLines(api)).find((l) => l.text === "stain the Pergola rails")!;
   assert.match(linked.line, /\]\(pergola\.md\)/);
-  const moved = await api.call("POST", "/api/move-line", { path: SHED, line: linked.line, into: ALEX });
+  const moved = await api.call("POST", "/api/move-line", {
+    path: SHED,
+    line: linked.line,
+    into: ALEX,
+  });
   assert.match(read(root, ALEX), /\]\(\.\.\/projects\/pergola\.md\)/);
   await api.call("POST", "/api/undo", { id: moved.data.undo_id });
   assert.match(read(root, SHED), /stain the Pergola rails.*\]\(pergola\.md\)/);
@@ -96,12 +160,20 @@ test("S1: undoing a move restores a relative link as it was", async (t) => {
 
 test("T1: /api/retag is gone", async (t) => {
   const api = await apiFor(t);
-  assert.equal((await api.call("POST", "/api/retag", { path: SHED, line: "x", tag: "home" })).status, 404);
+  assert.equal(
+    (await api.call("POST", "/api/retag", { path: SHED, line: "x", tag: "home" })).status,
+    404,
+  );
 });
 
 test("S16: delete-line deletes a fact line, logs, and undoes", async (t) => {
   const api = await apiFor(t);
-  const added = await api.call("POST", "/api/add", { client_id: "d1", text: "The roof is cedar", into: SHED, kind: "fact" });
+  const added = await api.call("POST", "/api/add", {
+    client_id: "d1",
+    text: "The roof is cedar",
+    into: SHED,
+    kind: "fact",
+  });
   assert.equal(added.status, 200);
   const factLine = (await sortedLines(api)).find((l) => l.text === "The roof is cedar")!.line;
   const del = await api.call("POST", "/api/delete-line", { path: SHED, line: factLine });
@@ -109,7 +181,10 @@ test("S16: delete-line deletes a fact line, logs, and undoes", async (t) => {
   assert.ok(del.data.undo_id);
   assert.doesNotMatch(read(api.root, SHED), /The roof is cedar/);
   const log = await api.call("GET", "/api/log");
-  assert.match(log.data.entries?.[0]?.msg ?? JSON.stringify(log.data), /deleted from projects\/garden-shed\.md/);
+  assert.match(
+    log.data.entries?.[0]?.msg ?? JSON.stringify(log.data),
+    /deleted from projects\/garden-shed\.md/,
+  );
   const undo = await api.call("POST", "/api/undo", { id: del.data.undo_id });
   assert.equal(undo.status, 200);
   assert.match(read(api.root, SHED), /The roof is cedar/);
@@ -135,22 +210,35 @@ for (const [name, lineFor, message] of BAD_DELETES) {
 
 test("S16: delete-line refuses a line in an inbox capture", async (t) => {
   const api = await apiFor(t);
-  const cap = await api.call("POST", "/api/add", { client_id: "s16-c", text: "The garden gate squeaks" });
+  const cap = await api.call("POST", "/api/add", {
+    client_id: "s16-c",
+    text: "The garden gate squeaks",
+  });
   assert.equal(cap.status, 200);
   const before = read(api.root, cap.data.path);
-  const res = await api.call("POST", "/api/delete-line", { path: cap.data.path, line: "- 2026-01-01 · The garden gate squeaks" });
+  const res = await api.call("POST", "/api/delete-line", {
+    path: cap.data.path,
+    line: "- 2026-01-01 · The garden gate squeaks",
+  });
   assert.equal(res.status, 400);
   assert.match(res.data.error, /filed note/);
   assert.equal(read(api.root, cap.data.path), before);
 });
 
-test("S16: delete-line refuses a dated line outside # Notes", async (t) => {
+test("S16: delete-line deletes a dated line outside # Notes", async (t) => {
   const api = await apiFor(t);
   const otherPath = "projects/garden-shed-other.md";
-  const otherBody = "---\ntitle: Garden Shed Other\n---\n# Other\n- 2026-01-02 · The roof is cedar\n";
+  const otherBody =
+    "---\ntitle: Garden Shed Other\n---\n# Other\n- 2026-01-02 · The roof is cedar\n";
   writeFileSync(join(api.root, otherPath), otherBody);
-  const res = await api.call("POST", "/api/delete-line", { path: otherPath, line: "- 2026-01-02 · The roof is cedar" });
-  assert.equal(res.status, 400);
-  assert.match(res.data.error, /not in/);
-  assert.equal(read(api.root, otherPath), otherBody);
+  const res = await api.call("POST", "/api/delete-line", {
+    path: otherPath,
+    line: "- 2026-01-02 · The roof is cedar",
+  });
+  assert.equal(res.status, 200);
+  assert.ok(res.data.undo_id);
+  assert.doesNotMatch(read(api.root, otherPath), /The roof is cedar/);
+  const undo = await api.call("POST", "/api/undo", { id: res.data.undo_id });
+  assert.equal(undo.status, 200);
+  assert.match(read(api.root, otherPath), /The roof is cedar/);
 });

@@ -5,6 +5,7 @@ import { stageLabel } from "./stages.ts";
 import { intakeBlocks } from "./lens-answers.ts";
 import { type LastQuestion, lastQuestion } from "./intake-resume.ts";
 import { listThreads } from "./threads.ts";
+import { yearlyLines } from "./look-back-yearly.ts";
 
 export type StageState = "done" | "started" | "not started" | "skipped";
 
@@ -29,6 +30,7 @@ export interface IntakeStatus {
   lastQuestion?: LastQuestion;
   threads: Record<ThreadStatus, number>;
   openLoops: { captured: number; inInbox: number; sorted: number };
+  yearlyReady: boolean;
 }
 
 export function intakeStatus(root: string, notes = loadAll(root)): IntakeStatus {
@@ -66,6 +68,7 @@ export function intakeStatus(root: string, notes = loadAll(root)): IntakeStatus 
     lastQuestion: lastQuestion(root),
     threads,
     openLoops: { captured: intake.length, inInbox, sorted: intake.length - inInbox },
+    yearlyReady: yearlyLines(root).length > 0,
     track,
     other: { track: otherTrack, done: otherStages.filter((s) => done[s.key]).length, total: otherStages.length },
     tracksDone: Object.keys(tracksDoneMap),
@@ -87,6 +90,7 @@ export function intakeStatusMarkdown(s: IntakeStatus): string {
     ...rows,
     "",
     `**Next:** ${s.next ? `stage ${stageLabel(s.next)}, ${s.next.name}` : "all stages done or skipped"}`,
+    ...(s.yearlyReady ? ["", "A yearly look back is ready."] : []),
     "",
     `**Threads:** ${s.threads.open} open, ${s.threads.talked} talked, ${s.threads.parked} parked, ${s.threads.closed} closed.`,
     "",

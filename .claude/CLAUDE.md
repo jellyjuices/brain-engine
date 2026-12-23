@@ -8,16 +8,17 @@ The rules for this repo are in AGENTS.md, imported below. This file adds Claude 
 
 Three gate scripts. Each runs every step, then fails at the end if any failed.
 
-- `npm run gates:quick` (agents): only the files changed since `staging` (or since a branch you name: `npm run gates:quick -- main`). Format and lint on those files, typecheck of the parts they touch, size, the app tests related to them and the changed engine or worker test files.
+- `npm run gates:quick` (agents): only the files changed since `staging` (or since a branch you name: `npm run gates:quick -- main`). Format and lint on those files, typecheck of the parts they touch, size, the app tests related to them and the changed engine or worker test files (plus the test that matches a changed engine or worker file by name). Each step prints `PASS <step>` or `FAIL <step>` with at most 10 detail lines, and the last line is `ALL GATES PASS` or `<n> GATE(S) FAIL`. Each step has a 90 second limit (`STEP_TIMEOUT_SECONDS` in `ops/scripts/quick-gate-plan.ts`). After a `TIMEOUT` line, run only the command it names, never the whole gate again. This gate runs 2 steps at once and without `nice`.
 - `npm run gates` (lean): typecheck, lint, format, size, `npm run audit` (fallow on the files changed since `main`) and every test.
 - `npm run gates:full`: the lean gates, plus `npm run health` (fallow on the whole repo against `ops/fallow/`), the privacy scan and the build. About 100 seconds of CPU.
 
 When to run each, how steps commit and merge, and what waits for the owner: `.claude/playbook/workflow.md`. Who runs which gate:
 
-- A builder or agent on its own branch runs `npm run gates:quick`, once, before it commits. Never `npm run gates` or `gates:full`.
+- A builder or agent on its own branch runs `npm run gates:quick`, once, before it commits. Never `npm run gates` or `gates:full`. It also runs `npm run audit` once and fixes each finding it introduced, CRAP and unused exports too: the quick gate does not run the audit, and the lean gate on `staging` fails on it.
 - The lead runs `npm run gates` once on `staging`, after a branch joins it.
 - The lead runs `npm run gates:full` once, right before the merge into `main`. The pre-push hook runs it again on push.
 - Run `npm run health:save` only after a cleanup lowers the count.
+- Builder worktrees share `node_modules` by a symlink, so they share the Vite cache. When an app test file fails to load a module from `.vite` (for example `@phosphor-icons_react.js`), another run was writing the cache. Run that file again alone before you call it a fail.
 
 The playbook and the roadmap, project-cycle and local-qwen skills live in this repo. Qwen runs through jelly on the home server only; a cloud session starts a Remote Control session for it.
 

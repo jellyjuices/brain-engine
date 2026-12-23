@@ -3,7 +3,8 @@ import { dump, type Meta, type Note, parse, typeOf } from "../core/notes.ts";
 import { loadAll, readNote, writeNote } from "../core/files.ts";
 import { undoLast } from "../core/log.ts";
 import { loadSchema } from "../core/schema.ts";
-import { statusesFor } from "../core/schema-kinds.ts";
+import { withGoalStatus } from "../core/goal-state.ts";
+import { statusChoices } from "../core/schema-kinds.ts";
 import { move } from "../todos/verbs.ts";
 import { change } from "../todos/undo.ts";
 import { dropDone, editTodoText, reopen } from "../todos/reopen.ts";
@@ -143,9 +144,14 @@ function editTitle(raw: unknown, current: Note): string | undefined {
 function editStatus(root: string, raw: unknown, current: Note): string | undefined {
   const status = text(raw, "status", false)?.trim();
   if (status === undefined) return undefined;
-  const allowed = statusesFor(typeOf(current), loadSchema(root));
+  const allowed = statusChoices(typeOf(current), loadSchema(root));
   if (!allowed.includes(status)) throw new HttpError(400, `"status" must be one of: ${allowed.join(", ")}.`);
   return status;
+}
+
+function withStatus(meta: Meta, status: string | undefined): Meta {
+  if (!status || status === meta.status) return meta;
+  return meta.type === "Goal" ? asUserError(() => withGoalStatus(meta, status)) : { ...meta, status };
 }
 
 export function editNote(c: Ctx, rawPath: string) {
@@ -157,7 +163,7 @@ export function editNote(c: Ctx, rawPath: string) {
   const title = editTitle(c.body.title, current);
   const status = editStatus(c.root, c.body.status, current);
   if (hash(fileText(c.root, path)) !== base) throw new HttpError(409, "This note changed since you read it.", { current: fullNoteJson(c.root, loadAll(c.root), current) });
-  const meta = { ...withTags(current.meta as Meta, tags), ...(title && { title }), ...(status && { status }) };
+  const meta = withStatus({ ...withTags(current.meta as Meta, tags), ...(title && { title }) }, status);
   const check = parse(dump(meta, body));
   if (check.error) throw new HttpError(400, check.error);
   if (dump(meta, body) !== dump(current.meta as Meta, current.body)) afterWrite(c.root, () => change(c.root, path, `edit: ${path}`, () => void writeNote(c.root, path, meta, body)));

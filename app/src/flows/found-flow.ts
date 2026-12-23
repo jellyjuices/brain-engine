@@ -1,5 +1,8 @@
 import type { Group, NewSubject } from "@shared/groups/index.ts";
-import { pickSortSubject } from "@/components/picker-sheet/subject-picker-sheet.tsx";
+import {
+  pickSortSubject,
+  type SubjectPick,
+} from "@/components/picker-sheet/subject-picker-sheet.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import {
   keepPayload,
@@ -79,7 +82,10 @@ export async function findOlder(): Promise<void> {
 
 export async function pickFoundSubject(notes: StoredNote[]): Promise<Move | null> {
   const pick = await pickSortSubject(copy.sort.pickSubject, openProposals(notes));
-  if (!pick) return null;
+  return pick && moveOf(notes, pick);
+}
+
+export function moveOf(notes: StoredNote[], pick: SubjectPick): Move {
   if ("note" in pick) return subjectMove(pick.note);
   const same = sameSubject(notes, pick.type, pick.name);
   if (same) return subjectMove(same);
@@ -87,7 +93,7 @@ export async function pickFoundSubject(notes: StoredNote[]): Promise<Move | null
   return { type: pick.type, name: pick.name };
 }
 
-function openProposals(notes: StoredNote[]): NewSubject[] {
+export function openProposals(notes: StoredNote[]): NewSubject[] {
   const proposed = (groupsState().data?.groups ?? []).flatMap((g) =>
     g.state === "ready" ? (g.items ?? []).flatMap((i) => (i.new ? [i.new] : [])) : [],
   );

@@ -4,7 +4,7 @@ import type { Relation } from "../core/relations.ts";
 import type { Card } from "../reports/card.ts";
 import type { DecisionView } from "../reports/decisions.ts";
 import type { GoalChip } from "../reports/note-goals.ts";
-import type { GoalSummary, GoalView, TodoView } from "../../shared/todos/index.ts";
+import type { GoalLists, GoalView, TodoView } from "../../shared/todos/index.ts";
 import type { SortHow } from "../../shared/sort/index.ts";
 import type { Group } from "./api-types-jobs.ts";
 import type { Loop } from "../todos/todos.ts";
@@ -37,6 +37,7 @@ export interface AddRequest {
   title?: string;
   priority?: "high" | "low";
   from?: string;
+  toward?: string;
 }
 
 export interface AddResponse extends WriteResult {
@@ -139,9 +140,7 @@ export interface TodosResponse {
   items: TodoRow[];
 }
 
-export interface GoalsResponse {
-  goals: GoalSummary[];
-}
+export type GoalsResponse = GoalLists;
 
 export interface NoteGoalsResponse {
   path: string;
@@ -199,3 +198,4 @@ export interface LogResponse {
 
 export * from "./api-types-flows.ts";
 export * from "./api-types-sorted.ts";
+export * from "./api-types-update.ts";

@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { Checkbox as GooseCheckbox } from "goose-ds";
 import { CheckIcon } from "@phosphor-icons/react";
+import hit from "../hit-area/hit-area.module.css";
 import styles from "./checkbox.module.css";
 
 export interface CheckboxProps {
@@ -27,7 +28,7 @@ export function Checkbox({
     );
   return (
     <GooseCheckbox
-      className={clsx(styles.field, styles[shape], disabled && styles.isDisabled)}
+      className={clsx(styles.field, hit.checkbox, styles[shape], disabled && styles.isDisabled)}
       checked={checked}
       disabled={disabled}
       aria-label={label}

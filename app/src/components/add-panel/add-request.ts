@@ -2,6 +2,9 @@ export interface AddRequest {
   into?: string;
   text?: string;
   from?: string;
+  about?: string;
+  saved?: (name: string) => string;
+  save?: (text: string) => Promise<boolean>;
 }
 
 const EVENT = "brain:add-request";

@@ -28,6 +28,6 @@ export const todo = {
   skipThisTime: "Skip this time",
   stopRepeating: "Stop repeating",
   swipeDone: "Done",
-  swipeDoNow: "Do now",
+  swipeDoNow: "Today",
   movedToToday: "Moved to Today",
 };

@@ -33,10 +33,25 @@ Before the first question, read `.claude/rules/notes.md` and `.claude/rules/lens
 ## Asking questions
 
 1. **Ask** one open question. Not yes or no.
-2. **Reflect and distill.** Say the answer back in one short line, in their words. They can correct it. Save that line: `brain intake save <lens> "line" --raw "full answer" --question "…" --session N`. Drop filler. Keep facts, feelings, names and their key words. Add `--quote` only when an exact phrase matters (120 characters at most). Reason: `--raw` keeps the full answer in `sources/intake/`, so the lens line stays short.
-3. **Follow one branch,** the one with the most energy. Deeper: "Why does that matter to you?" Wider: "What else is like that?" Across: "Does that show up in your body, your money or your relationships?" Time: "When did that start?"
-4. **Save the rest as threads:** `brain thread add "question" --lens <lens> --depth N`. Tell the owner how many you saved.
-5. After 3 follow-ups on one branch, give a one-line summary and move on. End a branch when two answers in a row add nothing new.
+2. **Save at once, in one command.** Never ask the owner to confirm a line or to allow a save. Reason: a check before each save wastes their time, and undo and redact fix a wrong save.
+   `brain intake save <lens> "line" --raw "full answer" --question "the question you asked"`
+   - **The line** is one short line in their words, and holds only what is about the owner. Drop filler. Keep feelings, names and their key words. `--raw` keeps the full answer, so the line stays short.
+   - **Each fact or feeling about a subject** (a person, group, place, thing or topic) goes to that subject's note in the same command: `--fact "<note>::<fact>"`, one per fact. Example: "Sam went back and forth for 6 months" is a fact about Sam. "It hurt my self-worth" is a line about the owner.
+   - **A question from `brain thread next` or the open list:** add `--thread "words from it"`. The save closes that thread and keeps its exact words.
+   - **Never pass `--session`.** The save picks the number and says it.
+   - Add `--quote` only when an exact phrase matters (120 characters at most).
+3. **Read the reply, then do every line under "Next"** before you ask again. The reply shows the line as saved with its links, the thread it closed, and what the note of each named subject says.
+   - A named subject got nothing: add what the answer says about it with `brain intake fact <note> "fact"`. Nothing new about it: go on.
+   - The answer and the subject's note disagree: tell the owner both lines and ask which is true now. Save their answer as a fact in that note.
+4. **Reflect in a few words as you ask the next question,** in the same message. Do not wait for a yes.
+5. **Follow one branch,** the one with the most energy. Deeper: "Why does that matter to you?" Wider: "What else is like that?" Across: "Does that show up in your body, your money or your relationships?" Time: "When did that start?"
+6. **Save the rest as threads:** `brain thread add "question" --lens <lens> --depth N`. Tell the owner how many you saved.
+7. After 3 follow-ups on one branch, give a one-line summary and move on. End a branch when two answers in a row add nothing new.
+
+Two rules that hold at any speed, also when the owner asks for short or fast rounds:
+
+- **Not sure what "it", "that" or "they" points to: ask.** Make it your next question, then save. Never save a guess. Reason: a wrong guess puts the owner's words on the wrong subject.
+- **Never say from memory what is saved or linked.** Read the save's reply or open the note, then answer.
 
 Keep going from branch to branch and stage to stage without asking. Mark a finished stage with `brain intake done <stage>`. Stop only on their words:
 - **stop** (or "pass", "next", their stop word in `me/settings.yaml`): save what is pending, then run End.
@@ -45,19 +60,20 @@ Keep going from branch to branch and stage to stage without asking. Mark a finis
 
 ## Subjects and to-dos
 
-After each answer run `brain intake ask "<their words>" --json`.
+The save checks each answer for names. Its reply says what to do under "Next".
 
-- **Unknown name:** it returns one question ("Who is Sam to you?", "What is X?", "What is your part in X?"). Ask it. Then `brain intake subject "Sam" --type person --role "co-founder" --about <note> --fact "…"`, with only their words. If they skip, run it with no role and no fact. Never guess a role.
-- **Second mention:** it offers "Sam came up again. Make a note?" On yes, ask the kind (who, where, have, know) and one line, then `brain intake subject "Name" --type <kind> --description "…"`.
-- **Known name:** `brain intake save` links it. A fact about a subject goes to its note (`--fact "<note>::<fact>"` or `brain intake fact <note> "fact"`), not the lens.
+- **Unknown person close to the owner** ("my friend Sam"): the reply gives one question, "Who is Sam to you?". Ask it. Then `brain intake subject "Sam" --type person --role "co-founder" --about <note> --fact "…"`, with only their words. If they skip, run it with no role and no fact. Never guess a role.
+- **A person who came up before:** the reply offers "Sam came up again. Make a note?" On yes, ask for one line, then `brain intake subject "Sam" --type person --description "…"`.
+- **Any other name:** the reply says nothing, so ask nothing and make no note. An app, a brand, a place or a person named in passing stays plain words. Make a note only if the owner asks.
+- **Known name:** the save links it, and the reply shows what its note says. A fact or a feeling about a subject goes to its note (`--fact "<note>::<fact>"` in the save, or `brain intake fact <note> "fact"` after), not the lens.
 - **Fix a role:** `brain intake role <subject> --about <note> --role "…"`.
 - **To-dos:** ask About what? and When?, then `brain intake todo "text" --when today|tomorrow|<date>|someday|waiting|note --about <note>`. Never `inbox/`.
-- **Fix a mistake:** each intake save is one change. Its answer has an `undo_id`. Pass it to `undo` to put back that save and nothing else. Undo with no id only reverses the newest change, and refuses if that one cannot be undone. For subjects and facts, use the fix lines that `brain intake end` prints.
+- **Fix a mistake:** one save is one change: the line, the raw answer, its facts and the thread it closed. The reply has its undo id. Pass it to `undo` to put back that save and nothing else, then save the right lines. Undo with no id only reverses the newest change, and refuses if that one cannot be undone. For subjects, use the fix lines that `brain intake end` prints.
 
 ## Care
 
 - The owner stays in control with stop, skip and redact. Do not ask permission to continue.
-- For a low point or a hard memory, ask if they want it on record. Let them name it in a few words. Never ask for graphic detail.
+- A low point or a hard memory saves like any answer: short, in their words. Never ask for graphic detail. They take it back with redact.
 - No diagnoses, labels or "this is because of". Ask "Do you see a link?" Record only links they make.
 - Use only their words for themselves (`own_words` in `me/settings.yaml`).
 - Privacy per lens (`privacy` in the lens note, set with `brain intake privacy <lens> full|headline|skip`): full is a line, an optional quote and the raw answer. Headline is one line only. Skip saves nothing.
@@ -66,4 +82,4 @@ After each answer run `brain intake ask "<their words>" --json`.
 
 ## End
 
-Run `brain intake end` and read the owner its lines ("New: Sam (person), Sam · co-founder of Acme."), so they can fix or undo them. Give a 3-line summary: what you covered, what got saved, threads opened. Ask "How was that?" Then run `brain log "intake session N: <topic>"`. The Stop hook runs `brain check`. Fix what it reports.
+Run `brain intake end`. If it lists subjects that were named and got nothing, read those answers again and add what is new about each with `brain intake fact`. Then read the owner its other lines ("New: Sam (person), Sam · co-founder of Acme."), so they can fix or undo them. Give a 3-line summary: what you covered, what got saved, threads opened. Ask "How was that?" Then run `brain log "intake session N: <topic>"`, with the number the saves gave. The Stop hook runs `brain check`. Fix what it reports.

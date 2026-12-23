@@ -14,7 +14,17 @@ ops/setup.sh
 
 Setup asks where your notes live (the default is `~/brain`). To skip that question, run `ops/setup.sh --brain <folder>`. Run `brain doctor` to see each part of the setup as set, not set or broken, with the fix.
 
-Setup fills an empty folder from `starter/`, writes `~/.config/brain/env` (where Node, the engine and the brain are) and the brain's hidden `.config/` folder, puts `brain` on your PATH, makes the brain folder a git repo, and loads the background jobs. It then offers the optional parts below, one question each. Run `ops/setup.sh --help` for options. Run it again after you move or update the engine, so the jobs find the right paths. It never overwrites a file in your brain folder unless you pass `--force-agent-files`.
+Setup fills an empty folder from `starter/`, writes `~/.config/brain/env` (where Node, the engine and the brain are) and the brain's hidden `.config/` folder, puts `brain` on your PATH, makes the brain folder a git repo, and loads the background jobs. It then offers the optional parts below, one question each. Run `ops/setup.sh --help` for options. Run it again after you move the engine, so the jobs find the right paths. It never overwrites a file in your brain folder unless you pass `--force-agent-files` or `--update`.
+
+### Update
+
+After you pull a new version of the engine, run:
+
+```bash
+ops/setup.sh --update
+```
+
+It installs the packages, replaces the agent files in your brain (`AGENTS.md` and `.claude/`) with the new ones, and restarts the jobs. It asks nothing. Your notes, keys and settings stay as they are. To add a key, voice, a plugin or the phone app later, run `ops/setup.sh` with no option.
 
 ### Tools
 
@@ -57,6 +67,7 @@ The home server holds the one copy of the notes. Your devices send adds to it.
 
 - What each part is for: [docs/intent/README.md](docs/intent/README.md)
 - The app on your devices and the tunnel: [docs/phone-setup.md](docs/phone-setup.md)
+- Optional, your own service manager or a server that is not local: [docs/service-setup.md](docs/service-setup.md)
 - Rules for AI helpers working on this code: [AGENTS.md](AGENTS.md)
 
 ## Upkeep

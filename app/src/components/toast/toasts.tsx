@@ -43,6 +43,7 @@ export function Toasts() {
             message={t.message}
             detail={t.detail}
             variant={t.tone ? variants[t.tone] : "success"}
+            areas={t.areas}
             actions={t.actions.map((a) => ({
               label: a.label,
               onClick: () => {

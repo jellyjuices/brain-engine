@@ -9,7 +9,7 @@ import { findJob, listJobs } from "../src/helper/store.ts";
 import { readLog } from "../src/core/log.ts";
 import { today } from "../src/core/notes.ts";
 import { setLensPrivacy } from "../src/intake/lenses.ts";
-import { redact } from "../src/intake/lens-answers.ts";
+import { redact } from "../src/intake/redact.ts";
 import { issueAgentToken } from "../src/interface/server-agent.ts";
 import { ALEX, askAbout, dayless, EMPTY, helperApi, LINE, lineWith, QUESTION, RAW, read, runJobs, saveAnswer, SHED, SUMMARY, userPrompt } from "./groups-helpers.ts";
 

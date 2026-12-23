@@ -24,10 +24,11 @@ The owner, on a small screen between tasks, or on a large one mid-work. Often ti
 ## Constraints
 
 - The + sits in the middle of the tab bar on every screen. It opens over the current screen. It is never the first screen.
-- + asks "What do you want to add?".
+- - asks "What do you want to add?".
 - Quick choices: **To-do** (default), **Journal**, **Note**, **Other**. Other opens a list: Intake, the step-by-step builders and Resource.
 - A **Note** always belongs to one person or subject. The owner picks it first, in a sheet, and cannot write a note with none. The Note box says who it is for. A save writes the note into that person's or subject's own note, under its `# Notes` heading, with the date. It makes no journal entry. It never waits in Inbox, because the owner named the place. The toast says "Added to <name>" and Undo takes it back in one step.
-- Step-by-step builders: **Goal**, **Decision**, **Event**, **Person**, **Project**, **Place**, **Thing**.
+- Step-by-step builders: **Decision**, **Event**, **Person**, **Project**, **Place**, **Thing**.
+- A **Goal** needs only a name, in one small sheet. The owner adds the why, targets and to-dos on the goal page.
 - A **Resource** is a file or a long pasted text. The owner picks a text file from this device, or pastes or types into one box (60 KB at most). Done saves it whole as a note in `resources/` with the `reference` tag. Its title is the title the owner types, or the file name, or its first words. Done also asks the helper to break it up into to-dos and notes. The owner ticks nothing.
 - About what? and When? are optional. About what? comes first.
 - The owner can still link a subject by hand. A suggestion never replaces their pick.

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TodoView } from "@shared/todos/index.ts";
 import { groupView, localView } from "@/lib/notes/todo-views.ts";
 import { fixture, NOW, note } from "../../helpers.ts";
@@ -82,5 +82,45 @@ describe("to-do views from the local copy", () => {
 
   it("All counts every open to-do", () => {
     expect(localView(NOTES, "all", NOW)).toHaveLength(7);
+  });
+});
+
+function goal(slug: string, meta: Record<string, unknown>) {
+  return note(`goals/${slug}.md`, "# Targets\n", { type: "Goal", title: slug, meta });
+}
+
+function toward(slug: string) {
+  return `· toward [Goal](../goals/${slug}.md)`;
+}
+
+const STOPS = [
+  goal("active", { status: "active" }),
+  goal("back", { status: "paused", back: NOW }),
+  goal("paused", { status: "paused", back: "2026-11-06" }),
+  goal("done", { status: "done", stopped: "2026-11-01" }),
+  note(
+    "projects/plan.md",
+    `# To-dos\n\n- [ ] One ${toward("active")}\n- [ ] Two ${toward("back")}\n- [ ] Three ${toward("paused")}\n- [ ] Four ${toward("done")} ${toward("active")}\n- [ ] Five ${toward("gone")}\n`,
+    { type: "Project", title: "Plan" },
+  ),
+];
+
+describe("to-dos of stopped goals", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(`${NOW}T09:00:00`));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("By goal leaves out a to-do when every goal it is toward has stopped, as the server does", () => {
+    const texts = localView(STOPS, "by-goal", NOW).map((t) => t.text);
+    expect([...texts].sort()).toEqual(["Five", "Four", "One", "Two"]);
+  });
+
+  it("All still shows a to-do whose goal has stopped", () => {
+    expect(localView(STOPS, "all", NOW).map((t) => t.text)).toContain("Three");
   });
 });

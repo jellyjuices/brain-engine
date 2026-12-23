@@ -1,4 +1,5 @@
 import type { Priority } from "../line/index.ts";
+import type { GoalState } from "./goal-state.ts";
 
 export interface GoalStep {
   text: string;
@@ -12,22 +13,20 @@ export interface GoalStep {
   ref?: string;
 }
 
-export interface GoalWin {
-  date?: string;
+export interface GoalRow {
   text: string;
-  kind: "target" | "todo";
-  path: string;
-  goal: string;
+  done: boolean;
+  doneAt?: string;
 }
 
-export interface GoalRef {
-  path: string;
-  title: string;
-  status: string;
-  percent: number;
-  done: number;
-  total: number;
-  areas: string[];
+export interface GoalTarget extends GoalStep {
+  rows: GoalRow[];
+}
+
+export interface GoalHistoryEntry {
+  date: string;
+  text: string;
+  kind: "target" | "row" | "win";
 }
 
 export interface DecisionRef {
@@ -44,11 +43,39 @@ export interface GoalLink {
   role?: string;
 }
 
-export interface GoalSummary extends GoalRef {
-  recent: number;
+export type GoalTieKind = "related" | "blockedBy" | "blocking";
+
+export interface GoalTie {
+  path: string;
+  title: string;
+  areas: string[];
+  kind: GoalTieKind;
+  role?: string;
+}
+
+export interface GoalStops {
+  state: GoalState;
+  back?: string;
+  stopped?: string;
+  backToday: boolean;
+  when?: string;
+}
+
+export interface GoalSummary extends GoalStops {
+  path: string;
+  title: string;
+  status: string;
+  areas: string[];
+  order?: number;
+  lastTick?: string;
   next?: GoalStep;
-  subgoals: GoalRef[];
+  lead?: string;
   decisions: DecisionRef[];
+}
+
+export interface GoalLists {
+  goals: GoalSummary[];
+  stopped: GoalSummary[];
 }
 
 export interface GoalLinks {
@@ -62,14 +89,11 @@ export interface GoalLinks {
 export interface GoalView extends GoalSummary, GoalLinks {
   description: string;
   why: string;
-  when?: string;
   hash?: string;
   statuses?: string[];
-  parent?: string;
-  targets: GoalStep[];
+  ties: GoalTie[];
+  targets: GoalTarget[];
   toward: GoalStep[];
-  wins: GoalWin[];
+  history: GoalHistoryEntry[];
   notes: string;
 }
-
-export const TARGETS_HEADING = "# Targets";

@@ -29,14 +29,14 @@ export const GOALS: Place = {
   label: copy.nav.goals,
   icon: TargetIcon,
   href: "/goals",
-  screens: ["goals", "goal", "goal-todos"],
+  screens: ["goals", "goal"],
 };
 
 export const FIND: Place = {
   label: copy.nav.find,
   icon: MagnifyingGlassIcon,
   href: "/find",
-  screens: ["find"],
+  screens: ["find", "ask"],
   currentWeight: "bold",
 };
 
@@ -44,7 +44,7 @@ export const BRAIN: Place = {
   label: copy.nav.brain,
   icon: FilesIcon,
   href: "/brain",
-  screens: ["brain", "note"],
+  screens: ["brain", "note", "timeline"],
 };
 
 export const SETTINGS: Place = {

@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { engineVersion } from "../core/engine.ts";
 import { buildCard, cardScope, matchSubject } from "../reports/card.ts";
 import { cardHistory } from "../reports/card-parts.ts";
 import { buildChanges } from "../../shared/ask/changes.ts";
@@ -10,6 +8,7 @@ import { areaBrief, areaMarkdown, todayMarkdown, todayReport, weeklyMarkdown, we
 import { changedVectors, feedModel, list, search } from "../core/search.ts";
 import type { NotesSinceResponse } from "./api-types.ts";
 import { dayList, ref } from "../todos/day-list.ts";
+import { intakeStatus } from "../intake/intake-status.ts";
 import { LENSES, lensPath, lensPrivacy } from "../intake/lenses.ts";
 import { changeFiles } from "../core/log.ts";
 import { saveLensAnswer } from "../intake/lens-answers.ts";
@@ -22,8 +21,7 @@ import { OWNER_BY, ownerWriters } from "../core/owner.ts";
 import { voiceReady } from "../voice/transcribe.ts";
 
 export function health(root: string) {
-  const pkg = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "package.json"), "utf8")) as { version: string };
-  return { ok: true, version: pkg.version, note_count: notePaths(root).length, voice: voiceReady() };
+  return { ok: true, version: engineVersion(), note_count: notePaths(root).length, voice: voiceReady() };
 }
 
 export function notesSince(c: Ctx): NotesSinceResponse {
@@ -83,6 +81,10 @@ export function report(c: Ctx, rawName: string) {
 
 const intakeWriters = () => [...ownerWriters(), "gemini-nano"];
 
+export function intakeStatusRoute(c: Ctx) {
+  return intakeStatus(c.root);
+}
+
 export function intakeNext(c: Ctx) {
   const threads = listThreads(c.root, { status: "open" })
     .slice(0, 10)
@@ -100,7 +102,7 @@ export function intakeSave(c: Ctx) {
   if (!intakeWriters().includes(by)) throw new HttpError(400, `"by" must be one of: ${intakeWriters().join(", ")}.`);
   const raw = text(c.body.raw, "raw", false)?.trim();
   const keepRaw = asUserError(() => lensPrivacy(c.root, lens) === "full");
-  const note = asUserError(() => afterWrite(c.root, () => saveLensAnswer(c.root, lens, line, { question, raw: keepRaw ? raw : undefined, by, thread: question })));
+  const note = asUserError(() => afterWrite(c.root, () => saveLensAnswer(c.root, lens, line, { question, raw: keepRaw ? raw : undefined, by })));
   const care = needsCare(line, raw);
   const job = c.caller === "agent" ? undefined : jobForAnswer(c.root, lens, care);
   return { path: note.path, ...(job && { job }), ...(care && { care: true }) };

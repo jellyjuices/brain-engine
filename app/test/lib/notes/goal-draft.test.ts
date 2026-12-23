@@ -4,36 +4,21 @@ import { areaChoices, goalRequest } from "@/lib/notes/goal-draft.ts";
 import { fixture } from "../../helpers.ts";
 
 describe("goalRequest", () => {
-  it("makes a Goal with its why as one line and each target as an open checklist line", () => {
-    const request = goalRequest({
-      title: "  Get   strong ",
-      why: "Feel good\non hikes.",
-      targets: ["First sample target", "  ", "Second  sample target ", "Third sample target"],
-      areas: ["fitness", "health"],
-    });
-    expect(request).toEqual({
+  it("makes a Goal with only a tidy title", () => {
+    expect(goalRequest("  Get   strong ")).toEqual({
       type: "Goal",
       title: "Get strong",
-      areas: ["fitness", "health"],
-      fields: { why: "Feel good on hikes." },
-      sections: {
-        "# Targets": [
-          "- [ ] First sample target",
-          "- [ ] Second sample target",
-          "- [ ] Third sample target",
-        ],
-      },
+      areas: [],
     });
   });
 
-  it("leaves out why and targets when both were skipped", () => {
-    const request = goalRequest({
-      title: "Another sample goal",
-      why: " ",
-      targets: [],
-      areas: ["fitness"],
+  it("names the idea it came from", () => {
+    expect(goalRequest("Get strong", "0a1b2c3d:aaaaaa:0")).toEqual({
+      type: "Goal",
+      title: "Get strong",
+      areas: [],
+      idea: "0a1b2c3d:aaaaaa:0",
     });
-    expect(request).toEqual({ type: "Goal", title: "Another sample goal", areas: ["fitness"] });
   });
 });
 

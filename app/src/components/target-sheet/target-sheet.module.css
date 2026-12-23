@@ -1,0 +1,16 @@
+.form {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.form input {
+  border: 0.0625rem solid var(--border-primary);
+  background: var(--background-primary);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs);
+}
