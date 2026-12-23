@@ -11,7 +11,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "prepare": "cp ops/hooks/pre-push \"$(git rev-parse --git-path hooks)/pre-push\" 2>/dev/null || true",
+    "prepare": "[ ! -e .git ] || cp ops/hooks/pre-push \"$(git rev-parse --git-path hooks)/pre-push\" 2>/dev/null || true",
     "dev": "vite app",
     "build": "nice -n 10 tsc --noEmit -p app && (cd app && node scripts/icons.mjs) && nice -n 10 vite build app",
     "preview": "vite preview app",

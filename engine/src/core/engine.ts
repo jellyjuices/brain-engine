@@ -9,11 +9,15 @@ export function engineSource(root = ENGINE_ROOT): EngineSource {
   return existsSync(join(root, "release.json")) && !existsSync(join(root, ".git")) ? "release" : "git";
 }
 
-export function stableEngine(root = ENGINE_ROOT): string {
+export function releaseBase(root = ENGINE_ROOT): string | undefined {
   const releases = dirname(root);
-  if (engineSource(root) !== "release" || basename(releases) !== "releases") return root;
-  const current = join(dirname(releases), "current");
-  return existsSync(current) ? current : root;
+  return engineSource(root) === "release" && basename(releases) === "releases" ? dirname(releases) : undefined;
+}
+
+export function stableEngine(root = ENGINE_ROOT): string {
+  const base = releaseBase(root);
+  const current = base && join(base, "current");
+  return current && existsSync(current) ? current : root;
 }
 
 export function engineVersion(root = ENGINE_ROOT): string {
