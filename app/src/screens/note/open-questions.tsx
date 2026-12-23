@@ -20,7 +20,7 @@ export function OpenQuestions({ note }: { note: StoredNote }) {
             dateLabel={niceDate(question.date)}
             kind={copy.line.openKind}
             text={question.text}
-            onOpen={() => void openQuestionMenu(note.path, question)}
+            onOpen={() => void openQuestionMenu(note, question)}
           />
         ))}
       </List>

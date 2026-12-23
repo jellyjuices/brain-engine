@@ -1,7 +1,7 @@
 import { needsCare } from "@shared/care/index.ts";
 import { closedLine, type OpenLine } from "@shared/line/index.ts";
 import { toast } from "@/components/toast/toast-store.ts";
-import { noteHref, todayIso } from "@/lib/notes/model.ts";
+import { noteHref, type StoredNote, todayIso } from "@/lib/notes/model.ts";
 import { withAnswer } from "@/lib/notes/note-entry.ts";
 import { isSubject } from "@/lib/notes/subject-card.ts";
 import { careOn, showCare } from "@/lib/platform/care.ts";
@@ -81,9 +81,9 @@ export async function answerOpenQuestion(
   else if (leave) back(noteHref(path));
 }
 
-export async function openQuestionMenu(path: string, question: OpenLine): Promise<void> {
-  const note = await getNote(path);
-  const canAnswer = !!note && (isSubject(note) || note.type === "Goal");
+export async function openQuestionMenu(note: StoredNote, question: OpenLine): Promise<void> {
+  const { path } = note;
+  const canAnswer = isSubject(note) || note.type === "Goal";
   const picked = await openQuestionSheet(question.text, canAnswer);
   if (picked === "answer") {
     go(`/intake?${new URLSearchParams({ about: path, line: question.line })}`);

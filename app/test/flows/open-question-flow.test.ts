@@ -87,7 +87,7 @@ describe("open question menu", () => {
       note(path, "# Notes\n\n- 2026-12-10 · open · Should the shed hold a workbench?\n"),
     ]);
     vi.mocked(openQuestionSheetMock).mockResolvedValue("done");
-    await openQuestionMenu(path, question);
+    await openQuestionMenu(note(path, `# Notes\n\n${line}\n`), question);
     expect(toastSnapshot()[0]?.message).toBe("Marked done");
     expect(bodies("/api/close-question")).toEqual([{ path, line }]);
     expect((await getNote(path))?.body).toBe(
@@ -103,7 +103,7 @@ describe("open question menu", () => {
       note(path, "# Notes\n\n- 2026-12-10 · open · Should the shed hold a workbench?\n"),
     ]);
     vi.mocked(openQuestionSheetMock).mockResolvedValue("delete");
-    await openQuestionMenu(path, question);
+    await openQuestionMenu(note(path, `# Notes\n\n${line}\n`), question);
     expect(bodies("/api/delete-line")).toEqual([{ path, line }]);
     expect(bodies("/api/close-question")).toEqual([]);
   });
@@ -116,7 +116,7 @@ describe("open question menu", () => {
       note(path, "# Notes\n\n- 2026-12-10 · open · Should the shed hold a workbench?\n"),
     ]);
     vi.mocked(openQuestionSheetMock).mockResolvedValue(null);
-    await openQuestionMenu(path, question);
+    await openQuestionMenu(note(path, `# Notes\n\n${line}\n`), question);
     expect(fetch).not.toHaveBeenCalled();
     expect((await getNote(path))?.body).toBe(
       "# Notes\n\n- 2026-12-10 · open · Should the shed hold a workbench?\n",
