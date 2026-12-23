@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { buildCard, isSubject } from "../reports/card.ts";
 import { DIRS, type Note, NOTE_DIRS, summary } from "../core/notes.ts";
 import { readNote } from "../core/files.ts";
+import { runsInBackground } from "../core/job-control.ts";
 import { backlinks } from "../reports/find.ts";
 import { updateIndex } from "../core/search.ts";
 import { HttpError, MAX_BODY, MAX_FILE } from "./server-auth.ts";
@@ -95,7 +96,7 @@ export function afterWrite<T>(root: string, fn: () => T): T {
 }
 
 function refreshMenuBar(): void {
-  if (process.env.XPC_SERVICE_NAME !== "com.brain.serve") return;
+  if (!runsInBackground()) return;
   execFile("open", ["-g", "swiftbar://refreshplugin?plugin=brain.5m.sh"], () => {});
 }
 

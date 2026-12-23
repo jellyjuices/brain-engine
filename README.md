@@ -67,14 +67,14 @@ The home server holds the one copy of the notes. Your devices send adds to it.
 
 - What each part is for: [docs/intent/README.md](docs/intent/README.md)
 - The app on your devices and the tunnel: [docs/phone-setup.md](docs/phone-setup.md)
+- Optional, your own service manager or a server that is not local: [docs/service-setup.md](docs/service-setup.md)
 - Rules for AI helpers working on this code: [AGENTS.md](AGENTS.md)
 
 ## Upkeep
 
 - Every day at 07:00 the daily job indexes and checks the notes, and commits the notes with `git add -A`. If the home server is asleep, it runs on wake.
 - `ops/launchd/status.sh` runs `brain doctor`: each part of the setup as set, not set or broken, with the fix.
-- Logs: `~/Library/Logs/brain/`. When Pitchfork runs the jobs: `pitchfork logs brain-serve`.
-- Optional: [Pitchfork](https://pitchfork.jdx.dev) can run the server, the tunnel and the pull job in place of launchd. Set `BRAIN_PITCHFORK` in `<brain>/.config/env`. The job names and rules are in [brain-cli.md](.claude/rules/brain-cli.md).
+- Logs: `~/Library/Logs/brain/`.
 - A push runs the gates first. The hook in `.git/hooks/pre-push` runs `npm run gates:full` and stops the push if a gate fails. `npm install` at the root copies it there from `ops/hooks/pre-push`.
 - `npm run gates` at the root is the quick set: every test, typecheck, lint, format and size gate, plus a fallow audit of the files changed since `main`.
 - `npm run gates:full` adds a fallow check of the whole repo against the baselines in `ops/fallow/`, the build and the privacy grep. The grep reads private words from `<brain>/.config/privacy-words.txt` (template: `ops/config/privacy-words.example.txt`).

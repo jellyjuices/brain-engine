@@ -1870,6 +1870,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["engine/src/core/job-control.ts", "ops/setup.sh"]
+    },
+    {
+      "id": 152,
+      "date": "2026-12-23",
+      "by": "Owner, written down by claude",
+      "area": "jobs",
+      "decision": "The owner said the engine must not name or depend on a service tool. BRAIN_JOB_CONTROL names the owner's own script, which runs the jobs with any tool or on a server that is not local. This replaces BRAIN_PITCHFORK.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["engine/src/core/job-control.ts", "docs/service-setup.md"]
     }
   ]
 }

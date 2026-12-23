@@ -294,22 +294,28 @@ init_git() {
   ok "Git repo created with a first commit"
 }
 
-pitchfork_name() {
-  case "$1" in com.brain.serve|com.brain.tunnel|com.brain.pull) printf 'brain-%s' "${1##*.}" ;; esac
+script_runs() {
+  local jobs
+  [ -n "$JOB_SCRIPT" ] || return 1
+  jobs="$("$JOB_SCRIPT" jobs)" || stop "$JOB_SCRIPT did not list its jobs. See docs/service-setup.md."
+  printf '%s\n' $jobs | grep -qx "$1"
 }
 
-start_in_pitchfork() {
-  local label="$1" name="$2" tool="$3"
-  launchctl disable "gui/$(id -u)/$label"
-  "$tool" enable "$name" >/dev/null 2>&1 || true
-  "$tool" restart "$name" >/dev/null 2>&1 || stop "Pitchfork did not start $name. Run: $tool logs $name"
-  ok "Job $name runs in Pitchfork"
+restart_with_script() {
+  local label="$1" name="${1##*.}"
+  if [ "$DRY" = 1 ]; then would "restart $name with $JOB_SCRIPT"; return; fi
+  if command -v launchctl >/dev/null 2>&1; then
+    launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+    launchctl disable "gui/$(id -u)/$label" 2>/dev/null || true
+  fi
+  "$JOB_SCRIPT" stop "$name" >/dev/null || stop "$JOB_SCRIPT did not stop $name."
+  "$JOB_SCRIPT" start "$name" >/dev/null || stop "$JOB_SCRIPT did not start $name."
+  ok "Job $name started with your own script"
 }
 
 load_job() {
-  local label="$1" plist="$AGENTS_DIR/$1.plist" i name tool
-  name="$(pitchfork_name "$label")"
-  tool="$(config_value BRAIN_PITCHFORK)"
+  local label="$1" plist="$AGENTS_DIR/$1.plist" i
+  if script_runs "${label##*.}"; then restart_with_script "$label"; return; fi
   if [ "$DRY" = 1 ]; then would "write $plist and load it"; return; fi
   local cf="${CLOUDFLARED:-/usr/bin/true}"
   sed -e "s|__NODE__|$NODE_BIN|g" -e "s|__NODE_DIR__|$NODE_DIR|g" -e "s|__GIT_DIR__|$(dirname "$(command -v git)")|g" \
@@ -322,7 +328,6 @@ load_job() {
     launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1 || break
     sleep 0.5
   done
-  if [ -n "$tool" ] && [ -n "$name" ]; then start_in_pitchfork "$label" "$name" "$tool"; return; fi
   launchctl bootstrap "gui/$(id -u)" "$plist" || {
     sleep 2
     if ! err=$(launchctl bootstrap "gui/$(id -u)" "$plist" 2>&1); then
@@ -335,6 +340,7 @@ load_job() {
 }
 
 install_jobs() {
+  JOB_SCRIPT="$(config_value BRAIN_JOB_CONTROL)"
   [ "$DRY" = 1 ] || mkdir -p "$LOGS" "$AGENTS_DIR"
   load_job com.brain.daily
   load_job com.brain.serve
