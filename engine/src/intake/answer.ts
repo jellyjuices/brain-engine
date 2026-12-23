@@ -19,6 +19,7 @@ export interface AnswerReply {
   line: string;
   raw?: string;
   closed_thread?: string;
+  closed_question?: string;
   facts: SavedFact[];
   subjects: NamedSubject[];
   ask?: Prompts["ask"];
@@ -77,6 +78,7 @@ export function saveAnswer(root: string, lens: string, text: string, opts: SaveO
     line: saved.line,
     raw: saved.raw,
     closed_thread: saved.closed,
+    closed_question: saved.answered,
     facts: saved.facts,
     subjects,
     ask: prompts.ask,
@@ -89,6 +91,7 @@ export function saveAnswer(root: string, lens: string, text: string, opts: SaveO
 export function replyText(r: AnswerReply): string {
   const out = [`Saved to ${r.path}, session ${r.session}.${r.undo_id ? ` Undo id: ${r.undo_id}.` : ""}`, `Line: ${r.line}`];
   if (r.closed_thread) out.push(`Closed thread: ${r.closed_thread}`);
+  if (r.closed_question) out.push(`Closed open question: ${r.closed_question}`);
   for (const f of r.facts) out.push(`Fact added to ${f.path}: ${f.text}`);
   for (const s of r.subjects) out.push(`${s.name} (${s.path}) says: ${s.says.join(" | ") || "nothing yet"}`);
   if (r.next.length) out.push("Next:", ...r.next.map((n) => `- ${n}`));

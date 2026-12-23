@@ -11,6 +11,7 @@ import { findNote } from "../reports/find.ts";
 import { addNoteLine } from "../todos/todos.ts";
 import { ensureLens, lensPath, lensPrivacy, needLens } from "./lenses.ts";
 import { lensLines, recordLook } from "./look-back.ts";
+import { closeInNote, findQuestion } from "./open-questions.ts";
 import { matchThread, updateThread, waitingThread } from "./threads.ts";
 
 export interface SaveOptions {
@@ -25,6 +26,7 @@ export interface SaveOptions {
   frame?: "work";
   revisits?: string;
   held?: boolean;
+  closes?: string;
 }
 
 export interface SavedFact {
@@ -38,6 +40,7 @@ export interface Saved {
   line: string;
   raw?: string;
   closed?: string;
+  answered?: string;
   facts: SavedFact[];
 }
 
@@ -100,17 +103,19 @@ export function saveLens(root: string, slug: string, text: string, opts: SaveOpt
   const facts = factTargets(root, opts.facts, rawRel);
   const thread = threadFor(root, opts);
   const question = opts.thread ? thread?.question : opts.question;
-  const paths = [lensPath(slug), ...(thread ? [thread.path] : []), ...(rawRel ? [rawRel] : []), ...facts.map((f) => f.path)];
+  const asked = opts.closes === undefined ? undefined : findQuestion(root, opts.closes);
+  const paths = [lensPath(slug), ...(thread ? [thread.path] : []), ...(rawRel ? [rawRel] : []), ...facts.map((f) => f.path), ...(asked ? [asked.path] : [])];
   const msg = `intake: answer saved to ${lensPath(slug)}${rawRel ? ` (raw in ${rawRel})` : ""}`;
   const written = changeFiles(root, paths, msg, () => {
     const saved = writeLensLine(root, slug, text, quote, { ...opts, question });
     if (thread) updateThread(root, thread.question, { status: "talked" });
     if (opts.revisits !== undefined) recordLook(root, opts.revisits, opts.held === true);
     for (const f of facts) addNoteLine(root, f.path, f.text);
+    if (asked) closeInNote(root, asked);
     return saved;
   });
   for (const f of facts) record(root, { kind: "fact", subject: f.subject, text: f.text, path: f.path });
-  return { ...written, raw: rawRel, closed: thread?.question, facts };
+  return { ...written, raw: rawRel, closed: thread?.question, answered: asked?.text, facts };
 }
 
 export const saveLensAnswer = (root: string, slug: string, text: string, opts: SaveOptions = {}): Note => saveLens(root, slug, text, opts).note;
