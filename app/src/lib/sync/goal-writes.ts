@@ -17,6 +17,11 @@ interface TargetsPayload {
   texts: string[];
 }
 
+interface GoalTodoPayload {
+  text: string;
+  into: string;
+}
+
 interface GoalOrderPayload {
   paths: string[];
 }
@@ -49,6 +54,16 @@ export function registerGoalWrites() {
   registerHandler("targets", (item) =>
     api("/api/targets", { body: item.payload as TargetsPayload }),
   );
+  registerHandler("goal-todo", (item) =>
+    api("/api/add", {
+      body: {
+        ...(item.payload as GoalTodoPayload),
+        client_id: item.id,
+        created_at: item.created_at,
+        kind: "todo",
+      },
+    }),
+  );
   registerHandler("goal-order", (item) =>
     api("/api/goal-order", { body: item.payload as GoalOrderPayload }),
   );
@@ -76,6 +91,10 @@ export function queueCrossOff(payload: CrossOffPayload) {
 
 export function queueTargets(payload: TargetsPayload) {
   return enqueue<TargetsPayload>("targets", payload);
+}
+
+export function queueGoalTodo(payload: GoalTodoPayload) {
+  return enqueue<GoalTodoPayload>("goal-todo", payload);
 }
 
 export function queueToward(payload: TowardPayload) {

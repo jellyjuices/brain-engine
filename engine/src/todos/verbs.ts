@@ -6,7 +6,7 @@ import { loadAll, readNote, writeNote } from "../core/files.ts";
 import { diffLines, log, type UndoStep } from "../core/log.ts";
 import { newNote } from "../capture/actions.ts";
 import { addNoteLine } from "./todos.ts";
-import { doneHistoryLine, dropTodo, fieldsOf, formatTodoLine, parseTodoLine, rollTodo, tickTodo, type TodoLine, updateTodo } from "../../shared/line/index.ts";
+import { doneHistoryLine, dropTodo, fieldsOf, formatTodoLine, parseTodoLine, rollTodo, tickTodo, type TodoLine, todoSectionRange, updateTodo } from "../../shared/line/index.ts";
 import { parseWhen, personNamed, subjectTitled } from "./when-words.ts";
 import { change } from "./undo.ts";
 import { type Item, resolve } from "./day-list.ts";
@@ -14,8 +14,9 @@ import { type Item, resolve } from "./day-list.ts";
 function editTodo(root: string, item: Item, fn: (l: TodoLine) => string[]): void {
   const note = readNote(root, item.path);
   const lines = note.body.split("\n");
-  const i = lines.findIndex((line) => {
-    const todo = parseTodoLine(line);
+  const [from, to] = todoSectionRange(lines) ?? [0, 0];
+  const i = lines.findIndex((line, at) => {
+    const todo = at >= from && at < to ? parseTodoLine(line) : null;
     return todo && !todo.done && todo.text === item.text;
   });
   if (i === -1) throw new Error(`"${item.text}" is no longer open in ${item.path}. Run brain to see the list again.`);

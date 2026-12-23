@@ -1,5 +1,6 @@
 import { fieldsOf, updateTodo } from "./fields.ts";
 import { formatTodoLine, parseTodoLine, type TodoLine } from "./line.ts";
+import { sectionRange, TARGETS_HEADING } from "./sections.ts";
 
 function reopenTodo(todo: TodoLine): TodoLine {
   return updateTodo(todo, { done: false, doneAt: undefined, dropped: undefined });
@@ -26,10 +27,16 @@ export function reopenTodoIn(body: string, text: string): string | null {
   return lines.join("\n");
 }
 
+function withBlankTargets(lines: string[]): string[] {
+  const [from, to] = sectionRange(lines, TARGETS_HEADING) ?? [0, 0];
+  return lines.map((line, at) => (at >= from && at < to ? "" : line));
+}
+
 export function dropDoneTodoIn(body: string, text: string): string | null {
   const lines = body.split("\n");
-  if (findTodo(lines, text, false) !== -1) return null;
-  const at = findTodo(lines, text, true);
+  const todoLines = withBlankTargets(lines);
+  if (findTodo(todoLines, text, false) !== -1) return null;
+  const at = findTodo(todoLines, text, true);
   if (at === -1) return null;
   lines[at] = formatTodoLine(updateTodo(parseTodoLine(lines[at]!)!, { dropped: true }));
   return lines.join("\n");

@@ -59,14 +59,34 @@ describe("Add to-dos page", () => {
     ]);
   });
 
-  it("adds a typed new to-do as a target on the goal", async () => {
+  it("adds a typed new to-do as a to-do in the goal note, never as a target", async () => {
     const { user, box } = await search();
     await user.type(box, "Run a sample route");
     await user.click(screen.getByRole("button", { name: copy.goals.addTodo }));
     await user.click(screen.getByRole("button", { name: copy.goals.addTodosTo(1, "Sample goal") }));
     await vi.waitFor(() => expect(location.pathname).toBe("/goal/goals/sample-goal.md"));
     expect((await list()).map((item) => [item.kind, item.payload])).toEqual([
-      ["targets", { path: "goals/sample-goal.md", texts: ["Run a sample route"] }],
+      ["goal-todo", { text: "Run a sample route", into: "goals/sample-goal.md" }],
+    ]);
+  });
+
+  it("sends a typed new to-do to the add route with the goal as its note", async () => {
+    const server = vi.fn((_url: string, _init?: RequestInit) =>
+      Promise.resolve(new Response(JSON.stringify({ saved: "filed" }))),
+    );
+    vi.stubGlobal("fetch", server);
+    const { user, box } = await search();
+    await user.type(box, "Run a sample route");
+    await user.click(screen.getByRole("button", { name: copy.goals.addTodo }));
+    await user.click(screen.getByRole("button", { name: copy.goals.addTodosTo(1, "Sample goal") }));
+    await vi.waitFor(() => expect(location.pathname).toBe("/goal/goals/sample-goal.md"));
+    const adds = server.mock.calls.filter(([url]) => url === "/api/add");
+    expect(adds.map(([, init]) => JSON.parse(String(init?.body)) as unknown)).toEqual([
+      expect.objectContaining({
+        text: "Run a sample route",
+        into: "goals/sample-goal.md",
+        kind: "todo",
+      }),
     ]);
   });
 

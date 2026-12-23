@@ -4,7 +4,7 @@ import type { TodoPick } from "@/lib/notes/goal-link.ts";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { todoRef } from "@/lib/notes/todos.ts";
 import { go } from "@/lib/platform/router.ts";
-import { queueTargets, queueToward } from "@/lib/sync/goal-writes.ts";
+import { queueGoalTodo, queueToward } from "@/lib/sync/goal-writes.ts";
 import type { OutboxItem } from "@/lib/sync/outbox.ts";
 import { saveFlow } from "./save-flow.ts";
 
@@ -17,8 +17,11 @@ async function queueLinks(goal: StoredNote, picks: TodoPick[]): Promise<OutboxIt
 }
 
 async function queueNew(goal: StoredNote, picks: TodoPick[]): Promise<OutboxItem[]> {
-  const texts = picks.filter((pick) => !pick.path).map((pick) => pick.text);
-  return texts.length ? [await queueTargets({ path: goal.path, texts })] : [];
+  const queued: OutboxItem[] = [];
+  for (const { path, text } of picks) {
+    if (!path) queued.push(await queueGoalTodo({ text, into: goal.path }));
+  }
+  return queued;
 }
 
 export async function linkTodos(goal: StoredNote, picks: TodoPick[]): Promise<void> {

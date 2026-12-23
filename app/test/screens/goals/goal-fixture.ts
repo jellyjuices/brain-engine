@@ -25,7 +25,7 @@ export const SAMPLE_GOAL: GoalView = {
     ref: "projects/sample-project.md::Book a sample visit",
   },
   ties: [],
-  targets: [{ text: "Second sample target", done: false, path: GOAL, goal: GOAL }],
+  targets: [{ text: "Second sample target", done: false, path: GOAL, goal: GOAL, rows: [] }],
   toward: [
     {
       text: "Book a sample visit",
@@ -45,6 +45,7 @@ export const SAMPLE_GOAL: GoalView = {
   wins: [
     { date: "2026-11-02", text: "First sample target", kind: "target", path: GOAL, goal: GOAL },
   ],
+  history: [{ date: "2026-11-02", text: "First sample target", kind: "target" }],
   subgoals: [
     {
       path: "goals/run-more.md",
@@ -77,6 +78,7 @@ export const BARE_GOAL: GoalView = {
   targets: [],
   toward: [],
   wins: [],
+  history: [],
   subgoals: [],
   decisions: [],
   projects: [],

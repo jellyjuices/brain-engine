@@ -1,4 +1,4 @@
-import { fieldsOf, parseTodoLine } from "../../shared/line/index.ts";
+import { fieldsOf, parseTodoLine, rowLinesIn } from "../../shared/line/index.ts";
 import { isGoal } from "../core/goal-note.ts";
 import { goalState, isActiveGoal } from "../core/goal-state.ts";
 import { DIRS, folderOf, type Note, titleOf } from "../core/notes.ts";
@@ -69,10 +69,16 @@ export const GOAL_RULES = [
 export const goalTitlesNotDone = (notes: readonly Note[]) =>
   notes.filter((n) => isGoal(n) && goalState(n) !== "done").map(titleOf);
 
+function linesWithoutRows(n: Note): string[] {
+  const lines = n.body.split("\n");
+  const rows = new Set(rowLinesIn(lines).map((row) => row.at));
+  return lines.filter((_, at) => !rows.has(at));
+}
+
 export function openTodoTexts(notes: readonly Note[]): string[] {
   return notes
     .filter((n) => folderOf(n) !== DIRS.archive)
-    .flatMap((n) => n.body.split("\n"))
+    .flatMap(linesWithoutRows)
     .map((line) => parseTodoLine(line.trim()))
     .flatMap((todo) => (todo && !todo.done ? [fieldsOf(todo).text] : []));
 }

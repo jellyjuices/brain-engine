@@ -2,8 +2,8 @@ import { addDays, areasOf, descOf, extractLinks, folderOf, slugOf, str, titleOf,
 import { parentSlug } from "../core/schema-kinds.ts";
 import { decisionsUnder } from "./decisions.ts";
 import { goalLinks, sectionText } from "./goal-links.ts";
-import { fieldsOf, NOTES_HEADING, parseTodoLine, sectionRange } from "../../shared/line/index.ts";
-import { TARGETS_HEADING, todoOrder, type GoalRef, type GoalStep, type GoalSummary, type GoalView, type GoalWin } from "../../shared/todos/index.ts";
+import { NOTES_HEADING } from "../../shared/line/index.ts";
+import { historyIn, leadOf, targetsIn, todoOrder, type GoalRef, type GoalStep, type GoalSummary, type GoalTarget, type GoalView, type GoalWin } from "../../shared/todos/index.ts";
 import { relationsIn } from "../core/relations.ts";
 import { allLoops, type Loop } from "../todos/todos.ts";
 import { ref } from "../todos/day-list.ts";
@@ -17,20 +17,7 @@ const RECENT_DAYS = 30;
 const percentOf = (done: number, total: number) => (total ? Math.round((100 * done) / total) : 0);
 const live = (n: Note) => folderOf(n) !== DIRS.archive;
 
-export function targetsOf(n: Note): GoalStep[] {
-  const lines = n.body.split("\n");
-  const range = sectionRange(lines, TARGETS_HEADING);
-  if (!range) return [];
-  const out: GoalStep[] = [];
-  for (const line of lines.slice(range[0], range[1])) {
-    const parsed = parseTodoLine(line);
-    if (!parsed) continue;
-    const f = fieldsOf(parsed);
-    if (f.dropped) continue;
-    out.push({ text: f.text, done: f.done, ...(f.doneAt && { doneAt: f.doneAt }), ...(f.due && { due: f.due }), path: n.path, goal: n.path });
-  }
-  return out;
-}
+export const targetsOf = (n: Note): GoalTarget[] => targetsIn(n.body, n.path);
 
 type ProjectLinks = Map<string, Set<string>>;
 
@@ -101,14 +88,14 @@ function nextOf(targets: GoalStep[], toward: GoalStep[]): GoalStep | undefined {
 
 interface Own {
   note: Note;
-  targets: GoalStep[];
+  targets: GoalTarget[];
   toward: GoalStep[];
 }
 
 interface Progress {
   own: Own;
   parts: Own[];
-  targets: GoalStep[];
+  targets: GoalTarget[];
   toward: GoalStep[];
   wins: GoalWin[];
 }
@@ -127,7 +114,7 @@ function goalRef(n: Note, parts: Own[]): GoalRef {
 function progressOf(s: Scope, n: Note): Progress {
   const own = ownOf(s, n);
   const parts = [own, ...(s.subs.get(slugOf(n)) ?? []).map((sub) => ownOf(s, sub))];
-  const targets = uniq(parts.flatMap((p) => p.targets));
+  const targets = parts.flatMap((p) => p.targets);
   const toward = uniq(parts.flatMap((p) => p.toward));
   return { own, parts, targets, toward, wins: winsOf(targets, toward) };
 }
@@ -135,11 +122,13 @@ function progressOf(s: Scope, n: Note): Progress {
 function summaryOf(s: Scope, n: Note, p: Progress): GoalSummary {
   const since = addDays(today(), -RECENT_DAYS);
   const next = nextOf(p.own.targets, p.own.toward) ?? nextOf(p.targets, p.toward);
+  const lead = leadOf(p.own.targets);
   return {
     ...goalRef(n, p.parts),
     ...goalStops(n),
     recent: p.wins.filter((w) => w.date && w.date >= since).length,
     ...(next && { next }),
+    ...(lead && { lead }),
     subgoals: p.parts.slice(1).map((sub) => goalRef(sub.note, [sub])),
     decisions: decisionsUnder(s.notes, n.path),
   };
@@ -163,6 +152,7 @@ export function goalView(notes: Note[], path: string): GoalView | undefined {
     targets: p.targets,
     toward: p.toward,
     wins: p.wins,
+    history: historyIn(n.body, p.own.targets),
     ...goalLinks(notes, n, shown),
     notes: sectionText(n, NOTES_HEADING),
   };

@@ -13,6 +13,22 @@ export interface GoalStep {
   ref?: string;
 }
 
+export interface GoalRow {
+  text: string;
+  done: boolean;
+  doneAt?: string;
+}
+
+export interface GoalTarget extends GoalStep {
+  rows: GoalRow[];
+}
+
+export interface GoalHistoryEntry {
+  date: string;
+  text: string;
+  kind: "target" | "row" | "win";
+}
+
 export interface GoalWin {
   date?: string;
   text: string;
@@ -65,6 +81,7 @@ export interface GoalStops {
 export interface GoalSummary extends GoalRef, GoalStops {
   recent: number;
   next?: GoalStep;
+  lead?: string;
   subgoals: GoalRef[];
   decisions: DecisionRef[];
 }
@@ -84,10 +101,9 @@ export interface GoalView extends GoalSummary, GoalLinks {
   statuses?: string[];
   parent?: string;
   ties: GoalTie[];
-  targets: GoalStep[];
+  targets: GoalTarget[];
   toward: GoalStep[];
   wins: GoalWin[];
+  history: GoalHistoryEntry[];
   notes: string;
 }
-
-export const TARGETS_HEADING = "# Targets";
