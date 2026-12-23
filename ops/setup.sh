@@ -185,6 +185,16 @@ write_config() {
   ok "Paths in $POINTER/env, keys in $CONFIG"
 }
 
+write_updates_from() {
+  [ -z "$(config_value BRAIN_UPDATES_FROM)" ] || return 0
+  local repo
+  repo="$(engine_repo "$ENGINE" "$NODE_BIN" || true)"
+  [ -n "$repo" ] || return 0
+  if [ "$DRY" = 1 ]; then would "save where releases come from in $CONFIG/env"; return; fi
+  [ ! -s "$CONFIG/env" ] || [ -z "$(tail -c 1 "$CONFIG/env")" ] || printf '\n' >> "$CONFIG/env"
+  printf 'BRAIN_UPDATES_FROM=%q\n' "$repo" >> "$CONFIG/env"
+}
+
 ask_helper() {
   if [ -n "$(config_value BRAIN_HELPER_URL)" ] && [ -n "$(config_value BRAIN_HELPER_MODEL)" ]; then ok "Home helper is already set"; return; fi
   if [ "$DRY" = 1 ]; then would "ask about the home helper"; return; fi
@@ -342,6 +352,7 @@ check_node
 install_packages
 copy_starter
 write_config
+write_updates_from
 ask_helper
 . "$ENGINE/ops/scripts/setup-voice.sh"
 ask_voice

@@ -13,6 +13,7 @@ ${pc.bold("Upkeep")}
   brain pull                    fetch captures from the device relay into inbox/   [--json]
   brain migrate <name>          show what a one-time change to the notes would do   [--write to apply]
   brain swiftbar                print the menu bar icon and inbox count (used by the SwiftBar plugin)
+  brain update --check          look once for a new release (the daily job runs it)   [--json]
   brain doctor                  list each part of the setup as set, not set or broken, with the fix
 
 ${pc.bold("Intake")}

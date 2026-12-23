@@ -68,6 +68,7 @@ test("setup from a release points every path at current, and a second run keeps 
   run(join(current, "ops", "setup.sh"));
 
   assert.equal(pointer(), first);
+  assert.equal(first.match(/^BRAIN_UPDATES_FROM=.*$/gm)?.join(), "BRAIN_UPDATES_FROM=someone/their-fork");
   assert.equal(readlinkSync(join(s.base, "current")), "releases/0.1.0");
   assert.ok(first.includes(`BRAIN_ENGINE=${current.replaceAll(" ", "\\ ")}\n`), first);
   assert.equal(readlinkSync(join(s.home, ".local", "bin", "brain")), join(current, "engine", "bin", "brain.ts"));
