@@ -75,6 +75,7 @@ The save checks each answer for names. Its reply says what to do under "Next".
 - **Unknown person close to the owner** ("my friend Sam"): the reply gives one question, "Who is Sam to you?". Ask it. Then `brain intake subject "Sam" --type person --role "co-founder" --about <note> --fact "…"`, with only their words. If they skip, run it with no role and no fact. Never guess a role.
 - **A person who came up before:** the reply offers "Sam came up again. Make a note?" On yes, ask for one line, then `brain intake subject "Sam" --type person --description "…"`.
 - **Any other name:** the reply says nothing, so ask nothing and make no note. An app, a brand, a place or a person named in passing stays plain words. Make a note only if the owner asks.
+- **Not a subject:** the owner says a word the brain asked about is not a subject. Run `brain intake subject "Word" --type none`. The brain does not ask about that word again. `undo` takes it back.
 - **Known name:** the save links it, and the reply shows what its note says. A fact or a feeling about a subject goes to its note (`--fact "<note>::<fact>"` in the save, or `brain intake fact <note> "fact"` after), not the lens.
 - **Fix a role:** `brain intake role <subject> --about <note> --role "…"`.
 - **To-dos:** ask About what? and When?, then `brain intake todo "text" --when today|tomorrow|<date>|someday|waiting|note --about <note>`. Never `inbox/`.

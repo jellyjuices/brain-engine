@@ -1,6 +1,7 @@
 .brain/*
 !.brain/*.md
 !.brain/settings.json
+!.brain/never-subjects.txt
 .config/
 .reports/
 .backup/

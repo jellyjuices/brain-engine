@@ -56,7 +56,7 @@ test("the migration moves every key, keeps the file in git, is safe to run twice
   assert.equal(migrateSettings(root, { write: true }).wrote, true);
   assert.deepEqual(JSON.parse(read(root, SETTINGS_PATH)), META);
   assert.equal(has(root, OLD_SETTINGS_PATH), false);
-  assert.equal(read(root, ".gitignore"), ".brain/*\n!.brain/*.md\n!.brain/settings.json\n");
+  assert.equal(read(root, ".gitignore"), ".brain/*\n!.brain/*.md\n!.brain/settings.json\n!.brain/never-subjects.txt\n");
   const entries = readLog(root).length;
   assert.deepEqual(migrateSettings(root, { write: true }), { changes: [], kept: [], wrote: false });
   assert.equal(readLog(root).length, entries);
