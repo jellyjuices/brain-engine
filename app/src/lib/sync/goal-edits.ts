@@ -3,7 +3,12 @@ import type { GoalHistoryEntry, GoalStep, GoalTarget, GoalView } from "@shared/t
 import { nextDue } from "@shared/line/index.ts";
 import { todoRef } from "@/lib/notes/todos.ts";
 import type { TargetRequest } from "@/lib/notes/target-draft.ts";
-import type { CrossOffPayload, GoalFieldsPayload, GoalTodoPayload } from "./goal-writes.ts";
+import type {
+  CrossOffPayload,
+  GoalFieldsPayload,
+  GoalTiePayload,
+  GoalTodoPayload,
+} from "./goal-writes.ts";
 import type { OutboxItem } from "./outbox.ts";
 import type { MovePayload, RefPayload } from "./write-payloads.ts";
 
@@ -11,6 +16,7 @@ type Edit = (goal: GoalView, payload: never, day: string) => GoalView;
 type SaveRequest = Exclude<TargetRequest, { remove: true }>;
 
 const KEEP = 50;
+const OTHER_SIDE = { related: "related", blockedBy: "blocking", blocking: "blockedBy" } as const;
 
 function swapFirst<T>(all: T[], found: (one: T) => boolean, next: (one: T) => T[]): T[] {
   const at = all.findIndex(found);
@@ -77,10 +83,19 @@ function addTodo(goal: GoalView, { text, into }: GoalTodoPayload): GoalView {
 }
 
 function changeFields(goal: GoalView, fields: GoalFieldsPayload, day: string): GoalView {
-  const { path: _path, base: _base, status, back, ...rest } = fields;
+  const { path: _path, base: _base, was: _was, status, back, ...rest } = fields;
   if (!isGoalState(status)) return { ...goal, ...rest };
   const stopped = status === "done" || status === "archived" ? day : undefined;
   return { ...goal, ...rest, status, state: status, back, stopped };
+}
+
+function changeTie(goal: GoalView, { path, kind, ends }: GoalTiePayload): GoalView {
+  const other = ends.find((end) => end.path !== goal.path);
+  if (!other) return goal;
+  const rest = goal.ties.filter((tie) => tie.path !== other.path);
+  if (kind === "none") return { ...goal, ties: rest };
+  const tie = { ...other, kind: goal.path === path ? kind : OTHER_SIDE[kind] };
+  return { ...goal, ties: [...rest, tie].sort((a, b) => a.title.localeCompare(b.title)) };
 }
 
 function changeStep(goal: GoalView, ref: string, next: (step: GoalStep) => GoalStep[]): GoalView {
@@ -114,18 +129,19 @@ const EDITS: Record<string, Edit> = {
   targets: saveTarget,
   "goal-todo": addTodo,
   "goal-fields": changeFields,
+  "goal-ties": changeTie,
   done: finishTodo,
   move: moveTodo,
   drop: dropTodo,
   reopen: reopenTodo,
 };
 
-const NAMES_GOAL = new Set(["cross-off", "targets", "goal-todo", "goal-fields"]);
+const NAMES_GOAL = new Set(["cross-off", "targets", "goal-todo", "goal-fields", "goal-ties"]);
 
 function isForGoal(item: OutboxItem, path: string): boolean {
   if (!NAMES_GOAL.has(item.kind)) return true;
-  const named = item.payload as { path?: string; into?: string };
-  return (named.path ?? named.into) === path;
+  const named = item.payload as { path?: string; into?: string; to?: string };
+  return (named.path ?? named.into) === path || named.to === path;
 }
 
 let fetches = 0;

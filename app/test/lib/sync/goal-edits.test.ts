@@ -133,6 +133,34 @@ describe("a goal with writes that wait in the queue", () => {
     expect([view.state, view.back, view.toward[0]?.done]).toEqual(["active", undefined, false]);
   });
 
+  describe("with a link to another goal", () => {
+    const mine = { path: GOAL, title: "Sample goal", areas: ["health"] };
+    const sleep = { path: "goals/sleep-well.md", title: "Sleep well", areas: ["fitness"] };
+
+    function tie(kind: string) {
+      return queued("goal-ties", { path: GOAL, to: sleep.path, kind, ends: [mine, sleep] });
+    }
+
+    it("shows the link, and a new word replaces the old one", () => {
+      const view = withGoalEdits(goal, [tie("related"), tie("blockedBy")]);
+      expect(view.ties).toEqual([{ ...sleep, kind: "blockedBy" }]);
+    });
+
+    it("shows no link after it is taken off", () => {
+      const tied: GoalView = { ...goal, ties: [{ ...sleep, kind: "related" }] };
+      expect(withGoalEdits(tied, [tie("none")]).ties).toEqual([]);
+    });
+
+    it.each([
+      ["related", "related"],
+      ["blockedBy", "blocking"],
+      ["blocking", "blockedBy"],
+    ])("%s reads as %s on the other goal", (kind, there) => {
+      const view = withGoalEdits({ ...goal, ...sleep }, [tie(kind)]);
+      expect(view.ties).toEqual([{ ...mine, kind: there }]);
+    });
+  });
+
   it("a write for another goal changes nothing", () => {
     const other = queued("goal-todo", { text: "Buy running shoes", into: "goals/run-more.md" });
     expect(withGoalEdits(goal, [other])).toEqual(goal);

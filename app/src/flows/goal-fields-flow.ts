@@ -1,16 +1,53 @@
 import type { GoalView } from "@shared/todos/index.ts";
-import { queueGoalFields, queueGoalOrder, type GoalFieldsPayload } from "@/lib/sync/goal-writes.ts";
-import { saveFlow } from "./save-flow.ts";
 import { copy } from "@/content/index.ts";
+import { goalDay } from "@/lib/notes/goal-page.ts";
+import { goalPatch, type GoalFields } from "@/lib/sync/goal-patch.ts";
+import {
+  queueGoalFields,
+  queueGoalOrder,
+  queueGoalTie,
+  type GoalTiePayload,
+  type TieEnd,
+} from "@/lib/sync/goal-writes.ts";
+import { saveFlow, type DoneToast } from "./save-flow.ts";
 
-export function saveGoalField(patch: GoalFieldsPayload, field: string, goal: string) {
-  return saveFlow(() => queueGoalFields(patch), copy.goals.fields.saved(field, goal));
+function saveFields(goal: GoalView, fields: GoalFields, done: string | DoneToast) {
+  return saveFlow(() => queueGoalFields(goalPatch(goal, fields)), done);
+}
+
+export function saveGoalField(goal: GoalView, fields: GoalFields, field: string) {
+  return saveFields(goal, fields, copy.goals.fields.saved(field, goal.title));
 }
 
 export function bringBackGoal(goal: GoalView) {
+  return saveFields(goal, { status: "active" }, copy.goals.isActive(goal.title));
+}
+
+export function dateGoal(goal: GoalView, when: string) {
+  const message = copy.goals.options.setTo(goalDay(when));
+  return saveFields(goal, { when }, { message, detail: goal.title });
+}
+
+export function pauseGoal(goal: GoalView, back: string) {
+  const message = copy.goals.options.pausedUntil(goalDay(back));
+  return saveFields(goal, { status: "paused", back }, { message, detail: goal.title });
+}
+
+export function stopGoal(goal: GoalView, status: "done" | "archived") {
+  const message = status === "done" ? copy.common.done : copy.goals.options.archived;
+  return saveFields(goal, { status }, { message, detail: goal.title });
+}
+
+export function tieGoals(goal: GoalView, other: TieEnd, kind: GoalTiePayload["kind"]) {
+  const { path, title, areas } = goal;
   return saveFlow(
-    () => queueGoalFields({ path: goal.path, base: goal.hash ?? "", status: "active" }),
-    copy.goals.isActive(goal.title),
+    () => queueGoalTie({ path, to: other.path, kind, ends: [{ path, title, areas }, other] }),
+    {
+      detail: other.title,
+      ...(kind === "none"
+        ? { message: copy.goals.options.deleted, tone: "deleted" }
+        : { message: copy.goals.ties[kind] }),
+    },
   );
 }
 
