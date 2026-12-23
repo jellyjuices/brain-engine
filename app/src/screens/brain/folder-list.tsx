@@ -1,3 +1,4 @@
+import styles from "./brain.module.css";
 import { ArchiveIcon, CalendarCheckIcon, CalendarDotsIcon } from "@phosphor-icons/react";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { List } from "@/components/list/list.tsx";
@@ -51,15 +52,17 @@ export function FolderList() {
           chevron
         />
       </List>
-      <List>
-        <ListRow
-          href="/brain/archive"
-          icon={ArchiveIcon}
-          title={copy.notes.archive}
-          sub={copy.notes.archiveHint}
-          chevron
-        />
-      </List>
+      <div className={styles.archive}>
+        <List>
+          <ListRow
+            href="/brain/archive"
+            icon={ArchiveIcon}
+            title={copy.notes.archive}
+            sub={copy.notes.archiveHint}
+            chevron
+          />
+        </List>
+      </div>
     </>
   );
 }

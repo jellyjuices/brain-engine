@@ -19,6 +19,13 @@
   margin-bottom: var(--space-md);
 }
 
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
 .addHere {
   margin: var(--space-xl) 0;
 }
