@@ -82,6 +82,46 @@ areas: [fitness, health]
 - The history is each ticked target and row, plus each dated line in `# Wins`. The newest is first, in groups by year.
 - A row reads "Squat: 275 lb × 8". Ticked to-dos are not in the history, because a to-do that repeats would fill it.
 
+## API
+
+The types live in `engine/shared/todos/goals.ts`. The engine and the app both read them. New fields join the old ones first. Step GO18 removes the old ones.
+
+```ts
+type GoalState = "active" | "paused" | "done" | "archived";
+interface GoalRow {
+  text: string;
+  done: boolean;
+  doneAt?: string;
+}
+interface GoalTarget extends GoalStep {
+  rows: GoalRow[];
+}
+interface GoalHistoryEntry {
+  date: string;
+  text: string;
+  kind: "target" | "row" | "win";
+}
+interface GoalTie {
+  path: string;
+  title: string;
+  areas: string[];
+  kind: "related" | "blockedBy" | "blocking";
+}
+```
+
+| Where                   | New fields                                                                                                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A goal in a list        | `state`, `back`, `stopped`, `backToday`, `when`, `next` (an open to-do with its `ref`, never a target), `lead` (the first open target or row in words, such as "Squat: 285 lb × 8")                     |
+| One goal (`GoalView`)   | The same, plus `targets: GoalTarget[]`, `history: GoalHistoryEntry[]` and `ties: GoalTie[]`. `toward` stays the list of to-dos. A person in `people` has their words in `role`                          |
+| `GET /api/goals`        | `goals`: active goals in order. `stopped`: paused, done and archived goals, the last stopped first                                                                                                      |
+| `POST /api/targets`     | `{ path, text, rows: { text, was? }[], was? }`. No `was`: a new target. With `was`: the words it has now. `rows` holds the open rows in order. An open row left out is removed. Ticked rows always stay |
+| `POST /api/cross-off`   | `{ path, text, row? }`. Ticks the target, or one of its rows                                                                                                                                            |
+| `POST /api/goal-ties`   | `{ path, to, kind }`, where `kind` is `related`, `blockedBy`, `blocking` or `none`. Two goals have one tie at most. A new one replaces it. `none` removes it                                            |
+| `POST /api/goal-fields` | `status` with `back` for a pause. The engine writes and clears `back` and `stopped`                                                                                                                     |
+| `POST /api/notes`       | A Goal needs a title only                                                                                                                                                                               |
+
+`state` is worked out: a paused goal with a `back` date of today or earlier is `active`. Each write gives an undo id, as every write does.
+
 ## The swap
 
 The owner is the only user, and pushes only when the whole track is done. So the new form replaces the old one in one go. No code reads the old form after step GO18.

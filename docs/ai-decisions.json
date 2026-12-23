@@ -1781,6 +1781,17 @@
       "rank": "high",
       "told_owner": true,
       "links": ["docs/roadmap/goals.md", "docs/design/goals-spec.md"]
+    },
+    {
+      "id": 151,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "goals",
+      "decision": "The goals API extends the routes of today: /api/targets takes a target with its rows, /api/cross-off takes a row, and one new route /api/goal-ties sets the one tie between two goals. /api/goals returns active goals and stopped goals apart.",
+      "why": "The app and the engine are built at the same time and need one shape. Extended routes keep the MCP tools and the offline queue as they are.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/goals-spec.md"]
     }
   ]
 }
