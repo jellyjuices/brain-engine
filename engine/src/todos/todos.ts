@@ -1,4 +1,5 @@
-import { areasOf, DIRS, extractLinks, folderOf, type Note, str, type Summary, titleOf, today } from "../core/notes.ts";
+import { areasOf, DIRS, folderOf, type Note, str, type Summary, titleOf, today } from "../core/notes.ts";
+import { loopsIn as readLoops, type ReadLoop } from "../../shared/todos/index.ts";
 import { loadAll, readNote, writeNote } from "../core/files.ts";
 import { log } from "../core/log.ts";
 import {
@@ -13,8 +14,6 @@ import {
   rollTodoIn,
   SEP,
   tickTodo,
-  todoSectionRange,
-  type TodoFields,
   type TodoPatch,
   updateTodo,
 } from "../../shared/line/index.ts";
@@ -24,10 +23,7 @@ export function whenWord(outcome: string | undefined): string | undefined {
   return outcome === "waiting" ? "waiting on someone" : outcome;
 }
 
-export interface Loop extends TodoFields {
-  path: string;
-  subjects?: string[];
-  noteTitle: string;
+export interface Loop extends ReadLoop {
   area?: string;
   areas?: string[];
 }
@@ -45,18 +41,8 @@ function areaFields(n: Note): Pick<Loop, "area" | "areas"> {
 }
 
 export function loopsIn(n: Note): Loop[] {
-  const lines = n.body.split("\n");
-  const range = todoSectionRange(lines);
-  if (!range) return [];
-  const out: Loop[] = [];
-  for (let i = range[0]; i < range[1]; i++) {
-    const line = parseTodoLine(lines[i]);
-    if (!line) continue;
-    const todo = fieldsOf(line);
-    const subjects = [...(todo.with ?? []), ...(todo.re ?? [])].flatMap((x) => extractLinks(n.path, x));
-    out.push({ ...todo, ...(subjects.length && { subjects }), path: n.path, noteTitle: titleOf(n), ...areaFields(n) });
-  }
-  return out;
+  const areas = areaFields(n);
+  return readLoops({ path: n.path, title: titleOf(n), body: n.body }).map(({ line, ...loop }) => ({ ...loop, ...areas }));
 }
 
 export const live = (n: Note) => folderOf(n) !== DIRS.archive && str(n.meta.status) !== "deprecated";
@@ -107,7 +93,7 @@ export function completeLoop(root: string, words: string): Loop & { next?: strin
     return todo && !todo.done && todo.text === hit.text;
   });
   if (hit.every) {
-    const next = nextDue(hit.every, hit.due ?? today(), today());
+    const next = nextDue(hit.every, fieldsOf(parseTodoLine(lines[i])!).due ?? today(), today());
     writeNote(root, hit.path, note.meta, rollTodoIn(note.body, hit.text, today(), true)!);
     log(root, `done: ${hit.text} (${hit.path}), next due ${next}`);
     return { ...hit, due: next, next };

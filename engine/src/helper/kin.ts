@@ -1,10 +1,10 @@
 import { kinRole, kinWord, type KinRole } from "../../shared/kin/index.ts";
 import type { SortSubject } from "../../shared/sort/index.ts";
 import { resolveLink } from "../../shared/links/index.ts";
+import { splitRelationLine } from "../../shared/relations/index.ts";
 import { type Note, str, typeOf } from "../core/notes.ts";
 
 const MY_LINK = /\bmy\s+\[([^\]]+)\]\(([^)\s]+)\)/gi;
-const RELATION = /^\s*-\s*\[[^\]]*\]\(([^)\s]+)\)\s*·\s*([^·\n]+)/gm;
 const DESCRIBED = /^(?:my|the owner's)\s+([a-z]+)\b/i;
 const CASUAL: Partial<Record<KinRole, { he: string; she: string }>> = { parent: { he: "dad", she: "mom" } };
 
@@ -17,9 +17,11 @@ function ownerLinks(note: Note): [string, KinRole][] {
     const path = target(note.path, link!);
     if (role && path) out.push([path, role]);
   }
-  for (const [, link, word] of note.body.matchAll(RELATION)) {
-    const role = kinRole(word!);
-    const path = target(note.path, link!);
+  for (const line of note.body.split("\n")) {
+    const words = splitRelationLine(line);
+    if (!words?.role) continue;
+    const role = kinRole(words.role);
+    const path = target(note.path, words.link);
     if (role && path) out.push([path, role]);
   }
   return out;

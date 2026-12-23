@@ -1,4 +1,4 @@
-import { loopsIn } from "./todos.ts";
+import { loopsIn } from "@shared/todos/index.ts";
 import { isArchived, slugOf, type StoredNote } from "./model.ts";
 
 export interface FolderRow {

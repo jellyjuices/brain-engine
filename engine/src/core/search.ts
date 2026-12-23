@@ -5,7 +5,7 @@ import { chunkNote } from "../../shared/search/index.ts";
 import { tagUses } from "../../shared/tags/index.ts";
 import { loopsIn } from "../todos/todos.ts";
 import { hasStatus } from "./goal-state.ts";
-import { relationsIn } from "./relations.ts";
+import { relationsIn } from "../../shared/relations/index.ts";
 import { areasOf, descOf, type Note, summary, type Summary, tagsOf, titleOf, typeOf } from "./notes.ts";
 import { loadAll, notePaths, readNote, statMtime } from "./files.ts";
 import { type Embedder, MODEL, queryVector } from "./embed.ts";
