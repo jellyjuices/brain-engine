@@ -2174,6 +2174,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["engine/src/core/notes.ts", "engine/src/capture/actions.ts"]
+    },
+    {
+      "id": 184,
+      "date": "2026-12-23",
+      "by": "Claude (lead)",
+      "area": "intake",
+      "decision": "An answer given from a subject page goes to that subject as a dated note line, not to a lens. POST /api/note-entry gets an optional closes field that marks the open question done in the same change.",
+      "why": "The approved mock shows the answer under Notes on the subject. The intake save needs a lens, and an open question has none.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/open-questions-spec.md"]
     }
   ]
 }
