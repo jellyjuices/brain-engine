@@ -14,6 +14,13 @@
   translate: 0 -100%;
 }
 
+@media (min-width: 48rem) {
+  .addToolbar {
+    max-width: var(--layout-max-width);
+    margin-inline: auto;
+  }
+}
+
 .pageBar {
   flex: none;
 }
