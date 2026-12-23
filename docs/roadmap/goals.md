@@ -15,6 +15,4 @@
 
 **Limits:** a hard swap, with no support for the old form (owner said, 2026-12-22). The track goes into `main` in one merge. `brain migrate goals --write` must run on the brain before the app runs there: until then, an old goal with the status `later` shows as active.
 
-**Now:** every step (GO1 to GO19) is on `staging`. The track waits for the owner's yes to the merge into `main`, and for feedback on the screens after that. The owner has not seen the screens in the real app yet.
-
-**Before the owner deploys:** owner task Q.
+**Now:** every step (GO1 to GO19) is on `main`. The owner read what the migration changes and said yes to the merge (2026-12-23). The track waits for owner task Q, and for feedback on the screens. The owner has not seen the screens in the real app yet.

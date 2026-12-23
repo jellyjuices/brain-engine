@@ -11,7 +11,7 @@
 - An engine that is a git checkout is never updated. Settings says to use git.
 - `ops/start.sh` installs from a release, so a zip and a clone work the same.
 
-**Now:** the release script, the daily check, `brain update` and the Settings screen are on `staging`. Every line above except the last (`ops/start.sh`) is true in tests with fakes, but no real update has run. The owner gives feedback on the screen after the merge.
+**Now:** the release script, the daily check, `brain update` and the Settings screen are on `main`. Every line above except the last (`ops/start.sh`) is true in tests with fakes, but no real update has run. The owner has not given feedback on the screen yet.
 
 | #   | Step                                                                                                                                                                                                                                                             | Size  | Needs             |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----------------- |

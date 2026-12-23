@@ -6,7 +6,7 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 
 | Track                                        | Goal                                                                                                                            | Open steps           | State                                                                                              |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------- |
-| [GO: Goals](roadmap/goals.md)                | A goal keeps the why in view, remembers what the owner hit, and holds related work                                              | none                 | GO1 to GO19 are on `staging`. Waits on Q and the owner's yes to the merge into `main`              |
+| [GO: Goals](roadmap/goals.md)                | A goal keeps the why in view, remembers what the owner hit, and holds related work                                              | none                 | GO1 to GO19 are on `main`. Waits on Q, then feedback on the screens                                |
 | [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P5, P22, P23, P24    | P5 waits on E, P22 on D. P23 ready. P24 is on `staging`, reviewed                                  |
 | [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5, S6b, S7          | S6b and S7 are on `staging`. S5 waits on F                                                         |
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4, T5               | T5 is on `staging`. T4 waits on C                                                                  |
@@ -20,12 +20,12 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 | [L: Looks](roadmap/looks.md)                 | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L6 to L10b           | L6 and L10a wait on J                                                                              |
 | [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M4, M5               | M4 waits on K                                                                                      |
 | [W: No domain](roadmap/no-domain.md)         | A new owner reaches the brain with one Cloudflare account and pairs each device with a QR, desktop and menu bar too             | W1, W3 to W12        | W1 waits on H. W3 and W7 are on `staging`, pairing check off until W8. W5, W8, W11, W12 need mocks |
-| [UP: Updates](roadmap/update.md)             | A new version reaches every owner with one tap in Settings, and the daily check costs almost nothing                            | UP6 to UP9           | UP1 to UP5 and the review fixes are on `staging`. UP6 waits on W4, UP7 on R. UP8, UP9 ready        |
+| [UP: Updates](roadmap/update.md)             | A new version reaches every owner with one tap in Settings, and the daily check costs almost nothing                            | UP6 to UP9           | UP1 to UP5 and the review fixes are on `main`. UP6 waits on W4, UP7 on R. UP8, UP9 ready           |
 | [Y: Plugins](roadmap/plugins.md)             | One plugin interface anyone can build on. The calendar and Hex come first, each with a switch and setup in Settings             | Y3 to Y6             | Y4d and Y4e are on `main`. Y3 needs a mock. Y6 ready                                               |
 
 ## Next, in order
 
-1. **Goals and Updates** (owner, 2026-12-23: two tracks at once, on Opus and Sonnet) are on `staging`. Next in [UP](roadmap/update.md): UP8 and UP9. Goals goes into `main` in one merge, with the migration. The owner pushes after that. A mock does not hold a build in this cycle: the owner gives feedback after.
+1. **Goals and Updates** (owner, 2026-12-23: two tracks at once, on Opus and Sonnet) are on `main`: the owner approved the merge (2026-12-23, version 0.156.0). Next in [UP](roadmap/update.md): UP8 and UP9. The owner gives feedback on the screens after the merge.
 2. Sonnet builders (owner, 2026-12-21, this cycle) put P24, T5, E22, W3, W7, S6b, S7, all of N7 and the Mocks / Targets stories (T0 to T8) on `staging`. The owner approved the merge into `main` (2026-12-21, version 0.153.0). Next, send Y6, P23, E28, E29, E23 to E27 and UP1 to UP3.
 3. The Y3, U2, N6b and N8 mocks, with `design-mock`. H (Workers VPC check) unblocks W1.
 4. After that: E16 (never-subject words) on Qwen. E19 (settings out of `me/`) after N7b. X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. Then V2.
@@ -47,7 +47,7 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 | H   | Say go for a test Worker and a Workers VPC service on your Cloudflare account. Nothing live changes                                                                                                   | W1         |
 | O   | After W4: run the new setup and deploy, check the app and voice from outside, then delete the home server's public DNS name                                                                           | W done     |
 | R   | Make the first two releases with `ops/release.sh`, and say which spare machine can test an update                                                                                                     | UP7        |
-| Q   | Ready now: read what `brain migrate goals` would change in your brain, then say go. Do this before you deploy                                                                                         | GO done    |
+| Q   | Ready now: run `brain migrate goals --write` before you open the new app. You read the list of changes on 2026-12-23                                                                                  | GO done    |
 
 ## V2
 

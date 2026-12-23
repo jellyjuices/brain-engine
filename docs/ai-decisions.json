@@ -1916,6 +1916,17 @@
         "engine/shared/todos/goal-order.ts",
         "docs/design/goals-spec.md"
       ]
+    },
+    {
+      "id": 161,
+      "date": "2026-12-23",
+      "by": "Owner, written down by Claude, lead",
+      "area": "GO",
+      "decision": "The owner approved the merge of the goals and updates tracks from staging into main, after they read the dry run of brain migrate goals.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/goals.md", "docs/roadmap/update.md"]
     }
   ]
 }
