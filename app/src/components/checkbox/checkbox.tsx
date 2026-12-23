@@ -13,7 +13,7 @@ export interface CheckboxProps {
 }
 
 export function Checkbox({
-  checked,
+  checked = false,
   shape = "round",
   label,
   disabled,

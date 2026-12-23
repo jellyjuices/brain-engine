@@ -1954,6 +1954,17 @@
         "app/src/styles/goose-theme.css",
         ".claude/rules/design-system.md"
       ]
+    },
+    {
+      "id": 164,
+      "date": "2026-12-23",
+      "by": "Owner, written down by Claude, lead",
+      "area": "design-system",
+      "decision": "The owner approved the merge of the checkbox fix from staging into main, version 0.158.0.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["app/src/components/checkbox/checkbox.tsx"]
     }
   ]
 }
