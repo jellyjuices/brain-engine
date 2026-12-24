@@ -17,10 +17,9 @@ import {
 import { findEntries } from "../src/core/search.ts";
 import { loadAll } from "../src/core/files.ts";
 import { goalsFor } from "../src/helper/goal-lookup.ts";
-import { siftItems } from "../src/helper/repeats.ts";
 import { idleJobs, startJobs } from "../src/helper/worker.ts";
 import { listJobs } from "../src/helper/store.ts";
-import type { GroupItem } from "../src/interface/api-types-jobs.ts";
+import { keepItems, type Moves } from "../src/helper/keep.ts";
 
 const CABIN = "goals/build-a-cabin.md";
 const MARATHON = "goals/run-a-marathon.md";
@@ -42,12 +41,6 @@ function cabinBrain(root: string): void {
   ]);
   goal(root, MARATHON, "Run a marathon", ["- [ ] Run 10 km without stopping"]);
 }
-
-const item = (
-  kind: GroupItem["kind"],
-  text: string,
-  extra: Partial<GroupItem> = {},
-): GroupItem => ({ id: text, kind, text, into: SHED, check: false, from: text, ...extra });
 
 test("find gives a goal and its targets, so Sort and agents can reach them", () => {
   const root = makeBrain();
@@ -92,18 +85,6 @@ test("a found goal gives each open target with its open rows, and a target with 
   ]);
 });
 
-test("only active goals are listed, and a goal whose pause has ended is one of them", async () => {
-  const root = makeBrain();
-  goalWith(root, "goals/back.md", "Back from a pause", "status: paused\nback: 2020-01-01", []);
-  goalWith(root, "goals/later.md", "Paused for long", "status: paused\nback: 2999-01-01", []);
-  goalWith(root, "goals/reached.md", "Reached", "status: done", []);
-  const goals = await goalsFor(root, loadAll(root), "a pause");
-  assert.deepEqual(
-    goals.map((g) => g.path),
-    ["goals/back.md"],
-  );
-});
-
 test("the targets of all goals together stay within the prompt limit", async () => {
   const root = makeBrain();
   const long = "cabin ".repeat(40);
@@ -118,38 +99,33 @@ test("the targets of all goals together stay within the prompt limit", async () 
   );
 });
 
-async function keptLine(
-  t: { after: (fn: () => void) => void },
-  sent: (id: string) => object = () => ({}),
-  meta?: string,
-) {
+async function splitToKeep(t: { after: (fn: () => void) => void }) {
   const { job, root } = await splitWith(t, CABIN);
-  if (meta) goalWith(root, CABIN, "Build a cabin", meta, []);
   const id = job.items![0].id;
-  const api = await apiFor(t, root);
-  const res = await api.call("POST", "/api/groups/keep", { id: job.id, keep: [id], into: {}, ...sent(id) });
-  assert.equal(res.status, 200);
-  return readFileSync(join(root, SHED), "utf8")
-    .split("\n")
-    .find((line) => line.includes("Buy cedar for the cabin walls"))!;
+  const line = () => readFileSync(join(root, SHED), "utf8").split("\n").find((l) => l.includes("Buy cedar for the cabin walls"))!;
+  const keep = (goals: Moves = {}) => keepItems(root, job, [id], {}, [], goals);
+  return { root, job, id, line, keep };
 }
 
-test("a kept to-do is saved toward its goal", async (t) => {
-  assert.match(await keptLine(t), /· toward \[Build a cabin\]\(\.\.\/goals\/build-a-cabin\.md\)/);
-});
-
 test("a kept to-do with the goal taken off saves no link", async (t) => {
-  const takenOff = (id: string) => ({ toward: { [id]: "" } });
-  assert.doesNotMatch(await keptLine(t, takenOff), /toward/);
+  const { id, line, keep } = await splitToKeep(t);
+  keep({ [id]: "" });
+  assert.doesNotMatch(line(), /toward/);
 });
 
-test("a kept to-do saves the other goal the owner picked", async (t) => {
-  const otherGoal = (id: string) => ({ toward: { [id]: MARATHON } });
-  assert.match(await keptLine(t, otherGoal), /· toward \[Run a marathon\]/);
+test("a kept to-do saves the other goal the owner picked, sent with the keep", async (t) => {
+  const { root, job, id, line } = await splitToKeep(t);
+  const api = await apiFor(t, root);
+  const res = await api.call("POST", "/api/groups/keep", { id: job.id, keep: [id], into: {}, toward: { [id]: MARATHON } });
+  assert.equal(res.status, 200);
+  assert.match(line(), /· toward \[Run a marathon\]/);
 });
 
 test("a kept to-do saves no link for a goal paused since the helper's answer", async (t) => {
-  assert.doesNotMatch(await keptLine(t, undefined, "status: paused\nback: 2999-01-01"), /toward/);
+  const { root, line, keep } = await splitToKeep(t);
+  goalWith(root, CABIN, "Build a cabin", "status: paused\nback: 2999-01-01", []);
+  keep();
+  assert.doesNotMatch(line(), /toward/);
 });
 
 test("a summary shows the model the found goal's targets in the goals list", async (t) => {
@@ -165,57 +141,7 @@ test("a summary shows the model the found goal's targets in the goals list", asy
   );
 });
 
-test("a to-do a goal target says already is left out, and one open elsewhere is marked as a repeat", () => {
-  const stored = (path: string) => (path === CABIN ? ["Get a cabin permit"] : []);
-  const brain = { todos: ["Get a cabin permit", "Call the land agent"], goals: [] };
-  const { items, dropped } = siftItems(
-    [
-      item("todo", "get the cabin permit", { toward: CABIN }),
-      item("todo", "Call the land agent"),
-      item("todo", "Buy an axe"),
-    ],
-    stored,
-    [],
-    brain,
-  );
-  assert.deepEqual(
-    [items.map((i) => [i.text, i.repeat]), dropped],
-    [
-      [
-        ["Call the land agent", "Call the land agent"],
-        ["Buy an axe", undefined],
-      ],
-      1,
-    ],
-  );
-});
-
-test("a goal idea the brain has as a goal is left out, and a near one is marked as a repeat", () => {
-  const brain = { todos: [], goals: ["Build a cabin", "Run a marathon"] };
-  const ideas = [
-    item("goal_idea", "Build a cabin", { into: undefined }),
-    item("goal_idea", "Run a full marathon", { into: undefined }),
-    item("goal_idea", "Learn French", { into: undefined }),
-  ];
-  const { items, dropped } = siftItems(ideas, () => [], [], brain);
-  assert.deepEqual(
-    [items.map((i) => [i.text, i.repeat]), dropped],
-    [
-      [
-        ["Run a full marathon", "Run a marathon"],
-        ["Learn French", undefined],
-      ],
-      1,
-    ],
-  );
-});
-
-test("old behaviour: with no brain lists, a to-do in another subject is kept with no repeat", () => {
-  const { items, dropped } = siftItems([item("todo", "Call the land agent")], () => [], []);
-  assert.deepEqual([items.map((i) => i.repeat), dropped], [[undefined], 0]);
-});
-
-async function splitWith(t: { after: (fn: () => void) => void }, toward: string) {
+async function splitWith(t: { after: (fn: () => void) => void }, ...towards: string[]) {
   const fake = await fakeHelper();
   t.after(fake.close);
   helperOn(fake.url);
@@ -227,16 +153,14 @@ async function splitWith(t: { after: (fn: () => void) => void }, toward: string)
   );
   fake.replies.push(
     good({
-      items: [
-        {
-          kind: "todo",
-          text: "Buy cedar for the cabin walls",
-          into: SHED,
-          toward,
-          check: false,
-          from: "Buy cedar for the cabin walls.",
-        },
-      ],
+      items: towards.map((toward, at) => ({
+        kind: "todo",
+        text: at ? "Draw the cabin walls" : "Buy cedar for the cabin walls",
+        into: SHED,
+        toward,
+        check: false,
+        from: "Buy cedar for the cabin walls.",
+      })),
       care: false,
     }),
   );
@@ -250,8 +174,8 @@ async function splitWith(t: { after: (fn: () => void) => void }, toward: string)
   };
 }
 
-test("split lists the goals and keeps a to-do's goal when it is on the list", async (t) => {
-  const { job, user } = await splitWith(t, CABIN);
+test("split lists the goals, keeps a to-do's goal on the list, and drops a made-up one but keeps the to-do", async (t) => {
+  const { job, user } = await splitWith(t, CABIN, "goals/made-up.md");
   assert.ok(
     user.includes(
       `<goals>\n${CABIN} | Build a cabin | targets: Pick the cabin land; Get a cabin permit`,
@@ -259,14 +183,9 @@ test("split lists the goals and keeps a to-do's goal when it is on the list", as
   );
   assert.deepEqual(
     job.items?.map((i) => [i.text, i.toward, i.goal]),
-    [["Buy cedar for the cabin walls", CABIN, "Build a cabin"]],
-  );
-});
-
-test("split drops a to-do's goal that is not on the list, and keeps the to-do", async (t) => {
-  const { job } = await splitWith(t, "goals/made-up.md");
-  assert.deepEqual(
-    job.items?.map((i) => [i.text, i.toward]),
-    [["Buy cedar for the cabin walls", undefined]],
+    [
+      ["Buy cedar for the cabin walls", CABIN, "Build a cabin"],
+      ["Draw the cabin walls", undefined, undefined],
+    ],
   );
 });

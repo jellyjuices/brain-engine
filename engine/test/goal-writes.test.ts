@@ -2,12 +2,13 @@ import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { today } from "../src/core/notes.ts";
 import { startApi } from "./api-helpers.ts";
 import { makeBrain } from "./fixture.ts";
 
 const RUN = "goals/run-far.md";
 const PLAN = "projects/plan.md";
-const GOAL_BODY = "# Why\n\n# Targets\n\n- [ ] Run 10 km\n\n# Notes\n";
+const GOAL_BODY = "# Why\n\n# Targets\n\n- [x] Run 5 km · done 2026-10-01\n- [ ] Run 10 km\n- [ ] Run 20 km\n- [ ] Run 20 km\n\n# Notes\n";
 
 function brain(): string {
   const root = makeBrain();
@@ -23,34 +24,12 @@ async function api(t: TestContext) {
   return { a, read };
 }
 
-const badTargets = [
-  { name: "a note that is not a goal", body: { path: PLAN, text: "Run 15 km" }, status: 400 },
-  { name: "no words", body: { path: RUN, text: "  " }, status: 400 },
-  { name: "the old list of texts", body: { path: RUN, texts: ["Run 15 km"] }, status: 400 },
-  { name: "a goal that is not there", body: { path: "goals/swim-far.md", text: "Swim 1 km" }, status: 404 },
-];
-
-for (const c of badTargets) {
-  test(`POST /api/targets with ${c.name} is ${c.status} and changes nothing`, async (t) => {
-    const { a, read } = await api(t);
-    const before = [read(RUN), read(PLAN)];
-    const res = await a.call("POST", "/api/targets", c.body);
-    assert.deepEqual([res.status, read(RUN), read(PLAN)], [c.status, ...before]);
-  });
-}
-
-test("POST /api/edit-todo with toward points the to-do at the goal and gives an undo id", async (t) => {
-  const { a, read } = await api(t);
-  const res = await a.call("POST", "/api/edit-todo", { ref: `${PLAN}::Stretch daily`, toward: RUN });
-  assert.equal(res.status, 200);
-  assert.match(res.data.undo_id, /^[0-9a-f]{8}$/);
-  assert.match(read(PLAN), /- \[ \] Stretch daily · toward \[Run far\]\(\.\.\/goals\/run-far\.md\) · due 2026-12-01/);
-});
-
-test("undo with the toward edit's id puts the to-do back", async (t) => {
+test("POST /api/edit-todo with toward points the to-do at the goal, and undo with its id puts it back", async (t) => {
   const { a, read } = await api(t);
   const before = read(PLAN);
   const res = await a.call("POST", "/api/edit-todo", { ref: `${PLAN}::Stretch daily`, toward: RUN });
+  assert.equal(res.status, 200);
+  assert.match(read(PLAN), /- \[ \] Stretch daily · toward \[Run far\]\(\.\.\/goals\/run-far\.md\) · due 2026-12-01/);
   await a.call("POST", "/api/undo", { id: res.data.undo_id });
   assert.equal(read(PLAN), before);
 });
@@ -63,51 +42,44 @@ test("POST /api/edit-todo toward a goal the to-do already points at writes nothi
   assert.deepEqual([again.status, again.data.undo_id, read(PLAN)], [200, undefined, once]);
 });
 
-const badToward = [
-  { name: "a done to-do", body: { ref: `${PLAN}::Buy shoes`, toward: RUN }, status: 400 },
-  { name: "a note that is not a goal", body: { ref: `${PLAN}::Stretch daily`, toward: PLAN }, status: 400 },
-  { name: "a goal that is not there", body: { ref: `${PLAN}::Stretch daily`, toward: "goals/swim-far.md" }, status: 404 },
-];
-
-for (const c of badToward) {
-  test(`POST /api/edit-todo toward with ${c.name} is ${c.status} and changes nothing`, async (t) => {
-    const { a, read } = await api(t);
-    const before = read(PLAN);
-    const res = await a.call("POST", "/api/edit-todo", c.body);
-    assert.deepEqual([res.status, read(PLAN)], [c.status, before]);
-  });
-}
-
-test('POST /api/edit-todo with priority: "high" writes the priority on the line', async (t) => {
+test('POST /api/edit-todo writes priority "high" on the line, and "normal" clears it', async (t) => {
   const { a, read } = await api(t);
-  const res = await a.call("POST", "/api/edit-todo", {
-    ref: `${PLAN}::Stretch daily`,
-    priority: "high",
-  });
-  assert.equal(res.status, 200);
-  assert.match(res.data.undo_id, /^[0-9a-f]{8}$/);
+  const priority = (value: string) => a.call("POST", "/api/edit-todo", { ref: `${PLAN}::Stretch daily`, priority: value });
+  assert.equal((await priority("high")).status, 200);
   assert.match(read(PLAN), /- \[ \] Stretch daily · due 2026-12-01 · priority high/);
-});
-
-test('POST /api/edit-todo with priority: "normal" clears it', async (t) => {
-  const { a, read } = await api(t);
-  await a.call("POST", "/api/edit-todo", { ref: `${PLAN}::Stretch daily`, priority: "high" });
-  assert.match(read(PLAN), /high/);
-  const res = await a.call("POST", "/api/edit-todo", {
-    ref: `${PLAN}::Stretch daily`,
-    priority: "normal",
-  });
-  assert.equal(res.status, 200);
+  assert.equal((await priority("normal")).status, 200);
   assert.doesNotMatch(read(PLAN), /high|low/);
 });
 
-test('POST /api/edit-todo with priority: "top" is 400', async (t) => {
+test("POST /api/cross-off ticks the open target with today's date, and undo with its id opens it", async (t) => {
   const { a, read } = await api(t);
-  const before = read(PLAN);
-  const res = await a.call("POST", "/api/edit-todo", {
-    ref: `${PLAN}::Stretch daily`,
-    priority: "top",
-  });
-  assert.equal(res.status, 400);
-  assert.equal(read(PLAN), before);
+  const before = read(RUN);
+  const crossed = await a.call("POST", "/api/cross-off", { path: RUN, text: "Run 10 km" });
+  assert.equal(crossed.status, 200);
+  assert.match(read(RUN), new RegExp(`- \\[x\\] Run 10 km · done ${today()}`));
+  await a.call("POST", "/api/undo", { id: crossed.data.undo_id });
+  assert.equal(read(RUN), before);
+});
+
+const refused = [
+  { path: "/api/targets", body: { path: PLAN, text: "Run 15 km" }, status: 400 },
+  { path: "/api/targets", body: { path: RUN, text: "  " }, status: 400 },
+  { path: "/api/targets", body: { path: RUN, texts: ["Run 15 km"] }, status: 400 },
+  { path: "/api/targets", body: { path: "goals/swim-far.md", text: "Swim 1 km" }, status: 404 },
+  { path: "/api/edit-todo", body: { ref: `${PLAN}::Buy shoes`, toward: RUN }, status: 400 },
+  { path: "/api/edit-todo", body: { ref: `${PLAN}::Stretch daily`, toward: PLAN }, status: 400 },
+  { path: "/api/edit-todo", body: { ref: `${PLAN}::Stretch daily`, toward: "goals/swim-far.md" }, status: 404 },
+  { path: "/api/edit-todo", body: { ref: `${PLAN}::Stretch daily`, priority: "top" }, status: 400 },
+  { path: "/api/cross-off", body: { path: RUN, text: "Run 50 km" }, status: 400 },
+  { path: "/api/cross-off", body: { path: RUN, text: "Run 5 km" }, status: 400 },
+  { path: "/api/cross-off", body: { path: RUN, text: "Run 20 km" }, status: 400 },
+  { path: "/api/cross-off", body: { path: PLAN, text: "Stretch daily" }, status: 400 },
+];
+
+test("a bad target, to-do edit or cross-off is refused and changes nothing", async (t) => {
+  const { a, read } = await api(t);
+  const before = [read(RUN), read(PLAN)];
+  const replies = await Promise.all(refused.map((c) => a.call("POST", c.path, c.body)));
+  assert.deepEqual(replies.map((r) => r.status), refused.map((c) => c.status));
+  assert.deepEqual([read(RUN), read(PLAN)], before);
 });

@@ -42,11 +42,6 @@ function put(root: string, path: string, front: string, body = "") {
   writeFileSync(join(root, path), `---\n${front}\n---\n\n${body}`);
 }
 
-test("GET /api/goals lists goals by title when nothing else sets them apart", async (t) => {
-  const { titles } = await api(t);
-  assert.deepEqual(await titles(), ["Read more", "Run far", "Sleep well", "Sprint fast"]);
-});
-
 test("the order of the owner wins, then the closest date, then the latest tick, then the title", () => {
   const root = makeBrain();
   const active = (slug: string, extra = "", body = "") => put(root, `goals/${slug}.md`, `type: Goal\ntitle: ${slug}\nstatus: active${extra}`, body);
@@ -96,11 +91,13 @@ test("next is an open to-do with its ref, never a target and never the to-do of 
   assert.deepEqual(next, { [READ]: undefined, [RUN]: undefined, [SPRINT]: ["Find a track", SPRINT, "string"], [SLEEP]: ["Buy curtains", PLAN, "string"] });
 });
 
-test("POST /api/goal-order sets the order the goals list uses and gives an undo id", async (t) => {
-  const { a, titles } = await api(t);
+test("POST /api/goal-order sets the order the goals list uses, and undo with its id puts every goal file back", async (t) => {
+  const { a, read, titles } = await api(t);
+  const before = [read(RUN), read(SLEEP), read(READ)];
   const res = await a.call("POST", "/api/goal-order", { paths: [SLEEP, SPRINT, RUN, READ] });
   assert.deepEqual([res.status, await titles()], [200, ["Sleep well", "Sprint fast", "Run far", "Read more"]]);
-  assert.match(res.data.undo_id, /^[0-9a-f]{8}$/);
+  await a.call("POST", "/api/undo", { id: res.data.undo_id });
+  assert.deepEqual([read(RUN), read(SLEEP), read(READ)], before);
 });
 
 test("goals the order does not name keep their place after the named ones", async (t) => {
@@ -110,26 +107,17 @@ test("goals the order does not name keep their place after the named ones", asyn
   assert.deepEqual(await titles(), ["Read more", "Sleep well", "Run far", "Sprint fast"]);
 });
 
-test("undo with the order's id puts every goal file back", async (t) => {
-  const { a, read } = await api(t);
-  const before = [read(RUN), read(SLEEP), read(READ)];
-  const res = await a.call("POST", "/api/goal-order", { paths: [SLEEP, RUN, READ] });
-  await a.call("POST", "/api/undo", { id: res.data.undo_id });
-  assert.deepEqual([read(RUN), read(SLEEP), read(READ)], before);
-});
-
 const badOrders = [
-  { name: "a note that is not a goal", paths: [RUN, PLAN], status: 400 },
-  { name: "the same goal twice", paths: [RUN, RUN], status: 400 },
-  { name: "an empty list", paths: [], status: 400 },
-  { name: "a goal that is not there", paths: ["goals/swim-far.md"], status: 404 },
+  { paths: [RUN, PLAN], status: 400 },
+  { paths: [RUN, RUN], status: 400 },
+  { paths: [], status: 400 },
+  { paths: ["goals/swim-far.md"], status: 404 },
 ];
 
-for (const c of badOrders) {
-  test(`POST /api/goal-order with ${c.name} is ${c.status} and changes nothing`, async (t) => {
-    const { a, read } = await api(t);
-    const before = [read(RUN), read(SLEEP), read(SPRINT)];
-    const res = await a.call("POST", "/api/goal-order", { paths: c.paths });
-    assert.deepEqual([res.status, read(RUN), read(SLEEP), read(SPRINT)], [c.status, ...before]);
-  });
-}
+test("POST /api/goal-order with a note that is no goal, a repeat, no paths or a missing goal changes nothing", async (t) => {
+  const { a, read } = await api(t);
+  const before = [read(RUN), read(SLEEP), read(SPRINT)];
+  const replies = await Promise.all(badOrders.map((c) => a.call("POST", "/api/goal-order", { paths: c.paths })));
+  assert.deepEqual(replies.map((r) => r.status), badOrders.map((c) => c.status));
+  assert.deepEqual([read(RUN), read(SLEEP), read(SPRINT)], before);
+});

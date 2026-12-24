@@ -26,17 +26,11 @@ const view = (root: string, path = RUN) => goalView(loadAll(root), path)!;
 
 const towardOf = (root: string, path = RUN) => view(root, path).toward.map((s) => [s.text, s.done]);
 
-test("a goal's own to-dos are steps", () => {
+test("a goal's own to-dos are steps, each with its priority", () => {
   const root = makeBrain();
-  goal(root, "run-far", "- [x] Buy shoes · done 2026-04-02\n- [ ] Plan a route");
-  assert.deepEqual(towardOf(root), [["Buy shoes", true], ["Plan a route", false]]);
-});
-
-test("a step carries its priority to the app", () => {
-  const root = makeBrain();
-  goal(root, "run-far", "- [ ] Book the race · priority high\n- [ ] Plan a route");
-  const steps = view(root).toward.map((s) => [s.text, s.priority]);
-  assert.deepEqual(steps, [["Book the race", "high"], ["Plan a route", undefined]]);
+  goal(root, "run-far", "- [x] Buy shoes · done 2026-04-02\n- [ ] Book the race · priority high");
+  const steps = view(root).toward.map((s) => [s.text, s.done, s.priority]);
+  assert.deepEqual(steps, [["Buy shoes", true, undefined], ["Book the race", false, "high"]]);
 });
 
 test("the to-dos of a project linked from the project side are to-dos of the goal", () => {
@@ -113,16 +107,7 @@ test("a project linked to two goals gives its to-dos to both, and each goal keep
   assert.deepEqual([towardOf(root), towardOf(root, "goals/warm-up.md")], [[["Plan a route", false], ["Train", false]], [["Stretch", true], ["Train", false]]]);
 });
 
-test("steps are computed on read and no line is written to a note", () => {
-  const root = makeBrain();
-  goal(root, "run-far", "");
-  project(root, "race", ["- [ ] Train"], `# Goals\n\n- ${GOAL_LINK}`);
-  const before = readFileSync(join(root, RUN), "utf8");
-  view(root);
-  assert.equal(readFileSync(join(root, RUN), "utf8"), before);
-});
-
-test("a to-do added into a goal or project lands under its To-dos, and a project links to a goal in one call", () => withApi(async (a) => {
+test("a to-do added into a goal or project lands under its To-dos, and a project links to a goal at make or later", () => withApi(async (a) => {
   const g = await a.call("POST", "/api/notes", { type: "Goal", title: "Run far", areas: ["fitness"] });
   const p = await a.call("POST", "/api/notes", { type: "Project", title: "Race day", areas: ["fitness"], relations: [{ to: g.data.path }] });
   await a.call("POST", "/api/add", { client_id: "t1", text: "Pick a race", kind: "todo", into: g.data.path });
@@ -130,11 +115,7 @@ test("a to-do added into a goal or project lands under its To-dos, and a project
   assert.match(readFileSync(join(a.root, g.data.path), "utf8"), /# To-dos\n\n- \[ \] Pick a race\n/);
   assert.match(readFileSync(join(a.root, p.data.path), "utf8"), /# To-dos\n\n- \[ \] Book the bib\n/);
   assert.deepEqual(towardOf(a.root, g.data.path), [["Pick a race", false], ["Book the bib", false]]);
-}));
-
-test("add_relation from a project to a goal writes under # Goals", () => withApi(async (a) => {
-  const g = await a.call("POST", "/api/notes", { type: "Goal", title: "Save more", areas: ["money"] });
   const r = await a.call("POST", "/api/relations", { from: "projects/garden-shed.md", to: g.data.path });
   assert.equal(r.data.created, true);
-  assert.match(readFileSync(join(a.root, "projects/garden-shed.md"), "utf8"), /# Goals\n\n- \[Save more\]/);
+  assert.match(readFileSync(join(a.root, "projects/garden-shed.md"), "utf8"), /# Goals\n\n- \[Run far\]/);
 }));

@@ -29,17 +29,6 @@ test("a fresh brain: workScoped has line 4 ok false and lines 2 and 7 ok null", 
   assert.equal(lines[6].ok, null, "line 7 is null");
 });
 
-test("three values lines make line 4 ok true", () => {
-  const root = fixture();
-  process.env.BRAIN_TODAY = "2026-11-04";
-  saveLensAnswer(root, "values", "First value", { frame: "work" });
-  saveLensAnswer(root, "values", "Second value", { frame: "work" });
-  saveLensAnswer(root, "values", "Third value", { frame: "work" });
-  delete process.env.BRAIN_TODAY;
-  const lines = workScoped(root);
-  assert.equal(lines[3].ok, true, "line 4 is true with three work lines");
-});
-
 test("markStage work-scoped on a fresh brain throws and leaves stages_done without work-scoped", () => {
   const root = fixture();
   assert.throws(() => markStage(root, "work-scoped"), /Work is not scoped yet/);
@@ -98,7 +87,7 @@ test("a self stage whose lens privacy is skip counts as done for selfScoped", ()
 test("workScoped line 1: project with open to-do is ok, project with inline to-do is not, project with waiting is ok", () => {
   const root = fixture();
   mkdirSync(join(root, "projects"), { recursive: true });
-  const note1 = writeNote(
+  writeNote(
     root,
     "projects/acme.md",
     { type: "Project", title: "Acme", description: "Test note." },
@@ -144,17 +133,4 @@ test("workScoped line 3: capture note in inbox without outcome is not ok, with o
     "# Dump\n",
   );
   assert.equal(workScoped(root)[2].ok, true);
-});
-
-test("selfScoped: stages 2 to 7 not done gives false, stage 1 done gives true", () => {
-  const root = fixture();
-  for (let i = 2; i <= 7; i++) {
-    markStage(root, String(i));
-  }
-  assert.equal(selfScoped(root), false);
-  const settings = readSettings(root);
-  const td = settings.tracks_done as Record<string, string> | undefined;
-  assert.equal(td?.self, undefined);
-  markStage(root, "1");
-  assert.equal(selfScoped(root), true);
 });

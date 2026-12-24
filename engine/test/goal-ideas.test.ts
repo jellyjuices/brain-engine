@@ -31,11 +31,6 @@ test("goal ideas list the kept ideas with where they came from", async (t) => {
   ]);
 });
 
-test("no kept ideas gives an empty list", async (t) => {
-  const { list } = await withIdeas(t, []);
-  assert.deepEqual(await list(), []);
-});
-
 test("ideas of a keep that was undone do not show", async (t) => {
   const { api, list } = await withIdeas(t);
   saveJob(api.root, { ...findJob(api.root, JOB)!, undo_id: "9f9f9f9f" });

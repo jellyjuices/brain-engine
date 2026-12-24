@@ -16,6 +16,20 @@ const modelsWith = (lines: Record<string, string>) => {
   return KINDS.map((kind) => helperConfig(kind)?.model);
 };
 
+const configCases: [string, Record<string, string>, boolean][] = [
+  ["a URL with no model", { BRAIN_HELPER_URL: "http://127.0.0.1:5050" }, false],
+  ["a model with no URL", { BRAIN_HELPER_MODEL: MODEL }, false],
+  ["a URL on another host", { BRAIN_HELPER_URL: "http://192.168.1.20:5050", BRAIN_HELPER_MODEL: MODEL }, false],
+  ["a loopback URL and a model", { BRAIN_HELPER_URL: "http://localhost:5050/", BRAIN_HELPER_MODEL: MODEL }, true],
+];
+
+for (const [name, lines, on] of configCases) {
+  test(`helperConfig with ${name} is ${on ? "on" : "off"}`, () => {
+    setHelperLines(lines);
+    assert.equal(helperConfig() !== null, on);
+  });
+}
+
 test("with no line for a job, every job uses the main model", () => {
   assert.deepEqual(modelsWith({ BRAIN_HELPER_URL: URL, BRAIN_HELPER_MODEL: MODEL }), KINDS.map(() => MODEL));
 });

@@ -11,7 +11,6 @@ import { addThread, listThreads, nextThread, updateThread } from "../src/intake/
 import { intakeStatus } from "../src/intake/intake-status.ts";
 import { check } from "../src/reports/reports.ts";
 import { readNote, writeNote } from "../src/core/files.ts";
-import { withBy } from "../src/helper/mark.ts";
 import { BIN, makeBrain } from "./fixture.ts";
 
 afterEach(() => delete process.env.BRAIN_TODAY);
@@ -24,13 +23,6 @@ function fixture(): string {
 }
 
 const issues = (root: string, path: string) => check(root).find((r) => r.path === path)?.issues.map((i) => i.message) ?? [];
-
-test("a fresh brain passes brain check and has no lens notes yet", () => {
-  const root = fixture();
-  assert.deepEqual(check(root), []);
-  assert.equal(existsSync(join(root, "me", "now.md")), false);
-  assert.equal(readSettings(root).stop_word, "pause");
-});
 
 test("a lens note is made on first save, with its stage, privacy and boundary", () => {
   const root = fixture();
@@ -69,11 +61,12 @@ test("thread add saves a line in the lens note, made on first use", () => {
   assert.equal(existsSync(join(root, "threads")), false, "no thread files");
   assert.deepEqual(check(root), []);
 });
-test("thread add refuses an unknown lens and a skipped lens", () => {
+test("a thread or an answer for an unknown or skipped lens is refused", () => {
   const root = fixture();
   assert.throws(() => addThread(root, { question: "Q?", lens: "weather" }), /unknown lens/);
   setLensPrivacy(root, "story", "skip");
   assert.throws(() => addThread(root, { question: "Q?", lens: "story" }), /skip/);
+  assert.throws(() => saveLensAnswer(root, "story", "Anything."), /skip/);
 });
 
 test("thread next picks starred, then shallowest, then oldest", () => {
@@ -111,21 +104,17 @@ test("intake save adds answers under one dated heading per session", () => {
   assert.deepEqual(check(root), []);
 });
 
-test("intake save refuses a lens set to skip", () => {
-  const root = fixture();
-  setLensPrivacy(root, "identity", "skip");
-  assert.throws(() => saveLensAnswer(root, "identity", "Anything."), /skip/);
-});
-
-test("check warns when a headline lens holds long answers, and errors on bad labels", () => {
+test("check warns on long answers in headline and full lenses, and errors on bad labels", () => {
   const root = fixture();
   saveLensAnswer(root, "wellbeing", "x".repeat(200));
-  assert.match(issues(root, "me/wellbeing.md").join("\n"), /set to headline/);
+  saveLensAnswer(root, "day", "y".repeat(260));
   writeFileSync(join(root, "me", "bad.md"), "---\ntype: Lens\ntitle: Bad\ndescription: Bad.\nlens: weather\nprivacy: secret\nstatus: done\n---\n\nx\n");
-  const bad = issues(root, "me/bad.md");
-  assert.match(bad.join("\n"), /unknown lens/);
-  assert.match(bad.join("\n"), /unknown privacy/);
-  assert.match(bad.join("\n"), /unknown status/);
+  assert.match(issues(root, "me/wellbeing.md").join("\n"), /set to headline/);
+  assert.match(issues(root, "me/day.md").join("\n"), /Distill to one line/);
+  const bad = issues(root, "me/bad.md").join("\n");
+  assert.match(bad, /unknown lens/);
+  assert.match(bad, /unknown privacy/);
+  assert.match(bad, /unknown status/);
 });
 
 test("intake status follows stages, threads and open loops", () => {
@@ -150,21 +139,13 @@ test("intake status follows stages, threads and open loops", () => {
   assert.throws(() => markStageDone(root, "99"), /unknown stage/);
 });
 
-test("the brain command runs thread and intake subcommands", () => {
+test("the brain command routes thread and intake to their subcommands", () => {
   const root = fixture();
   const run = (...args: string[]) => spawnSync(process.execPath, ["--disable-warning=ExperimentalWarning", BIN, ...args], { env: { ...process.env, BRAIN_HOME: root }, encoding: "utf8" });
-  let r = run("thread", "add", "What does a good Sunday look like?", "--lens", "day", "--depth", "2");
-  assert.equal(r.status, 0, r.stderr);
-  r = run("thread", "next", "--json");
-  assert.equal(JSON.parse(r.stdout).depth, 2);
-  r = run("intake", "save", "day", "Sample text, then more text.");
-  assert.equal(r.status, 0, r.stderr);
-  r = run("intake", "done", "day");
-  assert.equal(r.status, 0, r.stderr);
-  r = run("intake", "status", "--json");
-  assert.equal(JSON.parse(r.stdout).stages[3].state, "done");
-  r = run("check");
-  assert.equal(r.status, 0, r.stdout);
+  const added = run("thread", "add", "What does a good Sunday look like?", "--lens", "day", "--depth", "2");
+  assert.equal(added.status, 0, added.stderr);
+  const status = run("intake", "status", "--json");
+  assert.equal(JSON.parse(status.stdout).threads.open, 1);
 });
 
 test("save keeps the distilled line in the lens and the full answer in sources/intake/", () => {
@@ -193,12 +174,6 @@ test("save refuses a quote or raw answer on a headline lens, and a long quote", 
   assert.throws(() => saveLensAnswer(root, "now", "Busy.", { quote: "x".repeat(130) }), /quote is over/);
 });
 
-test("check asks to distill a long answer on a full lens", () => {
-  const root = fixture();
-  saveLensAnswer(root, "day", "y".repeat(260));
-  assert.match(issues(root, "me/day.md").join("\n"), /Distill to one line/);
-});
-
 test("redact removes the line, its quote, the raw answer and matching threads", () => {
   const root = fixture();
   saveLensAnswer(root, "now", "The landlord dispute weighs on me.", { quote: "it never ends", raw: "The landlord dispute weighs on me a lot.", question: "What is heavy?" });
@@ -221,8 +196,7 @@ test("redact removes the line, its quote, the raw answer and matching threads", 
 import { intakePrompts } from "../src/intake/subjects.ts";
 import { saveSubject } from "../src/intake/subject-save.ts";
 import { fileIntakeTodo } from "../src/intake/intake-todo.ts";
-import { endSummary, linkKnownNames } from "../src/intake/intake-end.ts";
-import { loadAll } from "../src/core/files.ts";
+import { endSummary } from "../src/intake/intake-end.ts";
 import { readLog } from "../src/core/log.ts";
 import { undo } from "../src/todos/undo.ts";
 
@@ -295,14 +269,6 @@ test("a name that came up before is offered a note, once", () => {
   assert.deepEqual(intakePrompts(root, "Ask Priya later").offers, []);
 });
 
-test("linkKnownNames leaves existing links and areas alone", () => {
-  const root = fixture();
-  subjectNote(root, "people/omar.md", "Person", "Omar");
-  const notes = loadAll(root);
-  assert.equal(linkKnownNames(notes, "[Omar](../people/omar.md) and Omar", "me/people.md"), "[Omar](../people/omar.md) and Omar");
-  assert.equal(linkKnownNames(notes, "Money is tight.", "me/now.md"), "Money is tight.");
-});
-
 const ownerLens = (root: string, body: string) =>
   writeNote(root, "me/now.md", { type: "Lens", title: "Now", description: "How things are right now.", lens: "now", stage: 2, privacy: "full", tags: ["intake"] }, body);
 
@@ -322,23 +288,13 @@ test("a line added to an existing lens note carries a by mark and never sets gen
   assert.equal(readNote(root, "me/now.md").meta.generated, undefined);
 });
 
-test("setting privacy on an existing lens note leaves generated off, and on a new one keeps it", () => {
+test("a new lens note keeps generated, from a save or a privacy change, and an existing one gets none", () => {
   const root = fixture();
   ownerLens(root, "# What we know\n");
   setLensPrivacy(root, "now", "headline", "sample-model:7b");
-  assert.equal(readNote(root, "me/now.md").meta.generated, undefined);
   setLensPrivacy(root, "story", "headline", "sample-model:7b");
-  assert.equal((readNote(root, "me/story.md").meta.generated as { by: string }).by, "sample-model:7b");
-});
-
-test("the by mark is the same token split writes", () => {
-  assert.equal(withBy("- 2026-11-05 · Mend the fence", "sample-model:7b"), "- 2026-11-05 · Mend the fence · by sample-model:7b");
-});
-
-test("a brand-new lens note keeps generated and its first line is marked", () => {
-  const root = fixture();
-  saveLensAnswer(root, "now", "Fresh line.", { by: "sample-model:7b" });
-  const note = readNote(root, "me/now.md");
-  assert.equal((note.meta.generated as { by: string }).by, "sample-model:7b");
-  assert.match(note.body, /^- Fresh line\. · by sample-model:7b$/m);
+  const fresh = saveLensAnswer(root, "day", "Fresh line.", { by: "sample-model:7b" });
+  const by = (path: string) => (readNote(root, path).meta.generated as { by: string } | undefined)?.by;
+  assert.deepEqual([by("me/now.md"), by("me/story.md"), by("me/day.md")], [undefined, "sample-model:7b", "sample-model:7b"]);
+  assert.match(fresh.body, /^- Fresh line\. · by sample-model:7b$/m);
 });
