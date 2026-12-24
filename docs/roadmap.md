@@ -26,7 +26,7 @@ Updated 2026-12-24. The map of what is left to build. Each track has one file in
 
 1. 0.161.0 is on `main` (owner's yes, 2026-12-24): the home helper's hookup to jelly (R3c) and the mocks. The home server runs it after a restart, and the owner's devices get the app after a deploy.
 2. The mocks for Y3, U2, W5, W8, W11, W12, N6b, N8 and P28 wait on A. The live test of the helper is B.
-3. P29 (events on Today) and R7 in the next batch. H (Workers VPC check) unblocks W1.
+3. Ask finds birthdays and facts: the fix is on `staging` (owner's report, 2026-12-24). P29 (events on Today) and R7 in the next batch. H (Workers VPC check) unblocks W1.
 4. After that: X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I. R1 after G. R4 after B. Y5 after the Y3 mock and Y4. Then V2.
 
 ## For the owner

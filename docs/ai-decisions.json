@@ -2343,6 +2343,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/roadmap.md", "docs/roadmap/remote.md"]
+    },
+    {
+      "id": 199,
+      "date": "2026-12-24",
+      "by": "Claude Opus 5.6, lead",
+      "area": "query",
+      "decision": "GET /api/ask returns up to 60 lines with title, text and type, and a line can have no date. It reads fields such as birthday, the facts of each named subject, and lines that hold the words of the question. Lines from me/ and .archive/ never go to the helper.",
+      "why": "Ask said the notes did not hold a birthday that a person's page had. Only dated lines reached the helper, and the private rule was not in the code.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/helper/ask-lines.ts", "docs/design/ask-spec.md"]
     }
   ]
 }

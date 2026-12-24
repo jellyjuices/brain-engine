@@ -4,7 +4,7 @@ import type { Card } from "./card-types.ts";
 export interface AskLine {
   path: string;
   line: number;
-  date: string;
+  date?: string;
   text: string;
   title: string;
   type?: string;
@@ -34,25 +34,30 @@ export function fromServerSearch(q: string, data: unknown): RemoteSearch {
   return { q, card: d.card, hits: toHits(d.hits) };
 }
 
+type LineWords = Partial<Record<"title" | "type" | "date" | "text", string>>;
+
+function wordsOf(line: Record<string, unknown>): LineWords {
+  return Object.fromEntries(Object.entries(line).filter(([, value]) => typeof value === "string"));
+}
+
+function toAskLine(line: Record<string, unknown>, hits: LocalHit[]): AskLine | null {
+  const hit = hits.find((h) => h.path === line.path);
+  const known: LineWords = { title: hit?.title, type: hit?.type, text: hit?.snippet };
+  const { title, type, date, text = "" } = { ...known, ...wordsOf(line) };
+  if (title === undefined) return null;
+  return {
+    path: String(line.path),
+    line: Number(line.line),
+    ...(date && { date }),
+    text: text.replace(/\s+/g, " ").trim(),
+    title,
+    ...(type && { type }),
+  };
+}
+
 export function fromAsk(q: string, data: unknown): RemoteSearch {
   const d = data as { card?: Card; lines?: unknown; hits?: unknown };
   const hits = toHits(d.hits);
-  const lines: AskLine[] = [];
-  const linesList = Array.isArray(d.lines)
-    ? (d.lines as { path?: unknown; line?: unknown; date?: unknown }[])
-    : [];
-  for (const line of linesList) {
-    const hit = hits.find((h) => h.path === String(line.path));
-    if (!hit) continue;
-    const text = hit.snippet.replace(/\s+/g, " ").trim();
-    lines.push({
-      path: String(line.path),
-      line: Number(line.line),
-      date: String(line.date),
-      text,
-      title: hit.title,
-      ...(hit.type && { type: hit.type }),
-    });
-  }
-  return { q, card: d.card, hits, lines };
+  const list = Array.isArray(d.lines) ? (d.lines as Record<string, unknown>[]) : [];
+  return { q, card: d.card, hits, lines: list.flatMap((line) => toAskLine(line, hits) ?? []) };
 }

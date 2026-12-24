@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { answerFailure, answerQuestion, type AskedLine, MAX_LINES, MAX_QUESTION } from "../../helper/answer.ts";
+import { answerFailure, answerQuestion, type AskedLine, MAX_QUESTION } from "../../helper/answer.ts";
+import { MAX_LINES } from "../../helper/ask-lines.ts";
 import { helperConfig } from "../../helper/config.ts";
 import { REASONS } from "../../helper/runner.ts";
 import { HttpError } from "../server-auth.ts";

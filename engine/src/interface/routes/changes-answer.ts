@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { MAX_LINES, type AskedLine } from "../../helper/answer.ts";
+import type { AskedLine } from "../../helper/answer.ts";
+import { MAX_LINES } from "../../helper/ask-lines.ts";
 import { buildChanges } from "../../../shared/ask/changes.ts";
 import { cardScope, fullHistory } from "../../reports/card.ts";
 import { loadAll } from "../../core/files.ts";

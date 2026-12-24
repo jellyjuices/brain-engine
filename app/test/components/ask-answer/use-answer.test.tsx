@@ -84,12 +84,12 @@ describe("ask api", () => {
     expect([await startAskAnswer("When is Sam's party?", []), route.sent]).toEqual(["none", []]);
   });
 
-  it("sends only the path and line of the first 20 lines", async () => {
-    const lines = Array.from({ length: 25 }, (_, i) => ({ ...party, line: i + 1 }));
+  it("sends only the path and line of the first 60 lines", async () => {
+    const lines = Array.from({ length: 65 }, (_, i) => ({ ...party, line: i + 1 }));
     await startAskAnswer("When is Sam's party?", lines);
     expect(route.sent[0]?.body).toEqual({
       question: "When is Sam's party?",
-      lines: lines.slice(0, 20).map(({ path, line }) => ({ path, line })),
+      lines: lines.slice(0, 60).map(({ path, line }) => ({ path, line })),
     });
   });
 

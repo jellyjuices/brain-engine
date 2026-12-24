@@ -2,7 +2,8 @@ import { find, findHits, type Filters, routeEmbedder, shortAnswer } from "../../
 import { buildCard, matchSubject } from "../../reports/card.ts";
 import { loadAll } from "../../core/files.ts";
 import { readQuestion } from "../../../shared/ask/question.ts";
-import { buildDigest, type DigestLine } from "../../../shared/ask/digest.ts";
+import type { DigestLine } from "../../../shared/ask/digest.ts";
+import { askLines } from "../../helper/ask-lines.ts";
 import { HttpError } from "../server-auth.ts";
 import type { Ctx } from "../server-context.ts";
 import type { AnswerCard, FindHit, Meaning } from "../../core/search.ts";
@@ -32,6 +33,6 @@ export async function askRoute(c: Ctx): Promise<AskResponse> {
   const notes = loadAll(c.root);
   const subject = matchSubject(notes, terms);
   const card = subject ? buildCard(c.root, notes, subject) : undefined;
-  const lines = buildDigest(found.hits, card);
+  const lines = askLines(c.root, notes, q, found.hits);
   return { question: q, card, lines, ...found, model: null };
 }

@@ -68,6 +68,18 @@ describe("one turn of the Ask page", () => {
     expect(route.sent).toEqual([`/api/ask?q=${encodeURIComponent(QUESTION)}`, "/api/ask/answer"]);
   });
 
+  it("shows a fact with no date as its source, also when the search has no hit for that note", async () => {
+    const birthday = { path: "people/sam.md", line: 12, date: null, title: "Sam" };
+    route.ask = {
+      ok: true,
+      data: { hits: [], lines: [{ ...birthday, text: "Birthday: March 4, 1990" }] },
+    };
+    await draw();
+    await pass(2000);
+    expect(screen.getByText("Birthday: March 4, 1990")).toBeInTheDocument();
+    expect(screen.queryByText(copy.ask.noAnswer)).not.toBeInTheDocument();
+  });
+
   it("says the notes do not say, and starts no answer, when no line was found", async () => {
     route.ask = { ok: true, data: {} };
     const { onBusy } = await draw();

@@ -10,7 +10,7 @@ export interface AnswerState {
   cites?: string[];
 }
 
-const MAX_LINES = 20;
+const MAX_LINES = 60;
 const HELPER_STATES: readonly string[] = ["on", "off", "not answering"];
 
 function isHelperState(value: unknown): value is HelperState {
