@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { addBirthday, addPartner } from "@/flows/person-flow.ts";
-import { clearStore, putNotes } from "@/lib/storage/store.ts";
+import { clearStore, getNote, putNotes } from "@/lib/storage/store.ts";
 import { note, unlockTestVault } from "../helpers.ts";
 
 const sheets = vi.hoisted(() => ({ birthdaySheet: vi.fn(), pickNote: vi.fn() }));
@@ -27,7 +27,8 @@ vi.mock("@/lib/sync/sync.ts", () => ({
 }));
 vi.mock("@/components/toast/toast-store.ts", () => ({ toast: vi.fn() }));
 
-import { toast } from "@/components/toast/toast-store.ts";
+import { queueEdit } from "@/lib/sync/edit-send.ts";
+import { queueBirthday } from "@/lib/sync/writes.ts";
 
 const chantal = note("people/chantal.md", "# People\n", { title: "Chantal", type: "Person" });
 const elena = note("people/elena.md", "", { title: "Elena", type: "Person" });
@@ -40,20 +41,23 @@ beforeEach(async () => {
   await putNotes([chantal, elena]);
 });
 
-describe("person toasts", () => {
-  it("a saved birthday names the person", async () => {
+describe("person writes", () => {
+  it("a saved birthday shows on the person and is queued", async () => {
     sheets.birthdaySheet.mockResolvedValue("1984-03-12");
 
     await addBirthday(chantal);
 
-    expect(toast).toHaveBeenCalledWith("Saved to Chantal", {});
+    expect((await getNote(chantal.path))?.meta.birthday).toBe("1984-03-12");
+    expect(queueBirthday).toHaveBeenCalledWith(chantal.path, "1984-03-12");
   });
 
-  it("a saved partner names the person it was added to", async () => {
+  it("a saved partner is added under People and queued on the hash that was read", async () => {
     sheets.pickNote.mockResolvedValue(elena);
 
     await addPartner(chantal);
 
-    expect(toast).toHaveBeenCalledWith("Saved to Chantal", {});
+    const body = (await getNote(chantal.path))?.body;
+    expect(body).toContain("- [Elena](../people/elena.md) · partner");
+    expect(queueEdit).toHaveBeenCalledWith(chantal.path, body, chantal.hash);
   });
 });

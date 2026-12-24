@@ -3,12 +3,9 @@ import { screen, within, type BoundFunctions, type queries } from "@testing-libr
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GoalHistoryEntry, GoalTie, GoalView } from "@shared/todos/index.ts";
-import { copy } from "@/content/index.ts";
 import { unlockTestVault } from "../../helpers.ts";
 import { BARE_GOAL, SAMPLE_GOAL } from "../goals/goal-fixture.ts";
 import { endGoalTest, openGoal, startGoalServer } from "./goal-setup.tsx";
-
-const words = copy.goals;
 
 const TIES: GoalTie[] = [
   { path: "goals/cook.md", title: "Cook food I am proud of", areas: ["health"], kind: "related" },
@@ -81,11 +78,10 @@ describe("the Linked tab of a goal", () => {
     const people = [{ ...SAMPLE_GOAL.people[0]!, role: "Benches 340 lb" }];
     const ties = [{ ...TIES[0]!, role: "helps with" }];
     const tab = await openTab({ ...BARE_GOAL, people, ties }, "Linked");
-    const lineOf = (name: string) => tab.getByRole("link", { name }).parentElement?.textContent;
-    expect([lineOf("Alex Sample"), lineOf("Cook food I am proud of")]).toEqual([
-      "Alex Sample · Benches 340 lb",
-      "Cook food I am proud of · helps with",
-    ]);
+    const names = ["Alex Sample", "Cook food I am proud of"];
+    expect(names.map((name) => tab.getByRole("link", { name }).parentElement?.textContent)).toEqual(
+      ["Alex Sample · Benches 340 lb", "Cook food I am proud of · helps with"],
+    );
   });
 
   it("opens the goal or the note of each link", async () => {

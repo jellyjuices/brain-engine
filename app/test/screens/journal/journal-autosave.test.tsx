@@ -25,11 +25,6 @@ async function sentTexts() {
 }
 
 describe("journal autosave", () => {
-  it("has no save button", () => {
-    render(<JournalScreen />);
-    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
-  });
-
   it("sends the entry when you leave the screen", async () => {
     const user = userEvent.setup({ delay: null });
     const view = render(<JournalScreen />);

@@ -2,7 +2,8 @@ import "fake-indexeddb/auto";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { saveFlow } from "@/flows/save-flow.ts";
-import { flush, list } from "@/lib/sync/outbox.ts";
+import { flush, has, list } from "@/lib/sync/outbox.ts";
+import { undoSaved } from "@/flows/undo-flow.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { queueInbox, registerWrites } from "@/lib/sync/writes.ts";
 import { copy } from "@/content/index.ts";
@@ -116,5 +117,51 @@ describe("the done toast of a save the home server can undo", () => {
     expect(toastSnapshot().map((t) => [t.message, t.actions.map((a) => a.label)])).toEqual([
       ["Nothing added", actions],
     ]);
+  });
+});
+
+describe("undoSaved", () => {
+  it("a second Undo tap on the same add sends no second undo", async () => {
+    answering({ path: "inbox/cottage.md", undo_id: "7a3c9e01" });
+    const item = await queueInbox("Book the cottage for July");
+    await vi.waitFor(async () => {
+      await flush();
+      expect(await has(item.id)).toBe(false);
+    });
+    await undoSaved(item.id);
+
+    await undoSaved(item.id);
+    await vi.waitFor(async () => {
+      await flush();
+      expect(await list()).toEqual([]);
+    });
+
+    expect(undoBodies()).toEqual([{ id: "7a3c9e01" }]);
+  });
+
+  it("Undo while the add is being sent waits for it, then undoes it by id", async () => {
+    let land: ((r: Response) => void) | undefined;
+    const inboxSent = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((path: string) => {
+        if (path !== "/api/inbox") return Promise.resolve(Response.json({}));
+        inboxSent();
+        return new Promise<Response>((r) => (land = r));
+      }),
+    );
+    const item = await queueInbox("Book the cottage for July");
+    const sending = flush();
+    await vi.waitFor(() => expect(inboxSent).toHaveBeenCalled());
+
+    const undoing = undoSaved(item.id);
+    land?.(Response.json({ path: "inbox/cottage.md", undo_id: "7a3c9e01" }));
+    await Promise.all([sending, undoing]);
+    await vi.waitFor(async () => {
+      await flush();
+      expect(await list()).toEqual([]);
+    });
+
+    expect(undoBodies()).toEqual([{ id: "7a3c9e01" }]);
   });
 });

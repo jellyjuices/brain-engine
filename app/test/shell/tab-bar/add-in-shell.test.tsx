@@ -69,19 +69,14 @@ describe("Add in the shell", () => {
     expect([screen.queryByRole("menu"), location.pathname]).toEqual([null, HOME]);
   });
 
-  it("holding Add opens the kinds before the finger lifts", async () => {
-    vi.useFakeTimers();
-    renderShell("phone");
-    await holdAdd();
-    expect(screen.getByRole("menu", { name: copy.add.newTitle })).toBeInTheDocument();
-  });
-
-  it("a short press does not open the kinds on its own", async () => {
+  it("holding Add opens the kinds before the finger lifts, and a shorter press does not", async () => {
     vi.useFakeTimers();
     renderShell("phone");
     fireEvent.pointerDown(addButton(), PRESS);
     await act(() => vi.advanceTimersByTimeAsync(HOLD_MS - 100));
     expect(screen.queryByRole("menu")).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    expect(screen.getByRole("menu", { name: copy.add.newTitle })).toBeInTheDocument();
   });
 
   it("letting go on Journal after a hold opens Journal", async () => {

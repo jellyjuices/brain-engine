@@ -8,7 +8,7 @@ import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { resetGroups } from "@/lib/sync/groups.ts";
 import { copy } from "@/content/index.ts";
 import { unlockTestVault } from "../../helpers.ts";
-import { capture } from "../../found-helpers.ts";
+import { answerGroup, capture, groupsServer, journal, splitGroup } from "../../found-helpers.ts";
 
 beforeAll(unlockTestVault);
 
@@ -48,5 +48,39 @@ describe("InboxBanner", () => {
     await user.click(await screen.findByRole("button", { name: copy.nav.sort }));
 
     expect(location.pathname).toBe("/inbox");
+  });
+});
+
+describe("the to sort banner with helper rows", () => {
+  it("counts captures and every journal row, whether it reads or is ready", async () => {
+    groupsServer({
+      helper: "on",
+      groups: [answerGroup({ state: "working", items: undefined }), splitGroup()],
+    });
+    await putNotes([
+      journal(),
+      journal("journal/2026-11-24-0700-early-start.md", "Early start", "2026-11-24T07:00"),
+      capture("inbox/2026-11-25-card.md", "Pick up a birthday card", "2026-11-25T09:00:00Z"),
+    ]);
+
+    render(<InboxBanner />);
+
+    await vi.waitFor(() => {
+      expect(screen.getByText(copy.nav.toSort(4))).toBeVisible();
+    });
+  });
+
+  it("counts a journal that waits for a helper and a ready answer", async () => {
+    groupsServer({ helper: "off", groups: [answerGroup()] });
+    await putNotes([
+      journal(),
+      capture("inbox/2026-11-25-card.md", "Pick up a birthday card", "2026-11-25T09:00:00Z"),
+    ]);
+
+    render(<InboxBanner />);
+
+    await vi.waitFor(() => {
+      expect(screen.getByText(copy.nav.toSort(3))).toBeVisible();
+    });
   });
 });

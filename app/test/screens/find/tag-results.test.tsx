@@ -23,6 +23,13 @@ const notes = [
 
 afterEach(cleanup);
 
+function hrefOf(words: string) {
+  return screen
+    .getAllByRole("link")
+    .find((link) => link.textContent?.includes(words))
+    ?.getAttribute("href");
+}
+
 describe("results for a tag", () => {
   it("lists the notes with the tag and the lines with it, each linked to its note", () => {
     render(
@@ -30,11 +37,6 @@ describe("results for a tag", () => {
     );
     expect(screen.getByText(copy.notes.notes)).toBeInTheDocument();
     expect(screen.getByText(copy.notes.lines)).toBeInTheDocument();
-    const hrefOf = (words: string) =>
-      screen
-        .getAllByRole("link")
-        .find((link) => link.textContent?.includes(words))
-        ?.getAttribute("href");
     expect([hrefOf("Home"), hrefOf("Buy cedar")]).toEqual([
       noteHref("areas/home.md"),
       noteHref("projects/shed.md"),

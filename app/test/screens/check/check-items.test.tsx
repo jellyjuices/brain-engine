@@ -15,6 +15,7 @@ import {
   groupsServer,
   home,
   journal,
+  keepBox,
   money,
   park,
   sam,
@@ -121,13 +122,12 @@ describe("check screen items", () => {
     const user = userEvent.setup({ delay: null });
     groupsServer({ helper: "on", groups: [withTodo({ check: false, repeat: LIKE })] });
     await open();
-    const box = () => screen.getByRole("checkbox", { name: copy.found.keep(TODO) });
     expect(todoRow().getByText(copy.found.repeat(LIKE))).toBeVisible();
-    expect(box()).toHaveAttribute("aria-checked", "false");
+    expect(keepBox(TODO)).toHaveAttribute("aria-checked", "false");
 
-    await user.click(box());
+    await user.click(keepBox(TODO));
 
-    expect(box()).toHaveAttribute("aria-checked", "true");
+    expect(keepBox(TODO)).toHaveAttribute("aria-checked", "true");
   });
 
   it("lists open questions between the to-dos and the notes", async () => {

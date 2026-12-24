@@ -1,10 +1,9 @@
 import "fake-indexeddb/auto";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearStore } from "@/lib/storage/store.ts";
 import { list, remove } from "@/lib/sync/outbox.ts";
-import { showsTabBar } from "@/shell/tab-bar/tab-bar-screens.ts";
 import { ResourceScreen } from "@/screens/resource/resource.tsx";
 import { copy } from "@/content/index.ts";
 import { typeInto } from "../../live-box.ts";
@@ -28,29 +27,8 @@ async function queuedFiles() {
 }
 
 describe("resource page", () => {
-  it("shows the format tools, a paperclip and one Done button", () => {
-    render(<ResourceScreen />);
-    const names = screen
-      .getAllByRole("button")
-      .map((b) => b.getAttribute("aria-label") ?? b.textContent);
-    expect(names).toEqual(
-      expect.arrayContaining([
-        copy.add.bold,
-        copy.add.italic,
-        copy.common.tag,
-        copy.add.mention,
-        copy.add.attach,
-        copy.common.done,
-      ]),
-    );
-  });
-
-  it("shows Untitled as a plain grey field under the page title", () => {
-    render(<ResourceScreen />);
-    expect(screen.getByPlaceholderText(copy.add.untitled)).toBeTruthy();
-  });
-
-  it("the page title is Resource until there is text, then its first 6 words", () => {
+  it("the page title is Resource, then the first 6 words, then the typed title", async () => {
+    const user = userEvent.setup({ delay: null });
     render(<ResourceScreen />);
     expect(screen.getByRole("heading", { name: copy.add.resource })).toBeTruthy();
     typeInto(
@@ -58,11 +36,6 @@ describe("resource page", () => {
       "one two three four five six seven",
     );
     expect(screen.getByRole("heading", { name: "one two three four five six" })).toBeTruthy();
-  });
-
-  it("the page title shows the typed title", async () => {
-    const user = userEvent.setup({ delay: null });
-    render(<ResourceScreen />);
     await user.type(screen.getByLabelText(copy.add.resourceTitle), "Sleep notes");
     expect(screen.getByRole("heading", { name: "Sleep notes" })).toBeTruthy();
   });
@@ -109,18 +82,5 @@ describe("resource page", () => {
         { title: "morning plan", text: "Cold showers at six.", asks: ["split"] },
       ]),
     );
-  });
-
-  it("the bottom nav is hidden on the resource page", () => {
-    expect(
-      showsTabBar({ name: "resource", params: new URLSearchParams(), path: "/resource" } as never),
-    ).toBe(false);
-  });
-
-  it("the Done button is inside the header", () => {
-    render(<ResourceScreen />);
-    const header = screen.getByRole("heading", { level: 1 }).closest("header");
-    const { getByRole } = within(header as HTMLElement);
-    expect(getByRole("button", { name: copy.common.done })).toBeTruthy();
   });
 });

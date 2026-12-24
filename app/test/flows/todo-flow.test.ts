@@ -2,7 +2,8 @@ import "fake-indexeddb/auto";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { openTodo } from "@/flows/todo-flow.ts";
-import { clearStore, putNotes } from "@/lib/storage/store.ts";
+import { clearStore, getNote, putNotes } from "@/lib/storage/store.ts";
+import { list } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
@@ -78,5 +79,18 @@ describe("openTodo", () => {
     await openTodo(todo);
 
     expect(toastSnapshot().map((t) => t.message)).toEqual([words]);
+  });
+
+  it("a priority pick marks the line, queues one write and offers Undo", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
+    todoSheet.mockResolvedValue({ kind: "priority", level: "high" });
+
+    await openTodo(todo);
+
+    expect((await getNote(garden.path))?.body).toContain("#spring · priority high");
+    expect((await list()).map((item) => item.kind)).toEqual(["edit-todo"]);
+    expect(toastSnapshot().map((t) => [t.message, t.actions.map((a) => a.label)])).toEqual([
+      ["Priority changed", ["Undo"]],
+    ]);
   });
 });

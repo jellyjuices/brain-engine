@@ -1,10 +1,10 @@
 import "fake-indexeddb/auto";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
-import { openInboxItem } from "@/flows/inbox-flow.ts";
+import { archiveInboxItem, openInboxItem } from "@/flows/inbox-flow.ts";
 import { noteHref } from "@/lib/notes/model.ts";
-import { clearStore, putNotes } from "@/lib/storage/store.ts";
-import { flush } from "@/lib/sync/outbox.ts";
+import { clearStore, getNote, putNotes } from "@/lib/storage/store.ts";
+import { flush, list } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { note, unlockTestVault } from "../helpers.ts";
@@ -34,10 +34,10 @@ beforeEach(async () => {
   registerWrites();
 });
 
-function answering(sort: unknown) {
+function answering(reply: unknown, route = "/api/sort") {
   vi.stubGlobal(
     "fetch",
-    vi.fn(async (path: string) => new Response(JSON.stringify(path === "/api/sort" ? sort : {}))),
+    vi.fn(async (path: string) => new Response(JSON.stringify(path === route ? reply : {}))),
   );
 }
 function undoBodies() {
@@ -50,16 +50,42 @@ function undoBodies() {
     .map(([, init]) => JSON.parse(String(init.body)));
 }
 
-describe("inbox sheet toasts", () => {
-  it("sorting names the subject it went into", async () => {
-    answering({ undo_id: "5c1e" });
-    inboxSheet.mockResolvedValue({ kind: "sort", into: chantal.path, when: "someday" });
+function tapUndo() {
+  toastSnapshot()
+    .at(0)
+    ?.actions.find((a) => a.label === "Undo")
+    ?.onClick();
+}
 
-    await openInboxItem(capture);
+describe("deleting a capture", () => {
+  it("names the capture, and Undo restores it through the home server", async () => {
+    answering({ undo_id: "9d2f" }, "/api/inbox-drop");
+    await archiveInboxItem(capture, () => Promise.resolve());
+    expect(toastSnapshot()[0]?.message).toBe("Deleted: Ask Chantal about the cottage dates");
+    await clearStore();
 
-    expect(toastSnapshot()[0]?.message).toBe("Added to Chantal");
+    tapUndo();
+
+    await vi.waitFor(async () => {
+      await flush();
+      expect(undoBodies()).toEqual([{ id: "9d2f" }]);
+    });
+    await vi.waitFor(async () => expect(await getNote(capture.path)).toBeDefined());
   });
 
+  it("offline, Undo cancels the queued delete and puts the capture back", async () => {
+    await archiveInboxItem(capture, () => Promise.resolve());
+    expect(await list()).toHaveLength(1);
+    await clearStore();
+
+    tapUndo();
+
+    await vi.waitFor(async () => expect(await list()).toEqual([]));
+    await vi.waitFor(async () => expect(await getNote(capture.path)).toBeDefined());
+  });
+});
+
+describe("inbox sheet toasts", () => {
   it("Undo on the sort toast asks the home server to undo it", async () => {
     answering({ undo_id: "5c1e" });
     inboxSheet.mockResolvedValue({ kind: "sort", into: chantal.path, when: "someday" });
@@ -82,6 +108,7 @@ describe("inbox sheet toasts", () => {
     await openInboxItem(capture);
 
     const toast = toastSnapshot()[0];
+    expect(toast?.message).toBe("Added to Chantal");
     expect(toast?.href).toBe(noteHref("people/chantal.md"));
     expect(toast?.actions.map((a) => a.label)).toEqual(["View to-do", "Undo"]);
 
