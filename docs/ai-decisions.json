@@ -2332,6 +2332,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["ops/scripts/setup-helper.sh"]
+    },
+    {
+      "id": 198,
+      "date": "2026-12-24",
+      "by": "Owner, written down by Claude Opus 5.6, lead",
+      "area": "roadmap",
+      "decision": "The owner approved the merge of the jelly hookup (R3c) and the mocks into main. Version 0.161.0.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", "docs/roadmap/remote.md"]
     }
   ]
 }

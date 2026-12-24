@@ -24,8 +24,8 @@ Updated 2026-12-24. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. 0.160.0 is on `main` (2026-12-24). The home server runs it, and the real brain's settings are in `.brain/settings.json`. The app on the owner's devices gets it after a deploy.
-2. The mocks for Y3, U2, W5, W8, W11, W12, N6b, N8 and P28 are on `staging` and wait on A. The home helper's hookup to jelly (R3c) is on `staging` too. It waits for the owner's yes to merge into `main`, then B.
+1. 0.161.0 is on `main` (owner's yes, 2026-12-24): the home helper's hookup to jelly (R3c) and the mocks. The home server runs it after a restart, and the owner's devices get the app after a deploy.
+2. The mocks for Y3, U2, W5, W8, W11, W12, N6b, N8 and P28 wait on A. The live test of the helper is B.
 3. P29 (events on Today) and R7 in the next batch. H (Workers VPC check) unblocks W1.
 4. After that: X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I. R1 after G. R4 after B. Y5 after the Y3 mock and Y4. Then V2.
 
@@ -34,7 +34,7 @@ Updated 2026-12-24. The map of what is left to build. Each track has one file in
 | #   | Task or choice                                                                                                                                                                                                                                                        | Unblocks                               |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | A   | Check the mocks in Storybook, group Mocks: Plugins (A1), Brain tab (B1), Settings page (C1), Pairing (D1), Devices (F1), Use it on your phone (G1), Who runs your intake (H1), Intake track (J1), Growth (K1), Layout choices (M1 to R1). Pick N1 or N2, and Q1 or Q2 | Y3, U2, W5, W8, W11, W12, N6b, N8, P28 |
-| B   | After the merge into `main`: make a jelly token, run `ops/setup.sh --helper`, then ask a question in Find                                                                                                                                                             | R4                                     |
+| B   | Restart the brain server, then ask a question in Find. jelly has a `brain-helper` device since 2026-12-10. If no answer comes, make a new token and run `ops/setup.sh --helper`                                                                                       | R4                                     |
 | C   | Old tags (frontmatter `tags:`): read them as tags, or rewrite them once with `brain migrate`                                                                                                                                                                          | T4                                     |
 | D   | Say where a note can go when it moves                                                                                                                                                                                                                                 | P22                                    |
 | F   | Run the hit-rate check on the real brain                                                                                                                                                                                                                              | S5                                     |

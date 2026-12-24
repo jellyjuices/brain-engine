@@ -17,7 +17,7 @@
 
 **Limits:** no paid AI. No background Claude runs. Privacy rules enforced in the server. A helper never speaks first.
 
-**Now:** spec steps 1 and 2 are in `engine/src/helper/` (config off unless `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL`, runner, job store, one worker, the `split` kind). Found bits wait on the check screen (`/check/<id>`). Intake still runs as `brain intake` in a Claude chat. The owner's local setup is jelly (owner, 2026-12-24): `jelly serve` answers the OpenAI chat format on this home server and needs a device token. A model per job (`BRAIN_HELPER_MODEL_<KIND>`) and `ops/setup.sh --helper` are on `staging`. No call has gone through jelly's login yet.
+**Now:** spec steps 1 and 2 are in `engine/src/helper/` (config off unless `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL`, runner, job store, one worker, the `split` kind). Found bits wait on the check screen (`/check/<id>`). Intake still runs as `brain intake` in a Claude chat. The owner's local setup is jelly (owner, 2026-12-24): `jelly serve` answers the OpenAI chat format on this home server and needs a device token. A model per job (`BRAIN_HELPER_MODEL_<KIND>`) and `ops/setup.sh --helper` are built. The new code has no live test through jelly's login yet (owner task B).
 
 | #   | Step                                                                                                                                   | Size   | Needs          |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------- |
