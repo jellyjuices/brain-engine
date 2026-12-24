@@ -23,6 +23,7 @@ import {
   SPLIT_ID,
   TODO_ID,
 } from "../../found-helpers.ts";
+import { closeSheets } from "../../close-sheets.ts";
 
 const TODO = "Ask Sam for the trail map";
 const LIKE = "Get the trail map from Sam";
@@ -77,9 +78,9 @@ beforeEach(async () => {
   await putNotes([journal(), sam, park, money, home]);
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
-  document.body.replaceChildren();
+  await closeSheets();
   vi.stubGlobal("fetch", () => Promise.reject(new TypeError("offline")));
 });
 

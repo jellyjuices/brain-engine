@@ -7,6 +7,7 @@ import type { StoredNote } from "@/lib/notes/model.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { copy } from "@/content/index.ts";
 import { note, unlockTestVault } from "../../helpers.ts";
+import { closeSheets } from "../../close-sheets.ts";
 
 const garage = note("topics/garage.md", "", { title: "Garage", type: "Topic" });
 const cycling = note("topics/cycling.md", "", { title: "Cycling", type: "Topic" });
@@ -35,10 +36,10 @@ beforeEach(async () => {
   actions = { sortToGuess: vi.fn(), pick: vi.fn(), remove: vi.fn(), details: vi.fn() };
 });
 
-afterEach(() => {
+afterEach(async () => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
-  document.body.replaceChildren();
+  await closeSheets();
 });
 
 const dated = { path: "inbox/2026-11-25-0930-a.md", text: "2026-12-20: Hang @Garage shelf" };

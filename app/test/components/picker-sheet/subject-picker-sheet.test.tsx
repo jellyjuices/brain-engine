@@ -8,6 +8,7 @@ import {
 } from "@/components/picker-sheet/subject-picker-sheet.tsx";
 import { note } from "../../helpers.ts";
 import { copy } from "@/content/index.ts";
+import { closeSheets } from "../../close-sheets.ts";
 
 const notes = vi.hoisted(() => ({ all: vi.fn() }));
 vi.mock("@/lib/storage/store.ts", () => ({ allNotes: notes.all }));
@@ -19,8 +20,8 @@ beforeEach(() => {
   notes.all.mockResolvedValue([chantal, cycling]);
 });
 
-afterEach(() => {
-  document.body.replaceChildren();
+afterEach(async () => {
+  await closeSheets();
 });
 
 async function openPicker(): Promise<{ answer: Promise<SubjectPick | null> }> {
