@@ -70,37 +70,21 @@ describe("Next to-do for each goal", () => {
     expect(screen.queryByRole("region", { name: copy.goals.nextForEach })).toBeNull();
   });
 
-  it("shows the first 4, and a button that says how many more there are", async () => {
-    serveGoals({ goals: SEVEN });
-    openGoals();
-    expect(await shownTodos()).toEqual([
-      "Paint room 1",
-      "Paint room 2",
-      "Paint room 3",
-      "Paint room 4",
-    ]);
-    expect(screen.getByRole("button", { name: "Show 3 more" })).toBeInTheDocument();
-  });
-
-  it("Show 3 more shows all of them, and the button goes away", async () => {
+  it("shows the first 4, and Show 3 more shows the rest", async () => {
     serveGoals({ goals: SEVEN });
     const user = openGoals();
-    await user.click(await screen.findByRole("button", { name: "Show 3 more" }));
+    expect(await shownTodos()).toEqual([1, 2, 3, 4].map((n) => `Paint room ${n}`));
+    await user.click(screen.getByRole("button", { name: "Show 3 more" }));
     expect([await shownTodos(), screen.queryByRole("button", { name: "Show 3 more" })]).toEqual([
       SEVEN.map((goal) => goal.next?.text),
       null,
     ]);
   });
 
-  it("a tick says it counts toward the goal and takes the row away at once", async () => {
-    await openWithBelt();
+  it("a tick counts toward the goal and takes the row away, and Undo brings it back", async () => {
+    const user = await openWithBelt();
     const words = copy.todos.doneOnGoal(SQUAT.title, SQUAT.title);
     expect(await screen.findByText(words)).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByRole("checkbox", { name: BELT })).toBeNull());
-  });
-
-  it("Undo brings a ticked to-do back", async () => {
-    const user = await openWithBelt();
     await waitFor(() => expect(screen.queryByRole("checkbox", { name: BELT })).toBeNull());
     await tapUndo(user);
     expect(await screen.findByRole("checkbox", { name: BELT })).toBeInTheDocument();
