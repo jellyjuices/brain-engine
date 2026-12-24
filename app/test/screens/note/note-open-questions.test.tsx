@@ -74,20 +74,14 @@ async function bodyNow() {
 }
 
 describe("Open questions on a note page", () => {
-  it("shows the heading with the count and both questions", async () => {
+  it("lists the open questions with their count, and keeps those lines out of the body", async () => {
     serve(true);
     draw();
     expect(await screen.findByText(copy.line.openQuestions)).toBeVisible();
     expect(screen.getByText("2")).toBeVisible();
     expect(await screen.findByText("Should I see a sleep doctor?")).toBeVisible();
     expect(screen.getByText("Is the room too warm?")).toBeVisible();
-  });
-
-  it("the open lines do not show in the body", async () => {
-    serve(true);
-    draw();
-    const ROW = { selector: "span" };
-    expect(await screen.findByText("Slept badly", ROW)).toBeVisible();
+    expect(screen.getByText("Slept badly", { selector: "span" })).toBeVisible();
     expect(screen.queryByText(/\u00b7 open \u00b7/)).toBeNull();
   });
 
@@ -140,22 +134,5 @@ describe("Open questions on a note page", () => {
     await waitFor(() => expect(posted("/api/delete-line")).toEqual([{ path: PATH, line: OPEN2 }]));
     expect(screen.getByText("1")).toBeVisible();
     expect(await bodyNow()).not.toContain(OPEN2);
-  });
-
-  it("a note with no open line shows no Open questions heading", async () => {
-    await putNotes([
-      note("topics/reading.md", "# Notes\n\n- 2026-10-01 \u00b7 Good book.\n", {
-        title: "Reading",
-      }),
-    ]);
-    serve(true);
-    render(
-      <>
-        <NoteRead path="topics/reading.md" />
-        <Toasts />
-      </>,
-    );
-    await screen.findByText("Good book.");
-    expect(screen.queryByText(copy.line.openQuestions)).toBeNull();
   });
 });

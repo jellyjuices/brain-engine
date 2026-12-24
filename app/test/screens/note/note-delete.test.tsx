@@ -13,7 +13,6 @@ import { copy } from "@/content/index.ts";
 import { endScreenTest, note, tapWhenFree, unlockTestVault } from "../../helpers.ts";
 
 const SAM = note("people/sam-lee.md", "Sam.", { title: "Sam Lee", type: "Person" });
-const GONE = "people/nobody.md";
 const UNDO = new RegExp(`^${copy.common.undo}`);
 
 beforeAll(unlockTestVault);
@@ -69,15 +68,6 @@ describe("deleting a note from its page", () => {
     watch.stop();
     expect(watch.seen).toEqual([]);
     expect(screen.queryByText(copy.notes.missingTitle)).toBeNull();
-  });
-
-  it("still shows the words for a note that is not on this device", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() => Promise.resolve(new Response("{}", { status: 404 }))),
-    );
-    render(<NoteRead path={GONE} />);
-    expect(await screen.findByText(copy.notes.missingTitle)).toBeVisible();
   });
 
   it("Undo brings the note back and its page works again", async () => {

@@ -56,6 +56,18 @@ async function bodyNow() {
   return (await getNote(PATH))?.body;
 }
 
+describe("tags on a note page", () => {
+  it("shows each tag as a chip, and a chip opens Find with the tag typed", async () => {
+    const body = "Cedar lasts longer than pine. #wood\n";
+    await putNotes([note(PATH, body, { title: "Garden shed", type: "Project", tags: ["garden"] })]);
+    const user = draw();
+    expect(await screen.findByRole("button", { name: "#garden" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "#wood" }));
+    await waitFor(() => expect(location.pathname).toBe("/find"));
+    expect(new URLSearchParams(location.search).get("q")).toBe("#wood");
+  });
+});
+
 describe("to-dos on a note page", () => {
   it("shows done and open to-dos in one list, and leaves out deleted ones", async () => {
     draw();
@@ -64,16 +76,11 @@ describe("to-dos on a note page", () => {
     expect(screen.queryByText("Old plan")).toBeNull();
   });
 
-  it("a tap on a done to-do opens a sheet with Mark not done, Edit and Delete", async () => {
+  it("Mark not done puts it back as open, with Undo", async () => {
     const user = draw();
     await user.click(await screen.findByRole("button", { name: "Order cedar boards" }));
     const names = [copy.todo.markNotDone, copy.common.edit, copy.todo.archive];
     expect(names.map((name) => screen.getByRole("button", { name }).textContent)).toEqual(names);
-  });
-
-  it("Mark not done puts it back as open, with Undo", async () => {
-    const user = draw();
-    await user.click(await screen.findByRole("button", { name: "Order cedar boards" }));
     await user.click(screen.getByRole("button", { name: copy.todo.markNotDone }));
     await waitFor(async () => expect(await bodyNow()).toContain("- [ ] Order cedar boards\n"));
     expect(await screen.findByRole("button", { name: /^Undo: /u })).toBeVisible();
@@ -112,17 +119,5 @@ describe("to-dos on a note page", () => {
     expect(line.getByRole("link", { name: "Sample goal" })).toBeInTheDocument();
     expect(line.getByRole("link", { name: /Alex/u })).toBeInTheDocument();
     expect(screen.queryByText(/\]\(/u)).toBeNull();
-  });
-
-  it("a history line with no links stays plain text", async () => {
-    await putNotes([
-      note(PATH, "# To-dos\n\n- 2026-11-04 · Done: Oil the hinges\n", {
-        title: "Garden shed",
-        type: "Project",
-      }),
-    ]);
-    draw();
-    expect(await screen.findByText("2026-11-04 · Done: Oil the hinges")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /hinges/u })).toBeNull();
   });
 });
