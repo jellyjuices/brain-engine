@@ -2209,7 +2209,7 @@
       "decision": "The agent token gets 403 on every route marked mcp: false, with no allowlist, so it can no longer use voice or list plugins.",
       "why": "No helper found calls a hidden route with that token, and these routes export and overwrite all notes.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["engine/src/interface/server.ts"]
     },
     {
