@@ -1,17 +1,21 @@
+import { vi } from "vitest";
 import { closeAllLayers, resetLayers } from "@/lib/platform/back-stack.ts";
 
-const LEAVE_MS = 200;
+const LONGER_THAN_A_SHEET_LEAVES_MS = 200;
 
-const pause = () => new Promise((resolve) => setTimeout(resolve, LEAVE_MS));
+async function sheetHostsAreGone(): Promise<void> {
+  const isEmpty = () => document.querySelector("body > div") === null;
+  const limit = { timeout: LONGER_THAN_A_SHEET_LEAVES_MS, interval: 10 };
+  await vi.waitUntil(isEmpty, limit).catch(() => undefined);
+}
 
 export async function closeSheets(): Promise<void> {
-  const isOpen = document.querySelector("[role=dialog]") !== null;
   closeAllLayers();
-  if (isOpen) await pause();
+  await sheetHostsAreGone();
   for (let tries = 0; tries < 3 && document.querySelector("[role=dialog]"); tries++) {
     const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true });
     document.querySelector("[role=dialog]")?.dispatchEvent(escape);
-    await pause();
+    await sheetHostsAreGone();
   }
   resetLayers();
   document.body.replaceChildren();
