@@ -56,13 +56,15 @@ async function linesFor(api: Api, question: string): Promise<Line[]> {
   return (await api.call("GET", `/api/ask?q=${encodeURIComponent(question)}`)).data.lines;
 }
 
-for (const question of ["When is robins birthday", "When is Robin's birthday?", "when was Robin Sample born?"]) {
-  test(`"${question}" finds the birthday field of the person`, async (t) => {
-    const lines = await linesFor(await askApi(t), question);
-    const found = lines.find((l) => l.path === ROBIN && l.line === BIRTHDAY_LINE);
-    assert.deepEqual([found?.title, found?.text, found?.date], ["Robin", "Birthday: November 3, 1997", null]);
-  });
-}
+test("a birthday question finds the birthday field of the person, however the name is written", async (t) => {
+  const api = await askApi(t);
+  const questions = ["When is robins birthday", "When is Robin's birthday?", "when was Robin Sample born?"];
+  const found = await Promise.all(questions.map(async (question) => {
+    const line = (await linesFor(api, question)).find((l) => l.path === ROBIN && l.line === BIRTHDAY_LINE);
+    return [line?.title, line?.text, line?.date];
+  }));
+  assert.deepEqual(found, questions.map(() => ["Robin", "Birthday: November 3, 1997", null]));
+});
 
 test("a question about a person finds a plain fact with no date", async (t) => {
   const lines = await linesFor(await askApi(t), "What does Robin like?");

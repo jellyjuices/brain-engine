@@ -28,10 +28,10 @@ const times = [
 ];
 
 for (const { sent, created_at, created } of times)
-  test(`an evening add with ${sent} keeps the local day`, async (t) => {
-    const a = await apiFor(t);
-    const { data } = await a.call("POST", "/api/inbox", { client_id: "e1", text: "Buy a birthday card", created_at });
-    assert.equal(readNote(a.root, data.path).meta.created, created);
+  test(`an evening add with ${sent} keeps the local day`, () => {
+    const root = makeBrain();
+    const { path } = saveItem(root, { client_id: "e1", text: "Buy a birthday card", created_at }, undefined, true);
+    assert.equal(readNote(root, path!).meta.created, created);
   });
 
 const zones = [
@@ -74,22 +74,11 @@ test("an evening fact sent with a UTC time is filed under the local day", async 
   assert.match(readFileSync(join(a.root, "people/alex-sample.md"), "utf8"), /^- 2026-11-05 · Likes oat milk$/m);
 });
 
-test("an evening journal entry sent with a UTC time is saved on the local day", async (t) => {
+test("an evening journal entry sent with a UTC time is saved on the local day, with or without its own day", async (t) => {
   const a = await apiFor(t);
-  const { data } = await a.call("POST", "/api/add", { client_id: "e4", kind: "journal", text: "Quiet night at the shed.", created_at: EVENING });
-  assert.deepEqual([data.path.slice(0, 23), readNote(a.root, data.path).meta.date], ["journal/2026-11-05-2030", EVENING_HERE]);
-});
-
-test("a journal entry with its own day takes the local time from a UTC time", async (t) => {
-  const a = await apiFor(t);
-  const { data } = await a.call("POST", "/api/journal", { date: "2026-11-05", text: "Quiet night at the shed.", created_at: EVENING });
-  assert.equal(readNote(a.root, data.path).meta.date, EVENING_HERE);
-});
-
-test("an evening add that waited in the relay keeps the local day", () => {
-  const root = makeBrain();
-  const { path } = saveItem(root, { client_id: "e5", text: "Buy a birthday card", created_at: EVENING }, undefined, true);
-  assert.equal(readNote(root, path!).meta.created, EVENING_HERE);
+  const add = await a.call("POST", "/api/add", { client_id: "e4", kind: "journal", text: "Quiet night at the shed.", created_at: EVENING });
+  const own = await a.call("POST", "/api/journal", { date: "2026-11-05", text: "A walk after supper.", created_at: EVENING });
+  assert.deepEqual([add.data.path.slice(0, 23), readNote(a.root, add.data.path).meta.date, readNote(a.root, own.data.path).meta.date], ["journal/2026-11-05-2030", EVENING_HERE, EVENING_HERE]);
 });
 
 test("Inbox lists an evening add before the journal entry that came after it", async (t) => {

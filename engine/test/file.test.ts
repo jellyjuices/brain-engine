@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { addDays, today } from "../src/core/notes.ts";
 import { loadAll, readNote } from "../src/core/files.ts";
-import { smartAdd, sortCapture, splitPrefix, subjectsNamed } from "../src/capture/file.ts";
+import { smartAdd, sortCapture, subjectsNamed } from "../src/capture/file.ts";
 import { capture } from "../src/capture/actions.ts";
 import { undo } from "../src/todos/undo.ts";
 import { withApi } from "./api-helpers.ts";
@@ -18,17 +18,6 @@ function brain(): string {
   return root;
 }
 const read = (root: string, rel: string) => readFileSync(join(root, rel), "utf8");
-
-test("prefixes give a When; other text has none", () => {
-  const now = "2026-11-05";
-  assert.deepEqual(splitPrefix("tomorrow: ask Dr", now), { when: { kind: "date", due: "2026-11-06" }, text: "ask Dr" });
-  assert.deepEqual(splitPrefix("today: x", now).when, { kind: "today", due: now });
-  assert.deepEqual(splitPrefix("fri: x", now).when, { kind: "date", due: "2026-11-06" });
-  assert.deepEqual(splitPrefix("2026-12-01: x", now).when, { kind: "date", due: "2026-12-01" });
-  assert.deepEqual(splitPrefix("someday: x", now).when, { kind: "someday", due: undefined });
-  assert.deepEqual(splitPrefix("note: x", now).when, { kind: "note" });
-  assert.deepEqual(splitPrefix("Re: the thing", now), { text: "Re: the thing" });
-});
 
 test('brain add "tomorrow: ask Dr about Advil" names a person, so it stays out of the doctor note', () => {
   const root = brain();

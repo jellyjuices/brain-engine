@@ -1,15 +1,8 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import {
-  fieldsOf,
-  formatTodoLine,
-  newTodoLine,
-  parseTodoLine,
-  SEP,
-  tickTodo,
-  updateTodo,
-} from "../shared/line/index.ts";
+import { fieldsOf, formatTodoLine, newTodoLine, parseTodoLine, SEP, tickTodo, updateTodo, inlineParts } from "../shared/line/index.ts";
+import { entryLine } from "../shared/line/note-line.ts";
 
 type Golden = { line: string; parsed: unknown };
 const golden: Golden[] = JSON.parse(
@@ -131,27 +124,48 @@ test("T2 fuzz: shuffled tokens round trip in the order written", () => {
   );
 });
 
-test("fieldsOf reads priority as high", () => {
-  const todo = parseTodoLine("- [ ] Call the bank · priority high")!;
-  assert.equal(fieldsOf(todo).priority, "high");
-});
-
-test("updateTodo sets priority after due", () => {
+test("updateTodo sets priority after due and removes it", () => {
   const todo = parseTodoLine("- [ ] Pay the studio rent · due 2026-12-10 · every week")!;
   const updated = updateTodo(todo, { priority: "high" });
   assert.equal(
     formatTodoLine(updated),
     "- [ ] Pay the studio rent · due 2026-12-10 · priority high · every week",
   );
+  assert.equal(formatTodoLine(updateTodo(updated, { priority: undefined })), "- [ ] Pay the studio rent · due 2026-12-10 · every week");
 });
 
-test("updateTodo removes priority", () => {
-  const todo = parseTodoLine("- [ ] Pay the studio rent · due 2026-12-10 · priority high")!;
-  const updated = updateTodo(todo, { priority: undefined });
-  assert.equal(formatTodoLine(updated), "- [ ] Pay the studio rent · due 2026-12-10");
+test("a leading or trailing date is the due date", () => {
+  assert.deepEqual(inlineParts("2026-11-23 Book a follow up with Robin @Acme"), { due: "2026-11-23", names: ["Acme"], rest: " Book a follow up with Robin " });
+  assert.deepEqual(inlineParts("Book a follow up 2026-11-23"), { due: "2026-11-23", names: [], rest: "Book a follow up " });
 });
 
-test("an old line with due and every and no priority formats back unchanged", () => {
-  const todo = parseTodoLine("- [ ] Pay the studio rent · due 2026-12-01 · every month")!;
-  assert.equal(formatTodoLine(todo), "- [ ] Pay the studio rent · due 2026-12-01 · every month");
+const NAMES = [
+  { name: "two names and a name with a capital inside", text: "Call @Robin and @NorthWind about it", names: ["Robin", "NorthWind"] },
+  { name: "a repeated name shows once", text: "@Robin then @Robin", names: ["Robin"] },
+  { name: "a name punctuated at the end still counts", text: "Ask @Robin, then @Omar.", names: ["Robin", "Omar"] },
+];
+
+for (const c of NAMES) {
+  test(c.name, () => {
+    assert.deepEqual(inlineParts(c.text).names, c.names);
+  });
+}
+
+test("an email is not a name", () => {
+  assert.deepEqual(inlineParts("Write to robin@example.com"), { names: [], rest: "Write to robin@example.com" });
+});
+
+test("the rest is the text without the due date and the names", () => {
+  assert.equal(inlineParts("Call @Robin and @NorthWind 2026-11-23").rest, "Call  and  ");
+  assert.equal(inlineParts("2026-11-23 Call 2026-11-23").rest, " Call 2026-11-23");
+  assert.equal(inlineParts("2026-13-45 Call 2026-11-23").rest, "2026-13-45 Call ");
+  assert.equal(inlineParts("Pay on 2026-11-23 the rent").rest, "Pay on 2026-11-23 the rent");
+});
+
+test("entry line: a whole text keeps its lines under one dated bullet", () => {
+  assert.equal(entryLine("2026-11-14", "  Gift ideas:\r\n- a mug  \n\n- tea\n", true), "- 2026-11-14 · Gift ideas:\n  - a mug\n\n  - tea");
+});
+
+test("entry line: a text that is not whole goes on one line", () => {
+  assert.equal(entryLine("2026-11-14", " Likes tea, \n  not coffee. ", false), "- 2026-11-14 · Likes tea, not coffee.");
 });

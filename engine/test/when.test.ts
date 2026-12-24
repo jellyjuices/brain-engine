@@ -24,3 +24,22 @@ test("a weekday reads the same in full and in short", () => {
     "2026-11-12", "2026-11-12", "2026-11-12",
   ]);
 });
+
+test("when words and date prefixes give a date or a token, and other words keep their colon", () => {
+  const prefixes = ["tomorrow: x", "today: x", "fri: x", "2026-12-01: x", "2026-12-01:x", "someday: x", "note: x"];
+  assert.deepEqual(prefixes.map((line) => [splitPrefix(line, NOW).when?.kind, splitPrefix(line, NOW).when?.due, splitPrefix(line, NOW).text]), [
+    ["date", "2026-11-06", "x"],
+    ["today", "2026-11-05", "x"],
+    ["date", "2026-11-06", "x"],
+    ["date", "2026-12-01", "x"],
+    ["date", "2026-12-01", "x"],
+    ["someday", undefined, "x"],
+    ["note", undefined, "x"],
+  ]);
+  const plain = ["Re: the thing", "Roofer:call them", "https://example.com"];
+  assert.deepEqual(plain.map((line) => splitPrefix(line, NOW)), plain.map((text) => ({ text })));
+  assert.deepEqual(parseWhen("today", NOW), { due: NOW, label: "today" });
+  assert.equal(parseWhen("thu", NOW).due, "2026-11-12");
+  assert.deepEqual(parseWhen("someday", NOW), { outcome: "someday", label: "someday" });
+  assert.throws(() => parseWhen("soon", NOW));
+});

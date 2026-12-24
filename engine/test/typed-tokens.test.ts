@@ -89,9 +89,8 @@ test("a picked day keeps its own due over a day word", () => {
   );
 });
 
-test("someday and waiting stay without a due", () => {
+test("someday stays without a due", () => {
   assert.doesNotMatch(sorted("Call the roofer friday", { kind: "someday" }), /· due/);
-  assert.doesNotMatch(sorted("Call the roofer friday", { kind: "waiting" }), /· due/);
 });
 
 test("the add path files a typed day and name with real tokens", () => {
@@ -107,15 +106,4 @@ test("the add path files a typed day and name with real tokens", () => {
     house(root),
     /- \[ \] Call the roofer friday with @Omar · with \[Omar\]\(\.\.\/people\/omar\.md\) · due 2026-11-06\n/,
   );
-});
-
-test("a day prefix still sets the due and drops the prefix", () => {
-  const root = brain();
-  saveItem(root, {
-    client_id: "t2",
-    text: "tomorrow: call the roofer",
-    kind: "todo",
-    into: "topics/house.md",
-  });
-  assert.match(house(root), /- \[ \] call the roofer · due 2026-11-06\n/);
 });

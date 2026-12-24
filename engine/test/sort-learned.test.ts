@@ -1,5 +1,5 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { makeBrain } from "./fixture.ts";
@@ -8,7 +8,7 @@ import { guessFor } from "../src/sort/guess.ts";
 import { readLearned, LEARNED_FILE } from "../src/sort/learned.ts";
 import { moveLine } from "../src/capture/sorted.ts";
 import { undoLast, readLog } from "../src/core/log.ts";
-import { saveItem } from "../src/capture/pull.ts";
+import { saveItem, guessItem } from "../src/capture/pull.ts";
 
 const topic = (title: string, body: string) => `---\ntype: Topic\ntitle: ${title}\ndescription: ${title}.\n---\n\n# To-dos\n\n# Notes\n\n${body}`;
 const LINE = "- 2026-10-02 · Wax the old frame";
@@ -70,4 +70,22 @@ test("S3: a lesson about a key like constructor is safe, and a repeat move keeps
   const moved = readFileSync(join(root, "topics/garage.md"), "utf8").split("\n").find((l) => l.includes("Wax"))!;
   moveLine(root, "topics/garage.md", moved, "topics/cycling.md");
   assert.equal(readFileSync(join(root, LEARNED_FILE), "utf8").trim().split("\n").length, 1);
+});
+
+const CYCLING = "---\ntype: Topic\ntitle: Cycling\ndescription: The road bike and rides.\n---\n\n# Notes\n\n- 2026-10-02 · The chain skips on the big cog\n- 2026-10-09 · New tyre levers live in the saddle bag\n- 2026-10-20 · Pump the tyre to 80 psi before a long ride\n";
+const COOKING = "---\ntype: Topic\ntitle: Cooking\ndescription: Food at home.\n---\n\n# Notes\n\n- 2026-10-03 · Soak the beans overnight\n- 2026-10-11 · The good knife needs a sharpen\n";
+
+function brainWithTopics(): string {
+  const root = makeBrain();
+  writeFileSync(join(root, "topics/cycling.md"), CYCLING);
+  writeFileSync(join(root, "topics/cooking.md"), COOKING);
+  return root;
+}
+
+test("a helper add files an unnamed to-do on its nearest subject", async () => {
+  const root = brainWithTopics();
+  const item = { client_id: "c9b1e7a2-4f1d-4c55-9a0e-2b7d1f3c8e10", text: "tomorrow: pump the tyre and oil the chain", kind: "todo" as const };
+  const result = saveItem(root, item, await guessItem(root, item, null));
+  assert.deepEqual({ saved: result.saved, path: result.path }, { saved: "filed", path: "topics/cycling.md" });
+  assert.match(readFileSync(join(root, "topics/cycling.md"), "utf8"), /^- \[ \] pump the tyre and oil the chain/m);
 });

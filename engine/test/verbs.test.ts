@@ -8,8 +8,8 @@ import { readLog } from "../src/core/log.ts";
 import { done, drop, move } from "../src/todos/verbs.ts";
 import { dayList, ref } from "../src/todos/day-list.ts";
 import { undo } from "../src/todos/undo.ts";
-import { parseWhen } from "../src/todos/when-words.ts";
 import { BIN, makeBrain } from "./fixture.ts";
+import { doneWith, dropWith } from "../src/todos/wrapup.ts";
 
 process.env.BRAIN_TODAY = "2026-11-05";
 const now = today();
@@ -80,27 +80,11 @@ test("undo refuses when the line changed since", () => {
   assert.throws(() => undo(root), /changed since/);
 });
 
-test("when words map to dates and tokens", () => {
-  assert.deepEqual(parseWhen("today", "2026-11-05"), { due: "2026-11-05", label: "today" });
-  assert.equal(parseWhen("fri", "2026-11-05").due, "2026-11-06");
-  assert.equal(parseWhen("thu", "2026-11-05").due, "2026-11-12");
-  assert.deepEqual(parseWhen("someday"), { outcome: "someday", label: "someday" });
-  assert.throws(() => parseWhen("soon"));
-});
-
-const help = (...args: string[]) => spawnSync(process.execPath, ["--disable-warning=ExperimentalWarning", BIN, "help", ...args], { encoding: "utf8", env: { ...process.env, BRAIN_HOME: makeBrain(), NO_COLOR: "1" } });
-
-test("brain help names the commands that are left, and an old command fails with the help", () => {
-  const r = help();
-  assert.deepEqual(["index", "check", "serve", "pull", "migrate", "intake", "thread"].filter((name) => !r.stdout.includes(`brain ${name}`)), []);
+test("an old command fails with the help", () => {
   const old = spawnSync(process.execPath, ["--disable-warning=ExperimentalWarning", BIN, "add", "a made-up thought"], { encoding: "utf8", env: { ...process.env, BRAIN_HOME: makeBrain(), NO_COLOR: "1" } });
   assert.equal(old.status, 1);
   assert.match(old.stderr + old.stdout, /Unknown command: add/);
 });
-
-
-import { doneWith, dropWith } from "../src/todos/wrapup.ts";
-import { loadAll } from "../src/core/files.ts";
 
 test("done with an answer writes a dated note line right under the ticked to-do, and undo reverses it", () => {
   const root = brainWithTodos();

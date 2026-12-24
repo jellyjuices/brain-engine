@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createServer, type IncomingMessage, type Server, type IncomingHttpHeaders } from "node:http";
+import { createServer, type IncomingHttpHeaders } from "node:http";
 import { spawn } from "node:child_process";
 
 const SCRIPT = join(process.cwd(), "ops", "scripts", "hex-to-brain.sh");
@@ -44,7 +44,8 @@ function runScript(input: string, port: number): Promise<{ stdout: string; stder
   });
 }
 
-async function startServer(): Promise<{ port: number; close: () => void }> {
+async function startServer(): Promise<{ port: number; close: () => void; sent: string[] }> {
+  const sent: string[] = [];
   return new Promise((resolve) => {
     const srv = createServer((req, res) => {
       let body = "";
@@ -59,6 +60,7 @@ async function startServer(): Promise<{ port: number; close: () => void }> {
           data = {};
         }
         if (req.url === "/api/add" && auth === "Bearer test-token-123" && data.kind === "journal") {
+          sent.push(data.client_id);
           res.writeHead(200, { "Content-Type": "application/json" });
           res.end(JSON.stringify({ saved: "journal", path: "journal/2026-01-01.md", client_id: data.client_id }));
         } else {
@@ -72,6 +74,7 @@ async function startServer(): Promise<{ port: number; close: () => void }> {
       const port = addr.port;
       resolve({
         port,
+        sent,
         close: () =>
           new Promise<void>((res) => {
             srv.close(() => res());
@@ -85,24 +88,15 @@ after(() => {
   if (tmpDir) rmSync(tmpDir, { recursive: true, force: true });
 });
 
-async function serve(t: { after: (fn: () => unknown) => void }): Promise<number> {
-  const { port, close } = await startServer();
+async function serve(t: { after: (fn: () => unknown) => void }): Promise<{ port: number; sent: string[] }> {
+  const { port, close, sent } = await startServer();
   t.after(close);
-  return port;
+  return { port, sent };
 }
-
-test("brain line sends journal entry and prints nothing", async (t) => {
-  setup();
-  const port = await serve(t);
-  const result = await runScript("Brain, call the dentist", port);
-  assert.equal(result.status, 0, "script exited with " + result.status + ": " + result.stderr);
-  assert.equal(result.stdout, "", "should print nothing for brain lines");
-  assert.equal(result.stderr, "", "no stderr expected");
-});
 
 test("non-brain line passes through unchanged", async (t) => {
   setup();
-  const port = await serve(t);
+  const { port } = await serve(t);
   const result = await runScript("Call the dentist", port);
   assert.equal(result.status, 0);
   assert.equal(result.stdout, "Call the dentist", "non-brain text passes through");
@@ -121,17 +115,19 @@ test("non-brain line with no server lands in queue", async () => {
   assert.ok(queued.created_at, "has created_at");
 });
 
-test("queued line is resent with same client_id when server is up", async (t) => {
+test("a queued line is resent with the same client_id when the server is up, and a brain line prints nothing", async (t) => {
   setup();
   const result1 = await runScript("Brain, call the dentist", 1);
   assert.equal(result1.status, 0);
   const lines1 = readFileSync(queueFile, "utf8").trim().split("\n").filter((l) => l.length > 0);
   const firstClient = JSON.parse(lines1[0]).client_id;
 
-  const port = await serve(t);
-  const result2 = await runScript("Brain, call the dentist", port);
-  assert.equal(result2.status, 0);
+  const { port, sent } = await serve(t);
+  const result2 = await runScript("Brain, water the plants", port);
+  assert.deepEqual([result2.status, result2.stdout, result2.stderr], [0, "", ""]);
 
+  assert.equal(sent[0], firstClient);
+  assert.equal(sent.length, 2);
   const content = readFileSync(queueFile, "utf8").trim();
   assert.equal(content, "", "queue should be empty after resend");
 });

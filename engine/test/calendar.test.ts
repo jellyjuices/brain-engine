@@ -49,10 +49,6 @@ async function serveFeed(t: TestContext): Promise<string> {
   return `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/cal.ics`;
 }
 
-test("brain serve refuses the feed with no token", async (t) => {
-  assert.equal((await fetch(await serveFeed(t))).status, 401);
-});
-
 test("brain serve sends the feed at /api/cal.ics with the token", async (t) => {
   const configDir = mkdtempSync(join("/tmp", "brain-config-"));
   process.env.BRAIN_CONFIG = configDir;

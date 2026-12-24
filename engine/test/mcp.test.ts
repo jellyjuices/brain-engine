@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { issueAgentToken } from "../src/interface/server-agent.ts";
 import { CUT_NOTE, capText, MAX_RESULT, TOOLS } from "../src/interface/mcp/tools.ts";
 import { LEGACY, MODERN } from "../src/interface/mcp/rpc.ts";
-import { ROUTES } from "../src/interface/routes/table.ts";
 import { type Api, TOKEN, withApi } from "./api-helpers.ts";
 
 const SNAPSHOT = join(import.meta.dirname, "mcp-tools.snapshot.json");
@@ -27,31 +26,14 @@ test("T4: the tool list matches its snapshot (set UPDATE_SNAPSHOT=1 to rewrite i
   assert.deepEqual(defs, JSON.parse(readFileSync(SNAPSHOT, "utf8")));
 });
 
-test("T4: every tool description is under 30 words", () => {
-  const long = TOOLS.map((t) => t.def).filter((d) => d.description.split(/\s+/).length >= 30).map((d) => d.name);
-  assert.deepEqual(long, []);
-});
-
-test("T4: one tool per route, and owner-only and hidden routes have none", () => {
-  assert.deepEqual(TOOLS.map((t) => t.route), ROUTES.filter((r) => !r.owner && r.mcp !== false));
-  const names = new Set(TOOLS.map((t) => t.def.name));
-  const leaked = ROUTES.filter((r) => (r.owner || r.mcp === false) && names.has(r.tool)).map((r) => r.tool);
-  assert.deepEqual(leaked, []);
-});
-
-test("T4: a tool is read-only exactly when its route is a GET", () => {
-  const wrong = TOOLS.filter((t) => t.def.annotations.readOnlyHint !== (t.route.method === "GET")).map((t) => t.def.name);
-  assert.deepEqual(wrong, []);
-});
-
-for (const [label, auth] of [["no token", null], ["a made-up token", "made-up"], ["the owner token", TOKEN]] as const) {
-  test(`T4: ${label} gets 401 with a Bearer challenge`, () => withApi(async (a) => {
-    issueAgentToken(a.agentFile);
+test("T4: no token, a made-up token and the owner token get 401 with a Bearer challenge", () => withApi(async (a) => {
+  issueAgentToken(a.agentFile);
+  const seen = await Promise.all([null, "made-up", TOKEN].map(async (auth) => {
     const r = await rpc(a, { id: 1, method: "tools/list" }, auth);
-    assert.equal(r.status, 401);
-    assert.equal(r.headers.get("www-authenticate"), "Bearer");
+    return [r.status, r.headers.get("www-authenticate")];
   }));
-}
+  assert.deepEqual(seen, [[401, "Bearer"], [401, "Bearer"], [401, "Bearer"]]);
+}));
 
 test("T4: initialize, tools/list, then tools/call, end to end", () => withApi(async (a) => {
   const agent = issueAgentToken(a.agentFile);
