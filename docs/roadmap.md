@@ -25,7 +25,7 @@ Updated 2026-12-24. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. `staging` holds this cycle (P5, P23, P25 to P27, E16, E19, E23 to E30, N11, UP8, UP9, Y6). The owner saw the P5 pictures and gave 5 changes (2026-12-23). They are built: "Attach", "Reorder", the help sentence under the title, the amber alert banner, and a red clock for overdue. The owner said yes to the merge into `main` as 0.160.0 (2026-12-24), then the settings move in the real brain and a restart of the brain server.
+1. 0.160.0 is on `main` (2026-12-24). The home server runs it, and the real brain's settings are in `.brain/settings.json`. The app on the owner's devices gets it after a deploy.
 2. P29 (events on Today) in the next batch. The P28, Y3, U2, N6b and N8 mocks, with `design-mock`. H (Workers VPC check) unblocks W1.
 3. After that: X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. Then V2.
 
