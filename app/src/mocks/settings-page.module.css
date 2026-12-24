@@ -1,0 +1,4 @@
+.server {
+  display: grid;
+  gap: var(--space-md);
+}

@@ -9,6 +9,7 @@ export interface TextFieldProps {
   placeholder?: string;
   hideLabel?: boolean;
   multiline?: boolean;
+  secret?: boolean;
   autoFocus?: boolean;
   autoCapitalize?: "sentences" | "words" | "off";
   enterKeyHint?: "done" | "next";
@@ -23,6 +24,7 @@ export function TextField({
   placeholder,
   hideLabel,
   multiline,
+  secret,
   autoFocus,
   autoCapitalize = "sentences",
   enterKeyHint = "done",
@@ -52,7 +54,7 @@ export function TextField({
         <TextInput
           {...shared}
           ref={inputRef}
-          type="text"
+          type={secret ? "password" : "text"}
           onValueChange={onChange}
           onKeyDown={(e) => e.key === "Enter" && onEnter?.()}
         />

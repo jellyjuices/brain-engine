@@ -1,0 +1,22 @@
+.pluginRow {
+  display: flex;
+  align-items: center;
+  padding-inline-end: var(--space-lg);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.help {
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-md);
+}
+
+.value {
+  composes: help;
+  display: block;
+  margin-top: var(--space-2xs);
+}
