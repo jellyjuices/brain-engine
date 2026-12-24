@@ -19,12 +19,15 @@ function loopbackUrl(raw: string): string | null {
   }
 }
 
-export function helperConfig(): HelperConfig | null {
+const jobModel = (kind: string) => configValue(`BRAIN_HELPER_MODEL_${kind.toUpperCase()}`)?.trim();
+
+export function helperConfig(kind?: string): HelperConfig | null {
   const rawUrl = configValue("BRAIN_HELPER_URL")?.trim();
-  const model = configValue("BRAIN_HELPER_MODEL")?.trim();
-  if (!rawUrl || !model) return null;
+  const mainModel = configValue("BRAIN_HELPER_MODEL")?.trim();
+  if (!rawUrl || !mainModel) return null;
   const url = loopbackUrl(rawUrl);
   if (!url) return null;
+  const model = (kind && jobModel(kind)) || mainModel;
   const token = configValue("BRAIN_HELPER_TOKEN")?.trim();
   return token ? { url, model, token } : { url, model };
 }

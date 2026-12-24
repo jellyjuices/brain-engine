@@ -4,6 +4,9 @@ import { fits, type Schema } from "./guard.ts";
 export const REASONS = {
   off: "No helper is set up on your home server.",
   down: "The helper is not running on your home server.",
+  busy: "The helper is busy, or its model is not loaded.",
+  token: "The helper needs a valid token. Run setup again on your home server.",
+  model: "The helper does not know the model name. Run setup again on your home server.",
   slow: "The helper took too long to answer.",
   unreadable: "The helper's answer could not be read.",
   refused: "The helper could not answer.",
@@ -22,6 +25,10 @@ export class HelperError extends Error {
     super(REASONS[reason]);
     this.reason = reason;
     this.status = status;
+  }
+
+  get waits(): boolean {
+    return this.reason === "down" || this.reason === "busy";
   }
 }
 
@@ -47,7 +54,19 @@ export function helperAnswering(): boolean {
 }
 
 const SLOW_NAMES = new Set(["TimeoutError", "AbortError"]);
-const NOT_READY = new Set([429, 503]);
+const STATUS_REASONS = new Map<number, Reason>([
+  [401, "token"],
+  [429, "busy"],
+  [503, "busy"],
+]);
+const NO_MODEL = "model_not_found";
+
+async function refusal(res: Response): Promise<HelperError> {
+  const known = STATUS_REASONS.get(res.status);
+  if (known) return new HelperError(known, res.status);
+  const body = (await res.json().catch(() => undefined)) as { error?: { code?: unknown } } | undefined;
+  return new HelperError(body?.error?.code === NO_MODEL ? "model" : "refused", res.status);
+}
 
 function fetchFailure(e: unknown): HelperError {
   const err = (e ?? {}) as Error;
@@ -72,13 +91,13 @@ async function post(cfg: HelperConfig, body: object, ms: number, signal?: AbortS
       redirect: "error",
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
-    if (!res.ok) throw new HelperError(NOT_READY.has(res.status) ? "down" : "refused", res.status);
+    if (!res.ok) throw await refusal(res);
     const data: unknown = await res.json().catch(() => undefined);
     answering = true;
     return data;
   } catch (e) {
     const err = failure(e, signal);
-    if (err.reason === "down" || err.reason === "slow") answering = false;
+    if (err.waits || err.reason === "slow") answering = false;
     throw err;
   }
 }
@@ -104,11 +123,12 @@ async function send(cfg: HelperConfig, a: Ask, ms: number): Promise<unknown> {
     try {
       return await post(cfg, request(cfg, a, true), ms, a.signal);
     } catch (e) {
-      if (!(e instanceof HelperError && e.status === 400)) throw e;
-      noFormat.add(key);
+      if (!(e instanceof HelperError && e.reason === "refused" && e.status === 400)) throw e;
     }
   }
-  return post(cfg, request(cfg, a, false), ms, a.signal);
+  const reply = await post(cfg, request(cfg, a, false), ms, a.signal);
+  noFormat.add(key);
+  return reply;
 }
 
 interface Choice {
@@ -129,14 +149,14 @@ function readReply(reply: unknown, schema: Schema): { value: unknown } | undefin
   }
 }
 
-function config(): HelperConfig {
-  const cfg = helperConfig();
+function config(kind: string): HelperConfig {
+  const cfg = helperConfig(kind);
   if (!cfg) throw new HelperError("off");
   return cfg;
 }
 
 export async function ask(a: Ask): Promise<unknown> {
-  const cfg = config();
+  const cfg = config(a.kind);
   for (let attempt = 0; attempt < 2; attempt++) {
     const read = readReply(await send(cfg, a, JOB_MS), a.schema);
     if (read) return read.value;
@@ -144,10 +164,17 @@ export async function ask(a: Ask): Promise<unknown> {
   throw new HelperError("unreadable");
 }
 
+const WARM: Ask = {
+  kind: "intake_summary",
+  system: "Answer with JSON only.",
+  user: "Hi",
+  schema: { type: "object", properties: { ok: { type: "boolean" } }, required: ["ok"], additionalProperties: false },
+  maxTokens: 1,
+  temperature: 0,
+};
+
 export async function warm(): Promise<void> {
-  const cfg = config();
-  const body = { model: cfg.model, messages: [{ role: "user", content: "Hi" }], max_tokens: 1, stream: false };
-  await post(cfg, body, WARM_MS).catch((e: HelperError) => {
+  await send(config(WARM.kind), WARM, WARM_MS).catch((e: HelperError) => {
     if (e.reason !== "refused") throw e;
   });
 }
