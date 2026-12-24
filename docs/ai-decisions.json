@@ -2244,6 +2244,28 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["worker/src/auth.ts", "worker/src/same-origin.ts"]
+    },
+    {
+      "id": 190,
+      "date": "2026-12-23",
+      "by": "Owner, written down by Claude, lead",
+      "area": "todos",
+      "decision": "The owner said an event never has a check circle, because it is not a to-do.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/to-dos.md", "docs/roadmap/polish.md"]
+    },
+    {
+      "id": 191,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "todos",
+      "decision": "An open event shows on Today on its own day only. A past event does not show as overdue.",
+      "why": "The note type file already says an event shows in Today on its date. With no circle, a past event could not be cleared from the list.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/intent/to-dos.md", "docs/roadmap/polish.md"]
     }
   ]
 }

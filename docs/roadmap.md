@@ -7,7 +7,7 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 | Track                                        | Goal                                                                                                                            | Open steps           | State                                                                                              |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------- |
 | [GO: Goals](roadmap/goals.md)                | A goal keeps the why in view, remembers what the owner hit, and holds related work                                              | none                 | GO1 to GO19 are on `main`. Waits for feedback on the screens                                       |
-| [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P22, P28             | P28 needs a mock. P22 waits on D. Events on Today wait on E                                        |
+| [P: Polish](roadmap/polish.md)               | The owner trusts the app on a low-energy day                                                                                    | P22, P28, P29        | P29 (events on Today) is ready. P28 needs a mock. P22 waits on D                                   |
 | [S: Sorting](roadmap/sorting.md)             | Sorting happens for the owner, who can see and fix it                                                                           | S5                   | S5 waits on F                                                                                      |
 | [T: Tags](roadmap/tags.md)                   | Light labels across the brain                                                                                                   | T4                   | T4 waits on C                                                                                      |
 | [E: Engine upkeep](roadmap/engine.md)        | No dead code, no skipped or flaky tests                                                                                         | none                 | Every step is built                                                                                |
@@ -26,7 +26,7 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 ## Next, in order
 
 1. `staging` holds this cycle (P5, P23, P25 to P27, E16, E19, E23 to E30, N11, UP8, UP9, Y6). The owner saw the P5 pictures and gave 5 changes (2026-12-23). They are built: "Attach", "Reorder", the help sentence under the title, the amber alert banner, and a red clock for overdue. It waits for the owner's yes to merge into `main`.
-2. The P28, Y3, U2, N6b and N8 mocks, with `design-mock`. H (Workers VPC check) unblocks W1.
+2. P29 (events on Today) in the next batch. The P28, Y3, U2, N6b and N8 mocks, with `design-mock`. H (Workers VPC check) unblocks W1.
 3. After that: X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. Then V2.
 
 ## For the owner
@@ -36,7 +36,6 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 | A   | Local model setup: another agent builds it. When it is done, give the harness and model details                                                                                                       | R4, R3c    |
 | C   | Old tags (frontmatter `tags:`): read them as tags, or rewrite them once with `brain migrate`                                                                                                          | T4         |
 | D   | Say where a note can go when it moves                                                                                                                                                                 | P22        |
-| E   | Say if a dated event shows on Today. It never does now, and the to-dos intent names only to-dos. Agent pick: yes, with no circle, and a tap opens the event                                           | a new P step |
 | F   | Run the hit-rate check on the real brain                                                                                                                                                              | S5         |
 | G   | Say go for the tunnel check from outside                                                                                                                                                              | R1         |
 | J   | Review [lab.html](design/brand/lab.html) and [setup-helper.html](design/brand/setup-helper.html): the shape sets and softness, the five looks, the setup helper, and yes or no to 3 new font packages | L6 to L10b |
