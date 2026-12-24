@@ -43,35 +43,25 @@ function snapshot(dir: string): Map<string, string> {
 
 const envOf = (s: Sandbox) => readFileSync(join(s.config, "env"), "utf8");
 
-test("a second setup run adds no starter file and changes nothing", () => {
+test("a first setup run, a second run and an update: nothing of the owner's is lost, and nothing is asked without a terminal", () => {
   const s = sandbox();
   const first = runSetup(s);
   assert.match(first, /Skipped npm install and the build/);
   assert.match(first, /: [1-9]\d* starter files added/);
+  assert.doesNotMatch(first, /Optional keys|Turn on the calendar|calendar token/);
+  assert.deepEqual(["outside.env", "web.env"].filter((name) => existsSync(join(s.config, name))), []);
   const tree = snapshot(s.brain);
-  const env = envOf(s);
   assert.ok(tree.has("AGENTS.md"));
+  appendFileSync(join(s.config, "env"), "EXTRA_KEY=keep\n");
+  const env = envOf(s);
 
-  const second = runSetup(s);
+  const second = runSetup(s, "--no-keys");
   assert.match(second, /: 0 starter files added, 0 agent files replaced/);
+  assert.match(second, /Skipped the optional keys \(--no-keys\)/);
   assert.deepEqual(snapshot(s.brain), tree);
   assert.equal(envOf(s), env);
-});
 
-test("a second setup run keeps an extra key in env", () => {
-  const s = sandbox();
-  runSetup(s);
-  const first = envOf(s);
-  appendFileSync(join(s.config, "env"), "EXTRA_KEY=keep\n");
-  runSetup(s);
-  assert.equal(envOf(s), `${first}EXTRA_KEY=keep\n`);
-});
-
-test("an update replaces a changed agent file, keeps the env and the notes, and asks nothing", () => {
-  const s = sandbox();
-  runSetup(s);
   const starterAgents = readFileSync(join(s.brain, "AGENTS.md"), "utf8");
-  const env = envOf(s);
   appendFileSync(join(s.brain, "AGENTS.md"), "An old line.\n");
   appendFileSync(join(s.brain, "inbox", "mine.md"), "My note.\n");
   const out = runSetup(s, "--update");
@@ -95,5 +85,7 @@ test("a dry run writes no brain folder and no env", () => {
   const s = sandbox();
   const out = runSetup(s, "--dry-run");
   assert.match(out, /Dry run finished/);
+  assert.match(out, /would: ask for the optional keys/);
+  assert.match(out, /would: ask to turn on the calendar/);
   assert.deepEqual([existsSync(s.brain), existsSync(join(s.config, "env"))], [false, false]);
 });

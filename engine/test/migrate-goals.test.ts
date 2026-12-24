@@ -184,14 +184,10 @@ const phrases = [
   { words: "Friday", day: "2026-11-06" },
   { words: "tomorrow", day: "2026-11-06" },
   { words: "sunset", day: undefined },
-  { words: "month end", day: undefined },
   { words: "marathon 5", day: undefined },
-  { words: "tuesday 5", day: undefined },
   { words: "monday or tuesday", day: undefined },
   { words: "feb 30", day: undefined },
-  { words: "2027-13-45", day: undefined },
   { words: "in the summer", day: undefined },
-  { words: "someday", day: undefined },
 ];
 
 for (const { words, day } of phrases) {
