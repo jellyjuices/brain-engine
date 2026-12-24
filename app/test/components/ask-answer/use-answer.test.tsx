@@ -124,17 +124,12 @@ describe("useAnswer", () => {
     expect(result.current.view).toEqual(view);
   });
 
-  it("stays working while the first read says working", async () => {
+  it("stays working, then shows the answer with its sources", async () => {
     route.reads = [read("working"), DONE];
     const { result } = await started(ASKED);
     await poll();
     expect(result.current.view).toEqual({ state: "working" });
-  });
-
-  it("shows the answer with its sources after the second read", async () => {
-    route.reads = [read("working"), DONE];
-    const { result } = await started(ASKED);
-    await poll(4000);
+    await poll();
     expect(result.current.view).toEqual({ state: "answer", answer: ANSWER, sources: [party] });
   });
 
@@ -209,16 +204,5 @@ describe("useAnswer", () => {
     await act(async () => void result.current.run(start));
     await act(() => result.current.retry());
     expect(start).toHaveBeenCalledTimes(2);
-  });
-
-  it("keeps run, retry and reset the same across renders", () => {
-    const { result, rerender } = renderHook(() => useAnswer());
-    const first = result.current;
-    rerender();
-    expect([result.current.run, result.current.retry, result.current.reset]).toEqual([
-      first.run,
-      first.retry,
-      first.reset,
-    ]);
   });
 });

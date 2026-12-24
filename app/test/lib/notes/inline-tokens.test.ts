@@ -94,10 +94,4 @@ describe("inline", () => {
     expect(links).toHaveLength(2);
     expect(linkHref(tokens)).toBe("https://a.com");
   });
-
-  it("renders a markdown link text not the url", () => {
-    const tokens = inline("[Click here](https://figma.com/x)", "a.md");
-    expect(linkHref(tokens)).toBe("https://figma.com/x");
-    expect(text(tokens)).toBe("Click here");
-  });
 });

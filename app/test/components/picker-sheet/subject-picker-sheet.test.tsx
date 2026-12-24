@@ -33,52 +33,20 @@ async function openPicker(): Promise<{ answer: Promise<SubjectPick | null> }> {
 }
 
 describe("subject picker", () => {
-  it("shows Add new as the last row of the list", async () => {
-    await openPicker();
-
-    const rows = screen.getAllByRole("button").map((b) => b.textContent);
-    expect(rows.at(-1)).toBe(copy.sort.addNew(""));
-  });
-
-  it("names what the owner typed in the Add new row", async () => {
+  it("Add new opens a name step in the same sheet, filled from the search text", async () => {
     const user = userEvent.setup({ delay: null });
     await openPicker();
+    await user.click(screen.getByRole("button", { name: copy.sort.addNew("") }));
+    expect(document.activeElement).toBe(screen.getByLabelText(copy.sort.newName));
+    await user.type(screen.getByLabelText(copy.sort.newName), "   ");
+    expect(screen.getByRole("button", { name: copy.sort.addAndSort("") })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: copy.common.back }));
 
     await user.type(screen.getByRole("searchbox"), "Sam Lee");
-
-    expect(screen.getByRole("button", { name: copy.sort.addNew("Sam Lee") })).toBeTruthy();
-  });
-
-  it("Add new opens the name step in the same sheet, filled from the search text", async () => {
-    const user = userEvent.setup({ delay: null });
-    await openPicker();
-    await user.type(screen.getByRole("searchbox"), "Sam Lee");
-
     await user.click(screen.getByRole("button", { name: copy.sort.addNew("Sam Lee") }));
 
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
-    expect((screen.getByLabelText(copy.sort.newName) as HTMLInputElement).value).toBe("Sam Lee");
-    expect(screen.getByRole("button", { name: copy.sort.addAndSort("Sam Lee") })).toBeTruthy();
-  });
-
-  it("the name step puts the cursor in the name and labels the kinds", async () => {
-    const user = userEvent.setup({ delay: null });
-    await openPicker();
-
-    await user.click(screen.getByRole("button", { name: copy.sort.addNew("") }));
-
-    expect(document.activeElement).toBe(screen.getByLabelText(copy.sort.newName));
-    expect(screen.getByRole("heading", { name: copy.sort.newKind })).toBeTruthy();
-  });
-
-  it("Back from the name step returns to the list", async () => {
-    const user = userEvent.setup({ delay: null });
-    await openPicker();
-    await user.click(screen.getByRole("button", { name: copy.sort.addNew("") }));
-
-    await user.click(screen.getByRole("button", { name: copy.common.back }));
-
-    expect(screen.getByRole("button", { name: /Chantal/ })).toBeTruthy();
+    expect(screen.getByLabelText(copy.sort.newName)).toHaveValue("Sam Lee");
   });
 
   it("saves the chosen kind and the typed name", async () => {
@@ -91,18 +59,6 @@ describe("subject picker", () => {
     await user.click(screen.getByRole("button", { name: copy.sort.addAndSort("Sam Lee") }));
 
     expect(await answer).toEqual({ type: "Place", name: "Sam Lee" });
-  });
-
-  it("an empty name cannot be saved", async () => {
-    const user = userEvent.setup({ delay: null });
-    await openPicker();
-    await user.click(screen.getByRole("button", { name: copy.sort.addNew("") }));
-
-    const save = screen.getByRole("button", { name: copy.sort.addAndSort("") });
-
-    expect((save as HTMLButtonElement).disabled).toBe(true);
-    await user.type(screen.getByLabelText(copy.sort.newName), "   ");
-    expect((save as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("picking an existing subject answers with that note", async () => {

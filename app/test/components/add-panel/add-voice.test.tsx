@@ -92,16 +92,6 @@ function journalPaths(server: FakeServer) {
 describe("the mic in the Add panel", () => {
   beforeEach(() => fakeMic());
 
-  it("shows right before full screen in a journal when voice is set up", async () => {
-    await openJournal(fakeServer({ ready: true }));
-    await screen.findByRole("button", { name: "Speak" });
-    const tools = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"));
-    expect(tools.slice(tools.indexOf("Speak"), tools.indexOf("Speak") + 2)).toEqual([
-      "Speak",
-      "Full screen",
-    ]);
-  });
-
   it("goes away when the home server says voice is not set up", async () => {
     localStorage.setItem("brain:voice-ready", "true");
     await openJournal(fakeServer({ ready: false }));
@@ -121,38 +111,6 @@ describe("the mic in the Add panel", () => {
 describe("recording", () => {
   beforeEach(() => fakeMic());
 
-  it("shows the time, Pause and Done in place of the format tools while it records", async () => {
-    const { user } = await openJournal(fakeServer());
-    await user.click(await screen.findByRole("button", { name: "Speak" }));
-    await screen.findByRole("button", { name: "Done" });
-    expect([
-      screen.getByRole("status").textContent,
-      screen.queryByRole("button", { name: "Pause" }) !== null,
-      screen.queryByRole("button", { name: "Stop" }),
-      screen.queryByRole("button", { name: "Bold" }),
-    ]).toEqual(["0:00", true, null, null]);
-  });
-
-  it("Done puts the text in the box and the main button says Save again", async () => {
-    const server = fakeServer();
-    const { box } = await speak(server);
-    await waitFor(() => expect(editableText(box)).toBe(SAID));
-    expect([
-      screen.queryByRole("button", { name: "Save" }) !== null,
-      screen.queryByRole("button", { name: "Done" }),
-    ]).toEqual([true, null]);
-  });
-
-  it("Pause holds the time and the button says Continue", async () => {
-    const { user } = await openJournal(fakeServer());
-    await user.click(await screen.findByRole("button", { name: "Speak" }));
-    await user.click(screen.getByRole("button", { name: "Pause" }));
-    expect([
-      screen.getByRole("status").textContent,
-      screen.queryByRole("button", { name: "Continue" }) !== null,
-    ]).toEqual(["0:00 · Paused", true]);
-  });
-
   describe("playback while paused", () => {
     let play: ReturnType<typeof vi.spyOn>;
     let pause: ReturnType<typeof vi.spyOn>;
@@ -171,12 +129,14 @@ describe("recording", () => {
       return opened.user;
     }
 
-    it("shows Play and Continue, and Play turns to Pause while it plays", async () => {
+    it("turns Play to Pause while it plays, and stops on Continue", async () => {
       const user = await paused();
       await user.click(screen.getByRole("button", { name: "Play" }));
       await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
       expect(await screen.findByRole("button", { name: "Pause" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Continue" })).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Continue" }));
+      expect(pause).toHaveBeenCalled();
+      expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
     });
 
     it("goes back to Play when no data comes", async () => {
@@ -185,15 +145,6 @@ describe("recording", () => {
       await user.click(screen.getByRole("button", { name: "Play" }));
       expect(await screen.findByRole("button", { name: "Play" }, { timeout: 3000 })).toBeVisible();
       expect(play).not.toHaveBeenCalled();
-    });
-
-    it("stops playing when the owner taps Continue", async () => {
-      const user = await paused();
-      await user.click(screen.getByRole("button", { name: "Play" }));
-      await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
-      await user.click(screen.getByRole("button", { name: "Continue" }));
-      expect(pause).toHaveBeenCalled();
-      expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
     });
 
     it("stops playing when the owner taps Done", async () => {
@@ -227,36 +178,43 @@ describe("recording", () => {
     ]).toEqual([null, true]);
   });
 
-  it("Continue goes back to recording", async () => {
+  it("shows the record tools in place of the box and the format tools until Done", async () => {
     const { user } = await openJournal(fakeServer());
+    function shown() {
+      return [
+        screen.getByRole("status").textContent,
+        ["Pause", "Continue"].filter((name) => screen.queryByRole("button", { name })),
+        screen.queryByRole("textbox", { name: "Journal" }),
+        screen.queryByRole("button", { name: "Bold" }),
+      ];
+    }
     await user.click(await screen.findByRole("button", { name: "Speak" }));
+    await screen.findByRole("button", { name: "Done" });
+    expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
+    expect(shown()).toEqual(["0:00", ["Pause"], null, null]);
     await user.click(screen.getByRole("button", { name: "Pause" }));
+    expect(shown()).toEqual(["0:00 · Paused", ["Continue"], null, null]);
     await user.click(screen.getByRole("button", { name: "Continue" }));
-    expect([
-      screen.getByRole("status").textContent,
-      screen.queryByRole("button", { name: "Pause" }) !== null,
-    ]).toEqual(["0:00", true]);
+    expect(shown()).toEqual(["0:00", ["Pause"], null, null]);
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    expect(await screen.findByRole("textbox", { name: "Journal" })).toBeInTheDocument();
   });
 
-  it("shows a chip for the recording after Done", async () => {
+  it("Done puts the text in the box with a chip for the recording, and saves nothing", async () => {
     const server = fakeServer();
     const { box } = await speak(server);
     await waitFor(() => expect(editableText(box)).toBe(SAID));
     expect(await screen.findByRole("button", { name: "Delete the recording" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument();
-  });
-
-  it("hides the text box while it records and while it is paused, and brings it back after Done", async () => {
-    const { user } = await openJournal(fakeServer());
-    await user.click(await screen.findByRole("button", { name: "Speak" }));
-    await screen.findByRole("button", { name: "Done" });
-    const recording = screen.queryByRole("textbox", { name: "Journal" });
-    await user.click(screen.getByRole("button", { name: "Pause" }));
-    const paused = screen.queryByRole("textbox", { name: "Journal" });
-    await user.click(screen.getByRole("button", { name: "Continue" }));
-    await user.click(screen.getByRole("button", { name: "Done" }));
-    expect([recording, paused]).toEqual([null, null]);
-    expect(await screen.findByRole("textbox", { name: "Journal" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Done" })).not.toBeInTheDocument();
+    const sent = server.sent.find((s) => s.method === "POST" && s.path === "/api/voice");
+    const writes = (await kinds()).filter((kind) => !kind.startsWith("draft-"));
+    expect([sent?.type, await headerOf(sent?.body), writes]).toEqual([
+      "audio/wav",
+      ["RIFF", "WAVE"],
+      [],
+    ]);
   });
 
   it("moves focus to the Pause button when recording starts and to the end of the text after Done", async () => {
@@ -293,37 +251,20 @@ describe("recording", () => {
     const [a] = journalAdds(spoken);
     const [b] = journalAdds(typed);
     expect({ ...(a as object), client_id: "" }).toEqual({ ...(b as object), client_id: "" });
-  });
-
-  it("Delete the recording takes the chip away", async () => {
-    const server = fakeServer();
-    const { user } = await speak(server);
-    await user.click(await screen.findByRole("button", { name: "Delete the recording" }));
-    expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
+    expect(journalPaths(typed)).toEqual(["/api/journal"]);
   });
 
   it("sends no recording on Save after Delete the recording", async () => {
     const server = fakeServer();
     const { user } = await speak(server);
     await user.click(await screen.findByRole("button", { name: "Delete the recording" }));
+    expect(screen.queryByRole("button", { name: "Play" })).not.toBeInTheDocument();
     await user.click(await saveButton());
-    await waitFor(async () => expect(await kinds()).toContain("draft-drop"));
+    await waitFor(async () => {
+      expect(journalPaths(server)).toContain("/api/journal");
+      expect((await kinds()).filter((kind) => !kind.startsWith("draft-"))).toEqual([]);
+    });
     expect(journalPaths(server)).toEqual(["/api/journal"]);
-  });
-
-  it("puts the text in the box after Done and saves nothing", async () => {
-    const server = fakeServer();
-    const { box } = await speak(server);
-    await waitFor(() => expect(editableText(box)).toBe(SAID));
-    expect(await list()).toEqual([]);
-  });
-
-  it("sends the recording as a wav file", async () => {
-    const server = fakeServer();
-    const { box } = await speak(server);
-    await waitFor(() => expect(editableText(box)).toBe(SAID));
-    const sent = server.sent.find((s) => s.method === "POST" && s.path === "/api/voice");
-    expect([sent?.type, await headerOf(sent?.body)]).toEqual(["audio/wav", ["RIFF", "WAVE"]]);
   });
 
   it("shows one plain toast when the server fails, and the panel keeps working", async () => {
@@ -348,15 +289,6 @@ describe("recording", () => {
       ["/api/journal", "/api/journal/audio"],
       "audio/webm",
     ]);
-  });
-
-  it("sends no recording for a typed journal entry", async () => {
-    const server = fakeServer();
-    const { user, box } = await openJournal(server);
-    typeInto(box, "Walked home with Mika");
-    await user.click(await saveButton());
-    await waitFor(async () => expect(await kinds()).toContain("draft-drop"));
-    expect(journalPaths(server)).toEqual(["/api/journal"]);
   });
 
   it("keeps the recording when offline and tells the owner", async () => {

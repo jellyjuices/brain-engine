@@ -20,13 +20,6 @@ describe("ReorderList", () => {
       ["Sleep well", "Run far", "Read more"],
       [[[SLEEP.path, RUN.path, READ.path]]],
     ]);
-  });
-
-  it("Arrow Down keeps the focus on the handle of the moved item", async () => {
-    const user = userEvent.setup();
-    draw();
-    handleOf(RUN).focus();
-    await user.keyboard("{ArrowDown}");
     expect(handleOf(RUN)).toHaveFocus();
   });
 

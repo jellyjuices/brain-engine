@@ -1,8 +1,12 @@
 import "fake-indexeddb/auto";
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { AddPanel } from "@/components/add-panel/add-panel.tsx";
+import { requestAdd } from "@/components/add-panel/add-request.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { fixture, unlockTestVault } from "../../helpers.ts";
+import { typeInto } from "../../live-box.ts";
 import { openAddBox } from "./add-box.tsx";
 
 const queued = {
@@ -60,6 +64,35 @@ describe("command and enter in the add panel", () => {
     const { box } = await openAddBox("To-do", "Call mom");
     fireEvent.keyDown(box, { key: "Enter" });
     expect(queueInbox).not.toHaveBeenCalled();
+  });
+});
+
+describe("a to-do with from", () => {
+  it("sends from to the outbox when saved", async () => {
+    render(<AddPanel />);
+    act(() => requestAdd({ from: "resources/shed-plan.md" }));
+    const box = await screen.findByRole("textbox", { name: "To-do" });
+    typeInto(box, "Ask Sam for the trailer");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(queueInbox).toHaveBeenCalledWith(
+        "Ask Sam for the trailer",
+        undefined,
+        [],
+        undefined,
+        "resources/shed-plan.md",
+      ),
+    );
+  });
+});
+
+describe("saving a journal entry", () => {
+  it("saves on Cmd+Enter", async () => {
+    const { box } = await openAddBox("Journal", "Slept well");
+    fireEvent.keyDown(box, { key: "Enter", metaKey: true });
+    await vi.waitFor(() =>
+      expect(queueJournal.mock.calls[0]?.[0]).toMatchObject({ text: "Slept well" }),
+    );
   });
 });
 

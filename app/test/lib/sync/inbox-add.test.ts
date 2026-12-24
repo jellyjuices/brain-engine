@@ -43,3 +43,21 @@ it("an inbox add whose text already holds the token sends one token", async () =
   await flush();
   expect(sentBodies().map((body) => body.text)).toEqual(["Call the roofer · priority high"]);
 });
+
+it("an inbox add with a from path sends it in the body", async () => {
+  await queueInbox("Call the roofer", undefined, [], undefined, "resources/roof-quote.md");
+  await flush();
+  expect(sentBodies()[0].from).toBe("resources/roof-quote.md");
+});
+
+it("an inbox add without a from path omits the key", async () => {
+  await queueInbox("Call the roofer");
+  await flush();
+  expect("from" in sentBodies()[0]).toBe(false);
+});
+
+it("a queued inbox add sends the goal it is toward", async () => {
+  await queueInbox("Buy shoes", undefined, [], undefined, undefined, "goals/run.md");
+  await flush();
+  expect(sentBodies()[0].toward).toBe("goals/run.md");
+});

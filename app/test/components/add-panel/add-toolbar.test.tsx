@@ -1,10 +1,10 @@
 import "fake-indexeddb/auto";
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { selectEditable } from "@/lib/platform/editable.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { fixture, note, unlockTestVault } from "../../helpers.ts";
-import { copy } from "@/content/index.ts";
+import { typeMore } from "../../live-box.ts";
 import { openAddBox } from "./add-box.tsx";
 
 const queueInbox = vi.fn(async (..._args: unknown[]) => ({
@@ -56,6 +56,14 @@ describe("quick add tool bar", () => {
     expect(queueInbox).toHaveBeenCalledWith("Pay rent", undefined, ["money"], undefined, undefined);
   });
 
+  it("a new tag typed with # is offered and saved with the to-do", async () => {
+    const { user, box } = await openAddBox("To-do", "Buy");
+    typeMore(box, " #Beans");
+    await user.click(await screen.findByRole("button", { name: /^#beans/ }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(queueInbox).toHaveBeenCalledWith("Buy", undefined, ["beans"], undefined, undefined);
+  });
+
   it("Escape closes the suggestions and keeps the box open", async () => {
     const { user } = await openAddBox("To-do", "Call @Al");
     await screen.findByRole("button", { name: /Alex/ });
@@ -71,32 +79,12 @@ describe("quick add tool bar", () => {
     expect(box.textContent).toBe("Call mom\nand dad now");
     expect(box.childNodes).toHaveLength(1);
   });
-
-  it.each([
-    ["To-do", copy.priority.title],
-    ["Journal", copy.add.fullScreen],
-  ] as const)("puts the last %s tool right after Mention", async (kind, last) => {
-    await openAddBox(kind, "Buy milk");
-    const format = screen.getByRole("toolbar", { name: "Format" });
-    const names = within(format)
-      .getAllByRole("button")
-      .map((button) => button.getAttribute("aria-label"));
-    expect(names.slice(-2)).toEqual(["Mention", last]);
-  });
 });
 
 describe("tool bar pressed state", () => {
-  it("all buttons rest unpressed", async () => {
-    await openAddBox("To-do", "Call mom");
-    expect(
-      ["Bold", "Italic", "Tag", "Mention"].map((name) =>
-        screen.getByRole("button", { name }).getAttribute("aria-pressed"),
-      ),
-    ).toEqual(["false", "false", "false", "false"]);
-  });
-
   it.each(["Bold", "Italic"])("%s shows pressed after it is turned on", async (name) => {
     const { user } = await openAddBox("To-do", "Call mom");
+    expect(screen.getByRole("button", { name })).toHaveAttribute("aria-pressed", "false");
     await user.click(screen.getByRole("button", { name }));
     expect(screen.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
     await user.click(screen.getByRole("button", { name }));

@@ -6,11 +6,6 @@ import { Calendar as DayPicker } from "@/components/calendar/calendar.tsx";
 afterEach(cleanup);
 
 describe("Calendar", () => {
-  it("turns past days off", () => {
-    render(<DayPicker min="2026-11-05" today="2026-11-05" onPick={() => {}} />);
-    expect(screen.getByRole("button", { name: /Wednesday, November 4, 2026/ })).toBeDisabled();
-  });
-
   it("turns off the way back to a month before the first day", () => {
     render(<DayPicker min="2026-11-05" today="2026-11-05" onPick={() => {}} />);
     expect(screen.getByRole("button", { name: /previous month/i })).toBeDisabled();

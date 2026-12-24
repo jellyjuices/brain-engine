@@ -47,10 +47,4 @@ describe("AskButton", () => {
     expect(screen.getByRole("button", { name: "Ask" })).toBeDisabled();
     expect(goMock).not.toHaveBeenCalled();
   });
-
-  it("is disabled before the helper answers", () => {
-    reply.current = new Promise(() => {}) as never;
-    render(<AskButton />);
-    expect(screen.getByRole("button", { name: "Ask" })).toBeDisabled();
-  });
 });

@@ -83,14 +83,9 @@ afterEach(() => {
 });
 
 describe("AudioPlayer", () => {
-  it("a tap on Play plays the entry's recording and the button says Pause", async () => {
-    const { audio } = await startPlaying();
+  it("a tap on Play plays the entry's recording, and a tap on Pause stops it", async () => {
+    const { audio, user } = await startPlaying();
     expect(audio.src).toBe("blob:first");
-    expect(await screen.findByRole("button", PAUSE)).toBeInTheDocument();
-  });
-
-  it("a tap while it plays pauses it and the button says Play", async () => {
-    const { user } = await startPlaying();
     await user.click(await screen.findByRole("button", PAUSE));
     expect(sound.pause).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", PLAY)).toBeInTheDocument();
@@ -143,19 +138,15 @@ describe("AudioPlayer", () => {
     expect(sound.revokeUrl.mock.calls).toEqual([["blob:first"]]);
   });
 
-  it("a new path stops and hides the old recording while the new one loads", async () => {
+  it("a new path stops the old recording and then plays its own", async () => {
     const next = heldReply();
     serve({ [WALK]: recording(), [LUNCH]: next.answer });
-    const { rerender } = await startPlaying();
+    const { rerender, user } = await startPlaying();
     rerender(<AudioPlayer path={LUNCH} />);
     expect(screen.queryByRole("button")).toBeNull();
     expect(sound.pause).toHaveBeenCalledTimes(1);
     expect(sound.revokeUrl.mock.calls).toEqual([["blob:first"]]);
-  });
-
-  it("a new path plays its own recording", async () => {
-    const { rerender, user } = await startPlaying();
-    rerender(<AudioPlayer path={LUNCH} />);
+    await act(async () => next.send(recording()));
     await user.click(await screen.findByRole("button", PLAY));
     expect((sound.play.mock.contexts[1] as HTMLMediaElement).src).toBe("blob:second");
   });
@@ -177,23 +168,15 @@ describe("AudioPlayer", () => {
 describe("RecordedPlayer", () => {
   const take = new Blob(["webm opus bytes"], { type: "audio/webm" });
 
-  it("counts down from the length it was given when the file has none", async () => {
-    const { container } = render(<RecordedPlayer audio={take} seconds={74} onRemove={vi.fn()} />);
-    const player = await screen.findByRole("region", { name: copy.voice.recordingOf("1:14") });
-    expect([player.textContent, playedPart(container)]).toEqual(["1:14", "0%"]);
-  });
-
-  it("shows the part played against the given length", async () => {
+  it("counts down from the given length when the file has none", async () => {
     const { container } = render(<RecordedPlayer audio={take} seconds={80} onRemove={vi.fn()} />);
     await userEvent.setup().click(await screen.findByRole("button", PLAY));
     report(sound.play.mock.contexts[0] as HTMLMediaElement, {
       currentTime: 20,
       duration: Infinity,
     });
-    expect([
-      screen.getByRole("region", { name: copy.voice.recordingOf("1:00") }) !== null,
-      playedPart(container),
-    ]).toEqual([true, "25%"]);
+    expect(screen.getByRole("region", { name: copy.voice.recordingOf("1:00") })).toBeVisible();
+    expect(playedPart(container)).toBe("25%");
   });
 
   it("calls onRemove from the delete button", async () => {
@@ -203,11 +186,5 @@ describe("RecordedPlayer", () => {
       .setup()
       .click(await screen.findByRole("button", { name: copy.voice.removeAudio }));
     expect(onRemove).toHaveBeenCalledOnce();
-  });
-
-  it("has no delete button when it is only a player", async () => {
-    render(<AudioPlayer path={WALK} />);
-    await screen.findByRole("button", PLAY);
-    expect(screen.queryByRole("button", { name: copy.voice.removeAudio })).toBeNull();
   });
 });

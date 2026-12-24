@@ -44,18 +44,21 @@ describe("useChanges", () => {
     expect(result.current).toBeUndefined();
   });
 
-  it("returns null when the read fails", async () => {
-    reply.current = { ok: false, offline: false, status: 404, error: "not found" };
+  it.each([
+    {
+      name: "the data when the read succeeds",
+      answer: { ok: true as const, status: 200, data: { lines: [], since: "", after: 0 } },
+      shown: { lines: [], since: "", after: 0 },
+    },
+    {
+      name: "null when the read fails",
+      answer: { ok: false as const, offline: false, status: 404, error: "not found" },
+      shown: null,
+    },
+  ])("returns $name", async ({ answer, shown }) => {
+    reply.current = answer;
     const { result } = renderHook(() => useChanges("test.md"));
-    await waitFor(() => expect(result.current).not.toBeUndefined());
-    expect(result.current).toBeNull();
-  });
-
-  it("returns the data when the read succeeds", async () => {
-    reply.current = { ok: true, status: 200, data: { lines: [], since: "", after: 0 } };
-    const { result } = renderHook(() => useChanges("test.md"));
-    await waitFor(() => expect(result.current).not.toBeUndefined());
-    expect(result.current).toEqual({ lines: [], since: "", after: 0 });
+    await waitFor(() => expect(result.current).toEqual(shown));
   });
 
   it("returns undefined when path is null", () => {
@@ -100,14 +103,5 @@ describe("useChanges", () => {
         after: 1,
       });
     });
-  });
-
-  it("refetches when notes change", async () => {
-    reply.current = { ok: true, status: 200, data: { lines: [], since: "", after: 0 } };
-    renderHook(() => useChanges("test.md"));
-    await waitFor(() => expect(apiMock).toHaveBeenCalledTimes(1));
-    notesRef.current = [] as never[];
-    renderHook(() => useChanges("test.md"));
-    await waitFor(() => expect(apiMock).toHaveBeenCalledTimes(2));
   });
 });

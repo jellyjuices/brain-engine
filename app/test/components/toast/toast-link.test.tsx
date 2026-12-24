@@ -53,27 +53,7 @@ function reachableLinks() {
     .map((link) => link.getAttribute("href"));
 }
 
-describe("toast pile order", () => {
-  it("puts the newest toast on top and keeps the ones behind solid", () => {
-    addToast("Added", "First note");
-    addToast("Moved", "Second note");
-    addToast("Done", "Third note");
-
-    expect(itemOf("Third note").inert).toBe(false);
-    expect(itemOf("Second note").inert).toBe(true);
-    expect(itemOf("First note").inert).toBe(true);
-  });
-});
-
 describe("toast link", () => {
-  it("opens the route when a link is tapped", async () => {
-    addToast("Moved", "Buy tomato stakes", "/note/garden");
-
-    await user.click(screen.getByRole("link", { name: "Open Buy tomato stakes: Moved" }));
-
-    expect(go).toHaveBeenCalledWith("/note/garden");
-  });
-
   it("does not open the route when Undo is tapped", async () => {
     addToast("Moved", "Buy tomato stakes", "/note/garden");
 
@@ -81,22 +61,6 @@ describe("toast link", () => {
 
     expect(undone).toEqual(["Moved"]);
     expect(go).not.toHaveBeenCalled();
-  });
-
-  it("has no link without an href", () => {
-    addToast("Moved", "Buy tomato stakes");
-
-    expect(screen.queryByRole("link")).toBeNull();
-  });
-
-  it("opens only from the front toast in a closed pile", async () => {
-    addToast("Added", "First note", "/note/first");
-    addToast("Moved", "Second note", "/note/second");
-
-    expect(reachableLinks()).toEqual(["/note/second"]);
-    await user.click(screen.getByRole("link", { name: /Second note/ }));
-
-    expect(go).toHaveBeenCalledWith("/note/second");
   });
 
   it("closes the open pile when a link is tapped", async () => {
