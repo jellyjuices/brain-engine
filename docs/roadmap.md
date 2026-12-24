@@ -14,7 +14,7 @@ Updated 2026-12-24. The map of what is left to build. Each track has one file in
 | [I: Resources](roadmap/resources.md)         | A file or a pasted text becomes a resource, split like a journal into to-dos and notes, checked in Inbox                        | I7b                     | I7b: all parts but the test waits are on `main`                                 |
 | [X: Outside sources](roadmap/outside.md)     | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X12                     | Waits on P                                                                      |
 | [U: Screens](roadmap/screens.md)             | Each tab does what its intent says                                                                                              | U1 to U3, U5, U7        | U7 waits on I. U2 waits on A                                                    |
-| [R: Remote work](roadmap/remote.md)          | Intake and long jobs from any device, no Claude                                                                                 | R1, R3c, R4, R5, R6     | R3c is with a builder, on jelly. R4 comes after it. R1 waits on G               |
+| [R: Remote work](roadmap/remote.md)          | Intake and long jobs from any device, no Claude                                                                                 | R1, R4 to R7            | R7 is ready. R4 waits on B, R1 on G                                             |
 | [N: Intake tracks](roadmap/intake-tracks.md) | The first intake starts with work or with the owner, then hands off to the other                                                | N6b, N8                 | N6b, N8 wait on A                                                               |
 | [L: Looks](roadmap/looks.md)                 | Each brain can look like its owner's own, with no redesign: a one-time desktop setup helper picks the look, Settings changes it | L6 to L10b              | L6 and L10a wait on J                                                           |
 | [M: MCP door](roadmap/door.md)               | The owner's own AI app reaches the brain from anywhere, and only the owner gets in                                              | M4, M5                  | M4 waits on K                                                                   |
@@ -25,15 +25,16 @@ Updated 2026-12-24. The map of what is left to build. Each track has one file in
 ## Next, in order
 
 1. 0.160.0 is on `main` (2026-12-24). The home server runs it, and the real brain's settings are in `.brain/settings.json`. The app on the owner's devices gets it after a deploy.
-2. The mocks for Y3, U2, W5, W8, W11, W12, N6b, N8 and P28 are on `staging` and wait on A. R3c, which connects the home helper to jelly, is with a Claude builder.
-3. P29 (events on Today) in the next batch. H (Workers VPC check) unblocks W1.
-4. After that: X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I. R1 after G. R4 after R3c. Y5 after the Y3 mock and Y4. Then V2.
+2. The mocks for Y3, U2, W5, W8, W11, W12, N6b, N8 and P28 are on `staging` and wait on A. The home helper's hookup to jelly (R3c) is on `staging` too. It waits for the owner's yes to merge into `main`, then B.
+3. P29 (events on Today) and R7 in the next batch. H (Workers VPC check) unblocks W1.
+4. After that: X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I. R1 after G. R4 after B. Y5 after the Y3 mock and Y4. Then V2.
 
 ## For the owner
 
 | #   | Task or choice                                                                                                                                                                                                                                                        | Unblocks                               |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | A   | Check the mocks in Storybook, group Mocks: Plugins (A1), Brain tab (B1), Settings page (C1), Pairing (D1), Devices (F1), Use it on your phone (G1), Who runs your intake (H1), Intake track (J1), Growth (K1), Layout choices (M1 to R1). Pick N1 or N2, and Q1 or Q2 | Y3, U2, W5, W8, W11, W12, N6b, N8, P28 |
+| B   | After the merge into `main`: make a jelly token, run `ops/setup.sh --helper`, then ask a question in Find                                                                                                                                                             | R4                                     |
 | C   | Old tags (frontmatter `tags:`): read them as tags, or rewrite them once with `brain migrate`                                                                                                                                                                          | T4                                     |
 | D   | Say where a note can go when it moves                                                                                                                                                                                                                                 | P22                                    |
 | F   | Run the hit-rate check on the real brain                                                                                                                                                                                                                              | S5                                     |

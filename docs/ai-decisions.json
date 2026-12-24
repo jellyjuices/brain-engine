@@ -2288,6 +2288,50 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/roadmap.md", "docs/roadmap/query.md", "docs/roadmap/remote.md"]
+    },
+    {
+      "id": 194,
+      "date": "2026-12-24",
+      "by": "Claude Opus 5.6, builder",
+      "area": "remote",
+      "decision": "Each job kind can have its own model: BRAIN_HELPER_MODEL_<KIND> in the config, with one address and one token for all. A job with no line uses BRAIN_HELPER_MODEL.",
+      "why": "A config of today works unchanged, and an owner with two models can use the small one for quick jobs.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/helper/config.ts", "ops/config/env.example"]
+    },
+    {
+      "id": 195,
+      "date": "2026-12-24",
+      "by": "Claude Opus 5.6, builder",
+      "area": "remote",
+      "decision": "The helper fails a job at once on a bad token or an unknown model name. When the model server is busy or not loaded, the job waits and tries again.",
+      "why": "The first two need the owner. The others pass on their own.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/helper/runner.ts"]
+    },
+    {
+      "id": 196,
+      "date": "2026-12-24",
+      "by": "Claude Opus 5.6, builder",
+      "area": "remote",
+      "decision": "Each helper prompt shows an example answer in place of the raw schema.",
+      "why": "The live local model copied the schema back as its answer.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/helper/shape.ts"]
+    },
+    {
+      "id": 197,
+      "date": "2026-12-24",
+      "by": "Claude Opus 5.6, builder",
+      "area": "remote",
+      "decision": "setup.sh --helper turns the home helper on, changes it or turns it off. Off removes only the address and keeps the model name and token.",
+      "why": "The owner can turn it on again with no new token.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["ops/scripts/setup-helper.sh"]
     }
   ]
 }
