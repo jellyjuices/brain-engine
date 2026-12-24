@@ -1,0 +1,9 @@
+.later {
+  margin-inline-start: var(--space-lg);
+  border-inline-start: 0.125rem solid var(--border-primary);
+}
+
+.intro {
+  font-size: var(--font-size-body-lg);
+  line-height: var(--font-leading-normal);
+}

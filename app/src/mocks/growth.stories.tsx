@@ -1,0 +1,24 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { GROWTH_WORDS, LENSES, UNCHANGED_LENSES } from "./growth-data.ts";
+import { GrowthPages } from "./growth-pages.tsx";
+import { MockFrame } from "./intake-track-frame.tsx";
+
+const meta = {
+  title: "Mocks/Growth",
+  parameters: { layout: "fullscreen" },
+  globals: { viewport: { value: "phone", isRotated: false } },
+} satisfies Meta;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const K1ThenAndNow: Story = {
+  render: () => (
+    <MockFrame
+      title={GROWTH_WORDS.title}
+      scenarioLabel={GROWTH_WORDS.scenario}
+      scenarios={GROWTH_WORDS.scenarios}
+    >
+      {(scenario) => <GrowthPages lenses={scenario === "none" ? UNCHANGED_LENSES : LENSES} />}
+    </MockFrame>
+  ),
+};
