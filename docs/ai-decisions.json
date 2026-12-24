@@ -2266,6 +2266,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/intent/to-dos.md", "docs/roadmap/polish.md"]
+    },
+    {
+      "id": 192,
+      "date": "2026-12-24",
+      "by": "Owner, written down by Claude, lead",
+      "area": "process",
+      "decision": "The owner approved the merge of staging into main as 0.160.0, then the settings move in the real brain and a restart of the brain server.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md"]
     }
   ]
 }

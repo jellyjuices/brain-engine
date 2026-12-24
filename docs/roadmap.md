@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-12-23. The map of what is left to build. Each track has one file in [roadmap/](roadmap/) with its "Done when" checks and its steps. Open a track file only when you work on that track. The intent for every part is in [intent/](intent/README.md). When the roadmap and the intent disagree, the intent wins.
+Updated 2026-12-24. The map of what is left to build. Each track has one file in [roadmap/](roadmap/) with its "Done when" checks and its steps. Open a track file only when you work on that track. The intent for every part is in [intent/](intent/README.md). When the roadmap and the intent disagree, the intent wins.
 
 ## Tracks
 
@@ -25,7 +25,7 @@ Updated 2026-12-23. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. `staging` holds this cycle (P5, P23, P25 to P27, E16, E19, E23 to E30, N11, UP8, UP9, Y6). The owner saw the P5 pictures and gave 5 changes (2026-12-23). They are built: "Attach", "Reorder", the help sentence under the title, the amber alert banner, and a red clock for overdue. It waits for the owner's yes to merge into `main`.
+1. `staging` holds this cycle (P5, P23, P25 to P27, E16, E19, E23 to E30, N11, UP8, UP9, Y6). The owner saw the P5 pictures and gave 5 changes (2026-12-23). They are built: "Attach", "Reorder", the help sentence under the title, the amber alert banner, and a red clock for overdue. The owner said yes to the merge into `main` as 0.160.0 (2026-12-24), then the settings move in the real brain and a restart of the brain server.
 2. P29 (events on Today) in the next batch. The P28, Y3, U2, N6b and N8 mocks, with `design-mock`. H (Workers VPC check) unblocks W1.
 3. After that: X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I. R1 after G. R4 after A. Y5 after the Y3 mock and Y4. Then V2.
 
