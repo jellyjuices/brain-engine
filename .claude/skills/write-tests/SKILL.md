@@ -5,7 +5,18 @@ description: Writes or fixes tests in brain-engine the way this repo does them (
 
 # Write tests
 
-A test earns its place only if it fails when the product breaks. Read the reference for the package you touch, only that one:
+A test earns its place only if it fails when the product breaks, and no cheaper test fails for the same break. Fewer, stronger tests win. Coverage is not a goal (the owner said so, 2026-12-24).
+
+## First: is a test needed?
+
+Say the break in one sentence: "If <this> breaks, <the user> sees <that>". Write no test when you cannot say it, when TypeScript, lint or another test already fails for it, or when it is about looks, static text, a constant, a pass-through, a story or a library.
+
+- One step adds 0 to 3 tests. A table counts as one.
+- Test each rule at one level, the cheapest: pure function, then part, then screen or command. The screen test does not repeat the edge cases of the function.
+- A slow screen test may follow one user journey with more than one action. One full render for each small assert costs too much.
+- Always keep a test for data loss, the write queue, undo, the vault, sign-in, privacy, dates and each bug that happened.
+
+Read the reference for the package you touch, only that one:
 
 - `engine/` (the `brain` code and its `test/`): [references/node-test.md](references/node-test.md). In this skill, `test/`, `src/` and `shared/` with no folder in front mean the ones inside `engine/`
 - `app` (Vitest, React): [references/vitest-react.md](references/vitest-react.md)
@@ -24,7 +35,7 @@ A test earns its place only if it fails when the product breaks. Read the refere
 
 ## When you fix old tests
 
-- Never delete a test and never weaken an assertion. A split test keeps every assertion it had.
+- Delete a test that another test makes needless, that checks a mock, or that cannot fail. Name the test that stays in the commit message. Never weaken an assertion to make a test pass.
 - Change tests, helpers and fixtures only. If a test needs a hook the code does not have, first try the edge (WebCrypto, the clock, fetch). Change product code last, and say so.
 - A failure that shows up only after you made tests faster is often a leak between tests. Find the leak. Do not add a wait.
 - One commit per criterion, staged by path.
@@ -51,7 +62,7 @@ A test earns its place only if it fails when the product breaks. Read the refere
 - **Fix the clock.** Pass a fixed date (`NOW = "2026-11-05"`) into code that takes one. No `Date.now()`, `Math.random` or `crypto.randomUUID` driving a result.
 - **Tests stand alone.** No order, no shared mutable state. Reset in `beforeEach` or `afterEach`. Remove temp folders you made.
 - **No logic in a test.** No `for`, `if`, `try`, `forEach`. Same steps with different input become `it.each` (Vitest) or a table plus `for ... of` that creates one `test()` per row (node:test).
-- **Cover the edge and the failure.** Empty input, wrong token, offline, bad date, missing file. A file with only happy paths is not done.
+- **Cover the failure that really happens.** Wrong token, offline, bad date, missing file. Test it one time, on the cheapest level.
 - **Keep it fast.** One test under 1 s. Lower costly work (for example PBKDF2 `iterations`) in the test instead of paying it.
 - **Real data shapes.** A real-looking note title, ISO date (`2026-11-05`), UUID. Never `"foo"` or `id: 123`.
 
@@ -77,7 +88,7 @@ One JSON file holds the cases, so no test file copies them.
 | `expect(x).toBe(true)` or `ok(a === b)` | Compare the value itself. Patterns: "Assert the value" in each reference |
 | `try/finally` and `if` inside a test (`pull.test.ts`, `mcp-parity.test.ts`) | Move setup and cleanup to `t.after`, `beforeEach` or a helper like `withApi()` |
 | `querySelector` or test id when a role or text exists (`markdown.test.tsx`) | `getByRole`, `getByLabelText`, `getByText` |
-| Many assertions behind one `it("... and ...")` | Split into one test per behaviour |
+| Many unrelated assertions behind one `it("... and ...")` | Split a fast test. Keep a slow screen test as one journey |
 | Files with only happy paths (`card`, `file`, `mentions`, `relations`, `review`, `service`) | Add the bad input and the failure case |
 
 ## Before you finish
@@ -85,7 +96,7 @@ One JSON file holds the cases, so no test file copies them.
 - [ ] Name says scenario and result. One action per test.
 - [ ] Temp folder, made-up text, no home paths, no real model, no network.
 - [ ] No sleeps, no real clock, no `for`/`if`/`try`.
-- [ ] Edge and failure case covered.
+- [ ] No other test fails for the same break. The needless old test is gone.
 - [ ] Broke the code once and the test failed.
 - [ ] Ran the package tests three times if the test has timing or async work.
 - [ ] Changed tests, typecheck and lint pass. A failure in a file you did not touch is another agent's work: say so in one line.
