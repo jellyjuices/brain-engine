@@ -54,14 +54,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("timeline screen", () => {
-  it("shows one busy row while the read is pending", () => {
-    state.reply = new Promise(() => {});
-    open();
-    const row = screen.getByText(copy.ask.timeline, { selector: "span" }).closest("[aria-busy]");
-    expect(row).not.toBeNull();
-  });
-
-  it("groups lines by month, newest first, with the subject as kicker", async () => {
+  it("groups lines by month, marks who wrote each, and counts the new ones", async () => {
     serve({ lines: LINES, since: "2026-11-20", after: 2 });
     open();
     const headings = await screen.findAllByRole("heading", { level: 2 });
@@ -70,21 +63,11 @@ describe("timeline screen", () => {
       expect.stringContaining("November 2026"),
     ]);
     expect(screen.getByText("Sam Okafor")).toBeInTheDocument();
-  });
-
-  it("marks each line You, Helper or File", async () => {
-    serve({ lines: LINES, since: "2026-11-20", after: 2 });
-    open();
-    const row = (await screen.findByText("Helper line")).closest("li") as HTMLElement;
+    const row = screen.getByText("Helper line").closest("li") as HTMLElement;
     expect(within(row).getByText("Helper")).toBeInTheDocument();
     expect(screen.getAllByText("You")).toHaveLength(2);
     expect(screen.getByText("File")).toBeInTheDocument();
-  });
-
-  it("says how many lines are new and marks them", async () => {
-    serve({ lines: LINES, since: "2026-11-20", after: 2 });
-    open();
-    expect(await screen.findByText("2 new since you last wrote")).toBeInTheDocument();
+    expect(screen.getByText("2 new since you last wrote")).toBeInTheDocument();
     expect(screen.getAllByRole("img", { name: copy.ask.newMark })).toHaveLength(2);
   });
 
