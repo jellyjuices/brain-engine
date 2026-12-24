@@ -7,9 +7,10 @@ Goal: the owner starts a resource ask or an intake on a small screen, away from 
 - The owner-facing name is **home helper**: a helper that runs on your home server. The app already says "It waits for a helper", so the word is known.
 - It is optional, like the calendar feed. The engine is for anyone. Nobody needs a model to use the brain.
 - Two lines in `<brain>/.config/env` turn it on: `BRAIN_HELPER_URL=http://127.0.0.1:8080` and `BRAIN_HELPER_MODEL=<model name>`. Both must be set, or it stays off. A third line, `BRAIN_HELPER_TOKEN`, is for a model server that needs a bearer token.
-- `ops/setup.sh` asks once: "Turn on the home helper?" A yes asks for the address, the model name and a token, then writes the lines. A no writes nothing. The owner can also add or delete the lines by hand.
+- A job can have its own model: `BRAIN_HELPER_MODEL_<KIND>`, with the kind in capitals (`SPLIT`, `ENRICH`, `QUESTIONS`, `INTAKE_SUMMARY`, `PULL`, `ASK_ANSWER`). An unset or empty line falls back to `BRAIN_HELPER_MODEL`. The address and token are the same for every model. The model name on a line (`· by`) is the one that did the job.
+- `ops/setup.sh` asks "Turn on the home helper?" A yes asks for the address, the model name and a token, then writes the lines. A no writes nothing. When the helper is set, it shows the address and model and asks "Change it?": Enter keeps each value, `-` removes the token, and `off` takes away the address only. It never prints the token, and it refuses an address that is not loopback. `ops/setup.sh --helper` runs only this step. The owner can also change the lines by hand.
 - The server reads the lines on each job, as it reads the agent token. A change works with no restart.
-- No model name, no URL and no model server brand live in code. Any server that speaks the OpenAI chat format works. [local-models.md](local-models.md) is one example setup: `qwen3.6:35b-mlx` on a home server with 32 GB of memory and Apple silicon.
+- No model name, no URL and no model server brand live in code. Any server that speaks the OpenAI chat format works. [local-models.md](local-models.md) is one example setup, on a home server with 32 GB of memory and Apple silicon.
 - `docs/phone-setup.md` gets a "Home helper (optional)" section, shaped like "Calendar feed (optional)".
 - The URL must be loopback (`127.0.0.1`, `localhost`, `::1`). Any other host keeps the helper off and `brain check` says why. Reason: notes never leave the home server.
 
@@ -70,14 +71,14 @@ Prompt shape: a system part with the role, the rules (never invent a fact, never
 ## The model runner
 
 - One module, `engine/src/helper/runner.ts`, with one call: `ask({ kind, system, user, schema, maxTokens, temperature })`. It returns checked JSON or throws a `HelperError` with an owner-words reason.
-- `helperConfig()` reads the two config lines each call and returns `null` when the helper is off.
+- `helperConfig(kind)` reads the config lines each call, picks the model for that kind, and returns `null` when the helper is off.
 - It speaks only the OpenAI chat format: `POST <url>/v1/chat/completions` with `model`, `messages`, `max_tokens`, `temperature`, `stream: false`, `reasoning_effort: "none"` and `response_format: { type: "json_schema" }`. It sends no field of one brand.
-- The raw schema goes only in `response_format`, never in the prompt. A model with no grammar copies a raw schema back as its answer: on 2026-12-10 that made 0 of 7 hand tests valid. A kind's system text ends with an example of the answer shape from `shapeRule()` in `engine/src/helper/shape.ts`: the required keys, "..." for text, and a rule to always write every top key. The intake summary uses it (21 of 21 hand tests valid). The other kinds still end with the raw schema until each has its own hand test.
-- A server that answers 400 to `response_format` gets the same request with no `response_format`, and later asks to that server leave it out.
+- The raw schema goes only in `response_format`, never in the prompt. A model with no grammar copies a raw schema back as its answer: on 2026-12-10 that made 0 of 7 hand tests valid. A kind's system text ends with an example of the answer shape from `shapeRule()` in `engine/src/helper/shape.ts`: the required keys, "..." for text, and a rule to always write every top key. Every kind uses it. Hand tests: the intake summary 21 of 21 valid, and on 2026-12-24 split, enrich, questions, pull and the Ask answer 3 of 3 each on the first reply. A length limit in a schema is also a rule in words, because the example cannot show it.
+- A server that answers 400 to `response_format` gets the same request with no `response_format`. When that works, later asks to that server and model leave it out.
 - The model server owns loading and unloading. The brain never asks it to unload.
-- Warm-up: `warm()` sends a chat of one token on the same path. It returns at once and the load runs in the background.
+- Warm-up: `warm()` sends a job of one token on the same path, with the `intake_summary` model and `response_format`. It returns at once and the load runs in the background. Reason for the format: a server may treat a chat without one as a normal chat, ignore the token cap and write a full answer.
 - Timeouts: warm 90 s (a cold start took 12 s to load and 23 s to read the first prompt), each job call 180 s. An `intake_summary` call has the same cap: with the full subject list in the prompt, a 30 s cap failed 9 of 12 calls on 2026-12-10. A refused connection fails at once with "The helper is not running on your home server."
-- Helper down during a background job: the job goes back to waiting, with no try counted. An answer of 429 or 503 from the model server counts as down, because the server is loading or busy. A 500, 502 or 504 fails the job in the open: a 502 can hide an error that never fixes itself, and a silent retry then never ends. The worker tries again each 60 s until the model server answers.
+- Helper down during a background job: the job goes back to waiting, with no try counted. An answer of 429 or 503 from the model server waits the same way, with "The helper is busy, or its model is not loaded." A 401 fails the job with "The helper needs a valid token. Run setup again on your home server." An error with the code `model_not_found` fails it with "The helper does not know the model name. Run setup again on your home server." A 500, 502 or 504 fails the job in the open: a 502 can hide an error that never fixes itself, and a silent retry then never ends. The worker tries again each 60 s until the model server answers.
 - JSON check (a model can print blank space until the cap): always send `max_tokens`. A `json` code fence around the answer is taken off. Reject a reply that ends on `length`, does not parse, or fails the kind's guard. Retry once. A second bad reply fails the job with "The helper's answer could not be read." Each kind has a small type guard. No new package.
 
 ## Routes
@@ -152,7 +153,8 @@ The app drives the intake. The server holds the rules. Steps are the [intake-mcp
 - [ ] Two lines in `<brain>/.config/env` turn the helper on with no restart. Deleting one turns it off.
 - [ ] No model tag or helper URL appears in engine or app code (`grep` finds none).
 - [ ] A helper URL that is not loopback keeps the helper off, and `brain check` says why.
-- [ ] `setup.sh` asks about the home helper once and writes the lines only on a yes.
+- [ ] `setup.sh` asks about the home helper and writes the lines only on a yes. It can change a helper that is set, and it never prints the token.
+- [ ] A job with its own model line uses that model. A job with none uses the main model.
 - [ ] Adding a resource with "split", or saving a journal entry, makes a job. Its plan waits on the job and nothing is written. Only the parts the owner keeps are filed, each with `· by <model>`, and one undo takes them all back with the ask (or the journal's `sorted`).
 - [ ] With the helper on, each intake answer the owner saves makes one `intake_summary` job. Its row shows in Inbox, and only kept items are filed. With the helper off, no new answer shows in Inbox, and a ready one stays.
 - [ ] One tap queues a job for every saved answer that has none, and never twice.

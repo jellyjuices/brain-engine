@@ -35,7 +35,7 @@ Setup checks these tools and prints the command to get a missing one. Run `ops/s
 | git                 | Everything                        | Required                                            | `xcode-select --install`                                        |
 | Node 22.18 or later | The engine and the app            | Required                                            | `brew install node`                                             |
 | Homebrew            | The `brew` commands in this table | Optional                                            | [brew.sh](https://brew.sh)                                      |
-| Ollama              | The home helper (a local model)   | Optional                                            | `brew install ollama`, then `ollama pull qwen3.6:35b-mlx`       |
+| A model server      | The home helper (a local model)   | Optional                                            | See "Home helper" in [phone-setup.md](docs/phone-setup.md)      |
 | whisper.cpp         | Voice                             | Optional                                            | Setup runs `brew install whisper-cpp` when you say yes to voice |
 | SwiftBar            | To-dos in the menu bar            | Optional                                            | `brew install --cask swiftbar`, then run setup again            |
 | cloudflared         | The app on your devices           | Only for [docs/phone-setup.md](docs/phone-setup.md) | `brew install cloudflared`                                      |

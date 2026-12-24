@@ -3,10 +3,11 @@ set -euo pipefail
 
 usage() {
   cat <<'TXT'
-Use: setup.sh [--update] [--brain PATH] [--no-jobs] [--no-install] [--no-keys] [--force-agent-files] [--dry-run]
+Use: setup.sh [--update] [--helper] [--brain PATH] [--no-jobs] [--no-install] [--no-keys] [--force-agent-files] [--dry-run]
 
   --update              after you pull a new engine version: install packages, replace the agent files, restart the
                         jobs. It asks nothing and keeps your keys and settings. It needs a brain that is set up
+  --helper              only turn on, change or turn off the home helper. It touches nothing else
   --brain PATH         the brain folder (default: BRAIN_HOME, then the one in your config, then ~/brain)
   --no-jobs             skip the launchd jobs and the SwiftBar plugin
   --no-install          skip npm install and the app build
@@ -19,7 +20,7 @@ Node, the engine and the brain are. When BRAIN_CONFIG is set, everything goes th
 TXT
 }
 
-DRY=0 JOBS=1 INSTALL=1 KEYS=1 FORCE_AGENT=0 UPDATE=0 BRAIN_ARG=""
+DRY=0 JOBS=1 INSTALL=1 KEYS=1 FORCE_AGENT=0 UPDATE=0 HELPER=0 BRAIN_ARG=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --brain) BRAIN_ARG="${2:?--brain needs a path}"; shift 2 ;;
@@ -28,6 +29,7 @@ while [ $# -gt 0 ]; do
     --no-keys) KEYS=0; shift ;;
     --force-agent-files) FORCE_AGENT=1; shift ;;
     --update) UPDATE=1; FORCE_AGENT=1; shift ;;
+    --helper) HELPER=1; shift ;;
     --dry-run) DRY=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) usage; exit 1 ;;
@@ -73,7 +75,7 @@ else
   BRAIN_HOME="$(expand_home "$answer")"
 fi
 case "$BRAIN_HOME" in "${RELEASE_BASE:-$ENGINE}"|"${RELEASE_BASE:-$ENGINE}"/*) stop "The brain folder cannot be inside the engine." ;; esac
-if [ "$UPDATE" = 1 ] && [ ! -f "$BRAIN_HOME/AGENTS.md" ]; then stop "No brain is set up at $BRAIN_HOME yet. Run ops/setup.sh first."; fi
+if [ "$UPDATE$HELPER" != 00 ] && [ ! -f "$BRAIN_HOME/AGENTS.md" ]; then stop "No brain is set up at $BRAIN_HOME yet. Run ops/setup.sh first."; fi
 if [ -n "${BRAIN_CONFIG:-}" ]; then
   CONFIG="$BRAIN_CONFIG"
 elif [ ! -d "$BRAIN_HOME/.config" ] && [ -n "$(ls -A "$POINTER" 2>/dev/null | grep -v -x env || true)" ]; then
@@ -194,28 +196,6 @@ write_updates_from() {
   if [ "$DRY" = 1 ]; then would "save where releases come from in $CONFIG/env"; return; fi
   [ ! -s "$CONFIG/env" ] || [ -z "$(tail -c 1 "$CONFIG/env")" ] || printf '\n' >> "$CONFIG/env"
   printf 'BRAIN_UPDATES_FROM=%q\n' "$repo" >> "$CONFIG/env"
-}
-
-ask_helper() {
-  if [ -n "$(config_value BRAIN_HELPER_URL)" ] && [ -n "$(config_value BRAIN_HELPER_MODEL)" ]; then ok "Home helper is already set"; return; fi
-  if [ "$DRY" = 1 ]; then would "ask about the home helper"; return; fi
-  [ -t 0 ] || return 0
-  local answer url model token kept
-  say "The home helper is optional. It works with any local model server on this home server that speaks the OpenAI chat format."
-  read -r -p "Turn on the home helper? [y/N] " answer || return 0
-  case "$answer" in y|Y|yes|YES) ;; *) return 0 ;; esac
-  read -r -p "Address of your model server (for example http://127.0.0.1:8080): " url || url=""
-  read -r -p "Model name, as your model server knows it: " model || model=""
-  if [ -z "$url" ] || [ -z "$model" ]; then say "The home helper stays off. It needs an address and a model name."; return 0; fi
-  read -r -s -p "Token, only if your model server needs one (Enter for none): " token || token=""
-  printf '\n'
-  kept="$(grep -v -E '^(BRAIN_HELPER_URL|BRAIN_HELPER_MODEL|BRAIN_HELPER_TOKEN)=' "$CONFIG/env" || true)"
-  {
-    [ -z "$kept" ] || printf '%s\n' "$kept"
-    printf 'BRAIN_HELPER_URL=%q\nBRAIN_HELPER_MODEL=%q\n' "$url" "$model"
-    [ -z "$token" ] || printf 'BRAIN_HELPER_TOKEN=%q\n' "$token"
-  } > "$CONFIG/env"
-  ok "Home helper is on. Start your model server before you use it."
 }
 
 send_hex_test() {
@@ -369,6 +349,8 @@ first_run() {
   [ "$UPDATE" = 0 ] || return 0
   BRAIN_HOME="$BRAIN_HOME" "$NODE_BIN" --disable-warning=ExperimentalWarning "$ENGINE/engine/bin/brain.ts" check || true
 }
+. "$ENGINE/ops/scripts/setup-helper.sh"
+if [ "$HELPER" = 1 ]; then ask_helper; exit 0; fi
 use_current
 check_tools
 check_node
