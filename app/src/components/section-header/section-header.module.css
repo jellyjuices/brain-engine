@@ -39,4 +39,5 @@
 .actionBox {
   display: flex;
   align-items: center;
+  margin-inline-end: calc(-1 * var(--space-md));
 }

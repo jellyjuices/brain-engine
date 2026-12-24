@@ -1,5 +1,6 @@
 import { DIRS, folderOf, titleOf, typeOf, type Note } from "../core/notes.ts";
-import { relationsIn, relationWords } from "../core/relations.ts";
+import { relationWords } from "../core/relations.ts";
+import { relationsIn } from "../../shared/relations/index.ts";
 import { sectionRange } from "../../shared/line/index.ts";
 import type { GoalLink, GoalLinks } from "../../shared/todos/index.ts";
 

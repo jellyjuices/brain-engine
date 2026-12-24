@@ -15,5 +15,4 @@
 
 | #   | Step                                                                                                                                            | Size  | Needs          |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----- | -------------- |
-| T5  | **#word makes a tag**: the tag drawer offers a new tag first when none matches; the tag query and `pullTags` use the shared `@shared/tags` rule | Small | none           |
 | T4  | Old tags (frontmatter `tags:`, tags picked at add): read as tags, or rewrite once with `brain migrate`                                          | Small | owner choice C |

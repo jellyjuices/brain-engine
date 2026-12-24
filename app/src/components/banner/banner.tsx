@@ -1,33 +1,53 @@
-import { TrayIcon } from "@phosphor-icons/react";
+import { TrayIcon, WarningIcon } from "@phosphor-icons/react";
+import clsx from "clsx";
 import { Banner as GooseBanner } from "goose-ds";
 import { Button } from "../button/button.tsx";
 import styles from "./banner.module.css";
 
 export type BannerProps = {
   message: string;
+  tone?: "default" | "alert";
   count?: number;
   actionLabel?: string;
   onAction?: () => void;
 };
 
-export function Banner({ message, count, actionLabel, onAction }: BannerProps) {
+function counted(message: string, count: number) {
+  const number = <span className={styles.count}>{count}</span>;
+  const [before, ...after] = message.split(String(count));
+  if (after.length)
+    return (
+      <>
+        {before}
+        {number}
+        {after.join(String(count))}
+      </>
+    );
+  return (
+    <>
+      <span className={clsx(styles.count, styles.countFirst)}>{count}</span>
+      {message}
+    </>
+  );
+}
+
+export function Banner({ message, tone = "default", count, actionLabel, onAction }: BannerProps) {
+  const alert = tone === "alert";
+  const Glyph = alert ? WarningIcon : TrayIcon;
   return (
     <GooseBanner
-      className={styles.banner}
+      className={clsx(styles.banner, alert && styles.alert)}
       live="polite"
-      icon={<TrayIcon aria-hidden className={styles.icon} />}
+      icon={<Glyph aria-hidden weight={alert ? "fill" : "regular"} className={styles.icon} />}
       action={
         actionLabel && (
-          <Button variant="primary" size="sm" onClick={onAction}>
+          <Button variant={alert ? "secondary" : "primary"} size="sm" onClick={onAction}>
             {actionLabel}
           </Button>
         )
       }
     >
-      <p className={styles.message}>
-        {count !== undefined && <span className={styles.count}>{count}</span>}
-        {message}
-      </p>
+      <p className={styles.message}>{count === undefined ? message : counted(message, count)}</p>
     </GooseBanner>
   );
 }

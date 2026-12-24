@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { replyText, saveAnswer } from "../intake/answer.ts";
+import { QUESTION_PREFIX } from "../intake/open-questions.ts";
 import { intakePrompts } from "../intake/subjects.ts";
 import { type CliContext, fail, out, restText } from "./cli-shared.ts";
 
@@ -20,10 +21,15 @@ export function save(c: CliContext): number {
   const facts = parseFacts(flags.fact);
   if (facts.some((f) => !f.into || !f.text))
     return fail('Use: --fact "<note>::<fact>" for a fact about a subject.');
-  const { revisits, held, changed } = flags;
+  const { held, changed } = flags;
+  const closes = flags.revisits?.startsWith(QUESTION_PREFIX) ? flags.revisits : undefined;
+  const revisits = closes ? undefined : flags.revisits;
+  if (closes && (held || changed))
+    return fail("Use: --revisits <question id> with no --held or --changed.");
   if (revisits !== undefined && Boolean(held) === Boolean(changed))
     return fail("Use: --revisits <line id> with --held or --changed.");
   const reply = saveAnswer(root, lens, text, {
+    closes,
     revisits,
     held: revisits === undefined ? undefined : Boolean(held),
     session: flags.session ? Number(flags.session) : undefined,

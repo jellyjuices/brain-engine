@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { randomBytes } from "node:crypto";
+import { refuseAgentWrite } from "./agent-writes.ts";
 import { brainHome, dump, extractLinks, type Meta, type Note, NOTE_DIRS, parse } from "./notes.ts";
 
 export function statMtime(root: string, rel: string): number {
@@ -36,6 +37,7 @@ export function loadAll(root = brainHome()): Note[] {
 }
 
 export function writeAtomic(path: string, text: string): void {
+  refuseAgentWrite(path);
   mkdirSync(dirname(path), { recursive: true });
   const tmp = join(dirname(path), `.tmp-${randomBytes(6).toString("hex")}`);
   try {
@@ -53,6 +55,7 @@ export function writeNote(root: string, rel: string, meta: Meta, body: string): 
 }
 
 export function moveNote(root: string, from: string, to: string, meta: Meta, body: string): Note {
+  refuseAgentWrite(from);
   const note = writeNote(root, to, meta, body);
   if (from !== to) unlinkSync(join(root, from));
   return note;

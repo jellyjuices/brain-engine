@@ -1,3 +1,5 @@
+export const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 export function isoDay(d: Date): string {

@@ -14,6 +14,6 @@
 }
 
 .sheetDue.isLate {
-  color: var(--text-danger);
+  color: var(--status-late);
   font-weight: 600;
 }

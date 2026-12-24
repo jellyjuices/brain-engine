@@ -18,7 +18,7 @@ export const add = {
   resourceTitle: "Title",
   resourceText: "Text",
   resourcePlaceholder: "Type or paste here",
-  attach: "Attach a file",
+  attach: "Attach",
   addingTo: "Adding to",
   nextTitle: "Next to-dos",
   afterTodo: (todo: string) => `Done: ${todo}. Add the next to-dos, then tap Done.`,

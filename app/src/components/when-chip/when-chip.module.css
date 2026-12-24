@@ -16,12 +16,8 @@
 }
 
 .overdue {
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-.overdue .glyph {
   color: var(--status-late);
+  font-weight: 600;
 }
 
 .waiting .glyph {

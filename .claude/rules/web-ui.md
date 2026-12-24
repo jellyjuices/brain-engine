@@ -35,8 +35,8 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Line between menu groups: `ListDivider` inside `List variant="menu"`.
 - Menu of actions in a sheet, with steps or a tick (`selected`): `MenuGroups`. It draws the `List`, the rows and the dividers, and focuses the first row.
 - Tag, count, removable value: `Chip` (`tag`, `check`, `accent`). Row of chips: `Chips`. A to-do's priority mark (High accent, Low quiet, Normal none): `PriorityChip`.
-- Screen header: `PageHeader`. Group header or group label with a count: `SectionHeader`. A field or fact label keeps its own style in its part.
-- Notice with one action: `Banner`.
+- Screen header: `PageHeader`. A sentence that explains the page goes under the title with `sub`. `kicker` is for one or two words above the title. Group header or group label with a count: `SectionHeader`. A field or fact label keeps its own style in its part.
+- Notice with one action: `Banner`. Something went wrong: `Banner tone="alert"`. Only an overdue date uses `--status-late`.
 - Sheet: `openSheet()`, `confirmSheet()`. Sheet top: `SheetHead`. Sheet buttons: `SheetActions`, primary last.
 - Pick one from a list: `Select`. Sheets, sheet menus and `Select` are a bottom sheet on a small screen and a dropdown on a large one, by CSS only.
 - Short message after an action: `toast()` from `components/toast/toast-store.ts`.
@@ -49,7 +49,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Suggest a note while typing `@` or `#`: `MentionSuggestions` with `useMentions()`. A person named in text: `Mention`.
 - Note text: `Markdown`. Subject summary on a note: `SubjectCard`. Fact on a note: `Fact`, `AddFact`.
 - Pull down to refresh: `PullToRefresh`. Sync state line: `SyncStatus`. Bottom tabs: `TabBar`. Padded box: `Panel`. Load a text file: `FilePicker`.
-- To-do line: `TodoRow`. For a `TodoRef` from `makeTodo()`: `TodoRefRow`.
+- To-do line: `TodoRow`. For a `TodoRef` from `makeTodo()`: `TodoRefRow`. For a decision with a date in a to-do list (no circle, no menu): `DecisionRow`.
 - A filed fact or feeling line on a note page: `FiledLineRow`, with a Delete row action. It calls `deleteFiledLine()` in `flows/line-flow.ts`.
 - When a to-do is due: `WhenChip`. Build its label with `whenLabel()` from `lib/notes/when-label.ts`.
 - Add or change a target of a goal, with its rows: `targetSheet()` through `editTarget()` in `flows/target-flow.ts`.

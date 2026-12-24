@@ -76,17 +76,47 @@ describe("a change the server refuses", () => {
     expect(await count()).toBe(1);
   });
 
-  it("shows on To-dos as Unable to sync notes with the count, before the to sort banner", async () => {
+  it("shows on To-dos as Unable to sync 1 note, before the to sort banner", async () => {
     await putNotes([note("inbox/2026-11-05-ask.md", "Ask Chantal about the dates")]);
     await refusedAdd();
     render(<TodosScreen />);
-    await screen.findByText(copy.sync.unable);
     await screen.findByText(copy.nav.toSort(1));
-    const banners = screen.getAllByRole("status").map((el) => el.textContent);
-    expect(banners).toEqual([
-      `1${copy.sync.unable}${copy.sync.view}`,
-      expect.stringContaining(copy.nav.toSort(1)),
-    ]);
+    await waitFor(() =>
+      expect(screen.getAllByRole("status").map((el) => el.textContent)).toEqual([
+        `Unable to sync 1 note${copy.sync.view}`,
+        expect.stringContaining(copy.nav.toSort(1)),
+      ]),
+    );
+  });
+
+  it("counts 3 refused changes as 3 notes, with the number set apart", async () => {
+    await refusedAdd();
+    await refusedAdd();
+    await refusedAdd();
+
+    render(<TodosScreen />);
+
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("Unable to sync 3 notes"),
+    );
+    expect(screen.getByText("3")).toHaveClass(/count/);
+  });
+
+  it("looks like an alert, and the to sort banner does not", async () => {
+    await putNotes([note("inbox/2026-11-05-ask.md", "Ask Chantal about the dates")]);
+    await refusedAdd();
+    render(<TodosScreen />);
+    await waitFor(() => expect(screen.getAllByRole("status")).toHaveLength(2));
+    const [refused, toSort] = screen.getAllByRole("status");
+    expect(refused).toHaveClass(/alert/);
+    expect(toSort).not.toHaveClass(/alert/);
+  });
+
+  it("explains the page under its title", async () => {
+    draw();
+    const title = await screen.findByRole("heading", { name: copy.sync.unableTitle });
+    const hint = screen.getByText(copy.sync.unableHint);
+    expect(title.compareDocumentPosition(hint)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it("lists in owner words what it was", async () => {

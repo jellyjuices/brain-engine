@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createSessionCookie, isValidSessionToken } from "../src/auth.ts";
 import worker from "../src/index.ts";
 import { PASSWORD, call, login, makeEnv, post } from "./helpers.ts";
@@ -66,15 +67,23 @@ test("50 wrong guesses at once from one IP: 5 reach the password check, 45 are 4
   assert.equal(other.status, 200);
 });
 
-test("after 30 wrong guesses from 30 IPs, the right password from a new IP is 429", async () => {
+test("after 200 wrong guesses from 200 IPs, the right password from a new IP is 429", async () => {
   const { env } = makeEnv();
-  const ips = Array.from({ length: 30 }, (_, i) => `2001:db8::${i + 1}`);
+  const ips = Array.from({ length: 200 }, (_, i) => `2001:db8::1:${i + 1}`);
   await Promise.all(ips.map((ip) => call(env, "/api/unlock", wrongGuess(ip))));
   const res = await call(env, "/api/unlock", {
     ...post({ password: PASSWORD }),
     ip: "2001:db8::99",
   });
   assert.equal(res.status, 429);
+});
+
+test("after 199 wrong guesses from other IPs, the right password still unlocks", async () => {
+  const { env } = makeEnv();
+  const ips = Array.from({ length: 199 }, (_, i) => `2001:db8::1:${i + 1}`);
+  await Promise.all(ips.map((ip) => call(env, "/api/unlock", wrongGuess(ip))));
+  const res = await call(env, "/api/unlock", post({ password: PASSWORD }));
+  assert.equal(res.status, 200);
 });
 
 test("a good unlock clears earlier failures", async () => {
@@ -90,7 +99,7 @@ const NOW_SECONDS = NOW / 1000;
 test("a failure window older than 15 minutes is forgotten", async (t) => {
   t.mock.timers.enable({ apis: ["Date"], now: NOW });
   const { env, db } = makeEnv();
-  db.attempts.set("1.2.3.4", { count: 5, first_at: NOW_SECONDS - 16 * 60 });
+  db.attempts.set("unlock:1.2.3.4", { count: 5, first_at: NOW_SECONDS - 16 * 60 });
   assert.equal((await call(env, "/api/unlock", post({ password: PASSWORD }))).status, 200);
 });
 
@@ -176,4 +185,22 @@ test("NO_PASSWORD=1 opens the API on localhost only", async () => {
   assert.notEqual((await local("/api/today")).status, 401);
   assert.equal((await call(env, "/api/today")).status, 401);
   assert.deepEqual(await (await call(env, "/api/unlock")).json(), { unlocked: false });
+});
+
+test("NO_PASSWORD=1 counts for every local host name and no other", async () => {
+  const { env } = makeEnv({ NO_PASSWORD: "1" });
+  async function status(host: string) {
+    return (await worker.fetch(new Request(`http://${host}/api/today`), env)).status;
+  }
+  const local = await Promise.all(["localhost:8788", "127.0.0.1:8788", "[::1]:8788"].map(status));
+  assert.deepEqual(local, [503, 503, 503]);
+  const remote = ["brain.test", "192.168.1.20:8788", "localhost.example.com"];
+  assert.deepEqual(await Promise.all(remote.map(status)), [401, 401, 401]);
+});
+
+test("the local dev example has a made-up server token, a test server and no NO_PASSWORD", () => {
+  const example = readFileSync(new URL("../.dev.vars.example", import.meta.url), "utf8");
+  assert.match(example, /^SERVER_TOKEN=local-test-server-token$/m);
+  assert.match(example, /^MAC_ORIGIN=http:\/\/127\.0\.0\.1:8799$/m);
+  assert.doesNotMatch(example, /NO_PASSWORD/);
 });

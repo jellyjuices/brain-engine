@@ -1,4 +1,4 @@
-import { createServer as httpServer, type IncomingMessage, type Server } from "node:http";
+import { createServer as httpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { health } from "./server-reads.ts";
 import { readBody } from "./server-context.ts";
 import { send } from "./server-send.ts";
@@ -7,6 +7,7 @@ import { AGENT_RATE, agentTokenPath, callerOf, RateLimit } from "./server-agent.
 import { snapshot, withCheck, withUndoId } from "./server-check.ts";
 import { logMark } from "../core/log.ts";
 import { matchRoute } from "./routes/table.ts";
+import { runAs } from "../core/agent-writes.ts";
 import { handleMcp, isMcp } from "./mcp/http.ts";
 import { startJobs } from "../helper/worker.ts";
 
@@ -27,17 +28,24 @@ function authorize(req: IncomingMessage, token: string, agentFile: string, limit
 
 const hasBody = (method: string) => method === "POST" || method === "PUT" || method === "DELETE";
 
-async function handle(root: string, token: string, req: IncomingMessage, agentFile: string, limit: RateLimit): Promise<unknown> {
-  const url = new URL(req.url ?? "/", "http://localhost");
+function requestUrl(req: IncomingMessage): URL {
+  try {
+    return new URL(req.url ?? "/", "http://localhost");
+  } catch {
+    throw new HttpError(400, "That address is not valid.");
+  }
+}
+
+async function handle(root: string, token: string, url: URL, req: IncomingMessage, agentFile: string, limit: RateLimit): Promise<unknown> {
   if (!url.pathname.startsWith("/api/")) throw new HttpError(404, "Not found.");
   if (url.pathname === "/api/health") return health(root);
   const caller = authorize(req, token, agentFile, limit);
   const method = req.method ?? "GET";
   const { route, rest } = matchRoute(method, url.pathname);
-  if (route.owner && caller !== "owner") throw new HttpError(403, "Only the owner can do that.");
+  if ((route.owner || route.mcp === false) && caller !== "owner") throw new HttpError(403, "Only the owner can do that.");
   if (route.raw) return route.handler({ root, url, body: {}, caller, agentFile, req }, rest);
   const body = hasBody(method) ? await readBody(req) : {};
-  return withWriteCheck(root, method, () => route.handler({ root, url, body, caller, agentFile }, rest));
+  return runAs(caller, root, () => withWriteCheck(root, method, () => route.handler({ root, url, body, caller, agentFile }, rest)));
 }
 
 async function withWriteCheck(root: string, method: string, run: () => unknown): Promise<unknown> {
@@ -47,26 +55,24 @@ async function withWriteCheck(root: string, method: string, run: () => unknown):
   return before ? withUndoId(root, mark, withCheck(root, before, result)) : result;
 }
 
+function fail(res: ServerResponse, e: unknown): void {
+  if (res.headersSent) return void res.destroy();
+  if (e instanceof HttpError) return send(res, e.status, { error: e.message, ...e.extra }, e.status === 429 ? { "Retry-After": String(e.extra.retry_after) } : {});
+  if (e instanceof URIError) return send(res, 400, { error: "That address is not valid." });
+  console.error(e);
+  send(res, 500, { error: "Something went wrong." });
+}
+
 export function createServer(root: string, token: string, opts: ServerOptions = {}): Server {
   const agentFile = opts.agentTokenFile ?? agentTokenPath();
   const limit = new RateLimit(opts.agentRate ?? AGENT_RATE);
-  return httpServer((req, res) => {
-    if (isMcp(req.url)) return void handleMcp(req, res, { root, agentFile, limit }).catch(() => send(res, 500, { error: "Something went wrong." }));
-    if (!(req.url ?? "/").startsWith("/api/")) {
-      try {
-        return serveApp(req, res, token);
-      } catch (e) {
-        return send(res, 400, { error: (e as Error).message || "Bad request." });
-      }
-    }
-    handle(root, token, req, agentFile, limit).then(
-      (body) => send(res, 200, body),
-      (e: unknown) => {
-        if (e instanceof HttpError) return send(res, e.status, { error: e.message, ...e.extra }, e.status === 429 ? { "Retry-After": String(e.extra.retry_after) } : {});
-        send(res, 500, { error: (e as Error).message || "Something went wrong." });
-      },
-    );
-  });
+  async function respond(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const url = requestUrl(req);
+    if (isMcp(req.url)) return handleMcp(req, res, { root, agentFile, limit });
+    if (!(req.url ?? "/").startsWith("/api/")) return serveApp(req, res, token);
+    send(res, 200, await handle(root, token, url, req, agentFile, limit));
+  }
+  return httpServer((req, res) => void respond(req, res).catch((e: unknown) => fail(res, e)));
 }
 
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "::1"]);

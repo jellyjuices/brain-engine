@@ -43,7 +43,7 @@ test("a lens note is made on first save, with its stage, privacy and boundary", 
   assert.deepEqual(check(root), []);
 });
 
-test("context answers go to the now lens, and stage done writes settings.yaml", () => {
+test("context answers go to the now lens, and stage done writes settings.json", () => {
   const root = fixture();
   process.env.BRAIN_TODAY = "2026-11-04";
   saveLensAnswer(root, findStage("context")!.lenses[0], "Contracting, renting in the west end.");
@@ -51,7 +51,7 @@ test("context answers go to the now lens, and stage done writes settings.yaml", 
   delete process.env.BRAIN_TODAY;
   assert.match(readFileSync(join(root, "me", "now.md"), "utf8"), /Contracting/);
   assert.deepEqual(readSettings(root).stages_done, { context: "2026-11-04" });
-  assert.match(readFileSync(join(root, "me", "settings.yaml"), "utf8"), /^# Intake settings/);
+  assert.equal(JSON.parse(readFileSync(join(root, ".brain", "settings.json"), "utf8")).stages_done.context, "2026-11-04");
 });
 
 test("thread add saves a line in the lens note, made on first use", () => {

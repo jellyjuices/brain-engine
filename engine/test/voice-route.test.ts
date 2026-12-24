@@ -73,12 +73,12 @@ test("good audio comes back as text, and the temp file is gone after", () =>
     assert.deepEqual(readdirSync(scratch), []);
   }));
 
-test("the agent token may send audio", () =>
+test("the agent token may not send audio", () =>
   withApi(async (a) => {
     fakeWhisper('echo "From a helper"\n');
     const agent = (await a.call("POST", "/api/agent-token", {})).data.token as string;
     const r = await sendAudio(a, Buffer.from("audio"), agent);
-    assert.deepEqual([r.status, r.data], [200, { text: "From a helper" }]);
+    assert.equal(r.status, 403);
   }));
 
 test("the temp file is gone after whisper fails", () =>

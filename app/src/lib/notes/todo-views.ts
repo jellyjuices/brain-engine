@@ -1,7 +1,14 @@
-import { inTodoView, todoOrder, type TodoView } from "@shared/todos/index.ts";
+import {
+  decideByOf,
+  linkLabel,
+  todosInView,
+  type GoalNote,
+  type ReadLoop,
+  type TodoView,
+} from "@shared/todos/index.ts";
 import { isActiveGoal } from "./active-goals.ts";
-import { allLoops, todoRef, type Loop } from "./todos.ts";
-import { extractLinks, longDate, type StoredNote } from "./model.ts";
+import { allLoops, todoRef } from "./todos.ts";
+import { isLive, longDate, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
 
 export const TODO_VIEW_TABS: { id: TodoView; label: string }[] = [
@@ -13,7 +20,9 @@ export const TODO_VIEW_TABS: { id: TodoView; label: string }[] = [
   { id: "all", label: copy.todos.viewAll },
 ];
 
-export interface ViewTodo extends Loop {
+export interface ViewTodo extends ReadLoop {
+  kind?: "decision";
+  goals?: string[];
   ref: string;
 }
 
@@ -24,21 +33,27 @@ export interface TodoGroup {
   items: ViewTodo[];
 }
 
-function keepsActiveGoal(notes: StoredNote[]): (todo: Loop) => boolean {
-  const goals = notes.filter((n) => n.type === "Goal");
-  const stopped = new Set(goals.filter((n) => !isActiveGoal(n)).map((n) => n.path));
-  return (todo) => {
-    const links = (todo.toward ?? []).flatMap((link) => extractLinks(todo.path, link));
-    return !links.length || links.some((path) => !stopped.has(path));
-  };
+function goalNotes(notes: StoredNote[]): GoalNote[] {
+  return notes
+    .filter((n) => n.type === "Goal")
+    .map((n) => ({ path: n.path, title: n.title, active: isActiveGoal(n) }));
+}
+
+function decisionTodos(notes: StoredNote[]): Omit<ViewTodo, "ref">[] {
+  return notes.filter(isLive).flatMap((n) => {
+    const decide = decideByOf(n.type, n.meta, n.title);
+    return decide
+      ? { kind: "decision" as const, ...decide, done: false, path: n.path, noteTitle: n.title }
+      : [];
+  });
 }
 
 export function localView(notes: StoredNote[], view: TodoView, now: string): ViewTodo[] {
-  const inView = view === "by-goal" ? keepsActiveGoal(notes) : () => true;
-  return allLoops(notes, { done: false })
-    .filter((l) => !l.dropped && inTodoView(view, l, now) && inView(l))
-    .sort(todoOrder(view, now))
-    .map((l) => ({ ...l, ref: todoRef(l.path, l.text) }));
+  const todos = [...allLoops(notes, { done: false }), ...decisionTodos(notes)];
+  return todosInView(view, todos, goalNotes(notes), now).map((l) => ({
+    ...l,
+    ref: todoRef(l.path, l.text),
+  }));
 }
 
 function isViewTodo(x: unknown): x is ViewTodo {
@@ -57,44 +72,47 @@ export function fromTodosResponse(data: unknown): { date: string; items: ViewTod
   return { date: d.date, items: d.items.filter(isViewTodo) };
 }
 
-function linkLabel(token: string): string {
-  return /\[([^\]]+)\]/.exec(token)?.[1] ?? token;
-}
-
-export function goalOf(todo: Loop): string | undefined {
+export function goalOf(todo: ReadLoop): string | undefined {
   const first = todo.toward?.[0];
   return first ? linkLabel(first) : undefined;
 }
 
-function heldBy(todo: Loop): string {
+function heldBy(todo: ReadLoop): string {
   const who = todo.with?.[0];
   return who ? linkLabel(who) : todo.noteTitle;
 }
 
-function keyFor(view: TodoView, todo: ViewTodo, now: string): [string, string, boolean] {
-  if (view === "today") {
-    const late = (todo.due ?? now) < now;
-    return late ? ["late", copy.today.overdue, true] : ["today", copy.today.dueToday, false];
-  }
-  if (view === "soon") return [todo.due ?? "", longDate(todo.due ?? now), false];
-  if (view === "on-hold") return [heldBy(todo), heldBy(todo), false];
-  if (view === "by-goal") {
-    const goal = goalOf(todo) ?? todo.noteTitle;
-    return [goal, goal, false];
-  }
-  return [todo.noteTitle, todo.noteTitle, false];
+type Heading = Omit<TodoGroup, "items">;
+
+function named(title: string): Heading {
+  return { key: title, title, late: false };
+}
+
+function todayHeading(todo: ViewTodo, now: string): Heading {
+  return (todo.due ?? now) < now
+    ? { key: "late", title: copy.today.overdue, late: true }
+    : { key: "today", title: copy.today.dueToday, late: false };
+}
+
+function headingsOf(view: TodoView, todo: ViewTodo, now: string): Heading[] {
+  if (view === "today") return [todayHeading(todo, now)];
+  if (view === "soon")
+    return [{ key: todo.due ?? "", title: longDate(todo.due ?? now), late: false }];
+  if (view === "on-hold") return [named(heldBy(todo))];
+  if (view === "by-goal") return (todo.goals ?? [goalOf(todo) ?? todo.noteTitle]).map(named);
+  return [named(todo.noteTitle)];
 }
 
 const KEEP_ORDER: readonly TodoView[] = ["today", "soon"];
 
 export function groupView(view: TodoView, items: ViewTodo[], now: string): TodoGroup[] {
   const groups = new Map<string, TodoGroup>();
-  items.forEach((todo) => {
-    const [key, title, late] = keyFor(view, todo, now);
-    const group = groups.get(key) ?? { key, title, late, items: [] };
-    group.items.push(todo);
-    groups.set(key, group);
-  });
+  for (const todo of items)
+    for (const heading of headingsOf(view, todo, now)) {
+      const group = groups.get(heading.key) ?? { ...heading, items: [] };
+      group.items.push(todo);
+      groups.set(heading.key, group);
+    }
   const list = [...groups.values()];
   if (KEEP_ORDER.includes(view)) return list.sort((a, b) => Number(b.late) - Number(a.late));
   return list.sort((a, b) => a.title.localeCompare(b.title));

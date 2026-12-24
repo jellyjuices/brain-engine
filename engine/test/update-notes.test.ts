@@ -16,8 +16,6 @@ const NOTE = "areas/health.md";
 
 const logLines = (w: World) => readFileSync(join(w.root, LOG_FILE), "utf8").trim().split("\n");
 
-const migrateWithLog = (w: World) => changeFiles(w.root, [NOTE], "migrate", () => w.addToNote(MIGRATED));
-
 function watchLink(w: World): string[] {
   const early: string[] = [];
   const run = w.fake.run;
@@ -92,7 +90,6 @@ for (const before of [0, 1]) {
     const w = makeWorld(t);
     if (before) capture(w.root, { text: "Before the update" });
     w.broken.add(NEW);
-    w.fake.answers.node = () => (migrateWithLog(w), ok());
     const health = w.fake.fetch;
     let add = "";
     w.fake.fetch = (async (...args: Parameters<typeof fetch>) => {
@@ -126,7 +123,7 @@ test("a migration that wrote only the log goes back with no error", (t) => {
 
 test("a note that changed again after the migration stops the way back, and nothing is half done", (t) => {
   const w = makeWorld(t);
-  migrateWithLog(w);
+  w.migrate();
   const commit = saveNotes(w.root, "migrated", w.fake)!;
   changeFiles(w.root, [NOTE], "edit", () => w.addToNote("Written after it.\n"));
   saveNotes(w.root, "later", w.fake);

@@ -11,15 +11,15 @@
 }
 
 .text {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  overflow: visible;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .slot {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
   padding: var(--space-2xs) var(--space-sm);
   border: 0;
   background: none;
@@ -60,6 +60,8 @@ button.labelSlot:active,
 
 .dots {
   display: inline-flex;
+  align-items: center;
+  margin-inline: 0.0625rem var(--space-xs);
 }
 
 .dot {

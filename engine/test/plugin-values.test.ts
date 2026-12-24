@@ -127,7 +127,7 @@ test("GET /api/plugins as owner shows calendar feed_url value", async (t) => {
   assert.equal(feedField.value, `https://brain.example.com/cal/${token}.ics`);
 });
 
-test("GET /api/plugins as agent shows no value on feed_url", async (t) => {
+test("GET /api/plugins as agent is refused", async (t) => {
   const config = makeConfig();
   process.env.BRAIN_CONFIG = config;
   t.after(() => {
@@ -140,10 +140,5 @@ test("GET /api/plugins as agent shows no value on feed_url", async (t) => {
   const api = await apiFor(t);
   const agentToken = issueAgentToken(api.agentFile);
   const r = await api.call("GET", "/api/plugins", undefined, agentToken);
-  assert.equal(r.status, 200);
-  const cal = r.data.plugins.find((p: { name: string }) => p.name === "calendar");
-  assert.ok(cal);
-  const feedField = cal.setup.find((s: { key: string }) => s.key === "feed_url");
-  assert.ok(feedField);
-  assert.equal(feedField.value, undefined);
+  assert.equal(r.status, 403);
 });

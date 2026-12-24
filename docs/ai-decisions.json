@@ -1976,6 +1976,307 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["app/src/components/ask-answer/use-answer.ts", "docs/design/ask-spec.md"]
+    },
+    {
+      "id": 166,
+      "date": "2026-12-23",
+      "by": "Owner, written down by Claude lead",
+      "area": "polish",
+      "decision": "The owner approved an agent sweep of a live copy of the app in place of the owner's own list of what looks off: Opus finds and fixes what looks strange and shows before and after pictures. Opus and Sonnet build this cycle.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", "docs/roadmap/polish.md"]
+    },
+    {
+      "id": 167,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "engine",
+      "decision": "The engine reads a date or an @name typed inside a to-do, as the app does. Such a to-do now shows in the home server's day list, calendar feed, reports and subject card. A repeating to-do still rolls only from its due word.",
+      "why": "The app and the engine gave two answers for the same line. One reader in engine/shared/todos gives one answer.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/shared/todos/loops.ts", "engine/src/todos/todos.ts"]
+    },
+    {
+      "id": 168,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "engine",
+      "decision": "Relation lines and subject card parts are read by one module each in engine/shared. The offline card shows priority, offline relations include goals and decisions, and the home server's card leaves out to-dos from deprecated notes.",
+      "why": "Two copies had drifted apart. Each difference took the side that the current tests or the intent ask for.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/shared/relations/index.ts", "engine/shared/card/index.ts"]
+    },
+    {
+      "id": 169,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "updates",
+      "decision": "One template fill for launchd job files, in engine/src/core/job-template.ts. ops/setup.sh calls it through ops/scripts/fill-job.sh. An update takes the paths from the installed job files.",
+      "why": "Two copies of the fill rules would drift, and an update must not change a path.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/core/job-template.ts", "ops/scripts/fill-job.sh"]
+    },
+    {
+      "id": 170,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "updates",
+      "decision": "An update keeps the old job files in .brain/update-jobs/ until it ends, and a roll back puts them back. A changed com.brain.update file loads at the next daily check, not during the run.",
+      "why": "The update must not stop itself, and a failed update must leave every job as it was.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/update/job-files.ts"]
+    },
+    {
+      "id": 171,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "updates",
+      "decision": "A changed background job that does not start fails the update and rolls it back. A changed template replaces a job file that the owner edited by hand, as setup.sh does.",
+      "why": "A half working version is worse than the old version.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/update/change-over.ts"]
+    },
+    {
+      "id": 172,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "updates",
+      "decision": "The commit after the notes change holds only the files in the change log of the migration. When a migration fails, the commit takes every changed file, as before.",
+      "why": "A roll back must not take out words the owner typed during the update. A half done migration has no log entry to read.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/update/notes-history.ts"]
+    },
+    {
+      "id": 173,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "plugins",
+      "decision": "Setup makes the calendar token and sets the Worker secret when the owner says yes. A stale Worker token is replaced only when web.env has none. A secret that cannot be set does not stop setup.",
+      "why": "The owner copies no secret by hand, and the calendar is optional.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["ops/scripts/setup-calendar.sh", "ops/scripts/worker-secrets.sh"]
+    },
+    {
+      "id": 174,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "updates",
+      "decision": "An update sends the app to the devices only when web.env has D1_ID, not when web.env exists.",
+      "why": "A yes to the calendar makes a web.env with only CAL_TOKEN. The next update would fail at the app step.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/update/deploy-app.ts"]
+    },
+    {
+      "id": 175,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "intake",
+      "decision": "brain intake status lists the open questions of the subjects in this session, and brain intake save --revisits with a q- id closes one. The helper asks one back in a session at most.",
+      "why": "One flag names the line an answer goes back to, for an old answer and for an open question.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/intake/open-questions.ts", "starter/.claude/skills/intake/SKILL.md"]
+    },
+    {
+      "id": 176,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "engine",
+      "decision": "One When parser and one Today order (priority, date, words) for the app and the home server. A date that is not on the calendar is refused in both. A word that only starts like a weekday, such as Wedding, sets no day.",
+      "why": "The two copies gave different answers, and Wedding: book the hall was filed for Wednesday.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/shared/todos/when.ts", "engine/shared/todos/views.ts"]
+    },
+    {
+      "id": 177,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "process",
+      "decision": "The quick gate runs at most the 40 app test files closest to a change. The lean gate on staging runs the rest.",
+      "why": "A change to a widely used module related to 175 files and stopped the gate at 90 seconds.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["ops/scripts/quick-gate-related.ts", "ops/scripts/quick-gate-plan.ts"]
+    },
+    {
+      "id": 178,
+      "date": "2026-12-23",
+      "by": "Claude lead",
+      "area": "engine",
+      "decision": "The intake settings live in .brain/settings.json, not me/settings.yaml. brain migrate settings moves an old file, keeps it in git, and changes the file name in the intake guide of the brain. It runs in each update. Until then the engine reads the old file.",
+      "why": "The owner wants no YAML in the folders they see.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["engine/src/intake/settings.ts", "engine/migrations/2026-12-23-settings.ts"]
+    },
+    {
+      "id": 179,
+      "date": "2026-12-23",
+      "by": "Claude (lead)",
+      "area": "intake",
+      "decision": "A word the owner says is not a subject goes in .brain/never-subjects.txt, one word per line, kept in git. brain intake subject \"Word\" --type none adds it, with undo. Questions, second-mention offers and brain check all skip it.",
+      "why": "The brain asked again about capitalised words that are not subjects. A hidden text file keeps YAML out of the folders the owner sees.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/intake/never-subjects.ts", "engine/src/reports/names.ts"]
+    },
+    {
+      "id": 180,
+      "date": "2026-12-23",
+      "by": "Claude (lead)",
+      "area": "engine",
+      "decision": "The name search reads a name with accents whole, such as Élodie.",
+      "why": "The old search only knew plain letters, so it cut or missed names with accents.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/reports/names.ts"]
+    },
+    {
+      "id": 181,
+      "date": "2026-12-23",
+      "by": "Claude (lead)",
+      "area": "app",
+      "decision": "Inbox groups an item by the day it was added (created), never later than the day its file changed.",
+      "why": "The file day moves when anything touches the note. The cap covers old adds that were stored in UTC time.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/lib/notes/capture.ts", "app/src/lib/notes/inbox-days.ts"]
+    },
+    {
+      "id": 182,
+      "date": "2026-12-23",
+      "by": "Claude (lead)",
+      "area": "engine",
+      "decision": "GET /api/todos and the todos tool mark a decision row with kind: decision, and give the goal titles (goals) in the by-goal view. A to-do shows under each active goal it is for, also the goal whose note it sits in.",
+      "why": "The app drew decisions as to-dos that could not be done, and By goal missed to-dos in a goal's own note.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/interface/api-types.ts", "engine/shared/todos/by-goal.ts"]
+    },
+    {
+      "id": 183,
+      "date": "2026-12-23",
+      "by": "Claude (lead)",
+      "area": "engine",
+      "decision": "A time that a device sends with a zone is stored as the home server's local time. Notes that are stored already do not change.",
+      "why": "An evening add got tomorrow's day, because the zone was cut off.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/core/notes.ts", "engine/src/capture/actions.ts"]
+    },
+    {
+      "id": 184,
+      "date": "2026-12-23",
+      "by": "Claude (lead)",
+      "area": "intake",
+      "decision": "An answer given from a subject page goes to that subject as a dated note line, not to a lens. POST /api/note-entry gets an optional closes field that marks the open question done in the same change.",
+      "why": "The approved mock shows the answer under Notes on the subject. The intake save needs a lens, and an open question has none.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/open-questions-spec.md"]
+    },
+    {
+      "id": 185,
+      "date": "2026-12-23",
+      "by": "Claude, project lead",
+      "area": "engine",
+      "decision": "engine/shared/regex holds the one escapeRegex, engine/shared/line holds the one format of a dated note line (entryLine), and inlineParts also returns the text without the date and the @names.",
+      "why": "The app and the engine had several copies of each.",
+      "rank": "low",
+      "told_owner": false,
+      "links": [
+        "engine/shared/regex/index.ts",
+        "engine/shared/line/note-line.ts",
+        "engine/shared/line/inline.ts"
+      ]
+    },
+    {
+      "id": 186,
+      "date": "2026-12-23",
+      "by": "Claude Opus builder, security fixes",
+      "area": "engine",
+      "decision": "The agent token gets 403 on every route marked mcp: false, with no allowlist, so it can no longer use voice or list plugins.",
+      "why": "No helper found calls a hidden route with that token, and these routes export and overwrite all notes.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["engine/src/interface/server.ts"]
+    },
+    {
+      "id": 187,
+      "date": "2026-12-23",
+      "by": "Claude Opus builder, security fixes",
+      "area": "engine",
+      "decision": "A request with the agent token can not write CLAUDE.md, CLAUDE.local.md, AGENTS.md or anything in .claude; the check is where notes are written.",
+      "why": "Claude may obey those files, and one check at the write covers every route.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/core/agent-writes.ts"]
+    },
+    {
+      "id": 188,
+      "date": "2026-12-23",
+      "by": "Claude Opus builder, security fixes",
+      "area": "engine",
+      "decision": "brain serve answers an unexpected error with 500 and fixed words, and writes the cause to its log.",
+      "why": "An error text can name files and paths.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/interface/server.ts"]
+    },
+    {
+      "id": 189,
+      "date": "2026-12-23",
+      "by": "Claude Opus builder, security fixes",
+      "area": "worker",
+      "decision": "Unlock and pairing count wrong tries apart: 5 per address and 200 for all addresses in 15 minutes. The Worker refuses a change from another origin.",
+      "why": "A stranger could use up the owner's tries with 30 guesses, and another site on the same domain could send changes.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["worker/src/auth.ts", "worker/src/same-origin.ts"]
+    },
+    {
+      "id": 190,
+      "date": "2026-12-23",
+      "by": "Owner, written down by Claude, lead",
+      "area": "todos",
+      "decision": "The owner said an event never has a check circle, because it is not a to-do.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/to-dos.md", "docs/roadmap/polish.md"]
+    },
+    {
+      "id": 191,
+      "date": "2026-12-23",
+      "by": "Claude, lead",
+      "area": "todos",
+      "decision": "An open event shows on Today on its own day only. A past event does not show as overdue.",
+      "why": "The note type file already says an event shows in Today on its date. With no circle, a past event could not be cleared from the list.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/intent/to-dos.md", "docs/roadmap/polish.md"]
+    },
+    {
+      "id": 192,
+      "date": "2026-12-24",
+      "by": "Owner, written down by Claude, lead",
+      "area": "process",
+      "decision": "The owner approved the merge of staging into main as 0.160.0, then the settings move in the real brain and a restart of the brain server.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md"]
     }
   ]
 }

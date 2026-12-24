@@ -2,7 +2,7 @@ import type { Group, GroupItemKind } from "@shared/groups/index.ts";
 import { toSort, type InboxFacts, type ToSort } from "@shared/inbox/index.ts";
 import type { GroupsSnapshot } from "@/lib/sync/groups.ts";
 import type { Counts, Section } from "@/content/found.ts";
-import { inboxItems } from "./capture.ts";
+import { addedAt, inboxItems } from "./capture.ts";
 import type { StoredNote } from "./model.ts";
 
 export const READ_POLL_MS = 5000;
@@ -20,7 +20,7 @@ export interface Found {
 }
 
 export type InboxRow =
-  | { kind: "capture"; key: string; at: string; note: StoredNote }
+  | { kind: "capture"; key: string; at: string; day?: string; note: StoredNote }
   | { kind: "found"; key: string; at: string; found: Found };
 
 export const SECTIONS: readonly Section[] = ["todo", "question", "note", "goal"];
@@ -122,7 +122,7 @@ export function inboxRows(notes: StoredNote[], found: Found[]): InboxRow[] {
   const captures = inboxItems(notes).map((note): InboxRow => ({
     kind: "capture",
     key: note.path,
-    at: note.modified,
+    ...addedAt(note),
     note,
   }));
   const rows = found.map((f): InboxRow => ({ kind: "found", key: f.key, at: f.at, found: f }));

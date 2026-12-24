@@ -44,14 +44,25 @@ Before step 2, get `cloudflared` (`brew install cloudflared`), `wrangler` (`npm 
 
 `ops/phone.sh` sets the four Worker secrets: `RELAY_TOKEN`, `SERVER_TOKEN`, `SESSION_SECRET` and `PASSWORD`. To change one later, run `npx wrangler secret put <NAME>` in `worker`. For `wrangler dev`, put them in `worker/.dev.vars` (gitignored).
 
+## Local development
+
+1. Copy `worker/.dev.vars.example` to `worker/.dev.vars`. Keep its made-up values. Never put a real token or a real server address in this file.
+2. Make a test brain: copy `starter/` to a new folder outside your real brain.
+3. Start a test server on it: write `local-test-server-token` to a file, then run `BRAIN_HOME=<test folder> BRAIN_TOKEN_FILE=<file> node engine/bin/brain.ts serve --foreground --port 8799`.
+4. Run `npm run worker:dev` and unlock with `local-test-password`.
+
+`NO_PASSWORD` turns the lock screen off. The Worker obeys it only for a request to `localhost`, `127.0.0.1` or `[::1]`. Do not set it in the example file.
+
 ## Calendar plugin (optional)
 
 The calendar plugin lets the Worker serve your to-dos with a due date, and your events, as a calendar feed. Each one shows as an all-day entry.
 
-1. Make a long random secret: `openssl rand -hex 32`.
-2. Put it in `<brain>/.config/web.env` as `CAL_TOKEN=<secret>`, then run `ops/phone.sh`. It sets the Worker secret.
-3. Run `worker/write-config.sh` again, so `wrangler.toml` sends `/cal/*` to the Worker. Then run `ops/go-live.sh` yourself.
-4. In Google Calendar, open Other calendars, then From URL. Paste `https://<your app host>/cal/<secret>.ics`.
+1. Run `ops/setup.sh` and say yes to "Turn on the calendar?". It makes the secret, saves it as `CAL_TOKEN` in `<brain>/.config/web.env` and sets the Worker secret. You copy no secret. When the app on your devices is not set up yet, `ops/phone.sh` sets the Worker secret later.
+2. Run `ops/go-live.sh` yourself.
+3. In the app, open Settings and copy the calendar "Feed URL".
+4. In Google Calendar, open Other calendars, then From URL. Paste the address.
+
+`ops/setup.sh` asks only while `CAL_TOKEN` is not set, and it never replaces one.
 
 The calendar plugin is on when `CAL_TOKEN` is in web.env, until you turn it off in Settings. When it is off, the feed answers not found.
 

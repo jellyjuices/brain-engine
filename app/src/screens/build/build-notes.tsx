@@ -5,6 +5,7 @@ import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { namingNotes } from "@/lib/notes/build-links.ts";
+import { typeWord } from "@/lib/notes/kinds.ts";
 import { toggled } from "@/lib/notes/toggled.ts";
 import { copy } from "@/content/index.ts";
 
@@ -29,7 +30,7 @@ export function BuildNotes({
           <ListRow
             key={h.note.path}
             title={h.line}
-            sub={`${h.todo ? copy.sort.todo : (h.note.type ?? copy.common.note)} · ${h.note.title}`}
+            sub={`${h.todo ? copy.sort.todo : (typeWord(h.note.type) ?? copy.common.note)} · ${h.note.title}`}
             end={
               <Chip
                 label={on ? copy.toast.added : copy.common.add}

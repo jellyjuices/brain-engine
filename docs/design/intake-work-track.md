@@ -15,7 +15,7 @@ Stage keys start with `work-` so `stages_done` keeps the two tracks apart. Stage
 
 | Stage | Saves to | Starts with | Branches to watch |
 | --- | --- | --- | --- |
-| 0 setup | `me/settings.yaml` | The shared set up, then the track choice. | Privacy per lens. Names, pronouns, stop word. Their words for their job and their work ("freelancer", "studio", "day job"). |
+| 0 setup | `.brain/settings.json` | The shared set up, then the track choice. | Privacy per lens. Names, pronouns, stop word. Their words for their job and their work ("freelancer", "studio", "day job"). |
 | W1 work dump | to-dos in areas | "What is on your plate at work? Type anything, one per line." | Joggers below. Stop when two areas in a row give nothing new. |
 | W2 work map | `areas/`, `projects/`, `people/`, `groups/` | "What are all the hats you wear for work right now?" | Per role: clients, projects, commitments. Who waits on you, who you wait on. Each client or project gets a note with the owner's part and one next to-do. |
 | W3 work day | `day` | "Walk me through your last work day, from the first message." | Per part: where, with whom, energy 1 to 5. Deep work vs messages. Where work ends and rest starts. Best and worst hours. |
@@ -26,7 +26,7 @@ Stage keys start with `work-` so `stages_done` keeps the two tracks apart. Stage
 | W8 fear and desire | `future` | "What are your biggest fears about work? Your biggest wishes?" | Two lists, then where they overlap. Go deep on the overlap only. |
 | W9 work mindset | `mindset` | "What do you tell yourself about your work on a hard day? On a good day?" | Sort thoughts into ones that open doors and ones that limit. What sets each off, common themes, how they move actions and mood. For a limiting one: where it started (person, event, time). The owner writes the reframe. |
 | W10 work future | `future` | "Picture your work a year from now, going well. What do you see?" Then 5 years. | Beyond limits: with no fear and no one else's hopes, what would you do, be and have? Career steps and project ideas go to `areas/career.md`, `goals/` and `projects/`, never the lens. |
-| W11 work scoped | `me/settings.yaml` | Read back the work map and the lens lines with `· work`. | Run the check below. Then hand over to the self track. |
+| W11 work scoped | `.brain/settings.json` | Read back the work map and the lens lines with `· work`. | Run the check below. Then hand over to the self track. |
 
 W3 to W10 can run in any order after W2. W7 and W9 go late on purpose: they need trust.
 
@@ -101,7 +101,7 @@ All `SKILL.md` care rules apply. These add to them.
 ## Engine changes for the roadmap
 
 1. `STAGES` per track: a `track: "self" | "work"` field on each stage, with `work-` keys for W1 to W11. Stage 0 stays shared.
-2. `track` and `tracks_done` in `me/settings.yaml`. Stage 0 writes the first track.
+2. `track` and `tracks_done` in `.brain/settings.json`. Stage 0 writes the first track.
 3. `brain intake save --frame work`: adds `· work` to the lens line so lines can be found and filtered.
 4. `brain intake status` shows the track, the next stage in it, and the W11 check lines with ticks.
 5. `brain intake done work-scoped` runs the check and lists what is missing instead of marking it done.

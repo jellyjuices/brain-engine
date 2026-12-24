@@ -34,6 +34,9 @@ describe("When chip", () => {
     expect(previewWhen("tomorrow:", NOW)?.kind).toBe("inbox");
     expect(previewWhen("tomorrow:call", NOW)?.kind).toBe("date");
   });
+  it("a word that only starts like a weekday is just text", () => {
+    expect(previewWhen("Wedding: book the hall", NOW)?.kind).toBe("inbox");
+  });
   it("an unknown word is just text", () => {
     expect(previewWhen("re: lunch", NOW)?.kind).toBe("inbox");
   });

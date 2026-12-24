@@ -9,7 +9,7 @@ import { flush, list } from "@/lib/sync/outbox.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { CareRow } from "@/screens/settings/care-row.tsx";
 import { SCREENS } from "@/shell/screens.ts";
-import { unlockTestVault } from "../../helpers.ts";
+import { endScreenTest, unlockTestVault } from "../../helpers.ts";
 
 const QUESTION = "What made weeks feel lighter in the past?";
 const CARE_TEXT = "Some days I want to die.";
@@ -69,10 +69,9 @@ beforeEach(async () => {
   registerWrites();
 });
 
-afterEach(() => {
-  cleanup();
+afterEach(async () => {
+  await endScreenTest();
   stopRouter();
-  vi.unstubAllGlobals();
 });
 
 describe("care screen after an intake answer", () => {

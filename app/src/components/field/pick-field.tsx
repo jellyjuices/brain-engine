@@ -15,7 +15,7 @@ export interface PickFieldProps {
 
 export function PickField({ label, value, placeholder, icon, onPick, onClear }: PickFieldProps) {
   return (
-    <div className={styles.field}>
+    <div className={styles.pickField}>
       <span className={styles.label}>{label}</span>
       <div className={styles.pick}>
         <button

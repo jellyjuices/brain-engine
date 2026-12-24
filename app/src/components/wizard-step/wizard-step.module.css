@@ -54,8 +54,9 @@
   z-index: 2;
   display: grid;
   gap: var(--space-sm);
-  margin-top: auto;
-  padding-bottom: calc(var(--space-md) + env(safe-area-inset-bottom));
+  margin: auto calc(-1 * var(--screen-pad-x, 0%)) 0;
+  padding: var(--space-sm) var(--screen-pad-x, 0%)
+    calc(var(--space-lg) + env(safe-area-inset-bottom));
   background: var(--background-primary);
 }
 

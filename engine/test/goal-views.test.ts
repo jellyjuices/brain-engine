@@ -151,3 +151,12 @@ test("the decide-by to-do shows in the today view and on Today", async (t) => {
   assert.deepEqual(view.data.items.map((i: { text: string }) => i.text), ["Decide: Pick shoes?"]);
   assert.equal((await a.call("GET", "/api/today")).data.items[0].text, "Decide: Pick shoes?");
 });
+
+for (const { view, by } of [{ view: "today", by: now }, { view: "soon", by: tomorrow }, { view: "all", by: tomorrow }])
+  test(`the ${view} view says which rows are decisions`, async (t) => {
+    const root = makeBrain();
+    decision(root, "shoes", "open", by);
+    todos(root, [`- [ ] Buy shoes · due ${by}`]);
+    const { data } = await (await apiFor(t, root)).call("GET", `/api/todos?view=${view}`);
+    assert.deepEqual(data.items.map((i: { text: string; kind?: string }) => [i.text, i.kind]), [["Buy shoes", undefined], ["Decide: Pick shoes?", "decision"]]);
+  });

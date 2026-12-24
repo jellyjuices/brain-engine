@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { TodoListRow } from "@/screens/todos/todo-list-row.tsx";
-import { loopsIn } from "@/lib/notes/todos.ts";
+import { loopsIn } from "@shared/todos/index.ts";
 import { todoRef } from "@/lib/notes/todos.ts";
 import { note, NOW } from "../../helpers.ts";
 

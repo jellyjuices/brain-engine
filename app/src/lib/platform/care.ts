@@ -13,8 +13,8 @@ export function setCareOn(on: boolean) {
   else localStorage.setItem(LOCAL.careOff, "1");
 }
 
-export function showCare() {
-  if (careOn() && routeSnapshot().name !== "care") go("/care");
+export function showCare(replace = false) {
+  if (careOn() && routeSnapshot().name !== "care") go("/care", replace);
 }
 
 export function showCareFrom(data: unknown) {

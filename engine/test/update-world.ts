@@ -3,7 +3,8 @@ import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { makeBrain } from "./fixture.ts";
-import { bad, type Fake, fakeOutside, FORK, linkOf, makeEngines, NEW, ok, OLD, real } from "./update-fake.ts";
+import { bad, type Fake, fakeOutside, FORK, linkOf, makeArchive, makeEngines, NEW, ok, OLD, real } from "./update-fake.ts";
+import { changeFiles } from "../src/core/log.ts";
 import type { JobOptions } from "../src/update/job.ts";
 import type { SavedRun } from "../src/update/run-state.ts";
 
@@ -11,6 +12,17 @@ const HEALTH = "http://127.0.0.1:8787/api/health";
 const NOTE = "areas/health.md";
 export const ADD = "inbox/from-a-device.md";
 export const INSTALLED = ["com.brain.daily", "com.brain.pull", "com.brain.serve"];
+export const JOB_VALUES: Record<string, string> = {
+  NODE: "/opt/node 22/bin/node",
+  NODE_DIR: "/opt/node 22/bin",
+  GIT_DIR: "/opt/git/bin",
+  ENGINE: "/engines/current",
+  BRAIN_HOME: "/homes/sample/my brain",
+  LOGS: "/homes/sample/logs",
+  CONFIG: "/homes/sample/my brain/.config",
+  CLOUDFLARED: "/opt/tools/cloudflared",
+  CLOUDFLARED_DIR: "/opt/tools",
+};
 export const MIGRATED = "Changed by the migration.\n";
 
 export interface World {
@@ -28,6 +40,7 @@ export interface World {
   git: (...args: string[]) => string;
   note: () => string;
   addToNote: (text: string) => void;
+  migrate: () => void;
   saved: () => SavedRun;
 }
 
@@ -40,7 +53,7 @@ function setEnv(t: TestContext, values: Record<string, string>): void {
 
 function gitBrain(): string {
   const root = makeBrain();
-  writeFileSync(join(root, ".gitignore"), ".brain/*\n");
+  writeFileSync(join(root, ".gitignore"), ".brain/*\n!.brain/settings.json\n!.brain/never-subjects.txt\n");
   for (const args of [["init", "-q"], ["config", "user.name", "Sample"], ["config", "user.email", "sample@example.com"], ["add", "-A"], ["commit", "-q", "-m", "start"]]) {
     const done = real("git", args, root);
     if (!done.ok) throw new Error(done.out);
@@ -59,14 +72,14 @@ function launchd(w: World) {
   };
 }
 
-export function makeWorld(t: TestContext): World {
+export function makeWorld(t: TestContext, archive = makeArchive()): World {
   const root = gitBrain();
   const base = makeEngines(OLD);
   const dir = mkdtempSync(join(tmpdir(), "brain world-"));
   for (const job of INSTALLED) writeFileSync(join(dir, `${job}.plist`), "<plist/>");
   writeFileSync(join(dir, "web.env"), "D1_ID=made-up\n");
   setEnv(t, { BRAIN_UPDATES_FROM: FORK, BRAIN_WEB_ENV: join(dir, "web.env") });
-  const fake = fakeOutside();
+  const fake = fakeOutside(archive);
   const runFile = join(root, ".brain", "update-run.json");
   const w: World = {
     root,
@@ -85,6 +98,7 @@ export function makeWorld(t: TestContext): World {
     git: (...args) => real("git", ["-C", root, ...args]).out.trim(),
     note: () => readFileSync(join(root, NOTE), "utf8"),
     addToNote: (text) => appendFileSync(join(root, NOTE), text),
+    migrate: () => changeFiles(root, [NOTE], "migrate", () => w.addToNote(MIGRATED)),
     saved: () => JSON.parse(readFileSync(runFile, "utf8")) as SavedRun,
   };
   fake.web[HEALTH] = () => {
@@ -97,7 +111,7 @@ export function makeWorld(t: TestContext): World {
     git: (args: string[]) => real("git", args),
     launchctl: launchd(w),
     npm: () => look(ok()),
-    node: () => (w.addToNote(MIGRATED), look(ok())),
+    node: () => (w.migrate(), look(ok())),
     bash: () => look(ok()),
     wrangler: () => look(ok()),
   });

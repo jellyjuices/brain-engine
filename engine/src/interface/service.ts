@@ -90,13 +90,15 @@ export async function waitForIdle(job: string, d: ServiceDeps = {}): Promise<boo
   return waitFor(() => !/^\s*state = running$/m.test(run(["print", `gui/${uid}/${job}`]).out), sleep, IDLE_TRIES);
 }
 
-const plistOf = (job: string, d: ServiceDeps) => join(deps(d).agentsDir, `${job}.plist`);
+export const jobFile = (job: string, d: ServiceDeps) => join(deps(d).agentsDir, `${job}.plist`);
 
-export const isInstalled = (job: string, d: ServiceDeps = {}) => deps(d).isScripted(job) || existsSync(plistOf(job, d));
+export const isInstalled = (job: string, d: ServiceDeps = {}) => deps(d).isScripted(job) || existsSync(jobFile(job, d));
+
+export const hasJobFile = (job: string, d: ServiceDeps) => !deps(d).isScripted(job) && existsSync(jobFile(job, d));
 
 export async function loadJob(job: string, d: ServiceDeps = {}): Promise<boolean> {
   const { run, uid, sleep } = deps(d);
-  const plist = plistOf(job, d);
+  const plist = jobFile(job, d);
   return waitFor(() => isSurelyOn(run(["print", `gui/${uid}/${job}`])) || run(["bootstrap", `gui/${uid}`, plist]).ok, sleep);
 }
 

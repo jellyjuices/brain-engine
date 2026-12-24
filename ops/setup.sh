@@ -37,6 +37,7 @@ done
 
 ENGINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 . "$ENGINE/ops/scripts/engine-dir.sh"
+. "$ENGINE/ops/scripts/fill-job.sh"
 RELEASE_BASE="$(release_base "$ENGINE" || true)"
 POINTER="${BRAIN_CONFIG:-$HOME/.config/brain}"
 CONFIG=""
@@ -318,10 +319,10 @@ load_job() {
   if script_runs "${label##*.}"; then restart_with_script "$label"; return; fi
   if [ "$DRY" = 1 ]; then would "write $plist and load it"; return; fi
   local cf="${CLOUDFLARED:-/usr/bin/true}"
-  sed -e "s|__NODE__|$NODE_BIN|g" -e "s|__NODE_DIR__|$NODE_DIR|g" -e "s|__GIT_DIR__|$(dirname "$(command -v git)")|g" \
-      -e "s|__ENGINE__|$ENGINE|g" -e "s|__BRAIN_HOME__|$BRAIN_HOME|g" -e "s|__LOGS__|$LOGS|g" -e "s|__HOME__|$HOME|g" -e "s|__CONFIG__|$CONFIG|g" \
-      -e "s|__CLOUDFLARED__|$cf|g" -e "s|__CLOUDFLARED_DIR__|$(dirname "$cf")|g" \
-      "$ENGINE/ops/launchd/$label.plist" > "$plist"
+  fill_job "$NODE_BIN" "$ENGINE" "$label" \
+      "NODE=$NODE_BIN" "NODE_DIR=$NODE_DIR" "GIT_DIR=$(dirname "$(command -v git)")" "ENGINE=$ENGINE" "BRAIN_HOME=$BRAIN_HOME" \
+      "LOGS=$LOGS" "HOME=$HOME" "CONFIG=$CONFIG" "CLOUDFLARED=$cf" "CLOUDFLARED_DIR=$(dirname "$cf")" > "$plist" \
+    || stop "$plist could not be written."
   plutil -lint "$plist" >/dev/null || stop "$plist is not a valid plist."
   launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
   for i in 1 2 3 4 5 6 7 8 9 10; do
@@ -385,6 +386,9 @@ first_run
 . "$ENGINE/ops/scripts/setup-plugins.sh"
 ask_hex
 . "$ENGINE/ops/scripts/setup-keys.sh"
+. "$ENGINE/ops/scripts/worker-secrets.sh"
+. "$ENGINE/ops/scripts/setup-calendar.sh"
+if [ "$DRY" = 1 ] || [ -t 0 ]; then ask_calendar; fi
 if [ "$KEYS" = 0 ]; then say "Skipped the optional keys (--no-keys)"
 elif [ "$DRY" = 1 ]; then would "ask for the optional keys"
 elif [ -t 0 ]; then ask_keys; fi

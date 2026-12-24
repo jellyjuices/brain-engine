@@ -8,6 +8,11 @@
   color: var(--text-accent);
 }
 
+.banner.alert {
+  background: var(--background-alert-soft);
+  color: var(--status-alert);
+}
+
 .banner :global(.goose-Banner-icon) {
   block-size: auto;
   font-size: inherit;
@@ -20,9 +25,12 @@
 }
 
 .count {
-  margin-right: var(--space-xs);
   font-family: var(--font-number);
   font-weight: 700;
+}
+
+.countFirst {
+  margin-right: var(--space-xs);
 }
 
 .message {

@@ -46,12 +46,20 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-md);
-  padding: 0 var(--layout-gutter) var(--space-sm);
+  padding: 0 var(--screen-pad-x, var(--layout-gutter)) var(--space-sm);
+}
+
+.below {
+  padding-inline: calc(var(--screen-pad-x, var(--layout-gutter)) - var(--layout-gutter));
 }
 
 .main {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  justify-content: center;
   min-width: 0;
+  min-height: var(--size-control);
   container-type: inline-size;
 }
 
@@ -107,8 +115,9 @@
   padding-bottom: var(--space-lg);
 }
 
-.wrap .kicker {
-  overflow: visible;
-  text-overflow: clip;
-  white-space: normal;
+.sub {
+  margin: var(--space-sm) 0 0;
+  font-size: var(--font-size-body-md);
+  line-height: var(--font-leading-normal);
+  color: var(--text-secondary);
 }

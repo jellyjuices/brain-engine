@@ -86,7 +86,7 @@ export const goals = {
   nextForEach: "Next to-do for each goal",
   showMore: (count: number) => `Show ${count} more`,
   yourGoals: "Your goals",
-  changeOrder: "Change order",
+  reorder: "Reorder",
   backToday: "Back today",
   stopped: "Paused, done and archived",
   noStopped: "No paused, done or archived goals",

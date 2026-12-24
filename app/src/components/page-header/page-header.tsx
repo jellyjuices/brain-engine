@@ -11,6 +11,7 @@ import styles from "./page-header.module.css";
 export type PageHeaderProps = {
   title?: string;
   kicker?: string;
+  sub?: string;
   action?: ReactNode;
   glow?: boolean;
   wrap?: boolean;
@@ -26,6 +27,7 @@ export type PageHeaderProps = {
 export function PageHeader({
   title,
   kicker,
+  sub,
   action,
   glow = true,
   wrap = false,
@@ -55,10 +57,11 @@ export function PageHeader({
         <div className={styles.main}>
           {kicker && <p className={styles.kicker}>{kicker}</p>}
           {title && <PageTitle title={title} label={titleLabel} onRename={onRename} />}
+          {sub && <p className={styles.sub}>{sub}</p>}
         </div>
         {action && <div className={styles.action}>{action}</div>}
       </div>
-      {children}
+      {children && <div className={styles.below}>{children}</div>}
     </header>
   );
 }

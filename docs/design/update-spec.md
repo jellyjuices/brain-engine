@@ -34,8 +34,8 @@ Settings shows "Update ready: 0.141.0", the notes, and **Update**. Any paired, u
 1. Download the tarball and check it against `SHA256SUMS`. A mismatch stops here.
 2. Unpack to `<engine>/releases/<version>/` and run `npm ci` there.
 3. Stop `brain serve`, then run `brain migrate --all --write` of the new version.
-4. Point `<engine>/current` at the new folder, then start `brain serve`. The launchd jobs call `<engine>/current/...`, so their paths never change.
-5. Check `/api/health` on the new server. On a failure, point `current` back, take the notes back, restart, and show why in owner words.
+4. Install each launchd job file whose template changed, for the jobs that this home server has. Then point `<engine>/current` at the new folder and start `brain serve`. The paths come from the installed job files, so they never change. A job that is not installed stays out. A changed `com.brain.update` file loads at the next daily check, so the update does not stop itself.
+5. Check `/api/health` on the new server and start the changed jobs. On a failure, point `current` back, put the old job files and the notes back, restart, and show why in owner words. The old job files stay in `.brain/update-jobs/` until the update ends.
 6. Apply `worker/schema.sql` to the online database, then redeploy the Worker and the app (and rebuild the menu bar app). When the schema fails, no deploy runs. The tap is the owner's go for this deploy.
 7. Keep the last two versions. Delete older ones.
 
@@ -86,6 +86,6 @@ Built in `app/src/screens/settings/`. Look at the stories "Screens / Settings" (
 - The old server stops before the notes change. It stays on during the download and the install.
 - The jobs `com.brain.pull` and `com.brain.daily` are held from just before the notes change until the check or the roll back ends. The update waits up to 2 minutes for a run of theirs to end, and never stops one halfway. Adds from devices wait in the Worker. Every way out loads the jobs again. If the update process dies, the update job runs again after the crash or at the next login. It starts the server and loads the jobs, also when the owner's own script had turned them off.
 - `current` points at the new version only while the notes have its changes. The notes change before the switch, and a roll back switches before it takes the notes back. So a run that dies between the two reads as `failed`, and the next update runs every step.
-- The brain's git gets a commit of what is there, then one commit with the changes of `brain migrate --all --write`. A roll back reverts only that second commit. When only `.log.jsonl` is in conflict, the log stays as it is and the notes go back. Any other conflict stops the revert.
+- The brain's git gets a commit of what is there, then one commit with only the files that `brain migrate --all --write` put in the log. A note that the owner saves in those seconds stays out of it, so a roll back keeps the owner's words. Two exceptions: a note that the migration and the owner both changed goes in whole, and when the migration fails the commit takes every changed file. Git keeps the text in both. A roll back reverts only that second commit. When only `.log.jsonl` is in conflict, the log stays as it is and the notes go back. Any other conflict stops the revert.
 - When the notes cannot go back, or the changes cannot be saved in git, the reason says that some notes kept the changes of the new version.
 - `brain migrate config`, `areas-general` and `mindset` do not run in an update. `config` moves keys that git does not hold, and the tunnel job needs `ops/setup.sh` after it. The other two can change or delete what the owner wrote.

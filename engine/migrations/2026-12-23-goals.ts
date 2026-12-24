@@ -10,6 +10,7 @@ import { editedText } from "./goals/front-matter.ts";
 import { parentSlug } from "./goals/old-form.ts";
 import { settingEdits, type Edit } from "./goals/settings.ts";
 import { parentOf, stepsFor, type Step } from "./goals/steps.ts";
+import { sayResult } from "./report.ts";
 
 export interface GoalChange {
   path: string;
@@ -73,10 +74,8 @@ export function migrateGoals(root: string, opts: { write?: boolean } = {}): Goal
 }
 
 export function runGoals(root: string, write: boolean, say: (s: string) => void): number {
-  const { changes, kept, wrote } = migrateGoals(root, { write });
-  if (!changes.length) say("Nothing is left to change.");
-  for (const { path, what } of [...changes, ...kept]) say(`${path}: ${what}`);
-  if (changes.length && !write) say("Dry run. Add --write to apply.");
-  if (wrote) say("Done. One undo takes all of it back.");
+  const result = migrateGoals(root, { write });
+  if (!result.changes.length) say("Nothing is left to change.");
+  sayResult(result, write, say);
   return 0;
 }

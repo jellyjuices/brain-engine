@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { bad, linkOf, NEW, ok, OLD, sumsOf, writeRelease } from "./update-fake.ts";
 import { ADD, INSTALLED, makeWorld, MIGRATED, setLatest, type World } from "./update-world.ts";
@@ -38,7 +38,7 @@ test("a good update installs, changes the notes, restarts, checks and sends the 
   assert.deepEqual(w.seen.map((s) => [s.step, s.state]), [["install", "running"], ["migrate", "running"], ["app", "running"], ["app", "running"], ["app", "running"]]);
   assert.deepEqual(w.saved().passed, ["download", "install", "migrate", "restart", "check", "app"]);
   assert.deepEqual(w.git("log", "--format=%s", "-2").split("\n"), [`Change the notes for version ${NEW}`, `Before the update to version ${NEW}`]);
-  assert.equal(w.git("show", "--format=", "--name-only", "HEAD"), "areas/health.md");
+  assert.equal(w.git("show", "--format=", "--name-only", "HEAD"), ".log.jsonl\nareas/health.md");
   assert.equal(w.git("status", "--porcelain"), "");
 });
 
@@ -189,6 +189,13 @@ test("a failed deploy keeps the new version", async (t) => {
 test("no web.env means no app step", async (t) => {
   const w = makeWorld(t);
   rmSync(process.env.BRAIN_WEB_ENV!);
+  assert.equal((await run(w)).state, "done");
+  assert.deepEqual(outsideCalls(w).filter((c) => /^(bash|wrangler)/.test(c)), []);
+});
+
+test("a web.env with only the calendar token means no app step", async (t) => {
+  const w = makeWorld(t);
+  writeFileSync(process.env.BRAIN_WEB_ENV!, "CAL_TOKEN=made-up\n");
   assert.equal((await run(w)).state, "done");
   assert.deepEqual(outsideCalls(w).filter((c) => /^(bash|wrangler)/.test(c)), []);
 });

@@ -5,7 +5,7 @@ import { type Note, titleOf, today } from "../core/notes.ts";
 import { loadAll, writeAtomic, writeNote } from "../core/files.ts";
 import { findNote } from "../reports/find.ts";
 import { knownNames, peopleAgain } from "../reports/mentions.ts";
-import { hasTie, lowerWords, namesIn } from "../reports/names.ts";
+import { hasTie, nameWords, namesIn } from "../reports/names.ts";
 import { change } from "../todos/undo.ts";
 
 const SESSION_FILE = ".reports/intake-session.json";
@@ -64,8 +64,8 @@ export function intakePrompts(root: string, text: string, notes = loadAll(root))
   const again = peopleAgain(root, text, notes);
   const againKeys = new Set(again.map((m) => key(m.name)));
   const offers = again.filter((m) => !session.offered.includes(key(m.name))).map((m) => ({ name: m.name, prompt: `${m.name} came up again. Make a note?`, kind: "Person" }));
-  const lower = lowerWords([...notes.map((n) => n.body), text]);
-  const unknown = [...new Set(namesIn(text, lower))].filter((n) => hasTie(n, text) && !known.has(key(n)) && !againKeys.has(key(n)) && !session.asked.includes(key(n)));
+  const words = nameWords(root, [...notes.map((n) => n.body), text]);
+  const unknown = [...new Set(namesIn(text, words))].filter((n) => hasTie(n, text) && !known.has(key(n)) && !againKeys.has(key(n)) && !session.asked.includes(key(n)));
   const ask = unknown[0] ? { name: unknown[0], question: `Who is ${unknown[0]} to you?`, kind: "Person" } : undefined;
   writeSession(root, { ...session, asked: ask ? [...session.asked, key(ask.name)] : session.asked, offered: [...session.offered, ...offers.map((o) => key(o.name))] });
   return { ask, offers };

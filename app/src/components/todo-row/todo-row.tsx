@@ -148,10 +148,7 @@ export function TodoRow(props: TodoRowProps) {
           s.onPointerCancel();
           h.onPointerCancel();
         }}
-        onClickCapture={(e) => {
-          h.onClickCapture(e);
-          s.onClickCapture(e);
-        }}
+        onClickCapture={s.onClickCapture}
       >
         {start && <span className={styles.start}>{start}</span>}
         <div className={styles.body}>

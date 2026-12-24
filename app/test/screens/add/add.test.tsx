@@ -36,4 +36,11 @@ describe("Add > Other", () => {
     await user.click(screen.getByRole("button", { name: new RegExp(copy.add.resource) }));
     expect(location.pathname).toBe("/resource");
   });
+
+  it("Back leaves the page", async () => {
+    const user = userEvent.setup({ delay: null });
+    render(<AddScreen />);
+    await user.click(screen.getByRole("button", { name: copy.common.back }));
+    await waitFor(() => expect(location.pathname).not.toBe("/add"));
+  });
 });

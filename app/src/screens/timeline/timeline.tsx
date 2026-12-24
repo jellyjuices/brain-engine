@@ -1,3 +1,4 @@
+import styles from "./timeline.module.css";
 import { CheckIcon, PlusIcon } from "@phosphor-icons/react";
 import { requestAdd } from "@/components/add-panel/add-request.ts";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
@@ -78,12 +79,15 @@ export function TimelineScreen() {
           />
         }
       >
-        {hasLines &&
-          (changes.after > 0 ? (
-            <Chip variant="accent" label={copy.ask.newCount(changes.after)} />
-          ) : (
-            <Chip variant="check" icon={CheckIcon} label={copy.ask.noneNew} />
-          ))}
+        {hasLines && (
+          <div className={styles.news}>
+            {changes.after > 0 ? (
+              <Chip variant="accent" label={copy.ask.newCount(changes.after)} />
+            ) : (
+              <Chip variant="check" icon={CheckIcon} label={copy.ask.noneNew} />
+            )}
+          </div>
+        )}
       </PageHeader>
       {body(changes, title, path)}
     </>

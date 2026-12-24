@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BIN, TEST_CONFIG, makeBrain } from "./fixture.ts";
-import { checkNode, doctorCommand, runDoctor, type Part, type Runner } from "../src/core/doctor.ts";
+import { checkNode, checkUpdateJob, doctorCommand, runDoctor, type Part, type Runner } from "../src/core/doctor.ts";
 
 const SWIFTBAR_DIR = mkdtempSync(join(tmpdir(), "brain-swiftbar-"));
 writeFileSync(join(SWIFTBAR_DIR, "brain.5m.sh"), "");
@@ -96,6 +96,7 @@ test("missing optional parts are not set but never fail the exit code", async ()
     "job com.brain.serve",
     "job com.brain.pull",
     "job com.brain.tunnel",
+    "job com.brain.update",
     "SwiftBar",
     "relay",
     "tunnel",
@@ -108,6 +109,17 @@ test("missing optional parts are not set but never fail the exit code", async ()
   assert.equal(code, 0);
   assert.match(text, /not set\s+web\.env.*\(optional\)/);
   assert.doesNotMatch(text, /\bMac\b/);
+});
+
+test("a release with no update job says how to load it", () => {
+  const part = checkUpdateJob("release", { ok: false, out: "" });
+  assert.deepEqual([part.name, part.state, part.required], ["job com.brain.update", "not set", false]);
+  assert.match(part.fix ?? "", /ops\/setup\.sh.*com\.brain\.update/);
+});
+
+test("a git checkout with no update job has nothing to fix", () => {
+  const part = checkUpdateJob("git", { ok: false, out: "" });
+  assert.deepEqual([part.state, part.fix, part.detail], ["not set", undefined, "not needed: this engine is a git checkout"]);
 });
 
 test("web.env with an empty key is broken", async () => {

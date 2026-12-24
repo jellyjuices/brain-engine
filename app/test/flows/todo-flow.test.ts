@@ -1,5 +1,6 @@
 import "fake-indexeddb/auto";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { openTodo } from "@/flows/todo-flow.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
@@ -35,6 +36,11 @@ beforeEach(async () => {
   todoSheet.mockReset();
 });
 
+afterEach(() => {
+  clearToasts();
+  vi.useRealTimers();
+});
+
 function bodies(path: string) {
   const calls = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls as [
     string,
@@ -56,5 +62,21 @@ describe("openTodo", () => {
     todoSheet.mockResolvedValue(null);
     await openTodo(todo);
     expect(bodies("/api/tags")).toEqual([]);
+  });
+
+  it.each([
+    ["someday", "Moved to Someday"],
+    ["waiting", "Put on hold"],
+    ["2026-11-05", "Moved to Today"],
+    ["2026-11-09", "Moved to Mon"],
+    ["2027-01-20", "Moved to Jan 20"],
+  ])("a move to %s shows %s", async (when, words) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 10, 5, 12));
+    todoSheet.mockResolvedValue({ kind: "move", when });
+
+    await openTodo(todo);
+
+    expect(toastSnapshot().map((t) => t.message)).toEqual([words]);
   });
 });

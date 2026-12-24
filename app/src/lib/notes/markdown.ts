@@ -14,9 +14,11 @@ export type Block =
   | { t: "list"; items: ListItem[] }
   | { t: "code"; text: string }
   | { t: "quote"; text: string }
-  | { t: "hr" };
+  | { t: "hr" }
+  | { t: "table"; head: string[]; rows: string[][] };
 
 const ITEM = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+const DIVIDER_CELL = /^:?-+:?$/;
 
 const QUOTE = /^>\s?/;
 const FENCE = "```";
@@ -116,7 +118,45 @@ function readList(lines: string[], i: number, section: string): Read | null {
   return { block: { t: "list", items }, next: at };
 }
 
-const READERS: Reader[] = [readCode, readBlank, readHeading, readRule, readQuote, readList];
+function cells(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/(?<!\\)\|$/, "")
+    .split(/(?<!\\)\|/)
+    .map((cell) => cell.replace(/\\\|/g, "|").trim());
+}
+
+function isRowLine(line: string | undefined): line is string {
+  return line !== undefined && line.includes("|") && !startsBlock(line);
+}
+
+function startsTable(head: string, divider: string | undefined): boolean {
+  if (!isRowLine(head) || ITEM.test(head) || !isRowLine(divider)) return false;
+  const marks = cells(divider);
+  return marks.length === cells(head).length && marks.every((m) => DIVIDER_CELL.test(m));
+}
+
+function readTable(lines: string[], i: number): Read | null {
+  if (!startsTable(lines[i]!, lines[i + 1])) return null;
+  const head = cells(lines[i]!);
+  const end = takeWhile(lines, i + 2, isRowLine);
+  const rows = lines.slice(i + 2, end).map((line) => {
+    const row = cells(line);
+    return head.map((_, column) => row[column] ?? "");
+  });
+  return { block: { t: "table", head, rows }, next: end };
+}
+
+const READERS: Reader[] = [
+  readCode,
+  readBlank,
+  readHeading,
+  readTable,
+  readRule,
+  readQuote,
+  readList,
+];
 
 function readBlock(lines: string[], i: number, section: string): Read | null {
   for (const reader of READERS) {

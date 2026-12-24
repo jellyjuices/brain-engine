@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { SOURCE_FILE, SOURCE_ROOTS } from "./quick-gate-related.ts";
 import {
   MAX_PARALLEL_STEPS,
   STEP_TIMEOUT_SECONDS,
@@ -28,6 +29,17 @@ function changedFiles() {
 
 function list(dir) {
   return existsSync(dir) ? readdirSync(dir).map((name) => `${dir}/${name}`) : [];
+}
+
+function sources() {
+  const found = new Map();
+  for (const dir of SOURCE_ROOTS.filter(existsSync)) {
+    for (const name of readdirSync(dir, { recursive: true })) {
+      const path = `${dir}/${name}`;
+      if (SOURCE_FILE.test(path)) found.set(path, readFileSync(path, "utf8"));
+    }
+  }
+  return found;
 }
 
 function killGroup(child) {
@@ -90,7 +102,7 @@ function stop() {
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);
 
-const steps = planSteps(changedFiles(), { exists: existsSync, list });
+const steps = planSteps(changedFiles(), { exists: existsSync, list, sources });
 const results = await runAll(steps);
 const order = steps.map((step) => step.name);
 results.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));

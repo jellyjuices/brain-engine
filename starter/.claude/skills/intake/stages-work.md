@@ -14,7 +14,7 @@ Work answers save with `--frame work`. Work stages are marked done with `brain i
 | W8 | fear and desire | `future` | "What are your biggest fears about work? Your biggest wishes?" | Two lists, then where they overlap. Go deep on the overlap only. |
 | W9 | work mindset | `mindset` | "What do you tell yourself about your work on a hard day? On a good day?" | Sort thoughts into ones that open doors and ones that limit. What sets each off, common themes, how they move actions and mood. For a limiting one: where it started (person, event, time). The owner writes the reframe. |
 | W10 | work future | `future` | "Picture your work a year from now, going well. What do you see?" Then 5 years. | Beyond limits: with no fear and no one else's hopes, what would you do, be and have? Career steps and project ideas go to `areas/career.md`, `goals/` and `projects/`, never the lens. |
-| W11 | work scoped | `me/settings.yaml` | Read back the work map and the lens lines with `· work`. | Run the check below. Then hand over to the self track. |
+| W11 | work scoped | `.brain/settings.json` | Read back the work map and the lens lines with `· work`. | Run the check below. Then hand over to the self track. |
 
 W3 to W10 can run in any order after W2. W7 and W9 go late on purpose: they need trust.
 

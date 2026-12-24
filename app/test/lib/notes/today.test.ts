@@ -35,6 +35,37 @@ describe("Today from the local copy", () => {
     expect(texts).not.toContain("Book a sample visit");
   });
 
+  it("lists a decision that is due, in the shape of the home server's reply", () => {
+    function decision(path: string, meta: Record<string, unknown>) {
+      return note(path, "", { type: "Decision", title: "Pick a plan", meta });
+    }
+    const items = computeToday(
+      [
+        decision("decisions/late.md", { decide_by: "2026-11-01", status: "open" }),
+        decision("decisions/now.md", { decide_by: NOW }),
+        decision("decisions/done.md", { decide_by: NOW, status: "decided" }),
+        decision("decisions/dropped.md", { decide_by: NOW, status: "dropped" }),
+        decision("decisions/later.md", { decide_by: "2027-01-01" }),
+        decision("decisions/none.md", {}),
+        decision(".archive/old.md", { decide_by: NOW }),
+      ],
+      NOW,
+    ).items;
+    expect(items.map((i) => [i.group, i.path])).toEqual([
+      ["overdue", "decisions/late.md"],
+      ["today", "decisions/now.md"],
+    ]);
+    expect(items[1]).toEqual({
+      group: "today",
+      kind: "decision",
+      text: "Decide: Pick a plan",
+      path: "decisions/now.md",
+      subject: "Pick a plan",
+      due: NOW,
+      ref: "decisions/now.md::Decide: Pick a plan",
+    });
+  });
+
   it("counts done today but not dropped", () => {
     expect(t.doneToday).toBe(1);
   });
@@ -59,6 +90,22 @@ describe("Today from the local copy", () => {
       ],
     });
     expect([local.items[0]?.priority, server?.items[0]?.priority]).toEqual(["high", "low"]);
+  });
+
+  it("orders a group as the home server does: priority, then date, then words", () => {
+    const body = [
+      "# To-dos",
+      "",
+      "- [ ] Old and low · due 2026-11-01 · priority low",
+      "- [ ] B plain · due 2026-11-02",
+      "- [ ] A plain · due 2026-11-02",
+      "- [ ] New and high · due 2026-11-04 · priority high",
+    ].join("\n");
+    const local = computeToday([note("areas/x.md", body)], NOW).items;
+    const order = ["New and high", "A plain", "B plain", "Old and low"];
+    expect(local.map((i) => i.text)).toEqual(order);
+    const reversed = fromServer({ date: NOW, items: [...local].reverse() });
+    expect(reversed?.items.map((i) => i.text)).toEqual(order);
   });
 
   it("is empty when nothing is due", () => {

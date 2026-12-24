@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { type EngineSource, engineSource } from "./engine.ts";
 import { brainHome, configDir, configValue, webEnvPath } from "./home.ts";
-import { controlJob } from "./job-control.ts";
+import { controlJob, UPDATE_JOB } from "./job-control.ts";
 import { helperConfig } from "../helper/config.ts";
 import { readRelayConfig, relayEnvPath } from "../capture/pull.ts";
 import { voiceReady } from "../voice/transcribe.ts";
@@ -78,6 +79,12 @@ function checkJob(label: string, result: RunResult): Part {
   return notSet(`job ${label}`, false, `${SETUP_FIX} It loads ${label}.`);
 }
 
+export function checkUpdateJob(source: EngineSource, result: RunResult): Part {
+  const part = checkJob(UPDATE_JOB, result);
+  if (result.ok || source === "release") return part;
+  return { ...part, fix: undefined, detail: "not needed: this engine is a git checkout" };
+}
+
 function checkSwiftBar(result: RunResult, exists: (path: string) => boolean): Part {
   const dir = result.out.trim();
   if (!result.ok || !dir) return notSet("SwiftBar", false, "brew install --cask swiftbar, then run ops/setup.sh again.");
@@ -130,7 +137,7 @@ function readKeys(path: string): Record<string, string> | null {
   return values;
 }
 
-const uid = () => process.getuid?.() ?? 0;
+const printJob = (runner: Runner, label: string) => runner.run("launchctl", ["print", `gui/${process.getuid?.() ?? 0}/${label}`]);
 
 function folderPath(): string | undefined {
   try {
@@ -146,7 +153,8 @@ const CHECKS: Check[] = [
   () => checkEnv(Object.fromEntries(ENV_KEYS.map((key) => [key, configValue(key)]))),
   () => checkFolder(folderPath(), existsSync),
   (runner) => checkServe(runner),
-  ...JOBS.map((label): Check => (runner) => checkJob(label, runner.run("launchctl", ["print", `gui/${uid()}/${label}`]))),
+  ...JOBS.map((label): Check => (runner) => checkJob(label, printJob(runner, label))),
+  (runner) => checkUpdateJob(engineSource(), printJob(runner, UPDATE_JOB)),
   (runner) => checkSwiftBar(runner.run("defaults", ["read", "com.ameba.SwiftBar", "PluginDirectory"]), existsSync),
   () => checkHelper(configValue("BRAIN_HELPER_URL")?.trim(), helperConfig() !== null),
   () => checkRelay(existsSync(relayEnvPath()), readRelayConfig() !== null),

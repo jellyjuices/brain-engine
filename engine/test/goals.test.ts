@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readNote } from "../src/core/files.ts";
 import { areasOf, summary } from "../src/core/notes.ts";
-import { relationsIn } from "../src/core/relations.ts";
+import { relationsIn } from "../shared/relations/index.ts";
 import { relationsOf } from "../src/core/index-links.ts";
 import { check } from "../src/reports/reports.ts";
 import { makeBrain } from "./fixture.ts";

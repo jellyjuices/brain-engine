@@ -20,7 +20,7 @@
 8. If a rare entry is left unsorted, the "N to sort" banner shows. A tap on it opens Inbox.
 9. A subject's page keeps all its to-dos in one list, open and done, in the note's order. A done one can be marked not done, edited or deleted from its sheet. The card at the top shows one "Soon" line: the next to-do, or the next event if it comes first, with its date shown once.
 10. A repeating to-do is one line that rolls forward. It is never done for good. Done for now moves it to its next date and adds a dated line to the subject's history. Skip this time moves it on with no history line. Stop repeating makes it a normal to-do. No copies are made.
-11. A change the home server refuses is never lost. It stays on the device, and the same banner space reads "Unable to sync notes" with the count. This shows before the "N to sort" banner, because the text is at risk. A tap opens the list of changes that did not sync. A tap on one opens a sheet: Delete, Try again, or Force push. Force push shows only for an edit to a note, because only an edit holds a version of the note. It writes the device's version in: it replaces the server's copy, or adds a new copy where the note was. For an add, Try again does that job.
+11. A change the home server refuses is never lost. It stays on the device, and the same banner space reads "Unable to sync 1 note" or, for more, "Unable to sync 3 notes". This shows before the "N to sort" banner, because the text is at risk. A tap opens the list of changes that did not sync. A tap on one opens a sheet: Delete, Try again, or Force push. Force push shows only for an edit to a note, because only an edit holds a version of the note. It writes the device's version in: it replaces the server's copy, or adds a new copy where the note was. For an add, Try again does that job.
 12. A to-do can carry a priority: High or Low. No priority means normal. Priority orders a list. It never puts a to-do on Today.
 
 ## User
@@ -39,7 +39,8 @@ The owner, first thing in the day, or when they switch to work on one client.
 - A follow-up with no When prefix is a to-do for today. The owner just said they need to do it, so it must show up. Prefixes work as in the `add` tool of `brain serve` ("tomorrow: call Dr").
 - Putting a to-do on hold with a name that has no note makes a new Person or Thing note, so "search or create new" works the same from every screen.
 - A to-do's stable ref is `path::text`. An event's ref is its note path. List numbers are for the terminal only, because they change.
-- An open Decision with a `decide_by` date counts as one to-do on that date, with no line in the note.
+- An open Decision with a `decide_by` date counts as one to-do on that date, with no line in the note. Its row has no circle and no menu, because there is no line to change. A tap opens the decision.
+- An event is not a to-do, so its row never has a circle. An event with a date shows on Today on its own day. A tap opens the event. A past event does not show as overdue.
 - A repeating to-do shows its repeat with its date, once, for example "Every week · Tue". Its sheet: Done for now, Skip this time, Edit, Stop repeating, Delete. Mark not done never applies to it.
 - A repeat is the token `· every <rule>`, for example `· every week` or `· every month on the 1st`. `when done` counts the next date from the day it was done.
 - Done copies left from before the rolling rule stay as history. Nothing is migrated.
@@ -47,6 +48,7 @@ The owner, first thing in the day, or when they switch to work on one client.
 - To-do lines live under `# To-dos` in the most specific note. To-dos with no subject go to General, `areas/general.md` (see [add.md](add.md)).
 - One shared to-do line module reads and writes these lines everywhere. See [system.md](system.md).
 - A goal link is the token `· toward [Goal](../goals/<slug>.md)`.
+- By goal shows a to-do under each active goal that it points to, and under the active goal whose note it sits in. A goal that is paused, done or archived does not show.
 - Today reads `due` only. A `· today` token without `due` does not count.
 - Priority is the token `· priority high` or `· priority low`. On Today and Soon the date decides the group, then High, normal, Low. On the other views: priority, then date. A subject page keeps the note's order.
 
@@ -55,6 +57,7 @@ The owner, first thing in the day, or when they switch to work on one client.
 This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
 
 - Saved own views (aim 4). Step U3.
+- Events on Today, with no circle. Step P29.
 - A "Moves me toward" row in the to-do menu, to point a to-do at a goal. No roadmap step. Today the owner links to-dos from the goal page.
 - The subject timeline that a done to-do joins (aim 6). Step Q6. The done line is in the note today.
 

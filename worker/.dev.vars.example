@@ -1,7 +1,8 @@
 # Copy to .dev.vars for `wrangler dev`. Never commit .dev.vars.
-PASSWORD=
-SESSION_SECRET=
-RELAY_TOKEN=
-SERVER_TOKEN=
-# Local dev only: skip the lock screen. Works on localhost only.
-# NO_PASSWORD=1
+# Every value here is made up. Never put a real token or a real server address in .dev.vars.
+PASSWORD=local-test-password
+SESSION_SECRET=local-test-session-secret
+RELAY_TOKEN=local-test-relay-token
+SERVER_TOKEN=local-test-server-token
+# A test server on this device. See docs/phone-setup.md, "Local development".
+MAC_ORIGIN=http://127.0.0.1:8799

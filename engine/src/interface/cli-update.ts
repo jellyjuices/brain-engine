@@ -2,7 +2,8 @@ import { join } from "node:path";
 import type { UpdateRun, UpdateStatus } from "./api-types-update.ts";
 import { ENGINE_ROOT } from "../core/engine.ts";
 import { checkUpdate, readUpdate } from "../core/updates.ts";
-import { type JobOptions, mustBeRelease } from "../update/job.ts";
+import { reloadUpdateJob } from "../update/job-files.ts";
+import { type JobOptions, makeJob, mustBeRelease } from "../update/job.ts";
 import { OUTSIDE } from "../update/outside.ts";
 import { runUpdate, runWaiting } from "../update/update.ts";
 import { type CliContext, fail } from "./cli-shared.ts";
@@ -10,6 +11,7 @@ import { type CliContext, fail } from "./cli-shared.ts";
 const summary = (s: UpdateStatus) => (s.ready ? `Update ready: ${s.latest}` : `No update. This is version ${s.current}.`);
 
 async function check(c: CliContext): Promise<number> {
+  await reloadUpdateJob(makeJob(c.root, ""));
   const result = await checkUpdate(c.root);
   if (result === "failed") return fail("The update check did not work. It runs again tomorrow.");
   const status = readUpdate(c.root);
