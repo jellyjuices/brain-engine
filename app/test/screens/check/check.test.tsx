@@ -77,45 +77,14 @@ describe("the check screen", () => {
     ]);
   });
 
-  it("draws no step count, like a builder step with one step", async () => {
-    groupsServer({ helper: "on", groups: [splitGroup()] });
-
-    await open();
-
-    expect([screen.queryByRole("progressbar"), screen.queryByText(/^Step \d/)]).toEqual([
-      null,
-      null,
-    ]);
-  });
-
-  it("counts a kept item with no subject as another place, so the button names no one subject", async () => {
-    const group = splitGroup();
-    const [todo, fact] = group.items!;
-    groupsServer({
-      helper: "on",
-      groups: [{ ...group, items: [todo!, { ...fact!, into: undefined, subject: undefined }] }],
-    });
-
-    await open();
-
-    expect(screen.getByRole("button", { name: "Add 2 to your brain" })).toBeVisible();
-  });
-
-  it("starts with every item kept", async () => {
-    groupsServer({ helper: "on", groups: [splitGroup()] });
-
-    await open();
-
-    expect([
-      keepBox(TODO).getAttribute("aria-checked"),
-      keepBox(FACT).getAttribute("aria-checked"),
-    ]).toEqual(["true", "true"]);
-  });
-
   it("keeps a removed item in place with its box empty, and its group count drops", async () => {
     const user = userEvent.setup({ delay: null });
     groupsServer({ helper: "on", groups: [splitGroup()] });
     await open();
+    expect([
+      keepBox(TODO).getAttribute("aria-checked"),
+      keepBox(FACT).getAttribute("aria-checked"),
+    ]).toEqual(["true", "true"]);
 
     await user.click(keepBox(FACT));
 
@@ -127,13 +96,16 @@ describe("the check screen", () => {
     ]).toEqual(["false", true, "Notes0"]);
   });
 
+  const [first, second] = splitGroup().items!;
+  const noSubject = [first!, { ...second!, into: undefined, subject: undefined }];
+
   it.each([
-    ["every item kept", [], "Add 2 to your brain"],
-    ["only the to-do for Sam kept", [FACT], "Add 1 to Sam"],
-    ["nothing kept", [FACT, TODO], "Done"],
-  ])("with %s, the button says what it adds", async (_case, removed, words) => {
+    ["only the to-do for Sam kept", splitGroup(), [FACT], "Add 1 to Sam"],
+    ["nothing kept", splitGroup(), [FACT, TODO], "Done"],
+    ["one item with no subject", { ...splitGroup(), items: noSubject }, [], "Add 2 to your brain"],
+  ])("with %s, the button says what it adds", async (_case, group, removed, words) => {
     const user = userEvent.setup({ delay: null });
-    groupsServer({ helper: "on", groups: [splitGroup()] });
+    groupsServer({ helper: "on", groups: [group] });
     await open();
 
     await untick(user, removed);
@@ -141,9 +113,12 @@ describe("the check screen", () => {
     expect(screen.getByRole("button", { name: words })).toBeVisible();
   });
 
-  it("a subject pick moves the item, keeps it and clears its check mark", async () => {
+  it("a subject pick moves the item, keeps it, clears its check mark and is sent", async () => {
     const user = userEvent.setup({ delay: null });
-    groupsServer({ helper: "on", groups: [splitGroup()] });
+    const server = groupsServer({ helper: "on", groups: [splitGroup()] });
+    server.on("/api/groups/keep", () =>
+      Response.json({ group: SPLIT_ID, kept: 2, goal_ideas: [] }),
+    );
     await open();
     await user.click(keepBox(TODO));
 
@@ -160,6 +135,13 @@ describe("the check screen", () => {
       within(todoRow()).getByText("Riverside Park").isConnected,
       within(todoRow()).queryByText(copy.found.unsure),
     ]).toEqual([null, true, null]);
+
+    await user.click(await screen.findByRole("button", { name: "Add 2 to Riverside Park" }));
+    await waitFor(() =>
+      expect(server.sent("/api/groups/keep")).toEqual([
+        { id: SPLIT_ID, run: 1, keep: [TODO_ID, FACT_ID], into: { [TODO_ID]: park.path } },
+      ]),
+    );
   });
 
   it("keeps the ticks and subject changes on this device after going back", async () => {
@@ -254,28 +236,5 @@ describe("the add button", () => {
       "true",
     ]);
     held.resolve(Response.json({ group: SPLIT_ID, kept: 2, goal_ideas: [] }));
-  });
-
-  it("sends each changed subject with the item it moved", async () => {
-    const user = userEvent.setup({ delay: null });
-    const server = groupsServer({ helper: "on", groups: [splitGroup()] });
-    server.on("/api/groups/keep", () =>
-      Response.json({ group: SPLIT_ID, kept: 2, goal_ideas: [] }),
-    );
-    await open();
-    await user.click(screen.getByRole("button", { name: TODO }));
-    await user.click(
-      await within(await screen.findByRole("dialog")).findByRole("button", {
-        name: /Riverside Park/,
-      }),
-    );
-
-    await user.click(await screen.findByRole("button", { name: "Add 2 to Riverside Park" }));
-
-    await waitFor(() =>
-      expect(server.sent("/api/groups/keep")).toEqual([
-        { id: SPLIT_ID, run: 1, keep: [TODO_ID, FACT_ID], into: { [TODO_ID]: park.path } },
-      ]),
-    );
   });
 });

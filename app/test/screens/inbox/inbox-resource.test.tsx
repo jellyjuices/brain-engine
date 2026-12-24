@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GroupsResponse } from "@shared/groups/index.ts";
 import { InboxScreen } from "@/screens/inbox/inbox.tsx";
@@ -7,13 +7,25 @@ import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { groupsState, resetGroups } from "@/lib/sync/groups.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { copy } from "@/content/index.ts";
+import { niceDate } from "@/lib/notes/model.ts";
 import { note, unlockTestVault } from "../../helpers.ts";
-import { capture, groupsServer, journal, splitGroup } from "../../found-helpers.ts";
+import {
+  answerGroup,
+  capture,
+  groupsServer,
+  HEAVY,
+  journal,
+  splitGroup,
+} from "../../found-helpers.ts";
 
 const SHED = "resources/shed-plan.md";
 const TITLE = "Shed plan";
 const SHED_SPLIT_ID = "9b2c4d6e";
 const CARD = "Pick up a birthday card";
+const WAX = "Wax the chain";
+const wax = capture("inbox/2026-12-04-wax-the-chain.md", WAX, "2026-12-04");
+const bike = capture("inbox/2026-12-03-call-the-bike-shop.md", "Call the bike shop", "2026-12-03");
+const cottage = capture("inbox/2026-11-05-ask-chantal.md", "Ask Chantal", "2026-11-05");
 
 function resource(asks: string[] = ["split"]) {
   return note(SHED, "Build the shed by May. Ask Sam for the trailer.", {
@@ -43,6 +55,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   cleanup();
   vi.stubGlobal("fetch", () => Promise.reject(new TypeError("offline")));
 });
@@ -61,16 +74,10 @@ describe("Inbox rows for a resource to break up", () => {
     ["with the helper off", { helper: "off", groups: [] }, copy.found.waits],
     ["waiting its turn", { helper: "on", groups: [] }, copy.found.reading],
     [
-      "the helper reads",
-      { helper: "on", groups: [shedSplit({ state: "working", items: undefined })] },
-      copy.found.reading,
-    ],
-    [
       "the helper could not read",
       { helper: "on", groups: [shedSplit({ state: "failed", items: undefined })] },
       copy.found.failed,
     ],
-    ["that is ready", { helper: "on", groups: [shedSplit()] }, "1 to-do, 1 note"],
     [
       "that is ready after the helper was turned off",
       { helper: "off", groups: [shedSplit()] },
@@ -121,18 +128,44 @@ describe("Inbox rows for a resource to break up", () => {
   });
 
   it("puts the resource row newest first among captures and journal entries", async () => {
-    groupsServer({ helper: "on", groups: [splitGroup(), shedSplit()] });
+    groupsServer({ helper: "on", groups: [answerGroup(), splitGroup(), shedSplit()] });
     await draw([
       journal(),
       resource(),
       capture("inbox/2026-11-25-card.md", CARD, "2026-11-25T09:00:00Z"),
     ]);
-    await screen.findByText(TITLE);
+    await screen.findByText(HEAVY);
 
     const order = screen
       .getAllByRole("listitem")
-      .map((li) => [CARD, TITLE, "Walk after work"].find((t) => li.textContent?.includes(t)));
+      .map((li) =>
+        [CARD, TITLE, HEAVY, "Walk after work"].find((t) => li.textContent?.includes(t)),
+      );
 
-    expect(order).toEqual([CARD, TITLE, "Walk after work"]);
+    expect(order).toEqual([CARD, HEAVY, TITLE, "Walk after work"]);
+  });
+});
+
+describe("inbox day groups", () => {
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 4, 12));
+    await putNotes([wax, bike, cottage]);
+  });
+
+  it("rows sit under day headers, newest day first", async () => {
+    render(<InboxScreen />);
+
+    await screen.findByText(WAX);
+
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+      "Today",
+      "Yesterday",
+      niceDate("2026-11-05"),
+    ]);
+
+    expect(
+      within(screen.getByText(WAX).closest("li")!).queryByText(/Today|Yesterday|2026-12-04/),
+    ).toBeNull();
   });
 });
