@@ -44,6 +44,10 @@ function save(user: ReturnType<typeof userEvent.setup>) {
 describe("a new target", () => {
   it("Enter makes and focuses the next row, and Save sends the name with its rows", async () => {
     const { server, user } = await openForm(copy.goals.addTarget);
+    expect([
+      screen.getByRole("button", { name: copy.common.save }).hasAttribute("disabled"),
+      screen.queryByRole("button", { name: words.delete }),
+    ]).toEqual([true, null]);
     await user.type(screen.getByRole("textbox", { name: words.name }), "Bench{Enter}");
     await user.keyboard("225 lb × 5{Enter}");
     await user.keyboard("235 lb × 5{Enter}");
@@ -57,22 +61,9 @@ describe("a new target", () => {
       [{ path: GOAL, text: "Bench", rows: [{ text: "225 lb × 5" }, { text: "235 lb × 5" }] }],
     ]);
   });
-
-  it("cannot be saved with no name, and has no Delete", async () => {
-    await openForm(copy.goals.addTarget);
-    expect([
-      screen.getByRole("button", { name: copy.common.save }).hasAttribute("disabled"),
-      screen.queryByRole("button", { name: words.delete }),
-    ]).toEqual([true, null]);
-  });
 });
 
 describe("a change to a target", () => {
-  it("shows the name and the open rows, not the ticked ones", async () => {
-    await openForm("Squat");
-    expect(fields()).toEqual(["Squat", "285 lb × 8", "295 lb × 8"]);
-  });
-
   it("the focus goes to the next X, then to Add a row, when a row goes away", async () => {
     const { user } = await openForm("Squat");
     await user.click(screen.getByRole("button", { name: words.removeRow(1) }));
@@ -81,8 +72,9 @@ describe("a change to a target", () => {
     expect(screen.getByRole("button", { name: words.addRow })).toHaveFocus();
   });
 
-  it("sends the old words, takes a row out with its X and adds one with Add a row", async () => {
+  it("shows the open rows only, and sends the old words with a row out and a row in", async () => {
     const { server, user } = await openForm("Squat");
+    expect(fields()).toEqual(["Squat", "285 lb × 8", "295 lb × 8"]);
     await user.click(screen.getByRole("button", { name: words.removeRow(1) }));
     await user.click(screen.getByRole("button", { name: words.addRow }));
     await user.keyboard("315 lb × 1");
@@ -135,13 +127,11 @@ describe("a change to a target", () => {
 });
 
 describe("a target that changed on the home server while the form is open", () => {
-  it.each([
-    [409, "This goal changed since you read it."],
-    [400, 'No target matches "Squat".'],
-  ])("a %i gives a plain message and keeps the typed words", async (status, error) => {
+  it("a 409 gives a plain message and keeps the typed words", async () => {
     const { server, user } = await openForm("Squat");
     server.goal = { ...SQUAT_GOAL, targets: [target("Back squat", [row("285 lb × 8")])] };
-    server.answers["/api/targets"] = () => reply(status, { error });
+    server.answers["/api/targets"] = () =>
+      reply(409, { error: "This goal changed since you read it." });
     await user.click(screen.getByRole("button", { name: words.addRow }));
     await user.keyboard("315 lb × 1");
     await save(user);

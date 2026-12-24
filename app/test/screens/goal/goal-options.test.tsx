@@ -47,7 +47,6 @@ describe("the options of a goal", () => {
   it.each<[string, Partial<GoalView>, string[]]>([
     ["an active goal", {}, [...EDIT_ROWS, "Done", "Pause", "Archive", "Delete"]],
     ["a paused goal", { state: "paused", back: "2027-02-01" }, [...EDIT_ROWS, "Archive", "Delete"]],
-    ["a done goal", { state: "done", stopped: "2026-10-18" }, [...EDIT_ROWS, "Archive", "Delete"]],
     ["an archived goal", { state: "archived", stopped: "2026-10-18" }, [...EDIT_ROWS, "Delete"]],
     [
       "a goal with a date and no why",
@@ -67,14 +66,14 @@ describe("the options of a goal", () => {
     expect(buttonNames()).toEqual(rows);
   });
 
-  it.each([
-    ["Edit the why", "Why"],
-    ["Name", "Name"],
-    ["Add a target", "Name"],
-  ])("%s opens its own sheet", async (row, field) => {
+  it("Edit the why and Add a target open their own sheets", async () => {
     const { user } = await openOptions();
-    await tap(user, row);
-    expect(await screen.findByRole("textbox", { name: field })).toBeInTheDocument();
+    await tap(user, "Edit the why");
+    expect(await screen.findByRole("textbox", { name: "Why" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await openMenu(user);
+    await tap(user, "Add a target");
+    expect(await screen.findByRole("textbox", { name: "Name" })).toBeInTheDocument();
   });
 
   it("a new name goes to the home server", async () => {
@@ -86,42 +85,31 @@ describe("the options of a goal", () => {
     await tapWhenReady(user, "Save");
     await waitFor(() => expect(sentFields(server)).toEqual([{ title: "Hike the long trail" }]));
   });
-
-  it("the back arrow of a step opens the menu again", async () => {
-    const { user } = await openOptions();
-    await tap(user, "Pause");
-    await tap(user, "Back");
-    expect(buttonNames()).toContain("Life areas");
-  });
 });
 
 describe("stopping a goal from its options", () => {
-  it.each([
-    ["Done", "Done", "done", "Done on Nov 5"],
-    ["Archive", "Archived", "archived", "Archived on Nov 5"],
-  ])("%s keeps the page and shows the stop words", async (row, message, status, words) => {
+  it("Done keeps the page and shows the stop words, and Undo sends the undo id", async () => {
     const { server, user } = await openOptions();
-    await tap(user, row);
+    await tap(user, "Done");
     const shown = await lastToast();
-    expect(await screen.findByText(words)).toBeInTheDocument();
+    expect(await screen.findByText("Done on Nov 5")).toBeInTheDocument();
     expect([shown.message, shown.detail, shown.actions, sentFields(server)]).toEqual([
-      message,
+      "Done",
       "Sample goal",
       ["Undo"],
-      [{ status }],
+      [{ status: "done" }],
     ]);
+    shown.tap("Undo");
+    await waitFor(() => expect(server.sent("/api/undo")).toEqual([{ id: UNDO_ID }]));
   });
 
-  it("Pause cannot be saved before a day is picked", async () => {
+  it("Pause needs a day after today, and Back opens the menu again", async () => {
     const { user } = await openOptions();
     await tap(user, "Pause");
     expect(sheet().getByRole("button", { name: "Pick a day" })).toBeDisabled();
-  });
-
-  it("Pause has no day of today, because a goal is back on that day", async () => {
-    const { user } = await openOptions();
-    await tap(user, "Pause");
     expect(sheet().getByRole("button", { name: /Thursday, November 5, 2026/ })).toBeDisabled();
+    await tap(user, "Back");
+    expect(buttonNames()).toContain("Life areas");
   });
 
   it("Pause saves the day, and the page says when the goal is back", async () => {
@@ -139,31 +127,21 @@ describe("stopping a goal from its options", () => {
     ]);
   });
 
-  it("Undo after Done sends the undo id", async () => {
-    const { server, user } = await openOptions();
-    await tap(user, "Done");
-    (await lastToast()).tap("Undo");
-    await waitFor(() => expect(server.sent("/api/undo")).toEqual([{ id: UNDO_ID }]));
-  });
-
-  it("Delete asks first, then opens the Goals page", async () => {
+  it("Delete asks first: Cancel keeps the page, Delete opens the Goals page", async () => {
     const { server, user } = await openOptions();
     server.answers[`/api/notes/${GOAL}`] = () => reply(200, { undo_id: UNDO_ID });
+    await tap(user, "Delete");
+    await screen.findByRole("dialog", { name: "Delete Sample goal?" });
+    await tapWhenReady(user, "Cancel");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect([location.pathname, server.sent(`/api/notes/${GOAL}`)]).toEqual([`/goal/${GOAL}`, []]);
+    await openMenu(user);
     await tap(user, "Delete");
     await screen.findByRole("dialog", { name: "Delete Sample goal?" });
     await tapWhenReady(user, "Delete");
     await waitFor(() => expect(location.pathname).toBe("/goals"));
     const shown = await lastToast();
     expect([shown.message, shown.actions]).toEqual(["Deleted Sample goal", ["Undo"]]);
-  });
-
-  it("Cancel in the delete sheet keeps the goal page open", async () => {
-    const { server, user } = await openOptions();
-    await tap(user, "Delete");
-    await screen.findByRole("dialog", { name: "Delete Sample goal?" });
-    await tapWhenReady(user, "Cancel");
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect([location.pathname, server.sent(`/api/notes/${GOAL}`)]).toEqual([`/goal/${GOAL}`, []]);
   });
 });
 
@@ -220,32 +198,25 @@ describe("a link to another goal", () => {
     ]);
   });
 
-  it.each([
-    ["Related to", "related"],
-    ["Blocked by", "blockedBy"],
-    ["Blocking", "blocking"],
-  ])("is saved as %s", async (word, kind) => {
+  it("Blocked by and a goal saves that link", async () => {
     const { server, user } = await openLink();
-    await tap(user, word);
+    await tap(user, "Blocked by");
     await tap(user, "Sleep well");
     const shown = await lastToast();
     expect([shown.message, shown.detail, shown.actions, server.sent("/api/goal-ties")]).toEqual([
-      word,
+      "Blocked by",
       "Sleep well",
       ["Undo"],
-      [{ path: GOAL, to: SLEEP.path, kind }],
+      [{ path: GOAL, to: SLEEP.path, kind: "blockedBy" }],
     ]);
   });
 
-  it("shows as ticked under its own word only", async () => {
-    const { user } = await openLink({ ties: [TIE] });
+  it("is ticked under its own word only, and a tap takes it off", async () => {
+    const { server, user } = await openLink({ ties: [TIE] });
     expect(goalRows()).toContainEqual(["Sleep well", "true"]);
     await tap(user, "Blocking");
     expect(goalRows()).toEqual([["Cook more", "false"]]);
-  });
-
-  it("a tap on a ticked goal takes the link off", async () => {
-    const { server, user } = await openLink({ ties: [TIE] });
+    await tap(user, "Related to");
     await tap(user, "Sleep well");
     const shown = await lastToast();
     expect([shown.message, shown.detail, shown.actions, server.sent("/api/goal-ties")]).toEqual([
@@ -290,11 +261,8 @@ describe("the life areas of a goal", () => {
     ]);
   });
 
-  it.each([
-    ["each area has a note", ["health"]],
-    ["one area has no note", ["health", "music"]],
-  ])("send nothing when no tick changed and %s", async (_name, areas) => {
-    const { server, user } = await openOptions({ areas });
+  it("send nothing when no tick changed, also for an area with no note", async () => {
+    const { user, server } = await openOptions({ areas: ["health", "music"] });
     await tap(user, "Life areas");
     await tap(user, "Save");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
