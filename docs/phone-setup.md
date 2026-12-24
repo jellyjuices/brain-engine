@@ -75,24 +75,48 @@ The home helper runs jobs on a local model on your home server, so the work stay
 The helper works with any model server that speaks the OpenAI chat format (`POST /v1/chat/completions`). Examples: llama.cpp, LM Studio, Ollama, vLLM, MLX, or your own server. The brain has no code for one brand.
 
 1. Start your model server on the home server.
-2. Put two lines in `<brain>/.config/env`, or `ops/setup.sh` writes them when you say yes to "Turn on the home helper?":
+2. Run `ops/setup.sh --helper`. It asks for the address, the model name and a token, and does nothing else. Press Enter at the token if your model server needs none. The token does not show as you type.
+
+Setup writes these lines in `<brain>/.config/env`. You can also write them by hand. The helper sends the token as `Authorization: Bearer <token>`.
 
 ```
 BRAIN_HELPER_URL=http://127.0.0.1:8080
 BRAIN_HELPER_MODEL=<the model name your server knows>
-```
-
-3. If your model server needs a token, add a third line. The helper sends it as `Authorization: Bearer <token>`:
-
-```
 BRAIN_HELPER_TOKEN=<your token>
 ```
 
-What the helper sends: `model`, `messages`, `max_tokens`, `temperature`, `stream: false`, `reasoning_effort: "none"` and a JSON schema in `response_format`. The prompt shows the model an example of the answer shape. A server that answers 400 to `response_format` gets the same request with no `response_format`. The helper checks every answer against the schema and tries once more when it does not fit. Your model server decides when it loads and unloads the model.
+To change the address, the model or the token, run `ops/setup.sh --helper` again. Enter keeps what you have. A change works with no restart.
+
+### A different model for one job
+
+One model is enough. If your model server holds more than one, you can keep a small model loaded for quick jobs and use a large one for the hard jobs. Add a line for each job that needs its own model. A job with no line uses `BRAIN_HELPER_MODEL`. All models use the same address and token.
+
+| Line                                | Job                                                    | Good fit |
+| ----------------------------------- | ------------------------------------------------------ | -------- |
+| `BRAIN_HELPER_MODEL_SPLIT`          | Sort a journal entry or file into to-dos and notes     | Large    |
+| `BRAIN_HELPER_MODEL_ENRICH`         | Add what a file says to the notes it names             | Large    |
+| `BRAIN_HELPER_MODEL_INTAKE_SUMMARY` | Read one intake answer                                 | Large    |
+| `BRAIN_HELPER_MODEL_QUESTIONS`      | Write questions about a file                           | Large    |
+| `BRAIN_HELPER_MODEL_PULL`           | Read a link from an outside tool                       | Small    |
+| `BRAIN_HELPER_MODEL_ASK_ANSWER`     | Answer a question in Find, or say how a subject changed | Small    |
+
+### When it does not work
+
+| The app says                                    | Do this                                                                     |
+| ----------------------------------------------- | --------------------------------------------------------------------------- |
+| The helper is not running on your home server.  | Start your model server. Waiting jobs start again within a minute.          |
+| The helper is busy, or its model is not loaded. | Wait. Jobs try again each minute. If it stays, look at your model server.   |
+| The helper needs a valid token.                 | Run `ops/setup.sh --helper` and give a new token. Then tap Try again.       |
+| The helper does not know the model name.        | Run `ops/setup.sh --helper` and give the right name. Then tap Try again.    |
+| The helper took too long to answer.             | Tap Try again. The model was loading, or another program used it.           |
+
+### What the helper sends
+
+The helper sends `model`, `messages`, `max_tokens`, `temperature`, `stream: false`, `reasoning_effort: "none"` and a JSON schema in `response_format`. The prompt shows the model an example of the answer shape. A server that answers 400 to `response_format` gets the same request with no `response_format`. The helper checks every answer against the schema and tries once more when it does not fit. Your model server decides when it loads and unloads the model.
 
 An example setup is in [docs/design/local-models.md](design/local-models.md).
 
-To turn it off, delete one of the two lines. The helper stays off when the address is not on the home server itself, such as `127.0.0.1` or `localhost`. `brain check` says so.
+To turn it off, run `ops/setup.sh --helper` and answer `off`, or delete the `BRAIN_HELPER_URL` line. The helper stays off when the address is not on the home server itself, such as `127.0.0.1` or `localhost`. `brain check` says so.
 
 ## The home server
 

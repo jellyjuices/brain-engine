@@ -29,6 +29,4 @@
 
 **Index:** no new index. Vectors for new lines come from `brain index` (daily). Until then a new line is found by words only. A stronger embedding model would force a rebuild and break device parity, so it waits ([local-models.md](../design/local-models.md)). The model loads on a tap and Ollama unloads it after 2 minutes, so the idle cost is zero.
 
-| #   | Step                                                                                                                                                                                                         | Size  | Needs    |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- | -------- |
-| Q13 | **Live check.** After a deploy, check the "Done when" lines that no test covers: the answer time, the idle CPU and memory of `brain serve`, the count of 0 after a Timeline add, and the screens on a device | Small | a deploy |
+**Steps:** none open. The owner tests Ask on a device (owner, 2026-12-24).

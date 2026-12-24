@@ -89,7 +89,7 @@ async function runOne(root: string, w: Worker, waiting: Job, model: string): Pro
     return "ran";
   } catch (e) {
     if (ctl.signal.aborted) return "ran";
-    if (e instanceof HelperError && e.reason === "down") {
+    if (e instanceof HelperError && e.waits) {
       saveJob(root, { ...job, state: "waiting", tries: waiting.tries });
       return "down";
     }
@@ -102,9 +102,9 @@ async function runOne(root: string, w: Worker, waiting: Job, model: string): Pro
 
 async function drain(root: string, w: Worker): Promise<void> {
   for (;;) {
-    const cfg = helperConfig();
-    const job = cfg && nextJob(root);
-    if (!cfg || !job) break;
+    const job = helperConfig() && nextJob(root);
+    const cfg = job && helperConfig(job.kind);
+    if (!cfg) break;
     const step = await runOne(root, w, job, cfg.model);
     if (step === "down") return retryLater(root, w);
   }

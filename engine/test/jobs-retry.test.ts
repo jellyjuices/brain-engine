@@ -53,11 +53,13 @@ test("a job that found the helper down runs again by itself when the helper is b
   assert.deepEqual(listJobs(root).map((j) => [j.state, j.tries]), [["done", 1]]);
 });
 
-test("a job that found the helper down waits and does not count a try", async (t) => {
-  const root = await brainWithDownHelper(t, 3_600_000, async () => {
-    throw new HelperError("down");
+for (const reason of ["down", "busy"] as const) {
+  test(`a job that found the helper ${reason} waits and does not count a try`, async (t) => {
+    const root = await brainWithDownHelper(t, 3_600_000, async () => {
+      throw new HelperError(reason);
+    });
+    startJobs(root);
+    await idleJobs(root);
+    assert.deepEqual(listJobs(root).map((j) => [j.state, j.tries]), [["waiting", 0]]);
   });
-  startJobs(root);
-  await idleJobs(root);
-  assert.deepEqual(listJobs(root).map((j) => [j.state, j.tries]), [["waiting", 0]]);
-});
+}

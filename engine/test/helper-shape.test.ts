@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fits } from "../src/helper/guard.ts";
+import { ENRICH_SYSTEM } from "../src/helper/enrich-ask.ts";
+import { questionsSchema, questionsSystem } from "../src/helper/questions-ask.ts";
 import { shapeRule } from "../src/helper/shape.ts";
+import { SPLIT_SYSTEM } from "../src/helper/split-ask.ts";
 import { SUMMARY_SCHEMA, SUMMARY_SYSTEM } from "../src/helper/summary-ask.ts";
 
 const str = { type: "string" };
@@ -30,6 +33,19 @@ test("the shape rule for a schema with no optional key says nothing about more k
   const rule = shapeRule({ type: "object", properties: { answer: str }, required: ["answer"], additionalProperties: false });
   assert.deepEqual([exampleIn(rule), rule.includes("Add another key")], [{ answer: "..." }, false]);
 });
+
+const QUESTIONS = questionsSchema(["story", "now"]);
+const PROMPTS = [
+  { name: "split", system: SPLIT_SYSTEM, keys: ["items", "care"] },
+  { name: "enrich", system: ENRICH_SYSTEM, keys: ["facts"] },
+  { name: "questions", system: questionsSystem(QUESTIONS), keys: ["questions"] },
+];
+
+for (const p of PROMPTS) {
+  test(`the ${p.name} prompt ends with the example shape and holds no raw schema`, () => {
+    assert.deepEqual([Object.keys(exampleIn(p.system)), p.system.includes('"additionalProperties"')], [p.keys, false]);
+  });
+}
 
 test("the intake summary prompt ends with the example shape and holds no raw schema", () => {
   const example = exampleIn(SUMMARY_SYSTEM);

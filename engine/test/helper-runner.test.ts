@@ -139,12 +139,12 @@ test("a refused connection fails at once as not running", async () => {
 });
 
 for (const status of [429, 503]) {
-  test(`a model server that answers ${status} counts as not running, so the job waits`, async (t) => {
+  test(`a model server that answers ${status} counts as busy, so the job waits`, async (t) => {
     const fake = await fakeHelper();
     t.after(fake.close);
     helperOn(fake.url);
     fake.replies.push(notReady(status));
-    await assert.rejects(ask(split), { reason: "down", status });
+    await assert.rejects(ask(split), { reason: "busy", waits: true, status });
   });
 }
 
@@ -171,11 +171,11 @@ test("ask with no helper set up fails as off", async () => {
   await assert.rejects(ask(split), { message: "No helper is set up on your home server." });
 });
 
-test("warm loads the model with a one-token chat on the standard path", async (t) => {
+test("warm loads the intake model with a one-token job on the standard path", async (t) => {
   const fake = await fakeHelper();
   t.after(fake.close);
-  helperOn(fake.url);
-  fake.replies.push(good("Hi"));
+  setHelperLines({ BRAIN_HELPER_URL: fake.url, BRAIN_HELPER_MODEL: MODEL, BRAIN_HELPER_MODEL_INTAKE_SUMMARY: "large-model:35b" });
+  fake.replies.push(cut("{"));
   await warm();
-  assert.deepEqual(fake.seen, [{ path: "/v1/chat/completions", body: { model: MODEL, messages: [{ role: "user", content: "Hi" }], max_tokens: 1, stream: false } }]);
+  assert.deepEqual(fake.seen.map((s) => [s.path, s.body.model, s.body.max_tokens, s.body.response_format.type]), [["/v1/chat/completions", "large-model:35b", 1, "json_schema"]]);
 });
