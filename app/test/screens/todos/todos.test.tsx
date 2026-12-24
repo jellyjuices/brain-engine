@@ -7,7 +7,10 @@ import { Toasts } from "@/components/toast/toasts.tsx";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { TodosScreen } from "@/screens/todos/todos.tsx";
 import { copy } from "@/content/index.ts";
-import { fixture, NOW, unlockTestVault } from "../../helpers.ts";
+import { TodoListRow } from "@/screens/todos/todo-list-row.tsx";
+import { loopsIn } from "@shared/todos/index.ts";
+import { todoRef } from "@/lib/notes/todos.ts";
+import { fixture, note, NOW, unlockTestVault } from "../../helpers.ts";
 
 beforeAll(unlockTestVault);
 
@@ -39,13 +42,7 @@ function draw() {
 }
 
 describe("To-dos screen", () => {
-  it("opens on Today with only dated to-dos", async () => {
-    draw();
-    const late = await screen.findByRole("region", { name: copy.today.overdue });
-    expect(within(late).getByRole("button", { name: "Follow up on the report" })).toBeVisible();
-  });
-
-  it("on a phone the header links to Settings", async () => {
+  it("opens on Today with the dated to-dos, and on a phone links to Settings", async () => {
     vi.stubGlobal("matchMedia", (query: string) => ({
       matches: false,
       media: query,
@@ -53,7 +50,9 @@ describe("To-dos screen", () => {
       removeEventListener: () => undefined,
     }));
     draw();
-    expect(await screen.findByRole("link", { name: copy.nav.settings })).toHaveAttribute(
+    const late = await screen.findByRole("region", { name: copy.today.overdue });
+    expect(within(late).getByRole("button", { name: "Follow up on the report" })).toBeVisible();
+    expect(screen.getByRole("link", { name: copy.nav.settings })).toHaveAttribute(
       "href",
       "/settings",
     );
@@ -68,17 +67,7 @@ describe("To-dos screen", () => {
     ).toBeInTheDocument();
   });
 
-  it("a ticked to-do leaves the list", async () => {
-    const user = userEvent.setup({ delay: null });
-    draw();
-    await user.click(await screen.findByRole("checkbox", { name: "Make a sample plan" }));
-    await screen.findByText(copy.todos.doneOn("Fitness"));
-    await vi.waitFor(() =>
-      expect(screen.queryByRole("checkbox", { name: "Make a sample plan" })).toBeNull(),
-    );
-  });
-
-  it("the done toast says where it went and offers Follow-up and Undo", async () => {
+  it("a ticked to-do leaves the list, and the toast offers Follow-up and Undo", async () => {
     const user = userEvent.setup({ delay: null });
     draw();
     await user.click(await screen.findByRole("checkbox", { name: "Make a sample plan" }));
@@ -88,5 +77,27 @@ describe("To-dos screen", () => {
         .getAllByRole("button")
         .map((b) => b.textContent),
     ).toEqual([copy.todos.followUp, copy.common.undo]);
+    await vi.waitFor(() =>
+      expect(screen.queryByRole("checkbox", { name: "Make a sample plan" })).toBeNull(),
+    );
+  });
+});
+
+const line = "2026-11-23 Book a follow up with Robin @Acme";
+
+function typedTodo() {
+  const sample = note("areas/fitness.md", `# To-dos\n\n- [ ] ${line}\n`, { title: "Fitness" });
+  const loop = loopsIn(sample)[0]!;
+  return { ...loop, ref: todoRef(loop.path, loop.text) };
+}
+
+describe("To-do row with a date and a name typed in the text", () => {
+  it("shows the title without them and shows them as chips", () => {
+    const todo = typedTodo();
+    render(<TodoListRow todo={todo} now={NOW} showSubject={false} />);
+    expect(screen.getByRole("button", { name: "Book a follow up with Robin" })).toBeVisible();
+    expect(screen.getByText(/23/)).toBeVisible();
+    expect(screen.getByText("Acme")).toBeVisible();
+    expect(todo.text).toBe(line);
   });
 });

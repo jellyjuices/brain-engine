@@ -54,27 +54,15 @@ afterEach(() => {
 });
 
 describe("a decision with a date", () => {
-  it.each(PLACES)("has no circle in $place", ({ list }) => {
-    render(list());
-    expect(screen.getByRole("button", { name: WORDS })).toBeVisible();
-    expect(screen.queryByRole("checkbox")).toBeNull();
-  });
-
-  it.each(PLACES)("has no to-do actions beside it in $place", ({ list }) => {
-    render(list());
-    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([WORDS]);
-  });
-
-  it.each(PLACES)("opens no menu on a right-click in $place", ({ list }) => {
-    render(list());
-    fireEvent.contextMenu(screen.getByRole("button", { name: WORDS }));
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-
-  it.each(PLACES)("opens the page of the decision on a tap in $place", async ({ list }) => {
+  it.each(PLACES)("in $place has no to-do actions and a tap opens its page", async ({ list }) => {
     const user = userEvent.setup({ delay: null });
     render(list());
-    await user.click(screen.getByRole("button", { name: WORDS }));
+    const row = screen.getByRole("button", { name: WORDS });
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([WORDS]);
+    fireEvent.contextMenu(row);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await user.click(row);
     expect(location.pathname).toBe(`/note/${PATH}`);
   });
 });

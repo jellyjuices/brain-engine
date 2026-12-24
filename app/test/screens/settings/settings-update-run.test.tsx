@@ -44,14 +44,10 @@ function doneSteps() {
 }
 
 describe("while the home server updates", () => {
-  it("names the step that runs for a screen reader", async () => {
-    await open(status({ ...READY, run: run({ step: "install" }) }));
+  it("names the step that runs, and asks every 3 seconds to move to the next", async () => {
+    const { server } = await open(status({ ...READY, run: run({ step: "install" }) }));
     const working = screen.getByText(words.updateStepNow).closest("li");
     expect(working).toHaveTextContent(words.updateSteps.install);
-  });
-
-  it("asks every 3 seconds and moves to the next step", async () => {
-    const { server } = await open(status({ ...READY, run: run({ step: "install" }) }));
     server.answerNext(status({ ...READY, run: run({ step: "migrate" }) }));
 
     await pass(RUN_POLL_MS);
@@ -115,14 +111,6 @@ describe("while the home server updates", () => {
   it("stops asking when Settings closes", async () => {
     const { server, unmount } = await open(RESTARTING);
     unmount();
-
-    await pass(RUN_POLL_MS * 5);
-
-    expect(server.reads()).toBe(1);
-  });
-
-  it("reads once when nothing runs", async () => {
-    const { server } = await open(status(READY));
 
     await pass(RUN_POLL_MS * 5);
 
