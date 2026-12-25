@@ -40,6 +40,7 @@ beforeAll(unlockTestVault);
 afterEach(cleanup);
 beforeEach(async () => {
   queueInbox.mockClear();
+  queueJournal.mockClear();
   await clearStore();
   await putNotes(fixture());
 });
@@ -92,6 +93,36 @@ describe("saving a journal entry", () => {
     fireEvent.keyDown(box, { key: "Enter", metaKey: true });
     await vi.waitFor(() =>
       expect(queueJournal.mock.calls[0]?.[0]).toMatchObject({ text: "Slept well" }),
+    );
+  });
+});
+
+describe("adding from a subject page", () => {
+  const ALEX = "people/alex.md";
+
+  async function addTo(kind: "To-do" | "Journal", text: string) {
+    const user = userEvent.setup({ delay: null });
+    render(<AddPanel layout="page" />);
+    act(() => requestAdd({ about: ALEX, into: ALEX, kinds: true }));
+    await user.click(await screen.findByRole("menuitem", { name: kind }));
+    typeInto(await screen.findByRole("textbox", { name: kind }), text);
+    await user.click(screen.getByRole("button", { name: "Save" }));
+  }
+
+  it("a to-do goes to the subject", async () => {
+    await addTo("To-do", "Call the vet");
+    await vi.waitFor(() =>
+      expect(queueInbox.mock.calls[0]?.slice(0, 2)).toEqual(["Call the vet", ALEX]),
+    );
+  });
+
+  it("a journal entry is about the subject", async () => {
+    await addTo("Journal", "We went for a walk");
+    await vi.waitFor(() =>
+      expect(queueJournal.mock.calls[0]?.[0]).toMatchObject({
+        text: "We went for a walk",
+        about: ALEX,
+      }),
     );
   });
 });

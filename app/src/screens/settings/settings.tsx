@@ -8,8 +8,10 @@ import { useNotes } from "@/hooks/use-notes.ts";
 import { useOutboxCount } from "@/hooks/use-outbox-count.ts";
 import { useOutboxItems } from "@/hooks/use-outbox-items.ts";
 import { useSyncState } from "@/hooks/use-sync-state.ts";
+import { HOME } from "@/lib/platform/router.ts";
 import { flush } from "@/lib/sync/outbox.ts";
 import { pendingText } from "@/lib/sync/pending-text.ts";
+import { useShellLayout } from "@/shell/use-shell-layout.ts";
 import { CareRow } from "./care-row.tsx";
 import { DeviceRow } from "./device-row.tsx";
 import { FingerprintRow } from "./fingerprint-row.tsx";
@@ -24,9 +26,10 @@ export function SettingsScreen() {
   const items = useOutboxItems();
   const notes = useNotes() ?? [];
   const update = useUpdate();
+  const wide = useShellLayout() === "wide";
   return (
     <>
-      <PageHeader title={copy.settings.title} />
+      <PageHeader title={copy.settings.title} fallback={wide ? undefined : HOME} />
       <List>
         <FingerprintRow />
         <LockAfterRow />

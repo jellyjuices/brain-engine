@@ -32,17 +32,22 @@ export function ToastProvider({
   children,
   label,
   piled,
+  low,
   viewport,
 }: {
   children: ReactNode;
   label?: string;
   piled?: boolean;
+  low?: boolean;
   viewport?: ToastViewportProps;
 }) {
   return (
     <RadixToast.Provider swipeDirection="right" label={label}>
       {children}
-      <RadixToast.Viewport {...viewport} className={clsx(styles.viewport, piled && styles.piled)} />
+      <RadixToast.Viewport
+        {...viewport}
+        className={clsx(styles.viewport, low && styles.low, piled && styles.piled)}
+      />
     </RadixToast.Provider>
   );
 }

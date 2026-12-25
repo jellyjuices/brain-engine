@@ -4,14 +4,18 @@ import { BRAIN, FIND, GOALS, TODOS } from "@/shell/places.ts";
 import { PlaceLink } from "@/shell/place-link/place-link.tsx";
 import { copy } from "@/content/index.ts";
 
-export function TabBar() {
+export function TabBar({ shown = true }: { shown?: boolean }) {
   return (
-    <nav className={styles.tabbar} aria-label={copy.nav.main}>
-      <PlaceLink place={TODOS} variant="tab" />
-      <PlaceLink place={GOALS} variant="tab" />
-      <AddPanel />
-      <PlaceLink place={FIND} variant="tab" />
-      <PlaceLink place={BRAIN} variant="tab" />
+    <nav
+      className={shown ? styles.tabbar : styles.isAway}
+      role={shown ? undefined : "none"}
+      aria-label={shown ? copy.nav.main : undefined}
+    >
+      {shown && <PlaceLink place={TODOS} variant="tab" />}
+      {shown && <PlaceLink place={GOALS} variant="tab" />}
+      <AddPanel layout={shown ? "tab" : "page"} />
+      {shown && <PlaceLink place={FIND} variant="tab" />}
+      {shown && <PlaceLink place={BRAIN} variant="tab" />}
     </nav>
   );
 }

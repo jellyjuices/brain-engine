@@ -4,10 +4,11 @@ import styles from "./screen-host.module.css";
 import { useRoute } from "@/hooks/use-route.ts";
 import { DEFAULT_ROUTE, type Route } from "@/lib/platform/router.ts";
 import { SCREENS } from "./screens.ts";
+import { showsTabBar } from "./tab-bar/tab-bar-screens.ts";
 import { copy } from "@/content/index.ts";
 
-const PADDED = new Set(["today", "find", "areas", "note", "timeline"]);
-const FLUSH = new Set(["journal", "build", "check", "resource"]);
+const PADDED = new Set(["find"]);
+const FLUSH = new Set(["journal", "build", "check", "resource", "ask"]);
 
 function screenKey(route: Route): string {
   return `${route.name}/${route.rest}?${route.params}`;
@@ -20,6 +21,7 @@ function ScreenFrame({ route }: { route: Route }) {
     <main
       className={clsx(
         styles.screen,
+        !showsTabBar(route) && styles.subpage,
         PADDED.has(route.name) && styles.padded,
         (FLUSH.has(route.name) || editing) && styles.flush,
       )}

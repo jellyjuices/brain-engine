@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { clearToasts, toast } from "@/components/toast/toast-store.ts";
 import { Toasts } from "@/components/toast/toasts.tsx";
+import { useRoute } from "@/hooks/use-route.ts";
 import { startRouter, stopRouter } from "@/lib/platform/router.ts";
 import { autoFlush } from "@/lib/sync/outbox.ts";
 import { onRefusal, wasTold } from "@/lib/sync/refusal-words.ts";
@@ -9,11 +10,16 @@ import { startSync, syncNow } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { ScreenHost } from "./screen-host.tsx";
 import { ShellFrame } from "./shell-frame/shell-frame.tsx";
+import { hasBottomBar } from "./tab-bar/tab-bar-screens.ts";
+import { useShellLayout } from "./use-shell-layout.ts";
 import { copy } from "@/content/index.ts";
 
 registerWrites();
 
 function App() {
+  const barAtBottom = hasBottomBar(useRoute());
+  const low = useShellLayout() !== "wide" && !barAtBottom;
+
   useEffect(() => {
     startRouter();
     const stopRefusals = onRefusal((text) => toast(text, { tone: "error" }));
@@ -37,7 +43,7 @@ function App() {
       <ShellFrame>
         <ScreenHost />
       </ShellFrame>
-      <Toasts />
+      <Toasts low={low} />
     </>
   );
 }

@@ -18,7 +18,7 @@ const variants: Record<ToastTone, ToastVariant> = {
   deleted: "deleted",
 };
 
-export function Toasts() {
+export function Toasts({ low }: { low?: boolean }) {
   const items = useSyncExternalStore(subscribeToasts, toastSnapshot);
   const open = useSyncExternalStore(subscribeToasts, pileOpenSnapshot);
   const live = items.filter((t) => !t.leaving).length;
@@ -27,7 +27,7 @@ export function Toasts() {
   const frontIndex = items.reduce((last, t, i) => (t.leaving ? last : i), -1);
   return (
     <div className={styles.pile} {...pile.handlers}>
-      <ToastProvider piled={piled} viewport={{ ref: pile.viewport }}>
+      <ToastProvider piled={piled} low={low} viewport={{ ref: pile.viewport }}>
         {items.map((t, index) => (
           <Toast
             key={t.id}

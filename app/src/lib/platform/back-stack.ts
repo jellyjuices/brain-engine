@@ -8,7 +8,7 @@ const waiting: (() => void)[] = [];
 let skips = 0;
 
 function settle() {
-  waiting.splice(0).forEach((run) => run());
+  waiting.splice(0).forEach(whenSettled);
 }
 
 function popEntries(count: number) {
@@ -26,15 +26,30 @@ function releasedOnTop(): number {
   return count;
 }
 
+function pushEntry() {
+  history.pushState({ ...(history.state as object | null), layer: true }, "");
+}
+
 export function openLayer(close: () => void): () => void {
   const layer: Layer = { close, released: false };
-  history.pushState({ ...(history.state as object | null), layer: true }, "");
+  pushEntry();
   layers.push(layer);
   return function release() {
     if (layer.released || !layers.includes(layer)) return;
     layer.released = true;
-    popEntries(releasedOnTop());
+    whenSettled(() => popEntries(releasedOnTop()));
   };
+}
+
+export function moveUnderLayers(move: () => void) {
+  whenSettled(() => {
+    const open = layers.length;
+    popEntries(open);
+    whenSettled(() => {
+      move();
+      for (let i = 0; i < open; i += 1) pushEntry();
+    });
+  });
 }
 
 export function closeAllLayers() {

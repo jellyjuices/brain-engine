@@ -14,7 +14,7 @@ function mainLabel(mode: Mode, editing: boolean, voiceStep: VoiceState) {
   return mode === "open" ? copy.common.close : copy.nav.add;
 }
 
-export function AddPanel({ layout = "tab" }: { layout?: "tab" | "rail" }) {
+export function AddPanel({ layout = "tab" }: { layout?: "tab" | "rail" | "page" }) {
   const panel = useAddPanel();
   const { mode, busy, closing, editing, hold } = panel;
   const [host, setHost] = useState<HTMLDivElement | null>(null);
@@ -25,11 +25,12 @@ export function AddPanel({ layout = "tab" }: { layout?: "tab" | "rail" }) {
       ref={setHost}
       className={clsx(
         styles.addPanel,
-        layout === "rail" && styles.rail,
+        layout !== "tab" && styles[layout],
         isClosed && styles.isClosed,
         mode === "open" && styles.isOpen,
         closing && styles.isClosing,
       )}
+      hidden={layout === "page" && isClosed}
       data-mode={mode}
     >
       {!isClosed && (

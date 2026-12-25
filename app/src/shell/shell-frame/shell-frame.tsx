@@ -19,7 +19,7 @@ export function ShellFrame({ children }: { children: ReactNode }) {
       <div id={MAIN_ID} className={styles.main} tabIndex={-1}>
         {children}
       </div>
-      {!wide && tabs && <TabBar />}
+      {!wide && <TabBar shown={tabs} />}
     </div>
   );
 }

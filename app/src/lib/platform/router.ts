@@ -1,6 +1,7 @@
 import {
   closeAllLayers,
   isLayerEntry,
+  moveUnderLayers,
   resetLayers,
   skipLayerEntry,
   takePop,
@@ -85,7 +86,7 @@ function depth(): number {
 }
 
 export function go(url: string, replace = false) {
-  whenSettled(() => {
+  moveUnderLayers(() => {
     const next = replace ? depth() : depth() + 1;
     history[replace ? "replaceState" : "pushState"]({ depth: next }, "", url);
     notify();

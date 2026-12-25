@@ -26,6 +26,10 @@
   padding-bottom: calc(var(--space-2xl) + var(--space-lg));
 }
 
+.subpage {
+  padding-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom));
+}
+
 .flush {
   padding-bottom: 0;
 }
