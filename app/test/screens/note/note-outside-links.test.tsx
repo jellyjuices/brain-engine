@@ -56,12 +56,9 @@ describe("the Outside links group on a subject page", () => {
     ).toContain("Refresh · Dec 2");
   });
 
-  it.each([
-    ["a subject with only a plain web link", page(`# Notes\n\n- ${PLAIN_LINE}\n`)],
-    ["a journal page, which is not a subject", page(BODY, "Journal")],
-  ])("%s shows no group", (_, shown) => {
+  it("a journal page, which is not a subject, shows no group", () => {
     jobsServer([], retried);
-    render(<NoteOutsideLinks note={shown} />);
+    render(<NoteOutsideLinks note={page(BODY, "Journal")} />);
     expect(screen.queryByText(copy.outside.links)).toBeNull();
   });
 });

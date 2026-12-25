@@ -1,5 +1,5 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { today } from "../src/core/notes.ts";
@@ -10,6 +10,7 @@ import { ref } from "../src/todos/day-list.ts";
 import { undo } from "../src/todos/undo.ts";
 import { reopenTodoIn, retextTodoIn } from "../shared/line/index.ts";
 import { makeBrain } from "./fixture.ts";
+import { priorityTodo } from "../src/todos/priority.ts";
 
 const now = today();
 const PATH = "projects/visit.md";
@@ -19,6 +20,7 @@ function brainWith(lines: string): string {
   writeFileSync(join(root, PATH), `---\ntype: Project\ntitle: Sample visit\ndescription: A visit.\n---\n\n# To-dos\n\n${lines}\n`);
   return root;
 }
+
 const file = (root: string) => readFileSync(join(root, PATH), "utf8");
 
 test("reopen puts a done to-do back as open, drops its done date and note, and undo puts it back", () => {
@@ -74,4 +76,20 @@ test("delete on a done to-do marks it dropped and keeps its done date; an open o
 test("a ref outside the brain is refused", () => {
   const root = brainWith(`- [x] Book the sample test · done ${now}`);
   assert.throws(() => reopen(root, "../secret.md::Book the sample test"), /outside the brain/);
+});
+
+test("priority high or low writes the token after the others, and normal removes it", () => {
+  const root = brainWith("- [ ] Book the sample test · due 2026-12-01");
+  const target = ref(PATH, "Book the sample test");
+  assert.equal(priorityTodo(root, target, "high").line, "Priority high: Book the sample test · undo");
+  assert.match(file(root), /- \[ \] Book the sample test · due 2026-12-01 · priority high\n/);
+  priorityTodo(root, target, "low");
+  assert.match(file(root), /- \[ \] Book the sample test · due 2026-12-01 · priority low\n/);
+  priorityTodo(root, target, "normal");
+  assert.match(file(root), /- \[ \] Book the sample test · due 2026-12-01\n/);
+});
+
+test("priority on a missing to-do says it is not open", () => {
+  const root = brainWith("- [ ] Book the sample test");
+  assert.throws(() => priorityTodo(root, ref(PATH, "Missing task"), "high"), /"Missing task" is not an open to-do in/);
 });

@@ -38,11 +38,6 @@ describe("the tag picker", () => {
     expect(screen.getByRole("button", { name: /Ask/ }).getAttribute("aria-pressed")).toBe("false");
   });
 
-  it("uses its own search words", () => {
-    show([]);
-    expect(screen.getByPlaceholderText("Find or add a tag")).toBeTruthy();
-  });
-
   it("offers Add <words> as a tag last, only without an exact match", async () => {
     const { user } = show([]);
     await user.type(screen.getByRole("searchbox"), "ask");

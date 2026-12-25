@@ -3,9 +3,10 @@
 One line each. A test file passes a criterion when the check is true. Score a file, fix it, run the package tests again.
 
 ## Coverage
-- C1 One behaviour: each test has one action. No asserts between two actions on unrelated results. Names with "and" are a hint to look.
+- C0 Needed: no cheaper test, type check or lint fails for the same break. Not about looks, static text, constants or a library.
+- C1 One behaviour: each test has one action, or is one user journey on a slow screen. No asserts between two actions on unrelated results. Names with "and" are a hint to look.
 - C2 Behaviour, not internals: no `_x`, `#x`, `as any` access to privates, no call-count asserts on internal helpers, no whole-object snapshots of internals.
-- C3 Real scenarios: inputs can occur in the product, expected values are written out (not computed with the code's logic), and each file covers at least one error or edge path.
+- C3 Real scenarios: inputs can occur in the product, expected values are written out (not computed with the code's logic), and the failures that really happen are covered one time, on the cheapest level.
 - C4 One place: no two tests use the same input and assert the same unit.
 
 ## Isolation

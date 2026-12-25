@@ -121,15 +121,10 @@ const writes = [
 ];
 
 for (const c of writes) {
-  test(`${c.name}, with each other line as it was`, async (t) => {
+  test(`${c.name}, with each other line as it was, and undo puts the note back`, async (t) => {
     const { read, post } = await goalApi(t);
     const res = await post(c.path, c.body);
     assert.deepEqual([res.status, read()], [200, note(c.want)]);
-  });
-
-  test(`undo puts the note back exactly: ${c.name}`, async (t) => {
-    const { read, post } = await goalApi(t);
-    const res = await post(c.path, c.body);
     await post("/api/undo", { id: res.data.undo_id });
     assert.equal(read(), note(TARGETS));
   });
@@ -161,11 +156,11 @@ const refused = [
   { name: "a row that is ticked already", path: "/api/cross-off", body: { text: "Squat", row: "275 lb × 8" }, error: 'No open row matches "275 lb × 8" in "Squat".' },
   { name: "an empty row", path: "/api/cross-off", body: { text: "Squat", row: "" }, error: 'Missing "row".' },
   { name: "a target with open rows", path: "/api/cross-off", body: { text: "Squat" }, error: '"Squat" has open rows. Tick a row, or remove the open rows first.' },
-  { name: "2 open rows with the same words", targets: TWINS, path: "/api/cross-off", body: { text: "Squat", row: "285 lb" }, error: '2 open rows read "285 lb" in "Squat". Change the words of one first.' },
+  { name: "2 open rows with the same words", twins: true, path: "/api/cross-off", body: { text: "Squat", row: "285 lb" }, error: '2 open rows read "285 lb" in "Squat". Change the words of one first.' },
   { name: "a change of a target that is not there", path: "/api/targets", body: { was: "Row", text: "Row" }, error: 'No target matches "Row".' },
-  { name: "a change of a doubled target", targets: TWINS, path: "/api/targets", body: { was: "Bench", text: "Press" }, error: '2 targets read "Bench". Change the words of one first.' },
+  { name: "a change of a doubled target", twins: true, path: "/api/targets", body: { was: "Bench", text: "Press" }, error: '2 targets read "Bench". Change the words of one first.' },
   { name: "a removal of a target that is not there", path: "/api/targets", body: { was: "Row", remove: true }, error: 'No target matches "Row".' },
-  { name: "a removal of a doubled target", targets: TWINS, path: "/api/targets", body: { was: "Bench", remove: true }, error: '2 targets read "Bench". Change the words of one first.' },
+  { name: "a removal of a doubled target", twins: true, path: "/api/targets", body: { was: "Bench", remove: true }, error: '2 targets read "Bench". Change the words of one first.' },
   { name: "a removal with no name", path: "/api/targets", body: { remove: true }, error: 'Missing "was".' },
   { name: "a new target with the name of an open one", path: "/api/targets", body: { text: "Bench" }, error: 'This goal already has a target "Bench".' },
   { name: "a rename to the name of an open target", path: "/api/targets", body: { was: "Squat", text: "Bench" }, error: 'This goal already has a target "Bench".' },
@@ -175,13 +170,16 @@ const refused = [
   { name: "rows that are not a list", path: "/api/targets", body: { text: "Row", rows: "100 lb" }, error: '"rows" must be a list.' },
 ];
 
-for (const c of refused) {
-  test(`${c.name} is refused in plain words and changes nothing`, async (t) => {
-    const { read, post } = await goalApi(t, c.targets);
-    const res = await post(c.path, c.body);
-    assert.deepEqual([res.status, res.data.error, read()], [400, c.error, note(c.targets ?? TARGETS)]);
-  });
+async function refusals(t: TestContext, cases: typeof refused, targets: string) {
+  const { read, post } = await goalApi(t, targets);
+  const replies = await Promise.all(cases.map((c) => post(c.path, c.body)));
+  assert.deepEqual(replies.map((r) => [r.status, r.data.error]), cases.map((c) => [400, c.error]));
+  assert.equal(read(), note(targets));
 }
+
+test("a bad row, target or rows list is refused in plain words and changes nothing", (t) => refusals(t, refused.filter((c) => !c.twins), TARGETS));
+
+test("a row or target that 2 lines read the same is refused and changes nothing", (t) => refusals(t, refused.filter((c) => c.twins), TWINS));
 
 test("delete on a to-do with the words of a target leaves the target and its rows", async (t) => {
   const { read, post } = await goalApi(t);

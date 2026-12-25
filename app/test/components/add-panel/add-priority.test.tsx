@@ -57,40 +57,15 @@ function details() {
 }
 
 describe("AddPanel priority", () => {
-  it("the Priority button opens High, Normal and Low with a tick on Normal", async () => {
-    const user = await typeTodo("Call the roofer");
-    await user.click(screen.getByRole("button", { name: "Priority" }));
-    const rows = within(screen.getByRole("list", { name: "Priority" })).getAllByRole("button");
-    expect(rows.map((r) => r.textContent)).toEqual(["High", "Normal", "Low"]);
-  });
-
-  it("a pick of High shows a High chip and closes the list", async () => {
+  it("shows a chip for High or Low, none for Normal, and the chip's x removes it", async () => {
     const user = await typeTodo("Call the roofer");
     await pick(user, "High");
-    expect([
-      within(details()).getByText("High"),
-      screen.queryByRole("list", { name: "Priority" }),
-    ]).toEqual([expect.anything(), null]);
-  });
-
-  it("the chip's x sets the priority back to normal", async () => {
-    const user = await typeTodo("Call the roofer");
-    await pick(user, "High");
+    expect(within(details()).getByText("High")).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Priority" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Remove priority" }));
     expect(screen.queryByText("High")).toBeNull();
-  });
-
-  it("a pick of Low shows a Low chip with its x", async () => {
-    const user = await typeTodo("Call the roofer");
     await pick(user, "Low");
-    expect([
-      within(details()).getByText("Low"),
-      screen.getByRole("button", { name: "Remove priority" }),
-    ]).toEqual([expect.anything(), expect.anything()]);
-  });
-
-  it("a pick of Normal shows no chip", async () => {
-    const user = await typeTodo("Call the roofer");
+    expect(within(details()).getByText("Low")).toBeInTheDocument();
     await pick(user, "Normal");
     expect(screen.queryByRole("group", { name: "Details" })).toBeNull();
   });

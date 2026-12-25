@@ -35,7 +35,7 @@ test("the dry run lists the changes and writes nothing", () => {
   assert.equal(read(root, ".schema/types.yaml"), before);
 });
 
-test("--write adds mindset and keeps the owner's own lines", () => {
+test("--write adds mindset and keeps the owner's own lines, and a second run changes nothing", () => {
   const root = oldBrain();
   const r = migrateMindset(root, { write: true });
   assert.equal(r.wrote, true);
@@ -46,13 +46,7 @@ test("--write adds mindset and keeps the owner's own lines", () => {
   assert.equal(read(root, ".claude/skills/intake/stages.md"), read(STARTER, ".claude/skills/intake/stages.md"));
   assert.equal(read(root, ".claude/skills/intake/SKILL.md"), "my own intake skill\n");
   assert.deepEqual(r.byHand.map((c) => c.path), [".claude/skills/intake/SKILL.md"]);
-});
-
-test("a second run changes nothing", () => {
-  const root = oldBrain();
-  migrateMindset(root, { write: true });
-  const again = migrateMindset(root);
-  assert.deepEqual(again.changes, []);
+  assert.deepEqual(migrateMindset(root).changes, []);
 });
 
 test("a brain from today's starter needs no change", () => {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { withApi } from "./api-helpers.ts";
 import { titleFrom } from "../shared/title/index.ts";
@@ -21,6 +21,7 @@ async function twoJournals(a: { call: Function }) {
 }
 
 test("journal: a title is the first words, cut at a word break, with no trailing punctuation", () => {
+  assert.equal(titleFrom("one two three four five six seven eight nine ten"), "one two three four five six");
   assert.equal(titleFrom(MORNING), "Woke up early, and the shed");
   assert.equal(titleFrom("Rain!!"), "Rain");
   assert.equal(titleFrom("  ...  "), "Journal");
@@ -97,16 +98,6 @@ test("journal: more bits can be added to a journal sorted before, as one undo", 
   const wrong = await a.call("POST", "/api/sort", { path: cap.data.path, into: SHED, when: "someday", more: true });
   assert.equal(wrong.status, 400);
   assert.match(wrong.data.error, /works for a journal only/);
-}));
-
-test("journal: a title edit keeps the link back working", () => withApi(async (a) => {
-  await twoJournals(a);
-  await a.call("POST", "/api/sort", { path: ONE, bits: [{ into: SHED, when: "someday", text: "fix the roof" }] });
-  writeFileSync(join(a.root, ONE), file(a.root, ONE).replace("title: Woke up early, and the shed", "title: Leaky roof morning"));
-  const shown = await a.call("GET", `/api/notes/${ONE}`);
-  assert.equal(shown.data.title, "Leaky roof morning");
-  assert.equal(file(a.root, SHED).includes(`](../${ONE})`), true, `missing link to ${ONE}`);
-  assert.equal(JSON.stringify(shown.data.backlinks).includes(SHED), true, `missing backlink ${SHED}`);
 }));
 
 test("journal: a plain capture is still deleted on sort", () => withApi(async (a) => {

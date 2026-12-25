@@ -14,7 +14,6 @@ import {
   runJobs,
   saveAnswer,
   SHED,
-  userPrompt,
 } from "./groups-helpers.ts";
 
 const CABIN = "goals/build-a-cabin.md";
@@ -41,65 +40,26 @@ const OPEN = {
   from: "The garden shed is half built.",
 };
 
-test("a summary lists the open goals for the model and leaves out a done goal", async (t) => {
-  const { api, fake } = await helperApi(t);
-  goal(api.root, CABIN, "Build a cabin", "active");
-  goal(api.root, MARATHON, "Run a marathon", "done");
-  askAbout(api.root, "now", "full");
-  await saveAnswer(api);
-  fake.replies.push(good(EMPTY));
-  await runJobs(api.root);
-  assert.equal(userPrompt(fake).split("\n\n<goals>\n")[1], `${CABIN} | Build a cabin\n</goals>`);
-});
-
-test("a summary keeps a to-do's goal and an open question, each with what the app shows", async (t) => {
+test("a summary keeps a to-do's goal when it is on the list and an open question, and keeping files them in the subject", async (t) => {
   const { api, fake } = await helperApi(t);
   goal(api.root, CABIN, "Build a cabin", "active");
   askAbout(api.root, "now", "full");
   await saveAnswer(api);
-  fake.replies.push(good({ ...EMPTY, todos: [{ ...BOARDS, toward: CABIN }], questions: [OPEN] }));
+  const offList = { ...BOARDS, text: "Order nails", toward: MARATHON };
+  fake.replies.push(good({ ...EMPTY, todos: [{ ...BOARDS, toward: CABIN }, offList], questions: [OPEN] }));
   await runJobs(api.root);
   const [job] = listJobs(api.root);
   assert.deepEqual(
     job.items?.map((i) => [i.kind, i.subject, i.toward, i.goal]),
     [
       ["todo", "Garden shed", CABIN, "Build a cabin"],
+      ["todo", "Garden shed", undefined, undefined],
       ["question", "Garden shed", undefined, undefined],
     ],
   );
-});
-
-test("keeping a to-do toward a goal and an open question files both in the subject", async (t) => {
-  const { api, fake } = await helperApi(t);
-  goal(api.root, CABIN, "Build a cabin", "active");
-  askAbout(api.root, "now", "full");
-  await saveAnswer(api);
-  fake.replies.push(good({ ...EMPTY, todos: [{ ...BOARDS, toward: CABIN }], questions: [OPEN] }));
-  await runJobs(api.root);
-  const [job] = listJobs(api.root);
-  keepItems(
-    api.root,
-    job,
-    job.items!.map((i) => i.id),
-  );
+  keepItems(api.root, job, job.items!.map((i) => i.id));
   assert.deepEqual(
     [lineWith(api.root, SHED, "toward"), dayless(lineWith(api.root, SHED, "workbench"))],
-    [
-      `- [ ] Order lumber on Friday · toward [Build a cabin](../goals/build-a-cabin.md) · ${BY}`,
-      `- DAY · open · Should the shed hold a workbench? · ${BY}`,
-    ],
-  );
-});
-
-test("a to-do whose goal is not on the list keeps its text and loses the goal", async (t) => {
-  const { api, fake } = await helperApi(t);
-  askAbout(api.root, "now", "full");
-  await saveAnswer(api);
-  fake.replies.push(good({ ...EMPTY, todos: [{ ...BOARDS, toward: MARATHON }] }));
-  await runJobs(api.root);
-  const [job] = listJobs(api.root);
-  assert.deepEqual(
-    job.items?.map((i) => [i.text, i.toward]),
-    [["Order lumber on Friday", undefined]],
+    [`- [ ] Order lumber on Friday · toward [Build a cabin](../goals/build-a-cabin.md) · ${BY}`, `- DAY · open · Should the shed hold a workbench? · ${BY}`],
   );
 });

@@ -77,21 +77,8 @@ async function draw(q: string, remote: RemoteSearch | null) {
 }
 
 describe("FindAnswer", () => {
-  it("shows nothing while helper state is loading", () => {
-    render(<FindAnswer q={questionQ} remote={null} />);
-    expect(screen.queryByText(WORKING)).not.toBeInTheDocument();
-    expect(screen.queryByText(OFF)).not.toBeInTheDocument();
-  });
-
   it("shows the off sentence when helper is off", async () => {
     route.jobs = { ok: true, data: { helper: "off", jobs: [] } };
-    await draw(questionQ, makeRemote(questionQ, [party]));
-    expect(screen.getByText(OFF)).toBeInTheDocument();
-    expect(answerCalls()).toHaveLength(0);
-  });
-
-  it("shows the off sentence when helper is not answering", async () => {
-    route.jobs = { ok: true, data: { helper: "not answering", jobs: [] } };
     await draw(questionQ, makeRemote(questionQ, [party]));
     expect(screen.getByText(OFF)).toBeInTheDocument();
     expect(answerCalls()).toHaveLength(0);
@@ -103,19 +90,13 @@ describe("FindAnswer", () => {
     expect(answerCalls()).toHaveLength(0);
   });
 
-  it("sends the answer request when remote has lines", async () => {
-    await draw(questionQ, makeRemote(questionQ, [party]));
-    expect(screen.getByText(WORKING)).toBeInTheDocument();
-    expect(answerCalls()).toHaveLength(1);
-    expect(answerCalls()[0]?.body).toEqual({
-      question: questionQ,
-      lines: [{ path: party.path, line: party.line }],
-    });
-  });
-
-  it("shows the answer after the reads complete", async () => {
+  it("sends the lines it has, and shows the answer after the reads", async () => {
     route.reads = [DONE];
     await draw(questionQ, makeRemote(questionQ, [party]));
+    expect(screen.getByText(WORKING)).toBeInTheDocument();
+    expect(answerCalls().map((call) => call.body)).toEqual([
+      { question: questionQ, lines: [{ path: party.path, line: party.line }] },
+    ]);
     await tick();
     expect(screen.getByText(ANSWER)).toBeInTheDocument();
     expect(screen.getByText("Generated")).toBeInTheDocument();

@@ -12,6 +12,8 @@ import { makeBrain } from "./fixture.ts";
 
 afterEach(() => delete process.env.BRAIN_TODAY);
 
+const OLD = "- Family comes first";
+
 function fixture(): string {
   const root = makeBrain();
   mkdirSync(join(root, "me"), { recursive: true });
@@ -19,6 +21,7 @@ function fixture(): string {
     join(root, "me", "settings.yaml"),
     "called: \"\"\npronouns: \"\"\nown_words: []\nstop_word: pause\nstages_done: {}\n",
   );
+  writeFileSync(join(root, "me", "values.md"), `---\ntype: Lens\ntitle: Values\n---\n\n# What we know\n\n# Intake log\n\n## 2026-10-01\n\n${OLD}\n\n# Open threads\n`);
   return root;
 }
 
@@ -64,191 +67,32 @@ test("lensLines on a note with two dated blocks gives each line its block date",
   assert.equal(lines[1].text, "Career growth matters most");
 });
 
-test("lensLines returns empty for a missing note", () => {
-  const root = makeBrain();
-  const lines = lensLines(root, "values");
-  assert.equal(lines.length, 0);
+function revisit(text: string, held: boolean, day = "2026-11-04", root = fixture()) {
+  process.env.BRAIN_TODAY = day;
+  saveLensAnswer(root, "values", text, { revisits: lineId(OLD), held });
+  return root;
+}
+
+test("a held save adds a line that names the old one, and leaves the old line unchanged", () => {
+  const content = readFileSync(join(revisit("Family still matters", true), "me/values.md"), "utf8");
+  assert.match(content, new RegExp(` · revisits ${lineId(OLD)} · held`));
+  assert.ok(content.includes(`${OLD}\n`));
 });
 
-test("a save with revisits and held true adds a matching line and leaves the old line unchanged", () => {
-  const root = fixture();
-  process.env.BRAIN_TODAY = "2026-11-04";
-  const rel = "me/values.md";
-  const oldId = lineId("- Family comes first");
-  writeFileSync(
-    join(root, rel),
-    [
-      "---",
-      "type: Lens",
-      "title: Values",
-      "---",
-      "",
-      "# What we know",
-      "",
-      "# Intake log",
-      "",
-      "## 2026-10-01",
-      "",
-      "- Family comes first",
-      "",
-      "# Open threads",
-      "",
-    ].join("\n"),
-  );
-  saveLensAnswer(root, "values", "Family still matters", {
-    revisits: oldId,
-    held: true,
-  });
-  const content = readFileSync(join(root, rel), "utf8");
-  assert.match(content, new RegExp(` · revisits ${oldId} · held`));
-  assert.ok(content.includes("- Family comes first\n"));
-});
-
-test("two held saves on the same id make settled true", () => {
-  const root = fixture();
-  process.env.BRAIN_TODAY = "2026-11-04";
-  const rel = "me/values.md";
-  const oldId = lineId("- Family comes first");
-  writeFileSync(
-    join(root, rel),
-    [
-      "---",
-      "type: Lens",
-      "title: Values",
-      "---",
-      "",
-      "# What we know",
-      "",
-      "# Intake log",
-      "",
-      "## 2026-10-01",
-      "",
-      "- Family comes first",
-      "",
-      "# Open threads",
-      "",
-    ].join("\n"),
-  );
-  saveLensAnswer(root, "values", "Family still matters", {
-    revisits: oldId,
-    held: true,
-  });
-  process.env.BRAIN_TODAY = "2026-11-05";
-  saveLensAnswer(root, "values", "Family is still the priority", {
-    revisits: oldId,
-    held: true,
-  });
+test("two held saves settle the line, and two saves on one day are one session", () => {
+  const root = revisit("Family still matters", true);
+  revisit("Family is still the priority", true, "2026-11-04", root);
   const lb = readLookBack(root);
-  assert.equal(lb.lines[oldId].settled, true);
+  assert.deepEqual([lb.lines[lineId(OLD)].settled, lb.sessions], [true, ["2026-11-04"]]);
 });
 
-test("a changed save after one held save gives held 0 and settled false", () => {
-  const root = fixture();
-  process.env.BRAIN_TODAY = "2026-11-04";
-  const rel = "me/values.md";
-  const oldId = lineId("- Family comes first");
-  writeFileSync(
-    join(root, rel),
-    [
-      "---",
-      "type: Lens",
-      "title: Values",
-      "---",
-      "",
-      "# What we know",
-      "",
-      "# Intake log",
-      "",
-      "## 2026-10-01",
-      "",
-      "- Family comes first",
-      "",
-      "# Open threads",
-      "",
-    ].join("\n"),
-  );
-  saveLensAnswer(root, "values", "Family still matters", {
-    revisits: oldId,
-    held: true,
-  });
-  process.env.BRAIN_TODAY = "2026-11-05";
-  saveLensAnswer(root, "values", "I care about work too", {
-    revisits: oldId,
-    held: false,
-  });
-  const lb = readLookBack(root);
-  assert.equal(lb.lines[oldId].held, 0);
-  assert.equal(lb.lines[oldId].settled, false);
+test("a changed save after a held save takes held back to 0", () => {
+  const root = revisit("Family still matters", true);
+  revisit("I care about work too", false, "2026-11-05", root);
+  const line = readLookBack(root).lines[lineId(OLD)];
+  assert.deepEqual([line.held, line.settled], [0, false]);
 });
 
-test("an unknown id throws", () => {
-  const root = fixture();
-  process.env.BRAIN_TODAY = "2026-11-04";
-  const rel = "me/values.md";
-  writeFileSync(
-    join(root, rel),
-    [
-      "---",
-      "type: Lens",
-      "title: Values",
-      "---",
-      "",
-      "# What we know",
-      "",
-      "# Intake log",
-      "",
-      "## 2026-10-01",
-      "",
-      "- Family comes first",
-      "",
-      "# Open threads",
-      "",
-    ].join("\n"),
-  );
-  assert.throws(
-    () =>
-      saveLensAnswer(root, "values", "new line", {
-        revisits: "00000000",
-        held: true,
-      }),
-    /No values line has the id/,
-  );
-});
-
-test("sessions holds today once after two saves on the same day", () => {
-  const root = fixture();
-  process.env.BRAIN_TODAY = "2026-11-04";
-  const rel = "me/values.md";
-  const oldId = lineId("- Family comes first");
-  writeFileSync(
-    join(root, rel),
-    [
-      "---",
-      "type: Lens",
-      "title: Values",
-      "---",
-      "",
-      "# What we know",
-      "",
-      "# Intake log",
-      "",
-      "## 2026-10-01",
-      "",
-      "- Family comes first",
-      "",
-      "# Open threads",
-      "",
-    ].join("\n"),
-  );
-  saveLensAnswer(root, "values", "Family still matters", {
-    revisits: oldId,
-    held: true,
-  });
-  saveLensAnswer(root, "values", "Family is still the priority", {
-    revisits: oldId,
-    held: true,
-  });
-  const lb = readLookBack(root);
-  assert.equal(lb.sessions.length, 1);
-  assert.equal(lb.sessions[0], "2026-11-04");
+test("a save that revisits an unknown id is refused", () => {
+  assert.throws(() => saveLensAnswer(fixture(), "values", "new line", { revisits: "00000000", held: true }), /No values line has the id/);
 });

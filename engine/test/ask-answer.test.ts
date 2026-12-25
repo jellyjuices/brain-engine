@@ -1,11 +1,10 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { fakeHelper, type FakeHelper, good, HOLD, helperOff, helperOn } from "./helper-fake.ts";
 import { issueAgentToken } from "../src/interface/server-agent.ts";
-import { TOOLS } from "../src/interface/mcp/tools.ts";
 import { apiFor, type Api } from "./api-helpers.ts";
 
 const SHED = "projects/garden-shed.md";
@@ -78,6 +77,36 @@ test("an agent cannot start or read an answer", async (t) => {
   assert.deepEqual([start.status, read.status], [403, 403]);
 });
 
-test("the answer routes are not MCP tools", () => {
-  assert.deepEqual(TOOLS.map((tool) => tool.def.name).filter((n) => ["start_answer", "read_answer"].includes(n)), []);
+async function changesSetUp(t: { after: (fn: () => void) => void }): Promise<{ api: Api; fake: FakeHelper }> {
+  const fake = await fakeHelper();
+  t.after(fake.close);
+  helperOn(fake.url);
+  const api = await apiFor(t);
+  writeFileSync(
+    join(api.root, SHED),
+    "---\ntype: Project\ntitle: Garden shed\ndescription: Build a small shed.\n---\n\n# Notes\n\n- 2026-01-01 \u00b7 Started planning the shed.\n- 2026-01-05 \u00b7 by qwen \u00b7 Added cedar to the list.\n- 2026-01-10 \u00b7 Changed the roof design.\n",
+  );
+  return { api, fake };
+}
+
+test("a subject with dated lines is answered from only its own lines", async (t) => {
+  const { api, fake } = await changesSetUp(t);
+  fake.replies.push(good({ answer: "The shed grew from planning to a changed design.", cites: [`${SHED}:9`] }));
+  const start = await api.call("POST", "/api/changes/answer", { path: SHED });
+  assert.equal(start.status, 200);
+  const result = await settled(api, start.data.id);
+  assert.deepEqual([result.state, result.answer], ["done", "The shed grew from planning to a changed design."]);
+  const user: string = fake.seen.find((s) => s.path === "/v1/chat/completions")!.body.messages[1].content;
+  assert.match(user, /Started planning the shed/);
+  assert.match(user, /Changed the roof design/);
+  assert.doesNotMatch(user, /Buy cedar boards/);
+});
+
+test("a changes answer refuses a missing path, an unknown path and a helper that is off", async (t) => {
+  const { api } = await changesSetUp(t);
+  const missing = await api.call("POST", "/api/changes/answer", {});
+  const unknown = await api.call("POST", "/api/changes/answer", { path: "no/such/file.md" });
+  helperOff();
+  const off = await api.call("POST", "/api/changes/answer", { path: SHED });
+  assert.deepEqual([missing.status, unknown.status, off.status], [400, 404, 503]);
 });

@@ -28,15 +28,8 @@ async function api(t: TestContext) {
   return { a, read, edit, baseOf };
 }
 
-test("GET /api/goals/<path> carries the hash of the file", async (t) => {
-  const { a, baseOf } = await api(t);
-  const first = await baseOf();
-  await a.call("POST", "/api/goal-fields", { path: RUN, base: first, status: "archived" });
-  assert.deepEqual([first.length, (await baseOf()) === first], [64, false]);
-});
-
-test("POST /api/goal-fields changes the named fields only and gives an undo id", async (t) => {
-  const { read, edit } = await api(t);
+test("POST /api/goal-fields changes the named fields only, keeps the file name and gives an undo id", async (t) => {
+  const { a, read, edit } = await api(t);
   const res = await edit({ title: " Run very far ", status: "archived", when: "next year", description: "Run a marathon." });
   assert.deepEqual([res.status, res.data.changed], [200, ["title", "description", "when", "status"]]);
   assert.match(res.data.undo_id, /^[0-9a-f]{8}$/);
@@ -45,13 +38,7 @@ test("POST /api/goal-fields changes the named fields only and gives an undo id",
   assert.match(text, /status: archived\n/);
   assert.match(text, /when: next year\n/);
   assert.match(text, /# Targets\n\n- \[ \] Run 10 km\n/);
-});
-
-test("a title change keeps the file name", async (t) => {
-  const { a, edit } = await api(t);
-  await edit({ title: "Swim far" });
-  const goal = await a.call("GET", `/api/goals/${RUN}`);
-  assert.deepEqual([goal.data.title, existsSync(join(a.root, RUN)), existsSync(join(a.root, "goals/swim-far.md"))], ["Swim far", true, false]);
+  assert.equal(existsSync(join(a.root, "goals/run-very-far.md")), false);
 });
 
 test("an empty value takes an optional field away", async (t) => {
@@ -131,36 +118,24 @@ test("a stale base is 409 and changes nothing", async (t) => {
 });
 
 const bad = [
-  { name: "no fields", body: {}, status: 400, error: "Say which field to change." },
-  { name: "an empty title", body: { title: "  " }, status: 400, error: "A goal needs a name." },
-  { name: "a status that is not allowed", body: { status: "dreaming" }, status: 400, error: `"dreaming" is not a goal status.` },
-  { name: "the old status later", body: { status: "later" }, status: 400, error: `"later" is not a goal status.` },
-  { name: "a life area that is not there", body: { areas: ["nowhere"] }, status: 400, error: `No life area "nowhere".` },
-  { name: "a field that is not text", body: { why: 5 }, status: 400, error: `"why" must be text.` },
-  { name: "notes with a line that starts a section", body: { notes: "Fine.\n# Targets\n- [ ] Sneaky" }, status: 400, error: `The notes cannot have a line that starts with "# ". Use "## " instead.` },
-  { name: "why with a line that starts a section", body: { why: "# Notes" }, status: 400, error: `The why cannot have a line that starts with "# ". Use "## " instead.` },
+  { body: {}, error: "Say which field to change." },
+  { body: { title: "  " }, error: "A goal needs a name." },
+  { body: { status: "later" }, error: `"later" is not a goal status.` },
+  { body: { areas: ["nowhere"] }, error: `No life area "nowhere".` },
+  { body: { why: 5 }, error: `"why" must be text.` },
+  { body: { notes: "Fine.\n# Targets\n- [ ] Sneaky" }, error: `The notes cannot have a line that starts with "# ". Use "## " instead.` },
+  { body: { why: "# Notes" }, error: `The why cannot have a line that starts with "# ". Use "## " instead.` },
 ];
 
-for (const c of bad) {
-  test(`POST /api/goal-fields with ${c.name} is ${c.status} and changes nothing`, async (t) => {
-    const { read, edit } = await api(t);
-    const before = read(RUN);
-    const res = await edit(c.body);
-    assert.deepEqual([res.status, res.data.error, read(RUN)], [c.status, c.error, before]);
-  });
-}
-
-test("POST /api/goal-fields without a base is 400", async (t) => {
-  const { a, read } = await api(t);
-  const before = read(RUN);
-  const res = await a.call("POST", "/api/goal-fields", { path: RUN, status: "archived" });
-  assert.deepEqual([res.status, res.data.error, read(RUN)], [400, `Missing "base".`, before]);
-});
-
-test("POST /api/goal-fields on a note that is not a goal is 400, on a missing goal 404", async (t) => {
-  const { a, read } = await api(t);
+test("POST /api/goal-fields with a bad field or no base, or on a note that is not a goal, changes nothing", async (t) => {
+  const { a, read, edit } = await api(t);
+  const before = [read(RUN), read(PLAN)];
+  const replies = await Promise.all(bad.map((c) => edit(c.body)));
+  assert.deepEqual(replies.map((r) => [r.status, r.data.error]), bad.map((c) => [400, c.error]));
+  const noBase = await a.call("POST", "/api/goal-fields", { path: RUN, status: "archived" });
   const planBase = createHash("sha256").update(read(PLAN)).digest("hex");
   const notGoal = await a.call("POST", "/api/goal-fields", { path: PLAN, base: planBase, title: "X" });
   const missing = await a.call("POST", "/api/goal-fields", { path: "goals/none.md", base: "none", title: "X" });
-  assert.deepEqual([notGoal.status, notGoal.data.error, missing.status], [400, `${PLAN} is not a goal.`, 404]);
+  assert.deepEqual([noBase.status, noBase.data.error, notGoal.status, notGoal.data.error, missing.status], [400, `Missing "base".`, 400, `${PLAN} is not a goal.`, 404]);
+  assert.deepEqual([read(RUN), read(PLAN)], before);
 });

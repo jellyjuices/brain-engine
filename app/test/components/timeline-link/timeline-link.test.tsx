@@ -40,13 +40,13 @@ describe("TimelineLink", () => {
 
   afterEach(cleanup);
 
-  it("shows the sub text and no loading when sub is given", () => {
+  it("shows a given sub text and reads nothing", () => {
     render(<TimelineLink path="people/sam-okafor.md" sub="Sam Okafor" />);
     expect(screen.getByRole("link", { name: "View timeline Sam Okafor" })).toHaveAttribute(
       "href",
       "/timeline/people/sam-okafor.md",
     );
-    expect(screen.getByText("Sam Okafor")).toBeTruthy();
+    expect(apiMock).not.toHaveBeenCalled();
   });
 
   it("shows the new count when after is greater than zero", async () => {
@@ -64,10 +64,5 @@ describe("TimelineLink", () => {
       expect(screen.getByRole("link", { name: "View timeline" })).toBeTruthy();
     });
     expect(screen.queryByText("Nothing new since you last wrote")).toBeNull();
-  });
-
-  it("reads nothing when sub is given", () => {
-    render(<TimelineLink path="people/sam-okafor.md" sub="Sam Okafor" />);
-    expect(apiMock).not.toHaveBeenCalled();
   });
 });

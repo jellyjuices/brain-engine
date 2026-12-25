@@ -52,14 +52,16 @@ describe("deleting a person, place or thing", () => {
     expect(await list()).toEqual([]);
   });
 
-  it("sends the delete, names it in the toast and offers Undo", async () => {
+  it("sends a plain delete with no links flag, names it in the toast and offers Undo", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => new Response(JSON.stringify({ undo_id: "ab12" }))),
     );
+    await putNotes([note("people/other.md", "See [Sam Lee](sam-lee.md).", { type: "Person" })]);
     expect(await deleteNote(sam)).toBe(true);
     await flush();
-    expect(calls().find(([p]) => p.startsWith("/api/notes/people"))?.[1].method).toBe("DELETE");
+    const call = calls().find(([p]) => p.startsWith("/api/notes/people"));
+    expect([call?.[1].method, call?.[1].body]).toEqual(["DELETE", undefined]);
     expect(await getNote(sam.path)).toBeUndefined();
     const toast = toastSnapshot()[0];
     expect(toast?.message).toBe("Deleted Sam Lee");
@@ -91,19 +93,5 @@ describe("deleting with links", () => {
     const call = calls().find(([p]) => p.startsWith("/api/notes/people"));
     expect(call?.[1].method).toBe("DELETE");
     expect(JSON.parse(call![1].body as string)).toEqual({ links: true });
-  });
-
-  it("plain Delete has no links flag", async () => {
-    const linker = note("people/other.md", "See [Sam Lee](sam-lee.md).", {
-      title: "Other",
-      type: "Person",
-    });
-    await putNotes([linker]);
-    sheets.answer = "delete";
-    expect(await deleteNote(sam)).toBe(true);
-    await flush();
-    const call = calls().find(([p]) => p.startsWith("/api/notes/people"));
-    expect(call?.[1].method).toBe("DELETE");
-    expect(call![1].body).toBeUndefined();
   });
 });

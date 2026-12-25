@@ -134,21 +134,6 @@ function banner() {
 }
 
 describe("Goal ideas on the Goals tab", () => {
-  it("shows one banner with the count of waiting ideas", async () => {
-    serve();
-    render(<GoalsScreen />);
-    await screen.findByRole("button", { name: words.see });
-    expect(banner()).toHaveTextContent("2 goal ideas");
-  });
-
-  it("shows no banner when the helper kept no ideas", async () => {
-    waiting = [];
-    serve();
-    render(<GoalsScreen />);
-    await screen.findByText(copy.goals.noGoalsTitle);
-    expect(screen.queryByRole("button", { name: words.see })).not.toBeInTheDocument();
-  });
-
   it("shows no banner and no error when the server cannot be reached", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     render(<GoalsScreen />);
@@ -156,8 +141,12 @@ describe("Goal ideas on the Goals tab", () => {
     expect(screen.queryByRole("button", { name: words.see })).not.toBeInTheDocument();
   });
 
-  it("See lists each idea with where it came from", async () => {
-    await openList();
+  it("counts the ideas in one banner, and See lists each with where it came from", async () => {
+    serve();
+    render(<GoalsScreen />);
+    const see = await screen.findByRole("button", { name: words.see });
+    expect(banner()).toHaveTextContent("2 goal ideas");
+    await userEvent.setup({ delay: null }).click(see);
     expect(await screen.findByText(words.fromJournal("Nov 12"))).toBeInTheDocument();
     expect(screen.getByText(words.fromNotes("Nov 19"))).toBeInTheDocument();
   });
@@ -167,11 +156,6 @@ describe("Goal ideas on the Goals tab", () => {
     await user.click(await screen.findByRole("button", { name: copy.common.back }));
     expect(await screen.findByText(SECOND.text)).toBeInTheDocument();
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
-  });
-
-  it("Make a goal opens the Add a goal sheet filled in with the idea", async () => {
-    await openSheetFromIdea();
-    expect(screen.getByRole("textbox", { name: sheet.label })).toHaveValue(FIRST.text);
   });
 
   it("saving the sheet sends the idea, hides it and opens the new goal", async () => {

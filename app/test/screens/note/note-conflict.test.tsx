@@ -29,17 +29,11 @@ async function open() {
 }
 
 describe("note conflict", () => {
-  it("Keep home server version asks first and says the owner's version will be gone", async () => {
+  it("Keep home server version asks first, and Go back keeps the owner's text", async () => {
     const user = await open();
     await user.click(screen.getByRole("button", { name: "Keep home server version" }));
     expect(await screen.findByText(/Your version will be gone/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Go back" }));
-  });
-
-  it("going back keeps the owner's text and the conflict", async () => {
-    const user = await open();
-    await user.click(screen.getByRole("button", { name: "Keep home server version" }));
-    await user.click(await screen.findByRole("button", { name: "Go back" }));
     expect((await getConflict(FITNESS.path))?.mine).toBe("My careful words");
   });
 

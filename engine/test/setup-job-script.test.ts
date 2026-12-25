@@ -32,17 +32,13 @@ function setupWith(jobs: string) {
   return { calls: readFileSync(log, "utf8"), plist, text: (label: string) => readFileSync(file(label), "utf8"), root };
 }
 
-test("setup fills every word of a job file", () => {
-  const { text, root } = setupWith("serve");
+test("setup fills every word of a job file, and a job that the owner's script lists is not loaded in launchd", () => {
+  const { calls, plist, text, root } = setupWith("serve");
   const daily = text("com.brain.daily");
   assert.doesNotMatch(daily.replace(/<!--.*?-->/s, ""), /__/);
   assert.match(daily, /<string>\/.*\/ops\/daily\.sh<\/string>/);
   assert.ok(daily.includes(`<key>BRAIN_HOME</key><string>${join(root, "brain")}</string>`), daily);
   assert.ok(daily.includes(`<string>${join(root, "home", "Library", "Logs", "brain", "daily.log")}</string>`), daily);
-});
-
-test("setup restarts a listed job with the owner's script and loads the others in launchd", () => {
-  const { calls, plist } = setupWith("serve pull");
   assert.match(calls, /launchctl disable gui\/\d+\/com\.brain\.serve\n(own-jobs jobs\n)?own-jobs stop serve\nown-jobs start serve/);
   assert.doesNotMatch(calls, /launchctl bootstrap .*com\.brain\.serve/);
   assert.match(calls, /launchctl bootstrap .*com\.brain\.daily/);

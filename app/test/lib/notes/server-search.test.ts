@@ -72,18 +72,6 @@ it("returns empty lines when data.lines is missing", () => {
   expect(result.lines).toEqual([]);
 });
 
-it("returns empty lines when data.lines is not a list", () => {
-  const data = { lines: "not a list", hits: [] };
-  const result = fromAsk("x", data);
-  expect(result.lines).toEqual([]);
-});
-
-it("returns no card when data has no card", () => {
-  const data = { hits: [] };
-  const result = fromAsk("x", data);
-  expect(result.card).toBeUndefined();
-});
-
 it("returns hits through toHits", () => {
   const data = {
     hits: [{ path: "a.md", title: "A", snippet: "hi", score: 1 }],

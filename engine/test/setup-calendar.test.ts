@@ -7,7 +7,6 @@ import { spawnSync } from "node:child_process";
 import { REPO } from "./fixture.ts";
 
 const SCRIPTS = join(REPO, "..", "ops", "scripts");
-const SETUP = join(REPO, "..", "ops", "setup.sh");
 const TOKEN = "ab".repeat(32);
 
 const FAKES: Record<string, string> = {
@@ -113,15 +112,4 @@ test("a failed secret put keeps the token and lets the setup go on", () => {
   assert.equal(web(s), `CAL_TOKEN=${TOKEN}\n`);
   assert.match(out, /could not set the Worker secret CAL_TOKEN/);
   assert.doesNotMatch(out, /go-live/);
-});
-
-test("setup.sh asks no calendar question without a terminal, and a dry run says would", () => {
-  const s = sandbox();
-  const env = { ...process.env, ...s.env, PATH: process.env.PATH, NODE: process.execPath };
-  const args = [SETUP, "--brain", join(s.home, "brain"), "--no-jobs", "--no-install"];
-  const run = (extra: string[]) =>
-    spawnSync("bash", [...args, ...extra], { env, input: "y\n", encoding: "utf8" }).stdout;
-  assert.match(run(["--dry-run"]), /would: ask to turn on the calendar/);
-  assert.doesNotMatch(run([]), /Turn on the calendar|calendar token/);
-  assert.equal(existsSync(webFile(s)), false);
 });

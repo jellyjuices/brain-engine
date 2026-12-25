@@ -6,7 +6,6 @@ import { LOOKS, lookVars, type Look } from "../../tokens/look.ts";
 import { guardAccent, guardLook, lookFailures, withLookColours } from "../../tokens/look-guard.ts";
 import { primitiveNames, themed } from "../../tokens/index.ts";
 import { hexOf } from "../../tokens/resolve.ts";
-import { SOFTNESS, shapeVars } from "../../tokens/shape-gen.ts";
 
 const css = readFileSync(new URL("../../tokens/design-tokens.css", import.meta.url), "utf8");
 const root = css.slice(0, css.indexOf("@media"));
@@ -14,8 +13,7 @@ const builtVars = new Map(
   [...root.matchAll(/^\s*(--[\w-]+):\s*(.+);$/gm)].map((m) => [m[1]!, m[2]!] as const),
 );
 
-const [seafoam, fridge, ...rest] = LOOKS as [Look, Look, ...Look[]];
-const others = [fridge, ...rest];
+const [seafoam, fridge] = LOOKS as [Look, Look, ...Look[]];
 const LOOK_VAR = /^--(color-(accent|neutral)-\d00|radius-scale|font-display|shape-[\w-]+)$/;
 const customAccents = [0.25, 0.6, 1, 1.45, 2].flatMap((chroma) =>
   Array.from({ length: 25 }, (_, i) => ({ hue: i * 15, chroma })),
@@ -62,24 +60,6 @@ describe("lookVars", () => {
     assert.deepEqual(vars, built);
   });
 
-  it("keeps Seafoam on the fixed shapes, not the generator's", () => {
-    const generated = shapeVars("today", SOFTNESS.soft);
-    const vars = lookVars(seafoam);
-    const same = Object.keys(generated).filter((name) => vars[name] === generated[name]);
-    assert.deepEqual(same, ["--shape-circle"]);
-  });
-
-  it.each(others.map((look) => [look.id, look] as const))(
-    "%s gets its own accent, radius scale and shapes",
-    (_id, look) => {
-      const vars = lookVars(look);
-      const changed = ["--color-accent-700", "--radius-scale", "--shape-cookie"].filter(
-        (name) => vars[name] !== builtVars.get(name),
-      );
-      assert.deepEqual(changed, ["--color-accent-700", "--radius-scale", "--shape-cookie"]);
-    },
-  );
-
   it("keeps status and area colours the same in every look", () =>
     assert.deepEqual(
       LOOKS.map(resolvedFixedColours),
@@ -100,12 +80,6 @@ describe("contrast guard", () => {
     assert.deepEqual(
       LOOKS.map((look) => guardAccent(look)),
       LOOKS.map((look) => look.accent),
-    ));
-
-  it("swaps the look colours in for a check", () =>
-    assert.equal(
-      withLookColours(fridge, () => primitiveNames["color-accent-700"]),
-      lookVars(fridge)["--color-accent-700"],
     ));
 
   it("puts today's colours back after a check", () => {

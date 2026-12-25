@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { answerCard, chunkNote, fold, fuse, rank, tokenize, type Entry } from "../shared/search/index.ts";
+import { answerCard, chunkNote, fuse, rank, tokenize, type Entry } from "../shared/search/index.ts";
 
 type Note = { path: string; text: string };
 const golden: { notes: Note[]; entries: Entry[] } = JSON.parse(readFileSync(new URL("../shared/search/golden.json", import.meta.url), "utf8"));
@@ -11,11 +11,6 @@ const byText = (text: string) => entries.find((entry) => entry.embedText === tex
 
 test("golden notes chunk to the golden entries", () => {
   assert.deepEqual(chunkAll(), golden.entries);
-});
-
-test("a second run gives the same ids and hashes", () => {
-  const keys = (list: Entry[]) => list.map((entry) => `${entry.id}:${entry.hash}`);
-  assert.deepEqual(keys(chunkAll()), keys(entries));
 });
 
 test("ticking a to-do keeps its id and changes only its hash", () => {
@@ -57,10 +52,6 @@ test("the answer card is the top entry with its line, date and note path", () =>
   const party = byText("Birthday party at the lake house");
   const hits = rank("when is the party", entries, [[party.id, byText("Send the party invite").id]]);
   assert.deepEqual(answerCard(hits), { id: party.id, text: "Birthday party at the lake house", date: "2026-03-14", path: "people/pat-doe.md", line: 12 });
-});
-
-test("fold drops case and accents", () => {
-  assert.equal(fold("Médico CLÍNICA"), "medico clinica");
 });
 
 test("a Spanish line tokenizes without accents", () => {

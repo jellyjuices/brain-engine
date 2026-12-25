@@ -89,8 +89,9 @@ describe("a drag", () => {
     const { onReorder } = openList();
     dragTo(330);
     letGo();
-    expect([shown(), onReorder.mock.calls]).toEqual([
+    expect([shown(), shifts(), onReorder.mock.calls]).toEqual([
       ["Sleep well", "Run far", "Read more"],
+      ["", "", ""],
       [[[SLEEP.path, RUN.path, READ.path]]],
     ]);
   });
@@ -108,13 +109,6 @@ describe("a drag", () => {
     moveTo(450);
     letGo();
     expect(onReorder.mock.calls).toEqual([[[SLEEP.path, READ.path, RUN.path]]]);
-  });
-
-  it("leaves no tile shifted after let go", () => {
-    openList();
-    dragTo(330);
-    letGo();
-    expect(shifts()).toEqual(["", "", ""]);
   });
 
   it("follows a scroll made while the finger is still", () => {

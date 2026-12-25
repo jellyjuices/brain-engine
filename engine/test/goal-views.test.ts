@@ -62,14 +62,6 @@ test("a goal with an old parent is a goal of its own, and shares no target or to
   assert.deepEqual([lines(RUN), lines(WARM), goalView(notes, RUN)!.ties], [["Run 10 km"], ["Sprint", "Foam roll"], []]);
 });
 
-test("a goal with no open to-do has no next, and leads with its open target", () => {
-  const root = makeBrain();
-  goal(root, "run-far", `- [x] Run 5 km · done ${addDays(now, -3)}\n- [ ] Run 10 km`);
-  todos(root, [`- [x] Buy shoes · ${TOWARD_RUN} · done ${addDays(now, -1)}`]);
-  const v = goalView(loadAll(root), RUN)!;
-  assert.deepEqual([v.next, v.lead], [undefined, "Run 10 km"]);
-});
-
 test("a decide_by decision is a to-do on its date, until it is decided", () => {
   const root = makeBrain();
   goal(root, "run-far", "");
@@ -102,61 +94,83 @@ async function goalApi(t: TestContext) {
   return { a, notes: loadAll(root) };
 }
 
-test("GET /api/goals/:slug returns the goal view", async (t) => {
+test("the goal and decision routes return the views, by slug or by path, and 404 for an unknown goal", async (t) => {
   const { a, notes } = await goalApi(t);
-  const g = await a.call("GET", "/api/goals/run-far");
-  const { hash, statuses, ...view } = g.data;
-  assert.deepEqual(
-    [view, hash.length, statuses],
-    [JSON.parse(JSON.stringify(goalView(notes, RUN))), 64, ["active", "paused", "done", "archived"]],
-  );
-});
-
-test("GET /api/goals/:path returns the same view as the slug", async (t) => {
-  const { a } = await goalApi(t);
-  const byPath = await a.call("GET", `/api/goals/${RUN}`);
-  assert.deepEqual(byPath.data, (await a.call("GET", "/api/goals/run-far")).data);
-});
-
-test("GET /api/goals gives the active goals and the stopped ones", async (t) => {
-  const { a, notes } = await goalApi(t);
-  assert.deepEqual((await a.call("GET", "/api/goals")).data, goalLists(notes));
-});
-
-const GONE = ["percent", "done", "total", "recent", "wins", "subgoals", "parent"];
-
-for (const path of ["/api/goals", "/api/goals/run-far"]) {
-  test(`GET ${path} gives a goal no percent, count, wins or subgoals`, async (t) => {
-    const { a } = await goalApi(t);
-    const { data } = await a.call("GET", path);
-    const goal = data.goals?.[0] ?? data;
-    assert.deepEqual([goal.path, GONE.filter((field) => field in goal)], [RUN, []]);
-  });
-}
-
-test("GET /api/decisions/:slug returns the decision view", async (t) => {
-  const { a, notes } = await goalApi(t);
-  const d = await a.call("GET", "/api/decisions/shoes");
-  assert.deepEqual(d.data, JSON.parse(JSON.stringify(decisionView(notes, "decisions/shoes.md"))));
-});
-
-test("an unknown goal is 404", async (t) => {
-  const { a } = await goalApi(t);
+  const get = async (path: string) => (await a.call("GET", path)).data;
+  const { hash, statuses, ...view } = await get("/api/goals/run-far");
+  assert.deepEqual([view, hash.length, statuses], [JSON.parse(JSON.stringify(goalView(notes, RUN))), 64, ["active", "paused", "done", "archived"]]);
+  assert.deepEqual((await get(`/api/goals/${RUN}`)).hash, hash);
+  assert.deepEqual(await get("/api/goals"), goalLists(notes));
+  assert.deepEqual(await get("/api/decisions/shoes"), JSON.parse(JSON.stringify(decisionView(notes, "decisions/shoes.md"))));
   assert.equal((await a.call("GET", "/api/goals/nope")).status, 404);
 });
 
-test("the decide-by to-do shows in the today view and on Today", async (t) => {
-  const { a } = await goalApi(t);
-  const view = await a.call("GET", "/api/todos?view=today");
-  assert.deepEqual(view.data.items.map((i: { text: string }) => i.text), ["Decide: Pick shoes?"]);
-  assert.equal((await a.call("GET", "/api/today")).data.items[0].text, "Decide: Pick shoes?");
+test("a decide-by to-do shows on Today, and the today and all views say which rows are decisions", async (t) => {
+  const root = makeBrain();
+  decision(root, "shoes", "open", now);
+  todos(root, [`- [ ] Buy shoes · due ${now}`]);
+  const a = await apiFor(t, root);
+  const rows = async (view: string) => (await a.call("GET", `/api/todos?view=${view}`)).data.items.map((i: { text: string; kind?: string }) => [i.text, i.kind]);
+  const want = [["Buy shoes", undefined], ["Decide: Pick shoes?", "decision"]];
+  assert.deepEqual([await rows("today"), await rows("all")], [want, want]);
+  assert.ok((await a.call("GET", "/api/today")).data.items.some((i: { text: string }) => i.text === "Decide: Pick shoes?"));
 });
 
-for (const { view, by } of [{ view: "today", by: now }, { view: "soon", by: tomorrow }, { view: "all", by: tomorrow }])
-  test(`the ${view} view says which rows are decisions`, async (t) => {
-    const root = makeBrain();
-    decision(root, "shoes", "open", by);
-    todos(root, [`- [ ] Buy shoes · due ${by}`]);
-    const { data } = await (await apiFor(t, root)).call("GET", `/api/todos?view=${view}`);
-    assert.deepEqual(data.items.map((i: { text: string; kind?: string }) => [i.text, i.kind]), [["Buy shoes", undefined], ["Decide: Pick shoes?", "decision"]]);
-  });
+const RUN_LINK = "[Run far](../goals/run-far.md)";
+
+function areaGoal(root: string, slug: string, body: string) {
+  put(root, `goals/${slug}.md`, `type: Goal\ntitle: Goal ${slug}\ndescription: Run a long way.\nstatus: active\nareas: [health, fitness]`, body);
+}
+
+function linkedBrain(): string {
+  const root = makeBrain();
+  areaGoal(root, "run-far", `# Why\n\nI want to finish a marathon.\n\n# Targets\n\n- [x] Run 5 km · done 2026-10-01\n- [ ] Run 10 km\n- [ ] Run 20 km\n- [ ] Run 20 km\n\n# People\n\n- [Alex Sample](../people/alex-sample.md) · coach\n\n# Projects\n\n- [Race day](../projects/race-day.md)\n\n# Notes\n\n- 2026-11-02 · Felt good on the hills.\n`);
+  areaGoal(root, "warm-up", "# Targets\n\n- [ ] Stretch\n\n# Related\n\n- [Run far](run-far.md)\n");
+  put(root, "people/alex-sample.md", "type: Person\ntitle: Alex Sample\ndescription: A sample coach.", "# Notes\n");
+  put(root, "projects/race-day.md", "type: Project\ntitle: Race day\ndescription: A sample race.", "# To-dos\n");
+  put(root, "projects/plan.md", "type: Project\ntitle: Plan\ndescription: A sample plan.", `# To-dos\n\n- [ ] Stretch daily · toward ${RUN_LINK}\n`);
+  put(root, "groups/run-club.md", "type: Group\ntitle: Run club\ndescription: A sample club.", `# Goals\n\n- ${RUN_LINK}\n`);
+  put(root, "topics/running.md", "type: Topic\ntitle: Running\ndescription: A sample topic.", `# Goals\n\n- ${RUN_LINK} · main aim\n`);
+  put(root, "journal/2026-11-02.md", "type: Journal\ntitle: Long run\ndescription: A sample entry.", `Ran for an hour toward ${RUN_LINK}.\n`);
+  put(root, "decisions/shoes.md", "type: Decision\ntitle: Pick shoes?\ndescription: A sample choice.\nstatus: open\nareas: [health]", `# Goals\n\n- ${RUN_LINK}\n`);
+  put(root, ".archive/old-plan.md", "type: Project\ntitle: Old plan\ndescription: A sample old plan.", `# Goals\n\n- [Run far](../goals/run-far.md)\n`);
+  return root;
+}
+
+const pick = (links: { path: string; role?: string }[]) => links.map((l) => [l.path, l.role ?? ""]);
+
+test("a goal view sorts the notes it links and the notes that link it by kind, with roles", () => {
+  const v = goalView(loadAll(linkedBrain()), RUN)!;
+  assert.deepEqual(
+    { projects: pick(v.projects), people: pick(v.people), groups: pick(v.groups), topics: pick(v.topics), related: pick(v.related) },
+    {
+      projects: [["projects/plan.md", ""], ["projects/race-day.md", ""]],
+      people: [["people/alex-sample.md", "coach"]],
+      groups: [["groups/run-club.md", ""]],
+      topics: [["topics/running.md", "main aim"]],
+      related: [["journal/2026-11-02.md", ""]],
+    },
+  );
+});
+
+test("a person on a goal keeps all the words after their name", () => {
+  const root = linkedBrain();
+  areaGoal(root, "run-far", "# People\n\n- [Alex Sample](../people/alex-sample.md) · Runs 10 km · twice a week\n");
+  assert.deepEqual(pick(goalView(loadAll(root), RUN)!.people), [["people/alex-sample.md", "Runs 10 km · twice a week"]]);
+});
+
+test("a goal view leaves out archived notes, and its tied goals and decisions from the linked lists", () => {
+  const v = goalView(loadAll(linkedBrain()), RUN)!;
+  const linked = [...v.projects, ...v.people, ...v.groups, ...v.topics, ...v.related].map((l) => l.path);
+  assert.deepEqual(linked.filter((p) => [".archive/old-plan.md", "goals/warm-up.md", "decisions/shoes.md"].includes(p)), []);
+});
+
+test("a goal view carries its # Notes text, and its # Why text when the why field is empty", () => {
+  const v = goalView(loadAll(linkedBrain()), RUN)!;
+  assert.deepEqual([v.notes, v.why, v.description], ["- 2026-11-02 · Felt good on the hills.", "I want to finish a marathon.", "Run a long way."]);
+});
+
+test("the goals list gives each goal its areas, next to-do and decisions", () => {
+  const [run] = goalLists(loadAll(linkedBrain())).goals;
+  assert.deepEqual([run.path, run.areas, run.next?.text, run.decisions.map((d) => d.path)], [RUN, ["health", "fitness"], "Stretch daily", ["decisions/shoes.md"]]);
+});

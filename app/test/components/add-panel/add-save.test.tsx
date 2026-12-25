@@ -57,14 +57,4 @@ describe("add request with its own save", () => {
     await waitFor(() => expect(save).toHaveBeenCalled());
     expect(screen.getByRole("textbox", { name: "Note" }).textContent).toBe("Met at the lake");
   });
-
-  it("without save, Save goes through saveFlow", async () => {
-    const user = userEvent.setup({ delay: null });
-    render(<AddPanel />);
-    act(() => requestAdd({ about: PATH }));
-    const box = await screen.findByRole("textbox", { name: "Note" });
-    edit(box);
-    await user.click(screen.getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(saveFlow).toHaveBeenCalledTimes(1));
-  });
 });

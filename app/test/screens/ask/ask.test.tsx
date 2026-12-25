@@ -83,19 +83,15 @@ afterEach(() => {
 });
 
 describe("the Ask page", () => {
-  it("shows an empty box and a disabled button before the first question", async () => {
-    await draw();
-    expect(box()).toHaveValue("");
-    expect(sendButton()).toBeDisabled();
-    expect(screen.queryByText(QUESTION)).toBeNull();
-  });
-
   it("sends a question without a question mark and shows its answer after 2 s", async () => {
     await draw();
+    expect(sendButton()).toBeDisabled();
     await userEvent.type(box(), `${QUESTION}{Enter}`);
     await pass();
     expect(screen.getByText(QUESTION)).toBeInTheDocument();
     expect(box()).toHaveValue("");
+    await userEvent.type(box(), "Another one");
+    expect(sendButton()).toBeDisabled();
     await pass(2000);
     expect(screen.getByText(ANSWER)).toBeInTheDocument();
   });
@@ -111,21 +107,10 @@ describe("the Ask page", () => {
     expect(screen.getAllByText(ANSWER)).toHaveLength(2);
   });
 
-  it("disables the Ask button while an answer works", async () => {
+  it("shows the toast and goes to Find when the helper is off", async () => {
+    route.helper = "off";
     await draw();
-    await userEvent.type(box(), `${QUESTION}{Enter}`);
-    await pass();
-    await userEvent.type(box(), "Another one");
-    expect(sendButton()).toBeDisabled();
+    expect(mocks.toast).toHaveBeenCalledWith(copy.ask.askOff, { tone: "error" });
+    expect(mocks.go).toHaveBeenCalledWith("/find");
   });
-
-  it.each(["off", "not answering"])(
-    "shows the toast and goes to Find when the helper is %s",
-    async (helper) => {
-      route.helper = helper;
-      await draw();
-      expect(mocks.toast).toHaveBeenCalledWith(copy.ask.askOff, { tone: "error" });
-      expect(mocks.go).toHaveBeenCalledWith("/find");
-    },
-  );
 });

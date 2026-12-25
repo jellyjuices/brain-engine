@@ -2,12 +2,18 @@ import "fake-indexeddb/auto";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { deleteFiledLine, moveLineTo, tagLineTo } from "@/flows/line-flow.ts";
-import { clearStore, putNotes } from "@/lib/storage/store.ts";
+import { closeOpenQuestion, openQuestionMenu } from "@/flows/open-question-flow.ts";
+import { clearStore, getNote, putNotes } from "@/lib/storage/store.ts";
 import { flush } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
 import { note, unlockTestVault } from "../helpers.ts";
+
+const sheet = vi.hoisted(() => vi.fn());
+vi.mock("@/components/open-question-sheet/open-question-sheet.tsx", () => ({
+  openQuestionSheet: sheet,
+}));
 
 const shed = note("places/shed.md", "", { title: "Shed", type: "Place" });
 
@@ -46,19 +52,13 @@ describe("moving a filed line", () => {
 
   beforeEach(() => putNotes([garden, shed]));
 
-  it("sends the move and the toast names the subject with a link", async () => {
+  it("sends the move, links the subject in the toast, and Undo asks the home server", async () => {
     await moveLineTo(todo, shed);
     expect(bodies("/api/move-line")).toEqual([{ path: garden.path, line, into: shed.path }]);
     const toast = toastSnapshot()[0];
     expect(toast?.message).toBe("Moved to Shed");
     expect(toast?.href).toBe("/note/places/shed.md");
-  });
-
-  it("Undo asks the home server to undo it", async () => {
-    await moveLineTo(todo, shed);
-    toastSnapshot()[0]
-      ?.actions.find((a) => a.label === "Undo")
-      ?.onClick();
+    toast?.actions.find((a) => a.label === "Undo")?.onClick();
     await vi.waitFor(async () => {
       await flush();
       expect(bodies("/api/undo")).toEqual([{ id: "u1" }]);
@@ -73,19 +73,9 @@ describe("moving a filed line", () => {
 });
 
 describe("tagging a filed line", () => {
-  const { line, garden, todo } = filed("Buy tomato stakes #garden #spring");
+  const { garden, todo } = filed("Buy tomato stakes #garden #spring");
 
   beforeEach(() => putNotes([garden, shed]));
-
-  it("sends the add and remove and shows the toast with Undo", async () => {
-    await tagLineTo(todo, ["garden", "Errand"]);
-    expect(bodies("/api/tags")).toEqual([
-      { path: garden.path, line, add: ["Errand"], remove: ["spring"] },
-    ]);
-    const toast = toastSnapshot()[0];
-    expect(toast?.message).toBe("Tags saved");
-    expect(toast?.actions?.some((a) => a.label === "Undo")).toBe(true);
-  });
 
   it("sends nothing when tags are the same", async () => {
     await tagLineTo(todo, ["garden", "spring"]);
@@ -105,5 +95,29 @@ describe("deleting a filed line", () => {
     await deleteFiledLine("topics/sleep.md", "- 2026-11-02 · Slept well");
     expect(bodies("/api/delete-line")).toEqual([]);
     expect(toastSnapshot()[0]?.tone).toBe("error");
+  });
+});
+
+describe("an open question", () => {
+  it("says so when the line is gone", async () => {
+    await putNotes([note("topics/sleep.md", "# Notes\n\n- 2026-11-02 · Slept badly\n")]);
+    expect(await closeOpenQuestion("topics/sleep.md", "- 2026-11-02 · Slept well")).toBe(false);
+    expect(bodies("/api/close-question")).toEqual([]);
+    expect(toastSnapshot()[0]?.tone).toBe("error");
+  });
+
+  it("a menu closed with no pick changes nothing", async () => {
+    const line = "- 2026-12-10 · open · Should the shed hold a workbench?";
+    const asked = note(shed.path, `# Notes\n\n${line}\n`, { title: "Shed", type: "Place" });
+    await putNotes([asked]);
+    sheet.mockResolvedValue(null);
+    await openQuestionMenu(asked, {
+      line,
+      date: "2026-12-10",
+      text: "Should the shed hold a workbench?",
+    });
+    expect(fetch).not.toHaveBeenCalled();
+    expect((await getNote(shed.path))?.body).toBe(asked.body);
+    expect(toastSnapshot()).toEqual([]);
   });
 });

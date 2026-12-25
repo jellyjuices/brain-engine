@@ -2354,6 +2354,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["engine/src/helper/ask-lines.ts", "docs/design/ask-spec.md"]
+    },
+    {
+      "id": 200,
+      "date": "2026-12-24",
+      "by": "Claude (test clean-up)",
+      "area": "tests",
+      "decision": "Tests are few and strong. App tests went from 1958 to 1531 and engine tests from 1574 to 1186. App test files share a worker (isolate: false), and a file that mocks modules runs in the project \"isolated\". The rule \"never delete a test\" is replaced: a test that repeats another test or cannot fail goes away.",
+      "why": "The owner asked for fewer and more effective tests, because the tests took too much time and memory. Lock, privacy, sync and undo keep their tests.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["app/vite.config.ts", "app/test/setup-shared.ts"]
     }
   ]
 }

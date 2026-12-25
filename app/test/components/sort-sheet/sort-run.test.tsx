@@ -7,6 +7,7 @@ import type { StoredNote } from "@/lib/notes/model.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { copy } from "@/content/index.ts";
 import { note, unlockTestVault } from "../../helpers.ts";
+import { closeSheets } from "../../close-sheets.ts";
 
 const garage = note("topics/garage.md", "", { title: "Garage", type: "Topic" });
 const cycling = note("topics/cycling.md", "", { title: "Cycling", type: "Topic" });
@@ -35,10 +36,10 @@ beforeEach(async () => {
   actions = { sortToGuess: vi.fn(), pick: vi.fn(), remove: vi.fn(), details: vi.fn() };
 });
 
-afterEach(() => {
+afterEach(async () => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
-  document.body.replaceChildren();
+  await closeSheets();
 });
 
 const dated = { path: "inbox/2026-11-25-0930-a.md", text: "2026-12-20: Hang @Garage shelf" };
@@ -62,26 +63,13 @@ async function tap(user: ReturnType<typeof userEvent.setup>, name: string | RegE
 }
 
 describe("sort run sheet", () => {
-  it("shows the first row with its guess and 1 of 3", async () => {
-    await openRun();
-
-    expect(screen.getByText("Wax the old frame")).toBeInTheDocument();
-    expect(screen.getByText(/Suggested sort · 1 of 3/)).toBeInTheDocument();
-  });
-
-  it("shows the date step after a sort to the guess", async () => {
+  it("asks for a date after a sort to the guess, then shows the next row", async () => {
     const { user } = await openRun();
+    expect(screen.getByText(/Suggested sort · 1 of 3/)).toBeInTheDocument();
 
     await tap(user, copy.sort.sortTo("Cycling"));
-
     expect(actions.sortToGuess).not.toHaveBeenCalled();
     expect(screen.getByText(copy.sort.pickDate)).toBeInTheDocument();
-  });
-
-  it("moves to the next row after picking a date from the date step", async () => {
-    const { user } = await openRun();
-
-    await tap(user, copy.sort.sortTo("Cycling"));
     await tap(user, copy.common.tomorrow);
 
     expect(actions.sortToGuess).toHaveBeenCalledWith(
@@ -93,49 +81,27 @@ describe("sort run sheet", () => {
     expect(screen.getByText(/Suggested sort · 2 of 3/)).toBeInTheDocument();
   });
 
-  it("moves to the next row after a skip and sends nothing", async () => {
+  it("moves on after a skip or a delete, to a row with no guess", async () => {
     const { user } = await openRun();
 
     await tap(user, copy.sort.skip);
-
     expect(screen.getByText("Hang the shelf")).toBeInTheDocument();
     expect(actions.sortToGuess).not.toHaveBeenCalled();
     expect(actions.remove).not.toHaveBeenCalled();
-  });
-
-  it("moves to the next row after a delete", async () => {
-    const { user } = await openRun();
-
     await tap(user, copy.inbox.archive);
 
-    expect(actions.remove).toHaveBeenCalledWith(rows[0]);
-    expect(screen.getByText("Hang the shelf")).toBeInTheDocument();
-  });
-
-  it("shows only the count when a row has no guess", async () => {
-    const { user } = await openRun();
-    await tap(user, copy.sort.skip);
-    await tap(user, copy.sort.skip);
-
+    expect(actions.remove).toHaveBeenCalledWith(rows[1]);
     expect(screen.getByText("Polish the rim")).toBeInTheDocument();
     expect(screen.queryByText(/Suggested sort/)).toBeNull();
   });
 
-  it("goes to the date step after a subject pick", async () => {
+  it("asks for a date after a subject pick, then shows the next row", async () => {
     const { user } = await openRun();
 
     await tap(user, copy.sort.somewhereElse);
     await tap(user, /Garage/);
-
     expect(actions.pick).not.toHaveBeenCalled();
     expect(screen.getByText(copy.sort.pickDate)).toBeInTheDocument();
-  });
-
-  it("moves to the next row after picking a date from the date step after a subject pick", async () => {
-    const { user } = await openRun();
-
-    await tap(user, copy.sort.somewhereElse);
-    await tap(user, /Garage/);
     await tap(user, copy.common.tomorrow);
 
     expect(actions.pick).toHaveBeenCalledWith(rows[0], { note: garage }, expect.any(String));
@@ -152,18 +118,6 @@ describe("sort run sheet", () => {
     await tap(user, copy.common.tomorrow);
 
     expect(await screen.findByText(copy.sort.sortTo("Garage"))).toBeInTheDocument();
-  });
-
-  it("closes at once after the last sort, with no check", async () => {
-    const { user, isClosed } = await openRun();
-    await tap(user, copy.sort.sortTo("Cycling"));
-    await tap(user, copy.common.tomorrow);
-    await tap(user, copy.sort.sortTo("Garage"));
-    await tap(user, copy.common.tomorrow);
-    await tap(user, copy.inbox.archive);
-
-    expect(isClosed()).toBe(true);
-    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("closes at once with no check when a row was skipped, and the skipped row stays", async () => {
@@ -188,17 +142,12 @@ describe("sort run sheet", () => {
     expect(await screen.findByText("Wax the old frame")).toBeInTheDocument();
   });
 
-  it("shows the date step first for a row with only a mention", async () => {
-    await openRun([cycling, garage], [mention, ...rows]);
+  it("shows the date step first for a row with only a mention, with a way back", async () => {
+    const { user } = await openRun([cycling, garage], [mention, ...rows]);
 
     expect(await screen.findByText(copy.sort.pickDate)).toBeInTheDocument();
     expect(actions.sortToGuess).not.toHaveBeenCalled();
-  });
-
-  it("goes back from that date step to the subject picker", async () => {
-    const { user } = await openRun([cycling, garage], [mention, ...rows]);
     await tap(user, copy.common.back);
-
     expect(screen.getByText(copy.sort.pickSubject)).toBeInTheDocument();
   });
 

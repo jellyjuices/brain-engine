@@ -5,7 +5,6 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { toastSnapshot } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
 import { tapWhenReady, unlockTestVault } from "../../helpers.ts";
-import { reply } from "../../shell/shell-setup.tsx";
 import { BARE_GOAL, SAMPLE_GOAL } from "../goals/goal-fixture.ts";
 import {
   endGoalTest,
@@ -47,12 +46,6 @@ describe("the why of a goal", () => {
     ]);
   });
 
-  it("cannot be saved empty", async () => {
-    const { user, field } = await openWhy();
-    await user.clear(field);
-    expect(screen.getByRole("button", { name: words.whySheet.button })).toBeDisabled();
-  });
-
   it("starts from the first row of a new goal", async () => {
     const { server, user, field } = await openWhy(BARE_GOAL, words.addWhy);
     await user.type(field, "Keep up with my kids.");
@@ -66,7 +59,9 @@ describe("the why of a goal", () => {
 
   it("with typed words asks before it closes, and Keep editing brings the words back", async () => {
     const { server, user, field } = await openWhy();
-    await user.type(field, " Always.");
+    await user.clear(field);
+    expect(screen.getByRole("button", { name: words.whySheet.button })).toBeDisabled();
+    await user.type(field, "Feel strong on hikes. Always.");
     await user.keyboard("{Escape}");
     await tapWhenReady(user, words.fields.keepEditing);
     expect(await screen.findByRole("textbox", { name: words.why })).toHaveValue(
@@ -82,16 +77,6 @@ describe("the why of a goal", () => {
     await user.click(screen.getByRole("button", { name: words.whySheet.button }));
     await vi.waitFor(() => expect(screen.queryByRole("textbox")).toBeNull());
     expect([server.sent("/api/goal-fields"), toastSnapshot()]).toEqual([[], []]);
-  });
-
-  it("is refused in plain words when the goal changed elsewhere", async () => {
-    const { server, user, field } = await openWhy();
-    server.answers["/api/goal-fields"] = () =>
-      reply(409, { error: "This goal changed since you read it." });
-    await user.type(field, " Often.");
-    await user.click(screen.getByRole("button", { name: words.whySheet.button }));
-    const shown = await lastToast();
-    expect([shown.message, shown.actions]).toEqual(["This goal changed since you read it.", []]);
   });
 });
 
@@ -111,21 +96,22 @@ describe("the old free text on the Linked tab", () => {
     );
   });
 
-  it.each([
-    ["the About text", words.about, "description", SAMPLE_GOAL.description],
-    ["the notes", copy.notes.notes, "notes", SAMPLE_GOAL.notes],
-  ])("a tap on %s edits it", async (_name, label, field, text) => {
+  it("a tap on the About text edits it", async () => {
     const server = await startGoalServer(SAMPLE_GOAL);
     const user = userEvent.setup({ delay: null });
     openGoal();
     await user.click(await screen.findByRole("tab", { name: "Linked" }));
-    await openSheetWith(user, text);
+    await openSheetWith(user, SAMPLE_GOAL.description);
     const dialog = within(screen.getByRole("dialog"));
-    await user.type(dialog.getByRole("textbox", { name: label }), " Often.");
+    await user.type(dialog.getByRole("textbox", { name: words.about }), " Often.");
     await user.click(dialog.getByRole("button", { name: copy.common.save }));
     await vi.waitFor(() =>
       expect(server.sent("/api/goal-fields")).toEqual([
-        { path: GOAL, base: SAMPLE_GOAL.hash, [field]: `${text} Often.` },
+        {
+          path: GOAL,
+          base: SAMPLE_GOAL.hash,
+          description: `${SAMPLE_GOAL.description} Often.`,
+        },
       ]),
     );
   });

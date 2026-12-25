@@ -56,7 +56,6 @@ const generatedBy = (root: string, path: string) => (readNote(root, path).meta.g
 const chatCalls = (fake: FakeHelper) => fake.seen.filter((s) => s.path === "/v1/chat/completions");
 const listedIn = (user: string) => user.split("<subjects>\n")[1].split("\n</subjects>")[0].split("\n").map((l) => l.split(" | ")[0]).sort();
 const allIds = (job: Job) => (job.items ?? []).map((i) => i.id);
-const idOf = (job: Job, words: string) => job.items!.find((i) => i.text.includes(words))!.id;
 
 function refusal(fn: () => unknown): string | undefined {
   try {
@@ -81,15 +80,9 @@ test("keeping every item files each into its subject with a link back, check whe
   keepItems(root, job, allIds(job));
   const lines = [lineWith(root, SHED, "before Friday"), dayless(lineWith(root, ALEX, "permit forms")), dayless(lineWith(root, GENERAL, "roof"))];
   assert.deepEqual(
-    [lines, readNote(root, FILE).meta.asks, !!findJob(root, job.id)?.closed],
-    [[`- [ ] Buy cedar boards before Friday · someday · ${BY} · ${BACK}`, `- DAY · Alex has the permit forms · ${BY} · ${BACK}`, `- DAY · The roof should be green · check · ${BY} · ${BACK}`], undefined, true],
+    [lines, readNote(root, FILE).meta.asks, !!findJob(root, job.id)?.closed, [SHED, ALEX, GENERAL].map((p) => generatedBy(root, p))],
+    [[`- [ ] Buy cedar boards before Friday · someday · ${BY} · ${BACK}`, `- DAY · Alex has the permit forms · ${BY} · ${BACK}`, `- DAY · The roof should be green · check · ${BY} · ${BACK}`], undefined, true, [undefined, undefined, undefined]],
   );
-});
-
-test("keeping some items files only those", async (t) => {
-  const { root, job } = await runSplit(t, [good({ care: false, items: [boards, forms, roof] })]);
-  keepItems(root, job, [idOf(job, "cedar")]);
-  assert.deepEqual([!!lineWith(root, SHED, "before Friday"), lineWith(root, ALEX, "permit forms"), lineWith(root, GENERAL, "roof")], [true, undefined, undefined]);
 });
 
 test("keeping none closes the group and only takes the split ask off the file", async (t) => {
@@ -111,23 +104,9 @@ test("a second keep of the same group is refused and files nothing twice", async
   assert.deepEqual([again, read(root, SHED).split("\n").filter((l) => l.includes("before Friday")).length], ["This group is done already.", 1]);
 });
 
-test("after a keep is undone, the group is ready again with the same items", async (t) => {
-  const { root, job } = await runSplit(t, [good({ care: false, items: [boards, forms, roof] })]);
-  const kept = keepItems(root, job, allIds(job));
-  undoLast(root, kept.undo_id);
-  const [group] = openGroups(root);
-  assert.deepEqual([group?.id, group?.state, group?.items?.map((i) => i.id)], [job.id, "ready", allIds(job)]);
-});
-
 test("items that differ only in when stay two items", async (t) => {
   const { job } = await runSplit(t, [good({ care: false, items: [boards, { ...boards, when: "today" }] })]);
   assert.deepEqual(job.items?.map((i) => i.when), ["someday", "today"]);
-});
-
-test("kept lines leave the owner's subject notes without a note-level generated mark", async (t) => {
-  const { root, job } = await runSplit(t, [good({ care: false, items: [boards, forms, roof] })]);
-  keepItems(root, job, allIds(job));
-  assert.deepEqual([SHED, ALEX, GENERAL].map((p) => generatedBy(root, p)), [undefined, undefined, undefined]);
 });
 
 const notArea = (path: string) => !path.startsWith("areas/");
@@ -145,25 +124,24 @@ test("a file that holds a closing file tag cannot end the file part early or add
   assert.deepEqual([user.match(/<\/file>/g)?.length, user.match(/<subjects>/g)?.length, listedIn(user).filter(notArea)], [1, 1, [ALEX, SHED].sort()]);
 });
 
-test("an item whose quote is not in the file is left out of the plan and counted", async (t) => {
+test("an item whose quote is not in the file or whose path is not on the list is left out and counted", async (t) => {
   const madeUp = { ...forms, from: "Alex Sample signed the permit yesterday" };
-  const { job } = await runSplit(t, [good({ care: false, items: [boards, madeUp] })]);
-  assert.deepEqual([job.result?.counts, job.items?.map((i) => i.into)], [{ todos: 1, facts: 0, check: 0, new: 0, no_quote: 1, off_list: 0, repeats: 1 }, [SHED]]);
-});
-
-test("an item whose path is not on the list is left out of the plan and counted", async (t) => {
   const offList = { ...boards, into: "people/jordan-sample.md" };
-  const { job } = await runSplit(t, [good({ care: false, items: [offList] })]);
-  assert.deepEqual([job.result?.counts, job.items], [{ todos: 0, facts: 0, check: 0, new: 0, no_quote: 0, off_list: 1 }, []]);
+  const { job } = await runSplit(t, [good({ care: false, items: [boards, madeUp, offList] })]);
+  assert.deepEqual([job.result?.counts.no_quote, job.result?.counts.off_list, job.items?.map((i) => i.into)], [1, 1, [SHED]]);
 });
 
-test("one undo takes back every kept line and puts the split ask back", async (t) => {
+test("one undo takes back every kept line, puts the split ask back and makes the group ready again", async (t) => {
   const before = seedBrain();
   const was = [SHED, ALEX, GENERAL, FILE].map((p) => read(before, p));
   const { root, job } = await runSplit(t, [good({ care: false, items: [boards, forms, roof] })]);
   const kept = keepItems(root, job, allIds(job));
   undoLast(root, kept.undo_id);
-  assert.deepEqual([[SHED, ALEX, GENERAL, FILE].map((p) => read(root, p)), readNote(root, FILE).meta.asks], [was, ["split"]]);
+  const [group] = openGroups(root);
+  assert.deepEqual(
+    [[SHED, ALEX, GENERAL, FILE].map((p) => read(root, p)), readNote(root, FILE).meta.asks, group?.id, group?.state, group?.items?.map((i) => i.id)],
+    [was, ["split"], job.id, "ready", allIds(job)],
+  );
 });
 
 test("a stop during the model call writes nothing", async (t) => {

@@ -26,7 +26,7 @@ function watchLink(w: World): string[] {
   return early;
 }
 
-test("the new version is in use only while the notes are changed, on the way in and on the way back", async (t) => {
+test("the new version is in use only while the notes are changed, and the way back uses the old one before the notes go back", async (t) => {
   const good = makeWorld(t);
   const early = watchLink(good);
   assert.equal((await runUpdate(good.root, NEW, good.opts)).state, "done");
@@ -35,22 +35,16 @@ test("the new version is in use only while the notes are changed, on the way in 
   const broken = makeWorld(t);
   broken.broken.add(NEW);
   const late = watchLink(broken);
-  assert.equal((await runUpdate(broken.root, NEW, broken.opts)).state, "failed");
-  assert.deepEqual(late, []);
-  assert.ok(!broken.note().includes(MIGRATED));
-});
-
-test("the way back uses the old version before the notes go back", async (t) => {
-  const w = makeWorld(t);
-  w.broken.add(NEW);
-  const git = w.fake.answers.git;
-  const links: string[] = [];
-  w.fake.answers.git = (args) => {
-    if (args.includes("revert")) links.push(linkOf(w.base));
+  const git = broken.fake.answers.git;
+  const linkAtRevert: string[] = [];
+  broken.fake.answers.git = (args) => {
+    if (args.includes("revert")) linkAtRevert.push(linkOf(broken.base));
     return git(args);
   };
-  await runUpdate(w.root, NEW, w.opts);
-  assert.deepEqual(links, [OLD]);
+  assert.equal((await runUpdate(broken.root, NEW, broken.opts)).state, "failed");
+  assert.deepEqual(late, []);
+  assert.deepEqual(linkAtRevert, [OLD]);
+  assert.ok(!broken.note().includes(MIGRATED));
 });
 
 test("a run that died after the notes changed reads as failed, and the next update runs every step", async (t) => {

@@ -82,19 +82,12 @@ async function bodyNow() {
 }
 
 describe("filed fact and feeling lines on a note page", () => {
-  it("each one is a row with Delete, and the to-do keeps its own row", async () => {
-    serve(true);
-    draw();
-    expect(await screen.findByText("Slept badly", ROW)).toBeVisible();
-    expect(screen.getByText("Rested at last", ROW)).toBeVisible();
-    expect([deleteButton("Slept badly"), deleteButton("Rested at last")]).toHaveLength(2);
-    expect(screen.getAllByRole("checkbox", { name: "Buy blinds" })[0]).toBeInTheDocument();
-  });
-
   it("Delete removes the line at once, sends it, and shows Deleted with Undo", async () => {
     serve(true);
     const user = draw();
     await screen.findByText("Slept badly", ROW);
+    expect(screen.getByText("Rested at last", ROW)).toBeVisible();
+    expect(screen.getAllByRole("checkbox", { name: "Buy blinds" })[0]).toBeInTheDocument();
     await user.click(deleteButton("Slept badly"));
     await waitFor(async () => expect(await bodyNow()).not.toContain(FACT));
     expect(await bodyNow()).toContain(FEELING);

@@ -8,6 +8,8 @@ import { listJobs } from "../src/helper/store.ts";
 import { readNote } from "../src/core/files.ts";
 import { undoLast } from "../src/core/log.ts";
 import { apiBrain } from "./api-helpers.ts";
+import { fits } from "../src/helper/guard.ts";
+import { questionsSchema } from "../src/helper/questions-ask.ts";
 
 const FILE = "resources/shed-plan.md";
 const BODY = "Notes for the garden shed.\nBuy cedar boards before Friday.\nAlex Sample has the permit forms.\n";
@@ -38,17 +40,14 @@ async function run(t: { after: (fn: () => void) => void }, replies: unknown[], b
 const after = (root: string) => readFileSync(join(root, FILE), "utf8").split("# Intake")[1];
 const asks = (root: string) => readNote(root, FILE).meta.asks;
 
-test("questions writes a # Intake list on the file, each line with its lens and the model, and takes the ask off", async (t) => {
-  const { root, job } = await run(t, [good({ questions: [plans, people] })]);
+test("questions writes a # Intake list of the quoted questions, each with its lens and the model, and takes the ask off", async (t) => {
+  const { root, job } = await run(t, [good({ questions: [plans, people, invented] })]);
   assert.deepEqual(
-    [job.state, after(root), asks(root), job.result?.counts.questions],
-    ["done", `\n\n- What would make the shed feel finished? · lens future · ${BY}\n- Who helps you with the shed? · lens people · ${BY}\n`, undefined, 2],
+    [job.state, after(root), asks(root), job.result?.counts.questions, job.result?.counts.no_quote],
+    ["done", `\n\n- What would make the shed feel finished? · lens future · ${BY}\n- Who helps you with the shed? · lens people · ${BY}\n`, undefined, 2, 1],
   );
-});
-
-test("questions leaves out a question whose quote is not in the file", async (t) => {
-  const { root, job } = await run(t, [good({ questions: [plans, invented] })]);
-  assert.deepEqual([job.result?.counts.questions, job.result?.counts.no_quote, after(root).includes("quit")], [1, 1, false]);
+  undoLast(root, job.undo_id);
+  assert.deepEqual([readFileSync(join(root, FILE), "utf8").includes("# Intake"), asks(root)], [false, ["intake"]]);
 });
 
 test("a reply with a lens that is not listed is read again, then the job fails", async (t) => {
@@ -57,16 +56,10 @@ test("a reply with a lens that is not listed is read again, then the job fails",
   assert.deepEqual([job.state, job.reason, asks(root)], ["failed", "The helper's answer could not be read.", ["intake"]]);
 });
 
-test("a reply with more than 12 questions is refused", async (t) => {
-  const many = Array.from({ length: 13 }, () => plans);
-  const { job } = await run(t, [good({ questions: many }), good({ questions: many })]);
-  assert.equal(job.state, "failed");
-});
-
-test("one undo takes the questions back and puts the ask back", async (t) => {
-  const { root, job } = await run(t, [good({ questions: [plans] })]);
-  undoLast(root, job.undo_id);
-  assert.deepEqual([readFileSync(join(root, FILE), "utf8").includes("# Intake"), asks(root)], [false, ["intake"]]);
+test("a reply with more than 12 questions does not fit", () => {
+  const schema = questionsSchema(["future"]);
+  const ofLength = (length: number) => fits({ questions: Array.from({ length }, () => ({ question: "What next?", lens: "future", from: "next" })) }, schema);
+  assert.deepEqual([ofLength(12), ofLength(13)], [true, false]);
 });
 
 test("questions sends the file and the lens list, and never offers the at-a-glance lens", async (t) => {

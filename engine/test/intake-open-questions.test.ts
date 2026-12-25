@@ -74,13 +74,6 @@ test("status lists the open questions of the subjects this session talks about",
   assert.match(list[0].id, /^q-[0-9a-f]{8}$/);
 });
 
-test("no talk gives an empty list", async () => {
-  process.env.BRAIN_TODAY = "2026-12-23";
-  const root = makeBrain();
-  note(root, SHED, [BENCH]);
-  assert.deepEqual(await questions(root), []);
-});
-
 test("a question in an archived note or marked hard is not asked", async () => {
   const archived = fixture([BENCH], ".archive/shed.md");
   assert.deepEqual(await questions(archived), []);

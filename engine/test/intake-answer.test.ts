@@ -73,13 +73,6 @@ test("--thread closes the thread by a few words and keeps the thread's exact que
   assert.throws(() => saveAnswer(root, "day", "More.", { thread: "no such thread" }), /No thread matches/);
 });
 
-test("a question with no thread saves as before", () => {
-  const root = fixture();
-  const reply = saveAnswer(root, "day", "Free evenings.", { question: "A fresh question?" });
-  assert.equal(reply.closed_thread, undefined);
-  assert.match(read(root, "me/day.md"), /Free evenings\./);
-});
-
 test("a fact in the save lands in the subject note with the raw link, and one undo puts everything back", () => {
   const root = fixture();
   addThread(root, { question: "Who saw all of you last?", lens: "people" });
@@ -114,10 +107,6 @@ test("the reply shows the saved line with its link, what the subject's note says
   assert.match(reply.subjects[0].says[0], /School friend\. A friend from school\. Always platonic\./);
   assert.match(reply.subjects[0].says[1], /Likes tea\./);
   assert.match(reply.next[0], /Sam Sample is named, and its note got nothing\..*brain intake fact people\/sam-sample\.md.*ask which is true now/);
-});
-
-test("a line that names no subject has no next step", () => {
-  const root = fixture();
   assert.deepEqual(saveAnswer(root, "day", "mornings are slow.").next, []);
 });
 

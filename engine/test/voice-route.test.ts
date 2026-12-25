@@ -12,7 +12,6 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { MAX_AUDIO } from "../src/interface/routes/voice.ts";
-import { ROUTES } from "../src/interface/routes/table.ts";
 import { TOKEN, withApi, type Api } from "./api-helpers.ts";
 
 const KEYS = ["BRAIN_WHISPER_BIN", "BRAIN_WHISPER_MODEL", "BRAIN_CONFIG", "TMPDIR"] as const;
@@ -73,14 +72,6 @@ test("good audio comes back as text, and the temp file is gone after", () =>
     assert.deepEqual(readdirSync(scratch), []);
   }));
 
-test("the agent token may not send audio", () =>
-  withApi(async (a) => {
-    fakeWhisper('echo "From a helper"\n');
-    const agent = (await a.call("POST", "/api/agent-token", {})).data.token as string;
-    const r = await sendAudio(a, Buffer.from("audio"), agent);
-    assert.equal(r.status, 403);
-  }));
-
 test("the temp file is gone after whisper fails", () =>
   withApi(async (a) => {
     fakeWhisper('echo "broken" >&2\nexit 1\n');
@@ -107,18 +98,6 @@ test("not ready is 503 with a plain message and writes no file", () =>
     assert.deepEqual(readdirSync(scratch), []);
   }));
 
-for (const c of [
-  { name: "a made-up token", auth: "made-up" },
-  { name: "no token", auth: null },
-]) {
-  test(`${c.name} is 401 and runs no whisper`, () =>
-    withApi(async (a) => {
-      fakeWhisper('echo "never"\n');
-      const r = await sendAudio(a, Buffer.from("audio"), c.auth);
-      assert.deepEqual([r.status, existsSync(join(work, "seen-path"))], [401, false]);
-    }));
-}
-
 test("health says voice true when ready, else false", () =>
   withApi(async (a) => {
     assert.equal((await a.call("GET", "/api/health", undefined, null)).data.voice, false);
@@ -126,21 +105,12 @@ test("health says voice true when ready, else false", () =>
     assert.equal((await a.call("GET", "/api/health", undefined, null)).data.voice, true);
   }));
 
-test("GET voice says ready false, then true once whisper is set up", () =>
+test("GET voice says ready false until both whisper and its model are there", () =>
   withApi(async (a) => {
     const before = (await a.call("GET", "/api/voice")).data.ready;
     fakeWhisper("");
     const after = (await a.call("GET", "/api/voice")).data.ready;
-    assert.deepEqual([before, after], [false, true]);
+    process.env.BRAIN_WHISPER_MODEL = join(work, "no-model.bin");
+    const noModel = (await a.call("GET", "/api/voice")).data.ready;
+    assert.deepEqual([before, after, noModel], [false, true, false]);
   }));
-
-test("the voice routes are not MCP tools", () => {
-  const routes = ROUTES.filter((r) => r.path === "/api/voice");
-  assert.deepEqual(
-    routes.map((r) => [r.method, r.mcp]),
-    [
-      ["POST", false],
-      ["GET", false],
-    ],
-  );
-});

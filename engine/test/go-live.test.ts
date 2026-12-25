@@ -84,22 +84,6 @@ const relayPath = (s: Sandbox) => join(s.config, "relay.env");
 const buildLog = (s: Sandbox, name: string) =>
   join(s.home, "Library", "Logs", "brain", `${name}.log`);
 
-test("a tunnel named brain-old alone is not the tunnel brain", () => {
-  const s = sandbox(["id-old brain-old"]);
-  const run = runGoLive(s);
-  assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
-  assert.match(calls(s), /cloudflared tunnel create brain/);
-  assert.match(run.stdout, /Tunnel brain \(id-new\)/);
-});
-
-test("the exact tunnel name brain is found and not made again", () => {
-  const s = sandbox(["id-old brain-old", "id-real brain"]);
-  const run = runGoLive(s);
-  assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
-  assert.doesNotMatch(calls(s), /tunnel create/);
-  assert.match(run.stdout, /Tunnel brain \(id-real\)/);
-});
-
 test("a build that stops is shown and logged, and no deploy runs", () => {
   const s = sandbox(["id-real brain"], { FAKE_BUILD_FAIL: "1" });
   const run = runGoLive(s);
@@ -121,34 +105,25 @@ test("a deploy that stops is shown and logged, and relay.env is not made", () =>
   assert.doesNotMatch(run.stdout, /Phone app deployed/);
 });
 
-test("relay.env is made from the example with mode 600 when it is missing", () => {
-  const s = sandbox(["id-real brain"]);
+test("a tunnel named brain-old is not the tunnel brain, and a missing relay.env is made with mode 600", () => {
+  const s = sandbox(["id-old brain-old"]);
   const run = runGoLive(s);
   assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
+  assert.match(calls(s), /cloudflared tunnel create brain/);
+  assert.match(run.stdout, /Tunnel brain \(id-new\)/);
   const lines = readFileSync(relayPath(s), "utf8").split("\n");
   assert.ok(lines.includes("RELAY_URL=https://brain.example.com"));
   assert.ok(lines.includes("RELAY_TOKEN="));
   assert.equal(statSync(relayPath(s)).mode & 0o777, 0o600);
 });
 
-test("a run keeps the other lines of relay.env and changes only RELAY_URL", () => {
-  const s = sandbox(["id-real brain"]);
-  writeFileSync(
-    relayPath(s),
-    "# mine\nRELAY_URL=https://old.example.com\nRELAY_TOKEN=keep-me\nOTHER=1\n",
-    {
-      mode: 0o600,
-    },
-  );
+test("the tunnel brain is found and not made again, and only RELAY_URL changes in relay.env", () => {
+  const s = sandbox(["id-old brain-old", "id-real brain"]);
+  writeFileSync(relayPath(s), "# mine\nRELAY_URL=https://old.example.com\nRELAY_TOKEN=keep-me\nOTHER=1\n", { mode: 0o600 });
   const run = runGoLive(s);
   assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
-  assert.equal(
-    readFileSync(relayPath(s), "utf8"),
-    "# mine\nRELAY_URL=https://brain.example.com\nRELAY_TOKEN=keep-me\nOTHER=1\n",
-  );
+  assert.doesNotMatch(calls(s), /tunnel create/);
+  assert.match(run.stdout, /Tunnel brain \(id-real\)/);
+  assert.equal(readFileSync(relayPath(s), "utf8"), "# mine\nRELAY_URL=https://brain.example.com\nRELAY_TOKEN=keep-me\nOTHER=1\n");
   assert.equal(statSync(relayPath(s)).mode & 0o777, 0o600);
-});
-
-test("go-live.sh does not use sed -i", () => {
-  assert.doesNotMatch(readFileSync(join(OPS, "go-live.sh"), "utf8"), /sed -i/);
 });

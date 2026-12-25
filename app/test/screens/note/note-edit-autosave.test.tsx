@@ -54,14 +54,6 @@ async function editWith(text: string, note = FITNESS) {
 }
 
 describe("note edit autosave", () => {
-  it("has a Done button and no save or cancel button", async () => {
-    render(<NoteEdit note={FITNESS} />);
-    expect([
-      (await screen.findByRole("button", { name: copy.common.done })).textContent,
-      screen.queryByRole("button", { name: /Save|Cancel/ }),
-    ]).toEqual([copy.common.done, null]);
-  });
-
   it("the box holds the note text when it first shows", async () => {
     const seen: string[] = [];
     const watch = new MutationObserver(() => {
@@ -83,23 +75,13 @@ describe("note edit autosave", () => {
     view.unmount();
   });
 
-  it("the header says Saving while you type, then Saved on this device", async () => {
+  it("says Saving while you type, then keeps the edit on the phone after a pause", async () => {
     fakeTimeouts();
     await editWith(" More text on Sunday.");
-    const saving = screen.getByText(copy.notes.saveState.saving).textContent;
+    expect(screen.getByText(copy.notes.saveState.saving)).toBeInTheDocument();
     await vi.advanceTimersByTimeAsync(DRAFT_MS);
     vi.useRealTimers();
-    expect([saving, (await screen.findByText(copy.notes.saveState.kept)).textContent]).toEqual([
-      copy.notes.saveState.saving,
-      copy.notes.saveState.kept,
-    ]);
-  });
-
-  it("keeps the edit on the phone after a pause", async () => {
-    fakeTimeouts();
-    await editWith(" More text on Sunday.");
-    await vi.advanceTimersByTimeAsync(DRAFT_MS);
-    vi.useRealTimers();
+    expect(await screen.findByText(copy.notes.saveState.kept)).toBeInTheDocument();
     await vi.waitFor(
       async () =>
         expect(await readDraft(FITNESS.path)).toEqual({

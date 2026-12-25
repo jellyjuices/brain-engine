@@ -26,12 +26,6 @@ function stubAnalyser(sample: number) {
 }
 
 describe("a recording", () => {
-  it("has type audio/webm", async () => {
-    fakeMic();
-    const rec = await startRecording();
-    expect(rec.type).toBe("audio/webm");
-  });
-
   it("asks for mono Opus at 16 kbit/s, the first type the browser supports", async () => {
     fakeMic();
     await startRecording();
@@ -39,11 +33,6 @@ describe("a recording", () => {
       { audio: { channelCount: 1 } },
       { mimeType: "audio/ogg;codecs=opus", audioBitsPerSecond: 16000 },
     ]);
-  });
-
-  it("gives the piece recorder the same options", async () => {
-    fakeMic();
-    await startRecording();
     expect(recorderCalls.options[1]).toEqual(recorderCalls.options[0]);
   });
 
@@ -64,27 +53,11 @@ describe("a recording", () => {
     vi.useRealTimers();
   });
 
-  it("moves state to paused then recording on pause and resume", async () => {
+  it("gives 0 level and swing with no AudioContext", async () => {
     fakeMic();
+    vi.stubGlobal("AudioContext", undefined);
     const rec = await startRecording();
-    rec.pause();
-    rec.resume();
-  });
-
-  it("gives 0 level with no AudioContext", async () => {
-    vi.unstubAllGlobals();
-    fakeMic();
-    vi.stubGlobal("AudioContext", undefined as unknown as typeof AudioContext);
-    const rec = await startRecording();
-    expect(rec.level()).toBe(0);
-  });
-
-  it("gives 0 swing with no AudioContext", async () => {
-    vi.unstubAllGlobals();
-    fakeMic();
-    vi.stubGlobal("AudioContext", undefined as unknown as typeof AudioContext);
-    const rec = await startRecording();
-    expect(rec.swing()).toBe(0);
+    expect([rec.level(), rec.swing()]).toEqual([0, 0]);
   });
 
   it.each([

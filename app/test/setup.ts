@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
-import { configure } from "@testing-library/react";
-import { beforeEach } from "vitest";
+import { cleanup, configure } from "@testing-library/react";
+import { afterEach, beforeEach, vi } from "vitest";
 
 configure({ asyncUtilTimeout: 4000 });
 
@@ -18,3 +18,8 @@ async function emptyOutbox() {
 }
 
 beforeEach(emptyOutbox);
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});

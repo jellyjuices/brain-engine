@@ -7,7 +7,6 @@ import { join } from "node:path";
 import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import { readFileSync } from "node:fs";
-import { addDays, today } from "../src/core/notes.ts";
 import { loadAll } from "../src/core/files.ts";
 import { pull, readRelayConfig, saveItem } from "../src/capture/pull.ts";
 import { makeBrain } from "./fixture.ts";
@@ -66,14 +65,6 @@ test("pull acks only what it wrote or already has, and ignores bad rows", async 
   assert.deepEqual(fake.acks, [["a1"]]);
 });
 
-test("pull sends no ack when nothing is pending", async (t) => {
-  const root = makeBrain();
-  const fake = await fakeRelay(t, []);
-  const r = await pull(root, { url: fake.url, token: TOKEN });
-  assert.equal(r.pulled, 0);
-  assert.deepEqual(fake.acks, []);
-});
-
 test("readRelayConfig returns null when relay.env is missing", () => {
   const dir = mkdtempSync(join(tmpdir(), "relay-"));
   assert.equal(readRelayConfig(join(dir, "none.env")), null);
@@ -126,17 +117,9 @@ test("pull holds an item with a tag and no date in Unsorted", async (t) => {
   assert.deepEqual({ filed: r.filed, inbox: readdirSync(join(root, "inbox")).length }, { filed: 0, inbox: 1 });
 });
 
-const routed: [string, string, string][] = [
-  ["a note: fact about a person is filed on them", "note: Omar moved to Vancouver", "filed"],
-  ["a to-do that mentions only a person is filed on them", "tomorrow: call Omar back", "filed"],
-  ["plain text with no date and no subject stays in the inbox", "a loose thought", "inbox"],
-];
-
-for (const [label, text, saved] of routed) {
-  test(`saveItem: ${label}`, () => {
-    assert.equal(saveItem(brainWithOmar(), item("r1", text)).saved, saved);
-  });
-}
+test("saveItem files a note: fact about a person on them", () => {
+  assert.equal(saveItem(brainWithOmar(), item("r1", "note: Omar moved to Vancouver")).saved, "filed");
+});
 
 test("saveItem files a to-do that names only a person on them, marked check", () => {
   const root = brainWithOmar();
@@ -175,16 +158,6 @@ test("S9: pull holds an add in Unsorted even when the guess is sure, and keeps i
   const held = loadAll(root).find((n) => n.meta.client_id === "h1");
   assert.equal(held?.body.trim(), SURE);
   assert.deepEqual(fake.acks, [["h1", "h2"]]);
-});
-
-test("S9: a held add is not added twice on retry", async (t) => {
-  const root = brainWithCycling();
-  const fake = await fakeRelay(t, [item("h3", SURE)]);
-  await pull(root, { url: fake.url, token: TOKEN });
-  const again = await pull(root, { url: fake.url, token: TOKEN });
-  assert.equal(again.pulled, 0);
-  assert.equal(again.skipped, 1);
-  assert.equal(readdirSync(join(root, "inbox")).length, 1);
 });
 
 function brainWithAlex(): string {

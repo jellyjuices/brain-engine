@@ -22,7 +22,8 @@ function menuTitles(start: Step) {
 
 describe("the sheet for a repeating to-do", () => {
   it.each<Step>(["menu", "doneMenu", "done"])("from %s shows the repeat menu", (start) => {
-    expect(menuTitles(start)).toEqual(
+    const titles = menuTitles(start);
+    expect(titles).toEqual(
       expect.arrayContaining([
         "Done for now",
         "Skip this time",
@@ -31,10 +32,7 @@ describe("the sheet for a repeating to-do", () => {
         "Delete",
       ]),
     );
-  });
-
-  it("never offers Mark not done", () => {
-    expect(menuTitles("doneMenu")).not.toContain("Mark not done");
+    expect(titles).not.toContain("Mark not done");
   });
 
   it.each([

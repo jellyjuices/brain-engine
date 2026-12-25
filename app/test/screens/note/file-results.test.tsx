@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GroupsResponse } from "@shared/groups/index.ts";
+import { takeAddRequest } from "@/components/add-panel/add-request.ts";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { groupsState, resetGroups } from "@/lib/sync/groups.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
@@ -73,14 +74,20 @@ describe("the resource page row for each ask", () => {
     expect(rows.map((r) => r.textContent)).toEqual([expect.stringContaining(words)]);
   });
 
-  it("a ready row opens the check screen", async () => {
-    groupsServer({ helper: "on", groups: [shedSplit()] });
-    await draw();
+  it.each([
+    ["split", shedSplit(), /1 to-do, 1 note/, SHED_SPLIT_ID],
+    ["enrich", enrichGroup(), /Found 1 note for this resource/, ENRICH_ID],
+  ])(
+    "a ready %s row says what it found and opens the check screen",
+    async (ask, group, name, id) => {
+      groupsServer({ helper: "on", groups: [group] });
+      await draw([ask]);
 
-    const link = await screen.findByRole("link", { name: /1 to-do, 1 note/ });
+      const link = await screen.findByRole("link", { name });
 
-    expect(link).toHaveAttribute("href", `/check/${SHED_SPLIT_ID}`);
-  });
+      expect(link).toHaveAttribute("href", `/check/${id}`);
+    },
+  );
 
   it("shows Stop only while the helper works on the ask", async () => {
     groupsServer({ helper: "on", groups: [] });
@@ -91,20 +98,23 @@ describe("the resource page row for each ask", () => {
     expect(screen.queryByRole("button", { name: copy.found.stop })).toBeNull();
   });
 
-  it("an enrich ask that is ready says what it found for this resource", async () => {
-    groupsServer({ helper: "on", groups: [enrichGroup()] });
-    await draw(["enrich"]);
-
-    const link = await screen.findByRole("link", { name: /Found 1 note for this resource/ });
-
-    expect(link).toHaveAttribute("href", `/check/${ENRICH_ID}`);
-  });
-
   it("a resource with no asks shows no rows", async () => {
     groupsServer({ helper: "on", groups: [shedSplit(), enrichGroup()] });
     await draw([]);
 
     expect(screen.queryAllByRole("listitem")).toEqual([]);
+  });
+});
+
+describe("the add button of a resource page", () => {
+  it("asks for a new to-do that comes from this resource", async () => {
+    const user = userEvent.setup({ delay: null });
+    groupsServer({ helper: "on", groups: [] });
+    await draw([]);
+
+    await user.click(await screen.findByRole("button", { name: copy.sort.addFrom(TITLE) }));
+
+    expect(takeAddRequest()).toEqual({ from: SHED });
   });
 });
 

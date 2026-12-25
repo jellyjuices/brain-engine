@@ -35,7 +35,16 @@ export function makeEngines(...versions: string[]): string {
   return base;
 }
 
-export function makeArchive(change: (dir: string) => string[] = () => ["."], inside = NEW): Buffer {
+const plain = new Map<string, Buffer>();
+
+export function makeArchive(change?: (dir: string) => string[], inside = NEW): Buffer {
+  if (change) return pack(change, inside);
+  const made = plain.get(inside) ?? pack(() => ["."], inside);
+  plain.set(inside, made);
+  return made;
+}
+
+function pack(change: (dir: string) => string[], inside: string): Buffer {
   const root = mkdtempSync(join(tmpdir(), "brain archive-"));
   const dir = join(root, "stage");
   writeRelease(dir, NEW, inside);

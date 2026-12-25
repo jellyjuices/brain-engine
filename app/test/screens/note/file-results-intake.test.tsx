@@ -57,17 +57,7 @@ afterEach(() => {
 });
 
 describe("the intake row on a resource page", () => {
-  it("shows Stop while the helper writes the questions", async () => {
-    const server = groupsServer(HELPER_ON);
-    server.on(JOBS_URL, jobsReply(questionsJob("working")));
-    await draw();
-
-    await screen.findByRole("button", { name: copy.found.stop });
-
-    expect(screen.getByText(copy.sort.writingQuestions)).toBeInTheDocument();
-  });
-
-  it("Stop sends the job id, says so, and the row can be tried again", async () => {
+  it("while the helper writes, Stop sends the job id, says so, and the row can be tried again", async () => {
     const user = userEvent.setup({ delay: null });
     const server = groupsServer(HELPER_ON);
     server.on(JOBS_URL, jobsReply(questionsJob("working")));
@@ -76,6 +66,7 @@ describe("the intake row on a resource page", () => {
       return Response.json({ job: questionsJob("failed") });
     });
     await draw();
+    expect(await screen.findByText(copy.sort.writingQuestions)).toBeInTheDocument();
 
     await user.click(await screen.findByRole("button", { name: copy.found.stop }));
 

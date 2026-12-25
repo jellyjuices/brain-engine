@@ -95,42 +95,23 @@ function reduceMotion() {
 }
 
 describe("To-do pages", () => {
-  it("the track follows a drag to the left", async () => {
+  it("a drag moves the track and shows the next view beside this one, out of reach", async () => {
     const { title, track } = await draw();
     dragBy(title, -80);
     expect(track().style.transform).toBe("translateX(calc(-33.3333% + -80px))");
     expect(track()).toHaveClass(styles.isDragging!);
-  });
-
-  it("a drag shows the next view beside this one, out of reach", async () => {
-    const { title } = await draw();
-    dragBy(title, -80);
     const beside = screen.getByRole("button", { name: "Buy a sample item", hidden: true });
     expect(beside.closest("[inert]")).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("a swipe slides to the next view before the tab changes", async () => {
+  it("a swipe slides to the next view, and the tab changes when the slide ends", async () => {
     const { title, track } = await draw();
     swipeBy(title, -100);
     expect(track().style.transform).toBe(AT_NEXT);
     expect(selectedTab()).toBe(TODAY);
-  });
-
-  it("the end of the slide selects the next tab", async () => {
-    const { title, track } = await draw();
-    swipeBy(title, -100);
     endSlide(track());
     expect(selectedTab()).toBe(SOON);
     expect(track().style.transform).toBe(AT_REST);
-  });
-
-  it("a swipe to the right goes back to the view before", async () => {
-    const { title, track } = await draw();
-    await userEvent.click(screen.getByRole("tab", { name: SOON }));
-    swipeBy(title, 100);
-    expect(track().style.transform).toBe("translateX(calc(0% + 0px))");
-    endSlide(track());
-    expect(selectedTab()).toBe(TODAY);
   });
 
   it("a short drag goes back to the same view", async () => {
@@ -140,17 +121,13 @@ describe("To-do pages", () => {
     expect(selectedTab()).toBe(TODAY);
   });
 
-  it.each([
-    { tab: TODAY, dx: 100, pulled: "30px" },
-    { tab: LAST, dx: -100, pulled: "-30px" },
-  ])("a drag past the end at $tab moves the track a little", async ({ tab, dx, pulled }) => {
+  it("a drag past the first view moves the track a little and stays", async () => {
     const { title, track } = await draw();
-    await userEvent.click(screen.getByRole("tab", { name: tab }));
-    dragBy(title, dx);
-    expect(track().style.transform).toBe(`translateX(calc(-33.3333% + ${pulled}))`);
-    fireEvent.pointerUp(title, point(dx));
+    dragBy(title, 100);
+    expect(track().style.transform).toBe("translateX(calc(-33.3333% + 30px))");
+    fireEvent.pointerUp(title, point(100));
     expect(track().style.transform).toBe(AT_REST);
-    expect(selectedTab()).toBe(tab);
+    expect(selectedTab()).toBe(TODAY);
   });
 
   it("with reduced motion a swipe selects the next tab at once", async () => {
@@ -166,13 +143,6 @@ describe("To-do pages", () => {
     const { title } = await draw();
     swipeBy(title, -30);
     expect(screen.queryByText("Buy a sample item")).toBeNull();
-  });
-
-  it("a tap on a tab selects it with no slide", async () => {
-    const { track } = await draw();
-    await userEvent.click(screen.getByRole("tab", { name: SOON }));
-    expect(selectedTab()).toBe(SOON);
-    expect(track().style.transform).toBe(AT_REST);
   });
 
   it("a swipe on a to-do row leaves the page still", async () => {
