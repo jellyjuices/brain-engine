@@ -9,15 +9,17 @@ export interface AddMenuProps {
   onJournal: () => void;
   onNote: () => void;
   onOther: () => void;
+  focusFirst?: boolean;
 }
 
-export function AddMenu({ onTodo, onJournal, onNote, onOther }: AddMenuProps) {
+export function AddMenu({ onTodo, onJournal, onNote, onOther, focusFirst }: AddMenuProps) {
   return (
     <div className={styles.addMenu} role="menu" aria-label={copy.add.newTitle}>
       <button
         type="button"
         role="menuitem"
         className={clsx(styles.addMenuPick, styles.addMenuPick1)}
+        autoFocus={focusFirst}
         onClick={onTodo}
       >
         <KindIcon name="todo" icon={CheckSquareIcon} size="lg" />

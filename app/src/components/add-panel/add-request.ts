@@ -3,6 +3,7 @@ export interface AddRequest {
   text?: string;
   from?: string;
   about?: string;
+  kinds?: boolean;
   saved?: (name: string) => string;
   save?: (text: string) => Promise<boolean>;
 }

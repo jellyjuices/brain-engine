@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
@@ -30,6 +30,12 @@ async function open(kind: string) {
 }
 
 describe("Build screen", () => {
+  it("a kind that does not exist goes to the Add page", async () => {
+    history.pushState({}, "", "/build/robot");
+    render(<BuildScreen />);
+    await waitFor(() => expect(location.pathname).toBe("/add"));
+  });
+
   it("a new person starts at step 1 of 3 and cannot add without a name", async () => {
     const user = userEvent.setup({ delay: null });
     await open("person");

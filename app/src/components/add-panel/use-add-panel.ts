@@ -64,7 +64,8 @@ export function useAddPanel() {
     setTarget(request);
     setAbout(subject ?? null);
     setClosing(false);
-    setMode(subject ? "note" : "todo");
+    if (request.kinds) setMode("open");
+    else setMode(subject ? "note" : "todo");
   });
 
   useEscape(mode !== "closed", () => close());
@@ -79,7 +80,8 @@ export function useAddPanel() {
     if (mode === "todo") return addTodo({ ...saved, into: target?.into, from: target?.from });
     const day = date ?? todayIso();
     if (mode === "note" && about) return writeNote(text, about, day);
-    return saveJournal({ title: "", text, date: day }, recording);
+    const linked = target?.into && { about: target.into };
+    return saveJournal({ title: "", text, date: day, ...linked }, recording);
   }
 
   async function save() {
@@ -123,6 +125,7 @@ export function useAddPanel() {
   }
 
   async function note() {
+    if (about) return setMode("note");
     if (picking.current) return;
     picking.current = true;
     try {

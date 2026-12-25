@@ -1,6 +1,7 @@
 import styles from "./shell-frame.module.css";
 import type { ReactNode } from "react";
 import clsx from "clsx";
+import { AddPanel } from "@/components/add-panel/add-panel.tsx";
 import { Rail } from "@/shell/rail/rail.tsx";
 import { MAIN_ID, SkipLink } from "@/shell/skip-link/skip-link.tsx";
 import { TabBar } from "@/shell/tab-bar/tab-bar.tsx";
@@ -19,7 +20,7 @@ export function ShellFrame({ children }: { children: ReactNode }) {
       <div id={MAIN_ID} className={styles.main} tabIndex={-1}>
         {children}
       </div>
-      {!wide && tabs && <TabBar />}
+      {!wide && (tabs ? <TabBar /> : <AddPanel layout="page" />)}
     </div>
   );
 }

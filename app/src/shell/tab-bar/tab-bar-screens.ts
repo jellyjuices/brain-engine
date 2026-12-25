@@ -1,32 +1,43 @@
 import type { Route, ScreenName } from "@/lib/platform/router.ts";
+import { isFolder } from "@/screens/brain/folders.ts";
 
-type TabBarRule = "show" | "hide" | "hide-when-editing";
+type TabBarRule = "show" | "hide";
 
-export const TAB_BAR_RULES: Record<ScreenName, TabBarRule> = {
+const TAB_BAR_RULES: Record<ScreenName, TabBarRule> = {
   todos: "show",
   goals: "show",
-  goal: "show",
-  today: "show",
   find: "show",
-  journal: "show",
   brain: "show",
-  settings: "show",
-  inbox: "show",
-  report: "show",
-  unsynced: "show",
-  care: "show",
-  note: "hide-when-editing",
+  goal: "hide",
+  today: "hide",
+  journal: "hide",
+  settings: "hide",
+  inbox: "hide",
+  report: "hide",
+  unsynced: "hide",
+  care: "hide",
+  note: "hide",
   add: "hide",
   intake: "hide",
   build: "hide",
   resource: "hide",
   check: "hide",
-  timeline: "show",
-  ask: "show",
+  timeline: "hide",
+  ask: "hide",
 };
 
+const PINNED_BOTTOM: ReadonlySet<ScreenName> = new Set(["journal", "ask", "build", "check"]);
+
+function isInnerPage({ name, rest }: Route): boolean {
+  if (name === "goals") return rest === "stopped";
+  return name === "brain" && (rest === "archive" || isFolder(rest));
+}
+
 export function showsTabBar(route: Route): boolean {
-  const rule = TAB_BAR_RULES[route.name];
-  if (rule === "hide-when-editing") return !route.params.has("edit");
-  return rule === "show";
+  return TAB_BAR_RULES[route.name] === "show" && !isInnerPage(route);
+}
+
+export function hasBottomBar(route: Route): boolean {
+  const editing = route.name === "note" && route.params.has("edit");
+  return showsTabBar(route) || editing || PINNED_BOTTOM.has(route.name);
 }

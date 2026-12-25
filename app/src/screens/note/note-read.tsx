@@ -1,8 +1,6 @@
 import styles from "./note.module.css";
-import { DotsThreeIcon } from "@phosphor-icons/react";
 import { useEffect } from "react";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
-import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { SubjectCard } from "@/components/subject-card/subject-card.tsx";
 import { NoteIntro } from "@/components/facts/note-intro.tsx";
 import { useNotes } from "@/hooks/use-notes.ts";
@@ -15,10 +13,10 @@ import { NoteLinkedFrom } from "./note-linked-from.tsx";
 import { NoteOutsideLinks } from "./note-outside-links.tsx";
 import { back } from "@/lib/platform/router.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
-import { openNoteOptions } from "@/flows/note-tags-flow.ts";
 import { canRename, renameNote } from "@/flows/note-edit-flow.ts";
 import { openEditor } from "@/flows/edit-flow.ts";
 import { NoteEdit } from "./note-edit.tsx";
+import { NoteActions } from "./note-actions.tsx";
 import { NoteBody } from "./note-body.tsx";
 import { NoteTags } from "./note-tags.tsx";
 import { RelatedGoals } from "./related-goals.tsx";
@@ -75,16 +73,7 @@ export function NoteRead({ path, editing = false }: { path: string; editing?: bo
 
   return (
     <>
-      <PageHeader
-        onBack={() => back()}
-        action={
-          <IconButton
-            icon={DotsThreeIcon}
-            label={copy.notes.options}
-            onClick={() => void openNoteOptions(note)}
-          />
-        }
-      />
+      <PageHeader onBack={() => back()} action={<NoteActions note={note} />} />
       {intro}
       <NoteTags note={note} />
       <RelatedGoals goals={goals} />

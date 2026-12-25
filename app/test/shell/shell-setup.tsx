@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { render } from "@testing-library/react";
 import { vi } from "vitest";
 import { HOME, startRouter, stopRouter } from "@/lib/platform/router.ts";
@@ -30,15 +31,15 @@ export function stubUnsorted(count: number) {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(200, { count, items: [] })));
 }
 
-export function renderShell(layout: ShellLayout, path = HOME) {
+export function renderShell(
+  layout: ShellLayout,
+  path = HOME,
+  children: ReactNode = <p>Screen for 2026-11-05</p>,
+) {
   stubLayout(layout);
   history.replaceState(null, "", path);
   startRouter();
-  return render(
-    <ShellFrame>
-      <p>Screen for 2026-11-05</p>
-    </ShellFrame>,
-  );
+  return render(<ShellFrame>{children}</ShellFrame>);
 }
 
 export function resetShell() {
