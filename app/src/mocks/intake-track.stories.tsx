@@ -1,7 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { STATUSES, TRACK_WORDS } from "./intake-track-data.ts";
+import { Toasts } from "@/components/toast/toasts.tsx";
+import { trackViewport } from "@/lib/platform/viewport.ts";
+import { IntakeAskedScreen } from "./intake-track-asked.tsx";
+import { STARTS } from "./intake-track-data.ts";
 import { MockFrame } from "./intake-track-frame.tsx";
-import { IntakeAskedScreen, IntakeTrackScreen } from "./intake-track-screen.tsx";
+import { IntakeTrackScreen } from "./intake-track-screen.tsx";
+import { TRACK_WORDS } from "./intake-track-words.ts";
+
+trackViewport();
 
 const meta = {
   title: "Mocks/Intake track",
@@ -11,18 +17,24 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const J1TrackAndStages: Story = {
+function scenarioScreen(scenario: string) {
+  if (scenario === "asked") return <IntakeAskedScreen />;
+  const start = STARTS[scenario];
+  return start && <IntakeTrackScreen start={start} empty={scenario === "empty"} />;
+}
+
+export const J1OneQuestionAtATime: Story = {
   render: () => (
-    <MockFrame
-      title={TRACK_WORDS.title}
-      scenarioLabel={TRACK_WORDS.scenario}
-      scenarios={TRACK_WORDS.scenarios}
-    >
-      {(scenario) => {
-        const status = STATUSES[scenario];
-        if (scenario === "asked") return <IntakeAskedScreen />;
-        return status && <IntakeTrackScreen status={status} empty={scenario === "empty"} />;
-      }}
-    </MockFrame>
+    <>
+      <MockFrame
+        title={TRACK_WORDS.title}
+        scenarioLabel={TRACK_WORDS.scenario}
+        scenarios={TRACK_WORDS.scenarios}
+        flush
+      >
+        {scenarioScreen}
+      </MockFrame>
+      <Toasts />
+    </>
   ),
 };

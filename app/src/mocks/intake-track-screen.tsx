@@ -1,97 +1,126 @@
-import { useState } from "react";
-import { CheckCircleIcon, ListChecksIcon } from "@phosphor-icons/react";
+import { Button } from "@/components/button/button.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
-import { Panel } from "@/components/panel/panel.tsx";
-import { SectionHeader } from "@/components/section-header/section-header.tsx";
-import { openSheet } from "@/components/sheet/open-sheet.tsx";
-import { IntakeAnswer } from "@/screens/intake/intake-answer.tsx";
-import intake from "@/screens/intake/intake.module.css";
+import { ProgressBar } from "@/components/progress-bar/progress-bar.tsx";
 import { copy } from "@/content/index.ts";
-import { QUESTIONS, TRACK_WORDS, type MockStatus } from "./intake-track-data.ts";
-import { doneCount, TrackStages } from "./intake-track-stages.tsx";
+import { kindLook } from "@/lib/notes/kinds.ts";
+import type { MockStart } from "./intake-track-data.ts";
+import { IntakeMoment } from "./intake-track-moment.tsx";
+import { IntakeQuestion } from "./intake-track-question.tsx";
+import { IntakeRoom } from "./intake-track-room.tsx";
+import { TRACK_WORDS } from "./intake-track-words.ts";
+import { useIntakeTrack } from "./use-intake-track.ts";
+import styles from "./intake-track-room.module.css";
 
-function TrackRows({ status }: { status: MockStatus }) {
-  const name = TRACK_WORDS.track[status.track];
-  const covered = status.tracksDone[0];
-  const handingOff = covered && (covered === status.track || doneCount(status) === 0);
-  const next = status.next ? TRACK_WORDS.nextStage(status.next.name) : TRACK_WORDS.allDone;
+type Session = ReturnType<typeof useIntakeTrack>;
+
+function PhaseProgress({ session }: { session: Session }) {
+  const { phase, phaseAt, phases } = session;
+  const total = phases.length;
+  const label = phase
+    ? TRACK_WORDS.phase(phase.name, phaseAt + 1, total)
+    : TRACK_WORDS.allPhases(total);
   return (
     <>
-      {handingOff && (
-        <List>
-          <ListRow
-            icon={CheckCircleIcon}
-            title={TRACK_WORDS.covered(TRACK_WORDS.track[covered])}
-            sub={TRACK_WORDS.nextTrack(
-              TRACK_WORDS.track[covered === status.track ? status.other.track : status.track],
-            )}
-          />
-        </List>
+      <ProgressBar label={label} done={phaseAt} total={total} />
+      {phase && (
+        <p key={phase.name} className={styles.phase}>
+          {phase.name}
+        </p>
       )}
+    </>
+  );
+}
+
+function closingTitle({ saved, typed }: Session) {
+  if (saved > 0) return TRACK_WORDS.saved(saved);
+  return typed.trim() ? TRACK_WORDS.onlyKept : TRACK_WORDS.noneSaved;
+}
+
+function Closing({ session }: { session: Session }) {
+  const { phase, question, typed } = session;
+  return (
+    <IntakeMoment
+      title={closingTitle(session)}
+      line={typed.trim() ? TRACK_WORDS.kept : undefined}
+      again={
+        phase && question ? { label: TRACK_WORDS.startsHere(phase.name), question } : undefined
+      }
+    >
+      {question && (
+        <Button variant="outlined" onClick={session.keepGoing}>
+          {TRACK_WORDS.keepGoing}
+        </Button>
+      )}
+      <Button onClick={session.close}>{TRACK_WORDS.close}</Button>
+    </IntakeMoment>
+  );
+}
+
+function Covered({ session }: { session: Session }) {
+  const { track, hasOther } = session;
+  if (!hasOther)
+    return <IntakeMoment title={TRACK_WORDS.coveredBoth} line={TRACK_WORDS.answersSaved} />;
+  return (
+    <IntakeMoment title={TRACK_WORDS.covered[track]} line={TRACK_WORDS.otherTrack[track]}>
+      <Button onClick={session.startOther}>{TRACK_WORDS.startOther[track]}</Button>
+    </IntakeMoment>
+  );
+}
+
+function AddPage({ session }: { session: Session }) {
+  const { phase } = session;
+  return (
+    <>
+      <PageHeader title={copy.add.newTitle} wrap />
       <List>
         <ListRow
-          icon={ListChecksIcon}
-          title={name}
-          sub={`${next} · ${TRACK_WORDS.count(doneCount(status), status.stages.length)}`}
+          {...kindLook("intake")}
+          title={copy.nav.intake}
+          sub={phase ? TRACK_WORDS.startsAt(phase.name) : TRACK_WORDS.coveredBoth}
           chevron
-          onClick={() => void openSheet(name, () => <TrackStages status={status} />)}
+          onClick={session.open}
         />
       </List>
     </>
   );
 }
 
-export function IntakeTrackScreen({ status, empty }: { status: MockStatus; empty: boolean }) {
-  const [at, setAt] = useState(0);
-  const [answer, setAnswer] = useState("");
-  const question = empty ? undefined : QUESTIONS[status.track][at];
-  function move() {
-    setAt(at + 1);
-    setAnswer("");
-  }
-  return (
-    <>
-      <PageHeader title={copy.nav.intake} fallback="/add" />
-      <TrackRows status={status} />
-      {!question && <EmptyState title={copy.intake.noneTitle} body={copy.intake.noneBody} />}
-      {question && (
-        <>
-          <Panel>
-            <p className={intake.intakeQuestion}>{question}</p>
-          </Panel>
-          <IntakeAnswer
-            answer={answer}
-            doing={null}
-            onChange={setAnswer}
-            onLater={move}
-            onNext={move}
-          />
-        </>
-      )}
-    </>
-  );
-}
+export function IntakeTrackScreen({ start, empty }: { start: MockStart; empty: boolean }) {
+  const session = useIntakeTrack(start);
+  const { place, question, typed, moves, phaseAt, phases } = session;
+  if (place === "away") return <AddPage session={session} />;
+  if (empty)
+    return (
+      <IntakeRoom light={0} turn={0} onDone={session.close}>
+        <div className={styles.body}>
+          <EmptyState title={copy.intake.noneTitle} body={copy.intake.noneBody} />
+        </div>
+      </IntakeRoom>
+    );
 
-export function IntakeAskedScreen() {
-  const [answer, setAnswer] = useState("");
+  const asking = place === "asking";
   return (
-    <>
-      <PageHeader title={copy.nav.intake} fallback="/add" />
-      <SectionHeader title={copy.line.openFrom(TRACK_WORDS.askedAbout)} />
-      <Panel>
-        <p className={intake.intakeQuestion}>{TRACK_WORDS.askedQuestion}</p>
-      </Panel>
-      <IntakeAnswer
-        answer={answer}
-        doing={null}
-        nextBusyLabel={copy.intake.next}
-        onChange={setAnswer}
-        onLater={() => setAnswer("")}
-        onNext={() => setAnswer("")}
-      />
-    </>
+    <IntakeRoom
+      light={asking ? phaseAt / phases.length : 0}
+      turn={moves}
+      top={asking && <PhaseProgress session={session} />}
+      onDone={asking ? session.done : undefined}
+    >
+      {!asking && <Closing session={session} />}
+      {asking && !question && <Covered session={session} />}
+      {asking && question && (
+        <IntakeQuestion
+          key={question}
+          question={question}
+          typed={typed}
+          onType={session.type}
+          onSkip={session.skip}
+          onNext={session.answer}
+        />
+      )}
+    </IntakeRoom>
   );
 }
