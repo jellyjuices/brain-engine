@@ -17,6 +17,12 @@
   display: none;
 }
 
+@media (hover: hover) {
+  .row:where(a, button):where(:hover) {
+    background: var(--row-hover, transparent);
+  }
+}
+
 :is(a, button).row:active,
 .current {
   background: var(--background-accent-soft);

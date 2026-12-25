@@ -98,6 +98,12 @@
   transition: background var(--motion-fast) var(--motion-easing);
 }
 
+@media (hover: hover) {
+  .content:hover::before {
+    background: var(--row-hover, transparent);
+  }
+}
+
 .content:focus-within:has(:focus-visible)::before {
   background: var(--background-hover);
 }
@@ -111,6 +117,10 @@
 .content:has(button[role="checkbox"]:active)::before,
 .isPressed .content::before {
   background: var(--background-pressed);
+}
+
+.isCurrent > .content::before {
+  background: var(--background-accent-soft);
 }
 
 .body {

@@ -41,6 +41,7 @@ export type TodoRowProps = {
   checked?: boolean;
   disabled?: boolean;
   pressed?: boolean;
+  current?: boolean;
   defaultSwiped?: boolean;
   onOpen?: () => void;
   onMenu?: () => void;
@@ -54,7 +55,7 @@ function isMenuKey(e: KeyboardEvent) {
 
 export function TodoRow(props: TodoRowProps) {
   const { title, linksFrom, start, actions = noActions, checked, disabled } = props;
-  const { pressed, defaultSwiped, onOpen, onMenu } = props;
+  const { pressed, current, defaultSwiped, onOpen, onMenu } = props;
   const startTray = useRef<HTMLDivElement>(null);
   const endTray = useRef<HTMLDivElement>(null);
   const startActions = actions.filter((a) => a.side === "start");
@@ -102,6 +103,7 @@ export function TodoRow(props: TodoRowProps) {
         styles.row,
         checked && styles.isDone,
         disabled && styles.isDisabled,
+        current && styles.isCurrent,
         swipe.dragging && styles.isDragging,
         swipe.offset !== 0 && styles.isSwiped,
         swipe.offset > 0 && styles.isSwipedStart,
@@ -157,6 +159,7 @@ export function TodoRow(props: TodoRowProps) {
               type="button"
               className={styles.open}
               aria-label={title}
+              aria-current={current ? "page" : undefined}
               onClick={onOpen}
               disabled={disabled}
             />

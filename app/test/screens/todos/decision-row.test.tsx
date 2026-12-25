@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TodoView } from "@shared/todos/index.ts";
 import { computeToday, fromServer } from "@/lib/notes/today.ts";
 import { fromTodosResponse } from "@/lib/notes/todo-views.ts";
@@ -64,5 +64,19 @@ describe("a decision with a date", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     await user.click(row);
     expect(location.pathname).toBe(`/note/${PATH}`);
+  });
+});
+
+describe("a list with an open row", () => {
+  it.each(["decision", "todo"])("marks the open %s and gives a tap to its page", async (kind) => {
+    const open = { ...row, kind, due: NOW, noteTitle: "Pick a plan", done: false };
+    const items = fromTodosResponse({ date: NOW, items: [open] })!.items;
+    const onOpen = vi.fn();
+    render(
+      <TodosList view="today" items={items} now={NOW} empty="" openRef={row.ref} onOpen={onOpen} />,
+    );
+    const button = screen.getByRole("button", { current: "page" });
+    await userEvent.setup({ delay: null }).click(button);
+    expect([onOpen.mock.calls, location.pathname]).toEqual([[[items[0]]], "/"]);
   });
 });

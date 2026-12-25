@@ -68,14 +68,14 @@ function FolderPage({
   );
 }
 
-function WinsPage({
+export function WinsPage({
   wins,
   onAdd,
   onBack,
 }: {
   wins: Win[];
   onAdd: (text: string) => void;
-  onBack: () => void;
+  onBack?: () => void;
 }) {
   async function add() {
     const text = await oneFieldSheet(BRAIN_WORDS.winSheet);

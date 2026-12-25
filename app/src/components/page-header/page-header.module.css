@@ -46,10 +46,12 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-md);
+  max-width: var(--page-measure, none);
   padding: 0 var(--screen-pad-x, var(--layout-gutter)) var(--space-sm);
 }
 
 .below {
+  max-width: var(--page-measure, none);
   padding-inline: calc(var(--screen-pad-x, var(--layout-gutter)) - var(--layout-gutter));
 }
 

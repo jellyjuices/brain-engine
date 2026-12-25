@@ -13,11 +13,13 @@ function dateWords(goal: GoalSummary): string | undefined {
 export interface GoalListRowProps {
   goal: GoalSummary;
   ordering?: boolean;
+  current?: boolean;
 }
 
-export function GoalListRow({ goal, ordering = false }: GoalListRowProps) {
+export function GoalListRow({ goal, ordering = false, current }: GoalListRowProps) {
   return (
     <ListRow
+      current={current}
       shape="goal"
       areas={goal.areas.length ? goal.areas : ["general"]}
       title={goal.title}

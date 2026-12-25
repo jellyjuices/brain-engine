@@ -1,8 +1,12 @@
 import "fake-indexeddb/auto";
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { sortRunSheet, type SortRunActions } from "@/components/sort-sheet/sort-run.tsx";
+import {
+  SortRunBody,
+  sortRunSheet,
+  type SortRunActions,
+} from "@/components/sort-sheet/sort-run.tsx";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { copy } from "@/content/index.ts";
@@ -158,5 +162,26 @@ describe("sort run sheet", () => {
 
     expect(actions.pick).toHaveBeenCalledWith(dateOnly, { note: garage }, "2026-12-20");
     expect(screen.getByText("Wax the old frame")).toBeInTheDocument();
+  });
+
+  it("on a page, sorts a row with a date and a mention only after a tap", async () => {
+    const known = [cycling, garage];
+    await putNotes(known);
+    const onNext = vi.fn();
+    render(
+      <SortRunBody
+        rows={[rows[2]!, dated]}
+        notes={known}
+        subjects={subjects}
+        actions={actions}
+        page={{ start: 1, onNext }}
+      />,
+    );
+    const sort = await screen.findByRole("button", { name: copy.sort.sortTo("Garage") });
+    expect(actions.sortToGuess).not.toHaveBeenCalled();
+    await userEvent.setup({ delay: null }).click(sort);
+
+    expect(actions.sortToGuess).toHaveBeenCalledWith(dated, garage, "2026-12-20");
+    expect(onNext).toHaveBeenCalledOnce();
   });
 });
