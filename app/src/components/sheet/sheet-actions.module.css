@@ -7,3 +7,15 @@
 .actions > button {
   width: 100%;
 }
+
+.inline {
+  flex-direction: row;
+}
+
+.inline > button {
+  width: auto;
+}
+
+.inline > button:last-child {
+  flex: 1;
+}

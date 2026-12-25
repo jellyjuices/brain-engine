@@ -38,7 +38,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Tag, count, removable value: `Chip` (`tag`, `check`, `accent`). Row of chips: `Chips`. A to-do's priority mark (High accent, Low quiet, Normal none): `PriorityChip`.
 - Screen header: `PageHeader`. A sentence that explains the page goes under the title with `sub`. `kicker` is for one or two words above the title. Group header or group label with a count: `SectionHeader`. A small subheading close to its content: `SectionHeader size="sm"`. A field or fact label keeps its own style in its part.
 - Notice with one action: `Banner`. Something went wrong: `Banner tone="alert"`. Only an overdue date uses `--status-late`.
-- Sheet: `openSheet()`, `confirmSheet()`. Sheet top: `SheetHead`. Sheet buttons: `SheetActions`, primary last.
+- Sheet: `openSheet()`, `confirmSheet()`. Sheet top: `SheetHead`. Sheet buttons: `SheetActions`, primary last. On one line, with the last button growing: `SheetActions inline`.
 - Pick one from a list: `Select`. Sheets, sheet menus and `Select` are a bottom sheet on a small screen and a dropdown on a large one, by CSS only.
 - Short message after an action: `toast()` from `components/toast/toast-store.ts`.
 - Type a value: `TextField`. Long text: `TextArea`. Search: `SearchInput`. Search with suggestions: `Combobox`. Never a new search box.
@@ -77,7 +77,7 @@ The code is the source of truth for every value. This file names where values li
 - Tap targets are at least `--size-control` tall.
 - Units: no `px` and no hex in any `*.module.css` or `src/styles/global.css`. Use `rem` and colour tokens. Stylelint blocks both. Never use pure black (`black`, `#000`, `rgb(0 0 0)`). Use `--color-neutral-900`, with `color-mix()` for see-through shades.
 - Colour: use a role token (`--background-*`, `--text-*`, `--border-*`, `--status-*`). A one-off tint is a `color-mix()` on a role token where it is used.
-- Theme: light or dark comes from the device. Parts never check the theme. The tokens swap.
+- Theme: light or dark comes from the device. Parts never check the theme. The tokens swap. The one exception is intake, which is always dark with its sheets: it sets `data-theme="dark"` on the page root while it is open.
 - Any group of items is a `List` of rows. Dividers come only from `List` or `ListDivider`. A row never draws its own border or box.
 - Sheet menus: no line inside a group, a `ListDivider` between groups. Archive, delete and cancel are last, `variant="danger"`.
 - A box is one step off what it sits on: `--background-secondary` on a screen, `--background-primary` in a sheet.
