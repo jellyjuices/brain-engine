@@ -49,3 +49,8 @@ describe("a sheet with one field that closes with Escape", () => {
     expect([await answer, screen.queryByRole("button", { name: ask.leave })]).toEqual([null, null]);
   });
 });
+
+it("a sheet for a secret key hides the key as the owner types it", async () => {
+  void oneFieldSheet({ title: "Change the key", label: "Key", button: "Save", secret: true });
+  expect(await screen.findByLabelText("Key")).toHaveAttribute("type", "password");
+});

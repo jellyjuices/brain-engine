@@ -32,6 +32,21 @@ The owner, when something seems off or out of date, or about once a month.
 - The look is the one style setting. It changes how the app looks, never how the brain works. No sorting settings: they are fixed in code.
 - No settings for things that should just work.
 
+## Groups
+
+In the mock C1. The owner has not approved it yet.
+
+| Group        | What it holds                                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------------- |
+| Home server  | If this device reaches it, Linked agent (with the address and token), Link a device, Storage, version, restart |
+| Your devices | The list, a page for each device, Add a device                                                                 |
+| This device  | Lock, Not synced, 9-8-8 help, the app version                                                                  |
+| Plugins      | One card for each plugin                                                                                       |
+| Sorting      | The four sort steps and their state                                                                            |
+| Look         | Five looks, the name, colours, shapes, title font, the quiz                                                    |
+
+A thing that needs the owner shows above the groups and opens its page. A page with only one row moves one level up.
+
 ## Not built yet
 
 This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).

@@ -16,8 +16,13 @@ export interface ListRowProps extends ListRowStartProps, ListRowEndProps {
   autoFocus?: boolean;
   hidden?: boolean;
   clamp?: boolean;
+  current?: boolean;
   onClick?: (event: MouseEvent<HTMLElement>) => void;
   onLongPress?: () => void;
+}
+
+function titleText(title: ReactNode, inert: boolean): ReactNode {
+  return typeof title === "string" ? <LinkText text={title} inert={inert} /> : title;
 }
 
 export function ListRow({
@@ -25,6 +30,7 @@ export function ListRow({
   sub,
   icon,
   shape,
+  state,
   areas,
   end,
   mark,
@@ -38,21 +44,25 @@ export function ListRow({
   busy,
   checked,
   clamp,
+  current,
   onClick,
   onLongPress,
 }: ListRowProps) {
   const hold = useLongPress(onLongPress).handlers;
-  const className = clsx(styles.row, styles[size], styles[variant], busy && styles.busy);
+  const openPage = current ? "page" : undefined;
+  const className = clsx(
+    styles.row,
+    styles[size],
+    styles[variant],
+    busy && styles.busy,
+    current && styles.current,
+  );
   const inner = (
     <>
-      <ListRowStart icon={icon} shape={shape} areas={areas} checked={checked} />
+      <ListRowStart icon={icon} shape={shape} state={state} areas={areas} checked={checked} />
       <span className={styles.main}>
         <span className={clsx(styles.title, clamp && styles.clamp)}>
-          {typeof title === "string" ? (
-            <LinkText text={title} inert={!!(href || onClick)} />
-          ) : (
-            title
-          )}
+          {titleText(title, !!(href || onClick))}
         </span>
         {sub && <span className={styles.sub}>{sub}</span>}
       </span>
@@ -65,6 +75,7 @@ export function ListRow({
         className={className}
         href={href}
         aria-label={label}
+        aria-current={openPage}
         hidden={hidden}
         onClick={onClick}
         {...hold}
@@ -79,6 +90,7 @@ export function ListRow({
         type="button"
         aria-label={label}
         aria-pressed={checked}
+        aria-current={openPage}
         autoFocus={autoFocus}
         hidden={hidden}
         onClick={onClick}

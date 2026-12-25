@@ -4,10 +4,15 @@ import {
   CalendarBlankIcon,
   ChatCircleDotsIcon,
   CheckSquareIcon,
+  DesktopIcon,
+  DeviceMobileIcon,
+  DevicesIcon,
+  DeviceTabletIcon,
   DotsThreeIcon,
   FileTextIcon,
   HeartIcon,
   HouseIcon,
+  LaptopIcon,
   LightbulbIcon,
   NoteIcon,
   PackageIcon,
@@ -40,9 +45,19 @@ const KIND_ICON = {
   decision: ScalesIcon,
   capture: TrayIcon,
   lens: HeartIcon,
+  device: DevicesIcon,
 } as const satisfies Record<string, PhosphorIcon>;
 
 export type KindName = keyof typeof KIND_ICON;
+
+const DEVICE_ICON = {
+  phone: DeviceMobileIcon,
+  tablet: DeviceTabletIcon,
+  laptop: LaptopIcon,
+  desktop: DesktopIcon,
+} as const satisfies Record<string, PhosphorIcon>;
+
+export type DeviceType = keyof typeof DEVICE_ICON;
 
 const TYPE_KIND: Record<string, KindName> = {
   Area: "area",
@@ -82,6 +97,10 @@ export interface KindLook {
 
 export function kindLook(kind: KindName): KindLook {
   return { shape: kind, icon: KIND_ICON[kind] };
+}
+
+export function deviceLook(type: DeviceType): KindLook {
+  return { shape: "device", icon: DEVICE_ICON[type] };
 }
 
 export function folderLook(folder: string): KindLook {

@@ -10,6 +10,7 @@ export interface OneFieldWords {
   title: string;
   label: string;
   button: string;
+  secret?: boolean;
 }
 
 interface OneFieldFormProps {
@@ -35,7 +36,14 @@ function OneFieldForm({ words, start, onChange, onSave }: OneFieldFormProps) {
   return (
     <>
       <SheetHead title={words.title} />
-      <TextField label={words.label} autoFocus value={text} onChange={change} onEnter={save} />
+      <TextField
+        label={words.label}
+        secret={words.secret}
+        autoFocus
+        value={text}
+        onChange={change}
+        onEnter={save}
+      />
       <SheetActions>
         <Button disabled={!typed} onClick={save}>
           {words.button}

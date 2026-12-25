@@ -17,7 +17,8 @@
   display: none;
 }
 
-:is(a, button).row:active {
+:is(a, button).row:active,
+.current {
   background: var(--background-accent-soft);
 }
 

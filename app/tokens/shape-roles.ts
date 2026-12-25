@@ -22,9 +22,10 @@ export const kindShapes = {
   decision: "octagon",
   capture: "shield",
   lens: "arch",
+  device: "leaf",
 } as const satisfies Record<string, ShapeName>;
 
-export const shapeRoles = {
+const shapeRoles = {
   "journal-sheet": "blossom-square",
   "journal-full": "blossom-full",
   "toast-success": "cookie",

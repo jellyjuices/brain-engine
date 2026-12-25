@@ -1,16 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import clsx from "clsx";
 import { Button } from "@/components/button/button.tsx";
 import { CODES, CODE_SECONDS, PAIR_WORDS } from "./pairing-data.ts";
 import { PairingQr } from "./pairing-qr.tsx";
-import styles from "./pairing-mock.module.css";
+import { PairingTime } from "./pairing-time.tsx";
+import styles from "./pairing-code.module.css";
 
-function clock(seconds: number): string {
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+export interface PairingCodeProps {
+  host: string;
+  startAt?: number;
+  children?: ReactNode;
 }
 
-export function PairingCode({ host, startEnded = false }: { host: string; startEnded?: boolean }) {
+export function PairingCode({ host, startAt = CODE_SECONDS, children }: PairingCodeProps) {
   const [made, setMade] = useState(0);
-  const [left, setLeft] = useState(startEnded ? 0 : CODE_SECONDS);
+  const [left, setLeft] = useState(startAt);
   const ended = left === 0;
   const code = CODES[made % CODES.length]!;
 
@@ -27,13 +31,25 @@ export function PairingCode({ host, startEnded = false }: { host: string; startE
 
   return (
     <div className={styles.code}>
-      <PairingQr code={code} ended={ended} />
-      {!ended && <p className={styles.codeText}>{code}</p>}
-      <p className={styles.hint}>{ended ? PAIR_WORDS.ended : PAIR_WORDS.endsIn(clock(left))}</p>
-      <Button type="button" variant={ended ? "primary" : "outlined"} size="sm" onClick={makeNew}>
-        {PAIR_WORDS.newCode}
-      </Button>
-      {!ended && <p className={styles.hint}>{PAIR_WORDS.scan(host)}</p>}
+      <p className={styles.words}>{ended ? PAIR_WORDS.endedWhy : PAIR_WORDS.scan}</p>
+      <div className={styles.place}>
+        <PairingQr code={code} ended={ended} />
+        <p role="status" className={clsx(ended && styles.endedText)}>
+          {ended && PAIR_WORDS.ended}
+        </p>
+      </div>
+      <p className={styles.words}>{ended ? PAIR_WORDS.endedSafe : PAIR_WORDS.typeAt(host)}</p>
+      <p className={clsx(styles.letters, ended && styles.isStopped)}>
+        {ended ? <s>{code}</s> : code}
+      </p>
+      <PairingTime left={left} />
+      <div className={styles.renew}>
+        <Button type="button" variant={ended ? "primary" : "outlined"} onClick={makeNew}>
+          {ended ? PAIR_WORDS.afterEnd : PAIR_WORDS.newCode}
+        </Button>
+        {!ended && <p className={styles.words}>{PAIR_WORDS.oldStops}</p>}
+      </div>
+      {!ended && children}
     </div>
   );
 }

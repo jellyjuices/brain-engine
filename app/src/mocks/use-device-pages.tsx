@@ -1,0 +1,43 @@
+import { DeviceAddPage } from "./device-add-page.tsx";
+import { DevicePage } from "./device-page.tsx";
+import { codeStart } from "./devices-data.ts";
+import { ADD_PAGE, devicePage, DevicesList } from "./devices-list.tsx";
+import { DEVICES_WORDS } from "./devices-words.ts";
+import { DEVICE_WORDS } from "./settings-page-data.ts";
+import type { NestedPage, PageTree } from "./settings-page-nest.tsx";
+import { useDevices, type DevicesOptions } from "./use-devices.ts";
+
+export interface DevicePagesOptions extends DevicesOptions {
+  host: string;
+}
+
+export interface DevicePages extends PageTree {
+  devices: NestedPage;
+}
+
+export function useDevicePages({ host, ...options }: DevicePagesOptions): DevicePages {
+  const sample = useDevices(options);
+  const pages: DevicePages = {
+    devices: {
+      title: DEVICES_WORDS.title,
+      sub: DEVICES_WORDS.hint,
+      summary: DEVICE_WORDS.count(sample.devices.length),
+      body: <DevicesList sample={sample} />,
+    },
+  };
+  if (sample.load !== "ready") return pages;
+  pages[ADD_PAGE] = {
+    parent: "devices",
+    title: DEVICES_WORDS.add,
+    body: <DeviceAddPage sample={sample} host={host} startAt={codeStart(options.scene)} />,
+  };
+  sample.devices.forEach((device) => {
+    pages[devicePage(device)] = {
+      parent: "devices",
+      title: device.name,
+      ownHeader: true,
+      body: <DevicePage device={device} sample={sample} />,
+    };
+  });
+  return pages;
+}
