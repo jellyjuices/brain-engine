@@ -28,12 +28,18 @@ export interface SortRunActions {
 
 type SortTarget = { guess: StoredNote } | { pick: SubjectPick };
 
-interface BodyProps {
+export interface SortRunPage {
+  start: number;
+  onNext: () => void;
+}
+
+export interface SortRunBodyProps {
   rows: SortRunRow[];
   notes: StoredNote[];
   subjects: SearchItem<StoredNote>[];
   actions: SortRunActions;
-  finish: Finish<true>;
+  finish?: Finish<true>;
+  page?: SortRunPage;
 }
 
 function applyTarget(actions: SortRunActions, r: SortRunRow, t: SortTarget, when: string) {
@@ -50,14 +56,15 @@ function shownTarget(
   return skipMenu && note ? { guess: note } : null;
 }
 
-function SortRunBody({ rows, notes, subjects, actions, finish }: BodyProps) {
-  const [index, setIndex] = useState(0);
+export function SortRunBody({ rows, notes, subjects, actions, finish, page }: SortRunBodyProps) {
+  const [index, setIndex] = useState(page?.start ?? 0);
   const [step, setStep] = useState<"menu" | "pick">("menu");
   const [target, setTarget] = useState<SortTarget | null>(null);
   const liveNotes = useNotes() ?? notes;
   const row = rows[index];
   const guess = row ? bestHome(liveNotes, row.text, row.serverInto) : undefined;
-  const known = useKnownRow(row, liveNotes, index, step === "menu", !!target, (note, when) => {
+  const mayAuto = step === "menu" && !page;
+  const known = useKnownRow(row, liveNotes, index, mayAuto, !!target, (note, when) => {
     if (!row) return;
     actions.sortToGuess(row, note, when);
     advance();
@@ -65,11 +72,13 @@ function SortRunBody({ rows, notes, subjects, actions, finish }: BodyProps) {
 
   function advance() {
     setTarget(null);
-    if (index + 1 < rows.length) {
+    if (page) {
+      page.onNext();
+    } else if (index + 1 < rows.length) {
       setIndex(index + 1);
       setStep("menu");
     } else {
-      finish(true);
+      finish?.(true);
     }
   }
 
@@ -113,12 +122,13 @@ function SortRunBody({ rows, notes, subjects, actions, finish }: BodyProps) {
       guess={guess}
       position={index + 1}
       total={rows.length}
+      focusFirst={!page}
       onGuess={() => guess && choose({ guess })}
       onElse={() => setStep("pick")}
       onSkip={advance}
       onDetails={() => {
         actions.details(row);
-        finish(true);
+        finish?.(true);
       }}
       onDelete={() => then(actions.remove)}
     />

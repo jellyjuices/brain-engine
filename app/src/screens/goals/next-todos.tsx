@@ -13,15 +13,20 @@ import styles from "./goals.module.css";
 
 const FIRST = 4;
 
-export function NextTodos({ goals }: { goals: GoalSummary[] }) {
+export interface NextTodosProps {
+  goals: GoalSummary[];
+  ownPage?: boolean;
+}
+
+export function NextTodos({ goals, ownPage = false }: NextTodosProps) {
   const notes = useNotes();
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(ownPage);
   const steps = nextSteps(goals, notes);
   const more = steps.length - FIRST;
   if (steps.length === 0) return null;
   return (
-    <section className={styles.next} aria-label={copy.goals.nextForEach}>
-      <SectionHeader title={copy.goals.nextForEach} />
+    <section className={ownPage ? undefined : styles.next} aria-label={copy.goals.nextForEach}>
+      {!ownPage && <SectionHeader title={copy.goals.nextForEach} />}
       <List variant="plain">
         {steps.slice(0, all ? undefined : FIRST).map(({ goal, step }) => (
           <TodoRefRow

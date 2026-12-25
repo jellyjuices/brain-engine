@@ -1,8 +1,9 @@
 import "fake-indexeddb/auto";
-import { screen, within, type BoundFunctions, type queries } from "@testing-library/react";
+import { render, screen, within, type BoundFunctions, type queries } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GoalHistoryEntry, GoalTie, GoalView } from "@shared/todos/index.ts";
+import { GoalBody } from "@/screens/goal/goal-body.tsx";
 import { unlockTestVault } from "../../helpers.ts";
 import { BARE_GOAL, SAMPLE_GOAL } from "../goals/goal-fixture.ts";
 import { endGoalTest, openGoal, startGoalServer } from "./goal-setup.tsx";
@@ -116,6 +117,12 @@ describe("the Linked tab of a goal", () => {
       null,
     ]);
   });
+});
+
+it("leaves out the Linked tab when a page shows the links beside the goal", async () => {
+  await startGoalServer(SAMPLE_GOAL);
+  render(<GoalBody goal={SAMPLE_GOAL} linkedBeside />);
+  expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Now", "History"]);
 });
 
 describe("the History tab of a goal", () => {

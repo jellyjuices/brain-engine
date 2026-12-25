@@ -37,10 +37,12 @@ function shapeOf(folder: BrainFolder): KindName {
 function FolderRow({
   folder,
   sample,
+  current,
   onOpen,
 }: {
   folder: BrainFolder;
   sample: BrainSample;
+  current: boolean;
   onOpen: OpenView;
 }) {
   const items = sample.folders[folder];
@@ -52,14 +54,26 @@ function FolderRow({
       sub={noteCount(items.length)}
       end={<OpenCountChip open={open} />}
       chevron
+      current={current}
       onClick={() => onOpen(folder)}
     />
   );
 }
 
-function FolderLists({ sample, onOpen }: { sample: BrainSample; onOpen: OpenView }) {
+function FolderLists({
+  sample,
+  openView,
+  onOpen,
+}: {
+  sample: BrainSample;
+  openView?: BrainView;
+  onOpen: OpenView;
+}) {
   function row(folder: BrainFolder) {
-    return <FolderRow key={folder} folder={folder} sample={sample} onOpen={onOpen} />;
+    const current = folder === openView;
+    return (
+      <FolderRow key={folder} folder={folder} sample={sample} current={current} onOpen={onOpen} />
+    );
   }
 
   return (
@@ -72,6 +86,7 @@ function FolderLists({ sample, onOpen }: { sample: BrainSample; onOpen: OpenView
           title={BRAIN_WORDS.decisions}
           sub={BRAIN_WORDS.openDecisions(sample.folders.decisions.length)}
           chevron
+          current={openView === "decisions"}
           onClick={() => onOpen("decisions")}
         />
         <ListRow
@@ -79,6 +94,7 @@ function FolderLists({ sample, onOpen }: { sample: BrainSample; onOpen: OpenView
           title={BRAIN_WORDS.wins}
           sub={BRAIN_WORDS.winCount(sample.wins.length)}
           chevron
+          current={openView === "wins"}
           onClick={() => onOpen("wins")}
         />
         {OTHER_FOLDERS.map(row)}
@@ -102,17 +118,23 @@ function FolderSkeleton() {
 export function BrainHome({
   sample,
   notice,
+  openView,
   onOpen,
 }: {
   sample: BrainSample | null;
   notice?: ReactNode;
+  openView?: BrainView;
   onOpen: OpenView;
 }) {
   return (
     <>
       <PageHeader title={copy.nav.brain} action={<AskButton />} />
       {notice}
-      {sample ? <FolderLists sample={sample} onOpen={onOpen} /> : <FolderSkeleton />}
+      {sample ? (
+        <FolderLists sample={sample} openView={openView} onOpen={onOpen} />
+      ) : (
+        <FolderSkeleton />
+      )}
       <SectionHeader title={copy.report.title} />
       <List>
         <ListRow
@@ -137,6 +159,7 @@ export function BrainHome({
             title={copy.notes.archive}
             sub={copy.notes.archiveHint}
             chevron
+            current={openView === "archive"}
             onClick={() => onOpen("archive")}
           />
         </List>

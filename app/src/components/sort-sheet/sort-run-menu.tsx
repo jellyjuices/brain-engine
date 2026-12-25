@@ -16,6 +16,7 @@ export interface SortRunMenuProps {
   guess?: StoredNote;
   position: number;
   total: number;
+  focusFirst?: boolean;
   onGuess: () => void;
   onElse: () => void;
   onSkip: () => void;
@@ -40,6 +41,7 @@ export function SortRunMenu(p: SortRunMenuProps) {
         }
       />
       <MenuGroups
+        focusFirst={p.focusFirst}
         groups={[
           [
             {
