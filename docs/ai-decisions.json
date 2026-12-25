@@ -2387,6 +2387,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/intent/add.md", ".claude/rules/web-ui.md"]
+    },
+    {
+      "id": 203,
+      "date": "2026-12-25",
+      "by": "Owner, written down by Claude (lead)",
+      "area": "settings",
+      "decision": "The owner said Settings gets a new design with groups, icons and subpages, and a plugin is a card to connect, not a row with a switch.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/settings.md", "docs/roadmap/plugins.md"]
     }
   ]
 }

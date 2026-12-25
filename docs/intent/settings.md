@@ -24,7 +24,8 @@ The owner, when something seems off or out of date, or about once a month.
 
 ## Constraints
 
-- Settings shows statuses. Its switches are the lock choices, the 9-8-8 help switch ([me-and-intake.md](me-and-intake.md)) and one for each plugin: on or off, with its setup and its state (on, off or not set up).
+- Settings opens on a short list of groups, each with an icon. A group opens a subpage, and a subpage can open its own subpages (owner, 2026-12-25). Nothing is put on the first page only because it has no other place.
+- Settings shows statuses. Its switches are the lock choices and the 9-8-8 help switch ([me-and-intake.md](me-and-intake.md)). A plugin is a card with an icon that the owner connects or disconnects, with its setup and its state (owner, 2026-12-25).
 - A switch works at once, with no config file and no terminal step.
 - Not in the tab bar.
 - The lock choices and the 9-8-8 help switch are kept on each device.

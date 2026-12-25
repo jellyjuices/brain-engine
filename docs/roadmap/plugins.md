@@ -8,8 +8,8 @@
 - "plugin" is in the owner word list in [intent/README.md](../intent/README.md) and AGENTS.md. Every screen, help text and doc about the calendar and Hex calls them plugins.
 - One plugin interface, written up in `docs/design/plugins-spec.md`: a plugin declares its name, a one-line "what it does", its setup fields and its state check. The calendar and Hex are built on it, with no special case in the engine or the app.
 - A custom plugin put into the plugin folder shows up in Settings with no change to engine or app code. A test adds a fake plugin and checks it.
-- Settings lists each plugin with a switch and its state: on, off or not set up. A tap opens its setup: the calendar shows its feed link to copy, Hex shows the line to paste into Hex and the address to send to.
-- A switch works with no edit in `<brain>/.config/` and no rerun of `ops/setup.sh`.
+- Settings shows each plugin as a card with its icon, to connect, not as a row with a switch (owner, 2026-12-25). A card says if the plugin is connected. A tap opens its setup: the calendar shows its feed link to copy, Hex shows the line to paste into Hex and the address to send to.
+- Connect and disconnect work with no edit in `<brain>/.config/` and no rerun of `ops/setup.sh`.
 - `ops/setup.sh` and `brain doctor` read the same plugin state as Settings.
 - With a plugin off, nothing about it shows on any other screen, and nothing looks broken.
 

@@ -25,7 +25,7 @@ Updated 2026-12-25. The map of what is left to build. Each track has one file in
 ## Next, in order
 
 1. 0.161.0 is on `main` (owner's yes, 2026-12-24): the home helper's hookup to jelly (R3c) and the mocks. The home server runs it after a restart, and the owner's devices get the app after a deploy.
-2. The owner gave feedback on the mocks on 2026-12-25. One agent for each topic revises B1, E1, F1, G1, H1, J1 and K1, and mocks desktop pages (T1) and Onboarding (S1). P28 builds the two answers for the real app. The live test of the helper is B.
+2. The owner gave feedback on the mocks on 2026-12-25. One agent for each topic revises A1, B1, C1, D1, E1, F1, G1, H1, J1 and K1, and mocks desktop pages (T1) and Onboarding (S1). P28 builds the two answers for the real app. The live test of the helper is B.
 3. Ask finds birthdays and facts: the fix is on `staging` (owner's report, 2026-12-24). P29 (events on Today) and R7 in the next batch. H (Workers VPC check) unblocks W1.
 4. After that: X12 (OAuth 2 sign-in) after the Y3 mock, then P. Then U1, U3 and U5. U7 after I. R1 after G. R4 after B. Y5 after the Y3 mock and Y4. Then V2.
 
@@ -33,7 +33,7 @@ Updated 2026-12-25. The map of what is left to build. Each track has one file in
 
 | #   | Task or choice                                                                                                                                                                                        | Unblocks                               |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| A   | Say yes or give feedback on the mocks with no answer yet: Plugins (A1), Settings page (C1), Pairing (D1), Toast above Skip (M1). The revised mocks join this row when they land on `staging`          | Y3, U2, W5, W8, W11, W12, N6b, N8, P28 |
+| A   | Say yes or give feedback on the one mock with no answer yet: Toast above Skip (M1). The revised mocks join this row when they land on `staging`                                                       | Y3, U2, W5, W8, W11, W12, N6b, N8, P28 |
 | B   | Restart the brain server, then ask a question in Find. jelly has a `brain-helper` device since 2026-12-10. If no answer comes, make a new token and run `ops/setup.sh --helper`                       | R4                                     |
 | C   | Old tags (frontmatter `tags:`): read them as tags, or rewrite them once with `brain migrate`                                                                                                          | T4                                     |
 | D   | Say where a note can go when it moves                                                                                                                                                                 | P22                                    |
