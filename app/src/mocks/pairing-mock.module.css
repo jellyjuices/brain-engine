@@ -38,12 +38,6 @@
   transform: translateZ(0);
 }
 
-.keep {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
 .value {
   display: block;
   margin-top: var(--space-2xs);
