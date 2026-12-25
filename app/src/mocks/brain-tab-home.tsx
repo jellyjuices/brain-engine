@@ -1,11 +1,14 @@
+import type { ReactNode } from "react";
 import { ArchiveIcon, CalendarCheckIcon, CalendarDotsIcon } from "@phosphor-icons/react";
 import { AskButton } from "@/components/ask-button/ask-button.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
+import { SkeletonList } from "@/components/skeleton-list/skeleton-list.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
+import type { KindName } from "@/lib/notes/kinds.ts";
 import styles from "@/screens/brain/brain.module.css";
 import { OpenCountChip } from "@/screens/brain/open-count-chip.tsx";
 import {
@@ -19,11 +22,16 @@ import {
   type BrainSample,
   type BrainView,
 } from "./brain-tab-data.ts";
+import { STATE_WORDS } from "./brain-tab-states-data.ts";
 
 type OpenView = (view: BrainView) => void;
 
 function noteCount(count: number): string {
   return count === 1 ? copy.common.oneNote : copy.common.noteCount(count);
+}
+
+function shapeOf(folder: BrainFolder): KindName {
+  return brainLook(folder).shape;
 }
 
 function FolderRow({
@@ -49,14 +57,13 @@ function FolderRow({
   );
 }
 
-export function BrainHome({ sample, onOpen }: { sample: BrainSample; onOpen: OpenView }) {
+function FolderLists({ sample, onOpen }: { sample: BrainSample; onOpen: OpenView }) {
   function row(folder: BrainFolder) {
     return <FolderRow key={folder} folder={folder} sample={sample} onOpen={onOpen} />;
   }
 
   return (
     <>
-      <PageHeader title={copy.nav.brain} action={<AskButton />} />
       <List>{FIRST_FOLDERS.map(row)}</List>
       <SectionHeader title={copy.notes.more} />
       <List>
@@ -76,6 +83,36 @@ export function BrainHome({ sample, onOpen }: { sample: BrainSample; onOpen: Ope
         />
         {OTHER_FOLDERS.map(row)}
       </List>
+    </>
+  );
+}
+
+function FolderSkeleton() {
+  return (
+    <>
+      <SkeletonList shapes={FIRST_FOLDERS.map(shapeOf)} label={STATE_WORDS.loading} />
+      <SectionHeader title={copy.notes.more} />
+      <SkeletonList
+        shapes={[shapeOf("decisions"), WINS_LOOK.shape, ...OTHER_FOLDERS.map(shapeOf)]}
+      />
+    </>
+  );
+}
+
+export function BrainHome({
+  sample,
+  notice,
+  onOpen,
+}: {
+  sample: BrainSample | null;
+  notice?: ReactNode;
+  onOpen: OpenView;
+}) {
+  return (
+    <>
+      <PageHeader title={copy.nav.brain} action={<AskButton />} />
+      {notice}
+      {sample ? <FolderLists sample={sample} onOpen={onOpen} /> : <FolderSkeleton />}
       <SectionHeader title={copy.report.title} />
       <List>
         <ListRow
