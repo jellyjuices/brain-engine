@@ -9,6 +9,9 @@ export const states = {
   offlineWrites: "You're offline. Your adds stay on this device and send later.",
   yourNotes: "your notes",
   thisNote: "this note",
+  stepBusy: "In progress",
+  stepWaiting: "Not started",
+  stepFailed: "Stopped",
 };
 
 export function stateTitle(
