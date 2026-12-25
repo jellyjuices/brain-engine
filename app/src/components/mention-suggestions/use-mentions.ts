@@ -8,7 +8,7 @@ import {
   tagSuggestions,
   type Suggestion,
 } from "@/lib/notes/mention.ts";
-import { todayIso } from "@/lib/notes/model.ts";
+import { todayIso, type StoredNote } from "@/lib/notes/model.ts";
 import type { CaretField } from "@/lib/platform/editable.ts";
 
 interface Options {
@@ -20,6 +20,7 @@ interface Options {
   setTags: (next: string[]) => void;
   insert?: (s: Suggestion) => string;
   kinds?: readonly string[] | null;
+  notes?: StoredNote[];
   finish?: (s: Suggestion, value: string) => string;
 }
 
@@ -40,9 +41,11 @@ export function useMentions({
   setTags,
   insert = asLink,
   kinds,
+  notes: given,
   finish = asIs,
 }: Options) {
-  const notes = useNotes();
+  const stored = useNotes();
+  const notes = given ?? stored;
   const [caret, setCaret] = useState<number | null>(null);
   const [closedAt, setClosedAt] = useState<number | null>(null);
   const trigger = caret === null ? null : findTrigger(text, caret);

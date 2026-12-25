@@ -10,6 +10,7 @@ export interface ListRowProps extends ListRowStartProps, ListRowEndProps {
   title: ReactNode;
   sub?: ReactNode;
   variant?: "default" | "primary" | "danger";
+  size?: "sm" | "md";
   href?: string;
   label?: string;
   autoFocus?: boolean;
@@ -28,6 +29,7 @@ export function ListRow({
   end,
   mark,
   variant = "default",
+  size = "md",
   chevron,
   href,
   label,
@@ -40,12 +42,7 @@ export function ListRow({
   onLongPress,
 }: ListRowProps) {
   const hold = useLongPress(onLongPress).handlers;
-  const className = clsx(
-    styles.row,
-    variant === "primary" && styles.primary,
-    variant === "danger" && styles.danger,
-    busy && styles.busy,
-  );
+  const className = clsx(styles.row, styles[size], styles[variant], busy && styles.busy);
   const inner = (
     <>
       <ListRowStart icon={icon} shape={shape} areas={areas} checked={checked} />
