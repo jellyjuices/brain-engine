@@ -32,7 +32,7 @@ export const OTHER: Runner = {
   from: "Waits until your brain is online",
 };
 
-export const AGENT_PLACE = "Settings, Home server, Linked agent";
+const AGENT_PLACE = "Settings, Home server, Linked agent";
 
 export const RUNNER_WORDS = {
   label: "H1 · Who processes your brain, on the home server",

@@ -44,11 +44,10 @@
 
 .ground {
   position: absolute;
-  bottom: 0;
-  left: 50%;
+  inset: auto auto 0 50%;
   width: var(--ground);
-  height: var(--ground);
-  margin-left: calc(var(--ground) / -2);
+  aspect-ratio: 1;
+  translate: -50% 0;
   background: var(--color-accent-700);
   clip-path: var(--shape-kind-add);
 }
@@ -135,11 +134,8 @@
   }
 
   .ground {
-    top: calc(50% - var(--ground) / 2);
-    right: 0;
-    bottom: auto;
-    left: auto;
-    margin-left: 0;
+    inset: 50% 0 auto auto;
+    translate: 0 -50%;
   }
 
   .drawing {
