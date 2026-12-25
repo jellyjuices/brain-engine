@@ -12,7 +12,13 @@ import { GROWTH_WORDS } from "./growth-words.ts";
 
 type Page = { name: "brain" | "me" | "glance" | "view" } | { name: "lens"; slug: string };
 
-export function GrowthPages({ lenses }: { lenses: GrowthLens[] }) {
+export function GrowthPages({
+  lenses,
+  hasGlance = true,
+}: {
+  lenses: GrowthLens[];
+  hasGlance?: boolean;
+}) {
   const [trail, setTrail] = useState<Page[]>([]);
 
   function open(next: Page) {
@@ -24,6 +30,7 @@ export function GrowthPages({ lenses }: { lenses: GrowthLens[] }) {
       <GrowthPage
         page={trail.at(-1) ?? { name: "brain" }}
         lenses={lenses}
+        hasGlance={hasGlance}
         onOpen={open}
         onBack={() => setTrail(trail.slice(0, -1))}
       />
@@ -35,11 +42,13 @@ export function GrowthPages({ lenses }: { lenses: GrowthLens[] }) {
 function GrowthPage({
   page,
   lenses,
+  hasGlance,
   onOpen,
   onBack,
 }: {
   page: Page;
   lenses: GrowthLens[];
+  hasGlance: boolean;
   onOpen: (next: Page) => void;
   onBack: () => void;
 }) {
@@ -49,20 +58,22 @@ function GrowthPage({
 
   switch (page.name) {
     case "brain":
-      return <BrainPlace lenses={lenses} onMe={() => onOpen({ name: "me" })} />;
+      return (
+        <BrainPlace lenses={lenses} hasGlance={hasGlance} onMe={() => onOpen({ name: "me" })} />
+      );
     case "me":
       return (
         <MePlace
           lenses={lenses}
+          hasGlance={hasGlance}
           onBack={onBack}
+          onView={() => onOpen({ name: "view" })}
           onGlance={() => onOpen({ name: "glance" })}
           onLens={openLens}
         />
       );
     case "glance":
-      return (
-        <GlancePlace lenses={lenses} onBack={onBack} onView={() => onOpen({ name: "view" })} />
-      );
+      return <GlancePlace onBack={onBack} />;
     case "view":
       return <ThenAndNow lenses={lenses} onBack={onBack} onLens={openLens} />;
     case "lens":

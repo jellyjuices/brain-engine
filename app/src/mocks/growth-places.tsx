@@ -21,7 +21,20 @@ function onlyMe() {
   toast(GROWTH_WORDS.onlyMe);
 }
 
-export function BrainPlace({ lenses, onMe }: { lenses: GrowthLens[]; onMe: () => void }) {
+function meNotes(lenses: GrowthLens[], hasGlance: boolean) {
+  return [...(hasGlance ? [GLANCE] : []), ...lenses.map(noteOf)];
+}
+
+export function BrainPlace({
+  lenses,
+  hasGlance,
+  onMe,
+}: {
+  lenses: GrowthLens[];
+  hasGlance: boolean;
+  onMe: () => void;
+}) {
+  const mine = meNotes(lenses, hasGlance).length;
   return (
     <>
       <PageHeader title={copy.nav.brain} />
@@ -31,7 +44,7 @@ export function BrainPlace({ lenses, onMe }: { lenses: GrowthLens[]; onMe: () =>
             key={folder}
             {...folderLook(folder)}
             title={copy.notes.folders[folder]}
-            sub={copy.common.noteCount(folder === "me" ? lenses.length + 1 : OTHER_COUNTS[folder])}
+            sub={copy.common.noteCount(folder === "me" ? mine : OTHER_COUNTS[folder])}
             chevron
             onClick={folder === "me" ? onMe : onlyMe}
           />
@@ -43,20 +56,37 @@ export function BrainPlace({ lenses, onMe }: { lenses: GrowthLens[]; onMe: () =>
 
 export function MePlace({
   lenses,
+  hasGlance,
   onBack,
+  onView,
   onGlance,
   onLens,
 }: {
   lenses: GrowthLens[];
+  hasGlance: boolean;
   onBack: () => void;
+  onView: () => void;
   onGlance: () => void;
   onLens: (slug: string) => void;
 }) {
+  const count = changedPairs(lenses).length;
   return (
     <>
       <PageHeader title={copy.notes.folders.me} onBack={onBack} />
+      <div className={noteStyles.about}>
+        <List>
+          <ListRow
+            icon={ArrowsLeftRightIcon}
+            shape="lens"
+            title={GROWTH_WORDS.view}
+            sub={count ? GROWTH_WORDS.pairs(count) : GROWTH_WORDS.noPairs}
+            chevron
+            onClick={onView}
+          />
+        </List>
+      </div>
       <List>
-        {[GLANCE, ...lenses.map(noteOf)].map((note) => (
+        {meNotes(lenses, hasGlance).map((note) => (
           <ListRow
             key={note.path}
             {...folderLook("me")}
@@ -71,16 +101,7 @@ export function MePlace({
   );
 }
 
-export function GlancePlace({
-  lenses,
-  onBack,
-  onView,
-}: {
-  lenses: GrowthLens[];
-  onBack: () => void;
-  onView: () => void;
-}) {
-  const count = changedPairs(lenses).length;
+export function GlancePlace({ onBack }: { onBack: () => void }) {
   return (
     <>
       <PageHeader
@@ -90,14 +111,6 @@ export function GlancePlace({
       <NoteIntro note={GLANCE} notes={[]} />
       <div className={noteStyles.about}>
         <List>
-          <ListRow
-            icon={ArrowsLeftRightIcon}
-            shape="lens"
-            title={GROWTH_WORDS.view}
-            sub={count ? GROWTH_WORDS.pairs(count) : GROWTH_WORDS.noPairs}
-            chevron
-            onClick={onView}
-          />
           <ListRow
             icon={ClockCounterClockwiseIcon}
             shape="person"
