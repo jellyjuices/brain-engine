@@ -11,7 +11,10 @@ const meta = {
   component: List,
   args: { variant: "outlined", children: null },
   argTypes: {
-    variant: { control: "inline-radio", options: ["outlined", "ghost", "menu", "plain", "tiles"] },
+    variant: {
+      control: "inline-radio",
+      options: ["outlined", "ghost", "menu", "plain", "tiles", "gallery"],
+    },
   },
 } satisfies Meta<typeof List>;
 
