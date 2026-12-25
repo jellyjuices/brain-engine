@@ -2420,6 +2420,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["app/src/screens/note/note-actions.tsx", "docs/intent/add.md"]
+    },
+    {
+      "id": 206,
+      "date": "2026-12-25",
+      "by": "Claude (lead)",
+      "area": "looks",
+      "decision": "The token build writes the dark values a second time for data-theme=dark on the page root, so one screen can be always dark. Only intake uses it.",
+      "why": "The owner said intake is always dark. Its sheets sit outside the screen, so the page root must change.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/scripts/build-tokens.ts", ".claude/rules/web-ui.md"]
     }
   ]
 }
