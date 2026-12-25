@@ -103,8 +103,7 @@ export const AGENT_WORDS = {
 
 export const DEVICE_WORDS = {
   devices: DEVICES_WORDS.title,
-  count: "3 devices",
-  one: "1 device",
+  count: (count: number) => (count === 1 ? "1 device" : `${count} devices`),
   none: "No device linked",
   noneTitle: "No device is linked",
   noneBody: "Link a device to read your notes and add when you are away from your home server.",
@@ -123,10 +122,9 @@ export const DEVICE_WORDS = {
 export const PLUGIN_ROOT = {
   title: "Plugins",
   hint: "Tools that work with your brain.",
-  used: "2 connected",
-  none: "None connected",
-  fault: "Hex voice input needs a fix",
-  faultSub: "The home server address is not correct.",
+  used: (count: number) => (count === 0 ? "None connected" : `${count} connected`),
+  fault: (title: string) => `${title} needs a fix`,
+  faultSub: "Open your plugins to fix it.",
 };
 
 export const SORT_WORDS = {

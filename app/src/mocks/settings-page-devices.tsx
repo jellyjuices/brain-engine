@@ -35,7 +35,10 @@ export function useSettingsDevices(sample: SettingsSample): PageTree {
     host: host ?? "",
     unsent: { count: lines.length, send: sync },
   });
-  return host ? pages : { devices: { ...pages.devices, body: <NoDevicesPage /> } };
+  if (host) return pages;
+  return {
+    devices: { ...pages.devices, summary: DEVICE_WORDS.none, body: <NoDevicesPage /> },
+  };
 }
 
 export function ThisDevicePage({ sample }: { sample: SettingsSample }) {

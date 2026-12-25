@@ -3,6 +3,7 @@ import { DevicePage } from "./device-page.tsx";
 import { codeStart } from "./devices-data.ts";
 import { ADD_PAGE, devicePage, DevicesList } from "./devices-list.tsx";
 import { DEVICES_WORDS } from "./devices-words.ts";
+import { DEVICE_WORDS } from "./settings-page-data.ts";
 import type { NestedPage, PageTree } from "./settings-page-nest.tsx";
 import { useDevices, type DevicesOptions } from "./use-devices.ts";
 
@@ -20,6 +21,7 @@ export function useDevicePages({ host, ...options }: DevicePagesOptions): Device
     devices: {
       title: DEVICES_WORDS.title,
       sub: DEVICES_WORDS.hint,
+      summary: DEVICE_WORDS.count(sample.devices.length),
       body: <DevicesList sample={sample} />,
     },
   };

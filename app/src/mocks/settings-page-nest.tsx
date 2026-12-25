@@ -7,6 +7,8 @@ import styles from "./settings-page-nest.module.css";
 export interface NestedPage {
   title: string;
   sub?: string;
+  summary?: string;
+  fault?: string;
   parent?: string;
   action?: ReactNode;
   ownHeader?: boolean;

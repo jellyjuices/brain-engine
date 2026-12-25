@@ -9,10 +9,13 @@ import { usePlugins } from "./use-plugins.ts";
 
 export function usePluginPages(view: string): PageTree {
   const box = usePlugins(view);
+  const connectedCount = box.plugins.filter((plugin) => pluginState(plugin) === "connected").length;
   const pages: PageTree = {
     plugins: {
       title: PLUGIN_ROOT.title,
       sub: PLUGIN_ROOT.hint,
+      summary: box.plugins.length > 0 ? PLUGIN_ROOT.used(connectedCount) : undefined,
+      fault: box.plugins.find((plugin) => pluginState(plugin) === "broken")?.title,
       body: <PluginGallery view={view} plugins={box.plugins} />,
     },
   };

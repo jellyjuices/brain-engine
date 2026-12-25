@@ -44,9 +44,12 @@ function SortingPage({ steps }: Pick<SettingsSample, "steps">) {
   );
 }
 
-function groupPages(sample: SettingsSample): PageTree {
+function groupPages(sample: SettingsSample, { devices, plugins }: PageTree): PageTree {
   return {
-    settings: { title: copy.settings.title, body: <SettingsRoot sample={sample} /> },
+    settings: {
+      title: copy.settings.title,
+      body: <SettingsRoot sample={sample} devices={devices} plugins={plugins} />,
+    },
     homeServer: {
       title: copy.settings.homeServer,
       sub: SERVER_WORDS.hint,
@@ -121,11 +124,12 @@ function deepPages(sample: SettingsSample): PageTree {
 
 export function SettingsPages({ view }: { view: SettingsView }) {
   const sample = useSettingsSample(view);
-  const devices = useSettingsDevices(sample);
-  const plugins = usePluginPages(PLUGIN_VIEW[view] ?? "used");
+  const devicePages = useSettingsDevices(sample);
+  const pluginPages = usePluginPages(PLUGIN_VIEW[view] ?? "used");
+  const linked = { ...devicePages, ...pluginPages };
   return (
     <NestedPages
-      pages={{ ...groupPages(sample), ...deepPages(sample), ...devices, ...plugins }}
+      pages={{ ...groupPages(sample, linked), ...deepPages(sample), ...linked }}
       root="settings"
       besideRoot="homeServer"
       onLeave={() => toast(SETTINGS_WORDS.leave)}

@@ -30,7 +30,7 @@ import {
 } from "./settings-page-data.ts";
 import { BrainIdentity } from "./settings-page-identity.tsx";
 import { LOOK_WORDS, lookName } from "./settings-page-look-data.ts";
-import { OpenRow } from "./settings-page-nest.tsx";
+import { OpenRow, type NestedPage } from "./settings-page-nest.tsx";
 import type { SettingsSample } from "./settings-page-state.ts";
 
 interface Need {
@@ -62,8 +62,8 @@ function updateNeed({ update }: SettingsSample): Need | undefined {
   }
 }
 
-function needsOf(sample: SettingsSample): Need[] {
-  const { away, host, agent, lines, view } = sample;
+function needsOf(sample: SettingsSample, fault?: string): Need[] {
+  const { away, host, agent, lines } = sample;
   const needs: (Need | false | undefined)[] = [
     away && {
       page: "homeServer",
@@ -78,10 +78,10 @@ function needsOf(sample: SettingsSample): Need[] {
       title: DEVICE_WORDS.unsent(lines.length),
       sub: away ? DEVICE_WORDS.unsentAway : DEVICE_WORDS.unsentSub,
     },
-    view === "plugin" && {
+    fault !== undefined && {
       page: "plugins",
       icon: WarningIcon,
-      title: PLUGIN_ROOT.fault,
+      title: PLUGIN_ROOT.fault(fault),
       sub: PLUGIN_ROOT.faultSub,
     },
     !agent && {
@@ -105,14 +105,15 @@ function serverLine({ away, fresh }: SettingsSample): string {
   return `${copy.settings.version(__APP_VERSION__)} · ${storageTotal(fresh)}`;
 }
 
-function deviceCount({ fresh, host }: SettingsSample): string {
-  if (!host) return DEVICE_WORDS.none;
-  return fresh ? DEVICE_WORDS.one : DEVICE_WORDS.count;
+export interface SettingsRootProps {
+  sample: SettingsSample;
+  devices?: NestedPage;
+  plugins?: NestedPage;
 }
 
-export function SettingsRoot({ sample }: { sample: SettingsSample }) {
-  const { away, fresh, steps, look } = sample;
-  const needs = needsOf(sample);
+export function SettingsRoot({ sample, devices, plugins }: SettingsRootProps) {
+  const { away, steps, look } = sample;
+  const needs = needsOf(sample, plugins?.fault);
   const stepsOn = steps.filter(({ state }) => state === "on").length;
   return (
     <>
@@ -139,7 +140,7 @@ export function SettingsRoot({ sample }: { sample: SettingsSample }) {
           page="devices"
           icon={DevicesIcon}
           title={DEVICE_WORDS.devices}
-          sub={deviceCount(sample)}
+          sub={devices?.summary}
         />
         <OpenRow
           page="thisDevice"
@@ -153,7 +154,7 @@ export function SettingsRoot({ sample }: { sample: SettingsSample }) {
           page="plugins"
           icon={PlugsConnectedIcon}
           title={PLUGIN_ROOT.title}
-          sub={fresh ? PLUGIN_ROOT.none : PLUGIN_ROOT.used}
+          sub={plugins?.summary}
         />
         <OpenRow
           page="sorting"
