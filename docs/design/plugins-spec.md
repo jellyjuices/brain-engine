@@ -122,3 +122,17 @@ The `script_line` is `BRAIN_URL=<url> bash <path>/ops/scripts/hex-to-brain.sh`. 
 1. Should `setup.sh` auto-detect the home server address for Hex? Yes, it saves one step for the owner.
 2. Can a plugin add its own routes? No. Routes live in `routes/table.ts` for now. Plugins call existing routes.
 3. Where does the engine store the agent token for plugin use? In `<brain>/.config/agent-token`, as today. No new secret location.
+
+## Open points from the mock A1
+
+The mock `Mocks/Plugins` A1 shows each plugin as a card to connect, with its own page. The owner has not approved it yet. The build (Y5) needs these, and the engine does not have them:
+
+1. **Icon.** `"icon": "icon.svg"`, not required: a file in the plugin's folder, in one colour. The app draws it as a mask, so it takes the colour of the card and no script in it can run. No icon: the app shows a puzzle piece. A logo of another company keeps its shape.
+2. **Words for the page.** One line each for `reads`, `changes`, `needs`, `now` (what is true after the owner connects) and `stops` (what stops and what stays after the owner disconnects). `safe`, not required, says what is safe while the plugin needs a fix.
+3. **Copy fields.** `to` names the place the owner pastes the value, such as "Hex". `caution` marks a value to hide, and says why, such as the feed link.
+4. **State words.** `on` shows as "Connected", `off` as an available card, and `broken` as "Needs a fix". `not set up` shows as "Needs a fix" too. The fix line "Turn it on in Settings." becomes "Connect it in Settings."
+5. **A changed address.** The Hex line holds the address. When the address changes, the line in Hex is old. The app shows "Needs a fix" until the owner copies the new line. The engine must keep that state.
+6. **Keys.** `PUT /api/plugins` refuses a `secret` field, so the app cannot save a key yet.
+7. **Calendar with no feed link.** The calendar needs `APP_HOST`, from Link a device. With none, its page must say so and open Link a device in place of Connect. The mock names it only under "What you need".
+8. **Hex when it is off.** `hex-to-brain.sh` does not read the plugin state, so it still sends after a disconnect.
+9. **Sign-in plugins (X12).** Google, Slack and Figma show as "Not ready yet", with no Connect button. Their page gets "Connect <name>", which opens the sign-in of that company, when X12 is built. The manifest then needs a setup kind for a sign-in.

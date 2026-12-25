@@ -126,7 +126,7 @@ export const PLUGIN_ROOT = {
   used: "2 connected",
   none: "None connected",
   fault: "Hex voice input needs a fix",
-  faultSub: "The address to send to is not correct.",
+  faultSub: "The home server address is not correct.",
 };
 
 export const SORT_WORDS = {

@@ -3,12 +3,11 @@ import { ListRow } from "@/components/list/list-row.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
 import { ONLINE_WORDS } from "./go-online-data.ts";
-import { PluginsGroup } from "./plugins-rows.tsx";
+import { usePluginPages } from "./plugins-pages.tsx";
 import { AgentPage, AgentTokenPage } from "./settings-page-agent.tsx";
 import {
   AGENT_WORDS,
   DEVICE_WORDS,
-  PLUGIN_ROOT,
   SERVER_WORDS,
   SETTINGS_WORDS,
   SORT_WORDS,
@@ -57,11 +56,6 @@ function groupPages(sample: SettingsSample): PageTree {
       title: copy.settings.thisDevice,
       sub: DEVICE_WORDS.thisHint,
       body: <ThisDevicePage sample={sample} />,
-    },
-    plugins: {
-      title: PLUGIN_ROOT.title,
-      sub: PLUGIN_ROOT.hint,
-      body: <PluginsGroup view={PLUGIN_VIEW[sample.view] ?? "used"} />,
     },
     sorting: {
       title: SORT_WORDS.title,
@@ -127,9 +121,10 @@ function deepPages(sample: SettingsSample): PageTree {
 
 export function SettingsPages({ view }: { view: SettingsView }) {
   const sample = useSettingsSample(view);
+  const pluginPages = usePluginPages(PLUGIN_VIEW[view] ?? "used");
   return (
     <NestedPages
-      pages={{ ...groupPages(sample), ...deepPages(sample) }}
+      pages={{ ...groupPages(sample), ...deepPages(sample), ...pluginPages }}
       root="settings"
       besideRoot="homeServer"
       onLeave={() => toast(SETTINGS_WORDS.leave)}
