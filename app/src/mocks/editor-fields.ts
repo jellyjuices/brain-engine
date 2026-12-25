@@ -2,12 +2,12 @@ import {
   CalendarBlankIcon,
   HashIcon,
   LightbulbIcon,
-  TagChevronIcon,
   type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
 import { copy } from "@/content/index.ts";
 import { typeLook } from "@/lib/notes/kinds.ts";
 import { longDate, toStored } from "@/lib/notes/model.ts";
+import { PRIORITY_ICON } from "@/lib/notes/priority.ts";
 import { knownTags } from "@/lib/notes/tag-order.ts";
 import { EDITOR_WORDS, type EditorValues, type FieldId } from "./editor-data.ts";
 
@@ -50,7 +50,7 @@ const VIEWS: Record<FieldId, (values: EditorValues) => Omit<FieldView, "id">> = 
   priority: ({ priority = "normal" }) => ({
     label: copy.priority.title,
     value: copy.priority[priority],
-    icon: TagChevronIcon,
+    icon: PRIORITY_ICON,
   }),
   tags: ({ tags = [] }) => ({
     label: copy.notes.tagList,
