@@ -1,43 +1,29 @@
-import { CheckIcon, WarningIcon } from "@phosphor-icons/react";
-import { List } from "@/components/list/list.tsx";
-import { ListRow } from "@/components/list/list-row.tsx";
-import { copy } from "@/content/index.ts";
-import { ONLINE_WORDS, type RunItem } from "./go-online-data.ts";
+import { Stepper, type StepState } from "@/components/stepper/stepper.tsx";
+import type { RunItem } from "./go-online-data.ts";
+import { GoOnlineProblem } from "./go-online-problem.tsx";
 import type { MockRun } from "./go-online-run.ts";
-import styles from "./pairing-mock.module.css";
+import styles from "./go-online-mock.module.css";
 
-function RunRow({ item, at, run }: { item: RunItem; at: number; run: MockRun }) {
-  if (at < run.done)
-    return <ListRow title={item.title} end={<CheckIcon aria-label={copy.common.done} />} />;
-  if (at > run.done || !run.started)
-    return <ListRow title={<span className={styles.waiting}>{item.title}</span>} />;
-  if (run.failed)
-    return (
-      <ListRow
-        title={item.title}
-        sub={`${item.failure} ${ONLINE_WORDS.tryAgainHint}`}
-        end={<WarningIcon weight="fill" aria-label={ONLINE_WORDS.failed} />}
-      />
-    );
-  return <ListRow title={item.title} sub={ONLINE_WORDS.working} busy />;
-}
-
-export function GoOnlineRunList({
-  label,
-  items,
-  run,
-}: {
+export interface GoOnlineRunListProps {
   label: string;
   items: RunItem[];
   run: MockRun;
-}) {
+}
+
+function stateOf(at: number, run: MockRun): StepState {
+  if (at < run.done) return "done";
+  if (at > run.done || !run.started) return "waiting";
+  return run.failed ? "failed" : "busy";
+}
+
+export function GoOnlineRunList({ label, items, run }: GoOnlineRunListProps) {
+  const steps = items.map(({ title, problem }, at) => {
+    const state = stateOf(at, run);
+    return { title, state, detail: state === "failed" && <GoOnlineProblem {...problem} /> };
+  });
   return (
-    <div aria-live="polite">
-      <List label={label}>
-        {items.map((item, at) => (
-          <RunRow key={item.title} item={item} at={at} run={run} />
-        ))}
-      </List>
+    <div className={styles.steps}>
+      <Stepper label={label} steps={steps} />
     </div>
   );
 }

@@ -22,7 +22,8 @@ If a screen part is needed in a second place, move it to `components/` first. Re
 
 Idea: part. Parts live in `components/<part>/` unless a path is given.
 
-- Button: `Button`. Icon-only button: `IconButton`, always with `label`. A link that looks like a button (`tel:`, `sms:`): `Button href`.
+- Button: `Button`. Icon-only button: `IconButton`, always with `label`. A link that looks like a button (`tel:`, `sms:`): `Button href`. A button that starts a run: `busy` with `busyLabel` hides its word, shows only the spinner and keeps the width. A button that opens another company's sign-in: `Button brand` (`cloudflare`). The brand colour lives only in `button.module.css`.
+- Steps that run or that the owner goes through, top to bottom, with a line that grows as each one finishes: `Stepper`. Give each step a title, a state (`waiting`, `busy`, `done`, `failed`) and an optional `detail`. Never a stack of cards.
 - Icon: `Icon`.
 - Kind of thing (to-do, journal, person, place): `KindIcon` or `ListRow shape`. Get the shape and icon from `typeLook()`, `folderLook()` or `kindLook()` in `lib/notes/kinds.ts` and spread it into the part. Add a new kind there, and give it a shape in `kindShapes` in `app/tokens/shape-roles.ts`. One shape per kind. Two kinds never share a shape. The `add` shape is only for the add button.
 - Add button and its quick add: `AddPanel` in `TabBar`, in `Rail` on a wide screen, and hidden in `ShellFrame` on a subpage. Open it from a page with `requestAdd()`.
@@ -31,11 +32,11 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - The "N to sort" banner on To-dos: `InboxBanner` in `shell/inbox-banner/`. It opens the Inbox screen. Words on screen say Inbox, never Unsorted. The engine route keeps the name `/api/unsorted`.
 - A journal entry or intake answer the helper reads, in Inbox: `FoundRow`. Checking what it found: the check screen at `/check/<group id>`.
 - Drag to reorder cards or rows, with a handle and arrow keys: `ReorderList`.
-- Group of rows: `List` (`outlined` on a screen, `plain` for to-do lines, `ghost` in a sheet, `menu` for a sheet menu). It wraps each child in an `<li>`. Rows never draw `<li>`.
+- Group of rows: `List` (`outlined` on a screen, `plain` for to-do lines, `ghost` in a sheet, `menu` for a sheet menu, `tiles` for separate small boxes in 2 columns). It wraps each child in an `<li>`. Rows never draw `<li>`.
 - Line between menu groups: `ListDivider` inside `List variant="menu"`.
 - Menu of actions in a sheet, with steps or a tick (`selected`): `MenuGroups`. It draws the `List`, the rows and the dividers, and focuses the first row.
 - Tag, count, removable value: `Chip` (`tag`, `check`, `accent`). Row of chips: `Chips`. A to-do's priority mark (High accent, Low quiet, Normal none): `PriorityChip`.
-- Screen header: `PageHeader`. A sentence that explains the page goes under the title with `sub`. `kicker` is for one or two words above the title. Group header or group label with a count: `SectionHeader`. A field or fact label keeps its own style in its part.
+- Screen header: `PageHeader`. A sentence that explains the page goes under the title with `sub`. `kicker` is for one or two words above the title. Group header or group label with a count: `SectionHeader`. A small subheading close to its content: `SectionHeader size="sm"`. A field or fact label keeps its own style in its part.
 - Notice with one action: `Banner`. Something went wrong: `Banner tone="alert"`. Only an overdue date uses `--status-late`.
 - Sheet: `openSheet()`, `confirmSheet()`. Sheet top: `SheetHead`. Sheet buttons: `SheetActions`, primary last.
 - Pick one from a list: `Select`. Sheets, sheet menus and `Select` are a bottom sheet on a small screen and a dropdown on a large one, by CSS only.
@@ -55,7 +56,8 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Add or change a target of a goal, with its rows: `targetSheet()` through `editTarget()` in `flows/target-flow.ts`.
 - Ask for one line of text in a sheet (a new to-do, a new goal): `oneFieldSheet()`. Ask before typed words are lost: `leaveUnsaved()`.
 - Goal ideas the helper kept: one `Banner` on Goals, "See" opens `goalIdeasSheet()` (rows, then Make a goal or Decline in the same sheet) through `seeGoalIdeas()` in `flows/goal-ideas-flow.ts`. Make a goal calls `addGoal(idea)`, which opens the "Add a goal" sheet with the words of the idea.
-- Nothing to show: `EmptyState`.
+- Nothing to show: `EmptyState`. A drawing on top: `illustration`, with a part from `components/illustration/`. What to do, in order: `steps`.
+- Rows that still load, when the page shape is known: `SkeletonList` with one kind per row. Give `label` to the first list on the page only. The header and section titles stay real.
 - 9-8-8: `CareScreen` at `/care`. An intake or journal save goes there through `saveWithCare` in `flows/care-flow.ts`. Never draw a second care screen. Its call and text buttons are `CarePanel`, which the check screen also shows for a care answer. Settings turns it off per device: check `careOn()` from `lib/platform/care.ts` before any 9-8-8 line.
 
 ## Variants

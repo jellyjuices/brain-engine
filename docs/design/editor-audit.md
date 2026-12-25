@@ -1,6 +1,6 @@
 # Editor audit (U7)
 
-The owner said the editor pages are a mess. This doc lists every place in `app/src` where the owner writes or changes a thing. It then says why the experience is poor, and compares three ways to fix it. The mocks are in `app/src/mocks/editor.stories.tsx` (Storybook: Mocks / Editor pages, E1 to E3).
+The owner said the editor pages are a mess. This doc lists every place in `app/src` where the owner writes or changes a thing. It then says why the experience is poor, and what the owner picked to fix it. The mocks are in `app/src/mocks/editor.stories.tsx` (Storybook: Mocks / Editor pages, E1, E2 and E4).
 
 What was meant: [one-editor-spec.md](one-editor-spec.md) (one box, one tool bar, save while you type, Done closes) and [add-panel-behaviours.md](add-panel-behaviours.md).
 
@@ -49,26 +49,27 @@ No editor exists for: a target's text, a filed fact or feeling line, an open que
 
 **P8. Gaps.** Many lines the owner can see cannot be changed at all (see the end of section 1). The owner must find the raw line in a note body to fix it.
 
-## 3. Three approaches
+## 3. The owner's pick
 
-Each mock has a switch at the top: Note, To-do, Journal, Goal. Each kind opens in the same editor.
+The owner merged E1 and E2 into one design and denied E3 (edit in place). The kind of the thing picks the editor:
 
-**E1. One editor page.** Every thing opens in the same page editor: the note page editor (1) grows to fit every kind. The header shows the kind and the save state, with Done. The title changes in place. A "Details" list shows the kind's fields as rows (When, About what, Priority, Tags, Why), each opens a picker sheet. Goal targets sit below as rows. The body is the shared box and page tool bar. Saves while you type. The blob stays for a quick add. Its Full screen opens this page.
-Replaces 1, 5, 6, 11, 14 and the body path of 3. Story: `E1OneEditorPage`.
+| Kind | Editor | Save |
+| --- | --- | --- |
+| Person or other subject, journal, goal | E1, a page | While you type. Done closes |
+| To-do, note | E2, a sheet over where the owner is | Save button. Closing with changes asks "Leave without saving?" |
 
-**E2. One edit sheet.** Every thing opens in one sheet over where the owner is, as the to-do sheet does today. The first line of the box is the name. The fields are chips under the box, and each opens a step in the same sheet. One Save button. If the owner closes with changes, the sheet asks "Leave without saving?". Long notes still need a page.
-Replaces 6, 8, 11 and 18, and the edit path of 1 for short things. Story: `E2OneEditSheet`.
+**E1. Page editor.** The note page editor (1) grows to fit subjects, journals and goals. The header shows the kind and the save state, with Done. The title changes in place. Small subheadings name each part: Properties, Targets (goals only, as small rows) and Notes (the body). The body is the shared box and page tool bar.
+Replaces 1, 5, 11, 14 and the body path of 3. Story: `E1OneEditorPage`.
 
-**E3. Edit in place.** No edit mode. The page that shows a thing is the editor. Tap the body and type, the tool bar comes up. Tap a field chip and its picker shows in the tool bar's drawer. Tick a target in place. Saves while you type. The header shows the save state and one Undo for the visit. No Done.
-Replaces 1, 6, 8, 11, 12 and 13. Story: `E3EditInPlace`.
+**A spoken journal** in E1 starts its body with "Recording" and the audio player. "What you said" follows, with the transcript as text the owner can change.
 
-| | E1 one page (pick) | E2 one sheet | E3 in place |
-| --- | --- | --- | --- |
-| Save model | Saves while you type | Save button and a guard | Saves while you type |
-| Fixes P1 to P4 | All four | P1 and P3 in part. Long text stays on a page | All four |
-| Long notes and journal | Good | Poor | Good |
-| Fits today's parts | Grows the note page editor | Grows the to-do sheet | Needs a live box on the read page |
-| Risk | Low. Most parts exist | Medium. Two shapes remain | High. Link taps and typing share one surface |
-| Build size | Medium | Medium | Large |
+**E2. Edit sheet.** The first line of the box is the name. The properties are chips under the box, and each opens a step in the same sheet.
+Replaces 6, 8 and the edit path of 1 for a note. Story: `E2OneEditSheet`.
 
-My pick is E1. It finishes what the one-editor spec started, it fits every kind and every length, and it reuses the most built parts. E3 is the best feel but the largest risk. It can follow E1 later, as the same page with no Done.
+**E4. A layout variant of E1**, open for the owner to check. The properties are small separate tiles in 2 columns. All else is E1. Story: `E4PropertiesInTwoColumns`.
+
+Rules for both editors:
+
+- The property for a person, project or other subject is "Linked to". Its icon is the icon of the linked thing's kind.
+- A tag shows with the tag icon and no `#`. Priority shows with the icon of the Add panel (`TagChevronIcon`).
+- Each property opens the shared picker, never a new one: `Calendar` for the date of a journal, `GoalDayStep` for a goal, `SubjectPickerBody` for Linked to, `TagPicker` for tags, `oneFieldSheet()` for Why. In E2, date and priority are the steps of the to-do sheet.

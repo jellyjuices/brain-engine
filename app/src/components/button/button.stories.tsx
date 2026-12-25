@@ -31,6 +31,14 @@ export const WithIcon: Story = { args: { icon: PlusIcon } };
 
 export const Busy: Story = { args: { icon: PlusIcon, busy: true } };
 
+export const BusyWithNoWord: Story = {
+  args: { icon: PlusIcon, busy: true, busyLabel: "Adding the to-do" },
+};
+
+export const Cloudflare: Story = {
+  args: { brand: "cloudflare", children: "Connect to Cloudflare" },
+};
+
 export const Block: Story = { args: { block: true } };
 
 export const AllVariants: Story = {

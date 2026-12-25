@@ -2,7 +2,7 @@ import styles from "./wizard-step.module.css";
 import { useEffect, useId, useRef, type FormEvent, type ReactNode } from "react";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { ProgressBar } from "../progress-bar/progress-bar.tsx";
-import { Button } from "../button/button.tsx";
+import { Button, type ButtonBrand } from "../button/button.tsx";
 import { PageHeader } from "../page-header/page-header.tsx";
 import { SyncStatus } from "../sync-status/sync-status.tsx";
 
@@ -20,6 +20,8 @@ export type WizardStepProps = {
   skipLabel?: string;
   nextDisabled?: boolean;
   nextBusy?: boolean;
+  nextBusyLabel?: string;
+  nextBrand?: ButtonBrand;
   onBack?: () => void;
   onNext: () => void;
   onSkip?: () => void;
@@ -89,7 +91,15 @@ export const WizardStep = (props: WizardStepProps) => {
               {backLabel}
             </Button>
           )}
-          <Button type="submit" size="lg" block disabled={nextDisabled} busy={nextBusy}>
+          <Button
+            type="submit"
+            size="lg"
+            block
+            brand={props.nextBrand}
+            disabled={nextDisabled}
+            busy={nextBusy}
+            busyLabel={props.nextBusyLabel}
+          >
             {nextLabel}
           </Button>
         </div>
