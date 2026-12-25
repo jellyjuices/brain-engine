@@ -19,3 +19,16 @@ describe("Row checked", () => {
     expect(row.getAttribute("aria-pressed")).toBe(pressed);
   });
 });
+
+describe("Row current", () => {
+  it("tells which row's page is open", () => {
+    render(
+      <>
+        <ListRow title="Home server" current onClick={() => {}} />
+        <ListRow title="Your devices" onClick={() => {}} />
+      </>,
+    );
+    const open = screen.getAllByRole("button", { current: "page" });
+    expect(open.map((row) => row.textContent)).toEqual(["Home server"]);
+  });
+});

@@ -12,3 +12,10 @@
   font-size: var(--font-size-body-sm);
   font-weight: 600;
 }
+
+@media (width >= 48rem) {
+  .wide {
+    max-width: none;
+    padding-inline: var(--space-2xl);
+  }
+}

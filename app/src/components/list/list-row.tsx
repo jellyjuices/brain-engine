@@ -16,6 +16,7 @@ export interface ListRowProps extends ListRowStartProps, ListRowEndProps {
   autoFocus?: boolean;
   hidden?: boolean;
   clamp?: boolean;
+  current?: boolean;
   onClick?: (event: MouseEvent<HTMLElement>) => void;
   onLongPress?: () => void;
 }
@@ -38,11 +39,19 @@ export function ListRow({
   busy,
   checked,
   clamp,
+  current,
   onClick,
   onLongPress,
 }: ListRowProps) {
   const hold = useLongPress(onLongPress).handlers;
-  const className = clsx(styles.row, styles[size], styles[variant], busy && styles.busy);
+  const openPage = current ? "page" : undefined;
+  const className = clsx(
+    styles.row,
+    styles[size],
+    styles[variant],
+    busy && styles.busy,
+    current && styles.current,
+  );
   const inner = (
     <>
       <ListRowStart icon={icon} shape={shape} areas={areas} checked={checked} />
@@ -65,6 +74,7 @@ export function ListRow({
         className={className}
         href={href}
         aria-label={label}
+        aria-current={openPage}
         hidden={hidden}
         onClick={onClick}
         {...hold}
@@ -79,6 +89,7 @@ export function ListRow({
         type="button"
         aria-label={label}
         aria-pressed={checked}
+        aria-current={openPage}
         autoFocus={autoFocus}
         hidden={hidden}
         onClick={onClick}
