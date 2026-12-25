@@ -13,43 +13,43 @@ import styles from "./pairing-mock.module.css";
 
 export function GoOnlineFlow({ scene }: { scene: OnlineScene }) {
   const [open, setOpen] = useState(scene !== "settings");
+  const [started, setStarted] = useState(false);
   const [host, setHost] = useState<string | null>(null);
-
   const [run, setRun] = useState(0);
 
-  function close(message?: string) {
+  function leave(hasStarted: boolean) {
+    setStarted(hasStarted);
+    if (!hasStarted) setRun(run + 1);
     setOpen(false);
-    if (message) toast(message);
+    toast(ONLINE_WORDS.later);
   }
 
-  function finish() {
-    setRun(run + 1);
-    close(ONLINE_WORDS.online(BRAIN.name));
+  function finish(onlineAt: string) {
+    setHost(onlineAt);
+    setOpen(false);
+    toast(ONLINE_WORDS.online(BRAIN.name));
   }
 
   return (
     <>
       <div hidden={!open} className={styles.keep}>
-        <GoOnlineWizard
-          key={run}
-          scene={scene}
-          onSkip={() => close(ONLINE_WORDS.signIn.skipped)}
-          onLeave={() => close()}
-          onOnline={setHost}
-          onFinish={finish}
-        />
+        <GoOnlineWizard key={run} scene={scene} onLeave={leave} onFinish={finish} />
       </div>
       {!open && (
         <>
           <PageHeader title={copy.settings.title} />
           <SectionHeader title={copy.settings.homeServer} />
           <List>
-            <ListRow
-              title={ONLINE_WORDS.title}
-              sub={host ? ONLINE_WORDS.onAt(host) : ONLINE_WORDS.notSetUp}
-              chevron
-              onClick={() => setOpen(true)}
-            />
+            {host ? (
+              <ListRow title={ONLINE_WORDS.publish.done} sub={host} />
+            ) : (
+              <ListRow
+                title={ONLINE_WORDS.title}
+                sub={started ? ONLINE_WORDS.notFinished : ONLINE_WORDS.notSetUp}
+                chevron
+                onClick={() => setOpen(true)}
+              />
+            )}
           </List>
           {host && <DevicesGroup scene="one" host={host} />}
         </>
