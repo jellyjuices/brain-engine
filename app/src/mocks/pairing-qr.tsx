@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { PAIR_WORDS } from "./pairing-data.ts";
-import styles from "./pairing-mock.module.css";
+import styles from "./pairing-code.module.css";
 
 const SIZE = 29;
 const QUIET = 3;

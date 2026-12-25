@@ -4,7 +4,7 @@ import { fn } from "storybook/test";
 import { GearIcon, TrashIcon, UserIcon } from "@phosphor-icons/react";
 import { List } from "./list.tsx";
 import { ListRow } from "./list-row.tsx";
-import { kindLook } from "@/lib/notes/kinds.ts";
+import { deviceLook, kindLook } from "@/lib/notes/kinds.ts";
 
 const meta = {
   title: "Components/List",
@@ -34,6 +34,16 @@ export const WithKindIcons: Story = {
       <ListRow {...kindLook("person")} title="Sample person" sub="Person" chevron onClick={fn()} />
       <ListRow {...kindLook("place")} title="Sample place" sub="Place" chevron onClick={fn()} />
       <ListRow {...kindLook("goal")} title="Sample goal" sub="Goal" chevron onClick={fn()} />
+    </List>
+  ),
+};
+
+export const StateInPlaceOfIcon: Story = {
+  render: (args) => (
+    <List {...args}>
+      <ListRow {...deviceLook("laptop")} title="Sample laptop" sub="Last seen yesterday" />
+      <ListRow {...deviceLook("phone")} state="busy" title="Sample phone" sub="Deleting" />
+      <ListRow {...deviceLook("tablet")} state="failed" title="Sample tablet" sub="Not deleted" />
     </List>
   ),
 };

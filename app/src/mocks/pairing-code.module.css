@@ -1,0 +1,91 @@
+.code {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-lg);
+  text-align: center;
+}
+
+.words {
+  max-width: 20rem;
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-md);
+  line-height: var(--font-leading-normal);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.place {
+  display: grid;
+  place-items: center;
+  width: min(100%, 13rem);
+}
+
+.place > * {
+  grid-area: 1 / 1;
+}
+
+.qr {
+  width: 100%;
+  border-radius: var(--radius-md);
+}
+
+.qrPaper {
+  fill: var(--color-neutral-0);
+}
+
+.qrInk {
+  fill: var(--color-neutral-900);
+}
+
+.qr .isEnded {
+  opacity: 0.12;
+}
+
+.endedText {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-full);
+  background: var(--background-primary);
+  font-size: var(--font-size-body-md);
+  font-weight: 600;
+}
+
+.letters {
+  font-family: var(--font-number);
+  font-size: var(--font-size-number-2xl);
+  line-height: var(--font-leading-tight);
+}
+
+.isStopped {
+  color: var(--text-secondary);
+}
+
+.time {
+  display: grid;
+  gap: var(--space-sm);
+  width: min(100%, 18rem);
+}
+
+.timeText {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-md);
+}
+
+.timeText svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.isLast {
+  color: var(--status-alert);
+  font-weight: 700;
+}
+
+.renew {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+}

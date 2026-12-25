@@ -21,11 +21,16 @@ export interface ListRowProps extends ListRowStartProps, ListRowEndProps {
   onLongPress?: () => void;
 }
 
+function titleText(title: ReactNode, inert: boolean): ReactNode {
+  return typeof title === "string" ? <LinkText text={title} inert={inert} /> : title;
+}
+
 export function ListRow({
   title,
   sub,
   icon,
   shape,
+  state,
   areas,
   end,
   mark,
@@ -54,14 +59,10 @@ export function ListRow({
   );
   const inner = (
     <>
-      <ListRowStart icon={icon} shape={shape} areas={areas} checked={checked} />
+      <ListRowStart icon={icon} shape={shape} state={state} areas={areas} checked={checked} />
       <span className={styles.main}>
         <span className={clsx(styles.title, clamp && styles.clamp)}>
-          {typeof title === "string" ? (
-            <LinkText text={title} inert={!!(href || onClick)} />
-          ) : (
-            title
-          )}
+          {titleText(title, !!(href || onClick))}
         </span>
         {sub && <span className={styles.sub}>{sub}</span>}
       </span>

@@ -1,0 +1,21 @@
+import type { KindIconState } from "@/components/kind-icon/kind-icon.tsx";
+import type { LinkedDevice } from "./devices-data.ts";
+import { DEVICES_WORDS } from "./devices-words.ts";
+
+export interface DeviceStatus {
+  line: string;
+  state?: KindIconState;
+}
+
+export function isRunning({ run }: LinkedDevice): boolean {
+  return run === "linking" || run === "deleting";
+}
+
+export function deviceStatus(device: LinkedDevice, unsent: number): DeviceStatus {
+  if (device.run === "linking") return { state: "busy", line: DEVICES_WORDS.linking };
+  if (device.run === "deleting") return { state: "busy", line: DEVICES_WORDS.deleting };
+  if (device.run === "notDeleted") return { state: "failed", line: DEVICES_WORDS.notDeleted };
+  if (!device.current) return { line: DEVICES_WORDS.lastSeen(device.seen) };
+  if (unsent === 0) return { line: DEVICES_WORDS.thisDevice };
+  return { state: "busy", line: `${DEVICES_WORDS.thisDevice} · ${DEVICES_WORDS.wait(unsent)}` };
+}

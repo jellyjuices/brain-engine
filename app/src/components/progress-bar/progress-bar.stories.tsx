@@ -21,3 +21,13 @@ type Story = StoryObj<typeof meta>;
 export const Step: Story = {};
 export const Empty: Story = { args: { label: "Step 0 of 5", done: 0 } };
 export const Full: Story = { args: { label: "Step 5 of 5", done: 5 } };
+export const LastMinute: Story = {
+  args: {
+    label: "Time left",
+    valueText: "40 seconds left",
+    done: 40,
+    total: 600,
+    tone: "alert",
+    countdown: true,
+  },
+};

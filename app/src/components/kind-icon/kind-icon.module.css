@@ -30,6 +30,28 @@
   height: 1.5rem;
 }
 
+.shapeXl {
+  width: 6rem;
+  height: 6rem;
+}
+
+.shapeXl > svg {
+  width: 3rem;
+  height: 3rem;
+}
+
+.busy {
+  color: var(--text-accent);
+}
+
+.busy > svg {
+  animation: turn 900ms linear infinite;
+}
+
+.failed {
+  color: var(--status-alert);
+}
+
 .shapeHouse .shapeBg {
   translate: 0 -7%;
   transform-origin: 50% 57%;
@@ -49,4 +71,10 @@
 
 .shapeSecondary .shapeBg {
   background: color-mix(in srgb, var(--background-accent) 14%, var(--background-secondary));
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
 }

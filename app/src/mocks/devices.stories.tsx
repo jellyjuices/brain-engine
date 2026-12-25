@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { DEVICES_SCENES, DEVICES_WORDS } from "./devices-data.ts";
+import { DEVICES_SCENES } from "./devices-data.ts";
 import { DevicesSettings } from "./devices-settings.tsx";
+import { DEVICES_WORDS } from "./devices-words.ts";
 import { PairingFrame } from "./pairing-frame.tsx";
 
 const meta = {
