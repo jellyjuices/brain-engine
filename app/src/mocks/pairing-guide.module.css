@@ -1,0 +1,92 @@
+.steps {
+  display: grid;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.stepTitle {
+  display: flex;
+  gap: var(--space-sm);
+  font-size: var(--font-size-body-xl);
+  font-weight: 600;
+  line-height: var(--font-leading-snug);
+}
+
+.number {
+  color: var(--text-accent);
+  font-family: var(--font-number);
+  font-weight: 700;
+}
+
+.sub {
+  margin-top: var(--space-2xs);
+  font-size: var(--font-size-body-lg);
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-lg);
+}
+
+.back {
+  fill: var(--color-accent-700);
+}
+
+.body {
+  fill: var(--color-neutral-0);
+}
+
+.screen {
+  fill: var(--color-seafoam-100);
+}
+
+.tile {
+  fill: var(--color-seafoam-300);
+}
+
+.lines,
+.tool {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lines {
+  stroke: var(--color-seafoam-300);
+  stroke-width: 5;
+}
+
+.tool {
+  stroke: var(--color-seafoam-600);
+  stroke-width: 2.2;
+}
+
+.tap {
+  fill: var(--color-yellow-300);
+}
+
+.glyph {
+  color: var(--color-seafoam-900);
+}
+
+.words {
+  fill: var(--color-seafoam-900);
+  font-size: 0.5625rem;
+  font-weight: 700;
+}
+
+.letter {
+  fill: var(--color-neutral-0);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+}

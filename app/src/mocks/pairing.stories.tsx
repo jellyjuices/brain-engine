@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { PAIR_SCENES, PAIR_WORDS } from "./pairing-data.ts";
 import { PairingFlow } from "./pairing-flow.tsx";
 import { PairingFrame } from "./pairing-frame.tsx";
+import { LINK_SCENES, LINK_WORDS } from "./pairing-words.ts";
 
 const meta = {
   title: "Mocks/Pairing",
@@ -14,9 +14,9 @@ type Story = StoryObj<typeof meta>;
 export const D1PairThisDevice: Story = {
   render: () => (
     <PairingFrame
-      label={PAIR_WORDS.label}
-      note={PAIR_WORDS.tryIt}
-      scenes={PAIR_SCENES}
+      label={LINK_WORDS.label}
+      note={LINK_WORDS.tryIt}
+      scenes={LINK_SCENES}
       start="fresh"
     >
       {(scene) => <PairingFlow scene={scene} />}

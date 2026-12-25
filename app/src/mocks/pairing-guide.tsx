@@ -1,32 +1,52 @@
-import { DeviceMobileIcon, ExportIcon, PlusSquareIcon } from "@phosphor-icons/react";
+import { useState } from "react";
+import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
-import { List } from "@/components/list/list.tsx";
-import { ListRow } from "@/components/list/list-row.tsx";
-import lock from "@/screens/lock/lock.module.css";
-import { PAIR_WORDS, WORKING_CODE } from "./pairing-data.ts";
-import styles from "./pairing-mock.module.css";
-
-const PICTURES = [ExportIcon, PlusSquareIcon, DeviceMobileIcon];
+import { WORKING_CODE } from "./pairing-data.ts";
+import { GUIDE_PICTURES } from "./pairing-guide-pictures.tsx";
+import { PairingTitle } from "./pairing-title.tsx";
+import { LINK_WORDS } from "./pairing-words.ts";
+import page from "./pairing-page.module.css";
+import styles from "./pairing-guide.module.css";
 
 export function PairingGuide({ onStay }: { onStay: () => void }) {
+  const [copied, setCopied] = useState(false);
+
+  function onCopy() {
+    setCopied(true);
+    void navigator.clipboard?.writeText(WORKING_CODE).catch(() => setCopied(false));
+  }
+
   return (
-    <div className={lock.lockPanel}>
-      <div className={styles.intro}>
-        <h1 className={styles.heading}>{PAIR_WORDS.guideTitle}</h1>
-        <p className={styles.hint}>{PAIR_WORDS.guideHint}</p>
+    <div className={page.step}>
+      <PairingTitle>{LINK_WORDS.guideTitle}</PairingTitle>
+      <p>{LINK_WORDS.guideBody}</p>
+      <ol className={styles.steps}>
+        {LINK_WORDS.guide.map(({ title, sub }, i) => {
+          const Picture = GUIDE_PICTURES[i]!;
+          return (
+            <li key={title} className={styles.step}>
+              <Picture />
+              <div>
+                <p className={styles.stepTitle}>
+                  <span className={styles.number} aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  {title}
+                </p>
+                <p className={styles.sub}>{sub}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <div className={page.foot}>
+        <Button size="lg" block icon={copied ? CheckIcon : CopyIcon} onClick={onCopy}>
+          {copied ? LINK_WORDS.copiedCode : LINK_WORDS.copyCode}
+        </Button>
+        <Button variant="ghost" block onClick={onStay}>
+          {LINK_WORDS.stayInSafari}
+        </Button>
       </div>
-      <List label={PAIR_WORDS.guideTitle}>
-        {PAIR_WORDS.guide.map((title, i) => (
-          <ListRow key={title} icon={PICTURES[i]} title={title} />
-        ))}
-      </List>
-      <div className={styles.code}>
-        <p className={styles.hint}>{PAIR_WORDS.yourCode}</p>
-        <p className={styles.codeText}>{WORKING_CODE}</p>
-      </div>
-      <Button variant="outlined" block onClick={onStay}>
-        {PAIR_WORDS.stayInSafari}
-      </Button>
     </div>
   );
 }

@@ -1,0 +1,97 @@
+.field {
+  position: relative;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: var(--font-size-number-xl);
+}
+
+.input::selection {
+  background: transparent;
+  color: transparent;
+}
+
+.input:focus-visible {
+  outline: none;
+}
+
+.letters {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-sm);
+}
+
+.letter {
+  display: grid;
+  place-items: center;
+  height: 4.5rem;
+  border-radius: var(--radius-md);
+  background: var(--background-secondary);
+  box-shadow: inset 0 0 0 0.0625rem var(--border-primary);
+  font-family: var(--font-number);
+  font-size: var(--font-size-number-2xl);
+  line-height: 1;
+  transition:
+    background var(--motion-fast) var(--motion-easing),
+    box-shadow var(--motion-fast) var(--motion-easing);
+}
+
+.isFilled {
+  background: var(--background-accent);
+  box-shadow: none;
+  color: var(--text-on-accent);
+  animation: land var(--motion-slow) var(--motion-easing);
+}
+
+.field:focus-within .isNext {
+  box-shadow: inset 0 0 0 0.125rem var(--border-focus);
+}
+
+.isRefused .isFilled {
+  background: color-mix(in oklch, var(--text-danger) 14%, var(--background-primary));
+  color: var(--text-danger);
+  animation: none;
+}
+
+.isChecking .isFilled {
+  animation: wave 900ms var(--motion-easing) infinite;
+  animation-delay: calc(var(--order) * 60ms);
+}
+
+@container pairing (max-height: 30rem) and (max-width: 47.99rem) {
+  .letter {
+    height: 3.5rem;
+  }
+}
+
+@keyframes land {
+  from {
+    transform: scale(0.86);
+  }
+}
+
+@keyframes wave {
+  30% {
+    transform: translateY(calc(var(--space-xs) * -1));
+  }
+
+  60% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isChecking .isFilled {
+    animation: none;
+    opacity: 0.7;
+  }
+}
