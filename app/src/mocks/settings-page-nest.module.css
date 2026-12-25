@@ -1,0 +1,36 @@
+.page {
+  --screen-pad-x: var(--layout-gutter);
+
+  min-width: 0;
+  outline: none;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  padding-top: var(--space-sm);
+}
+
+.wide {
+  display: grid;
+  grid-template-columns: minmax(18rem, 22rem) minmax(0, 36rem);
+  gap: var(--space-3xl);
+  align-items: start;
+}
+
+.side {
+  --screen-pad-x: 0rem;
+
+  position: sticky;
+  top: 0;
+  max-height: 100dvh;
+  padding-bottom: var(--space-lg);
+  overflow-y: auto;
+}
+
+.wide > .page {
+  --screen-pad-x: 0rem;
+
+  padding-bottom: var(--space-2xl);
+}
