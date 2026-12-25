@@ -1,5 +1,6 @@
 import { copy } from "@/content/index.ts";
 import type { LockAfterId } from "@/lib/lock/lock-after.ts";
+import { DEVICES_WORDS } from "./devices-words.ts";
 
 export type SettingsView = "works" | "update" | "waiting" | "plugin" | "away" | "fresh";
 export type SortState = "on" | "off" | "notSetUp";
@@ -101,8 +102,7 @@ export const AGENT_WORDS = {
 };
 
 export const DEVICE_WORDS = {
-  devices: "Your devices",
-  devicesHint: "Each device that can open your brain.",
+  devices: DEVICES_WORDS.title,
   count: "3 devices",
   one: "1 device",
   none: "No device linked",

@@ -15,7 +15,12 @@ import {
   STORAGE_WORDS,
   type SettingsView,
 } from "./settings-page-data.ts";
-import { DevicesPage, LockPage, ThisDevicePage, UnsentPage } from "./settings-page-devices.tsx";
+import {
+  LockPage,
+  ThisDevicePage,
+  UnsentPage,
+  useSettingsDevices,
+} from "./settings-page-devices.tsx";
 import { LOOK_WORDS } from "./settings-page-look-data.ts";
 import { LookDials, LookPage } from "./settings-page-look.tsx";
 import { NestedPages, type PageTree } from "./settings-page-nest.tsx";
@@ -47,11 +52,6 @@ function groupPages(sample: SettingsSample): PageTree {
       title: copy.settings.homeServer,
       sub: SERVER_WORDS.hint,
       body: <ServerPage sample={sample} />,
-    },
-    devices: {
-      title: DEVICE_WORDS.devices,
-      sub: DEVICE_WORDS.devicesHint,
-      body: <DevicesPage sample={sample} />,
     },
     thisDevice: {
       title: copy.settings.thisDevice,
@@ -127,9 +127,10 @@ function deepPages(sample: SettingsSample): PageTree {
 
 export function SettingsPages({ view }: { view: SettingsView }) {
   const sample = useSettingsSample(view);
+  const devices = useSettingsDevices(sample);
   return (
     <NestedPages
-      pages={{ ...groupPages(sample), ...deepPages(sample) }}
+      pages={{ ...groupPages(sample), ...deepPages(sample), ...devices }}
       root="settings"
       besideRoot="homeServer"
       onLeave={() => toast(SETTINGS_WORDS.leave)}

@@ -10,30 +10,32 @@ import { lockAfter } from "@/lib/lock/lock-after.ts";
 import { CareRow } from "@/screens/settings/care-row.tsx";
 import { DeviceRow } from "@/screens/settings/device-row.tsx";
 import { LockAfterRow } from "@/screens/settings/lock-after-row.tsx";
-import { DevicesGroup } from "./devices-group.tsx";
 import { ONLINE_WORDS } from "./go-online-data.ts";
 import { DEVICE_WORDS, lockText } from "./settings-page-data.ts";
-import { OpenRow, usePageNav } from "./settings-page-nest.tsx";
+import { OpenRow, usePageNav, type PageTree } from "./settings-page-nest.tsx";
 import type { SettingsSample } from "./settings-page-state.ts";
+import { useDevicePages } from "./use-device-pages.tsx";
 
-export function DevicesPage({ sample }: { sample: SettingsSample }) {
-  const { away, fresh, host, lines } = sample;
+function NoDevicesPage() {
   const { open } = usePageNav();
-  if (!host)
-    return (
-      <EmptyState
-        title={DEVICE_WORDS.noneTitle}
-        body={DEVICE_WORDS.noneBody}
-        action={<Button onClick={() => open("linkDevice")}>{ONLINE_WORDS.title}</Button>}
-      />
-    );
-  const linked = fresh ? "one" : "all";
-  const scene = lines.length > 0 ? "waiting" : linked;
   return (
-    <section>
-      <DevicesGroup scene={away ? "offline" : scene} host={host} />
-    </section>
+    <EmptyState
+      title={DEVICE_WORDS.noneTitle}
+      body={DEVICE_WORDS.noneBody}
+      action={<Button onClick={() => open("linkDevice")}>{ONLINE_WORDS.title}</Button>}
+    />
   );
+}
+
+export function useSettingsDevices(sample: SettingsSample): PageTree {
+  const { away, fresh, host, lines, sync } = sample;
+  const linked = fresh ? "one" : "all";
+  const pages = useDevicePages({
+    scene: away ? "offline" : linked,
+    host: host ?? "",
+    unsent: { count: lines.length, send: sync },
+  });
+  return host ? pages : { devices: { ...pages.devices, body: <NoDevicesPage /> } };
 }
 
 export function ThisDevicePage({ sample }: { sample: SettingsSample }) {

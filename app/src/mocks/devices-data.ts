@@ -1,60 +1,70 @@
-export interface PairedDevice {
+import type { DeviceType } from "@/lib/notes/kinds.ts";
+import { CODE_SECONDS } from "./pairing-data.ts";
+
+export interface LinkedDevice {
   id: string;
   name: string;
-  paired: string;
+  type: DeviceType;
+  linked: string;
   seen: string;
   current?: boolean;
+  run?: "linking" | "deleting" | "notDeleted";
 }
 
-export const THIS_DEVICE: PairedDevice = {
+const THIS_DEVICE: LinkedDevice = {
   id: "phone",
   name: "iPhone",
-  paired: "Dec 12",
+  type: "phone",
+  linked: "Dec 12",
   seen: "today",
   current: true,
 };
 
-export const DEVICES: PairedDevice[] = [
-  THIS_DEVICE,
-  { id: "laptop", name: "Work laptop", paired: "Dec 14", seen: "yesterday" },
-  { id: "tablet", name: "Old kitchen tablet", paired: "Oct 3", seen: "Nov 2" },
-];
+const WORK_LAPTOP: LinkedDevice = {
+  id: "laptop",
+  name: "Work laptop",
+  type: "laptop",
+  linked: "Dec 14",
+  seen: "yesterday",
+};
 
-export const NEW_DEVICE: PairedDevice = {
-  id: "new",
+const KITCHEN_TABLET: LinkedDevice = {
+  id: "tablet",
+  name: "Old kitchen tablet",
+  type: "tablet",
+  linked: "Oct 3",
+  seen: "Nov 2",
+};
+
+export const NEW_DEVICE: Omit<LinkedDevice, "id"> = {
   name: "Desk computer",
-  paired: "today",
+  type: "desktop",
+  linked: "today",
   seen: "today",
 };
 
-export type DevicesScene = "all" | "one" | "waiting" | "ended" | "offline" | "error";
+export type DevicesScene =
+  "all" | "one" | "waiting" | "lastMinute" | "ended" | "notDeleted" | "offline" | "error";
 
 export const DEVICES_SCENES: { value: DevicesScene; label: string }[] = [
   { value: "all", label: "Three devices" },
   { value: "one", label: "Only this one" },
   { value: "waiting", label: "Adds wait" },
+  { value: "lastMinute", label: "Code ends soon" },
   { value: "ended", label: "Code ended" },
+  { value: "notDeleted", label: "Delete failed" },
   { value: "offline", label: "No network" },
   { value: "error", label: "Not loaded" },
 ];
 
-export const DEVICES_WORDS = {
-  label: "F1 · Your devices, in Settings",
-  tryIt: "Mock: Done in the Add a device sheet acts as if a new device paired.",
-  group: "Your devices",
-  what: "your devices",
-  offline: "Connect to see your devices and add one.",
-  add: "Add a device",
-  addHint: "Shows a QR and a code",
-  seen: (day: string) => `Last seen ${day}`,
-  thisDevice: "This device",
-  added: (name: string) => `Paired ${name}`,
-  facts: (device: PairedDevice) => `Paired ${device.paired}. Last seen ${device.seen}.`,
-  otherBody:
-    "Delete shuts it out at once. Its copy of your notes clears when it next opens. Adds on it that did not send are lost.",
-  thisBody:
-    "Delete shuts this device out at once and clears its copy of your notes. To use it again, pair it with a new code.",
-  waiting: (n: number) => `${n} adds on this device did not send. Delete loses them.`,
-  delete: (name: string) => `Delete ${name}`,
-  deleted: (name: string) => `Deleted ${name}`,
-};
+const CODE_STARTS: Partial<Record<DevicesScene, number>> = { lastMinute: 68, ended: 0 };
+
+export function codeStart(scene: DevicesScene): number {
+  return CODE_STARTS[scene] ?? CODE_SECONDS;
+}
+
+export function devicesIn(scene: DevicesScene): LinkedDevice[] {
+  if (scene === "one") return [THIS_DEVICE];
+  if (scene !== "notDeleted") return [THIS_DEVICE, WORK_LAPTOP, KITCHEN_TABLET];
+  return [THIS_DEVICE, { ...WORK_LAPTOP, run: "notDeleted" }, KITCHEN_TABLET];
+}
