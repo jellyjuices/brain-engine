@@ -6,7 +6,7 @@ import { KindIcon, type KindIconName } from "@/components/kind-icon/kind-icon.ts
 import styles from "./list-row.module.css";
 
 export interface ListRowStartProps {
-  icon?: PhosphorIcon;
+  icon?: PhosphorIcon | null;
   shape?: Exclude<KindIconName, "add">;
   areas?: string[];
   checked?: boolean;
@@ -17,7 +17,7 @@ export function ListRowStart({ icon, shape, areas, checked }: ListRowStartProps)
     <>
       {checked !== undefined && <Checkbox shape="square" checked={checked} />}
       {areas && shape && <AreaSwatch areas={areas} shape={`kind-${shape}`} />}
-      {icon && shape && <KindIcon name={shape} icon={icon} />}
+      {icon !== undefined && shape && <KindIcon name={shape} icon={icon ?? undefined} />}
       {icon && !shape && (
         <span className={styles.icon}>
           <Icon icon={icon} />
