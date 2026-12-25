@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { GROWTH_WORDS, LENSES, UNCHANGED_LENSES } from "./growth-data.ts";
+import { LENSES, UNCHANGED_LENSES } from "./growth-data.ts";
 import { GrowthPages } from "./growth-pages.tsx";
+import { GROWTH_WORDS } from "./growth-words.ts";
 import { MockFrame } from "./intake-track-frame.tsx";
 
 const meta = {

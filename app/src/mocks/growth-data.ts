@@ -1,3 +1,6 @@
+import type { StoredNote } from "@/lib/notes/model.ts";
+import type { Folder } from "@/screens/brain/folders.ts";
+
 export interface Later {
   date: string;
   text: string;
@@ -13,19 +16,71 @@ export interface GrowthLine {
 export interface GrowthLens {
   slug: string;
   title: string;
+  description: string;
   lines: GrowthLine[];
 }
 
-export interface Pair {
+interface Pair {
   lens: GrowthLens;
   line: GrowthLine;
   later: Later;
 }
 
+export const OTHER_COUNTS: Record<Exclude<Folder, "me">, number> = {
+  areas: 6,
+  projects: 3,
+  people: 14,
+  groups: 2,
+  places: 4,
+  things: 5,
+  topics: 8,
+  events: 3,
+  journal: 41,
+  resources: 7,
+};
+
 export const LENSES: GrowthLens[] = [
+  {
+    slug: "mindset",
+    title: "Mindset",
+    description:
+      "The thoughts that come up most, what sets them off, and the beliefs I am rewriting.",
+    lines: [
+      {
+        date: "2026-04-11",
+        text: "Asking for help means I cannot do it → Asking early saves the piece",
+        later: [
+          {
+            date: "2026-10-27",
+            text: "I asked about the kiln on the first day and I felt relieved",
+            held: false,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "people",
+    title: "People",
+    description: "The people and groups around me, and which ones give or take energy.",
+    lines: [
+      {
+        date: "2025-12-15",
+        text: "I let people down when I say no",
+        later: [
+          {
+            date: "2026-08-30",
+            text: "I said no to the extra class and I had more to give on Saturday",
+            held: false,
+          },
+        ],
+      },
+    ],
+  },
   {
     slug: "values",
     title: "Values and strengths",
+    description: "What matters most to me, what people come to me for, and which needs are low.",
     lines: [
       {
         date: "2026-11-18",
@@ -53,46 +108,38 @@ export const LENSES: GrowthLens[] = [
       },
     ],
   },
-  {
-    slug: "mindset",
-    title: "Mindset",
-    lines: [
-      {
-        date: "2026-04-11",
-        text: "Asking for help means I cannot do it → Asking early saves the piece",
-        later: [
-          {
-            date: "2026-10-27",
-            text: "I asked Priya about the kiln and nothing bad came of it",
-            held: false,
-          },
-        ],
-      },
-    ],
-  },
-  {
-    slug: "people",
-    title: "People",
-    lines: [
-      {
-        date: "2025-12-15",
-        text: "I avoid the market neighbours",
-        later: [
-          {
-            date: "2026-08-30",
-            text: "The stall beside mine is who I look for first",
-            held: false,
-          },
-        ],
-      },
-    ],
-  },
 ];
 
 export const UNCHANGED_LENSES: GrowthLens[] = LENSES.map((lens) => ({
   ...lens,
   lines: lens.lines.map((line) => ({ ...line, later: line.later.filter((l) => l.held) })),
 }));
+
+function lensNote(slug: string, title: string, description: string, body = ""): StoredNote {
+  return {
+    path: `me/${slug}.md`,
+    type: "Lens",
+    title,
+    description,
+    tags: [],
+    status: "",
+    modified: "2026-12-06",
+    meta: {},
+    body,
+    hash: slug,
+  };
+}
+
+export const GLANCE = lensNote(
+  "profile",
+  "At a glance",
+  "A short summary built from the other lens notes. The owner verifies every line.",
+  "# What we know\n\n- I teach pottery on Saturdays\n- I like slow work and a full shelf\n- I say no more often than I did last year",
+);
+
+export function noteOf(lens: GrowthLens): StoredNote {
+  return lensNote(lens.slug, lens.title, lens.description);
+}
 
 export function changedPairs(lenses: GrowthLens[]): Pair[] {
   return lenses
@@ -115,25 +162,3 @@ export function dayLabel(iso: string) {
     year: "numeric",
   }).format(new Date(`${iso}T12:00`));
 }
-
-export const GROWTH_WORDS = {
-  title: "K1 · Then and now",
-  scenario: "Scenario",
-  scenarios: [
-    { value: "pairs", label: "With changes" },
-    { value: "none", label: "No changes yet" },
-  ],
-  glance: "At a glance",
-  glanceText: "A potter who teaches on Saturdays. Likes slow work and a full shelf.",
-  view: "Then and now",
-  viewSub: "What you said before, next to what you say now.",
-  pairs: (n: number) => (n === 1 ? "1 change" : `${n} changes`),
-  noPairs: "No changes yet",
-  noPairsBody:
-    "When you look back at something you said and see it another way, both lines show here.",
-  first: "You said",
-  changed: "Later, different",
-  same: "Later, the same",
-  settled: "You looked back twice and it was the same.",
-  lenses: "Your lenses",
-};
