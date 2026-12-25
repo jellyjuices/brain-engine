@@ -12,6 +12,12 @@
   padding-top: var(--space-sm);
 }
 
+.ownHeader {
+  display: flex;
+  flex-direction: column;
+  min-height: 85dvh;
+}
+
 .wide {
   display: grid;
   grid-template-columns: minmax(18rem, 22rem) minmax(0, 36rem);

@@ -10,6 +10,7 @@ export interface ListRowProps extends ListRowStartProps, ListRowEndProps {
   title: ReactNode;
   sub?: ReactNode;
   variant?: "default" | "primary" | "danger";
+  size?: "sm" | "md";
   href?: string;
   label?: string;
   autoFocus?: boolean;
@@ -29,6 +30,7 @@ export function ListRow({
   end,
   mark,
   variant = "default",
+  size = "md",
   chevron,
   href,
   label,
@@ -42,10 +44,11 @@ export function ListRow({
   onLongPress,
 }: ListRowProps) {
   const hold = useLongPress(onLongPress).handlers;
+  const openPage = current ? "page" : undefined;
   const className = clsx(
     styles.row,
-    variant === "primary" && styles.primary,
-    variant === "danger" && styles.danger,
+    styles[size],
+    styles[variant],
     busy && styles.busy,
     current && styles.current,
   );
@@ -71,7 +74,7 @@ export function ListRow({
         className={className}
         href={href}
         aria-label={label}
-        aria-current={current ? "page" : undefined}
+        aria-current={openPage}
         hidden={hidden}
         onClick={onClick}
         {...hold}
@@ -86,7 +89,7 @@ export function ListRow({
         type="button"
         aria-label={label}
         aria-pressed={checked}
-        aria-current={current ? "page" : undefined}
+        aria-current={openPage}
         autoFocus={autoFocus}
         hidden={hidden}
         onClick={onClick}

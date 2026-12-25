@@ -1,8 +1,8 @@
 .screen {
   display: flex;
   flex-direction: column;
+  flex: 1 0 auto;
   gap: var(--space-lg);
-  min-height: calc(100dvh - 12rem);
 }
 
 .centre {
@@ -16,6 +16,10 @@
   position: sticky;
   bottom: 0;
   margin-top: auto;
-  padding-block: var(--space-md);
+  padding-block: var(--space-md) calc(var(--space-md) + env(safe-area-inset-bottom));
   background: var(--background-primary);
+}
+
+[data-keyboard] .dock {
+  padding-bottom: var(--space-md);
 }

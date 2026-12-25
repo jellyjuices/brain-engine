@@ -37,6 +37,43 @@
   font-size: var(--font-size-body-lg);
 }
 
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  max-width: 20rem;
+  margin: var(--space-xs) 0 0;
+  padding: 0 0 0 1.25rem;
+  text-align: left;
+}
+
+.step::marker {
+  color: var(--text-accent);
+  font-weight: 600;
+}
+
+.illustrated {
+  padding: var(--space-lg) var(--space-lg) var(--space-2xl);
+}
+
+.illustrated > svg {
+  margin-bottom: var(--space-md);
+}
+
+.illustrated .title,
+.illustrated .body {
+  max-width: 20rem;
+  text-wrap: balance;
+}
+
+.illustrated .action {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+}
+
 .isLoading {
   opacity: 0;
   animation: state-in var(--motion-slow) var(--motion-easing) 400ms forwards;

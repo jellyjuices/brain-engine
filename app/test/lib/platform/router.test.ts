@@ -97,6 +97,18 @@ describe("back", () => {
     expect([here(), closeUpper.mock.calls.length]).toEqual(["/find", 1]);
   });
 
+  it("a new screen goes under an open layer, so back closes the layer and then leaves", async () => {
+    start(HOME);
+    const close = vi.fn();
+    openLayer(close);
+    go("/care");
+    await vi.waitFor(() => expect(here()).toBe("/care"));
+    await pressBack();
+    expect([here(), close.mock.calls.length]).toEqual(["/care", 1]);
+    await pressBack();
+    expect(here()).toBe(HOME);
+  });
+
   it("waits for a closed layer before it moves to a new screen", async () => {
     start(HOME);
     const release = openLayer(() => undefined);

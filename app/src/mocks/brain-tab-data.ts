@@ -30,6 +30,7 @@ export const BRAIN_WORDS = {
     { value: "fresh", label: "New brain" },
     { value: "loading", label: "Loading" },
     { value: "offline", label: "Offline" },
+    { value: "offlineEmpty", label: "Offline, no notes" },
     { value: "error", label: "Error" },
   ],
   decisions: "Decisions",

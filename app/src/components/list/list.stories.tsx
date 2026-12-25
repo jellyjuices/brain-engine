@@ -11,7 +11,7 @@ const meta = {
   component: List,
   args: { variant: "outlined", children: null },
   argTypes: {
-    variant: { control: "inline-radio", options: ["outlined", "ghost", "menu", "plain"] },
+    variant: { control: "inline-radio", options: ["outlined", "ghost", "menu", "plain", "tiles"] },
   },
 } satisfies Meta<typeof List>;
 
@@ -45,6 +45,16 @@ export const Variants: Story = {
       <ListRow icon={GearIcon} title="Primary" variant="primary" onClick={fn()} />
       <ListRow icon={TrashIcon} title="Delete" variant="danger" onClick={fn()} />
       <ListRow icon={GearIcon} title="Saving" busy />
+    </List>
+  ),
+};
+
+export const SmallTiles: Story = {
+  args: { variant: "tiles" },
+  render: (args) => (
+    <List {...args}>
+      <ListRow size="sm" icon={UserIcon} title="Sample person" sub="Linked to" onClick={fn()} />
+      <ListRow size="sm" icon={GearIcon} title="Sample value" sub="Setting" onClick={fn()} />
     </List>
   ),
 };

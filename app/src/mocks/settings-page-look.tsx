@@ -23,14 +23,13 @@ import { SETTINGS_WORDS } from "./settings-page-data.ts";
 import { BrainIdentity } from "./settings-page-identity.tsx";
 import {
   dialTitle,
-  DIALS,
   LOOK_CHOICES,
   LOOK_WORDS,
   lookColour,
   lookId,
   lookName,
-  type LookDial,
 } from "./settings-page-look-data.ts";
+import { DIALS, type LookDial } from "./settings-page-look-dials.ts";
 import { OpenRow } from "./settings-page-nest.tsx";
 import type { SettingsSample } from "./settings-page-state.ts";
 import styles from "./settings-page.module.css";

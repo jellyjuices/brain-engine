@@ -123,10 +123,22 @@ describe("AudioPlayer", () => {
     expect(audio.currentTime).toBe(0);
   });
 
-  it("an entry with no recording draws nothing, also not what goes under the player", async () => {
+  it("a title names the recording above the player", async () => {
+    render(<AudioPlayer path={WALK} title={copy.voice.recording} />);
+    const heading = await screen.findByRole("heading", { name: copy.voice.recording });
+    expect(heading.compareDocumentPosition(screen.getByRole("button", PLAY))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it("an entry with no recording draws nothing, also not its title or what goes under", async () => {
     const missing = heldReply();
     serve({ [WALK]: missing.answer });
-    const { container } = render(<AudioPlayer path={WALK}>What you said</AudioPlayer>);
+    const { container } = render(
+      <AudioPlayer path={WALK} title={copy.voice.recording}>
+        What you said
+      </AudioPlayer>,
+    );
     await act(async () => missing.send(reply(404, { error: "This entry has no recording." })));
     expect(container).toBeEmptyDOMElement();
   });

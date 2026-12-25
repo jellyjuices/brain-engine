@@ -15,6 +15,7 @@ const TOASTS = "components/toast/toast.module.css";
 const bars = [
   ["tab bar", "shell/tab-bar/tab-bar.module.css", ".tabbar"],
   ["rail", "shell/rail/rail.module.css", ".rail"],
+  ["subpage", "components/add-panel/add-panel.module.css", ".page"],
 ];
 
 describe("toast layer", () => {

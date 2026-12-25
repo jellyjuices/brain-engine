@@ -9,12 +9,13 @@ export interface NestedPage {
   sub?: string;
   parent?: string;
   action?: ReactNode;
+  ownHeader?: boolean;
   body: ReactNode;
 }
 
 export type PageTree = Record<string, NestedPage>;
 
-export interface PageNav {
+interface PageNav {
   trail: string[];
   open: (page: string) => void;
   back: () => void;
@@ -55,6 +56,7 @@ function PageView({
   glow?: boolean;
   onBack?: () => void;
 }) {
+  if (page.ownHeader) return <div className={styles.ownHeader}>{page.body}</div>;
   return (
     <>
       <PageHeader
@@ -69,17 +71,10 @@ function PageView({
   );
 }
 
-export function NestedPages({ pages, root, besideRoot, onLeave }: NestedPagesProps) {
-  const wide = useShellLayout() === "wide" && besideRoot !== undefined;
-  const [picked, setPicked] = useState(root);
+function useScrollPlaces(shown: string) {
   const places = useRef<Record<string, number>>({});
   const goal = useRef<number | null>(null);
   const view = useRef<HTMLDivElement>(null);
-
-  const known = pages[picked] ? picked : root;
-  const shown = wide && known === root ? besideRoot : known;
-  const trail = trailTo(pages, root, shown);
-  const parent = trail.at(-2);
 
   useLayoutEffect(() => {
     if (goal.current === null) return;
@@ -88,20 +83,38 @@ export function NestedPages({ pages, root, besideRoot, onLeave }: NestedPagesPro
     goal.current = null;
   }, [shown]);
 
-  function move(next: string, top: number) {
-    if (next === shown) return;
+  function leaveFor(next: string, goesBack: boolean) {
     places.current[shown] = window.scrollY;
-    goal.current = top;
+    goal.current = goesBack ? (places.current[next] ?? 0) : 0;
+  }
+
+  return { view, leaveFor };
+}
+
+export function NestedPages({ pages, root, besideRoot, onLeave }: NestedPagesProps) {
+  const wide = useShellLayout() === "wide" && besideRoot !== undefined;
+  const [picked, setPicked] = useState(root);
+  const known = pages[picked] ? picked : root;
+  const shown = wide && known === root ? besideRoot : known;
+  const trail = trailTo(pages, root, shown);
+  const parent = trail.at(-2);
+
+  const { view, leaveFor } = useScrollPlaces(shown);
+
+  function move(next: string, goesBack = false) {
+    if (next === shown) return;
+    leaveFor(next, goesBack);
     setPicked(next);
   }
 
   function back() {
-    if (parent) move(parent, places.current[parent] ?? 0);
+    if (parent) move(parent, true);
   }
 
+  const topBack = wide ? undefined : onLeave;
   const goesUp = trail.length > (wide ? 2 : 1);
   return (
-    <PageNavContext value={{ trail, open: (page) => move(page, 0), back }}>
+    <PageNavContext value={{ trail, open: (page) => move(page), back }}>
       <div className={wide ? styles.wide : undefined}>
         {wide && (
           <div className={styles.side}>
@@ -109,11 +122,7 @@ export function NestedPages({ pages, root, besideRoot, onLeave }: NestedPagesPro
           </div>
         )}
         <div key={shown} ref={view} tabIndex={-1} className={styles.page}>
-          <PageView
-            page={pages[shown]!}
-            glow={!wide}
-            onBack={goesUp ? back : wide ? undefined : onLeave}
-          />
+          <PageView page={pages[shown]!} glow={!wide} onBack={goesUp ? back : topBack} />
         </div>
       </div>
     </PageNavContext>

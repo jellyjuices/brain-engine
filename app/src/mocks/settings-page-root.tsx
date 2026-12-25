@@ -17,6 +17,7 @@ import { List } from "@/components/list/list.tsx";
 import { copy } from "@/content/index.ts";
 import { lockAfter } from "@/lib/lock/lock-after.ts";
 import { homeView } from "@/lib/sync/update-view.ts";
+import { ONLINE_WORDS } from "./go-online-data.ts";
 import {
   AGENT_WORDS,
   DEVICE_WORDS,
@@ -62,7 +63,7 @@ function updateNeed({ update }: SettingsSample): Need | undefined {
 }
 
 function needsOf(sample: SettingsSample): Need[] {
-  const { away, fresh, agent, lines, view } = sample;
+  const { away, host, agent, lines, view } = sample;
   const needs: (Need | false | undefined)[] = [
     away && {
       page: "homeServer",
@@ -89,10 +90,10 @@ function needsOf(sample: SettingsSample): Need[] {
       title: AGENT_WORDS.linkFirst,
       sub: AGENT_WORDS.linkFirstHint,
     },
-    fresh && {
-      page: "homeServer",
+    !host && {
+      page: "linkDevice",
       icon: LinkIcon,
-      title: SERVER_WORDS.link,
+      title: ONLINE_WORDS.title,
       sub: SERVER_WORDS.linkHint,
     },
   ];
@@ -102,6 +103,11 @@ function needsOf(sample: SettingsSample): Need[] {
 function serverLine({ away, fresh }: SettingsSample): string {
   if (away) return SERVER_WORDS.lastReached;
   return `${copy.settings.version(__APP_VERSION__)} · ${storageTotal(fresh)}`;
+}
+
+function deviceCount({ fresh, host }: SettingsSample): string {
+  if (!host) return DEVICE_WORDS.none;
+  return fresh ? DEVICE_WORDS.one : DEVICE_WORDS.count;
 }
 
 export function SettingsRoot({ sample }: { sample: SettingsSample }) {
@@ -133,7 +139,7 @@ export function SettingsRoot({ sample }: { sample: SettingsSample }) {
           page="devices"
           icon={DevicesIcon}
           title={DEVICE_WORDS.devices}
-          sub={fresh ? DEVICE_WORDS.none : DEVICE_WORDS.count}
+          sub={deviceCount(sample)}
         />
         <OpenRow
           page="thisDevice"

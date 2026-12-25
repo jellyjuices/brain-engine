@@ -14,6 +14,14 @@
   outline: none;
 }
 
+.low {
+  bottom: calc(env(safe-area-inset-bottom) + var(--space-lg));
+}
+
+body:has([data-mode]:not([data-mode="closed"])) .low {
+  bottom: calc(var(--layout-tabbar) + env(safe-area-inset-bottom) + var(--space-lg));
+}
+
 .viewport:has(.error) {
   z-index: 40;
 }

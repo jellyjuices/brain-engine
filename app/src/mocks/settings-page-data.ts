@@ -27,7 +27,6 @@ export const SETTINGS_WORDS = {
     { value: "fresh", label: "New brain" },
   ],
   leave: "Goes back to the page before Settings",
-  opensMock: (title: string, label: string) => `Opens ${title}, mock ${label}`,
   opensQuiz: "Opens the quiz from the first setup",
   needsYou: "Needs you",
   notSetUp: "Not set up",
@@ -53,9 +52,7 @@ export const SERVER_WORDS = {
   restarting: "Restarting Brain",
   restartAsk: "Restart Brain on your home server?",
   restarted: "Brain restarted on your home server",
-  link: "Link a device",
   linkHint: "Use Brain away from your home server.",
-  brainOnline: "Your brain is online",
 };
 
 export const STORAGE_WORDS = {
@@ -107,6 +104,7 @@ export const DEVICE_WORDS = {
   devices: "Your devices",
   devicesHint: "Each device that can open your brain.",
   count: "3 devices",
+  one: "1 device",
   none: "No device linked",
   noneTitle: "No device is linked",
   noneBody: "Link a device to read your notes and add when you are away from your home server.",
@@ -139,7 +137,7 @@ export const SORT_WORDS = {
   linkFirst: "Link an agent in Home server to use this step",
 };
 
-export const SORT_STEPS: SortStep[] = [
+const SORT_STEPS: SortStep[] = [
   { title: "Rules", sub: "Reads the names, tags and dates you type", state: "on" },
   { title: "Word matching", sub: "Finds a subject with almost the same words", state: "on" },
   { title: "Meaning matching", sub: "Finds a subject that means the same thing", state: "on" },

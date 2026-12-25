@@ -2,6 +2,7 @@ import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
+import { ONLINE_WORDS } from "./go-online-data.ts";
 import { PluginsGroup } from "./plugins-rows.tsx";
 import { AgentPage, AgentTokenPage } from "./settings-page-agent.tsx";
 import {
@@ -19,7 +20,7 @@ import { LOOK_WORDS } from "./settings-page-look-data.ts";
 import { LookDials, LookPage } from "./settings-page-look.tsx";
 import { NestedPages, type PageTree } from "./settings-page-nest.tsx";
 import { SettingsRoot } from "./settings-page-root.tsx";
-import { ServerPage } from "./settings-page-server.tsx";
+import { LinkDevicePage, ServerPage } from "./settings-page-server.tsx";
 import { useSettingsSample, type SettingsSample } from "./settings-page-state.ts";
 import { StoragePage } from "./settings-page-storage.tsx";
 
@@ -73,6 +74,12 @@ function groupPages(sample: SettingsSample): PageTree {
 
 function deepPages(sample: SettingsSample): PageTree {
   return {
+    linkDevice: {
+      parent: "homeServer",
+      title: ONLINE_WORDS.title,
+      ownHeader: true,
+      body: <LinkDevicePage sample={sample} />,
+    },
     storage: {
       parent: "homeServer",
       title: STORAGE_WORDS.title,

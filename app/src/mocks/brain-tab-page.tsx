@@ -1,8 +1,7 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { PlusIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
-import { NotesEmptyState } from "@/components/empty-state/notes-empty-state.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { oneFieldSheet } from "@/components/one-field-sheet/one-field-sheet.tsx";
@@ -12,10 +11,8 @@ import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
 import type { KindLook } from "@/lib/notes/kinds.ts";
 import { longDate, todayIso } from "@/lib/notes/model.ts";
-import type { NotesState } from "@/lib/sync/notes-state.ts";
 import { OpenCountChip } from "@/screens/brain/open-count-chip.tsx";
 import {
-  BRAIN_SAMPLES,
   BRAIN_WORDS,
   brainLook,
   brainTitle,
@@ -116,7 +113,7 @@ function WinsPage({
   );
 }
 
-function BrainPages({ start }: { start: BrainSample }) {
+export function BrainPages({ start, notice }: { start: BrainSample; notice?: ReactNode }) {
   const [sample, setSample] = useState(start);
   const [view, setView] = useState<BrainView | null>(null);
 
@@ -130,7 +127,7 @@ function BrainPages({ start }: { start: BrainSample }) {
 
   switch (view) {
     case null:
-      return <BrainHome sample={sample} onOpen={setView} />;
+      return <BrainHome sample={sample} notice={notice} onOpen={setView} />;
     case "wins":
       return <WinsPage wins={sample.wins} onAdd={addWin} onBack={goHome} />;
     case "archive":
@@ -143,18 +140,4 @@ function BrainPages({ start }: { start: BrainSample }) {
     default:
       return <FolderPage folder={view} sample={sample} onBack={goHome} />;
   }
-}
-
-export function BrainTab({ view }: { view: string }) {
-  const sample = BRAIN_SAMPLES[view];
-  if (sample) return <BrainPages start={sample} />;
-  return (
-    <>
-      <PageHeader title={copy.nav.brain} />
-      <NotesEmptyState
-        state={view as NotesState}
-        onRetry={() => toast(copy.states.loading(copy.states.yourNotes))}
-      />
-    </>
-  );
 }

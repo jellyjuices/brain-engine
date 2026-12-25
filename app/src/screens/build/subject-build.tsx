@@ -9,6 +9,7 @@ import { back, go } from "@/lib/platform/router.ts";
 import { BuildKnow } from "./build-know.tsx";
 import { BuildName } from "./build-name.tsx";
 import { BuildNotes } from "./build-notes.tsx";
+import { BuildWaiting } from "./build-waiting.tsx";
 import { copy } from "@/content/index.ts";
 
 const COUNT = 3;
@@ -24,7 +25,7 @@ export function SubjectBuild({ kind }: { kind: BuildKind }) {
   const [linked, setLinked] = useState<Set<string>>(new Set());
   const [saved, setSaved] = useState(false);
   const { busy, run } = useGuarded();
-  if (!notes) return null;
+  if (!notes) return <BuildWaiting title={TITLE[kind]} />;
   const built = notes.find((n) => n.path === path);
   const title = built?.title ?? name.trim();
   const chosen = notes.filter((n) => subjects.has(n.path));
@@ -85,7 +86,7 @@ export function SubjectBuild({ kind }: { kind: BuildKind }) {
         <BuildName kind={kind} name={name} day={day} onName={setName} onDay={setDay} />
       </WizardStep>
     );
-  if (!built) return null;
+  if (!built) return <BuildWaiting title={TITLE[kind]} />;
   if (step === 1)
     return (
       <WizardStep

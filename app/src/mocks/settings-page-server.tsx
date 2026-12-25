@@ -8,7 +8,8 @@ import { confirmSheet } from "@/components/sheet/confirm-sheet.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
 import { HomeServer } from "@/screens/settings/home-server.tsx";
-import { BRAIN, workersHost } from "./pairing-data.ts";
+import { ONLINE_WORDS } from "./go-online-data.ts";
+import { GoOnlineWizard } from "./go-online-wizard.tsx";
 import {
   AGENT_WORDS,
   SERVER_WORDS,
@@ -16,15 +17,11 @@ import {
   storageTotal,
   STORAGE_WORDS,
 } from "./settings-page-data.ts";
-import { OpenRow } from "./settings-page-nest.tsx";
+import { OpenRow, usePageNav } from "./settings-page-nest.tsx";
 import type { SettingsSample } from "./settings-page-state.ts";
 import styles from "./settings-page.module.css";
 
 const ANSWER_MS = 1500;
-
-export function openLinkDevice() {
-  toast(SETTINGS_WORDS.opensMock(SERVER_WORDS.link, "G1"));
-}
 
 function AwayServer() {
   const [checking, setChecking] = useState(false);
@@ -82,9 +79,25 @@ function RestartRow() {
   );
 }
 
+export function LinkDevicePage({ sample }: { sample: SettingsSample }) {
+  const { back } = usePageNav();
+
+  function leave() {
+    toast(ONLINE_WORDS.later);
+    back();
+  }
+
+  function finish(host: string) {
+    sample.setHost(host);
+    toast(ONLINE_WORDS.online(sample.name));
+    back();
+  }
+
+  return <GoOnlineWizard scene="settings" onLeave={leave} onFinish={finish} />;
+}
+
 export function ServerPage({ sample }: { sample: SettingsSample }) {
   if (sample.away) return <AwayServer />;
-  const online = `${SERVER_WORDS.brainOnline} · ${workersHost(BRAIN.account)}`;
   return (
     <>
       <List>
@@ -97,13 +110,16 @@ export function ServerPage({ sample }: { sample: SettingsSample }) {
           title={AGENT_WORDS.title}
           sub={sample.agent?.name ?? SETTINGS_WORDS.notSetUp}
         />
-        <ListRow
-          icon={LinkIcon}
-          title={SERVER_WORDS.link}
-          sub={sample.fresh ? SETTINGS_WORDS.notSetUp : online}
-          chevron
-          onClick={openLinkDevice}
-        />
+        {sample.host ? (
+          <ListRow icon={LinkIcon} title={ONLINE_WORDS.publish.done} sub={sample.host} />
+        ) : (
+          <OpenRow
+            page="linkDevice"
+            icon={LinkIcon}
+            title={ONLINE_WORDS.title}
+            sub={ONLINE_WORDS.notSetUp}
+          />
+        )}
         <OpenRow
           page="storage"
           icon={ChartPieIcon}

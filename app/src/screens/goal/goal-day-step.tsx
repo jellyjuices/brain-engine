@@ -17,7 +17,7 @@ interface GoalDayStepProps {
   min: string;
   buttonLabel: (day: string) => string;
   onPick: (day: string) => void;
-  onBack: () => void;
+  onBack?: () => void;
 }
 
 export function GoalDayStep({ title, start, min, buttonLabel, onPick, onBack }: GoalDayStepProps) {

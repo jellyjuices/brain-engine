@@ -25,7 +25,7 @@ afterEach(() => {
 describe("ShellFrame", () => {
   it.each(PLACES)("a tap on $label goes to $path and marks it current", async ({ label, path }) => {
     const user = userEvent.setup({ delay: null });
-    renderShell("phone", "/settings");
+    renderShell("wide", "/settings");
     await user.click(within(mainNav()).getByRole("link", { name: label }));
     expect([
       location.pathname,
@@ -41,7 +41,7 @@ describe("ShellFrame", () => {
   });
 
   it("marks no place on an old screen that has none", () => {
-    renderShell("phone", "/journal");
+    renderShell("wide", "/journal");
     expect(within(mainNav()).queryByRole("link", { current: "page" })).toBeNull();
   });
 
@@ -62,14 +62,25 @@ describe("ShellFrame", () => {
   });
 });
 
-describe("ShellFrame bottom nav on edit and create screens", () => {
-  it.each(["/add", "/note/people/sample-person.md?edit=1"])("hides the tab bar at %s", (path) => {
+describe("ShellFrame bottom nav on a small screen", () => {
+  it.each([
+    "/add",
+    "/settings",
+    "/goal/goals/sample-goal.md",
+    "/goals/stopped",
+    "/brain/people",
+    "/brain/archive",
+    "/note/people/sample-person.md",
+  ])("hides the tab bar on the subpage %s", (path) => {
     renderShell("phone", path);
     expect(screen.queryByRole("navigation", { name: copy.nav.main })).toBeNull();
   });
 
-  it.each(["/todos", "/note/people/sample-person.md"])("shows the tab bar at %s", (path) => {
-    renderShell("phone", path);
-    expect(mainNav()).toBeTruthy();
-  });
+  it.each(["/todos", "/goals", "/find", "/brain", "/brain/no-such-folder"])(
+    "shows the tab bar at %s",
+    (path) => {
+      renderShell("phone", path);
+      expect(mainNav()).toBeTruthy();
+    },
+  );
 });
