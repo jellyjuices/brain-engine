@@ -41,7 +41,14 @@
   gap: var(--space-sm);
 }
 
-.tiles > .item {
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-sm);
+}
+
+.tiles > .item,
+.gallery > .item {
   display: grid;
   overflow: hidden;
   border: 0.0625rem solid var(--border-primary);
@@ -51,6 +58,13 @@
 
 .tiles > :last-child:nth-child(odd) {
   grid-column: 1 / -1;
+}
+
+@media (width >= 48rem) {
+  .gallery {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-md);
+  }
 }
 
 .divider {

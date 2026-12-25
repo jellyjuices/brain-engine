@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
 import { ListRow } from "@/components/list/list-row.tsx";
 import type { KindName } from "@/lib/notes/kinds.ts";
+import { SkeletonBar } from "./skeleton-bar.tsx";
 import styles from "./skeleton-list.module.css";
 
 export interface SkeletonRowProps {
@@ -9,18 +9,15 @@ export interface SkeletonRowProps {
   subWidth: string;
 }
 
-function bar(width: string): ReactNode {
-  return (
-    <span className={styles.words}>
-      <span className={styles.bar} style={{ inlineSize: width }} />
-    </span>
-  );
-}
-
 export function SkeletonRow({ shape, titleWidth, subWidth }: SkeletonRowProps) {
   return (
     <div className={styles.row}>
-      <ListRow shape={shape} icon={null} title={bar(titleWidth)} sub={bar(subWidth)} />
+      <ListRow
+        shape={shape}
+        icon={null}
+        title={<SkeletonBar width={titleWidth} />}
+        sub={<SkeletonBar width={subWidth} />}
+      />
     </div>
   );
 }
