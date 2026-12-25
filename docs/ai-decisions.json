@@ -2365,6 +2365,28 @@
       "rank": "high",
       "told_owner": true,
       "links": ["app/vite.config.ts", "app/test/setup-shared.ts"]
+    },
+    {
+      "id": 201,
+      "date": "2026-12-25",
+      "by": "Owner, written down by Claude (lead)",
+      "area": "looks",
+      "decision": "The owner approved N1 (Save comes down to the box on a wide screen) and denied N2 and E3. E1 is for people, subjects, journals and goals, and E2 is for to-dos and notes.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/polish.md", "docs/roadmap/screens.md"]
+    },
+    {
+      "id": 202,
+      "date": "2026-12-25",
+      "by": "Owner, written down by Claude (lead)",
+      "area": "polish",
+      "decision": "The owner said a page that is not a top-level page never shows the bottom nav.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/add.md", ".claude/rules/web-ui.md"]
     }
   ]
 }

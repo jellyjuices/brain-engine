@@ -108,6 +108,10 @@ The code is the source of truth for every value. This file names where values li
 - Find answers only a question: text that ends in "?" or starts with a question word. A plain search gets no answer offer. Ask stays one tap away in the header, and that button is disabled when the helper is off.
 - When the helper goes off, a helper-only screen goes back with a toast. Never show a dead screen the owner cannot reach.
 - A view of lines from other notes (Timeline) is only a view. A tap on a line gives Edit and Delete, as the note options sheet does. Its header has a plus to add, which goes to Today and the subject.
+- Only the top-level pages (To-dos, Goals, Find, Brain) have the bottom nav. A subpage has a back arrow and no bottom nav.
+- A picker for a date, a mention, a tag, a priority or a subject is always the shared sheet or step. Never draw a new one, also not in a mock.
+- When an action fails, say what happened, what is safe, and give a button for what to do next. "Try again" alone is not enough.
+- A tag that shows with `HashIcon` has no `#` in its words.
 - A page that writes one thing (a new resource) has Done at the top right of its header, not at the bottom. The bottom nav is hidden there. The title field is one display size under the header title.
 - Ask is a chat. The empty screen shows the text box in the middle. After the first question it moves to the bottom, and each question shows above its answer.
 - An icon shape in a row uses the default entity background (`KindIcon`, accent soft). No white icon squares beside entity rows.
