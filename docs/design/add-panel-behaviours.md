@@ -19,7 +19,8 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 ## Where the panel lives
 
 - Top-level page on a small screen (To-dos, Goals, Find, Brain): in the middle of the tab bar. `shell/tab-bar/tab-bar.tsx`
-- Subpage on a small screen: there is no tab bar. The panel waits, hidden, at the bottom of the app (`layout="page"`). Nothing shows and nothing takes focus until `requestAdd()` opens it. The blob, the tool bar and the Save button then sit where they sit over the tab bar. `shell/shell-frame/shell-frame.tsx`
+- Subpage on a small screen: there is no tab bar. The panel waits, hidden, at the bottom of the app (`layout="page"`). Nothing shows and nothing takes focus until `requestAdd()` opens it. The blob, the tool bar and the Save button then sit where they sit over the tab bar. `shell/tab-bar/tab-bar.tsx`
+- Both are the same panel at one place in the tree (`<TabBar shown>`), so a page change never closes an open box or loses its words or its recording. A page that opens under an open panel or sheet goes under its back step: back closes the panel first, then leaves the page. `lib/platform/back-stack.ts`
 - Wide screen: at the top of the rail, on every page (`layout="rail"`). `shell/rail/rail.tsx`
 - Which page has the tab bar: `showsTabBar()` in `shell/tab-bar/tab-bar-screens.ts`. `/goals/stopped`, a Brain folder and the archive are subpages.
 - A subject page has a plus in its header, "Add to <name>". It opens the kinds with the subject already set (`requestAdd({ about, into, kinds: true })`) and puts the focus on To-do. To-do and Journal link to the subject. Note opens at once, with no "which subject?" sheet. `screens/note/note-actions.tsx`
@@ -54,7 +55,7 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 
 ## Toasts
 
-- On a small screen a toast shows above the tab bar. On a subpage with nothing at the bottom it sits low, just above the safe area (`low`). On a subpage with a bar or buttons at the bottom (journal, Ask, the builders, the check screen, note edit) it keeps the height it has over the tab bar. `hasBottomBar()` in `shell/tab-bar/tab-bar-screens.ts`
+- On a small screen a toast shows above the tab bar. On a subpage with nothing at the bottom it sits low, just above the safe area (`low`). On a subpage with a bar or buttons at the bottom (journal, Ask, the builders, the check screen, intake, a new resource, note edit), or while the Add panel is open, it keeps the height it has over the tab bar. `hasBottomBar()` in `shell/tab-bar/tab-bar-screens.ts`
 - Toasts draw under the tab bar, the rail and the panel of a subpage. With the Add panel open or editing, its scrim, blob and tool bar cover the toast. On a plain screen a toast still shows above the screen. `toast/toast.module.css`
 - An error toast (`tone: "error"`) draws above the tab bar and the open Add panel, so a failed save is always seen. `toast/toast.module.css`
 - A normal toast showing next to an error toast is lifted with it.
@@ -85,6 +86,7 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 - Cmd+B and Cmd+I (Ctrl off a Mac) bold and italicize. Cmd+Z undoes and Cmd+Shift+Z redoes, in steps the box keeps itself, so a redraw of the marks never breaks undo. `live-input/use-live-text.ts`, `lib/notes/undo-steps.ts`
 - The Escape key listener is `useEscape` in `hooks/use-escape.ts`; the note page uses it too.
 - Closing blurs the text box, then waits for `add-deflate` to end. `add-panel/add-panel.tsx`
+- When `requestAdd()` opened the panel, the focus then goes back to what had it, such as the plus in the page header. `hooks/use-return-focus.ts`
 - Tap on button: closed opens kinds, open closes, editing saves (empty text closes). `add-panel/add-panel.tsx`
 - Saving disables the button (`aria-busy`). `add-panel/add-panel.tsx`
 - "Other" kind closes and goes to `/add`. `add-panel/use-add-panel.ts`

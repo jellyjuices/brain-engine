@@ -26,7 +26,14 @@ const TAB_BAR_RULES: Record<ScreenName, TabBarRule> = {
   ask: "hide",
 };
 
-const PINNED_BOTTOM: ReadonlySet<ScreenName> = new Set(["journal", "ask", "build", "check"]);
+const PINNED_BOTTOM: ReadonlySet<ScreenName> = new Set([
+  "journal",
+  "ask",
+  "build",
+  "check",
+  "intake",
+  "resource",
+]);
 
 function isInnerPage({ name, rest }: Route): boolean {
   if (name === "goals") return rest === "stopped";

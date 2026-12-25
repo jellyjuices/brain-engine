@@ -36,6 +36,14 @@ describe("Build screen", () => {
     await waitFor(() => expect(location.pathname).toBe("/add"));
   });
 
+  it("shows a way back while the notes load", async () => {
+    history.pushState({}, "", "/build/person");
+    render(<BuildScreen />);
+    expect(screen.getByRole("status")).toHaveTextContent(copy.states.yourNotes);
+    expect(screen.getByRole("button", { name: copy.common.back })).toBeVisible();
+    await screen.findByRole("heading", { level: 2 });
+  });
+
   it("a new person starts at step 1 of 3 and cannot add without a name", async () => {
     const user = userEvent.setup({ delay: null });
     await open("person");

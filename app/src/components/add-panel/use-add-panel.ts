@@ -7,6 +7,7 @@ import { useAddPanelDraft } from "./use-add-panel-draft.ts";
 import { isRecording, type VoiceState } from "./use-voice.ts";
 import { useBackLayer } from "@/hooks/use-back-layer.ts";
 import { useEscape } from "@/hooks/use-escape.ts";
+import { useReturnFocus } from "@/hooks/use-return-focus.ts";
 import { keepCaretInView } from "@/lib/platform/caret.ts";
 import { pickSubject, saveJournal, saveNote } from "@/flows/create-flow.ts";
 import { addTodo } from "@/flows/add-flow.ts";
@@ -43,6 +44,7 @@ export function useAddPanel() {
   const reader = useRef<(() => EditorSaved) | null>(null);
   const [voiceStep, setVoiceStep] = useState<VoiceState>("rest");
   const finishVoice = useRef<() => void>(() => {});
+  const { rememberOpener, returnFocus } = useReturnFocus();
   const editing = mode === "todo" || mode === "journal" || mode === "note";
   const releaseBack = useBackLayer(mode !== "closed" && !closing, () => close());
   const hold = useHoldToPick(
@@ -59,8 +61,10 @@ export function useAddPanel() {
   }, [editing, restored]);
 
   useAddRequests(async (request) => {
+    const opener = document.activeElement;
     const subject = request.about ? await getNote(request.about) : undefined;
     if (request.about && !subject) return;
+    rememberOpener(opener);
     setTarget(request);
     setAbout(subject ?? null);
     setClosing(false);
@@ -122,6 +126,7 @@ export function useAddPanel() {
     setAbout(null);
     draft.closed();
     setMode("closed");
+    returnFocus();
   }
 
   async function note() {

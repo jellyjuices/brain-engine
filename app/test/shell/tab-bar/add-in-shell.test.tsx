@@ -2,22 +2,16 @@ import "fake-indexeddb/auto";
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import styles from "@/components/add-panel/add-panel.module.css";
 import { unlockTestVault } from "../../helpers.ts";
 import { HOLD_MS } from "@/components/add-panel/use-hold-to-pick.ts";
 import { HOME } from "@/lib/platform/router.ts";
 import { copy } from "@/content/index.ts";
-import { renderShell, resetShell, stubUnsorted } from "../shell-setup.tsx";
+import { finishClosing, renderShell, resetShell, stubUnsorted } from "../shell-setup.tsx";
 
 const PRESS = { pointerId: 1, isPrimary: true, button: 0, pointerType: "touch" };
 
 function addButton() {
   return screen.getByRole("button", { name: copy.nav.add });
-}
-
-function finishClosing() {
-  const blob = document.querySelector(`.${styles.addSurface}`)!;
-  fireEvent.animationEnd(blob, { animationName: styles["add-deflate"] });
 }
 
 async function holdAdd() {

@@ -1,13 +1,19 @@
 import "fake-indexeddb/auto";
-import { act, cleanup, screen } from "@testing-library/react";
+import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { requestAdd } from "@/components/add-panel/add-request.ts";
 import { copy } from "@/content/index.ts";
+import { go } from "@/lib/platform/router.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { ScreenHost } from "@/shell/screen-host.tsx";
 import { fixture, unlockTestVault } from "../helpers.ts";
-import { renderShell, resetShell, stubUnsorted } from "./shell-setup.tsx";
+import { typeInto } from "../live-box.ts";
+import { finishClosing, renderShell, resetShell, stubUnsorted } from "./shell-setup.tsx";
+
+function mainNav() {
+  return screen.queryByRole("navigation", { name: copy.nav.main });
+}
 
 beforeAll(unlockTestVault);
 
@@ -40,6 +46,37 @@ describe("a subpage on a small screen", () => {
       "data-placeholder",
       copy.add.noteAbout("Alex"),
     );
+  });
+
+  it("closing the panel gives the focus back to the plus that opened it", async () => {
+    const user = userEvent.setup({ delay: null });
+    renderShell("phone", "/note/people/alex.md", <ScreenHost />);
+    const plus = await screen.findByRole("button", { name: copy.notes.addTo("Alex") });
+    await user.click(plus);
+    await screen.findByRole("menu", { name: copy.add.newTitle });
+    await user.keyboard("{Escape}");
+    finishClosing();
+    expect(plus).toHaveFocus();
+  });
+
+  it("an open box keeps its words when the page changes, and closing it stays on that page", async () => {
+    const user = userEvent.setup({ delay: null });
+    renderShell("phone");
+    await user.click(screen.getByRole("button", { name: copy.nav.add }));
+    await user.click(screen.getByRole("menuitem", { name: copy.add.todo }));
+    const box = screen.getByRole("textbox", { name: copy.add.todo });
+    typeInto(box, "Call the vet");
+
+    act(() => go("/care"));
+    await waitFor(() => expect(mainNav()).toBeNull());
+    expect(screen.getByRole("textbox", { name: copy.add.todo })).toBe(box);
+    expect([box.textContent, location.pathname]).toEqual(["Call the vet", "/care"]);
+
+    const popped = new Promise((resolve) => addEventListener("popstate", resolve, { once: true }));
+    await user.keyboard("{Escape}");
+    await act(() => popped);
+    finishClosing();
+    expect([screen.queryByRole("textbox"), location.pathname]).toEqual([null, "/care"]);
   });
 
   it("Back in Settings goes to To-dos", async () => {
