@@ -50,6 +50,19 @@ export const Running: Story = {};
 
 export const Grows: Story = { render: () => <StepByStep /> };
 
+export const InARow: Story = {
+  args: {
+    label: "Setup",
+    direction: "row",
+    steps: [
+      { title: "Your brain", state: "done" },
+      { title: "Linked agent", state: "later" },
+      { title: "First intake", state: "current" },
+      { title: "Devices", state: "waiting" },
+    ],
+  },
+};
+
 export const Failed: Story = {
   args: {
     steps: [

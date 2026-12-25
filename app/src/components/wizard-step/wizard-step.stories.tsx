@@ -157,3 +157,6 @@ type Story = StoryObj<typeof meta>;
 export const NameStep: Story = { render: () => <Builder /> };
 export const HowYouKnowStep: Story = { render: () => <Builder start={1} /> };
 export const AddNotesStep: Story = { render: () => <Builder start={2} /> };
+export const Nested: Story = {
+  args: { nested: true, skipLabel: "Skip", onSkip: fn(), onClose: fn() },
+};

@@ -10,6 +10,8 @@ const cases = [
   { state: "busy", word: copy.states.stepBusy, current: "step" },
   { state: "done", word: copy.common.done, current: null },
   { state: "failed", word: copy.states.stepFailed, current: "step" },
+  { state: "current", word: copy.states.stepCurrent, current: "step" },
+  { state: "later", word: copy.states.stepLater, current: null },
 ] as const;
 
 describe("Stepper", () => {

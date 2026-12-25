@@ -1,4 +1,4 @@
-import styles from "./pairing-drawing.module.css";
+import styles from "./brain-character.module.css";
 
 export type Mood = "hope" | "sad" | "happy";
 
@@ -21,7 +21,7 @@ const MOUTHS: Record<Mood, string> = {
   happy: "M-9 21 Q0 33 9 21 Z",
 };
 
-export function PairingBrain({ mood }: { mood: Mood }) {
+export function BrainCharacter({ mood }: { mood: Mood }) {
   return (
     <g transform="translate(0 4)">
       <path className={styles.brain} d={OUTLINE} />

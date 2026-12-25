@@ -1,4 +1,4 @@
-import type { Mood } from "./pairing-brain.tsx";
+import type { Mood } from "@/components/illustration/brain-character.tsx";
 import type { Pose } from "./pairing-drawing.tsx";
 import type { PairingPageProps } from "./pairing-page.tsx";
 import type { LinkScene } from "./pairing-words.ts";

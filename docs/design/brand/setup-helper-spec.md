@@ -59,7 +59,7 @@ The tick box "Make a new folder called “brain” in it" stays on by default. W
 
 ## Reach it from outside: not in the helper
 
-The helper never asks about Cloudflare, a domain or the MCP door. Nobody puts an empty brain online. After the helper, the owner does the first intake in the app on this computer. Then "Use it on your phone" in the app puts the brain online and pairs devices. Spec: [no-domain-spec.md](../no-domain-spec.md), parts 2 and 3. The MCP door is part of that step. The local model question leaves the helper too. A local model stays possible as a job ([local-models.md](../local-models.md)), set up by hand.
+The helper never asks about Cloudflare, a domain or the MCP door. Nobody puts an empty brain online. After the helper, the owner does the first intake in the app on this computer. Then "Link a device" in the app puts the brain online and links devices. Spec: [no-domain-spec.md](../no-domain-spec.md), parts 2 and 3. The MCP door is part of that step. The local model question leaves the helper too. A local model stays possible as a job ([local-models.md](../local-models.md)), set up by hand.
 
 ## Look and motion (L10a)
 

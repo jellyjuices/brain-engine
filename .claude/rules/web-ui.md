@@ -23,7 +23,9 @@ If a screen part is needed in a second place, move it to `components/` first. Re
 Idea: part. Parts live in `components/<part>/` unless a path is given.
 
 - Button: `Button`. Icon-only button: `IconButton`, always with `label`. A link that looks like a button (`tel:`, `sms:`): `Button href`. A button that starts a run: `busy` with `busyLabel` hides its word, shows only the spinner and keeps the width. A button that opens another company's sign-in: `Button brand` (`cloudflare`). The brand colour lives only in `button.module.css`.
-- Steps that run or that the owner goes through, top to bottom, with a line that grows as each one finishes: `Stepper`. Give each step a title, a state (`waiting`, `busy`, `done`, `failed`) and an optional `detail`. Never a stack of cards.
+- Steps that run or that the owner goes through, top to bottom, with a line that grows as each one finishes: `Stepper`. Give each step a title, a state (`waiting`, `busy`, `done`, `failed`, `current` for where the owner is, `later` for a skipped step) and an optional `detail`. The parts of a longer flow, side by side: `Stepper direction="row"`. Never a stack of cards.
+- One step of a wizard: `WizardStep`. Inside a page that already shows the title and the progress: `WizardStep nested`.
+- The home server, the brain, its agent and its devices in one drawing: `HomeScene` in `components/illustration/`. A lamp inside the house is an agent on this computer, a lamp outside is an agent online.
 - Icon: `Icon`.
 - Kind of thing (to-do, journal, person, place): `KindIcon` or `ListRow shape`. Get the shape and icon from `typeLook()`, `folderLook()` or `kindLook()` in `lib/notes/kinds.ts` and spread it into the part. Add a new kind there, and give it a shape in `kindShapes` in `app/tokens/shape-roles.ts`. One shape per kind. Two kinds never share a shape. The `add` shape is only for the add button.
 - Add button and its quick add: `AddPanel` in `TabBar` (hidden on a subpage) and in `Rail` on a wide screen. Open it from a page with `requestAdd()`.

@@ -12,6 +12,8 @@ export const states = {
   stepBusy: "In progress",
   stepWaiting: "Not started",
   stepFailed: "Stopped",
+  stepCurrent: "You are here",
+  stepLater: "Not done yet",
 };
 
 export function stateTitle(

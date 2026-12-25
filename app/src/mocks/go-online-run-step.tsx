@@ -5,8 +5,8 @@ import type { MockRun } from "./go-online-run.ts";
 
 export type WizardShared = Pick<
   WizardStepProps,
-  "title" | "step" | "count" | "stepLabel" | "backLabel"
-> & { onClose: () => void };
+  "title" | "step" | "count" | "stepLabel" | "backLabel" | "nested"
+> & { onClose: () => void; onLeave: () => void };
 
 export interface RunWords {
   question: string;
@@ -50,7 +50,7 @@ export function GoOnlineRunStep({
       onNext={run.finished ? onDone : run.start}
       onBack={run.started ? undefined : onBack}
       skipLabel={ONLINE_WORDS.finishLater}
-      onSkip={run.failed ? shared.onClose : undefined}
+      onSkip={run.failed ? shared.onLeave : undefined}
     >
       <GoOnlineRunList label={words.question} items={items} run={run} />
     </WizardStep>

@@ -26,7 +26,8 @@ export interface RunItem {
 const NOTHING_ONLINE = "Your notes are safe on your home server. Nothing is online yet.";
 const APP_ONLINE =
   "Your notes are safe on your home server. No device is linked yet, so nobody can open them.";
-const LATER = "To do it later, open Settings, Link a device.";
+const DEVICE_PLACE = "Settings, Home server, Link a device";
+const LATER = `To do it later, open ${DEVICE_PLACE}.`;
 
 function runItem(title: string, what: string, safe = NOTHING_ONLINE): RunItem {
   return { title, problem: { what, safe, next: `Try this step again. ${LATER}` } };
@@ -92,8 +93,35 @@ export const ONLINE_WORDS = {
   next: "Next",
   tryAgain: "Try again",
   finishLater: "Finish later",
-  later: "To go on, open Settings, Link a device.",
+  later: `To go on, open ${DEVICE_PLACE}.`,
   stopped: "One step did not finish",
+  intro: {
+    title: "Link a device?",
+    text: "Read and add to your brain from your phone, tablet or laptop. This computer keeps your notes.",
+    next: "Link a device",
+    later: `If you skip this, open ${DEVICE_PLACE} to do it later.`,
+  },
+  goOn: {
+    title: "Link a device is not finished",
+    notReady:
+      "The connection to Cloudflare is not ready, and nothing is online yet. Your notes are safe on this computer.",
+    ready:
+      "The connection to Cloudflare is ready, but no device can open your brain yet. Next, put it online with an address and a password.",
+    online: "Your brain is online, but no device is linked yet. Next, link your first device.",
+    next: "Go on",
+  },
+  done: {
+    device: (name: string) => `${name} is linked`,
+    noDevice: "Your brain is online",
+    text: (host: string) => `Its address is ${host}. Open it there with your app password.`,
+    facts: "What is true now",
+    more: "To link more devices",
+    moreHint: "Open Settings, Your devices, Add a device.",
+    keepOn: "Keep this computer on",
+    keepOnHint: "When it is off, what you add waits until it is on again.",
+    agent: "Your AI agent has its address and token",
+    agentHint: "Settings, Home server, Linked agent shows it.",
+  },
   signIn: {
     question: "Link a device?",
     hint: "Read and add to your brain from your phone, tablet or laptop.",
@@ -156,21 +184,28 @@ export const ONLINE_WORDS = {
     done: "Your brain is online",
     doneHint: (host: string) => `Its address is ${host}. Next, link your first device.`,
   },
-  link: { question: "Link your first device" },
+  link: {
+    question: "Link your first device",
+    busy: "Waiting for your device",
+    skip: "Link it later",
+    device: "iPhone",
+    seconds: 8,
+  },
   door: {
-    question: (name: string) => `Add ${name} to your AI app`,
-    hint: "Your AI app can then add to your brain and run your intake.",
+    question: (name: string) => `Link your AI agent to ${name}`,
+    hint: "Add a connector with these two lines in ChatGPT, Gemini, Grok or Claude. What it reads goes to its company, so it may not stay private.",
     address: "Address",
     token: "Token",
     tokenHint: "The token shows only once. Copy it now.",
-    domainHint: "Your AI app asks you to sign in with your email the first time.",
+    domainHint: "Your AI agent asks you to sign in with your email the first time.",
     kept: "Claude on this computer has the token",
-    keptHint: "Use the same token in your AI app.",
+    keptHint: "Use the same token in your AI agent.",
     newToken: "Make a new token",
     replaced: "The old token stopped. Copy this one to Claude on this computer too.",
     finish: "Finish",
   },
   notSetUp: "Not set up",
-  notFinished: "Not finished. Open to go on.",
+  notFinished: "Not finished",
+  tryIt: "Mock: the QR step waits 8 seconds, then acts as if your device is linked.",
   online: (name: string) => `${name} is online`,
 };

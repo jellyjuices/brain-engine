@@ -1,0 +1,72 @@
+.moment {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.words {
+  display: grid;
+  gap: var(--space-md);
+  animation: rise var(--motion-pop) var(--motion-easing) both;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-display-2xl);
+  font-weight: 400;
+  line-height: var(--font-leading-tight);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.title:focus-visible {
+  outline: none;
+}
+
+.text {
+  font-size: var(--font-size-body-xl);
+  line-height: var(--font-leading-normal);
+}
+
+.foot {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: auto;
+  padding: var(--space-sm) 0 calc(var(--space-lg) + env(safe-area-inset-bottom));
+  background: var(--background-primary);
+}
+
+.later {
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-md);
+  line-height: var(--font-leading-normal);
+}
+
+@container onboarding (min-width: 48rem) {
+  .moment {
+    justify-content: center;
+    padding-bottom: var(--space-3xl);
+  }
+
+  .foot {
+    position: static;
+    margin-top: 0;
+    padding: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-md));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .words {
+    animation: none;
+  }
+}

@@ -1,0 +1,63 @@
+.beam {
+  fill: var(--color-yellow-200);
+  opacity: 0.55;
+  animation: glow var(--motion-pop) var(--motion-easing) 200ms backwards;
+}
+
+.stem {
+  fill: none;
+  stroke: var(--color-amber-700);
+  stroke-width: 5;
+}
+
+.foot,
+.joint {
+  fill: var(--color-amber-700);
+}
+
+.hood {
+  fill: var(--color-amber-300);
+  stroke: var(--color-amber-300);
+  stroke-width: 5;
+}
+
+.bulb {
+  fill: var(--color-yellow-100);
+}
+
+.lampEye {
+  fill: var(--color-amber-900);
+}
+
+.shut {
+  fill: none;
+  stroke: var(--color-amber-900);
+  stroke-width: 2.4;
+}
+
+.shade {
+  transform: rotate(18deg);
+  transition: transform var(--motion-pop) var(--motion-easing);
+}
+
+.shade.isAsleep {
+  transform: translate(-0.25rem, 0.625rem) rotate(42deg);
+}
+
+.snore {
+  fill: none;
+  stroke: var(--color-amber-200);
+  stroke-width: 3;
+}
+
+@keyframes glow {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam {
+    animation: none;
+  }
+}
