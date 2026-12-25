@@ -33,8 +33,8 @@
 }
 
 .icon svg {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: var(--row-glyph, 1.5rem);
+  height: var(--row-glyph, 1.5rem);
 }
 
 .main {
@@ -91,6 +91,32 @@
   block-size: 0.5rem;
   border-radius: 50%;
   background: var(--background-accent);
+}
+
+.sm {
+  --row-glyph: 1.25rem;
+  gap: var(--space-sm);
+  min-height: var(--size-control);
+  padding: var(--space-xs) var(--space-md);
+}
+
+.sm .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.sm .main {
+  gap: 0;
+}
+
+.sm .title {
+  font-size: var(--font-size-body-md);
+}
+
+.sm .sub {
+  font-size: var(--font-size-body-xs);
 }
 
 .primary .icon {

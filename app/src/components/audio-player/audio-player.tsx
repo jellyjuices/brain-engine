@@ -3,6 +3,7 @@ import clsx from "clsx";
 import { PauseIcon, PlayIcon, XIcon } from "@phosphor-icons/react";
 import type { CSSProperties, ReactNode } from "react";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
+import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { clock, stillWave } from "@/components/voice-recorder/levels.ts";
 import { SoundWave } from "@/components/voice-recorder/sound-wave.tsx";
 import { copy } from "@/content/index.ts";
@@ -63,11 +64,20 @@ function Player({
   );
 }
 
-export function AudioPlayer({ path, children }: { path: string; children?: ReactNode }) {
+export function AudioPlayer({
+  path,
+  title,
+  children,
+}: {
+  path: string;
+  title?: string;
+  children?: ReactNode;
+}) {
   const sound = useSound(path, () => fetchRecording(path));
   if (!sound) return null;
   return (
     <>
+      {title && <SectionHeader size="sm" title={title} />}
       <Player sound={sound} />
       {children}
     </>

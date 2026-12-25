@@ -31,11 +31,11 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - The "N to sort" banner on To-dos: `InboxBanner` in `shell/inbox-banner/`. It opens the Inbox screen. Words on screen say Inbox, never Unsorted. The engine route keeps the name `/api/unsorted`.
 - A journal entry or intake answer the helper reads, in Inbox: `FoundRow`. Checking what it found: the check screen at `/check/<group id>`.
 - Drag to reorder cards or rows, with a handle and arrow keys: `ReorderList`.
-- Group of rows: `List` (`outlined` on a screen, `plain` for to-do lines, `ghost` in a sheet, `menu` for a sheet menu). It wraps each child in an `<li>`. Rows never draw `<li>`.
+- Group of rows: `List` (`outlined` on a screen, `plain` for to-do lines, `ghost` in a sheet, `menu` for a sheet menu, `tiles` for separate small boxes in 2 columns). It wraps each child in an `<li>`. Rows never draw `<li>`.
 - Line between menu groups: `ListDivider` inside `List variant="menu"`.
 - Menu of actions in a sheet, with steps or a tick (`selected`): `MenuGroups`. It draws the `List`, the rows and the dividers, and focuses the first row.
 - Tag, count, removable value: `Chip` (`tag`, `check`, `accent`). Row of chips: `Chips`. A to-do's priority mark (High accent, Low quiet, Normal none): `PriorityChip`.
-- Screen header: `PageHeader`. A sentence that explains the page goes under the title with `sub`. `kicker` is for one or two words above the title. Group header or group label with a count: `SectionHeader`. A field or fact label keeps its own style in its part.
+- Screen header: `PageHeader`. A sentence that explains the page goes under the title with `sub`. `kicker` is for one or two words above the title. Group header or group label with a count: `SectionHeader`. A small subheading close to its content: `SectionHeader size="sm"`. A field or fact label keeps its own style in its part.
 - Notice with one action: `Banner`. Something went wrong: `Banner tone="alert"`. Only an overdue date uses `--status-late`.
 - Sheet: `openSheet()`, `confirmSheet()`. Sheet top: `SheetHead`. Sheet buttons: `SheetActions`, primary last.
 - Pick one from a list: `Select`. Sheets, sheet menus and `Select` are a bottom sheet on a small screen and a dropdown on a large one, by CSS only.

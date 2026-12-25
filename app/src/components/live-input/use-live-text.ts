@@ -15,6 +15,7 @@ import { insertEdit, type Insertion } from "@/lib/notes/insert.ts";
 import type { Blocks, Picked } from "@/lib/notes/live-marks.ts";
 import { insertTrigger, pasteText, prefixLines, type Edit } from "@/lib/notes/markers.ts";
 import type { Suggestion } from "@/lib/notes/mention.ts";
+import type { StoredNote } from "@/lib/notes/model.ts";
 import { richSegments } from "@/lib/notes/rich-segments.ts";
 import { BOLD, ITALIC, richMarkdown } from "@/lib/notes/rich-text.ts";
 import { redoStep, undoStep } from "@/lib/notes/undo-steps.ts";
@@ -33,6 +34,7 @@ export interface LiveTextOptions {
   setTags: (next: string[]) => void;
   pick: (s: Suggestion, picked: Picked) => string;
   kinds?: readonly string[] | null;
+  notes?: StoredNote[];
   onChange?: (markdown: string) => void;
   onSubmit?: () => void;
 }
@@ -58,6 +60,7 @@ export function useLiveText(options: LiveTextOptions) {
     setTags: options.setTags,
     insert: (s) => options.pick(s, picked.current),
     kinds: options.kinds,
+    notes: options.notes,
   });
 
   useLayoutEffect(() => {
