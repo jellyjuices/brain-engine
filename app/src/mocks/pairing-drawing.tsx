@@ -1,6 +1,6 @@
 import { useId } from "react";
 import clsx from "clsx";
-import { PairingBrain, type Mood } from "./pairing-brain.tsx";
+import { BrainCharacter, type Mood } from "@/components/illustration/brain-character.tsx";
 import styles from "./pairing-drawing.module.css";
 
 export type Pose = "apart" | "near" | "close" | "joined";
@@ -72,13 +72,13 @@ export function PairingDrawing({ pose, mood, laptop }: PairingDrawingProps) {
       <g className={styles.server}>
         <g clipPath={`url(#${left})`}>
           <HomeServer />
-          <PairingBrain mood={mood} />
+          <BrainCharacter mood={mood} />
         </g>
       </g>
       <g className={styles.device}>
         <g clipPath={`url(#${right})`}>
           {laptop ? <Laptop /> : <Phone />}
-          <PairingBrain mood={mood} />
+          <BrainCharacter mood={mood} />
         </g>
       </g>
     </svg>

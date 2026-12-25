@@ -68,3 +68,31 @@
   display: flex;
   gap: var(--space-sm);
 }
+
+.isInline {
+  display: flex;
+}
+
+.isInline .nav {
+  flex: 1;
+  min-width: 0;
+}
+
+.isInline .isAlone {
+  flex: 1 0 auto;
+}
+
+.nestedTop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-left: calc(-1 * var(--space-sm));
+}
+
+.nestedTop .countText:first-child {
+  margin-left: var(--space-sm);
+}
+
+.nestedTop + .questionText {
+  margin-top: 0;
+}

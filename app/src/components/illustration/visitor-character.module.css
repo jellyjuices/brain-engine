@@ -1,0 +1,33 @@
+.coat {
+  fill: var(--color-sky-500);
+}
+
+.arm {
+  fill: none;
+  stroke: var(--color-sky-600);
+  stroke-width: 3;
+}
+
+.head {
+  fill: var(--color-amber-100);
+}
+
+.hat {
+  fill: var(--color-yellow-400);
+}
+
+.scarf {
+  fill: none;
+  stroke: var(--color-coral-400);
+  stroke-width: 6;
+}
+
+.face {
+  fill: var(--color-amber-900);
+}
+
+.grin {
+  fill: none;
+  stroke: var(--color-amber-900);
+  stroke-width: 2;
+}

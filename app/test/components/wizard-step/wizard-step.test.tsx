@@ -24,4 +24,27 @@ describe("WizardStep", () => {
     const next = screen.getByRole("button", { name: "Waiting for the Cloudflare sign-in" });
     expect(next).toBeDisabled();
   });
+
+  it("leaves the page title to the page around it when nested, and has no next with nothing to do", () => {
+    render(
+      <WizardStep
+        nested
+        title="Link an agent"
+        step={0}
+        count={1}
+        stepLabel=""
+        question="Choose who processes your brain"
+        backLabel="Back"
+        nextLabel="Next"
+        skipLabel="Skip"
+        onClose={() => {}}
+        onSkip={() => {}}
+      />,
+    );
+    const headings = screen.getAllByRole("heading").map((heading) => heading.textContent);
+    const buttons = screen.getAllByRole("button").map((button) => button.textContent);
+    expect(headings).toEqual(["Choose who processes your brain"]);
+    expect(buttons).toEqual(["", "Skip"]);
+    expect(screen.getByRole("button", { name: "Back" })).toBeVisible();
+  });
 });

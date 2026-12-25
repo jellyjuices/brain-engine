@@ -18,6 +18,7 @@ export function useMockSignIn(firstTry: SignInOutcome, onDone: () => void): Mock
     if (state !== "waiting") return;
     const timer = setTimeout(() => {
       if (firstTry === "failed" && tries === 1) return setState("failed");
+      setState("idle");
       onDone();
     }, SIGN_IN_MS);
     return () => clearTimeout(timer);

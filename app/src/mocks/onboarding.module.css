@@ -1,0 +1,175 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  height: var(--vvh, 100dvh);
+}
+
+.bar {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--layout-gutter);
+}
+
+.label,
+.note {
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-sm);
+}
+
+.label {
+  font-weight: 600;
+}
+
+.stage {
+  container: onboarding / size;
+  flex: 1;
+  min-height: 0;
+}
+
+.page {
+  --ground: max(150cqi, 100cqb);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden auto;
+  background: var(--background-primary);
+}
+
+.hero {
+  position: relative;
+  flex: none;
+  height: clamp(9rem, 38cqb, 22rem);
+  overflow: hidden;
+}
+
+.ground {
+  position: absolute;
+  inset: auto auto 0 50%;
+  width: var(--ground);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  background: var(--color-accent-700);
+  clip-path: var(--shape-kind-add);
+}
+
+.isNight .ground {
+  background: var(--color-accent-800);
+  animation: dusk 1.4s var(--motion-easing);
+}
+
+.drawing {
+  position: absolute;
+  inset: 4% 0 15%;
+  width: min(92%, 27rem);
+  margin-inline: auto;
+}
+
+.isWorking .hero {
+  display: none;
+}
+
+.column {
+  --screen-pad-x: var(--layout-gutter);
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg) var(--screen-pad-x) 0;
+}
+
+.content {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.room {
+  --screen-pad-x: var(--layout-gutter);
+  --screen-pad-top: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 42rem);
+  height: 100%;
+  margin-inline: auto;
+  padding: var(--screen-pad-top) var(--screen-pad-x) 0;
+  overflow: hidden;
+  transform: translateZ(0);
+}
+
+.phase {
+  color: var(--text-accent);
+  font-family: var(--font-display);
+  font-size: var(--font-size-display-md);
+  line-height: var(--font-leading-snug);
+}
+
+.opened {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
+.settings {
+  display: grid;
+  align-content: start;
+  gap: var(--space-md);
+  width: min(100%, 30rem);
+  margin-inline: auto;
+  padding: var(--space-xl) var(--layout-gutter);
+}
+
+@container onboarding (min-width: 48rem) {
+  .page {
+    --ground: max(62cqi, 135cqb);
+    flex-direction: row;
+    overflow: hidden;
+  }
+
+  .hero,
+  .isWorking .hero {
+    display: block;
+    flex: 0 0 50%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .ground {
+    inset: 50% 0 auto auto;
+    translate: 0 -50%;
+  }
+
+  .drawing {
+    inset: 20% 9% 20% 4%;
+    width: auto;
+  }
+
+  .column {
+    --screen-pad-x: var(--space-2xl);
+    flex: 1;
+    min-width: 0;
+    padding-top: var(--space-2xl);
+    overflow-y: auto;
+  }
+
+  .column > * {
+    width: 100%;
+    max-width: var(--layout-max-width);
+    margin-inline: auto;
+  }
+
+  .room {
+    --screen-pad-x: 7rem;
+  }
+}
+
+@keyframes dusk {
+  from {
+    background: var(--color-accent-700);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isNight .ground {
+    animation: none;
+  }
+}

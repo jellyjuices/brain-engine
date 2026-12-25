@@ -52,15 +52,15 @@ export function GoOnlineSignInStep({
   return (
     <WizardStep
       {...shared}
-      question={idle ? words.question : words.next}
-      hint={idle ? words.hint : undefined}
+      question={idle && !shared.nested ? words.question : words.next}
+      hint={idle && !shared.nested ? words.hint : undefined}
       nextLabel={NEXT[state]}
       nextBrand="cloudflare"
       nextBusy={state === "waiting"}
       nextBusyLabel={words.busy}
       onNext={start}
       skipLabel={stopped ? ONLINE_WORDS.finishLater : words.skip}
-      onSkip={shared.onClose}
+      onSkip={shared.onLeave}
     >
       <GoOnlineRoute />
       <div aria-live="polite" className={idle ? undefined : styles.steps}>

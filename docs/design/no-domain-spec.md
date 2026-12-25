@@ -36,13 +36,18 @@ The owner is not technical. Nobody puts an empty brain online. So the brain is s
 
 **Part 2, the setup helper, then the first intake.** The helper is designed: [setup-helper-spec.md](brand/setup-helper-spec.md) and its mock. It asks the folder, the look and the name, then opens the app on this computer. There the owner does the first intake ([track N](../roadmap/intake-tracks.md)). The brain works here with no Cloudflare at all.
 
-The app first asks who runs the intake ([me-and-intake.md](../intent/me-and-intake.md)):
+**The order in the app** (mock S1, "Mocks/Onboarding"): welcome, "Link an agent", "First intake", "Link a device", all set. The folder, the look and the name show only as done. Each part has the same three beats: a drawing with one title and one sentence, the action, then what is true now and the next step. The owner always sees where they are. Each part after the welcome has "Skip" and says where to find it later. An owner who comes back starts at the first part that is not finished.
 
-- **A model on this computer.** The app looks for a model server on `127.0.0.1` (Ollama, LM Studio, llama.cpp ports), lists its models, and writes `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL`. With none found, it links the example setup ([local-models.md](local-models.md)) and offers Claude. The intake then runs in the app ([R4](../roadmap/remote.md)).
-- **Claude.** The app shows the address `http://127.0.0.1:<port>/mcp`, a "Copy" button for the agent token (shown once), and a short line on where to paste it in Claude's desktop app. Then a "Start the intake" line to paste into the chat. No door is needed: Claude runs on this computer.
-- Settings on the home server changes the pick later.
+**"Link an agent".** The app first asks who processes the brain and runs the intake ([me-and-intake.md](../intent/me-and-intake.md)):
 
-**Part 3, "Use it on your phone".** A step in the app on the home server, after the first intake. It can be skipped, and it stays in Settings on the home server. It never shows on another device.
+- **A model on this computer.** The app looks for a model server on `127.0.0.1` (Ollama, LM Studio, llama.cpp ports), lists its models, and writes `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL`. It says that what the model reads stays on this computer. The intake then runs in the app ([R4](../roadmap/remote.md)).
+- **No model found.** This is information, not a fault. The app says that an AI agent such as Claude, ChatGPT, Gemini or Grok can process the brain, that what the agent reads goes to its company, and that it may not stay private. It says what a local model gives and what it needs, from the example setup ([local-models.md](local-models.md)). The choices are an AI agent, a local model, or "Skip".
+- **The model does not answer.** The app says what happened and that nothing changed in the brain. The owner can check it again, use an AI agent, or skip.
+- **Claude.** The app shows the address `http://127.0.0.1:<port>/mcp`, a "Copy" button for the agent token (shown once), and a short line on where to paste it in Claude's desktop app. Then a "Start my intake" line to paste into the chat. No door is needed: Claude runs on this computer. What Claude reads goes to Anthropic, and the app says so before the link and after it.
+- **Another AI agent.** It runs outside this computer, so it needs the MCP door. The app says that the brain goes online first, and part 3 then gives the address and the token. This is not proven for each app yet ([door.md](../roadmap/door.md), M4).
+- Settings on the home server has a row "Linked agent" with the name of the agent. It opens the same choice.
+
+**Part 3, "Link a device".** A step in the app on the home server, after the first intake. It can be skipped, and it stays in Settings on the home server. It never shows on another device. On screen the word is "link", never "pair".
 
 1. "Sign in to Cloudflare": `wrangler login` opens the browser. One sign-in. Never `cloudflared tunnel login`: it asks for a domain and fails with none.
 2. Make the tunnel `brain` through the Cloudflare API with that sign-in, if it is missing. Run it from its token. No DNS route.
@@ -51,7 +56,9 @@ The app first asks who runs the intake ([me-and-intake.md](../intent/me-and-inta
 5. Ask for the `workers.dev` name and the app password. A link "I have my own domain" asks for `APP_HOST`. `MAC_HOST` is never asked again.
 6. "Put my brain online". Build, deploy, write `RELAY_URL`, keep the tunnel running.
 7. Show the pairing QR and code on screen (see "Pair a device").
-8. "Add <name> to your AI app": the MCP door address and a "Copy" button (see "The MCP door").
+8. "Link your AI agent to <name>": the MCP door address and a "Copy" button (see "The MCP door"). The first setup shows this step only when the owner picked an AI agent that is not on this computer.
+
+When a step fails, the page says what happened, what is safe and what to do next, with "Try again" and "Finish later". "Finish later" keeps the finished steps, and "Go on" starts at the step that is left.
 
 `brain serve` runs these steps through routes that answer only on `127.0.0.1` and are not MCP tools (`mcp: false`). The Worker refuses them, like the agent token. The owner's button press is the deploy. An agent never presses it or calls the route: the deploy rule in `AGENTS.md` still holds.
 

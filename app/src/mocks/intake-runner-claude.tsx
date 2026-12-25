@@ -1,41 +1,34 @@
 import { List } from "@/components/list/list.tsx";
-import { SectionHeader } from "@/components/section-header/section-header.tsx";
-import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
-import { copy } from "@/content/index.ts";
-import { RUNNER_WORDS } from "./intake-runner-data.ts";
+import { RUNNER_WORDS as WORDS } from "./intake-runner-data.ts";
+import { OnboardingStep } from "./onboarding-step.tsx";
 import { PairingCopyRow } from "./pairing-copy-row.tsx";
 import { BRAIN } from "./pairing-data.ts";
+import { useMockWait } from "./use-mock-wait.ts";
 import styles from "./pairing-mock.module.css";
 
 export function IntakeRunnerClaude({
   onBack,
-  onFinish,
+  onLinked,
 }: {
   onBack: () => void;
-  onFinish: () => void;
+  onLinked: () => void;
 }) {
+  const link = useMockWait(onLinked);
   return (
-    <WizardStep
-      title={RUNNER_WORDS.title}
-      step={0}
-      count={1}
-      stepLabel=""
-      question={RUNNER_WORDS.claudeQuestion}
-      hint={RUNNER_WORDS.claudeHint}
-      backLabel={copy.common.back}
+    <OnboardingStep
+      question={WORDS.claudeQuestion}
+      hint={WORDS.claudeSteps}
       onClose={onBack}
-      nextLabel={RUNNER_WORDS.finish}
-      onNext={onFinish}
+      nextLabel={WORDS.claudeNext}
+      nextBusy={link.waiting}
+      nextBusyLabel={WORDS.claudeBusy}
+      onNext={link.start}
     >
-      <List label={RUNNER_WORDS.claudeQuestion}>
-        <PairingCopyRow title={RUNNER_WORDS.address} value={BRAIN.localDoor} />
-        <PairingCopyRow title={RUNNER_WORDS.token} value={BRAIN.token} />
+      <List label={WORDS.claudeQuestion}>
+        <PairingCopyRow title={WORDS.address} value={BRAIN.localDoor} />
+        <PairingCopyRow title={WORDS.token} value={BRAIN.token} />
       </List>
-      <p className={styles.hint}>{RUNNER_WORDS.tokenHint}</p>
-      <SectionHeader title={RUNNER_WORDS.start} as="h3" />
-      <List>
-        <PairingCopyRow title={RUNNER_WORDS.startLabel} value={RUNNER_WORDS.startLine} />
-      </List>
-    </WizardStep>
+      <p className={styles.hint}>{WORDS.tokenHint}</p>
+    </OnboardingStep>
   );
 }
