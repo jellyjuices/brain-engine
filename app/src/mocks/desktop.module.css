@@ -1,0 +1,133 @@
+.stage {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.sample {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-xl);
+  padding: var(--space-xs) var(--space-lg);
+  border-bottom: 0.0625rem solid var(--border-primary);
+}
+
+.label {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-sm);
+  font-weight: 600;
+}
+
+.frame {
+  --row-hover: var(--background-hover);
+  --measure: 42rem;
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.split {
+  grid-template-columns: clamp(25rem, 32%, 30rem) minmax(0, 1fr);
+}
+
+.corner {
+  composes: glow from "../components/page-header/page-header.module.css";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  pointer-events: none;
+}
+
+.frame header::before,
+.frame header::after {
+  display: none;
+}
+
+.pane,
+.plain main {
+  --screen-pad-x: var(--space-2xl);
+  --page-measure: calc(var(--measure) + 2 * var(--screen-pad-x));
+}
+
+.pane {
+  --screen-pad-top: calc(var(--space-xl) + env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--screen-pad-top) var(--screen-pad-x) var(--space-3xl);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.pane[hidden] {
+  display: none;
+}
+
+.pane:focus {
+  outline: none;
+}
+
+.pane > * {
+  flex-shrink: 0;
+}
+
+.pane > :not(header),
+.plain main > :not(header) {
+  max-width: var(--measure);
+}
+
+.item {
+  gap: var(--space-lg);
+}
+
+.split > .item {
+  border-inline-start: 0.0625rem solid var(--border-primary);
+}
+
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-lg);
+}
+
+.item:has(> .beside) {
+  --measure: 62rem;
+}
+
+.beside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  gap: var(--space-2xl);
+}
+
+.page,
+.plain,
+.full {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pane.full {
+  --page-measure: none;
+}
+
+.pane.full > * {
+  max-width: none;
+}
+
+.listGap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
