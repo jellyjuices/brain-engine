@@ -1,4 +1,5 @@
 import { configValue } from "../core/home.ts";
+import { aiOn } from "../core/privacy.ts";
 
 export interface HelperConfig {
   url: string;
@@ -31,7 +32,9 @@ export const isModelName = (name: string) => name.trim() !== "" && !BREAKS.test(
 
 const jobModel = (kind: string) => configValue(`BRAIN_HELPER_MODEL_${kind.toUpperCase()}`)?.trim();
 
-export function helperConfig(kind?: string): HelperConfig | null {
+export const helperConfig = (kind?: string): HelperConfig | null => (aiOn() ? savedHelperConfig(kind) : null);
+
+export function savedHelperConfig(kind?: string): HelperConfig | null {
   const rawUrl = configValue("BRAIN_HELPER_URL")?.trim();
   const mainModel = configValue("BRAIN_HELPER_MODEL")?.trim();
   if (!rawUrl || !mainModel) return null;

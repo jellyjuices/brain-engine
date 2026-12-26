@@ -10,7 +10,7 @@ export async function modelsRoute(): Promise<{ models: FoundModel[] }> {
 }
 
 function failedCheck(err: unknown): unknown {
-  return err instanceof HelperError ? new HttpError(400, err.message, { reason: err.reason }) : err;
+  return err instanceof HelperError ? new HttpError(err.reason === "aiOff" ? 409 : 400, err.message, { reason: err.reason }) : err;
 }
 
 export async function linkAgentRoute(c: Ctx): Promise<{ kind: "local"; name: string }> {

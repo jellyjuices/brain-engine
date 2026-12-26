@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { type EngineSource, engineSource } from "./engine.ts";
 import { brainHome, configDir, configValue, webEnvPath } from "./home.ts";
 import { controlJob, UPDATE_JOB } from "./job-control.ts";
-import { helperConfig } from "../helper/config.ts";
+import { type Privacy, privacyPath, readPrivacy } from "./privacy.ts";
+import { savedHelperConfig } from "../helper/config.ts";
 import { readRelayConfig, relayEnvPath } from "../capture/pull.ts";
 import { voiceReady } from "../voice/transcribe.ts";
 import { DEFAULT_PORT } from "../interface/server-auth.ts";
@@ -98,6 +99,11 @@ function checkHelper(rawUrl: string | undefined, valid: boolean): Part {
   return broken("home helper", false, "Set BRAIN_HELPER_URL to an address on this home server, like http://127.0.0.1:8080.");
 }
 
+function checkPrivacy({ ai, broken: unreadable }: Privacy): Part {
+  if (unreadable) return broken("AI", false, `Correct the JSON in ${privacyPath()}, then make sure that you can read the file.`, "off, because privacy.json cannot be read");
+  return set("AI", false, ai ? "on" : "off");
+}
+
 function checkRelay(fileExists: boolean, valid: boolean): Part {
   if (valid) return set("relay", false);
   if (!fileExists) return notSet("relay", false, PHONE_DOC);
@@ -156,7 +162,8 @@ const CHECKS: Check[] = [
   ...JOBS.map((label): Check => (runner) => checkJob(label, printJob(runner, label))),
   (runner) => checkUpdateJob(engineSource(), printJob(runner, UPDATE_JOB)),
   (runner) => checkSwiftBar(runner.run("defaults", ["read", "com.ameba.SwiftBar", "PluginDirectory"]), existsSync),
-  () => checkHelper(configValue("BRAIN_HELPER_URL")?.trim(), helperConfig() !== null),
+  () => checkHelper(configValue("BRAIN_HELPER_URL")?.trim(), savedHelperConfig() !== null),
+  () => checkPrivacy(readPrivacy()),
   () => checkRelay(existsSync(relayEnvPath()), readRelayConfig() !== null),
   (runner) => checkTunnel(runner.run("cloudflared", ["--version"]), existsSync(join(configDir(), "cloudflared.yml"))),
   () => checkConfig(configDir(), folderPath()),

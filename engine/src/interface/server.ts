@@ -7,6 +7,7 @@ import { AGENT_RATE, agentTokenPath, callerOf, RateLimit } from "./server-agent.
 import { snapshot, withCheck, withUndoId } from "./server-check.ts";
 import { launchdRunsServer } from "../core/job-control.ts";
 import { logMark } from "../core/log.ts";
+import { AI_OFF, aiOn } from "../core/privacy.ts";
 import type { Caller } from "./api-types.ts";
 import { matchRoute, type Route } from "./routes/table.ts";
 import { runAs } from "../core/agent-writes.ts";
@@ -38,6 +39,7 @@ function authorize(req: IncomingMessage, { token, agentFile, limit }: Serving) {
 }
 
 const hasBody = (method: string) => method === "POST" || method === "PUT" || method === "DELETE";
+const isAdd = (method: string, url: URL) => method === "POST" && url.pathname === "/api/add";
 
 function requestUrl(req: IncomingMessage): URL {
   try {
@@ -58,6 +60,7 @@ async function handle(serving: Serving, url: URL, req: IncomingMessage, stopAfte
   if (url.pathname === "/api/health") return health(root);
   const caller = authorize(req, serving);
   const method = req.method ?? "GET";
+  if (caller === "agent" && !aiOn() && !isAdd(method, url)) throw new HttpError(403, AI_OFF);
   const { route, rest } = matchRoute(method, url.pathname);
   refuseCaller(route, caller, isLocalApp(req, token));
   if (route.raw) return route.handler({ root, url, body: {}, caller, agentFile, req }, rest);

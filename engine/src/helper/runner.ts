@@ -1,8 +1,10 @@
+import { AI_OFF, aiOn } from "../core/privacy.ts";
 import { type HelperConfig, helperConfig } from "./config.ts";
 import { fits, type Schema } from "./guard.ts";
 
 export const REASONS = {
   off: "No helper is set up on your home server.",
+  aiOff: AI_OFF,
   down: "The helper is not running on your home server.",
   busy: "The helper is busy, or its model is not loaded.",
   token: "The helper needs a valid token. Run setup again on your home server.",
@@ -28,7 +30,7 @@ export class HelperError extends Error {
   }
 
   get waits(): boolean {
-    return this.reason === "down" || this.reason === "busy";
+    return this.reason === "down" || this.reason === "busy" || this.reason === "aiOff";
   }
 }
 
@@ -158,16 +160,17 @@ function readReply(reply: unknown, schema: Schema): { value: unknown } | undefin
   }
 }
 
+export const whyOff = (): "off" | "aiOff" => (aiOn() ? "off" : "aiOff");
+
 function config(kind: string): HelperConfig {
   const cfg = helperConfig(kind);
-  if (!cfg) throw new HelperError("off");
+  if (!cfg) throw new HelperError(whyOff());
   return cfg;
 }
 
 export async function ask(a: Ask): Promise<unknown> {
-  const cfg = config(a.kind);
   for (let attempt = 0; attempt < 2; attempt++) {
-    const read = readReply(await sendToHelper(cfg, a, JOB_MS), a.schema);
+    const read = readReply(await sendToHelper(config(a.kind), a, JOB_MS), a.schema);
     if (read) return read.value;
   }
   throw new HelperError("unreadable");

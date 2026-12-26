@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { answerCard, rank, type AnswerCard, type Hit as RankHit } from "../../../shared/search/index.ts";
 import type { Summary } from "../notes.ts";
+import { aiOn } from "../privacy.ts";
 import { cardRows, entriesById, toEntry, type EntryRow } from "./entries.ts";
 import { allowedNotes, type NoteRow, type StatusFilters } from "./filters.ts";
 import { stringList, wordList } from "./lists.ts";
@@ -28,6 +29,7 @@ export interface FindResult {
 const EXCERPT = 160;
 
 function queryVectorFor(db: DatabaseSync, opts: FindOptions, seed: string | undefined): { vector: ArrayLike<number> | null; meaning: Meaning } {
+  if (!aiOn()) return { vector: null, meaning: "off" };
   if (opts.queryVector) return { vector: opts.queryVector, meaning: "query" };
   if (!seed || !hasVectors(db, opts.model)) return { vector: null, meaning: "off" };
   const nearby = storedVector(db, opts.model, seed);
