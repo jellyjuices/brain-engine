@@ -132,7 +132,7 @@ A reframe in the mindset lens comes back as: "On <date> you wrote '<reframe>'. H
 
 - **The growth exercises read the past first.** "Recent change" and "Recent growth" (story stage, and W7 in the work track) start from the owner's own then-and-now pairs. They ask only about what the pairs do not cover.
 - **A lens note shows pairs together.** A line that revisits another shows under it, so the owner reads then and now side by side.
-- **A growth view** lists every changed pair, newest first, across all lenses. The owner opens it from the profile. It is a view, not a report the brain writes about them.
+- **A Timeline in Me** lists every changed pair, newest first, across all lenses (mock K1; the owner said yes with this name, 2026-12-26). It looks like and opens like the Timeline of a subject. It is a view, not a report the brain writes about them.
 
 ### Limits
 
