@@ -2431,6 +2431,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["app/scripts/build-tokens.ts", ".claude/rules/web-ui.md"]
+    },
+    {
+      "id": 207,
+      "date": "2026-12-26",
+      "by": "Owner, written down by Claude Opus (words map)",
+      "area": "polish",
+      "decision": "The owner approved these words on screen: Get details stays, Search in place of Find, Syncing… in place of Waiting to sync, and Could not sync in place of Unable to sync.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/design/words-spec.md", "docs/roadmap/polish.md"]
     }
   ]
 }
