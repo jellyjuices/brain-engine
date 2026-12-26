@@ -67,7 +67,7 @@ One `package.json` at the root holds every dependency and every script. `npm ins
 An owner yes, pick or answer that lives only in a chat is lost. In the same turn, before you do anything else with it:
 
 1. **Roadmap:** update [docs/roadmap.md](docs/roadmap.md) and the track file. Take the answered row out of For the owner, clear its letter from the Needs cells, and update State, Next and the Updated date.
-2. **Spec or intent:** write the answer into the spec or intent doc it changes. A mock round whose feedback is all applied is final, with no second yes.
+2. **Spec or intent:** write the answer into the spec or intent doc it changes. A mock round whose feedback is all applied is final, with no second yes. For a mock, do "When the owner approves" in `.claude/playbook/mocks.md`.
 3. **Log it:** `npm run decision -- owner --by "<you>" --area <track> --decision "The owner approved ..." --links <files>`
 4. **Commit** those files by path in one docs commit that names the approval.
 

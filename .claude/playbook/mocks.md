@@ -63,6 +63,19 @@ On a roadmap, a mock review is one "For the owner" row, such as "Check mocks: in
 
 ## When the owner approves
 
-1. Write the spec in the repo's spec folder (default `docs/design/<topic>-spec.md`) from the approved label: what the user sees and does, one bullet per screen.
-2. Build from the spec.
-3. Delete the mock files for the topic when the build lands. Git keeps them.
+Do steps 1 to 4 in the same turn as the approval.
+
+1. Move the mock to the group "Approved", which comes right after "Mocks". In Storybook, change only the story `title`. The file stays where it is.
+2. Name the mock in each roadmap step that builds it: the label, the story path and the file. The mock is the spec for all that the eye sees. Never describe the layout, the spacing, the colours or the parts in words.
+3. Write down only what the mock cannot show:
+   - the data that each part reads and writes, and the route it comes from
+   - what occurs on a failure and offline
+   - what stays as it is today
+   - the real parts and files that change, and where the words go
+   - "Done when" lines that a test or a check can prove
+
+   Check each line in the code. Detail longer than two lines goes in a spec in the repo's spec folder (default `docs/design/`). Use a spec that fits before you make a new one.
+
+4. Look for each thing in the mock that no route or file can give today. Make it its own step, before the screen step.
+5. Build from the mock and the spec.
+6. Delete the mock when the build lands. Keep a file that another mock imports. Git keeps the rest.
