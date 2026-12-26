@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import type { HomeSceneProps } from "@/components/illustration/home-scene.tsx";
+import type { HomeMoment } from "@/components/illustration/home-scene.tsx";
 import type { OnlineScene } from "./go-online-data.ts";
 import { GoOnlineDone } from "./go-online-done.tsx";
 import { GoOnlineIntro } from "./go-online-intro.tsx";
@@ -12,7 +12,6 @@ export interface DevicesChapterProps {
   place?: OnlinePlace;
   door?: boolean;
   rail?: ReactNode;
-  look: HomeSceneProps;
   nextLabel?: string;
   onOnline: (host: string, device: string | null) => void;
   onNext: () => void;
@@ -20,7 +19,7 @@ export interface DevicesChapterProps {
 }
 
 export function DevicesChapter(props: DevicesChapterProps) {
-  const { scene, place, door, rail, look, nextLabel, onOnline, onNext, onLeave } = props;
+  const { scene, place, door, rail, nextLabel, onOnline, onNext, onLeave } = props;
   const [beat, setBeat] = useState<"intro" | "wizard" | "done">("intro");
   const [online, setOnline] = useState<{ host: string; device: string | null }>();
 
@@ -28,6 +27,11 @@ export function DevicesChapter(props: DevicesChapterProps) {
     onOnline(host, device);
     setOnline({ host, device });
     setBeat("done");
+  }
+
+  function moment(): HomeMoment {
+    if (beat === "done") return online?.device ? "deviceLinked" : "online";
+    return beat === "wizard" || place ? "plugIn" : "linkDevices";
   }
 
   function step() {
@@ -55,11 +59,7 @@ export function DevicesChapter(props: DevicesChapterProps) {
   }
 
   return (
-    <OnboardingPage
-      look={{ ...look, devices: beat === "done" || (beat === "intro" && !place) }}
-      rail={rail}
-      working={beat === "wizard"}
-    >
+    <OnboardingPage look={{ moment: moment() }} rail={rail} working={beat === "wizard"}>
       {step()}
     </OnboardingPage>
   );

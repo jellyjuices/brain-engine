@@ -27,7 +27,6 @@
 }
 
 .page {
-  --ground: max(150cqi, 100cqb);
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -44,22 +43,19 @@
 
 .ground {
   position: absolute;
-  inset: auto auto 0 50%;
-  width: var(--ground);
-  aspect-ratio: 1;
-  translate: -50% 0;
-  background: var(--color-accent-700);
-  clip-path: var(--shape-kind-add);
+  inset: 0 -12%;
+  background: color-mix(in oklch, var(--color-accent-400) 80%, var(--background-primary));
+  border-radius: 0 0 54% 46% / 0 0 30% 30%;
 }
 
 .isNight .ground {
-  background: var(--color-accent-800);
+  background: color-mix(in oklch, var(--color-accent-400) 68%, var(--background-primary));
   animation: dusk 1.4s var(--motion-easing);
 }
 
 .drawing {
   position: absolute;
-  inset: 4% 0 15%;
+  inset: 5% 0 12%;
   width: min(92%, 27rem);
   margin-inline: auto;
 }
@@ -120,7 +116,6 @@
 
 @container onboarding (min-width: 48rem) {
   .page {
-    --ground: max(62cqi, 135cqb);
     flex-direction: row;
     overflow: hidden;
   }
@@ -134,12 +129,12 @@
   }
 
   .ground {
-    inset: 50% 0 auto auto;
-    translate: 0 -50%;
+    inset: -14% 0 -14% 0;
+    border-radius: 0 42% 42% 0 / 0 54% 46% 0;
   }
 
   .drawing {
-    inset: 20% 9% 20% 4%;
+    inset: 12% 11% 12% 5%;
     width: auto;
   }
 
@@ -164,7 +159,7 @@
 
 @keyframes dusk {
   from {
-    background: var(--color-accent-700);
+    background: var(--color-accent-400);
   }
 }
 

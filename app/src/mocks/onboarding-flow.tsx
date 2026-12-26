@@ -23,7 +23,6 @@ export interface OnboardingFlowProps {
 export function OnboardingFlow({ scene, onAgain }: OnboardingFlowProps) {
   const { place, progress, steps, save, open, next } = useOnboarding(scene);
   const { agent } = progress;
-  const look = homeLook(progress);
   const rail = <Stepper direction="row" label={WORDS.rail} steps={steps} />;
   const linkAgent = useCallback((linked: Runner) => save({ agent: linked }), [save]);
   const saveAnswers = useCallback((count: number) => save({ answers: count }), [save]);
@@ -36,7 +35,7 @@ export function OnboardingFlow({ scene, onAgain }: OnboardingFlowProps) {
   switch (place) {
     case "welcome":
       return (
-        <OnboardingPage look={{ mood: "happy", box: true }} rail={rail}>
+        <OnboardingPage look={{ moment: "movedIn" }} rail={rail}>
           <OnboardingMoment title={WORDS.welcome} text={WORDS.welcomeText} onNext={next} />
         </OnboardingPage>
       );
@@ -47,16 +46,13 @@ export function OnboardingFlow({ scene, onAgain }: OnboardingFlowProps) {
           agent={agent}
           host={progress.host}
           rail={rail}
-          lookDone={look}
           onLinked={linkAgent}
           onNext={next}
           onSkip={next}
         />
       );
     case "intake":
-      return (
-        <IntakeChapter agent={agent} rail={rail} look={look} onSaved={saveAnswers} onNext={next} />
-      );
+      return <IntakeChapter agent={agent} rail={rail} onSaved={saveAnswers} onNext={next} />;
     case "devices":
       return (
         <DevicesChapter
@@ -64,7 +60,6 @@ export function OnboardingFlow({ scene, onAgain }: OnboardingFlowProps) {
           place={progress.place}
           door={agent?.kind === "other"}
           rail={rail}
-          look={look}
           onOnline={(host, device) => save({ host, device, place: undefined })}
           onNext={next}
           onLeave={leaveDevices}
@@ -72,7 +67,7 @@ export function OnboardingFlow({ scene, onAgain }: OnboardingFlowProps) {
       );
     case "end":
       return (
-        <OnboardingPage look={look} rail={rail}>
+        <OnboardingPage look={homeLook(progress)} rail={rail}>
           <OnboardingEnd progress={progress} onChapter={open} onOpen={() => open("opened")} />
         </OnboardingPage>
       );

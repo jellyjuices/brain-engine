@@ -1,0 +1,25 @@
+.line {
+  fill: none;
+}
+
+.paper {
+  fill: var(--color-neutral-0);
+}
+
+.accent {
+  fill: var(--color-coral-300);
+}
+
+.ink {
+  fill: var(--color-accent-900);
+}
+
+.dot {
+  fill: var(--color-accent-900);
+  stroke: none;
+}
+
+.onInk {
+  fill: none;
+  stroke: var(--color-neutral-0);
+}
