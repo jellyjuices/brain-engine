@@ -19,7 +19,7 @@
 
 **Limits:** no new lens for work. Old settings files read unchanged. Owner words only.
 
-**Now:** both tracks, the check at the end of a track, the look back and the yearly look back work in a chat and in the `brain intake` command. The app shows only the saved questions, with no track and no phase. It cannot show an old answer next to its new one.
+**Now:** both tracks, the check at the end of a track, the look back and the yearly look back work in a chat and in the `brain intake` command. The app asks one saved question at a time on the dark page of J1, with no track and no phase yet. `GET /api/intake/next` gives both tracks with their phases, and `GET /api/intake/answers` ties an old answer to its new one. No page of the app uses those two yet. The link "raw" of an answer opens the talk, read only.
 
 **Mocks.** The owner approved both on 2026-12-26. A mock is the spec for the look and the texts. The spec in [intake-tracks.md](../design/intake-tracks.md) holds the rest, with the "Done when" lines of each step.
 
@@ -28,12 +28,8 @@
 
 | #    | Step                                                                                                                                                                | Size   | Needs            |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------- |
-| N6b1 | **Questions by phase.** `GET /api/intake/next` gives both tracks, with the questions of each phase. No route gives the first question of a stage today. Engine only | Medium | none             |
-| N6b2 | **Save and skip by phase.** The save and skip routes take the stage of a first question. A new route changes the track. Engine only                                 | Medium | N6b1             |
-| N6b3 | **One question, dark page.** The new intake screen of J1 with the saved questions of today, no bar yet. It also covers an open question from a subject page         | Medium | none             |
-| N6b4 | **Speak an answer.** The mic of J1 in the answer box                                                                                                                | Small  | N6b3             |
-| N6b5 | **Phases and tracks.** The bar, the phase name, the covered pages and the Add row of J1. Then delete the J1 mock                                                    | Medium | N6b2, N6b3, N6b4 |
-| N8a  | **Answers route.** `GET /api/intake/answers` gives each answer in Me with its older answers. No route ties two answers today. Engine only                           | Small  | none             |
-| N8b  | **Timeline page in Me.** The row in Me and the page `/timeline/me` of K1. It lists all the answers                                                                  | Medium | N8a              |
-| N8d  | **The raw talk opens.** The link "raw" of an answer opens the talk, read only. Today it opens an error, because no route gives `sources/`                           | Small  | none             |
-| N8c  | **Old and new in a note.** A note in Me shows an older answer under its newer one, as in K1, with the quote and the link "raw". Then delete the K1 mock             | Small  | N8a, N8b, N8d    |
+| N6b2 | **Save and skip by phase.** The save and skip routes take the stage of a first question. A new route changes the track. Engine only                                 | Medium | none             |
+| N6b4 | **Speak an answer.** The mic of J1 in the answer box                                                                                                                | Small  | none             |
+| N6b5 | **Phases and tracks.** The bar, the phase name, the covered pages and the Add row of J1. Then delete the J1 mock                                                    | Medium | N6b2, N6b4       |
+| N8b  | **Timeline page in Me.** The row in Me and the page `/timeline/me` of K1. It lists all the answers                                                                  | Medium | none             |
+| N8c  | **Old and new in a note.** A note in Me shows an older answer under its newer one, as in K1, with the quote and the link "raw". Then delete the K1 mock             | Small  | N8b              |
