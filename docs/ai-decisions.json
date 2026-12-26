@@ -2442,6 +2442,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/design/words-spec.md", "docs/roadmap/polish.md"]
+    },
+    {
+      "id": 208,
+      "date": "2026-12-26",
+      "by": "Owner, written down by Claude Opus (words map)",
+      "area": "polish",
+      "decision": "The owner approved the last six words on screen: Pick in place of Choose, full forms such as could not, Move to Someday in place of Snooze, Keep your version in place of Force push, Timeline in place of History on a goal, and Search as the name of the Find tab. The words map can be built.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/design/words-spec.md", "docs/intent/README.md", "docs/roadmap/polish.md"]
     }
   ]
 }

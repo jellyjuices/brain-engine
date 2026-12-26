@@ -1,6 +1,6 @@
 # Words spec: one word for one meaning
 
-State: part approved, 2026-12-26. Nothing in the app has changed. The owner chose "Get details", "Search", "Syncing…" and "Could not sync". Section 4 lists the words that still need a yes.
+State: approved by the owner, 2026-12-26. Step P30 in [polish.md](../roadmap/polish.md) builds it.
 
 Source: all 769 texts in `app/src/content/*.ts`, the reports in `engine/src/reports/reports.ts`, and the server messages that reach a screen. The mocks in `app/src/mocks/` are not in the map. Each mock takes the words below when it is built.
 
@@ -68,7 +68,7 @@ These texts mislead the owner. They are more important than style.
 | A part of life                                       | "Life areas", "Areas"                                                            | **Areas**                                                   |
 | A to-do that needs another person or thing           | "On hold", "Waiting", "On someone", "Waiting on someone"                         | **On hold**. The reason is "Waiting on" and the name        |
 | No day is set                                        | "No date", "Someday"                                                             | Keep both. No date: not decided. Someday: decided, not soon |
-| What happened, by date                               | "Timeline", "History", "Lately", "Recent"                                        | **Timeline**. "Recent" is for past searches in Find         |
+| What happened, by date                               | "Timeline", "History", "Lately", "Recent"                                        | **Timeline**. "Recent" is for past searches                 |
 | The machine that holds the brain                     | "your home server", "the home server"                                            | **Your home server**                                        |
 | Text that a helper wrote                             | "Generated", "Helper"                                                            | **Helper**                                                  |
 | One report                                           | "Report", "Reports", "Weekly review"                                             | **Report**. The row name is the title                       |
@@ -133,8 +133,9 @@ The owner decided these on 2026-12-26:
 - "Search" is the word, not "Find".
 - "Syncing…" replaces "Waiting to sync" and all the words like it.
 - "Could not sync" replaces "Unable to sync" (`to-dos.md` aim 11).
-
-These still need the owner's yes. The doc changes first. The owner also asked when the app uses "Pick" and the full forms. Section 2 has the answer, and both need a yes.
+- "Pick" is the word, never "Choose".
+- The full forms are the rule: "could not", "cannot", "you are".
+- The four new words in this table.
 
 | Old              | New                 | Doc                       | Why                                                  |
 | ---------------- | ------------------- | ------------------------- | ---------------------------------------------------- |
@@ -158,8 +159,6 @@ One step is one commit. The texts and the tests that hold them change together: 
 | 7. Reports and server messages | Change `engine/src/reports/reports.ts`, and the messages that the app shows as they come: "capture", "front matter", "JSON"                                                              | No code word reaches a screen                                        |
 | 8. Honest key names            | Rename keys that say another thing than their text: `todo.archive` and `inbox.archive` ("Delete"), `todo.moveToSomeday`, `intake.later` ("Skip"), `notes.keepMac`, `toast.changeDropped` | Each key has the word that it shows                                  |
 | 9. Guard                       | Add a test that reads `content/` and fails on a "never" word or a short form                                                                                                             | The test runs in the gates                                           |
-
-Steps 2 and 3 can start first, because they do not need the word list. B3 needs the yes in section 4.
 
 ## 6. Unused texts
 

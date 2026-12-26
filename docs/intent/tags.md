@@ -13,7 +13,7 @@
 1. A to-do, a note, a person, a place or a thing can carry many tags.
 2. A tag has no page and no note. It exists while something names it.
 3. The owner adds or removes tags in one sheet: picked tags first, a search, and "Add <words> as a tag" at the end.
-4. Find can show everything that names a tag.
+4. Search can show everything that names a tag.
 5. Adding or removing a tag never moves a line. Move is its own action.
 
 ## User

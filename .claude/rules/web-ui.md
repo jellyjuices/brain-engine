@@ -109,12 +109,12 @@ The code is the source of truth for every value. This file names where values li
 - Wizard steps fill the screen. The buttons sit at the bottom. A new person, place or thing is a three-step builder at `/build/<kind>` (name, what it goes with, notes to add). A new goal is one sheet, `addGoal()` in `flows/add-goal-flow.ts`. `WizardStep` draws the same `PageHeader` as intake (back arrow top left, step count at the end). A button that saves says the action ("Add person", "Add <name> to <area>"). Every step after the first saves nothing until tapped and has Skip.
 - A resource's page is the note page: `FileBody` and `FileResults` take the place of the body. A section still waiting on an ask shows a busy `ListRow`. Its words say it waits for a helper; never say it is working when nothing runs.
 - A picked or done state is green (`accent`) and past tense: "Added", with `CheckIcon`.
-- A helper answer shows as plain sentences in large type on an accent-soft card, labelled "Generated" with `SparkleIcon`. The notes it came from follow as rows (title, date, the line). Never show a raw path or a `path:line` cite. A helper action uses `SparkleIcon`.
-- In Find, the Generated answer is always the second card: after the subject card or the View timeline row, before the other results.
-- Find answers only a question: text that ends in "?" or starts with a question word. A plain search gets no answer offer. Ask stays one tap away in the header, and that button is disabled when the helper is off.
+- A helper answer shows as plain sentences in large type on an accent-soft card, labelled "Helper" with `SparkleIcon`. The notes it came from follow as rows (title, date, the line). Never show a raw path or a `path:line` cite. A helper action uses `SparkleIcon`.
+- In Search, the helper's answer is always the second card: after the subject card or the Open timeline row, before the other results.
+- Search answers only a question: text that ends in "?" or starts with a question word. A plain search gets no answer offer. Ask stays one tap away in the header, and that button is disabled when the helper is off.
 - When the helper goes off, a helper-only screen goes back with a toast. Never show a dead screen the owner cannot reach.
 - A view of lines from other notes (Timeline) is only a view. A tap on a line gives Edit and Delete, as the note options sheet does. Its header has a plus to add, which goes to Today and the subject.
-- Only the top-level pages (To-dos, Goals, Find, Brain) have the bottom nav. A subpage has a back arrow and no bottom nav.
+- Only the top-level pages (To-dos, Goals, Search, Brain) have the bottom nav. A subpage has a back arrow and no bottom nav.
 - A picker for a date, a mention, a tag, a priority or a subject is always the shared sheet or step. Never draw a new one, also not in a mock.
 - When an action fails, say what happened, what is safe, and give a button for what to do next. "Try again" alone is not enough.
 - A tag that shows with `HashIcon` has no `#` in its words.
@@ -155,8 +155,8 @@ The code is the source of truth for every value. This file names where values li
 
 - Every word, `aria-label`, placeholder and toast lives in `src/content/*.ts`. Import `copy` from `@/content/index.ts`.
 - Words with a slot are a function with a template string: `remove: (name: string) => \`Remove ${name}\``. Call it: `copy.common.remove(name)`.
-- Pick the file by where the words show. Shared words go in `common.ts`. Reuse a key first. Keys are camelCase (`chooseDay`).
-- Use only the "Words the owner sees" in `AGENTS.md`. Buttons are verbs. Short toasts. Canadian spelling.
+- Pick the file by where the words show. Shared words go in `common.ts`. Reuse a key first. Keys are camelCase (`pickDay`), and a key says the same word as its text.
+- Use only the "Words the owner sees" in `AGENTS.md`. The map of old and new words is `docs/design/words-spec.md`. Buttons are verbs. Short toasts. Canadian spelling.
 - Action first. A title or question says what will happen ("Add notes to <name>?"). The secondary line gives context ("To-dos and notes that already name <name>.").
 - Name the thing. Never "these", "it" or a bare count. A button says verb, what and where: "Add 2 to <name>", not "Link 2".
 - Use the real name of the note, never a role ("the new user", "the subject").
