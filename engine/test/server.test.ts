@@ -1,6 +1,6 @@
 import { afterEach, test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { AddressInfo } from "node:net";
@@ -115,12 +115,36 @@ test("paths: traversal, absolute, sources/, hidden and archive writes are refuse
   const bad = ["..%2Fsecret.md", "%2Fetc%2Fpasswd.md", "projects%2F..%2F..%2Fx.md", "inbox%2F.hidden.md", ".brain%2Findex.md"];
   const statuses = await Promise.all(bad.map(async (p) => [p, (await a.call("GET", `/api/notes/${p}`)).status]));
   assert.deepEqual(statuses, bad.map((p) => [p, 400]));
-  assert.equal((await a.call("GET", "/api/notes/sources/intake/x.md")).status, 403);
+  assert.equal((await a.call("GET", "/api/notes/sources/intake/x.md")).status, 404);
   assert.equal((await a.call("PUT", "/api/notes/sources/intake/x.md", { body: "x", base: "y" })).status, 403);
   assert.equal((await a.call("GET", "/api/notes/.archive/old.md")).status, 200);
   assert.equal((await a.call("PUT", "/api/notes/.archive/old.md", { body: "x", base: "y" })).status, 403);
   assert.equal((await a.call("GET", "/api/notes/projects/missing.md")).status, 404);
   assert.throws(() => safeNotePath("a/b.txt", false));
+}));
+
+test("a raw talk opens for your devices only, and nothing else in sources does", () => withApi(async (a) => {
+  mkdirSync(join(a.root, "sources/intake"), { recursive: true });
+  mkdirSync(join(a.root, "sources/mail"), { recursive: true });
+  writeFileSync(join(a.root, "sources/intake/talk.md"), "# Intake\n\n**A:** yes\n");
+  writeFileSync(join(a.root, "sources/mail/x.md"), "private\n");
+  symlinkSync(join(a.root, "sources/mail/x.md"), join(a.root, "sources/intake/out.md"));
+  const talk = "/api/notes/sources/intake/talk.md";
+  const agent = (await a.call("POST", "/api/agent-token", {})).data.token as string;
+  const status = async (method: string, path: string, body?: unknown, auth?: string) => (await a.call(method, path, body, auth)).status;
+  assert.match((await a.call("GET", talk)).data.body, /\*\*A:\*\* yes/);
+  assert.deepEqual(await Promise.all([
+    status("GET", talk, undefined, agent),
+    status("PUT", talk, { body: "x", base: "y" }),
+    status("DELETE", talk),
+    status("POST", "/api/force-push", { path: "sources/intake/talk.md", body: "x" }),
+    status("POST", "/api/note-entry", { path: "sources/intake/talk.md", date: "2026-11-05", text: "x" }),
+    status("GET", "/api/notes/sources/mail/x.md"),
+    status("GET", "/api/notes/sources/intake/out.md"),
+    status("GET", "/api/notes/sources/intake/..%2F..%2Fjournal%2Fx.md"),
+    status("GET", "/api/notes/sources%2Fintake%2F%2e%2e%2F%2e%2e%2Fjournal%2Fx.md"),
+    status("GET", "/api/notes/sources/intake"),
+  ]), [403, 403, 403, 403, 403, 403, 403, 400, 400, 400]);
 }));
 
 test("bodies over 256 KB are refused; bad JSON is a 400", () => withApi(async (a) => {

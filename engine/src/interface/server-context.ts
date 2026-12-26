@@ -1,8 +1,8 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { buildCard, isSubject } from "../reports/card.ts";
 import { DIRS, type Note, NOTE_DIRS, summary } from "../core/notes.ts";
 import { readNote } from "../core/files.ts";
@@ -15,7 +15,10 @@ import type { Caller } from "./api-types.ts";
 export const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 export const fileText = (root: string, path: string) => readFileSync(join(root, path), "utf8");
 
-export function safeNotePath(raw: string, write: boolean): string {
+const TALKS = "sources/intake";
+const CLOSED = "That folder is not open to your devices.";
+
+function cleanPath(raw: string): string {
   let path: string;
   try {
     path = decodeURIComponent(raw);
@@ -25,8 +28,23 @@ export function safeNotePath(raw: string, write: boolean): string {
   const parts = path.split("/");
   const bad = !path || path.includes("\0") || path.includes("\\") || path.startsWith("/") || !path.endsWith(".md") || parts.length < 2;
   if (bad || parts.some((p, i) => !p || p === "." || p === ".." || (p.startsWith(".") && !(i === 0 && p === DIRS.archive)))) throw new HttpError(400, "That path is not valid.");
-  if (!NOTE_DIRS.includes(parts[0])) throw new HttpError(403, "That folder is not open to your devices.");
+  return path;
+}
+
+export function safeNotePath(raw: string, write: boolean): string {
+  const path = cleanPath(raw);
+  const parts = path.split("/");
+  if (!NOTE_DIRS.includes(parts[0])) throw new HttpError(403, CLOSED);
   if (write && parts[0] === DIRS.archive) throw new HttpError(403, "Archived notes are read only.");
+  return path;
+}
+
+const inTalks = (root: string, path: string) => !existsSync(join(root, path)) || realpathSync(join(root, path)).startsWith(join(realpathSync(root), TALKS) + sep);
+
+export function readableNotePath(c: Ctx, raw: string): string {
+  const path = cleanPath(raw);
+  if (!path.startsWith(`${TALKS}/`)) return safeNotePath(raw, false);
+  if (c.caller !== "owner" || !inTalks(c.root, path)) throw new HttpError(403, CLOSED);
   return path;
 }
 

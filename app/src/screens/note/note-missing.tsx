@@ -9,25 +9,35 @@ import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { copy } from "@/content/index.ts";
 
-type Outcome = "missing" | "offline" | "error";
+type Outcome = "loading" | "missing" | "offline" | "error";
+type Data = Record<string, unknown>;
 
-export function NoteMissing({ path }: { path: string }) {
-  const [outcome, setOutcome] = useState<Outcome>("missing");
+const keep = (data: Data) => void putNotes([toStored(data)]);
+
+export function NoteMissing({
+  path,
+  onFound = keep,
+}: {
+  path: string;
+  onFound?: (data: Data) => void;
+}) {
+  const [outcome, setOutcome] = useState<Outcome>(onFound === keep ? "missing" : "loading");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
-    void api<Record<string, unknown>>(notePath(path)).then((res) => {
+    void api<Data>(notePath(path)).then((res) => {
       if (!alive) return;
-      if (res.ok) void putNotes([toStored(res.data)]);
+      if (res.ok) onFound(res.data);
       else setOutcome(failed(res).kind);
     });
     return () => {
       alive = false;
     };
-  }, [path, attempt]);
+  }, [path, attempt, onFound]);
   return (
     <>
       <PageHeader title={copy.nav.note} onBack={() => back()} />
+      {outcome === "loading" && <EmptyState kind="loading" what={copy.states.thisNote} />}
       {outcome === "offline" && <EmptyState kind="offline" />}
       {outcome === "error" && (
         <EmptyState
