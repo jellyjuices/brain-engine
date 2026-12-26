@@ -3,6 +3,8 @@ import { toolPressed } from "@/components/add-panel/tool-pressed.ts";
 import { pickDate } from "@/components/calendar/pick-date.tsx";
 import { useLiveText } from "@/components/live-input/use-live-text.ts";
 import type { Insertion } from "@/lib/notes/insert.ts";
+import type { Blocks, Picked } from "@/lib/notes/live-marks.ts";
+import type { Suggestion } from "@/lib/notes/mention.ts";
 import { pickLink } from "@/lib/notes/pick-link.ts";
 import { SAMPLE_NOTES } from "./editor-fields.ts";
 
@@ -25,24 +27,37 @@ export function useMockSave() {
 
 interface MockBox {
   initial: string;
+  blocks?: Blocks;
   tags?: string[];
-  onTags: (tags: string[]) => void;
+  onTags?: (tags: string[]) => void;
   onText: (text: string) => void;
   askDate?: () => Promise<Insertion | null>;
 }
 
-export function useMockBox({ initial, tags = [], onTags, onText, askDate = pickDate }: MockBox) {
+function pickInText(picked: Suggestion, names: Picked) {
+  return picked.kind === "tag" ? `#${picked.value}` : pickLink(picked, names);
+}
+
+export function useMockBox({
+  initial,
+  blocks = "note",
+  tags = [],
+  onTags = () => {},
+  onText,
+  askDate = pickDate,
+}: MockBox) {
   const box = useRef<HTMLDivElement>(null);
   const words = useLiveText({
     box,
     from: "mock/editor.md",
-    blocks: "note",
+    blocks,
     initial,
     names: SAMPLE_NOTES.map((note) => note.title),
     notes: SAMPLE_NOTES,
     tags,
+    inlineTags: true,
     setTags: onTags,
-    pick: pickLink,
+    pick: pickInText,
     kinds: null,
     onChange: onText,
   });

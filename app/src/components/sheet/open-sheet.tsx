@@ -11,6 +11,7 @@ export type Finish<T> = (value: T | null) => void;
 export function openSheet<T>(
   title: string,
   render: (finish: Finish<T>) => ReactNode,
+  header?: ReactNode,
 ): Promise<T | null> {
   return new Promise((resolve) => {
     const previous = document.activeElement as HTMLElement | null;
@@ -40,6 +41,7 @@ export function openSheet<T>(
           onOpenChange={(open) => open || finish(null)}
           title={title}
           hideTitle
+          header={header}
           closeLabel={copy.common.close}
         >
           {render(finish)}

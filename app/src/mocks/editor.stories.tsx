@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { trackViewport } from "@/lib/platform/viewport.ts";
 import { serveRecording } from "./editor-recording.ts";
 import { EditorScenario } from "./editor-scenario.tsx";
+
+trackViewport();
 
 const meta = {
   title: "Mocks/Editor pages",
@@ -12,13 +15,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const E1OneEditorPage: Story = {
-  render: () => <EditorScenario start="person" />,
+  render: () => <EditorScenario start="goal" />,
 };
 
 export const E2OneEditSheet: Story = {
   render: () => <EditorScenario start="todo" />,
-};
-
-export const E4PropertiesInTwoColumns: Story = {
-  render: () => <EditorScenario start="goal" layout="tiles" />,
 };
