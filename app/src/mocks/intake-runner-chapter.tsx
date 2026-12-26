@@ -1,6 +1,5 @@
 import { BookOpenTextIcon, ChatCircleDotsIcon, CheckCircleIcon } from "@phosphor-icons/react";
 import { useCallback, useState, type ReactNode } from "react";
-import type { HomeSceneProps } from "@/components/illustration/home-scene.tsx";
 import {
   MODELS,
   RUNNER_WORDS as WORDS,
@@ -9,7 +8,7 @@ import {
 } from "./intake-runner-data.ts";
 import { IntakeRunnerDone } from "./intake-runner-done.tsx";
 import { useModelSearch } from "./intake-runner-search.ts";
-import { agentLook, type AgentBeat } from "./intake-runner-look.ts";
+import { agentMoment, type AgentBeat } from "./intake-runner-look.ts";
 import { IntakeRunnerSteps } from "./intake-runner-steps.tsx";
 import { OnboardingMoment } from "./onboarding-moment.tsx";
 import { OnboardingPage } from "./onboarding-page.tsx";
@@ -27,7 +26,6 @@ export interface AgentChapterProps {
   agent: Runner | null;
   host?: string | null;
   rail?: ReactNode;
-  lookDone: HomeSceneProps;
   nextLabel?: string;
   onLinked: (agent: Runner) => void;
   onNext: () => void;
@@ -36,7 +34,7 @@ export interface AgentChapterProps {
 }
 
 export function AgentChapter(props: AgentChapterProps) {
-  const { scene, start = "intro", agent, host, rail, lookDone, nextLabel } = props;
+  const { scene, start = "intro", agent, host, rail, nextLabel } = props;
   const { onLinked, onNext, onSkip, onClose } = props;
   const [beat, setBeat] = useState<AgentBeat>(start);
   const link = useCallback(
@@ -46,6 +44,7 @@ export function AgentChapter(props: AgentChapterProps) {
     },
     [onLinked],
   );
+  const waits = agent?.kind === "other" && !host;
   const search = useModelSearch(scene, link, agent?.kind === "local" ? agent : MODELS[0]);
 
   function step() {
@@ -62,14 +61,7 @@ export function AgentChapter(props: AgentChapterProps) {
         </OnboardingMoment>
       );
     if (beat === "done" && agent)
-      return (
-        <IntakeRunnerDone
-          agent={agent}
-          waits={agent.kind === "other" && !host}
-          nextLabel={nextLabel}
-          onNext={onNext}
-        />
-      );
+      return <IntakeRunnerDone agent={agent} waits={waits} nextLabel={nextLabel} onNext={onNext} />;
     return (
       <IntakeRunnerSteps
         beat={beat}
@@ -85,7 +77,7 @@ export function AgentChapter(props: AgentChapterProps) {
 
   return (
     <OnboardingPage
-      look={agentLook(beat, search.status, lookDone)}
+      look={{ moment: agentMoment({ beat, status: search.status, agent, waits }) }}
       rail={rail}
       working={beat !== "intro" && beat !== "done"}
     >
