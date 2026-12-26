@@ -28,18 +28,6 @@ export function asCode(typed: string): string {
   return letters.length > GROUP ? `${letters.slice(0, GROUP)} ${letters.slice(GROUP)}` : letters;
 }
 
-export type PairScene = "fresh" | "qr" | "safari" | "deleted" | "waiting" | "offline" | "tooMany";
-
-export const PAIR_SCENES: { value: PairScene; label: string }[] = [
-  { value: "qr", label: "From the QR" },
-  { value: "fresh", label: "No camera" },
-  { value: "safari", label: "Safari on iPhone" },
-  { value: "deleted", label: "Deleted device" },
-  { value: "waiting", label: "Adds wait" },
-  { value: "offline", label: "No network" },
-  { value: "tooMany", label: "Too many tries" },
-];
-
 function timeLeft(seconds: number): string {
   if (seconds > LAST_SECONDS) return `New code in ${Math.ceil(seconds / 60)} minutes`;
   return `New code in ${seconds} ${seconds === 1 ? "second" : "seconds"}`;

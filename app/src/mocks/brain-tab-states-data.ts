@@ -9,7 +9,6 @@ export const STATE_WORDS = {
   offlineEmpty: {
     title: "You are offline, so your brain cannot load yet",
     body: "Your notes are safe on your home server. Connect this device to the internet to load them.",
-    check: "Check the connection",
     stillOffline: "Still offline. Check the Wi-Fi or mobile data on this device.",
   },
   error: {
@@ -18,7 +17,7 @@ export const STATE_WORDS = {
     steps: [
       "Check that your home server is on.",
       "Check that it is connected to the internet.",
-      "Load your notes again.",
+      "Try again.",
     ],
   },
   errorAgain: {
@@ -27,10 +26,9 @@ export const STATE_WORDS = {
     steps: [
       "Open Settings to see if this device can reach your home server.",
       "If it cannot, restart your home server.",
-      "Load your notes again.",
+      "Try again.",
     ],
   },
-  loadAgain: "Load your notes again",
   openSettings: "Open Settings",
   opensSettings: "Opens Settings",
 };

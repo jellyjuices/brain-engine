@@ -12,24 +12,25 @@ import styles from "./devices-mock.module.css";
 interface Walk {
   code: string;
   onLinked: (device: NewDevice) => void;
+  device?: NewDevice;
 }
 
 export function DevicesSettings({ scene }: { scene: DevicesScene }) {
-  const [shutOut, setShutOut] = useState(false);
+  const [shutOut, setShutOut] = useState<"deleted" | "waiting" | null>(null);
   const [walk, setWalk] = useState<Walk | null>(null);
   const pages = useDevicePages({
     scene,
     host: workersHost(BRAIN.account),
-    onDeletedThis: () => setShutOut(true),
+    onDeletedThis: (unsent) => setShutOut(unsent > 0 ? "waiting" : "deleted"),
     openNewDevice: (code) => new Promise((onLinked) => setWalk({ code, onLinked })),
   });
 
-  function endWalk(device: NewDevice) {
-    walk?.onLinked(device);
+  function leaveWalk() {
+    if (walk?.device) walk.onLinked(walk.device);
     setWalk(null);
   }
 
-  if (shutOut) return <PairingFlow scene="deleted" />;
+  if (shutOut) return <PairingFlow scene={shutOut} />;
   return (
     <>
       <div hidden={walk !== null}>
@@ -39,7 +40,7 @@ export function DevicesSettings({ scene }: { scene: DevicesScene }) {
         <>
           <div className={styles.walk}>
             <p>{DEVICES_WORDS.onNewDevice}</p>
-            <Button variant="ghost" size="sm" onClick={() => setWalk(null)}>
+            <Button variant="ghost" size="sm" onClick={leaveWalk}>
               {DEVICES_WORDS.stopWalk}
             </Button>
           </div>
@@ -47,7 +48,7 @@ export function DevicesSettings({ scene }: { scene: DevicesScene }) {
             scene="qr"
             code={walk.code}
             phoneName={DEVICES_WORDS.sparePhone}
-            onEnd={endWalk}
+            onLinked={(device) => setWalk({ ...walk, device })}
           />
         </>
       )}

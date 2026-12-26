@@ -3,10 +3,8 @@ import { Button } from "@/components/button/button.tsx";
 import { TextField } from "@/components/field/text-field.tsx";
 import { copy } from "@/content/index.ts";
 import lock from "@/screens/lock/lock.module.css";
-import { PairingTitle } from "./pairing-title.tsx";
 import { LINK_WORDS, WRONG_PASSWORD } from "./pairing-words.ts";
 import page from "./pairing-page.module.css";
-import styles from "./pairing-form.module.css";
 
 const ANSWER_MS = 900;
 
@@ -45,9 +43,7 @@ export function PairingForm({ suggested, onLinked }: PairingFormProps) {
   }
 
   return (
-    <form className={page.step} noValidate onSubmit={onSubmit}>
-      <PairingTitle>{LINK_WORDS.nameTitle}</PairingTitle>
-      <p className={page.hint}>{LINK_WORDS.nameHint}</p>
+    <form className={page.fields} noValidate onSubmit={onSubmit}>
       <TextField
         label={LINK_WORDS.name}
         autoCapitalize="words"
@@ -65,21 +61,13 @@ export function PairingForm({ suggested, onLinked }: PairingFormProps) {
         />
       </div>
       {refused && (
-        <p className={styles.refused} role="alert">
+        <p className={page.refused} role="alert">
           {LINK_WORDS.passwordWrong}
         </p>
       )}
-      <div className={page.foot}>
-        <Button
-          type="submit"
-          size="lg"
-          block
-          className={styles.finish}
-          disabled={busy || !password}
-        >
-          {busy ? LINK_WORDS.finishing : LINK_WORDS.finish(name)}
-        </Button>
-      </div>
+      <Button type="submit" block className={page.finish} disabled={busy || !password}>
+        {busy ? LINK_WORDS.finishing : LINK_WORDS.finish(name)}
+      </Button>
     </form>
   );
 }

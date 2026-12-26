@@ -1,18 +1,15 @@
-import type { CSSProperties, Ref, SyntheticEvent } from "react";
+import type { CSSProperties, SyntheticEvent } from "react";
 import clsx from "clsx";
-import lock from "@/screens/lock/lock.module.css";
 import { WORKING_CODE } from "./pairing-data.ts";
 import { LINK_WORDS } from "./pairing-words.ts";
-import type { CodeState } from "./use-pairing-code.ts";
 import styles from "./pairing-code-field.module.css";
 
 const LETTERS = 8;
 
 export interface PairingCodeFieldProps {
   code: string;
-  state: CodeState;
+  checking: boolean;
   describedBy: string;
-  inputRef: Ref<HTMLInputElement>;
   onType: (typed: string) => void;
 }
 
@@ -24,25 +21,11 @@ function holdCaret(event: SyntheticEvent<HTMLInputElement>) {
     input.setSelectionRange(start, end);
 }
 
-export function PairingCodeField({
-  code,
-  state,
-  describedBy,
-  inputRef,
-  onType,
-}: PairingCodeFieldProps) {
+export function PairingCodeField({ code, checking, describedBy, onType }: PairingCodeFieldProps) {
   const letters = code.replace(" ", "");
-  const refused = state === "wrong" || state === "ended";
   return (
-    <div
-      className={clsx(
-        styles.field,
-        refused && [styles.isRefused, lock.shake],
-        state === "checking" && styles.isChecking,
-      )}
-    >
+    <div className={clsx(styles.field, checking && styles.isChecking)}>
       <input
-        ref={inputRef}
         className={styles.input}
         type="text"
         name="one-time-code"
@@ -54,8 +37,7 @@ export function PairingCodeField({
         autoFocus
         aria-label={LINK_WORDS.codeLabel}
         aria-describedby={describedBy}
-        aria-invalid={refused || undefined}
-        readOnly={state === "checking"}
+        readOnly={checking}
         value={code}
         onChange={(event) => onType(event.target.value)}
         onSelect={holdCaret}

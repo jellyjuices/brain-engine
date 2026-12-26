@@ -1,46 +1,29 @@
-import type { ReactNode } from "react";
-import { ArrowLeftIcon } from "@phosphor-icons/react";
-import clsx from "clsx";
-import { IconButton } from "@/components/icon-button/icon-button.tsx";
-import { PairingDrawing, type PairingDrawingProps } from "./pairing-drawing.tsx";
-import { LINK_WORDS } from "./pairing-words.ts";
+import { useEffect, useRef, type ReactNode } from "react";
+import { PageHeader } from "@/components/page-header/page-header.tsx";
+import type { PairingView } from "./use-pairing-flow.ts";
 import styles from "./pairing-page.module.css";
 
 export interface PairingPageProps {
-  size: "welcome" | "form" | "guide" | "done";
-  drawing: PairingDrawingProps;
-  keyboard: boolean;
+  view: PairingView;
+  title: string;
   onBack?: () => void;
   children: ReactNode;
 }
 
-export function PairingPage({ size, drawing, keyboard, onBack, children }: PairingPageProps) {
+export function PairingPage({ view, title, onBack, children }: PairingPageProps) {
+  const page = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!page.current?.contains(document.activeElement))
+      page.current?.focus({ preventScroll: true });
+  }, [view]);
+
   return (
-    <>
-      <main className={clsx(styles.page, keyboard && styles.hasKeyboard)}>
-        <div className={clsx(styles.layout, styles[size])}>
-          <div className={styles.hero}>
-            <div className={styles.ground} />
-            <div className={styles.drawing}>
-              <PairingDrawing {...drawing} />
-            </div>
-            {onBack && (
-              <IconButton
-                icon={ArrowLeftIcon}
-                label={LINK_WORDS.back}
-                className={styles.back}
-                onClick={onBack}
-              />
-            )}
-          </div>
-          {children}
-        </div>
-      </main>
-      {keyboard && (
-        <p className={styles.keyboard} aria-hidden="true">
-          {LINK_WORDS.keyboard}
-        </p>
-      )}
-    </>
+    <main ref={page} tabIndex={-1} className={styles.screen} aria-label={title}>
+      <div className={styles.page}>
+        <PageHeader title={title} onBack={onBack} />
+        {children}
+      </div>
+    </main>
   );
 }

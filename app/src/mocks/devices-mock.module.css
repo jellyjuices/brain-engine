@@ -39,8 +39,7 @@
   font-size: var(--font-size-body-sm);
 }
 
-.next,
-.problem {
+.next {
   display: grid;
   gap: var(--space-md);
 }
