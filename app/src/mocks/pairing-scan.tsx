@@ -1,35 +1,60 @@
+import { useEffect, useRef } from "react";
 import { KeyboardIcon, ScanIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { copy } from "@/content/index.ts";
+import { BRAIN, workersHost } from "./pairing-data.ts";
+import { PairingQr } from "./pairing-qr.tsx";
 import { LINK_WORDS } from "./pairing-words.ts";
 import styles from "./pairing-scan.module.css";
 
+const SEEN_MS = 2000;
+
 export interface PairingScanProps {
   allowed: boolean;
+  code: string;
   onScan: () => void;
   onCode: () => void;
   onCancel: () => void;
 }
 
-export function PairingScan({ allowed, onScan, onCode, onCancel }: PairingScanProps) {
+function CameraView({ code, onScan }: Pick<PairingScanProps, "code" | "onScan">) {
+  const seen = useRef(onScan);
+  useEffect(() => {
+    seen.current = onScan;
+  });
+
+  useEffect(() => {
+    const timer = setTimeout(() => seen.current(), SEEN_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <div className={styles.camera} aria-hidden="true">
+      <div className={styles.seen}>
+        <PairingQr host={workersHost(BRAIN.account)} code={code} />
+      </div>
+      <ScanIcon weight="thin" className={styles.frame} />
+    </div>
+  );
+}
+
+export function PairingScan({ allowed, code, onScan, onCode, onCancel }: PairingScanProps) {
   if (!allowed)
     return (
       <EmptyState
         title={LINK_WORDS.noCamera}
         action={
           <Button icon={KeyboardIcon} onClick={onCode}>
-            {LINK_WORDS.enter}
+            {LINK_WORDS.type}
           </Button>
         }
       />
     );
   return (
     <div className={styles.scan}>
-      <button type="button" className={styles.camera} onClick={onScan}>
-        <ScanIcon weight="thin" aria-hidden="true" />
-        {LINK_WORDS.mockScan}
-      </button>
+      <CameraView code={code} onScan={onScan} />
+      <p className={styles.hint}>{LINK_WORDS.scanHint}</p>
       <Button block variant="outlined" onClick={onCancel}>
         {copy.common.cancel}
       </Button>

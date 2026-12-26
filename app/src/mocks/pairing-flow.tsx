@@ -9,7 +9,6 @@ import { PairingOpened } from "./pairing-opened.tsx";
 import { PairingPage } from "./pairing-page.tsx";
 import { PairingScan } from "./pairing-scan.tsx";
 import { PairingState, type PairingStateProps } from "./pairing-state.tsx";
-import { PairingWait } from "./pairing-wait.tsx";
 import { PairingWays } from "./pairing-ways.tsx";
 import { LINK_PROBLEMS, LINK_WORDS, type LinkScene } from "./pairing-words.ts";
 import type { CodeProblem } from "./use-pairing-code.ts";
@@ -22,13 +21,8 @@ const TITLES: Partial<Record<PairingView, string>> = {
   done: LINK_WORDS.brain,
 };
 
-function startWords(deleted: boolean, addsWait: boolean) {
-  if (addsWait) return { title: LINK_WORDS.waitingTitle, body: LINK_WORDS.waitingBody };
-  return { title: deleted ? LINK_WORDS.goneTitle : LINK_WORDS.where };
-}
-
 function stateOf(flow: PairingFlowState, deleted: boolean): PairingStateProps {
-  const { view, laptop, link, addsWait, go, retry } = flow;
+  const { view, laptop, link, go, retry } = flow;
   switch (view) {
     case "checking":
       return { drawing: { pose: "close", mood: "hope", laptop }, title: LINK_WORDS.checking };
@@ -36,7 +30,6 @@ function stateOf(flow: PairingFlowState, deleted: boolean): PairingStateProps {
       return {
         drawing: { pose: "joined", mood: "happy", laptop },
         title: LINK_WORDS.doneTitle(flow.name),
-        body: addsWait ? LINK_WORDS.waitingSent : undefined,
         action: <Button onClick={() => go("open")}>{LINK_WORDS.open}</Button>,
       };
     case "error":
@@ -45,19 +38,16 @@ function stateOf(flow: PairingFlowState, deleted: boolean): PairingStateProps {
         failed: true,
         offline: link.state === "offline",
         ...LINK_PROBLEMS[link.state as CodeProblem],
-        action:
-          link.state === "tooMany" ? (
-            <PairingWait onOver={link.clear} />
-          ) : (
-            <Button icon={ArrowClockwiseIcon} onClick={retry}>
-              {copy.states.tryAgain}
-            </Button>
-          ),
+        action: (
+          <Button icon={ArrowClockwiseIcon} onClick={retry}>
+            {copy.states.tryAgain}
+          </Button>
+        ),
       };
     default:
       return {
-        drawing: { pose: "apart", mood: deleted || addsWait ? "sad" : "hope", laptop },
-        ...startWords(deleted, addsWait),
+        drawing: { pose: "apart", mood: deleted ? "sad" : "hope", laptop },
+        ...(deleted ? LINK_WORDS.gone : LINK_WORDS.start),
         action: <PairingWays onPick={go} />,
       };
   }
@@ -92,6 +82,7 @@ export function PairingFlow({
     return (
       <PairingScan
         allowed={hasCamera}
+        code={code}
         onScan={() => link.send(code)}
         onCode={() => go("code")}
         onCancel={goStart}

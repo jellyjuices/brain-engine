@@ -9,7 +9,7 @@ export function PairingWays({ onPick }: { onPick: (way: "scan" | "code") => void
         {LINK_WORDS.scan}
       </Button>
       <Button variant="outlined" icon={KeyboardIcon} onClick={() => onPick("code")}>
-        {LINK_WORDS.enter}
+        {LINK_WORDS.type}
       </Button>
     </>
   );

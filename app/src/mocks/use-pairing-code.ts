@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { asCode, WORKING_CODE } from "./pairing-data.ts";
-import { ENDED_CODE, type LINK_PROBLEMS, type LinkScene } from "./pairing-words.ts";
+import { EXPIRED_CODE, type LINK_PROBLEMS, type LinkScene } from "./pairing-words.ts";
 
-const TRIES = 5;
 const ANSWER_MS = 900;
 
 export type CodeProblem = keyof typeof LINK_PROBLEMS;
@@ -18,9 +17,8 @@ export interface PairingCode {
 
 const BEGIN: Partial<Record<LinkScene, CodeState>> = {
   qr: "checking",
-  ended: "ended",
+  expired: "expired",
   offline: "offline",
-  tooMany: "tooMany",
 };
 
 export function usePairingCode(
@@ -30,17 +28,12 @@ export function usePairingCode(
 ): PairingCode {
   const [code, setCode] = useState(BEGIN[scene] ? accepted : "");
   const [state, setState] = useState<CodeState>(BEGIN[scene] ?? "typing");
-  const tries = useRef(0);
   const isChecking = state === "checking";
 
   function answer() {
-    if (code === accepted) {
-      setState("typing");
-      return onAccepted();
-    }
-    if (code === ENDED_CODE) return setState("ended");
-    tries.current += 1;
-    setState(tries.current < TRIES ? "wrong" : "tooMany");
+    if (code !== accepted) return setState(code === EXPIRED_CODE ? "expired" : "wrong");
+    setState("typing");
+    onAccepted();
   }
 
   const onAnswer = useRef(answer);
@@ -68,7 +61,6 @@ export function usePairingCode(
   }
 
   function clear() {
-    if (state === "tooMany") tries.current = 0;
     setCode("");
     setState("typing");
   }

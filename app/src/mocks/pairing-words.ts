@@ -1,60 +1,60 @@
-import { BRAIN, CODES, WAITING_ADDS, WORKING_CODE } from "./pairing-data.ts";
+import { copy } from "@/content/index.ts";
+import { BRAIN, CODES, WORKING_CODE } from "./pairing-data.ts";
 
-export type LinkScene =
-  "start" | "qr" | "noCamera" | "ended" | "offline" | "tooMany" | "deleted" | "waiting";
+export type LinkScene = "start" | "qr" | "noCamera" | "expired" | "offline" | "deleted";
 
 export const LINK_SCENES: { value: LinkScene; label: string }[] = [
   { value: "start", label: "First page" },
   { value: "qr", label: "From the camera app" },
   { value: "noCamera", label: "Camera not allowed" },
-  { value: "ended", label: "Code ended" },
+  { value: "expired", label: "Code expired" },
   { value: "offline", label: "No network" },
-  { value: "tooMany", label: "Too many tries" },
   { value: "deleted", label: "Deleted device" },
-  { value: "waiting", label: "Adds wait" },
 ];
 
-export const ENDED_CODE = CODES[1]!;
+export const EXPIRED_CODE = CODES[1]!;
 export const WRONG_PASSWORD = "wrong";
 
 export const LINK_WORDS = {
   label: "D1 · On the new device",
-  tryIt: `Mock: tap the camera view to scan. The code ${WORKING_CODE} works, ${ENDED_CODE} has ended and any other code is wrong. Any password works, but not "${WRONG_PASSWORD}".`,
+  tryIt: `Mock: the camera finds the QR code after 2 seconds. The code ${WORKING_CODE} works, ${EXPIRED_CODE} expired and any other code is wrong. Any password works, but not "${WRONG_PASSWORD}".`,
 
   link: "Link this device",
-  where: "The code is on a linked device, in Settings, Devices",
+  start: {
+    title: "Get a code first",
+    body: "On a device that is already linked, open Settings, Devices, Add a device.",
+  },
   scan: "Scan QR code",
-  enter: "Enter code",
+  type: "Type the code",
   scanTitle: "Scan the QR code",
-  mockScan: "Mock: tap to scan",
-  noCamera: "This app is not allowed to use the camera",
-  codeTitle: "Enter the code",
-  codeLabel: "Code, 8 letters and numbers",
-  checking: "Checking the code",
+  scanHint: "Point the camera at the QR code on your other device.",
+  noCamera: "Camera access is off",
+  codeTitle: "Type the code",
+  codeLabel: "8-character code",
+  checking: "Checking the code…",
 
   nameTitle: "Name this device",
-  name: "Name",
-  password: "App password, from setup",
-  passwordWrong: "The password is wrong",
+  name: "Device name",
+  password: "App password you chose in setup",
+  passwordWrong: copy.lock.wrong,
   finish: (name: string) => `Link ${name}`,
-  finishing: "Linking",
+  finishing: "Linking…",
 
   brain: BRAIN.name,
   doneTitle: (name: string) => `${name} is linked`,
   open: `Open ${BRAIN.name}`,
-  saveTitle: "Save it to your Home Screen",
-  saveShare: "Tap Share in the browser bar.",
+  saveTitle: `Add ${BRAIN.name} to your Home Screen`,
+  saveShare: "Tap Share in your browser.",
   saveAdd: "Tap Add to Home Screen.",
 
-  goneTitle: "This device was deleted in Settings",
-  waitingTitle: `${WAITING_ADDS} adds did not send`,
-  waitingBody: "This device was deleted in Settings. Link it again to send them.",
-  waitingSent: `${WAITING_ADDS} adds that waited are sent`,
+  gone: {
+    title: "This device is no longer linked",
+    body: "To link it again, open Settings, Devices, Add a device on another device.",
+  },
 };
 
 export const LINK_PROBLEMS = {
-  wrong: { title: "The code is wrong", body: "Compare it with the code that shows now." },
-  ended: { title: "The code has ended", body: "Use the new code that shows now." },
-  offline: { title: "You are offline", body: "Connect this device to the internet." },
-  tooMany: { title: "Too many wrong codes", body: "Try again when this time ends." },
+  wrong: { title: "Wrong code", body: "Check the code on your other device, then try again." },
+  expired: { title: "This code expired", body: "Use the new code on your other device." },
+  offline: { title: "You are offline", body: "Connect to the internet, then try again." },
 };

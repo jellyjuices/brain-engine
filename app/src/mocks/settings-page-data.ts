@@ -15,7 +15,7 @@ export const SETTINGS_WORDS = {
   views: [
     { value: "works", label: "All works" },
     { value: "update", label: "Update ready" },
-    { value: "waiting", label: "Not synced" },
+    { value: "waiting", label: "Still syncing" },
     { value: "plugin", label: "Plugin fault" },
     { value: "away", label: "Offline" },
     { value: "fresh", label: "New brain" },
@@ -35,9 +35,9 @@ export const SERVER_WORDS = {
   away: "Home server not connected",
   connectedHint: "This device can reach your home server.",
   awayTitle: "This device cannot reach your home server",
-  awaySafe: "You can read your notes and add. Your adds stay on this device and send later.",
+  awaySafe: "You can still read and add. Your changes stay on this device and sync later.",
   awayDo: "Check that the home server is on and that this device has internet.",
-  stillAway: "Your home server did not answer. Your adds stay on this device.",
+  stillAway: "Your home server did not answer. Your changes stay on this device.",
   version: "Version",
   restart: "Restart Brain",
   restartHint: "Use this if your home server is slow or does not answer.",
@@ -105,10 +105,10 @@ export const DEVICE_WORDS = {
   locksAfter: (time: string) => `Locks after ${time}`,
   neverLocks: "Never locks",
   finger: (on: boolean) => (on ? "Fingerprint on" : "Fingerprint off"),
-  unsent: (count: number) => (count === 1 ? "1 change not synced" : `${count} changes not synced`),
+  unsent: DEVICES_WORDS.syncing,
   unsentSub: "On this device only",
   unsentAway: "Waits for your home server",
-  unsentAwayHint: "These changes send when this device reaches your home server.",
+  unsentAwayHint: "These changes sync when this device reaches your home server.",
 };
 
 export const PLUGIN_ROOT = {

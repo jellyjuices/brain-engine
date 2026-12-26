@@ -35,7 +35,7 @@ function runItem(title: string, what: string, safe = NOTHING_ONLINE): RunItem {
 export const PREPARE: RunItem[] = [
   runItem("Make a private line", "Cloudflare did not answer."),
   runItem("Connect the line to your brain", "Cloudflare did not connect the line."),
-  runItem("Make an Inbox for adds that wait", "Cloudflare did not make the Inbox."),
+  runItem("Make an Inbox for new changes", "Cloudflare did not make the Inbox."),
   runItem("Save the keys", "Cloudflare did not save the keys."),
 ];
 
@@ -109,7 +109,7 @@ export const ONLINE_WORDS = {
     facts: "Good to know",
     address: "This is the address of your brain.",
     keepOn: "Keep your home server on",
-    keepOnHint: "When it is off, your adds wait.",
+    keepOnHint: "When it is off, your changes sync later.",
     more: "Link more devices",
     moreHint: "Open Settings, Devices.",
   },
@@ -138,7 +138,7 @@ export const ONLINE_WORDS = {
     lock: "Only devices you link can open your brain",
     lockHint: "Each one needs a code and your password.",
     stay: "Your notes stay on your home server",
-    stayHint: "When it is off, Cloudflare holds your adds until it is on.",
+    stayHint: "When it is off, Cloudflare holds your new changes until it is on.",
   },
   prepare: {
     question: "Set up the connection",
