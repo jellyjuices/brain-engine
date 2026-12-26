@@ -18,12 +18,13 @@ import {
   STORAGE_WORDS,
 } from "./settings-page-data.ts";
 import { OpenRow, usePageNav } from "./settings-page-nest.tsx";
+import { AI_WORDS } from "./settings-page-privacy-words.ts";
 import type { SettingsSample } from "./settings-page-state.ts";
 import styles from "./settings-page.module.css";
 
 const ANSWER_MS = 1500;
 
-function AwayServer() {
+export function CheckAgain() {
   const [checking, setChecking] = useState(false);
 
   function check() {
@@ -35,15 +36,21 @@ function AwayServer() {
   }
 
   return (
+    <Button block busy={checking} onClick={check}>
+      {SERVER_WORDS.checkAgain}
+    </Button>
+  );
+}
+
+function AwayServer() {
+  return (
     <div className={styles.stack}>
       <List>
         <ListRow title={SERVER_WORDS.awayTitle} sub={SERVER_WORDS.lastReached} />
         <ListRow title={SERVER_WORDS.awaySafe} />
         <ListRow title={SERVER_WORDS.awayDo} />
       </List>
-      <Button block busy={checking} onClick={check}>
-        {SERVER_WORDS.checkAgain}
-      </Button>
+      <CheckAgain />
       <List>
         <ListRow icon={ChartPieIcon} title={STORAGE_WORDS.title} sub={SETTINGS_WORDS.needsServer} />
         <ListRow icon={SparkleIcon} title={AGENT_WORDS.title} sub={SETTINGS_WORDS.needsServer} />
@@ -96,6 +103,11 @@ export function LinkDevicePage({ sample }: { sample: SettingsSample }) {
   return <GoOnlineWizard scene="settings" onLeave={leave} onFinish={finish} />;
 }
 
+function agentLine({ agent, privacy }: SettingsSample): string {
+  if (!agent) return SETTINGS_WORDS.notSetUp;
+  return privacy.aiOn ? agent.name : `${agent.name} · ${AI_WORDS.nowOff}`;
+}
+
 export function ServerPage({ sample }: { sample: SettingsSample }) {
   if (sample.away) return <AwayServer />;
   return (
@@ -108,7 +120,7 @@ export function ServerPage({ sample }: { sample: SettingsSample }) {
           page="agent"
           icon={SparkleIcon}
           title={AGENT_WORDS.title}
-          sub={sample.agent?.name ?? SETTINGS_WORDS.notSetUp}
+          sub={agentLine(sample)}
         />
         {sample.host ? (
           <ListRow icon={LinkIcon} title={ONLINE_WORDS.publish.done} sub={sample.host} />

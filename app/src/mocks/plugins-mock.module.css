@@ -6,24 +6,15 @@
 }
 
 .hero {
-  display: grid;
-  overflow: hidden;
-  border: 0.0625rem solid var(--border-primary);
-  border-radius: var(--radius-md);
-  background: var(--background-secondary);
-}
-
-.hero > * {
-  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
 }
 
 .heroWords {
-  position: relative;
   display: grid;
-  align-content: center;
   gap: var(--space-sm);
   min-width: 0;
-  padding: var(--space-xl) var(--space-lg) var(--space-lg) calc(4.5rem + var(--space-lg) * 2);
   font-size: var(--font-size-body-lg);
   line-height: var(--font-leading-normal);
 }

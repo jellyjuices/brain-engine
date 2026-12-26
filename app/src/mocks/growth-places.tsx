@@ -1,8 +1,5 @@
-import {
-  ArrowsLeftRightIcon,
-  ClockCounterClockwiseIcon,
-  DotsThreeIcon,
-} from "@phosphor-icons/react";
+import { ClockCounterClockwiseIcon, DotsThreeIcon } from "@phosphor-icons/react";
+import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { NoteIntro } from "@/components/facts/note-intro.tsx";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { List } from "@/components/list/list.tsx";
@@ -14,27 +11,24 @@ import { copy } from "@/content/index.ts";
 import { folderLook } from "@/lib/notes/kinds.ts";
 import { FOLDERS } from "@/screens/brain/folders.ts";
 import noteStyles from "@/screens/note/note.module.css";
-import { changedPairs, GLANCE, noteOf, OTHER_COUNTS, type GrowthLens } from "./growth-data.ts";
+import { GLANCE, noteOf, OTHER_COUNTS, type GrowthLens } from "./growth-data.ts";
 import { GROWTH_WORDS } from "./growth-words.ts";
+
+interface MeNotesProps {
+  lenses: GrowthLens[];
+  hasGlance: boolean;
+}
 
 function onlyMe() {
   toast(GROWTH_WORDS.onlyMe);
 }
 
-function meNotes(lenses: GrowthLens[], hasGlance: boolean) {
+function meNotes({ lenses, hasGlance }: MeNotesProps) {
   return [...(hasGlance ? [GLANCE] : []), ...lenses.map(noteOf)];
 }
 
-export function BrainPlace({
-  lenses,
-  hasGlance,
-  onMe,
-}: {
-  lenses: GrowthLens[];
-  hasGlance: boolean;
-  onMe: () => void;
-}) {
-  const mine = meNotes(lenses, hasGlance).length;
+export function BrainPlace({ onMe, ...me }: MeNotesProps & { onMe: () => void }) {
+  const mine = meNotes(me).length;
   return (
     <>
       <PageHeader title={copy.nav.brain} />
@@ -55,48 +49,51 @@ export function BrainPlace({
 }
 
 export function MePlace({
-  lenses,
-  hasGlance,
   onBack,
-  onView,
+  onTimeline,
   onGlance,
   onLens,
-}: {
-  lenses: GrowthLens[];
-  hasGlance: boolean;
+  ...me
+}: MeNotesProps & {
   onBack: () => void;
-  onView: () => void;
+  onTimeline: () => void;
   onGlance: () => void;
   onLens: (slug: string) => void;
 }) {
-  const count = changedPairs(lenses).length;
+  const notes = meNotes(me);
   return (
     <>
       <PageHeader title={copy.notes.folders.me} onBack={onBack} />
-      <div className={noteStyles.about}>
-        <List>
-          <ListRow
-            icon={ArrowsLeftRightIcon}
-            shape="lens"
-            title={GROWTH_WORDS.view}
-            sub={count ? GROWTH_WORDS.pairs(count) : GROWTH_WORDS.noPairs}
-            chevron
-            onClick={onView}
-          />
-        </List>
-      </div>
-      <List>
-        {meNotes(lenses, hasGlance).map((note) => (
-          <ListRow
-            key={note.path}
-            {...folderLook("me")}
-            title={note.title}
-            sub={note.description}
-            chevron
-            onClick={() => (note === GLANCE ? onGlance() : onLens(note.hash))}
-          />
-        ))}
-      </List>
+      {notes.length === 0 ? (
+        <EmptyState title={copy.notes.emptyFolder} />
+      ) : (
+        <>
+          <div className={noteStyles.about}>
+            <List>
+              <ListRow
+                icon={ClockCounterClockwiseIcon}
+                shape="person"
+                title={copy.ask.viewTimeline}
+                sub={GROWTH_WORDS.about}
+                chevron
+                onClick={onTimeline}
+              />
+            </List>
+          </div>
+          <List>
+            {notes.map((note) => (
+              <ListRow
+                key={note.path}
+                {...folderLook("me")}
+                title={note.title}
+                sub={note.description}
+                chevron
+                onClick={() => (note === GLANCE ? onGlance() : onLens(note.hash))}
+              />
+            ))}
+          </List>
+        </>
+      )}
     </>
   );
 }
@@ -109,17 +106,6 @@ export function GlancePlace({ onBack }: { onBack: () => void }) {
         action={<IconButton icon={DotsThreeIcon} label={copy.notes.options} onClick={onlyMe} />}
       />
       <NoteIntro note={GLANCE} notes={[]} />
-      <div className={noteStyles.about}>
-        <List>
-          <ListRow
-            icon={ClockCounterClockwiseIcon}
-            shape="person"
-            title={copy.ask.viewTimeline}
-            chevron
-            onClick={onlyMe}
-          />
-        </List>
-      </div>
       <Markdown src={GLANCE.body} path={GLANCE.path} />
     </>
   );

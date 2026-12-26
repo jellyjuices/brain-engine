@@ -41,7 +41,7 @@ export function useSettingsDevices(sample: SettingsSample): PageTree {
   };
 }
 
-export function ThisDevicePage({ sample }: { sample: SettingsSample }) {
+export function AppSettingsPage({ sample }: { sample: SettingsSample }) {
   const { finger, lines, update } = sample;
   return (
     <>

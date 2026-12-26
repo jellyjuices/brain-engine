@@ -1,5 +1,3 @@
-import { List } from "@/components/list/list.tsx";
-import { ListRow } from "@/components/list/list-row.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
 import { ONLINE_WORDS } from "./go-online-data.ts";
@@ -10,19 +8,19 @@ import {
   DEVICE_WORDS,
   SERVER_WORDS,
   SETTINGS_WORDS,
-  SORT_WORDS,
   STORAGE_WORDS,
   type SettingsView,
 } from "./settings-page-data.ts";
 import {
+  AppSettingsPage,
   LockPage,
-  ThisDevicePage,
   UnsentPage,
   useSettingsDevices,
 } from "./settings-page-devices.tsx";
 import { LOOK_WORDS } from "./settings-page-look-data.ts";
 import { LookDials, LookPage } from "./settings-page-look.tsx";
 import { NestedPages, type PageTree } from "./settings-page-nest.tsx";
+import { privacyPages } from "./settings-page-privacy.tsx";
 import { SettingsRoot } from "./settings-page-root.tsx";
 import { LinkDevicePage, ServerPage } from "./settings-page-server.tsx";
 import { useSettingsSample, type SettingsSample } from "./settings-page-state.ts";
@@ -34,36 +32,21 @@ const PLUGIN_VIEW: Partial<Record<SettingsView, string>> = {
   fresh: "fresh",
 };
 
-function SortingPage({ steps }: Pick<SettingsSample, "steps">) {
-  return (
-    <List label={SORT_WORDS.title}>
-      {steps.map(({ title, sub, state }) => (
-        <ListRow key={title} title={title} sub={sub} end={SETTINGS_WORDS.states[state]} />
-      ))}
-    </List>
-  );
-}
-
-function groupPages(sample: SettingsSample, { devices, plugins }: PageTree): PageTree {
+function groupPages(sample: SettingsSample, { devices, plugins, privacy }: PageTree): PageTree {
   return {
     settings: {
       title: copy.settings.title,
-      body: <SettingsRoot sample={sample} devices={devices} plugins={plugins} />,
+      body: <SettingsRoot sample={sample} devices={devices} plugins={plugins} privacy={privacy} />,
     },
     homeServer: {
       title: copy.settings.homeServer,
       sub: SERVER_WORDS.hint,
       body: <ServerPage sample={sample} />,
     },
-    thisDevice: {
-      title: copy.settings.thisDevice,
-      sub: DEVICE_WORDS.thisHint,
-      body: <ThisDevicePage sample={sample} />,
-    },
-    sorting: {
-      title: SORT_WORDS.title,
-      sub: SORT_WORDS.hint,
-      body: <SortingPage steps={sample.steps} />,
+    appSettings: {
+      title: DEVICE_WORDS.appSettings,
+      sub: DEVICE_WORDS.appSettingsHint,
+      body: <AppSettingsPage sample={sample} />,
     },
     look: { title: LOOK_WORDS.title, sub: LOOK_WORDS.hint, body: <LookPage sample={sample} /> },
   };
@@ -96,13 +79,13 @@ function deepPages(sample: SettingsSample): PageTree {
       body: <AgentTokenPage />,
     },
     lock: {
-      parent: "thisDevice",
+      parent: "appSettings",
       title: DEVICE_WORDS.lock,
       sub: DEVICE_WORDS.lockHint,
       body: <LockPage sample={sample} />,
     },
     unsent: {
-      parent: "thisDevice",
+      parent: "appSettings",
       title: copy.settings.unsent,
       sub: sample.away ? DEVICE_WORDS.unsentAwayHint : copy.settings.unsentHint,
       body: <UnsentPage sample={sample} />,
@@ -126,7 +109,7 @@ export function SettingsPages({ view }: { view: SettingsView }) {
   const sample = useSettingsSample(view);
   const devicePages = useSettingsDevices(sample);
   const pluginPages = usePluginPages(PLUGIN_VIEW[view] ?? "used");
-  const linked = { ...devicePages, ...pluginPages };
+  const linked = { ...devicePages, ...pluginPages, ...privacyPages(sample) };
   return (
     <NestedPages
       pages={{ ...groupPages(sample, linked), ...deepPages(sample), ...linked }}
