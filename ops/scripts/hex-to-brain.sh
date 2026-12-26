@@ -8,7 +8,14 @@ QUEUE_FILE="${BRAIN_HEX_QUEUE:-$(brain_config_dir)/hex-queue.jsonl}"
 TOKEN=""
 text="$(cat)"
 
-if ! printf '%s' "$text" | grep -qiE '^brain[,:]?[[:space:]]'; then
+hex_is_off() {
+  node -e '
+    const saved = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"));
+    process.exit(saved.hex && !saved.hex.on ? 0 : 1);
+  ' "$(brain_config_dir)/plugins.json" 2>/dev/null
+}
+
+if ! printf '%s' "$text" | grep -qiE '^brain[,:]?[[:space:]]' || hex_is_off; then
   printf '%s' "$text"
   exit 0
 fi

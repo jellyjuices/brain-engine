@@ -4,6 +4,8 @@ import type { Relation } from "../../shared/relations/index.ts";
 import type { Card } from "../reports/card.ts";
 import type { DecisionView } from "../reports/decisions.ts";
 import type { GoalChip } from "../reports/note-goals.ts";
+import type { PluginStateName } from "../plugins/plugin-state.ts";
+import type { PluginWords, SetupField } from "../plugins/plugins.ts";
 import type { GoalLists, GoalView, TodoView } from "../../shared/todos/index.ts";
 import type { SortHow } from "../../shared/sort/index.ts";
 import type { Group } from "./api-types-jobs.ts";
@@ -196,6 +198,22 @@ export interface LogRow {
 
 export interface LogResponse {
   entries: LogRow[];
+}
+
+export interface PluginSetupView extends SetupField {
+  value?: string;
+  unavailable?: true;
+}
+
+export interface PluginView extends PluginWords {
+  name: string;
+  title: string;
+  does: string;
+  icon?: string;
+  state: PluginStateName;
+  fix?: string;
+  on: boolean;
+  setup: PluginSetupView[];
 }
 
 export * from "./api-types-flows.ts";

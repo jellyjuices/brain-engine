@@ -60,10 +60,47 @@ test("GET /api/plugins as owner shows calendar feed_url value", async (t) => {
   assert.equal(cal.setup.find((s: { key: string }) => s.key === "feed_url").value, `https://brain.example.com/cal/${TOKEN}.ics`);
 });
 
+test("GET with no APP_HOST says the calendar link cannot be made and sends no token", async (t) => {
+  config(t, { "web.env": `CAL_TOKEN=${TOKEN}\n` });
+  const api = await apiFor(t);
+  const r = await api.call("GET", "/api/plugins");
+  const cal = r.data.plugins.find((p: { name: string }) => p.name === "calendar");
+  assert.deepEqual([cal.setup[0].unavailable, cal.setup[0].value], [true, undefined]);
+  assert.ok(!JSON.stringify(r.data).includes(TOKEN));
+});
+
+test("GET gives each new manifest field, and a manifest with none answers as before", async (t) => {
+  const svg = "<svg/>";
+  const words = { reads: "R", changes: "C", needs: "N", now: "W", stops: "S", safe: "F" };
+  const field = { key: "line", label: "Line", kind: "copy", help: "H." };
+  const base = { does: "Test.", state: "check", version: 1 };
+  const full = { ...base, ...words, name: "full", title: "Full", icon: "i.svg", setup: [{ ...field, to: "T", caution: "A" }] };
+  const bare = { ...base, name: "bare", title: "Bare", setup: [] };
+  config(t, {});
+  for (const manifest of [full, bare]) {
+    const dir = join(process.env.BRAIN_CONFIG!, "plugins", manifest.name);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "plugin.json"), JSON.stringify(manifest));
+    writeFileSync(join(dir, "i.svg"), svg);
+  }
+  const api = await apiFor(t);
+  const { plugins } = (await api.call("GET", "/api/plugins")).data;
+  const answer = (name: string) => plugins.find((p: { name: string }) => p.name === name);
+  const off = { does: "Test.", state: "off", fix: "Connect it in Settings.", on: false };
+  assert.deepEqual(answer("full"), { ...off, ...words, name: "full", title: "Full", icon: svg, setup: [{ ...field, to: "T", caution: "A", unavailable: true }] });
+  assert.deepEqual(answer("bare"), { ...off, name: "bare", title: "Bare", setup: [] });
+});
+
 test("PUT on hex with setup returns on, and GET shows the same", async (t) => {
   const api = await apiFor(t);
   const first = (await api.call("GET", "/api/plugins")).data.plugins;
-  assert.deepEqual(first.map((p: { name: string; state: string; on: boolean }) => [p.name, p.state, p.on]), [["calendar", "off", false], ["hex", "off", false]]);
+  assert.deepEqual(first.map((p: { name: string; state: string; on: boolean }) => [p.name, p.state, p.on]), [
+    ["calendar", "off", false],
+    ["figma", "planned", false],
+    ["google", "planned", false],
+    ["hex", "off", false],
+    ["slack", "planned", false],
+  ]);
 
   const put = await api.call("PUT", "/api/plugins", {
     name: "hex",
@@ -74,6 +111,7 @@ test("PUT on hex with setup returns on, and GET shows the same", async (t) => {
   assert.equal(put.status, 200);
   assert.equal(put.data.plugins[0].state, "on");
   assert.equal(put.data.plugins[0].on, true);
+  assert.equal((await api.call("PUT", "/api/plugins", { name: "google", on: true })).status, 400);
 
   const get = await api.call("GET", "/api/plugins");
 

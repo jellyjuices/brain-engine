@@ -1,0 +1,12 @@
+{
+  "name": "figma",
+  "title": "Figma",
+  "icon": "icon.svg",
+  "does": "Reads the Figma pages you link in a to-do or a note.",
+  "reads": "Only the Figma pages you link",
+  "changes": "Puts the to-dos and notes it finds in Inbox for you to check",
+  "needs": "A Figma account, and the helper on your home server",
+  "setup": [],
+  "state": "planned",
+  "version": 1
+}
