@@ -52,9 +52,10 @@ A thing that needs the owner shows above the groups and opens its page. A page w
 
 This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
 
-- A row that says the home server is reachable (aim 1), storage use (aim 3) and Privacy (aim 4). Step U2.
+- A row that says the home server is reachable (aim 1), storage use (aim 3) and Privacy (aim 4). Step U2e.
 - The Look part (aim 7). Step L9.
-- The plugin switches. Steps Y3 to Y5.
+- The plugin cards. Steps Y5a to Y5d.
+- The Devices pages. Steps W5a to W5c.
 - Built today: the list of changes not synced with Sync now, the fingerprint and Lock after rows, the 9-8-8 help switch, the home server's version with Check now and Update, and this device's version with Reload.
 
 ## Open questions

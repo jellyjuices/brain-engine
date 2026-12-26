@@ -6,7 +6,7 @@ import { MockFrame } from "./settings-page-frame.tsx";
 import { NestedPages } from "./settings-page-nest.tsx";
 
 const meta = {
-  title: "Mocks/Plugins",
+  title: "Approved/Plugins",
   parameters: { layout: "fullscreen" },
   globals: { viewport: { value: "phone", isRotated: false } },
 } satisfies Meta;

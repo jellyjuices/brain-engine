@@ -8,7 +8,7 @@ import { MockFrame } from "./settings-page-frame.tsx";
 const NO_SERVER = ["offline", "offlineEmpty", "error"];
 
 const meta = {
-  title: "Mocks/Brain tab",
+  title: "Approved/Brain tab",
   parameters: { layout: "fullscreen" },
   globals: { viewport: { value: "phone", isRotated: false } },
   beforeEach: mockHomeServer,

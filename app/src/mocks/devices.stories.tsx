@@ -5,7 +5,7 @@ import { DEVICES_WORDS } from "./devices-words.ts";
 import { PairingFrame } from "./pairing-frame.tsx";
 
 const meta = {
-  title: "Mocks/Devices",
+  title: "Approved/Devices",
   parameters: { layout: "fullscreen" },
   globals: { viewport: { value: "phone", isRotated: false } },
 } satisfies Meta;

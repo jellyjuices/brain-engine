@@ -17,9 +17,11 @@
 
 **Now:** the intent and the words call the calendar and Hex plugins. The calendar feed is `GET /api/cal.ics`, served outside through the Worker at `/cal/<token>` (`CAL_TOKEN`). Hex sends through `ops/scripts/hex-to-brain.sh`, set up only in `ops/setup.sh`. `ops/setup.sh` asks "Turn on the calendar?" and makes the token. The loader, the state check, `brain doctor` and `GET` and `PUT /api/plugins` are built. Settings shows statuses only. The plugin interface is written up in [plugins-spec.md](../design/plugins-spec.md) (Y2, done 2026-12-10).
 
-| #   | Step                                                                                                      | Size   | Needs        |
-| --- | --------------------------------------------------------------------------------------------------------- | ------ | ------------ |
-| Y3  | `design-mock`: plugin cards in Settings, each with its own page, state and setup. Mock A1 is on `staging` | Medium | owner task A |
-| Y5  | App: build the Plugins part from the mock                                                                 | Medium | Y3           |
+| #   | Step                                                                                                  | Size   | Needs    |
+| --- | ----------------------------------------------------------------------------------------------------- | ------ | -------- |
+| Y5a | **Words and icons in the manifest.** The engine has no text for the plugin pages today. Engine only   | Medium | none     |
+| Y5b | **Keys and a changed line.** Save a key from the app, and know when a copied line is old. Engine only | Small  | none     |
+| Y5c | **Hex stops when it is off.** Today it still sends after a disconnect                                 | Small  | none     |
+| Y5d | **Plugins pages in Settings.** The cards, the page of each plugin and its setup, as in A1             | Medium | Y5a, Y5b |
 
-**For the Y5 brief:** what the engine lacks for the mock A1 is in [plugins-spec.md](../design/plugins-spec.md), "Open points from the mock A1". `choice` fields have no list of options. Open owner choice: a plugin's key goes in its setup page, hidden (agent pick), or in a file on the home server.
+**The mock A1** is final, feedback applied 2026-12-26: "Approved/Plugins" in Storybook, `app/src/mocks/plugins.stories.tsx`. Spec: [plugins-spec.md](../design/plugins-spec.md), "The plugin pages". A setup field of kind `choice` has no list of options. No plugin uses it yet.
