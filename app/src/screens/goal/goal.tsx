@@ -32,7 +32,12 @@ export function GoalScreen() {
       />
       {goal.kind === "loading" && <EmptyState kind="loading" what={copy.goals.whatOne} />}
       {goal.kind === "offline" && (
-        <EmptyState kind="offline" title={copy.common.noServer} body={copy.goals.offlineBody} />
+        <EmptyState
+          kind="offline"
+          title={copy.common.noServer}
+          body={copy.goals.offlineBody}
+          onRetry={retry}
+        />
       )}
       {goal.kind === "error" && (
         <EmptyState kind="error" what={copy.goals.whatOne} onRetry={retry} />

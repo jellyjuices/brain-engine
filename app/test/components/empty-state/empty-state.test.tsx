@@ -1,6 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
+import { copy } from "@/content/index.ts";
 
 afterEach(cleanup);
 
@@ -21,6 +22,12 @@ describe("EmptyState", () => {
       "Load your notes again.",
     ]);
     expect(alert.getByRole("img", { name: "A home server with no power" })).toBeInTheDocument();
+  });
+
+  it("a small error draws no drawing and keeps Try again", () => {
+    render(<EmptyState size="sm" kind="error" onRetry={() => undefined} />);
+    expect(screen.getByRole("button", { name: copy.common.tryAgain })).toBeInTheDocument();
+    expect(document.querySelector("svg[viewBox='0 0 360 244']")).toBeNull();
   });
 
   it("a state with no steps and no drawing shows neither", () => {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
-import { OfflineIllustration } from "@/components/illustration/offline-illustration.tsx";
+import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
 import { useOnline } from "@/hooks/use-online.ts";
 import { LiveCode } from "./live-code.tsx";
@@ -14,7 +14,7 @@ export function PairCode() {
       <EmptyState
         kind="offline"
         body={copy.devices.offlineBody}
-        illustration={<OfflineIllustration />}
+        onRetry={() => toast(copy.states.stillOffline, { tone: "offline" })}
       />
     );
   }
