@@ -20,6 +20,17 @@ Stage 0 stays shared. After the three-line explanation, privacy and the stop wor
 - The owner can switch at any time: "Let's do the work part now." The helper runs `brain intake track work|self`. Stages already done stay done.
 - `brain intake status` shows the current track, its stages and the other track's state in one line.
 
+## The intake screen
+
+The owner approved mock J1 on 2026-12-26 (`app/src/mocks/intake-track.stories.tsx`). The mock is the source for the look.
+
+- The screen is always dark, so an intake feels like its own place. `theme-color` in `app/index.html` needs a dark value while it is open.
+- A progress bar and one subheading show the current phase only. No list of phases, no "what is next".
+- One question at a time, set as text. It is not on a card, because a card looks like a button.
+- The answer box has the same formatting tools as the other boxes.
+- Skip is on the left. Next is on the same line and fills the rest.
+- Done is at the top right. It ends the session at any time. It finishes a recording first.
+
 ## Handoff
 
 A track hands off when its "scoped" check passes. The helper says so in one line and starts the other track's first open stage. It does not ask permission (the SKILL rule: keep going, stop only on their words).
