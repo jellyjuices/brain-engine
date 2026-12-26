@@ -1,16 +1,7 @@
-import { BrainShoe, InkBrain } from "./ink-brain.tsx";
+import { StandingBrain } from "./ink-brain.tsx";
 import { GripHand, Head, Shoe } from "./ink-person.tsx";
 import { Page } from "./ink-things.tsx";
 import { Limb, Place, Shape, Stroke } from "./ink.tsx";
-
-function Stool() {
-  return (
-    <>
-      <Stroke points="66,258 60,276|138,258 144,276" />
-      <Shape points="52,248! 100,246 152,248! 150,260! 100,261 54,260!" />
-    </>
-  );
-}
 
 function ReachingPerson() {
   return (
@@ -47,28 +38,19 @@ function ReachingPerson() {
 export function SavedDrawing() {
   return (
     <>
-      <Place x={222} y={106} turn={-14}>
+      <Place x={262} y={146} turn={-10} size={1.1}>
         <Page tick />
       </Place>
-      <Place x={312} y={104} turn={12}>
+      <Place x={336} y={148} turn={12} size={1.1}>
         <Page tick />
       </Place>
-      <Place x={248} y={72} turn={4} size={1.2}>
+      <Place x={262} y={74} turn={4} size={1.3}>
         <Page tick />
       </Place>
-      <Limb fill="accent" points="240,244,6 240,268,5" />
-      <Limb fill="accent" points="296,244,6 298,268,5" />
-      <Place x={238} y={274}>
-        <BrainShoe />
+      <StandingBrain x={300} mood="happy" turn={-3} />
+      <Place x={14} y={28}>
+        <ReachingPerson />
       </Place>
-      <Place x={298} y={274}>
-        <BrainShoe />
-      </Place>
-      <Place x={268} y={184} size={1.75} turn={-3}>
-        <InkBrain mood="happy" />
-      </Place>
-      <Stool />
-      <ReachingPerson />
     </>
   );
 }

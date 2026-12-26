@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { closedCurve, limbCurve, openCurve } from "./curve.ts";
 import styles from "./ink.module.css";
 
@@ -38,18 +38,27 @@ export interface PlaceProps {
   size?: number;
   flip?: boolean;
   line?: number;
+  steady?: boolean;
   children: ReactNode;
 }
 
+const Scale = createContext(1);
+
+function rounded(value: number) {
+  return Number(value.toFixed(3));
+}
+
 export function Place(props: PlaceProps) {
-  const { x = 0, y = 0, turn = 0, size = 1, flip, line = LINE, children } = props;
-  const side = flip ? -size : size;
+  const { x = 0, y = 0, turn = 0, size = 1, flip, line = LINE, steady, children } = props;
+  const outer = useContext(Scale);
+  const own = rounded(steady ? size / outer : size);
+  const total = outer * own;
   return (
     <g
-      transform={`translate(${x} ${y}) rotate(${turn}) scale(${side} ${size})`}
-      strokeWidth={Number((line / size).toFixed(2))}
+      transform={`translate(${x} ${y}) rotate(${turn}) scale(${flip ? -own : own} ${own})`}
+      strokeWidth={rounded(line / total)}
     >
-      {children}
+      <Scale value={total}>{children}</Scale>
     </g>
   );
 }

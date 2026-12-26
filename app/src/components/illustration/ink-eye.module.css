@@ -1,29 +1,8 @@
 .eye {
   fill: var(--drawing-line);
   stroke: none;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: blink 6s var(--motion-easing) infinite;
 }
 
 .isOnInk {
   fill: var(--drawing-paper);
-}
-
-@keyframes blink {
-  0%,
-  95%,
-  100% {
-    transform: none;
-  }
-
-  97.5% {
-    transform: scaleY(0.1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .eye {
-    animation: none;
-  }
 }

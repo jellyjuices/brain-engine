@@ -1,4 +1,4 @@
-import { BrainHand, BrainLegs, InkBrain } from "./ink-brain.tsx";
+import { BrainArm, StandingBrain } from "./ink-brain.tsx";
 import { Computer } from "./ink-devices.tsx";
 import { HelperHead } from "./ink-helper.tsx";
 import { GripHand } from "./ink-person.tsx";
@@ -28,18 +28,9 @@ function SleepingHelper() {
 function PokingBrain() {
   return (
     <>
-      <BrainLegs x={314} flip />
-      <Limb fill="accent" points="268,194,5 246,188,5 226,174,4" />
-      <Place x={225} y={173} turn={-58}>
-        <Shape fill="accent" points="-5,2 -8,-4 -4,-9 -2,-17 2,-17 3,-9 7,-5 5,2" />
-      </Place>
-      <Place x={312} y={204} size={1.18} turn={4} flip>
-        <InkBrain mood="curious" />
-      </Place>
-      <Limb fill="accent" points="362,212,5 376,232,5 360,244,4" />
-      <Place x={362} y={243} turn={-80}>
-        <BrainHand />
-      </Place>
+      <BrainArm points="268,194 246,188 226,174" turn={-58} />
+      <StandingBrain x={314} mood="curious" turn={4} />
+      <BrainArm points="364,212 377,232 361,243" turn={-80} />
     </>
   );
 }

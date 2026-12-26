@@ -7,7 +7,7 @@ import styles from "./ink.module.css";
 const STAR =
   "M2 -46 C7 -22 19 -11 45 -3 C20 5 10 15 3 42 C-6 18 -17 8 -44 1 C-19 -8 -7 -19 2 -46 Z";
 
-export function HelperHead({ asleep }: { asleep?: boolean }) {
+export function HelperHead({ asleep, talks }: { asleep?: boolean; talks?: boolean }) {
   return (
     <>
       <path className={styles.ink} d={STAR} />
@@ -19,7 +19,14 @@ export function HelperHead({ asleep }: { asleep?: boolean }) {
           <Eye x={11} y={-7} r={3.2} onInk />
         </>
       )}
-      <path className={styles.onInk} d="M-4 5 C-1 9 5 9 8 4" />
+      {talks ? (
+        <path
+          className={styles.openOnInk}
+          d="M-6 4 C-1 6 5 6 10 3 C10 12 5 16 2 16 C-2 16 -6 11 -6 4 Z"
+        />
+      ) : (
+        <path className={styles.onInk} d="M-4 5 C-1 9 5 9 8 4" />
+      )}
     </>
   );
 }
@@ -50,14 +57,14 @@ export function StandingHelper() {
   );
 }
 
-export function HelperOnCloud({ children }: { children?: ReactNode }) {
+export function HelperOnCloud({ talks, children }: { talks?: boolean; children?: ReactNode }) {
   return (
     <>
       <Place y={4}>
         <Cloud />
       </Place>
       <Place y={-90} turn={-9} size={1.06}>
-        <HelperHead />
+        <HelperHead talks={talks} />
       </Place>
       <Shape points="-17,-4 -16,-32 -9,-47 9,-47 16,-32 18,-4 0,-1" />
       <Collar y={-45} />

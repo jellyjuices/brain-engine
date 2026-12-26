@@ -2,6 +2,7 @@ import { ClockCounterClockwiseIcon, DotsThreeIcon } from "@phosphor-icons/react"
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { NoteIntro } from "@/components/facts/note-intro.tsx";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
+import { TimelineIllustration } from "@/components/illustration/timeline-illustration.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { Markdown } from "@/components/markdown/markdown.tsx";
@@ -65,7 +66,7 @@ export function MePlace({
     <>
       <PageHeader title={copy.notes.folders.me} onBack={onBack} />
       {notes.length === 0 ? (
-        <EmptyState title={copy.notes.emptyFolder} />
+        <EmptyState title={copy.notes.emptyFolder} illustration={<TimelineIllustration />} />
       ) : (
         <>
           <div className={noteStyles.about}>

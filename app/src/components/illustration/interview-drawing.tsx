@@ -1,4 +1,4 @@
-import { BrainHand, BrainShoe, InkBrain } from "./ink-brain.tsx";
+import { Brain, BrainArm, BrainShoe } from "./ink-brain.tsx";
 import { Head, OpenHand, Shoe } from "./ink-person.tsx";
 import { Dot, Limb, Place, Shape, Stroke } from "./ink.tsx";
 
@@ -26,7 +26,7 @@ function AnsweringPerson() {
         <Shoe />
       </Place>
       <Place x={92} y={106} size={1.1} turn={-4}>
-        <Head />
+        <Head talks />
       </Place>
       <Place x={156} y={146} turn={34}>
         <OpenHand />
@@ -36,26 +36,17 @@ function AnsweringPerson() {
   );
 }
 
-function AskingBrain() {
+function ListeningBrain() {
   return (
     <>
       <Stroke points="282,232 272,276|326,232 338,276|278,256 332,256" />
       <Limb fill="accent" points="290,208,5 268,226,5 262,250,4" />
       <Limb fill="accent" points="312,210,5 292,232,5 290,254,4" />
-      <Place x={260} y={256} flip>
-        <BrainShoe />
-      </Place>
-      <Place x={288} y={260} flip>
-        <BrainShoe />
-      </Place>
+      <BrainShoe x={260} y={256} flip />
+      <BrainShoe x={288} y={260} flip />
       <Shape fill="ink" points="272,222! 304,220 338,222! 336,232! 304,234 274,232!" />
-      <Place x={306} y={178} size={1.12} flip>
-        <InkBrain mood="curious" />
-      </Place>
-      <Limb fill="accent" points="256,186,5 236,196,5 226,180,4" />
-      <Place x={225} y={178} turn={-24}>
-        <BrainHand />
-      </Place>
+      <Brain x={306} y={177} mood="hope" turn={-4} />
+      <BrainArm points="256,186 236,196 226,179" turn={-24} />
     </>
   );
 }
@@ -63,16 +54,15 @@ function AskingBrain() {
 export function InterviewDrawing() {
   return (
     <>
-      <Shape points="170,38 176,22 212,17 248,21 256,38 256,68 248,84 240,87 254,112! 220,89 178,86 170,70" />
-      <Stroke points="201,42 206,34 217,33 223,41 219,50 212,55 212,62" />
-      <Dot x={212} y={73} r={3.4} />
+      <Shape points="162,38 168,22 206,17 244,21 252,38 252,66 244,82 204,87 178,86 142,108! 160,78 161,60" />
+      <Stroke points="182,43 206,41 232,43|182,61 204,59 220,61" />
       <Shape points="338,28! 330,44 338,62 356,66 366,60! 360,80 338,86 316,74 310,52 320,34" />
       <Dot x={290} y={36} r={2.4} />
       <Dot x={380} y={104} r={2.4} />
       <Dot x={132} y={56} r={2.4} />
       <Armchair />
       <AnsweringPerson />
-      <AskingBrain />
+      <ListeningBrain />
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { BrainHand, BrainLegs, InkBrain } from "./ink-brain.tsx";
+import { BrainArm, StandingBrain } from "./ink-brain.tsx";
 import { StandingHelper } from "./ink-helper.tsx";
 import { GripHand } from "./ink-person.tsx";
 import { Page } from "./ink-things.tsx";
@@ -30,20 +30,14 @@ export function HomeHelperDrawing() {
   return (
     <>
       <BigHouse />
-      <BrainLegs x={124} />
-      <Place x={126} y={204} size={1.12} turn={-5}>
-        <InkBrain mood="happy" />
-      </Place>
+      <StandingBrain x={124} mood="happy" turn={-5} />
       <Place x={280} y={273} size={1.06}>
         <StandingHelper />
       </Place>
       <Place x={208} y={196} size={1.3} turn={4}>
         <Page />
       </Place>
-      <Limb fill="accent" points="156,226,5 170,240,5 184,232,4" />
-      <Place x={184} y={234} turn={62}>
-        <BrainHand />
-      </Place>
+      <BrainArm points="156,226 170,240 184,233" turn={62} />
       <Place x={210} y={184}>
         <Glass />
       </Place>
