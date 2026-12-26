@@ -28,7 +28,12 @@ const ownerScript = () => configValue("BRAIN_JOB_CONTROL");
 
 const labelOf = (args: string[]) => (args.at(-1) ?? "").split("/").pop()!.replace(/\.plist$/, "");
 
-export const runsInBackground = () => process.env.XPC_SERVICE_NAME === "com.brain.serve" || process.env.BRAIN_BACKGROUND === "1";
+const LAUNCHD_PID = 1;
+const hasServeJobName = () => process.env.XPC_SERVICE_NAME === "com.brain.serve";
+
+export const runsInBackground = () => hasServeJobName() || process.env.BRAIN_BACKGROUND === "1";
+
+export const launchdRunsServer = () => hasServeJobName() && process.ppid === LAUNCHD_PID;
 
 export function scriptRunsJob(label: string, run: RunCommand = runCommand, script = ownerScript()): boolean {
   const name = JOB_NAMES[label];

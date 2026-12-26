@@ -28,6 +28,7 @@ import { voiceRoute, voiceStatusRoute } from "./voice.ts";
 import { checkUpdateRoute, startAppRoute, startUpdateRoute, updateRoute } from "./update.ts";
 import { readAudioRoute, saveAudioRoute } from "./journal-audio.ts";
 import { linkAgentRoute, modelsRoute } from "./models.ts";
+import { restartRoute, storageRoute } from "./home-server.ts";
 export type Method = "GET" | "POST" | "PUT" | "DELETE";
 export type Handler = (c: Ctx, rest: string) => unknown;
 
@@ -139,6 +140,8 @@ export const ROUTES: Route[] = [
   r("POST", "/api/update/check", "check_update", "Look for a new release once.", "", checkUpdateRoute, HIDDEN),
   r("POST", "/api/update", "start_update", "Start the update to the latest version. Owner only.", "", startUpdateRoute, { owner: true, ...HIDDEN }),
   r("POST", "/api/update/app", "start_app_update", "Put the new app on your devices again. Owner only.", "", startAppRoute, { owner: true, ...HIDDEN }),
+  r("GET", "/api/storage", "storage", "The space the notes folder uses, in bytes: recordings, files and notes.", "", storageRoute, HIDDEN),
+  r("POST", "/api/restart", "restart_server", "Answer, then stop the server. launchd starts it again. Owner only.", "", restartRoute, { owner: true, ...HIDDEN }),
   r("GET", "/api/models", "models", "The local models that run on the home server. Home server only.", "", modelsRoute, { local: true, ...HIDDEN }),
   r("PUT", "/api/agent", "link_agent", "Link a local model after a short test chat. Home server only.", "", linkAgentRoute, { local: true, raw: true, ...HIDDEN }),
   r("POST", "/api/helper/warm", "warm_helper", "Load the home helper's model. Owner only.", "", warmHelper, { owner: true }),

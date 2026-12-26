@@ -5,6 +5,7 @@ import { send } from "./server-send.ts";
 import { DEFAULT_PORT, HttpError, isLocalApp, loadToken, serveApp, tokenPath } from "./server-auth.ts";
 import { AGENT_RATE, agentTokenPath, callerOf, RateLimit } from "./server-agent.ts";
 import { snapshot, withCheck, withUndoId } from "./server-check.ts";
+import { launchdRunsServer } from "../core/job-control.ts";
 import { logMark } from "../core/log.ts";
 import type { Caller } from "./api-types.ts";
 import { matchRoute, type Route } from "./routes/table.ts";
@@ -15,11 +16,20 @@ import { startJobs } from "../helper/worker.ts";
 export interface ServerOptions {
   agentTokenFile?: string;
   agentRate?: number;
+  startsAgain?: () => boolean;
+}
+
+interface Serving {
+  root: string;
+  token: string;
+  agentFile: string;
+  limit: RateLimit;
 }
 
 const WRITES = new Set(["POST", "PUT", "DELETE"]);
+const STOP_LIMIT_MS = 30_000;
 
-function authorize(req: IncomingMessage, token: string, agentFile: string, limit: RateLimit) {
+function authorize(req: IncomingMessage, { token, agentFile, limit }: Serving) {
   const caller = callerOf(req, token, agentFile);
   if (!caller) throw new HttpError(401, "A token is needed.");
   const wait = caller === "agent" ? limit.take() : 0;
@@ -42,16 +52,17 @@ function refuseCaller(route: Route, caller: Caller, onHomeServer: boolean): void
   if (route.local && !onHomeServer) throw new HttpError(403, "Do this on your home server");
 }
 
-async function handle(root: string, token: string, url: URL, req: IncomingMessage, agentFile: string, limit: RateLimit): Promise<unknown> {
+async function handle(serving: Serving, url: URL, req: IncomingMessage, stopAfterAnswer?: () => void): Promise<unknown> {
+  const { root, token, agentFile } = serving;
   if (!url.pathname.startsWith("/api/")) throw new HttpError(404, "Not found.");
   if (url.pathname === "/api/health") return health(root);
-  const caller = authorize(req, token, agentFile, limit);
+  const caller = authorize(req, serving);
   const method = req.method ?? "GET";
   const { route, rest } = matchRoute(method, url.pathname);
   refuseCaller(route, caller, isLocalApp(req, token));
   if (route.raw) return route.handler({ root, url, body: {}, caller, agentFile, req }, rest);
   const body = hasBody(method) ? await readBody(req) : {};
-  return runAs(caller, root, () => withWriteCheck(root, method, () => route.handler({ root, url, body, caller, agentFile }, rest)));
+  return runAs(caller, root, () => withWriteCheck(root, method, () => route.handler({ root, url, body, caller, agentFile, stopAfterAnswer }, rest)));
 }
 
 async function withWriteCheck(root: string, method: string, run: () => unknown): Promise<unknown> {
@@ -69,16 +80,25 @@ function fail(res: ServerResponse, e: unknown): void {
   send(res, 500, { error: "Something went wrong." });
 }
 
+function stopServer(server: Server): void {
+  server.keepAliveTimeout = 1;
+  server.close();
+  setTimeout(() => server.closeAllConnections(), STOP_LIMIT_MS).unref();
+}
+
 export function createServer(root: string, token: string, opts: ServerOptions = {}): Server {
   const agentFile = opts.agentTokenFile ?? agentTokenPath();
   const limit = new RateLimit(opts.agentRate ?? AGENT_RATE);
+  const startsAgain = opts.startsAgain ?? launchdRunsServer;
   async function respond(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = requestUrl(req);
     if (isMcp(req.url)) return handleMcp(req, res, { root, agentFile, limit });
     if (!(req.url ?? "/").startsWith("/api/")) return serveApp(req, res, token);
-    send(res, 200, await handle(root, token, url, req, agentFile, limit));
+    const stopAfterAnswer = startsAgain() ? () => void res.once("close", () => stopServer(server)) : undefined;
+    send(res, 200, await handle({ root, token, agentFile, limit }, url, req, stopAfterAnswer));
   }
-  return httpServer((req, res) => void respond(req, res).catch((e: unknown) => fail(res, e)));
+  const server = httpServer((req, res) => void respond(req, res).catch((e: unknown) => fail(res, e)));
+  return server;
 }
 
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "::1"]);
