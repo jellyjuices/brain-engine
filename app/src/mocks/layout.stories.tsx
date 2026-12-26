@@ -13,7 +13,7 @@ function blockServer() {
 }
 
 const meta = {
-  title: "Mocks/Layout choices",
+  title: "Approved/Layout choices",
   parameters: { layout: "fullscreen" },
   beforeEach: blockServer,
 } satisfies Meta;

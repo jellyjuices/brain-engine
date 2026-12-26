@@ -12,6 +12,8 @@ export interface AddInputProps {
   hint?: string;
   full?: boolean;
   hidden?: boolean;
+  size?: "md" | "lg";
+  onEnter?: () => void;
   onInput: (e: FormEvent) => void;
   onPaste: (e: ClipboardEvent) => void;
   onSelect: () => void;
@@ -33,11 +35,19 @@ export function AddInput({
   hint = words.hint,
   full = false,
   hidden = false,
+  size = "md",
+  onEnter,
   onInput,
   onPaste,
   onSelect,
   onKeyDown,
 }: AddInputProps) {
+  function onKey(e: KeyboardEvent) {
+    if (!onEnter || e.key !== "Enter" || e.nativeEvent.isComposing) return onKeyDown(e);
+    e.preventDefault();
+    onEnter();
+  }
+
   return (
     <div
       ref={ref}
@@ -45,11 +55,13 @@ export function AddInput({
         variant === "secondary" ? styles.pageInput : styles.addInput,
         variant === "primary" && kind !== "todo" && styles.addInputJournal,
         full && styles.isFull,
+        size === "lg" && styles.lg,
       )}
       hidden={hidden}
       role="textbox"
       tabIndex={0}
-      aria-multiline="true"
+      aria-multiline={!onEnter}
+      enterKeyHint={onEnter && "next"}
       aria-label={words.label}
       data-placeholder={hint}
       contentEditable="plaintext-only"
@@ -60,7 +72,7 @@ export function AddInput({
       onPaste={onPaste}
       onSelect={onSelect}
       onKeyUp={onSelect}
-      onKeyDown={onKeyDown}
+      onKeyDown={onKey}
     />
   );
 }

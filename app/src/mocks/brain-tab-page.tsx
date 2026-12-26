@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { PlusIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
@@ -113,7 +113,7 @@ export function WinsPage({
   );
 }
 
-export function BrainPages({ start, notice }: { start: BrainSample; notice?: ReactNode }) {
+export function BrainPages({ start, offline }: { start: BrainSample; offline?: boolean }) {
   const [sample, setSample] = useState(start);
   const [view, setView] = useState<BrainView | null>(null);
 
@@ -127,7 +127,7 @@ export function BrainPages({ start, notice }: { start: BrainSample; notice?: Rea
 
   switch (view) {
     case null:
-      return <BrainHome sample={sample} notice={notice} onOpen={setView} />;
+      return <BrainHome sample={sample} offline={offline} onOpen={setView} />;
     case "wins":
       return <WinsPage wins={sample.wins} onAdd={addWin} onBack={goHome} />;
     case "archive":

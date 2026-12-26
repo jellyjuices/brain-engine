@@ -1,3 +1,4 @@
+import { bodyWithTag } from "@shared/tags/index.ts";
 import {
   addDays,
   niceDate,
@@ -17,7 +18,7 @@ export function sampleNote(
   path: string,
   type: string,
   title: string,
-  more: NoteStart = {},
+  { tags = [], body = "", ...more }: NoteStart = {},
 ): StoredNote {
   const { area } = more;
   return toStored({
@@ -27,6 +28,7 @@ export function sampleNote(
     modified: inDays(-4),
     hash: slugOf(path),
     ...more,
+    body: tags.reduce((text, tag) => bodyWithTag(text, tag), body).trim(),
     meta: { ...(area && { area }), ...more.meta },
   });
 }

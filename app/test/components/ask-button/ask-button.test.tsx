@@ -47,4 +47,11 @@ describe("AskButton", () => {
     expect(screen.getByRole("button", { name: "Ask" })).toBeDisabled();
     expect(goMock).not.toHaveBeenCalled();
   });
+
+  it("shows the offline status and no button when it gets an offline label", () => {
+    say("on");
+    render(<AskButton offlineLabel="Offline" />);
+    expect(screen.getByRole("status")).toHaveTextContent("Offline");
+    expect(screen.queryByRole("button")).toBeNull();
+  });
 });

@@ -13,6 +13,7 @@ import { ADD_IN, isFolder } from "@/screens/brain/folders.ts";
 import { OpenCountChip } from "@/screens/brain/open-count-chip.tsx";
 import { BRAIN_WORDS, brainLook, brainTitle, type BrainView } from "./brain-tab-data.ts";
 import { decidedIn, itemsIn, type FolderItem } from "./desktop-brain-data.ts";
+import styles from "./desktop.module.css";
 
 function ItemRows({ items, look, open }: { items: FolderItem[]; look?: KindLook; open?: string }) {
   return (
@@ -52,7 +53,8 @@ export interface DesktopFolderProps {
 }
 
 export function DesktopFolder({ view, open, onBack }: DesktopFolderProps) {
-  const notes = useNotes() ?? [];
+  const saved = useNotes();
+  const notes = saved ?? [];
   const items = itemsIn(notes, view);
   const decided = view === "decisions" ? decidedIn(notes) : [];
   const isArchive = view === "archive";
@@ -64,7 +66,11 @@ export function DesktopFolder({ view, open, onBack }: DesktopFolderProps) {
         onBack={onBack}
         action={<AddHere view={view} />}
       />
-      {!items.length && !decided.length && <EmptyState title={copy.notes.emptyFolder} />}
+      {saved && !items.length && !decided.length && (
+        <div className={styles.center}>
+          <EmptyState title={copy.notes.emptyFolder} />
+        </div>
+      )}
       {items.length > 0 && <ItemRows items={items} look={look} open={open} />}
       {decided.length > 0 && (
         <section>

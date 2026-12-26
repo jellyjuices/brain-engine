@@ -1,12 +1,24 @@
 .frame {
   --screen-pad-x: var(--layout-gutter);
+  position: fixed;
+  inset: var(--vvt, 0) 0 auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
   max-width: var(--layout-max-width);
-  min-height: 100dvh;
+  height: var(--vvh, 100dvh);
   margin-inline: auto;
-  padding: var(--space-lg) var(--layout-gutter) 0;
+  padding: calc(var(--space-lg) + env(safe-area-inset-top))
+    calc(var(--screen-pad-x) + env(safe-area-inset-right)) 0
+    calc(var(--screen-pad-x) + env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--space-lg)
+    calc(var(--layout-tabbar) + var(--space-xl) + env(safe-area-inset-bottom));
+}
+
+.frame > * {
+  flex-shrink: 0;
 }
 
 .label {
@@ -18,7 +30,7 @@
 
 .screen {
   display: flex;
-  flex: 1;
+  flex: 1 0 auto;
   flex-direction: column;
   gap: var(--space-lg);
 }
@@ -29,7 +41,20 @@
   color: var(--text-secondary);
 }
 
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xs);
+}
+
 .body {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  padding-block-end: var(--space-xl);
+}
+
+.body > [role="textbox"] {
   flex: 1 0 auto;
 }
 
@@ -37,7 +62,9 @@
   padding-top: var(--space-lg);
 }
 
-.bar {
+.bar,
+.foot {
+  --drawer-max: calc(var(--vvh, 100dvh) * 0.3);
   position: sticky;
   bottom: 0;
   z-index: 1;
@@ -49,8 +76,37 @@
   gap: var(--space-sm);
 }
 
-.sheetBody {
+.sheetForm {
   display: flex;
+  flex: none;
   flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.title {
+  border-bottom: 0.0625rem solid var(--border-primary);
+}
+
+.title:focus-within {
+  border-color: var(--border-focus);
+}
+
+.text {
+  display: grid;
+  min-height: calc(var(--size-control) * 2);
+}
+
+.foot {
+  --bar-safe-bottom: 0rem;
+  display: grid;
   gap: var(--space-md);
+  background: var(--background-raised);
+}
+
+[role="dialog"] > :has(> .sheetForm) {
+  scroll-padding-block-end: calc(var(--layout-tabbar) * 2 + var(--space-lg));
+}
+
+[data-keyboard] [role="dialog"]:has(.sheetForm) {
+  padding-bottom: var(--space-md);
 }

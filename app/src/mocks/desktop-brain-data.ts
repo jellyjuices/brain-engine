@@ -88,3 +88,7 @@ export function brainSampleOf(notes: StoredNote[], wins: Win[]): BrainSample {
     wins,
   };
 }
+
+export function hasNothing({ folders, decided, archive, wins }: BrainSample): boolean {
+  return [...Object.values(folders), decided, archive, wins].every((items) => !items.length);
+}

@@ -18,7 +18,6 @@ function valuesOf(note: StoredNote, notes: StoredNote[]): EditorValues {
   return {
     when: str(note.meta.date).slice(0, 10) || undefined,
     link: linkOf(note, notes),
-    tags: note.tags,
   };
 }
 
@@ -26,7 +25,6 @@ function fieldsOf(note: StoredNote, values: EditorValues): FieldId[] {
   return [
     ...(note.type === "Journal" ? (["when"] as const) : []),
     ...(values.link && !NO_LINK.includes(note.type ?? "") ? (["link"] as const) : []),
-    "tags",
   ];
 }
 
@@ -52,11 +50,10 @@ export function editorSampleOf(note: StoredNote, notes: StoredNote[]): EditorSam
 export function changeOf(
   note: StoredNote,
   notes: StoredNote[],
-  { when, link, tags }: EditorValues,
+  { when, link }: EditorValues,
 ): Partial<StoredNote> {
   const linked = link && notes.find((one) => one.title === link.title && one.type === link.type);
   return {
-    tags: tags ?? note.tags,
     meta: { ...note.meta, ...(when && { date: when }), ...(linked && { link: linked.path }) },
   };
 }

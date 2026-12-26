@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { isTodoView, type TodoView } from "@shared/todos/index.ts";
 import { Button } from "@/components/button/button.tsx";
+import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { NotesEmptyState } from "@/components/empty-state/notes-empty-state.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { SyncStatus } from "@/components/sync-status/sync-status.tsx";
@@ -44,34 +45,11 @@ function OpenTodo({ todo, picked }: { todo: ViewTodo; picked: boolean }) {
   return <DesktopTodoItem key={todo.ref} todo={todo} picked={picked} onBack={onBack} />;
 }
 
-interface TodoRowsProps {
-  view: TodoView;
-  items: ViewTodo[] | null;
-  now: string;
-  openRef?: string;
-  onOpen: (todo: ViewTodo) => void;
-}
-
-function TodoRows({ view, items, now, openRef, onOpen }: TodoRowsProps) {
-  const { state, retry } = useNotesState();
-  if (!items || state !== "ready")
-    return <NotesEmptyState state={items ? state : "loading"} onRetry={retry} />;
-  return (
-    <TodosList
-      view={view}
-      items={items}
-      now={now}
-      empty={EMPTY[view]}
-      openRef={openRef}
-      onOpen={onOpen}
-    />
-  );
-}
-
 export function DesktopTodos() {
   const { params } = useRoute();
   const { split } = useDesktopLayout();
   const [view, setView] = useState<TodoView>("today");
+  const { state, retry } = useNotesState();
   const { now, items, noDate } = useTodoView(view);
   const wanted = params.get("open");
   const shown = groupView(view, items ?? [], now).flatMap((group) => group.items);
@@ -88,6 +66,19 @@ export function DesktopTodos() {
     go(`${HOME}?${new URLSearchParams({ open: todo.ref })}`, split && picked);
   }
 
+  const moreNoDate = view === "today" && noDate > 0 && (
+    <Button variant="ghost" size="sm" onClick={() => show("no-date")}>
+      {copy.todos.moreNoDate(noDate)}
+    </Button>
+  );
+
+  function emptyPage() {
+    if (!items || state !== "ready")
+      return <NotesEmptyState state={items ? state : "loading"} onRetry={retry} />;
+    return items.length ? undefined : <EmptyState title={EMPTY[view]} action={moreNoDate} />;
+  }
+
+  const empty = emptyPage();
   const list = (
     <>
       <PageHeader title={copy.todos.title} kicker={longDate(now)}>
@@ -96,17 +87,18 @@ export function DesktopTodos() {
       <RefusedBanner />
       <InboxBanner />
       <SyncStatus />
-      <TodoRows
-        view={view}
-        items={items}
-        now={now}
-        openRef={picked ? open?.ref : undefined}
-        onOpen={pick}
-      />
-      {view === "today" && noDate > 0 && (
-        <Button variant="ghost" size="sm" onClick={() => show("no-date")}>
-          {copy.todos.moreNoDate(noDate)}
-        </Button>
+      {!empty && items && (
+        <>
+          <TodosList
+            view={view}
+            items={items}
+            now={now}
+            empty={EMPTY[view]}
+            openRef={picked ? open?.ref : undefined}
+            onOpen={pick}
+          />
+          {moreNoDate}
+        </>
       )}
     </>
   );
@@ -115,6 +107,7 @@ export function DesktopTodos() {
     <DesktopSplit
       title={copy.todos.title}
       list={list}
+      empty={empty}
       item={open && <OpenTodo todo={open} picked={picked} />}
       itemKey={open?.ref ?? ""}
       itemLabel={copy.todo.words}

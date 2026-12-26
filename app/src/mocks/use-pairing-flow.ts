@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { NewDevice } from "./devices-data.ts";
 import { CODE_LOOKS, FIRST_STEP, stepBefore, STEP_LOOKS, type Step } from "./pairing-looks.ts";
 import type { PairingPageProps } from "./pairing-page.tsx";
 import type { LinkScene } from "./pairing-words.ts";
@@ -8,12 +9,12 @@ function onLaptop(): boolean {
   return window.matchMedia("(min-width: 48rem)").matches;
 }
 
-export function usePairingFlow(scene: LinkScene) {
+export function usePairingFlow(scene: LinkScene, accepted: string, phoneName: string) {
   const first = FIRST_STEP[scene];
   const [laptop] = useState(onLaptop);
   const [step, setStep] = useState<Step>(first);
-  const [name, setName] = useState(laptop ? "Laptop" : "iPhone");
-  const link = usePairingCode(scene, () => setStep("name"));
+  const [name, setName] = useState(laptop ? "Laptop" : phoneName);
+  const link = usePairingCode(scene, accepted, () => setStep("name"));
   const before = stepBefore(step, first);
   const { size, ...look } = STEP_LOOKS[step];
 
@@ -34,5 +35,6 @@ export function usePairingFlow(scene: LinkScene) {
     onBack: before ? () => go(before) : undefined,
   };
 
-  return { step, name, link, page, go, onLinked, restart: () => go(first) };
+  const device: NewDevice = { name, type: laptop ? "laptop" : "phone" };
+  return { step, device, link, page, go, onLinked, restart: () => go(first) };
 }

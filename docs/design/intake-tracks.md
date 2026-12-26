@@ -11,10 +11,10 @@ Stage 0 stays shared. After the three-line explanation, privacy and the stop wor
 
 > "Where should we start: your work, or you and your life? We get to the other one after."
 
-| Answer | Saves | Next stage |
-| --- | --- | --- |
-| Work | `track: work` in `.brain/settings.json` | Work track, first stage |
-| Self, or no clear pick | `track: self` | Self track, stage 1 (brain dump) |
+| Answer                 | Saves                                   | Next stage                       |
+| ---------------------- | --------------------------------------- | -------------------------------- |
+| Work                   | `track: work` in `.brain/settings.json` | Work track, first stage          |
+| Self, or no clear pick | `track: self`                           | Self track, stage 1 (brain dump) |
 
 - One question, two choices. No third "both" choice. Reason: a tired owner needs one clear path.
 - The owner can switch at any time: "Let's do the work part now." The helper runs `brain intake track work|self`. Stages already done stay done.
@@ -22,23 +22,153 @@ Stage 0 stays shared. After the three-line explanation, privacy and the stop wor
 
 ## The intake screen
 
-The owner approved mock J1 on 2026-12-26 (`app/src/mocks/intake-track.stories.tsx`). The mock is the source for the look.
+**The mock is the spec for the look and the texts:** J1, "Approved/Intake track" in Storybook, `app/src/mocks/intake-track.stories.tsx` (owner said yes, 2026-12-26). This section holds only what the mock cannot show. The steps are N6b1 to N6b5 in [roadmap/intake-tracks.md](../roadmap/intake-tracks.md).
 
-- The screen is always dark, so an intake feels like its own place. `theme-color` in `app/index.html` needs a dark value while it is open.
-- A progress bar and one subheading show the current phase only. No list of phases, no "what is next".
-- One question at a time, set as text. It is not on a card, because a card looks like a button.
-- The answer box has the same formatting tools as the other boxes.
-- Skip is on the left. Next is on the same line and fills the rest.
-- Done is at the top right. It ends the session at any time. It finishes a recording first.
+A **phase** is a stage that the app shows. The self track has 7 phases (stages 1 to 7). The work track has 10 (stages W1 to W10). The name of a phase is the `name` in `STAGES` (`engine/src/intake/stages.ts`).
+
+### Questions by phase (step N6b1)
+
+Today `GET /api/intake/next` gives at most 10 saved questions, from all the notes in Me, with no stage. No route gives the first question of a stage. That question is only in the text of `stages.md` and `stages-work.md`, in the `.claude/skills/intake/` folder of the brain.
+
+`GET /api/intake/next` keeps `threads` as it is, for the agents and the older apps. It also gives both tracks, so the app needs one read for the whole session:
+
+```ts
+interface IntakeNext {
+  threads: IntakeQuestion[];
+  track?: "self" | "work";
+  tracks?: Record<"self" | "work", IntakePhase[]>;
+}
+interface IntakePhase {
+  key: string;
+  name: string;
+  questions: IntakeQuestion[];
+}
+interface IntakeQuestion {
+  question: string;
+  lens?: string;
+  privacy?: "full" | "headline";
+  stage?: string;
+}
+```
+
+- **The first question.** It is the first text in quotes in the "Starts with" column of the stage. The server reads the copy in the brain, as `stageText()` does today. The engine code holds no copy of the questions.
+- **When the first question waits.** It waits until one of these is true: the stage is done, a saved question with the same words exists at any status, or a raw talk in `sources/intake/` has the same question.
+- **Saved questions.** After the first question comes each open question of the `lens` of that phase, in the order of today. If two phases of a track have the same `lens`, the first phase gets the saved questions.
+- **`stage`.** Only a first question has it. A stage with no `lens` (`dump`, `work-dump`, `work-map`) gives a question with no `lens` and no `privacy`.
+- **Privacy.** A `lens` at `skip` gives no question.
+- **After both tracks.** If no question waits in either track, `self` also holds stages 8 to 11.
+- **No stage files.** If the brain does not have the two files, the reply has no `track` and no `tracks`.
+
+Done when, each with a test in `engine/test/`:
+
+- A new brain from `starter/` gives 10 work phases and 7 self phases, each with one question.
+- A done stage gives no first question, and its saved questions still show.
+- A question with `lens` `day` shows in "A real day" and in "Work day".
+- A `lens` at `skip` gives no question.
+- With no stage files, the reply is the same as today.
+- The MCP tool `intake_next` still gives `threads`.
+
+### Save, skip and change the track (step N6b2)
+
+Today the save route needs a `lens`, cannot mark a line `· work`, and does not keep the fact that a first question was asked. The skip route refuses a question that is not saved. Only `brain intake track` changes the track.
+
+| Route                                   | New input                                    | What it writes                                                                                                                                                                           |
+| --------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/intake/save`                 | `stage`, for a first question                | The line, as today. For a `work-` stage it adds `· work` (`frame: "work"` in `saveLens()`). The question is kept as a saved question with the status `talked`. All of this is one change |
+| `POST /api/intake/save`, with no `lens` | `stage` is `dump`, `work-dump` or `work-map` | Each line of the answer becomes one Inbox item with the tag `intake` (`brainDump()`). The stage is marked done (`markStage()`)                                                           |
+| `POST /api/intake/skip`                 | `stage`, for a first question                | The question is kept as a saved question with the status `parked`. For a stage with no `lens`, the stage is marked done                                                                  |
+| `POST /api/intake/track`                | `track`: `work` or `self`                    | The track (`setTrack()`). It is a new route, because no route writes the intake settings. The MCP tool is `intake_track`                                                                 |
+
+- The app never marks a stage with a `lens` as done. Reason: the app asks one first question, and the intake in a chat goes deeper on the same stage.
+- Undo of a save or a skip also puts the first question back. A save to Inbox has no Undo, the same as an add to Inbox today.
+
+Done when, each with a test in `engine/test/`:
+
+- After a save or a skip with `stage`, `GET /api/intake/next` does not give that question again.
+- An answer to "Work day" ends with `· work`. An answer to "A real day" does not.
+- Three lines for "Brain dump" make three Inbox items, and nothing changes in `me/`.
+- After Undo, the question waits again.
+- An unknown `stage` or `track` gives status 400.
+- `mcp-parity.test.ts` and its snapshot have `intake_track`.
+
+### One question on the dark page (step N6b3)
+
+This step uses the saved questions of today (`threads`). It does not need N6b1 or N6b2. It shows no progress bar.
+
+| Mock file                                               | Real file                                                                                                                            |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `intake-track-dark.ts`                                  | New `app/src/hooks/use-dark-page.ts`. The dark tokens for `data-theme="dark"` are built                                              |
+| `intake-track-room.tsx`, `intake-track-room.module.css` | New `screens/intake/intake-room.tsx`, and `intake.module.css`                                                                        |
+| `intake-track-question.tsx`                             | New `screens/intake/intake-question.tsx`. It replaces `intake-answer.tsx`: delete that file                                          |
+| `intake-track-moment.tsx`                               | New `screens/intake/intake-moment.tsx`                                                                                               |
+| `use-mock-box.ts`                                       | `useLiveText()`, connected as in `screens/note/note-editor.tsx`                                                                      |
+| `intake-track-asked.tsx`                                | `screens/intake/intake-asked.tsx`                                                                                                    |
+| `intake-track-screen.tsx`, `use-intake-track.ts`        | `screens/intake/intake-queue.tsx`, `hooks/use-intake-questions.ts`                                                                   |
+| `intake-track-words.ts`                                 | `app/src/content/intake.ts`, with the words of [words-spec.md](words-spec.md). Leave out `title`, `scenario`, `scenarios` and `said` |
+
+- **Dark page.** The hook sets `data-theme="dark"` on the page root while the intake is open, and removes it on leave. It also changes both `theme-color` tags of `app/index.html` to the dark value, then puts them back.
+- **Page frame.** Add `intake` to `FLUSH` in `app/src/shell/screen-host.tsx`.
+- **Next.** The save stays as it is today: the device makes the short line (`shortenAnswer()`), the button is busy during that time, and the message after the save names the place and has Undo. The mock does not show this message.
+- **Skip with an empty box.** It works as today: the question is parked, and the message has Undo.
+- **Skip with words in the box.** It writes nothing to the home server. The question comes back the next time the intake opens, with its words. Reason: the message in the mock says that the words stay with the question.
+- **Words that are not saved.** They stay on this device with `useDraft()`, one draft for each question. A save removes the draft. The back gesture keeps the draft too.
+- **The count on the last page.** It counts the answers that the home server or the offline queue took in this session. A refused save does not count. Undo takes one away.
+- **Close intake.** It goes back, or to `/add` if there is no page to go back to.
+- **Tags and names.** A tag stays in the text as `#tag`. The save route has no field for tags. The server makes the links for names (`linkKnownNames()`).
+- **Offline.** The questions come from the home server, so the intake cannot open offline. The offline, error and loading states stay as they are today, on the dark page. If the signal goes after the intake is open, the answers wait in the offline queue.
+- **9-8-8.** The care check stays as it is today. The care page is not always dark.
+- **An open question from a subject page** (`/intake?about=…&line=…`). It still works offline and still closes the question. After a save, the page of the mock shows in place of the direct return to the subject. If the question is not on the subject any more, the state stays as it is today.
+
+Done when, each with a test in `app/test/`:
+
+- The page root has `data-theme="dark"` while the intake is open, and not after.
+- Skip with words sends no request, and the words are in the box when the intake opens again.
+- Done shows the number of saved answers. A refused save is not in the number.
+- After a save from a subject page, the button of the last page opens that subject.
+- The tests of today for a double tap, a slow server, offline, an error and 9-8-8 pass on the new parts.
+
+### Speak an answer (step N6b4)
+
+- The mic is `VoiceButton` with `useVoice()` (`app/src/components/add-panel/`), and the wave is `SoundWave`. Do not build a second recorder.
+- The mic shows only if voice is ready, as in the journal.
+- The text goes in the box at the caret. The recording is not kept.
+- Done during a recording stops the recording and puts its text in the box. Then the last page shows.
+- With no signal, the recording works as it does today: its text goes to the journal later, and the message says so. No words are lost.
+
+Done when, with the fakes in `app/test/voice-fakes.ts`: the text of a recording is in the box, Skip and Next are off during a recording, Done keeps the text, and no mic shows if voice is not ready.
+
+### Phases and the two tracks (step N6b5)
+
+- **The current phase** is the first phase of the track that has a question. The phases before it count as done in the progress bar.
+- **One read.** The app reads `GET /api/intake/next` when the intake opens. It goes from phase to phase with no new read. A question that is in both tracks shows once.
+- **Send `stage`.** A save or a skip of a first question sends its `stage`. For a question with no `lens`, the app sends the full text and does not make a short line. The message says that the items are in Inbox.
+- **A covered track.** A track is covered when none of its phases has a question. The app does not run the check of "Handoff" below. Reason: two lines of that check need a chat.
+- **Start the other track.** The button sends `POST /api/intake/track` through the offline queue. Done on that page sends it too.
+- **Both tracks covered.** The next time the intake opens, it goes on with stages 8 to 11 if they have a question.
+- **No `tracks` in the reply.** The screen shows the saved questions with no progress bar, as in step N6b3. The "No questions" page shows if none waits.
+- **The Intake row on the Add page** (`screens/add/add.tsx`). It reads the same route. Offline, on an error and while it loads, it shows the text of today (`copy.add.intakeHint`).
+- **A brain with no `track`** starts on the self track. The intake screen does not ask for the track. The first setup asks for it (mock S1, not approved yet).
+
+Done when, each with a test in `app/test/`:
+
+- The bar and the heading show the first phase with a question.
+- The last answer of a phase shows the next phase with no new read.
+- The last answer of the work track shows the covered page, and the button shows the first question of the self track and sends the track.
+- A reply with no `tracks` shows the saved questions and no bar.
+- The Add row names the phase, and shows the text of today when offline.
+
+**Mock files.** The Onboarding mock (S1) also uses the room, question, moment, dark, data and hook files of J1. The editor mocks use `use-mock-box.ts`, and other mocks use `MockFrame` in `intake-track-frame.tsx`. When N6b5 lands, delete the story and each J1 file that no other mock imports.
 
 ## Handoff
 
+These rules are for an intake in a chat. For the app, see "Phases and the two tracks" above.
+
 A track hands off when its "scoped" check passes. The helper says so in one line and starts the other track's first open stage. It does not ask permission (the SKILL rule: keep going, stop only on their words).
 
-| From | Scoped when | Hands over |
-| --- | --- | --- |
-| Self | Stages 1 to 7 are done or skipped. Story, identity, mindset and future may wait | People who show up at work, work worries from the brain dump, career lines from Now and Context |
-| Work | The check in [intake-work-track.md](intake-work-track.md) passes | Work people who matter outside work, fears and beliefs not only about work, energy patterns from the work day |
+| From | Scoped when                                                                     | Hands over                                                                                                    |
+| ---- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Self | Stages 1 to 7 are done or skipped. Story, identity, mindset and future may wait | People who show up at work, work worries from the brain dump, career lines from Now and Context               |
+| Work | The check in [intake-work-track.md](intake-work-track.md) passes                | Work people who matter outside work, fears and beliefs not only about work, energy patterns from the work day |
 
 **Shared stages run once.** When a stage in one track covers the same ground as a stage in the other (people, values, story, future, mindset), the second track reads the lens first. It asks only the work or the life side that is missing, then marks its stage done. Reason: asking twice wastes the owner's energy and makes two copies of one fact.
 
@@ -60,17 +190,17 @@ The owner does an intake once or twice a month, once a week at most. So a look b
 
 ### What the research says, and what it means here
 
-| Finding | Source | Rule it gives |
-| --- | --- | --- |
-| People misjudge their past selves. They rate a distant past self worse than it was, to feel they grew. They also expect to change less than they do | Wilson and Ross 2001; Quoidbach, Gilbert and Wilson 2013 (both challenged in later work) | Compare against the saved line, never against memory. Old lines never change |
-| Values hold their rank order over years in adults (about .7 to .8 over 4 years). They shift slowly | Vecchione et al. 2016 | Never check values on a short clock. A values look back needs a reason |
-| Life stories show both continuity and change over 3 months to 3 years. In midlife, little changes over 5-year gaps | McAdams et al. 2006; Northwestern midlife study | Story lines come back on a turning point, or after years |
-| What changes a person is less the event and more how they read it ("a lesson learned") | Jackson et al. 2010, turning points in midlife | Look back after a big change, and ask what they take from it |
-| Reflection out of curiosity helps. Going over threats and losses again and again (brooding) harms, and the two slide into each other | Trapnell and Campbell 1999; Takano and Tanno 2009; Nolen-Hoeksema | Never bring back a hard line on its own. Cap how often a look back happens |
-| Looking at a hard memory as an observer ("the you back then") lowers brooding, and is not avoidance | Kross and Ayduk 2005, 2010 | Ask a look back from a distance |
-| Experience alone does not teach. Reflection closes the cycle: what happened, what you make of it, what you try next. Each pass adds a layer | Kolb 1984; Gibbs 1988 | A look back ends with "what do you take from it", and may give a to-do or a thread |
-| Burden comes from how often people feel asked, more than from length | BLS Consumer Expenditure burden study; Porter et al. 2004 | Count look backs per session, and leave sessions with none |
-| Life review works as a set block of about 6 to 8 sittings, not sprinkled through daily life | Haight 1988; recent life review meta-analysis | A yearly look back is its own session, chosen by the owner |
+| Finding                                                                                                                                             | Source                                                                                   | Rule it gives                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| People misjudge their past selves. They rate a distant past self worse than it was, to feel they grew. They also expect to change less than they do | Wilson and Ross 2001; Quoidbach, Gilbert and Wilson 2013 (both challenged in later work) | Compare against the saved line, never against memory. Old lines never change       |
+| Values hold their rank order over years in adults (about .7 to .8 over 4 years). They shift slowly                                                  | Vecchione et al. 2016                                                                    | Never check values on a short clock. A values look back needs a reason             |
+| Life stories show both continuity and change over 3 months to 3 years. In midlife, little changes over 5-year gaps                                  | McAdams et al. 2006; Northwestern midlife study                                          | Story lines come back on a turning point, or after years                           |
+| What changes a person is less the event and more how they read it ("a lesson learned")                                                              | Jackson et al. 2010, turning points in midlife                                           | Look back after a big change, and ask what they take from it                       |
+| Reflection out of curiosity helps. Going over threats and losses again and again (brooding) harms, and the two slide into each other                | Trapnell and Campbell 1999; Takano and Tanno 2009; Nolen-Hoeksema                        | Never bring back a hard line on its own. Cap how often a look back happens         |
+| Looking at a hard memory as an observer ("the you back then") lowers brooding, and is not avoidance                                                 | Kross and Ayduk 2005, 2010                                                               | Ask a look back from a distance                                                    |
+| Experience alone does not teach. Reflection closes the cycle: what happened, what you make of it, what you try next. Each pass adds a layer         | Kolb 1984; Gibbs 1988                                                                    | A look back ends with "what do you take from it", and may give a to-do or a thread |
+| Burden comes from how often people feel asked, more than from length                                                                                | BLS Consumer Expenditure burden study; Porter et al. 2004                                | Count look backs per session, and leave sessions with none                         |
+| Life review works as a set block of about 6 to 8 sittings, not sprinkled through daily life                                                         | Haight 1988; recent life review meta-analysis                                            | A yearly look back is its own session, chosen by the owner                         |
 
 [UNCERTAIN: I read only abstracts and summaries for most of these. The research holds for the direction of each rule. It does not give exact months.]
 
@@ -86,11 +216,11 @@ An old line counts only if it is at least 6 months old. A newer line is just con
 
 What happens next:
 
-| Case | Action |
-| --- | --- |
-| No look back yet this session, and the owner has energy | Ask it now, in one question (see "How it asks"). Then go back to the branch they were on |
+| Case                                                             | Action                                                                                                                                       |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| No look back yet this session, and the owner has energy          | Ask it now, in one question (see "How it asks"). Then go back to the branch they were on                                                     |
 | A look back already happened this session, or the owner is tired | Save it as a look-back thread: `brain thread add "…" --lens <lens> --revisits <line id>`. It waits for a later session or a yearly look back |
-| The old line is a low point, a hard memory or a trauma headline | Never ask. Save a thread only if the owner says yes to "Want to look at that again some time?" |
+| The old line is a low point, a hard memory or a trauma headline  | Never ask. Save a thread only if the owner says yes to "Want to look at that again some time?"                                               |
 
 **2. A turning point.** The owner names a big change: a move, a new job or client, a breakup, a loss, a health change, a birth. The helper offers once: "That is a big change. Want to look at what you said before about <the lenses it touches>?" On no, nothing is saved. On yes, it walks at most 3 old lines from those lenses.
 
@@ -100,12 +230,12 @@ What happens next:
 
 The clock only says what is old enough for the yearly session. It never puts a line into a normal session.
 
-| Lens | Old enough after | If it still holds |
-| --- | --- | --- |
-| now, day | 6 months | Next time after 1 year, then 2 |
-| people, wellbeing, mindset, future | 1 year | Next time after 2 years, then 4 |
-| values, story, identity | 2 years | Marked `settled`. Comes back only on a contradiction, a turning point or when the owner asks |
-| profile | Never. It is rebuilt from the other lenses | |
+| Lens                               | Old enough after                           | If it still holds                                                                            |
+| ---------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| now, day                           | 6 months                                   | Next time after 1 year, then 2                                                               |
+| people, wellbeing, mindset, future | 1 year                                     | Next time after 2 years, then 4                                                              |
+| values, story, identity            | 2 years                                    | Marked `settled`. Comes back only on a contradiction, a turning point or when the owner asks |
+| profile                            | Never. It is rebuilt from the other lenses |                                                                                              |
 
 - A line that held twice is marked `settled`, whatever its lens.
 - A line that changed starts again from its first wait. The new line gets its own wait.
@@ -131,8 +261,52 @@ A reframe in the mindset lens comes back as: "On <date> you wrote '<reframe>'. H
 ### Seeing growth
 
 - **The growth exercises read the past first.** "Recent change" and "Recent growth" (story stage, and W7 in the work track) start from the owner's own then-and-now pairs. They ask only about what the pairs do not cover.
-- **A lens note shows pairs together.** A line that revisits another shows under it, so the owner reads then and now side by side.
-- **A Timeline in Me** lists every changed pair, newest first, across all lenses (mock K1; the owner said yes with this name, 2026-12-26). It looks like and opens like the Timeline of a subject. It is a view, not a report the brain writes about them.
+- **A note in Me shows an answer and its later answers together,** so the owner reads the old and the new side by side.
+- **The Timeline in Me** lists each changed answer with the old one, newest first, from all the notes in Me. It is a view. The brain writes no report about the owner.
+
+**The mock is the spec for the look and the texts:** K1, `app/src/mocks/growth.stories.tsx`. The owner said yes with the name Timeline on 2026-12-26, and wants it to match the other Timelines. The rest of this section holds what the mock cannot show.
+
+**The answers route (step N8a).** The save adds `· revisits <id> · changed` or `· held` to a new line. The `id` is a hash of the old line (`lineId()` in `engine/src/intake/look-back.ts`). The `settled` mark is in `.brain/look-back.json`, which the app does not get. `GET /api/changes` gives single lines with no tie between two lines, so this needs its own route: `GET /api/intake/answers`, for the app only (`mcp: false`).
+
+```ts
+interface AnswersReply {
+  notes: { path: string; title: string; answers: Answer[] }[];
+}
+interface AnswerLine {
+  id: string;
+  date: string;
+  text: string;
+  quote?: string;
+  raw?: string;
+}
+interface Answer extends AnswerLine {
+  settled: boolean;
+  later: (AnswerLine & { revisits: string; held: boolean })[];
+}
+```
+
+- `text` has no marks: no `revisits`, no `by`, no `[raw]` link. `quote` is the "In their words" line. `raw` is the path of the raw talk.
+- `answers` goes from the newest to the oldest. `later` goes from the oldest to the newest.
+- A later answer to a later answer goes in the same `later` list. `revisits` names the line that it answers.
+- If the old line is gone, the new line is an answer of its own.
+
+Done when, with tests in `engine/test/look-back.test.ts`: a changed line, a held line, a line that held twice (`settled`), a chain of three and a missing old line each give the correct reply. An agent token gets status 403.
+
+**The Timeline page (step N8b).** It is `/timeline/me`. Add it to `app/src/screens/timeline/` as its own part. Use the parts and the states of the Timeline of a subject (`timeline.tsx`, `lib/notes/timeline.ts`).
+
+- The row in Me is `TimelineLink` in `screens/brain/folder-view.tsx`, for the folder `me` only.
+- A pair is a later answer with `held: false` and the line in its `revisits`. The date of the new answer sets the order and the month.
+- A tap opens the note in Me. There is no Edit and no Delete, because an old answer never changes.
+- Offline, the page shows the failed state of the Timeline of a subject (`copy.ask.timelineFailed`).
+
+Done when, with tests in `app/test/screens/timeline/`: the pairs show newest first, a held answer does not show, a tap opens the note, and the empty and failed states show.
+
+**The note in Me (step N8c).** `screens/note/note-read.tsx` shows the answers of the route in place of the `# Intake log` section, for a note of the type `Lens`. All other sections stay as they are today.
+
+- Offline, on an error and while it loads, the section shows as it does today.
+- The quote and the link to the raw talk must stay on the page ([me-and-intake.md](../intent/me-and-intake.md) aim 5).
+
+Done when, with tests in `app/test/screens/note/`: a later answer shows under the old one, a settled answer shows its mark, no line shows `revisits` or an id, and the section of today shows offline.
 
 ### Limits
 
@@ -147,34 +321,34 @@ Each exercise joins an existing stage as a branch. Counts from the workbook (8 p
 
 The second and third workbook batches (deeper values, the vision in stage 10, and twelve short exercises) are in [intake-exercises.md](intake-exercises.md).
 
-| Workbook exercise | Stage | Lens | How the helper asks |
-| --- | --- | --- | --- |
-| Life now, in brief | 2 Now | now | "If you wrote a short overview of your life right now, what would you put in it?" |
-| Three defining traits | 2 Now | identity | "Three words for who you are right now? Do you live in line with each one?" |
-| Roots of identity | 4 People | people | "Who shaped how you see yourself, for good or bad?" Up to 8. Per person: what they gave, what it cost |
-| Moments of authenticity | 6 Values | values | Opens the stage already. Add: up to 8 moments, what and with whom, and the times they held back |
-| What fulfilment means | 6 Values | values | Per area the owner rated in Now: "What would feeling fulfilled look like here?" |
-| Connecting the dots | 8 Story | story | Per chapter: the key event and what it changed, hard or good |
-| Three life lessons | 8 Story | story | "Three lessons life taught you so far? How does each show up now?" |
-| Recent change | 8 Story | story | "What did you want 5 years ago? What do you want now? What does the change tell you?" |
-| Recent growth | 8 Story | story | Four parts: good changes, hard things, wins, inner work |
-| Role of fear | 10 Future | future | List fears and wants. Then: "Where does a fear sit right next to a want?" Follow the overlap |
-| Beyond limits | 10 Future | future | "If fear and other people's opinions did not count, what would you do, be and have?" |
-| Mapping mindset | 11 Mindset (new) | mindset (new) | "What thoughts come up most about yourself and your life?" Sort into ones that open things up and ones that hold back |
-| Thought patterns | 11 Mindset | mindset | What sets off the hard thoughts, what sparks the good ones, common themes, how they change mood and action |
-| Reframe limiting beliefs | 11 Mindset | mindset | Per belief: "Do you know where that started?" Then: "How would you say it now, in a way you believe?" |
+| Workbook exercise        | Stage            | Lens          | How the helper asks                                                                                                   |
+| ------------------------ | ---------------- | ------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Life now, in brief       | 2 Now            | now           | "If you wrote a short overview of your life right now, what would you put in it?"                                     |
+| Three defining traits    | 2 Now            | identity      | "Three words for who you are right now? Do you live in line with each one?"                                           |
+| Roots of identity        | 4 People         | people        | "Who shaped how you see yourself, for good or bad?" Up to 8. Per person: what they gave, what it cost                 |
+| Moments of authenticity  | 6 Values         | values        | Opens the stage already. Add: up to 8 moments, what and with whom, and the times they held back                       |
+| What fulfilment means    | 6 Values         | values        | Per area the owner rated in Now: "What would feeling fulfilled look like here?"                                       |
+| Connecting the dots      | 8 Story          | story         | Per chapter: the key event and what it changed, hard or good                                                          |
+| Three life lessons       | 8 Story          | story         | "Three lessons life taught you so far? How does each show up now?"                                                    |
+| Recent change            | 8 Story          | story         | "What did you want 5 years ago? What do you want now? What does the change tell you?"                                 |
+| Recent growth            | 8 Story          | story         | Four parts: good changes, hard things, wins, inner work                                                               |
+| Role of fear             | 10 Future        | future        | List fears and wants. Then: "Where does a fear sit right next to a want?" Follow the overlap                          |
+| Beyond limits            | 10 Future        | future        | "If fear and other people's opinions did not count, what would you do, be and have?"                                  |
+| Mapping mindset          | 11 Mindset (new) | mindset (new) | "What thoughts come up most about yourself and your life?" Sort into ones that open things up and ones that hold back |
+| Thought patterns         | 11 Mindset       | mindset       | What sets off the hard thoughts, what sparks the good ones, common themes, how they change mood and action            |
+| Reframe limiting beliefs | 11 Mindset       | mindset       | Per belief: "Do you know where that started?" Then: "How would you say it now, in a way you believe?"                 |
 
 Profile moves from stage 11 to 12. It now reads the mindset lens too.
 
 ## The mindset lens (new)
 
-| Field | Value |
-| --- | --- |
-| slug | `mindset` |
-| title | Mindset |
-| description | The thoughts that come up most, what sets them off, and the beliefs I am rewriting. |
-| privacy | `headline` by default, like wellbeing and identity |
-| boundary | Thoughts and beliefs. How the body and mood feel goes in wellbeing. To-dos for change go in `areas/sense-of-self.md` |
+| Field       | Value                                                                                                                |
+| ----------- | -------------------------------------------------------------------------------------------------------------------- |
+| slug        | `mindset`                                                                                                            |
+| title       | Mindset                                                                                                              |
+| description | The thoughts that come up most, what sets them off, and the beliefs I am rewriting.                                  |
+| privacy     | `headline` by default, like wellbeing and identity                                                                   |
+| boundary    | Thoughts and beliefs. How the body and mood feel goes in wellbeing. To-dos for change go in `areas/sense-of-self.md` |
 
 Line format for a reframe: `belief → reframe · from: <origin, only if the owner named one>`.
 

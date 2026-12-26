@@ -1,3 +1,4 @@
+import { WifiSlashIcon } from "@phosphor-icons/react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { Button } from "@/components/button/button.tsx";
@@ -17,6 +18,14 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 export const Small: Story = { args: { size: "sm", title: "No matches", body: undefined } };
 export const TitleOnly: Story = { args: { body: undefined } };
+export const WithIcon: Story = {
+  args: {
+    icon: WifiSlashIcon,
+    title: "You are offline",
+    body: "Connect this device to the internet to load your notes.",
+    action: <Button onClick={fn()}>Check the connection</Button>,
+  },
+};
 export const WithIllustration: Story = {
   args: {
     illustration: <ErrorIllustration />,

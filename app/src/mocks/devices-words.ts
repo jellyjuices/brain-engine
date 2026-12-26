@@ -5,16 +5,20 @@ function adds(count: number): string {
 const STAYS = "All that is on your home server stays there.";
 
 export const DEVICES_WORDS = {
-  label: "F1 · Your devices, in Settings",
-  tryIt: "Mock: in Add a device, the last button acts as the new device.",
+  label: "F1 · Devices, in Settings",
+  tryIt: "Mock: in Add a device, the last button opens D1, the page that the new device shows.",
   leave: "Goes back to Settings",
-  title: "Your devices",
+  title: "Devices",
   hint: "Each device that can open your brain.",
   loading: "Loading your devices",
 
   add: "Add a device",
   addHint: "Link it with a QR or a code",
   useCode: "Mock: use the code on the new device",
+  scanQr: "Mock: scan the QR with the new device",
+  onNewDevice: "Mock: this is the new device (D1).",
+  stopWalk: "Back to F1",
+  sparePhone: "Spare phone",
   newName: "New device",
   linking: "Linking",
   linkingTitle: "A new device is linking",

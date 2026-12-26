@@ -11,6 +11,8 @@ export interface LinkedDevice {
   run?: "linking" | "deleting" | "notDeleted";
 }
 
+export type NewDevice = Pick<LinkedDevice, "name" | "type">;
+
 const THIS_DEVICE: LinkedDevice = {
   id: "phone",
   name: "iPhone",
@@ -44,23 +46,22 @@ export const NEW_DEVICE: Omit<LinkedDevice, "id"> = {
 };
 
 export type DevicesScene =
-  "all" | "one" | "waiting" | "lastMinute" | "ended" | "notDeleted" | "offline" | "error";
+  "all" | "one" | "waiting" | "newCode" | "notDeleted" | "offline" | "error";
 
 export const DEVICES_SCENES: { value: DevicesScene; label: string }[] = [
   { value: "all", label: "Three devices" },
   { value: "one", label: "Only this one" },
   { value: "waiting", label: "Adds wait" },
-  { value: "lastMinute", label: "Code ends soon" },
-  { value: "ended", label: "Code ended" },
+  { value: "newCode", label: "New code in 8 seconds" },
   { value: "notDeleted", label: "Delete failed" },
   { value: "offline", label: "No network" },
   { value: "error", label: "Not loaded" },
 ];
 
-const CODE_STARTS: Partial<Record<DevicesScene, number>> = { lastMinute: 68, ended: 0 };
+const NEW_CODE_SOON = 8;
 
 export function codeStart(scene: DevicesScene): number {
-  return CODE_STARTS[scene] ?? CODE_SECONDS;
+  return scene === "newCode" ? NEW_CODE_SOON : CODE_SECONDS;
 }
 
 export function devicesIn(scene: DevicesScene): LinkedDevice[] {

@@ -1,27 +1,21 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AddInput } from "@/components/add-input/add-input.tsx";
 import { AddToolbar } from "@/components/add-panel/add-toolbar.tsx";
+import { focusAtEnd } from "@/components/add-panel/focus-end.ts";
 import { Button } from "@/components/button/button.tsx";
-import { Chip } from "@/components/chip/chip.tsx";
-import { Chips } from "@/components/chip/chips.tsx";
-import { KindIcon } from "@/components/kind-icon/kind-icon.tsx";
 import { MentionDrawer } from "@/components/mention-suggestions/mention-drawer.tsx";
 import { SheetActions } from "@/components/sheet/sheet-actions.tsx";
-import { SheetHead } from "@/components/sheet/sheet-head.tsx";
 import { copy } from "@/content/index.ts";
 import { dateText, type Insertion } from "@/lib/notes/insert.ts";
-import { kindLook } from "@/lib/notes/kinds.ts";
-import type { EditorSample, EditorValues, FieldId } from "./editor-data.ts";
+import { todoTitle } from "@/lib/notes/todo-title.ts";
+import type { EditorSample, EditorValues, FieldId, SheetDraft } from "./editor-data.ts";
 import { fieldView } from "./editor-fields.ts";
 import { DayStep } from "./editor-pickers.tsx";
+import { EditorProperties } from "./editor-properties.tsx";
 import { SheetFieldStep } from "./editor-sheet-step.tsx";
+import { useCaretAboveBar } from "./use-caret-above-bar.ts";
 import { useMockBox } from "./use-mock-box.ts";
 import styles from "./editor-mock.module.css";
-
-export interface SheetDraft {
-  text: string;
-  values: EditorValues;
-}
 
 type Step =
   { id: "edit" } | { id: "day"; answer: (day: Insertion | null) => void } | { id: FieldId };
@@ -30,33 +24,50 @@ const EDIT: Step = { id: "edit" };
 
 export function SheetForm({
   sample,
-  title,
-  draft,
+  start,
   onChange,
   onSave,
 }: {
   sample: EditorSample;
-  title: string;
-  draft: SheetDraft;
-  onChange: (change: Partial<SheetDraft>) => void;
-  onSave: () => void;
+  start: SheetDraft;
+  onChange: (draft: SheetDraft) => void;
+  onSave: (draft: SheetDraft) => void;
 }) {
+  const [draft, setDraft] = useState(start);
   const [step, setStep] = useState<Step>(EDIT);
-  const look = kindLook(sample.shape);
-  const { box, words, actions, pressed } = useMockBox({
-    initial: draft.text,
-    tags: draft.values.tags,
-    onTags: (tags) => onChange({ values: { ...draft.values, tags } }),
-    onText: (text) => onChange({ text }),
-    askDate: () => new Promise((answer) => setStep({ id: "day", answer })),
+  const [inTitle, setInTitle] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
+  useCaretAboveBar(bar);
+  const title = useMockBox({
+    initial: start.title,
+    blocks: "none",
+    onText: (words) => change({ title: words.replace(/\s*\n\s*/g, " ") }),
+    askDate,
   });
+  const text = useMockBox({
+    initial: start.text,
+    onText: (words) => change({ text: words }),
+    askDate,
+  });
+  const active = inTitle ? title : text;
+  const name = todoTitle(draft.title);
+
+  function change(next: Partial<SheetDraft>) {
+    const now = { ...draft, ...next };
+    setDraft(now);
+    onChange(now);
+  }
+
+  function askDate() {
+    return new Promise<Insertion | null>((answer) => setStep({ id: "day", answer }));
+  }
 
   function showEdit() {
     setStep(EDIT);
   }
 
-  function pickField(change: EditorValues) {
-    onChange({ values: { ...draft.values, ...change } });
+  function pickField(picked: EditorValues) {
+    change({ values: { ...draft.values, ...picked } });
     showEdit();
   }
 
@@ -67,48 +78,43 @@ export function SheetForm({
 
   return (
     <>
-      <div hidden={step.id !== "edit"} className={styles.sheetBody}>
-        <SheetHead
-          title={title}
-          context={
-            <span className={styles.context}>
-              <KindIcon name={look.shape} icon={look.icon} />
-              {sample.kindLabel}
-            </span>
-          }
+      <div hidden={step.id !== "edit"} className={styles.sheetForm}>
+        <div className={styles.title} onFocus={() => setInTitle(true)}>
+          <AddInput
+            ref={title.box}
+            variant="secondary"
+            size="lg"
+            words={{ label: copy.notes.editTitle, hint: copy.add.name }}
+            onEnter={() => focusAtEnd(text.box.current)}
+            {...title.words.events}
+          />
+        </div>
+        <div className={styles.text} onFocus={() => setInTitle(false)}>
+          <AddInput
+            ref={text.box}
+            variant="secondary"
+            words={{ label: copy.notes.editNote, hint: sample.hint }}
+            {...text.words.events}
+          />
+        </div>
+        <EditorProperties
+          fields={sample.fields.map((id) => fieldView(id, draft.values))}
+          onOpen={(id) => setStep({ id })}
         />
-        <AddInput
-          ref={box}
-          variant="secondary"
-          words={{ label: copy.notes.editNote, hint: sample.hint }}
-          {...words.events}
-        />
-        <Chips>
-          {sample.fields
-            .map((id) => fieldView(id, draft.values))
-            .map(({ id, label, value, icon }) => (
-              <Chip
-                key={id}
-                variant="accent"
-                icon={icon}
-                label={value}
-                ariaLabel={`${label}: ${value}`}
-                onClick={() => setStep({ id })}
-              />
-            ))}
-        </Chips>
-        <AddToolbar
-          variant="secondary"
-          list={sample.kind !== "todo"}
-          actions={actions}
-          pressed={pressed}
-          drawer={<MentionDrawer mentions={words.mentions} />}
-        />
-        <SheetActions>
-          <Button block onClick={onSave}>
-            {copy.common.save}
-          </Button>
-        </SheetActions>
+        <div ref={bar} className={styles.foot}>
+          <AddToolbar
+            variant="secondary"
+            list={sample.kind !== "todo"}
+            actions={{ ...active.actions, list: text.actions.list }}
+            pressed={active.pressed}
+            drawer={<MentionDrawer mentions={active.words.mentions} />}
+          />
+          <SheetActions>
+            <Button block disabled={!name} onClick={() => onSave(draft)}>
+              {copy.common.save}
+            </Button>
+          </SheetActions>
+        </div>
       </div>
       {step.id === "day" && (
         <DayStep
@@ -120,7 +126,7 @@ export function SheetForm({
       {step.id !== "day" && step.id !== "edit" && (
         <SheetFieldStep
           id={step.id}
-          title={title}
+          title={name}
           values={draft.values}
           onPick={pickField}
           onBack={showEdit}

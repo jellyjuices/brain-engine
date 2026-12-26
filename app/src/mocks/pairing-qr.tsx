@@ -1,4 +1,3 @@
-import clsx from "clsx";
 import { PAIR_WORDS } from "./pairing-data.ts";
 import styles from "./pairing-code.module.css";
 
@@ -32,18 +31,18 @@ function samplePath(seed: string): string {
   return path;
 }
 
-export function PairingQr({ code, ended }: { code: string; ended: boolean }) {
+export function PairingQr({ code }: { code: string }) {
   const side = SIZE + QUIET * 2;
   return (
     <svg
       role="img"
-      aria-label={ended ? PAIR_WORDS.ended : PAIR_WORDS.qr}
+      aria-label={PAIR_WORDS.qr}
       viewBox={`${-QUIET} ${-QUIET} ${side} ${side}`}
       shapeRendering="crispEdges"
       className={styles.qr}
     >
       <rect x={-QUIET} y={-QUIET} width={side} height={side} className={styles.qrPaper} />
-      <path d={samplePath(code)} className={clsx(styles.qrInk, ended && styles.isEnded)} />
+      <path d={samplePath(code)} className={styles.qrInk} />
     </svg>
   );
 }

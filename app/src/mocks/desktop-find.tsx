@@ -14,7 +14,7 @@ import { isGoalPath, type StoredNote } from "@/lib/notes/model.ts";
 import { rememberSearch } from "@/lib/notes/recent-searches.ts";
 import { fromAsk, type RemoteSearch } from "@/lib/notes/server-search.ts";
 import { matchSubject } from "@/lib/notes/subject-card.ts";
-import { isTagSearch } from "@/lib/notes/tag-find.ts";
+import { isTagSearch, tagFind } from "@/lib/notes/tag-find.ts";
 import { back, go } from "@/lib/platform/router.ts";
 import type { FoundNote } from "@/lib/search/found-notes.ts";
 import { api } from "@/lib/sync/api.ts";
@@ -54,25 +54,35 @@ function useAsked(q: string, isQuestion: boolean): RemoteSearch | null {
   return remote;
 }
 
-function useResults(q: string, notes: StoredNote[]): FoundNote[] {
-  const found = useDeviceFind(q, notes)?.notes ?? [];
+function useResults(q: string, notes: StoredNote[]): FoundNote[] | null {
+  const next = useDeviceFind(q, notes);
+  const [last, setLast] = useState<FoundNote[] | null>(null);
+  const found = q ? (next?.notes ?? last) : null;
+  if (found !== last) setLast(found);
   const subject = q ? matchSubject(notes, q) : undefined;
   if (!subject) return found;
   const { path, title, type, description: sub } = subject;
-  return [{ path, title, type, sub }, ...found.filter((one) => one.path !== path)];
+  return [{ path, title, type, sub }, ...(found ?? []).filter((one) => one.path !== path)];
+}
+
+function hasTag(q: string, notes: StoredNote[]): boolean {
+  const tagged = tagFind(notes, q);
+  return tagged.notes.length > 0 || tagged.lines.length > 0;
 }
 
 interface ResultsProps {
   q: string;
-  found: FoundNote[];
+  notes: StoredNote[];
+  found: FoundNote[] | null;
   open?: string;
   onPick: (path: string) => void;
 }
 
-function Results({ q, found, open, onPick }: ResultsProps) {
-  const notes = useNotes() ?? NONE;
-  if (isTagSearch(q)) return <TagResults q={q} notes={notes} />;
-  if (!found.length) return <EmptyState size="sm" title={copy.common.nothingFound} />;
+function Results({ q, notes, found, open, onPick }: ResultsProps) {
+  const isTag = isTagSearch(q);
+  if (isTag && hasTag(q, notes)) return <TagResults q={q} notes={notes} />;
+  if (isTag || found?.length === 0) return <EmptyState title={copy.common.nothingFound} />;
+  if (!found) return null;
   return (
     <List>
       {found.map(({ path, title, type, sub }) => (
@@ -101,8 +111,15 @@ function OpenResult({ path }: { path: string }) {
   );
 }
 
-function NoResultYet({ q, children }: { q: string; children: ReactNode }) {
-  if (!children) return <EmptyState title={DESKTOP_WORDS.firstResult} />;
+function FirstResultPlace() {
+  return (
+    <div className={styles.center}>
+      <EmptyState title={DESKTOP_WORDS.firstResult} />
+    </div>
+  );
+}
+
+function QuestionItem({ q, children }: { q: string; children: ReactNode }) {
   return (
     <>
       <PageHeader title={q} />
@@ -130,14 +147,16 @@ function FindBox({ value, onSearch }: { value: string; onSearch: (next: string) 
   );
 }
 
-function firstOf(q: string, isQuestion: boolean, found: FoundNote[]): string | undefined {
-  return !q || isQuestion || isTagSearch(q) ? undefined : found[0]?.path;
+function firstOf(q: string, isQuestion: boolean, found: FoundNote[] | null): string | undefined {
+  return isQuestion || isTagSearch(q) ? undefined : found?.[0]?.path;
 }
 
 export function DesktopFind() {
   const { params } = useRoute();
   const { split } = useDesktopLayout();
-  const notes = useNotes() ?? NONE;
+  const saved = useNotes();
+  const notes = saved ?? NONE;
+  const isEmpty = saved?.length === 0;
   const [value, setValue] = useState(params.get("q") ?? "");
   const q = value.trim();
   const { isQuestion } = readQuestion(q);
@@ -146,7 +165,12 @@ export function DesktopFind() {
   const wanted = params.get("open");
   const open = wanted ?? firstOf(q, isQuestion, found);
   const answer = isQuestion && <FindAnswer q={q} remote={remote} />;
-  const item = open ? <OpenResult path={open} /> : <NoResultYet q={q}>{answer}</NoResultYet>;
+
+  function openItem() {
+    if (open) return <OpenResult path={open} />;
+    if (answer) return <QuestionItem q={q}>{answer}</QuestionItem>;
+    return q ? undefined : <FirstResultPlace />;
+  }
 
   function search(next: string) {
     setValue(next);
@@ -162,14 +186,16 @@ export function DesktopFind() {
     <>
       <PageHeader title={copy.nav.find} action={<AskButton />} />
       <FindBox value={value} onSearch={search} />
-      <div className={styles.listGap} aria-live="polite">
-        {!split && answer}
-        {q ? (
-          <Results q={q} found={found} open={wanted ?? undefined} onPick={pick} />
-        ) : (
-          <RecentChips onPick={search} />
-        )}
-      </div>
+      {!isEmpty && (
+        <div className={styles.listGap} aria-live="polite">
+          {!split && answer}
+          {q ? (
+            <Results q={q} notes={notes} found={found} open={wanted ?? undefined} onPick={pick} />
+          ) : (
+            <RecentChips onPick={search} />
+          )}
+        </div>
+      )}
     </>
   );
 
@@ -177,7 +203,9 @@ export function DesktopFind() {
     <DesktopSplit
       title={copy.nav.find}
       list={list}
-      item={item}
+      item={openItem()}
+      empty={isEmpty && <EmptyState {...DESKTOP_WORDS.findEmpty} />}
+      keepColumns
       itemKey={open ?? q}
       itemLabel={DESKTOP_WORDS.result}
       picked={wanted !== null}

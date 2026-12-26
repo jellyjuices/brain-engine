@@ -1,4 +1,4 @@
-import { DeviceAddPage } from "./device-add-page.tsx";
+import { DeviceAddPage, type OpenNewDevice } from "./device-add-page.tsx";
 import { DevicePage } from "./device-page.tsx";
 import { codeStart } from "./devices-data.ts";
 import { ADD_PAGE, devicePage, DevicesList } from "./devices-list.tsx";
@@ -9,13 +9,15 @@ import { useDevices, type DevicesOptions } from "./use-devices.ts";
 
 export interface DevicePagesOptions extends DevicesOptions {
   host: string;
+  openNewDevice?: OpenNewDevice;
 }
 
 export interface DevicePages extends PageTree {
   devices: NestedPage;
 }
 
-export function useDevicePages({ host, ...options }: DevicePagesOptions): DevicePages {
+export function useDevicePages(props: DevicePagesOptions): DevicePages {
+  const { host, openNewDevice, ...options } = props;
   const sample = useDevices(options);
   const pages: DevicePages = {
     devices: {
@@ -29,7 +31,14 @@ export function useDevicePages({ host, ...options }: DevicePagesOptions): Device
   pages[ADD_PAGE] = {
     parent: "devices",
     title: DEVICES_WORDS.add,
-    body: <DeviceAddPage sample={sample} host={host} startAt={codeStart(options.scene)} />,
+    body: (
+      <DeviceAddPage
+        sample={sample}
+        host={host}
+        startAt={codeStart(options.scene)}
+        openNewDevice={openNewDevice}
+      />
+    ),
   };
   sample.devices.forEach((device) => {
     pages[devicePage(device)] = {

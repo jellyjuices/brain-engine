@@ -21,7 +21,11 @@ const BEGIN: Partial<Record<LinkScene, { code: string; state: CodeState }>> = {
   tooMany: { code: "", state: "tooMany" },
 };
 
-export function usePairingCode(scene: LinkScene, onAccepted: () => void): PairingCode {
+export function usePairingCode(
+  scene: LinkScene,
+  accepted: string,
+  onAccepted: () => void,
+): PairingCode {
   const begin = BEGIN[scene];
   const [code, setCode] = useState(begin?.code ?? "");
   const [state, setState] = useState<CodeState>(begin?.state ?? "typing");
@@ -31,8 +35,8 @@ export function usePairingCode(scene: LinkScene, onAccepted: () => void): Pairin
   useEffect(() => () => clearTimeout(timer.current), []);
 
   function answer(sent: string) {
-    if (sent === ENDED_CODE) return setState("ended");
-    if (sent !== WORKING_CODE) {
+    if (sent !== accepted) {
+      if (sent === ENDED_CODE) return setState("ended");
       tries.current += 1;
       return setState(tries.current < TRIES ? "wrong" : "tooMany");
     }
