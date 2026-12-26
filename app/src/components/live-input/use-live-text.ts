@@ -12,7 +12,7 @@ import { LIVE_CLASSES } from "@/components/add-input/live-classes.ts";
 import { useMentions } from "@/components/mention-suggestions/use-mentions.ts";
 import { NO_FORMATS, formatState, type FormatState } from "@/lib/notes/format-state.ts";
 import { insertEdit, type Insertion } from "@/lib/notes/insert.ts";
-import type { Blocks, Picked } from "@/lib/notes/live-marks.ts";
+import { withTagsIn, type Blocks, type Picked } from "@/lib/notes/live-marks.ts";
 import { insertTrigger, pasteText, prefixLines, type Edit } from "@/lib/notes/markers.ts";
 import type { Suggestion } from "@/lib/notes/mention.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
@@ -31,6 +31,7 @@ export interface LiveTextOptions {
   initial?: string;
   names?: string[];
   tags: string[];
+  inlineTags?: boolean;
   setTags: (next: string[]) => void;
   pick: (s: Suggestion, picked: Picked) => string;
   kinds?: readonly string[] | null;
@@ -70,8 +71,11 @@ export function useLiveText(options: LiveTextOptions) {
   });
 
   function paint() {
-    if (box.current)
-      renderLive(box.current, richSegments(rich.current, picked.current, blocks), LIVE_CLASSES);
+    if (!box.current) return;
+    const named = options.inlineTags
+      ? withTagsIn(rich.current.text, picked.current)
+      : picked.current;
+    renderLive(box.current, richSegments(rich.current, named, blocks), LIVE_CLASSES);
   }
 
   function emit() {

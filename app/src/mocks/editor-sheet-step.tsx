@@ -6,7 +6,7 @@ import { todayIso } from "@/lib/notes/model.ts";
 import { hasPriorityMark } from "@/lib/notes/priority.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
 import type { EditorValues, FieldId } from "./editor-data.ts";
-import { LinkStep, TagsStep } from "./editor-pickers.tsx";
+import { LinkStep } from "./editor-pickers.tsx";
 
 export function SheetFieldStep({
   id,
@@ -21,7 +21,6 @@ export function SheetFieldStep({
   onPick: (change: EditorValues) => void;
   onBack: () => void;
 }) {
-  if (id === "tags") return <TagsStep values={values} onPick={onPick} onBack={onBack} />;
   if (id === "link")
     return <LinkStep own={title} values={values} onPick={onPick} onBack={onBack} />;
 
