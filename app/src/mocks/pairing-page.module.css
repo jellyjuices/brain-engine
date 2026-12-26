@@ -56,7 +56,7 @@
   position: absolute;
   top: calc(var(--space-sm) + env(safe-area-inset-top));
   left: var(--space-xs);
-  color: var(--color-accent-900);
+  color: var(--drawing-line);
 }
 
 .step {

@@ -60,17 +60,6 @@
   margin-bottom: var(--space-md);
 }
 
-.icon {
-  display: grid;
-  margin-bottom: var(--space-sm);
-  color: var(--text-secondary);
-}
-
-.icon svg {
-  width: 6rem;
-  height: 6rem;
-}
-
 .illustrated .title,
 .illustrated .body {
   max-width: 20rem;

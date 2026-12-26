@@ -159,7 +159,7 @@
 
 @keyframes dusk {
   from {
-    background: var(--color-accent-400);
+    background: var(--drawing-ground);
   }
 }
 

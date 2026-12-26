@@ -1,4 +1,3 @@
-import type { Icon, IconProps } from "@phosphor-icons/react";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
@@ -28,17 +27,5 @@ describe("EmptyState", () => {
     render(<EmptyState title="No notes in this folder yet" />);
     expect(screen.queryByRole("list")).toBeNull();
     expect(screen.queryByRole("img", { hidden: true })).toBeNull();
-  });
-
-  it("an icon shows above the title and stays silent for a screen reader", () => {
-    function NoSignalIcon(props: IconProps) {
-      return <svg role="img" {...props} />;
-    }
-    render(<EmptyState title="You are offline" icon={NoSignalIcon as Icon} />);
-    const icon = screen.getByRole("img", { hidden: true });
-    expect(icon).toHaveAttribute("aria-hidden", "true");
-    expect(icon.compareDocumentPosition(screen.getByText("You are offline"))).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
   });
 });
