@@ -3,6 +3,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
+  stroke: var(--color-accent-900);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -34,46 +35,4 @@
 
 .device {
   transform: translateX(var(--gap));
-}
-
-.metal {
-  fill: var(--color-seafoam-600);
-}
-
-.wall {
-  fill: var(--color-seafoam-300);
-}
-
-.roof {
-  fill: none;
-  stroke: var(--color-seafoam-100);
-  stroke-width: 10;
-}
-
-.window {
-  fill: var(--color-yellow-300);
-}
-
-.lines {
-  fill: none;
-  stroke: var(--color-seafoam-600);
-  stroke-width: 3.2;
-}
-
-.body {
-  fill: var(--color-neutral-0);
-}
-
-.screen {
-  fill: var(--color-seafoam-100);
-}
-
-.speaker {
-  fill: none;
-  stroke: var(--color-neutral-300);
-  stroke-width: 4;
-}
-
-.base {
-  fill: var(--color-neutral-300);
 }
