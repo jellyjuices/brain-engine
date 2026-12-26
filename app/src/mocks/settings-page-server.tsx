@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  ArrowClockwiseIcon,
   ArrowsClockwiseIcon,
   ChartPieIcon,
   CloudSlashIcon,
@@ -42,8 +43,8 @@ export function CheckAgain() {
   }
 
   return (
-    <Button block busy={checking} onClick={check}>
-      {SERVER_WORDS.checkAgain}
+    <Button block icon={ArrowClockwiseIcon} busy={checking} onClick={check}>
+      {copy.states.tryAgain}
     </Button>
   );
 }

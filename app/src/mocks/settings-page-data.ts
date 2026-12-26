@@ -37,7 +37,6 @@ export const SERVER_WORDS = {
   awayTitle: "This device cannot reach your home server",
   awaySafe: "You can read your notes and add. Your adds stay on this device and send later.",
   awayDo: "Check that the home server is on and that this device has internet.",
-  checkAgain: "Check again",
   stillAway: "Your home server did not answer. Your adds stay on this device.",
   version: "Version",
   restart: "Restart Brain",
