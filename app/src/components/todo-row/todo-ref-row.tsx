@@ -21,6 +21,7 @@ export interface TodoRefRowProps {
   waiting?: boolean;
   now?: string;
   current?: boolean;
+  href?: string;
   onTick?: () => void;
   onOpen?: () => void;
 }
@@ -67,6 +68,7 @@ export function TodoRefRow(props: TodoRefRowProps) {
       from={outsideFrom(outside.link, outside.job)}
       start={<Checkbox label={shown} onCheckedChange={tick} />}
       current={props.current}
+      href={props.href}
       onOpen={onOpen ?? menu}
       onMenu={menu}
       actions={[

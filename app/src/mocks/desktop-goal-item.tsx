@@ -11,7 +11,7 @@ import { hasLinked } from "@/lib/notes/goal-tabs.ts";
 import { GoalBody } from "@/screens/goal/goal-body.tsx";
 import { GoalLinks } from "@/screens/goal/goal-links.tsx";
 import { openGoalOptions } from "@/screens/goal/open-goal-options.ts";
-import { useDesktopLayout } from "./desktop-layout.ts";
+import { useDesktopLayout } from "@/shell/split/desktop-layout.ts";
 import styles from "./desktop.module.css";
 
 function GoalPage({ goal }: { goal: GoalView }) {

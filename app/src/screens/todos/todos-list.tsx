@@ -12,12 +12,14 @@ export interface TodosListProps {
   now: string;
   empty: string;
   openRef?: string;
+  linked?: boolean;
   onOpen?: (todo: ViewTodo) => void;
 }
 
 const SUBJECT_GROUPS: readonly TodoView[] = ["no-date", "all"];
 
-export function TodosList({ view, items, now, empty, openRef, onOpen }: TodosListProps) {
+export function TodosList(props: TodosListProps) {
+  const { view, items, now, empty, openRef, linked, onOpen } = props;
   if (!items.length) return <EmptyState title={empty} />;
   const showSubject = !SUBJECT_GROUPS.includes(view);
   return groupView(view, items, now).map((g) => (
@@ -31,6 +33,7 @@ export function TodosList({ view, items, now, empty, openRef, onOpen }: TodosLis
             now={now}
             showSubject={showSubject}
             current={todo.ref === openRef}
+            linked={linked}
             onOpen={onOpen}
           />
         ))}

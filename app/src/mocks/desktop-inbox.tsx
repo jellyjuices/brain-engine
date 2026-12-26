@@ -16,9 +16,9 @@ import { noteHref, todayIso, type StoredNote } from "@/lib/notes/model.ts";
 import { SUBJECT_TYPES } from "@/lib/notes/types.ts";
 import { back, go, HOME } from "@/lib/platform/router.ts";
 import { InboxPendingList } from "@/screens/inbox/inbox-pending-list.tsx";
-import { useDesktopLayout } from "./desktop-layout.ts";
-import { useOpenItem } from "./desktop-open-item.ts";
-import { DesktopSplit } from "./desktop-split.tsx";
+import { useDesktopLayout } from "@/shell/split/desktop-layout.ts";
+import { DesktopSplit } from "@/shell/split/desktop-split.tsx";
+import { useOpenItem } from "@/shell/split/use-open-item.ts";
 import { DESKTOP_WORDS } from "./desktop-words.ts";
 
 function pathOf(note: StoredNote): string {

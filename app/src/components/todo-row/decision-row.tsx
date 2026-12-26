@@ -10,15 +10,18 @@ export interface DecisionRowProps {
   due?: string;
   now: string;
   current?: boolean;
+  href?: string;
   onOpen?: () => void;
 }
 
-export function DecisionRow({ text, path, due, now, current, onOpen }: DecisionRowProps) {
+export function DecisionRow(props: DecisionRowProps) {
+  const { text, path, due, now, current, href, onOpen } = props;
   return (
     <TodoRow
       title={plainText(text)}
       when={whenLabel({ due }, now)}
       current={current}
+      href={href}
       onOpen={onOpen ?? (() => go(noteHref(path)))}
     />
   );

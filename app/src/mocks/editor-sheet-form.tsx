@@ -5,6 +5,7 @@ import { AddToolbar } from "@/components/add-panel/add-toolbar.tsx";
 import { focusAtEnd } from "@/components/add-panel/focus-end.ts";
 import { useCaretAboveBar } from "@/components/live-input/use-caret-above-bar.ts";
 import { MentionDrawer } from "@/components/mention-suggestions/mention-drawer.tsx";
+import { PropertyList } from "@/components/property-list/property-list.tsx";
 import type { AwayBy } from "@/components/sheet/sheet.tsx";
 import { copy } from "@/content/index.ts";
 import { dateText, type Insertion } from "@/lib/notes/insert.ts";
@@ -18,7 +19,6 @@ import {
 } from "./editor-data.ts";
 import { fieldView } from "./editor-fields.ts";
 import { DayStep } from "./editor-pickers.tsx";
-import { EditorProperties } from "./editor-properties.tsx";
 import { SheetFieldStep } from "./editor-sheet-step.tsx";
 import { useMockBox } from "./use-mock-box.ts";
 import styles from "./editor-mock.module.css";
@@ -133,8 +133,8 @@ export function SheetForm({
             {...text.words.events}
           />
         </div>
-        <EditorProperties
-          fields={sample.fields.map((id) => fieldView(id, draft.values))}
+        <PropertyList
+          properties={sample.fields.map((id) => fieldView(id, draft.values))}
           onOpen={(id) => setStep({ id })}
         />
         <div ref={bar} className={styles.bar}>

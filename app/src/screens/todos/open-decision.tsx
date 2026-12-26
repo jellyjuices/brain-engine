@@ -1,0 +1,46 @@
+import { DotsThreeIcon } from "@phosphor-icons/react";
+import { Button } from "@/components/button/button.tsx";
+import { IconButton } from "@/components/icon-button/icon-button.tsx";
+import { Markdown } from "@/components/markdown/markdown.tsx";
+import { PageHeader } from "@/components/page-header/page-header.tsx";
+import { copy } from "@/content/index.ts";
+import { openEditor } from "@/flows/edit-flow.ts";
+import { openNoteOptions } from "@/flows/note-tags-flow.ts";
+import { useNotes } from "@/hooks/use-notes.ts";
+import { longDate, type StoredNote } from "@/lib/notes/model.ts";
+import type { ViewTodo } from "@/lib/notes/todo-views.ts";
+
+function DecisionActions({ note }: { note: StoredNote }) {
+  return (
+    <>
+      <Button size="sm" variant="outlined" onClick={() => openEditor(note.path)}>
+        {copy.common.edit}
+      </Button>
+      <IconButton
+        icon={DotsThreeIcon}
+        label={copy.notes.options}
+        onClick={() => void openNoteOptions(note)}
+      />
+    </>
+  );
+}
+
+export interface OpenDecisionProps {
+  todo: ViewTodo;
+  onBack?: () => void;
+}
+
+export function OpenDecision({ todo, onBack }: OpenDecisionProps) {
+  const note = useNotes()?.find((one) => one.path === todo.path);
+  return (
+    <>
+      <PageHeader
+        title={todo.noteTitle}
+        sub={todo.due && copy.todos.decideBy(longDate(todo.due))}
+        onBack={onBack}
+        action={note && <DecisionActions note={note} />}
+      />
+      {note && <Markdown src={note.body} path={note.path} />}
+    </>
+  );
+}

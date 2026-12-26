@@ -150,8 +150,12 @@ function appLink(e: MouseEvent) {
   return href;
 }
 
+export function plainLink(e: MouseEvent): string | null {
+  return isPlainClick(e) ? appLink(e) : null;
+}
+
 function onClick(e: MouseEvent) {
-  const href = isPlainClick(e) ? appLink(e) : null;
+  const href = plainLink(e);
   if (!href) return;
   e.preventDefault();
   go(href);

@@ -22,14 +22,14 @@ import { NoteBody } from "@/screens/note/note-body.tsx";
 import { NoteLinkedFrom } from "@/screens/note/note-linked-from.tsx";
 import { OpenQuestions } from "@/screens/note/open-questions.tsx";
 import { RelatedGoals } from "@/screens/note/related-goals.tsx";
-import { useDesktopLayout } from "./desktop-layout.ts";
+import { PropertyList } from "@/components/property-list/property-list.tsx";
+import { useDesktopLayout } from "@/shell/split/desktop-layout.ts";
 import { changeOf, editorSampleOf, noteSub } from "./desktop-note-data.ts";
 import { saveStoryNote } from "./desktop-store.ts";
 import styles from "./desktop.module.css";
 import type { FieldId } from "./editor-data.ts";
 import { fieldView } from "./editor-fields.ts";
 import { pickOnPage } from "./editor-pickers.tsx";
-import { EditorProperties } from "./editor-properties.tsx";
 
 interface PartProps {
   note: StoredNote;
@@ -61,8 +61,8 @@ function NoteProperties({ note, notes }: PartProps) {
   }
 
   return (
-    <EditorProperties
-      fields={sample.fields.map((id) => fieldView(id, sample.values))}
+    <PropertyList
+      properties={sample.fields.map((id) => fieldView(id, sample.values))}
       onOpen={(id) => void pick(id)}
     />
   );

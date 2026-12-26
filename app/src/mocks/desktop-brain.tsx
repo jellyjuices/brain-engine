@@ -13,10 +13,10 @@ import { BrainHeader, BrainHome } from "./brain-tab-home.tsx";
 import { WinsPage } from "./brain-tab-page.tsx";
 import { brainSampleOf, hasNothing, isBrainView, viewOfNote } from "./desktop-brain-data.ts";
 import { DesktopFolder } from "./desktop-folder.tsx";
-import { useDesktopLayout } from "./desktop-layout.ts";
+import { useDesktopLayout } from "@/shell/split/desktop-layout.ts";
+import { DesktopSplit } from "@/shell/split/desktop-split.tsx";
 import { DesktopNoteEdit } from "./desktop-note-edit.tsx";
 import { DesktopNoteItem } from "./desktop-note-item.tsx";
-import { DesktopSplit } from "./desktop-split.tsx";
 import { DESKTOP_WORDS } from "./desktop-words.ts";
 
 const FIRST: BrainView = FIRST_FOLDERS[0] ?? "areas";
