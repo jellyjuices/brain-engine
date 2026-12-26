@@ -111,7 +111,7 @@ export const ONLINE_WORDS = {
     keepOn: "Keep your home server on",
     keepOnHint: "When it is off, your adds wait.",
     more: "Link more devices",
-    moreHint: "Open Settings, Your devices.",
+    moreHint: "Open Settings, Devices.",
   },
   signIn: {
     next: "Connect to Cloudflare",
