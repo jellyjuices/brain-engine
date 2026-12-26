@@ -2863,7 +2863,7 @@
       "decision": "privacy.json in the config folder holds { ai, words }. A file that cannot be read, or has a wrong type, counts as AI off. A save of one field over a broken file is refused",
       "why": "The owner turns AI off with one choice. A broken file must never turn it on or lose the word list with no notice",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["engine/src/core/privacy.ts", "docs/design/settings-spec.md"]
     },
     {
@@ -2896,7 +2896,7 @@
       "decision": "A save in the note editor moves the old frontmatter tags of that note into its text as #tag. Search, the area page and the # lists read both places. The search index goes to version 6, so the home server builds it and its vectors again once",
       "why": "The tags intent keeps a tag as #word in the text. Choice C on all old tags stays open",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": [
         "app/src/lib/notes/tags-in-text.ts",
         "engine/shared/tags/uses.ts",
