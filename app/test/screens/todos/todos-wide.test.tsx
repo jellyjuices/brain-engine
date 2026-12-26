@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { act, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
@@ -57,6 +57,11 @@ function openPart(name: string) {
   return screen.findByRole("region", { name });
 }
 
+async function tapUndo(user: UserEvent) {
+  const undo = await screen.findByText(copy.common.undo);
+  await waitFor(() => user.click(undo));
+}
+
 beforeAll(unlockTestVault);
 
 beforeEach(async () => {
@@ -105,7 +110,7 @@ describe("To-dos in two parts", () => {
     const part = await openPart(ITEM);
     await user.click(within(part).getByRole("button", { name: copy.common.done }));
     expect(await openPart(CALL)).toHaveFocus();
-    await user.click(await screen.findByText(copy.common.undo));
+    await tapUndo(user);
     expect(await row(ITEM)).toBeVisible();
     expect(await openPart(ITEM)).toHaveFocus();
   });
@@ -121,7 +126,7 @@ describe("To-dos in two parts", () => {
     await user.type(words, "Buy two items{Enter}");
     await waitFor(() => expect(opened()).toBe(refOf("Buy two items")));
     await waitFor(async () => expect(await openPart("Buy two items")).toHaveFocus());
-    await user.click(await screen.findByText(copy.common.undo));
+    await tapUndo(user);
     await waitFor(() => expect(opened()).toBe(refOf(ITEM)));
   });
 
