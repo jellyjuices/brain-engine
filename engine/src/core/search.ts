@@ -6,7 +6,7 @@ import { tagUses } from "../../shared/tags/index.ts";
 import { loopsIn } from "../todos/todos.ts";
 import { hasStatus } from "./goal-state.ts";
 import { relationsIn } from "../../shared/relations/index.ts";
-import { areasOf, descOf, type Note, summary, type Summary, tagsOf, titleOf, typeOf } from "./notes.ts";
+import { areasOf, descOf, hasTag, type Note, summary, type Summary, tagsOf, tagWords, titleOf, typeOf } from "./notes.ts";
 import { loadAll, notePaths, readNote, statMtime } from "./files.ts";
 import { type Embedder, MODEL, queryVector } from "./embed.ts";
 import { dropEntries, syncEntries, type EntryChanges } from "./search/entries.ts";
@@ -51,8 +51,8 @@ function put(db: DatabaseSync, root: string, n: Note): EntryChanges {
   for (const use of tagUses(n.body, tagsOf(n))) db.prepare("INSERT INTO tags (path, slug, word, line) VALUES (?,?,?,?)").run(n.path, use.slug, use.word, use.line);
   db.prepare(
     "INSERT INTO notes (path, mtime, type, title, description, tags, area, status, folder, summary) VALUES (?,?,?,?,?,?,?,?,?,?)",
-  ).run(n.path, n.mtime, typeOf(n) ?? null, titleOf(n), descOf(n), ` ${tagsOf(n).join(" ")} `, areasOf(n).length ? ` ${areasOf(n).join(" ")} ` : null, noteSummary.status, n.path.split("/")[0], JSON.stringify(noteSummary));
-  return syncEntries(db, n.path, chunkNote(n.path, readFileSync(join(root, n.path), "utf8")), tagsOf(n));
+  ).run(n.path, n.mtime, typeOf(n) ?? null, titleOf(n), descOf(n), ` ${tagWords(n).join(" ")} `, areasOf(n).length ? ` ${areasOf(n).join(" ")} ` : null, noteSummary.status, n.path.split("/")[0], JSON.stringify(noteSummary));
+  return syncEntries(db, n.path, chunkNote(n.path, readFileSync(join(root, n.path), "utf8")), tagWords(n));
 }
 
 function addChanges(total: EntryChanges, more: EntryChanges) {
@@ -135,10 +135,10 @@ export function search(root: string, q: string, f: Filters = {}): Hit[] {
 export function list(root: string, f: Filters = {}): Summary[] {
   return loadAll(root)
     .filter((n) => !f.status || hasStatus(n, f.status))
+    .filter((n) => !f.tag || hasTag(n, f.tag))
+    .filter((n) => !f.area || areasOf(n).includes(f.area) || hasTag(n, f.area) || n.path === `areas/${f.area}.md`)
     .map(summary)
     .filter((s) => !f.type || s.type?.toLowerCase() === f.type.toLowerCase())
-    .filter((s) => !f.tag || s.tags.includes(f.tag))
-    .filter((s) => !f.area || s.area === f.area || !!s.areas?.includes(f.area) || s.tags.includes(f.area) || s.path === `areas/${f.area}.md`)
     .filter((s) => !f.folder || s.path.startsWith(f.folder + "/"))
     .sort((a, b) => b.modified.localeCompare(a.modified) || a.title.localeCompare(b.title))
     .slice(0, f.limit ?? Infinity);

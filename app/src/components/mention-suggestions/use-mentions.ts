@@ -1,4 +1,4 @@
-import { useMemo, useState, type RefObject } from "react";
+import { useState, type RefObject } from "react";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { tagsInUse } from "@/lib/notes/capture.ts";
 import {
@@ -9,7 +9,6 @@ import {
   type Suggestion,
 } from "@/lib/notes/mention.ts";
 import { todayIso, type StoredNote } from "@/lib/notes/model.ts";
-import { knownTags } from "@/lib/notes/tag-order.ts";
 import type { CaretField } from "@/lib/platform/editable.ts";
 
 interface Options {
@@ -18,7 +17,6 @@ interface Options {
   text: string;
   setText: (next: string) => void;
   tags?: string[];
-  inlineTags?: boolean;
   setTags?: (next: string[]) => void;
   insert?: (s: Suggestion) => string;
   kinds?: readonly string[] | null;
@@ -40,7 +38,6 @@ export function useMentions({
   text,
   setText,
   tags = [],
-  inlineTags = false,
   setTags,
   insert = asLink,
   kinds,
@@ -53,18 +50,13 @@ export function useMentions({
   const [closedAt, setClosedAt] = useState<number | null>(null);
   const trigger = caret === null ? null : findTrigger(text, caret);
   const open = trigger && trigger.start !== closedAt ? trigger : null;
-  const noteOfTags = open?.kind === "tag" ? notes : null;
-  const known = useMemo(
-    () => (inlineTags ? knownTags(noteOfTags ?? []) : tagsInUse(noteOfTags ?? [])),
-    [inlineTags, noteOfTags],
-  );
 
   let suggestions: Suggestion[] = [];
   if (open && notes) {
     suggestions =
       open.kind === "mention"
         ? mentionSuggestions(notes, from, todayIso(), open.query, kinds)
-        : tagSuggestions(known, tags, open.query);
+        : tagSuggestions(tagsInUse(notes), tags, open.query);
   }
 
   function track() {

@@ -58,7 +58,6 @@ export function useLiveText(options: LiveTextOptions) {
     text,
     setText: write,
     tags: options.tags,
-    inlineTags: options.inlineTags,
     setTags: options.setTags,
     insert: (s) => options.pick(s, picked.current),
     kinds: options.kinds,

@@ -110,6 +110,19 @@ test("edit: tags are saved in the front matter; unknown tags are refused", () =>
   assert.doesNotMatch(readFileSync(join(a.root, "projects/visit.md"), "utf8"), /tags:/);
 }));
 
+test("edit: an edit that puts back the old text and an unlisted tag is taken, the tag with a new text is refused", () => withApi(async (a) => {
+  const path = "/api/notes/projects/shelf.md";
+  const file = join(a.root, "projects/shelf.md");
+  writeFileSync(file, "---\ntype: Project\ntitle: Shelf\ndescription: A shelf.\ntags: [woodwork, home]\n---\n\nCedar lasts.\n");
+  const before = (await a.call("GET", path)).data;
+  const first = await a.call("PUT", path, { body: "Cedar lasts longer.\n\n#woodwork #home\n", base: before.hash, tags: [] });
+  const second = await a.call("PUT", path, { body: "Cedar lasts longest.\n\n#woodwork #home\n", base: first.data.hash, tags: [] });
+  const fresh = await a.call("PUT", path, { body: "Pine lasts.", base: second.data.hash, tags: before.tags });
+  const undo = await a.call("PUT", path, { body: before.body, base: second.data.hash, tags: before.tags });
+  assert.deepEqual([first.status, second.status, fresh.status, undo.status], [200, 200, 400, 200]);
+  assert.match(readFileSync(file, "utf8"), /tags: \[woodwork, home\]\n---\n\nCedar lasts\.\n$/);
+}));
+
 test("paths: traversal, absolute, sources/, hidden and archive writes are refused", () => withApi(async (a) => {
   writeFileSync(join(a.root, ".archive/old.md"), "---\ntype: Note\ntitle: Old\ndescription: Old.\n---\n\nold\n");
   const bad = ["..%2Fsecret.md", "%2Fetc%2Fpasswd.md", "projects%2F..%2F..%2Fx.md", "inbox%2F.hidden.md", ".brain%2Findex.md"];
