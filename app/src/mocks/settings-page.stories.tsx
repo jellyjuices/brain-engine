@@ -24,7 +24,7 @@ function keepDeviceChoices() {
 }
 
 const meta = {
-  title: "Mocks/Settings",
+  title: "Approved/Settings",
   parameters: { layout: "fullscreen" },
   globals: { viewport: { value: "phone", isRotated: false } },
   beforeEach: keepDeviceChoices,

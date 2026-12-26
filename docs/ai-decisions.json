@@ -2563,6 +2563,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/roadmap/plugins.md", "docs/design/plugins-spec.md"]
+    },
+    {
+      "id": 219,
+      "date": "2026-12-26",
+      "by": "Owner, written down by Claude Opus 5.6, lead",
+      "area": "screens",
+      "decision": "The owner calls the mocks in Approved approved, with small fixes to F1, E1, E2 and K1. In the edit sheet, a tap outside saves and only the X asks. D1 gets a new flow: scan or enter code, then the name or an error, and one tip to save the app to the Home Screen after the link. In Settings, intake levels are Full, Summary and Ignore.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", "docs/intent/settings.md"]
     }
   ]
 }
