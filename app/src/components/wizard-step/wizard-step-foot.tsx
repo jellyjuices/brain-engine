@@ -6,8 +6,12 @@ import styles from "./wizard-step.module.css";
 
 export function WizardStepFoot(props: WizardStepProps) {
   const { nested, backLabel, nextLabel, skipLabel, onBack, onNext, onSkip } = props;
+  const skipAbove = !nested && !!onNext && !!onSkip && !!skipLabel;
   return (
-    <footer className={clsx(styles.foot, nested && styles.isInline)}>
+    <footer
+      className={clsx(styles.foot, nested && styles.isInline)}
+      data-skip-above={skipAbove || undefined}
+    >
       {onSkip && skipLabel && (
         <Button
           variant={nested ? "outlined" : "ghost"}

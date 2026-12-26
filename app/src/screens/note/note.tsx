@@ -4,6 +4,7 @@ import { useRoute } from "@/hooks/use-route.ts";
 import { isGoalPath, noteHref } from "@/lib/notes/model.ts";
 import { go } from "@/lib/platform/router.ts";
 import { NoteRead } from "./note-read.tsx";
+import { RawTalk } from "./raw-talk.tsx";
 
 export function NoteScreen() {
   const { rest: path, params } = useRoute();
@@ -18,5 +19,6 @@ export function NoteScreen() {
   }, [leave, path]);
 
   if (goal || leave) return null;
+  if (path.startsWith("sources/intake/")) return <RawTalk key={path} path={path} />;
   return <NoteRead path={path} editing={editing} />;
 }

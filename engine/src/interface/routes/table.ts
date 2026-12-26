@@ -14,7 +14,7 @@ import { addRelation, deleteNote, makeNote, relationsRoute } from "./notes.ts";
 import { closeQuestionRoute, deleteLineRoute, moveLineRoute, sortedRoute } from "./sorted.ts";
 import { tagListRoute, tagsRoute } from "./tags.ts";
 import { forcePushRoute } from "./force-push.ts";
-import { findRoute, logRoute, referencesRoute, todosRoute } from "./reads.ts";
+import { answersRoute, findRoute, logRoute, referencesRoute, todosRoute } from "./reads.ts";
 import { askRoute } from "./ask.ts";
 import { readAnswer, startAnswer } from "./ask-answer.ts";
 import { startChangesAnswer } from "./changes-answer.ts";
@@ -116,6 +116,7 @@ export const ROUTES: Route[] = [
   r("POST", "/api/files", "add_file", "A text file becomes a note.", "Use to keep pasted text whole.", addFile, HIDDEN),
   r("POST", "/api/birthday", "set_birthday", "Set a person's birthday.", "Use with the Person note path.", setBirthday, HIDDEN),
   r("GET", "/api/intake/next", "intake_next", "Open intake questions.", "Use to start an intake.", intakeNext),
+  r("GET", "/api/intake/answers", "intake_answers", "Each answer in Me with its older answers.", "", answersRoute, HIDDEN),
   r("GET", "/api/intake/status", "intake_status", "Where the intake stands: the track, each stage and the next one.", "Use before an intake to pick the next stage.", intakeStatusRoute),
   r("POST", "/api/intake/save", "intake_save", "Save an intake answer.", "Use after the owner answers.", intakeSave),
   r("POST", "/api/intake/skip", "intake_skip", "Park an intake question.", "Use when the owner passes.", intakeSkip),

@@ -14,7 +14,7 @@ import { changeFiles } from "../core/log.ts";
 import { saveLensAnswer } from "../intake/lens-answers.ts";
 import { updateThread } from "../intake/threads.ts";
 import { HttpError } from "./server-auth.ts";
-import { afterWrite, asUserError, type Ctx, existingNote, fullNoteJson, noteJson, safeNotePath, text } from "./server-context.ts";
+import { afterWrite, asUserError, type Ctx, existingNote, fullNoteJson, noteJson, readableNotePath, text } from "./server-context.ts";
 import { jobForAnswer } from "../helper/queue.ts";
 import { needsCare } from "../../shared/care/index.ts";
 import { OWNER_BY, ownerWriters } from "../core/owner.ts";
@@ -35,7 +35,7 @@ export function notesSince(c: Ctx): NotesSinceResponse {
 }
 
 export function oneNote(c: Ctx, rawPath: string) {
-  const note = existingNote(c.root, safeNotePath(rawPath, false));
+  const note = existingNote(c.root, readableNotePath(c, rawPath));
   return fullNoteJson(c.root, loadAll(c.root), note);
 }
 

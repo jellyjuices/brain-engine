@@ -56,6 +56,7 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 ## Toasts
 
 - On a small screen a toast shows above the tab bar. On a subpage with nothing at the bottom it sits low, just above the safe area (`low`). On a subpage with a bar or buttons at the bottom (journal, Ask, the builders, the check screen, intake, a new resource, note edit), or while the Add panel is open, it keeps the height it has over the tab bar. `hasBottomBar()` in `shell/tab-bar/tab-bar-screens.ts`
+- On a page where Skip sits above the main button (steps 2 and 3 of the builders), all toasts show above Skip, so they cover neither button. `WizardStepFoot` marks its footer with `data-skip-above`. `toast/toast.module.css`
 - Toasts draw under the tab bar, the rail and the panel of a subpage. With the Add panel open or editing, its scrim, blob and tool bar cover the toast. On a plain screen a toast still shows above the screen. `toast/toast.module.css`
 - An error toast (`tone: "error"`) draws above the tab bar and the open Add panel, so a failed save is always seen. `toast/toast.module.css`
 - A normal toast showing next to an error toast is lifted with it.
