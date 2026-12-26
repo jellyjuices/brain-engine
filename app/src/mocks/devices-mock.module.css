@@ -35,7 +35,3 @@
   display: grid;
   gap: var(--space-md);
 }
-
-:has(~ .group .subpage) {
-  display: none;
-}
