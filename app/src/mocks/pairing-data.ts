@@ -35,12 +35,12 @@ function timeLeft(seconds: number): string {
 
 export const PAIR_WORDS = {
   scenario: "Show",
-  scan: "Scan the QR with the camera of the new device.",
-  typeAt: (host: string) => `With no camera, open ${host} on the new device and type this code.`,
-  qr: "QR to link a device",
-  time: "Time left for this code",
+  scan: "Scan this QR code with your new device.",
+  typeAt: (host: string) => `Or open ${host} on the new device and type this code.`,
+  qr: "QR code to link a device",
+  time: "Time until a new code",
   timeLeft,
-  changed: (code: string) => `The code changed. The new code is ${code}.`,
+  changed: (code: string) => `The new code is ${code}.`,
   copy: "Copy",
   copied: "Copied",
   copyLabel: (what: string) => `Copy ${what}`,

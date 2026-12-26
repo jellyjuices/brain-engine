@@ -99,7 +99,7 @@ export function useDevices({ scene, unsent, onDeletedThis }: DevicesOptions) {
 
   function send() {
     adds.send();
-    toast(DEVICES_WORDS.sent(adds.count));
+    toast(DEVICES_WORDS.sent);
   }
 
   return { load, devices, unsent: adds.count, send, loadAgain, rename, remove, add, link };

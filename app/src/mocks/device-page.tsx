@@ -19,8 +19,7 @@ import styles from "./devices-mock.module.css";
 
 function deleteWords({ name, current }: LinkedDevice, unsent: number): string {
   if (!current) return DEVICES_WORDS.deleteOther(name);
-  if (unsent === 0) return DEVICES_WORDS.deleteThis;
-  return `${DEVICES_WORDS.deleteThis} ${DEVICES_WORDS.deleteAdds(unsent)}`;
+  return unsent === 0 ? DEVICES_WORDS.deleteThis : DEVICES_WORDS.deleteNotSynced(unsent);
 }
 
 export function DevicePage({ device, sample }: { device: LinkedDevice; sample: Devices }) {
@@ -48,7 +47,7 @@ export function DevicePage({ device, sample }: { device: LinkedDevice; sample: D
 
   async function askToRemove() {
     const answer = await confirmSheet(DEVICES_WORDS.deleteAsk(name), deleteWords(device, unsent), [
-      { id: "keep", label: DEVICES_WORDS.keep(name), variant: "outlined" },
+      { id: "keep", label: DEVICES_WORDS.cancel, variant: "outlined" },
       { id: "delete", label: DEVICES_WORDS.delete(name), variant: "danger" },
     ]);
     if (answer === "delete") remove();
@@ -87,7 +86,7 @@ export function DevicePage({ device, sample }: { device: LinkedDevice; sample: D
       {unsent > 0 && (
         <Banner
           tone="alert"
-          message={DEVICES_WORDS.waitBody(unsent)}
+          message={DEVICES_WORDS.notSyncedBody(unsent)}
           actionLabel={DEVICES_WORDS.send}
           onAction={sample.send}
         />
@@ -95,7 +94,7 @@ export function DevicePage({ device, sample }: { device: LinkedDevice; sample: D
       <List label={DEVICES_WORDS.facts}>
         <ListRow title={DEVICES_WORDS.linked} end={sentence(linked)} />
         <ListRow title={DEVICES_WORDS.seen} end={sentence(seen)} />
-        {current && <ListRow title={DEVICES_WORDS.notSent} end={String(unsent)} />}
+        {current && <ListRow title={DEVICES_WORDS.notSyncedTitle} end={String(unsent)} />}
       </List>
       <Button block variant="danger" onClick={failed ? remove : () => void askToRemove()}>
         {failed ? DEVICES_WORDS.deleteAgain : DEVICES_WORDS.delete(name)}

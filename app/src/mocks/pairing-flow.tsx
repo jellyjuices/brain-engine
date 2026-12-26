@@ -47,8 +47,7 @@ function stateOf(flow: PairingFlowState, deleted: boolean): PairingStateProps {
     default:
       return {
         drawing: { pose: "apart", mood: deleted ? "sad" : "hope", laptop },
-        title: deleted ? LINK_WORDS.goneTitle : LINK_WORDS.where,
-        body: deleted ? LINK_WORDS.goneBody : undefined,
+        ...(deleted ? LINK_WORDS.gone : LINK_WORDS.start),
         action: <PairingWays onPick={go} />,
       };
   }

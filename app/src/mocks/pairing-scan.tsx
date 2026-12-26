@@ -46,7 +46,7 @@ export function PairingScan({ allowed, code, onScan, onCode, onCancel }: Pairing
         title={LINK_WORDS.noCamera}
         action={
           <Button icon={KeyboardIcon} onClick={onCode}>
-            {LINK_WORDS.enter}
+            {LINK_WORDS.type}
           </Button>
         }
       />
