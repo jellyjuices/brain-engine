@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join, posix } from "node:path";
-import { addDays, areasOf, descOf, DIRS, folderOf, type Note, str, summary, type Summary, tagsOf, titleOf, today, typeOf } from "../core/notes.ts";
+import { addDays, areasOf, descOf, DIRS, folderOf, hasTag, type Note, str, summary, type Summary, titleOf, today, typeOf } from "../core/notes.ts";
 import { loadAll, writeAtomic } from "../core/files.ts";
 import type { Issue } from "../core/schema.ts";
 import { allLoops, inArea as loopInArea, loopSummary, whenWord } from "../todos/todos.ts";
@@ -112,7 +112,7 @@ export interface AreaBrief {
 export function areaBrief(root: string, area: string, notes = loadAll(root)): AreaBrief {
   const now = today();
   const self = notes.find((n) => n.path === `areas/${area}.md`);
-  const inArea = notes.filter((n) => n !== self && live(n) && (areasOf(n).includes(area) || tagsOf(n).includes(area)));
+  const inArea = notes.filter((n) => n !== self && live(n) && (areasOf(n).includes(area) || hasTag(n, area)));
   return {
     area,
     note: self ? { ...self, title: titleOf(self) } : undefined,

@@ -70,6 +70,13 @@ function changedSince(step: UndoStep): string {
   return `${step.path} changed since. Undo it by hand:\n  now: ${step.added.join("\n       ")}\n  was: ${step.removed.join("\n       ")}`;
 }
 
+function textBefore(step: UndoStep, now: string): string | null {
+  const lines = now.split("\n");
+  if (lines.slice(step.line, step.line + step.added.length).join("\n") !== step.added.join("\n")) return null;
+  lines.splice(step.line, step.added.length, ...step.removed);
+  return lines.join("\n");
+}
+
 function planStep(root: string, step: UndoStep, pending: Map<string, string | null>): () => void {
   refuseAgentWrite(step.path);
   const full = join(root, step.path);
@@ -84,11 +91,8 @@ function planStep(root: string, step: UndoStep, pending: Map<string, string | nu
     pending.set(step.path, step.removed.join("\n"));
     return () => writeAtomic(full, step.removed.join("\n"));
   }
-  if (now === null) throw new Error(changedSince(step));
-  const lines = now.split("\n");
-  if (lines.slice(step.line, step.line + step.added.length).join("\n") !== step.added.join("\n")) throw new Error(changedSince(step));
-  lines.splice(step.line, step.added.length, ...step.removed);
-  const text = lines.join("\n");
+  const text = now === null ? null : textBefore(step, now);
+  if (text === null) throw new Error(changedSince(step));
   if (parse(text).error) throw new Error(`Undo would break ${step.path}. Nothing changed.`);
   pending.set(step.path, text);
   return () => writeAtomic(full, text);
@@ -115,6 +119,21 @@ export function undoIdSince(root: string, mark: number): string | undefined {
 }
 
 const isUndoable = (e: LogEntry, undone: Set<string>) => !!(e.id && e.undo && !undone.has(e.id));
+const undoneIds = (entries: LogEntry[]) => new Set(entries.flatMap((e) => (e.undoes ? [e.undoes] : [])));
+
+export function pastTexts(root: string, path: string): string[] {
+  const entries = readLog(root);
+  const undone = undoneIds(entries);
+  const steps = entries.filter((e) => isUndoable(e, undone)).flatMap((e) => e.undo!.filter((step) => step.path === path));
+  const texts: string[] = [];
+  let now = readOrNull(root, path);
+  for (const step of steps) {
+    if (now === null || step.file) break;
+    now = textBefore(step, now);
+    if (now !== null) texts.push(now);
+  }
+  return texts;
+}
 
 function pickEntry(entries: LogEntry[], undone: Set<string>, id?: string): LogEntry {
   if (id) {
@@ -132,7 +151,7 @@ function pickEntry(entries: LogEntry[], undone: Set<string>, id?: string): LogEn
 
 export function undoLast(root: string, id?: string): { msg: string; line: string } {
   const entries = readLog(root);
-  const undone = new Set(entries.flatMap((e) => (e.undoes ? [e.undoes] : [])));
+  const undone = undoneIds(entries);
   const last = pickEntry(entries, undone, id);
   const pending = new Map<string, string | null>();
   const plans = last.undo!.map((step) => planStep(root, step, pending));

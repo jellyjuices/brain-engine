@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { embedPending, loadEmbedder, type Embedder } from "../src/core/embed.ts";
 import { find, findEntries, list, search, updateIndex } from "../src/core/search.ts";
+import { areaBrief } from "../src/reports/reports.ts";
 import { makeBrain } from "./fixture.ts";
 
 const CONCEPTS: Record<string, number> = {
@@ -109,6 +110,20 @@ test("a note with several areas is found by each area", () => {
   assert.deepEqual(paths(search(root, "garden", { area: "money" })).filter((w) => w === "resources/shared.md"), []);
 });
 
+test("a note with a tag only in its text is found by tag, by area and in the area brief", () => {
+  const root = brain();
+  write(root, "resources/shed.md", "Shed plan", "Cedar lasts longer.\n\n#Health");
+  write(root, "resources/near.md", "Near miss", "Cedar smells good. #health-food\n\n- [ ] Buy cedar #health");
+  const found = [
+    search(root, "cedar", { tag: "health" }),
+    search(root, "cedar", { area: "health" }),
+    list(root, { tag: "health" }).filter((s) => s.path.startsWith("resources/")),
+    list(root, { area: "health" }).filter((s) => s.path.startsWith("resources/")),
+    areaBrief(root, "health").related.filter((s) => s.path.startsWith("resources/")),
+  ];
+  assert.deepEqual(found.map(paths), found.map(() => ["resources/shed.md"]));
+});
+
 test("an old index rebuilds itself once, and --full rebuilds all", () => {
   const root = brain();
   const total = updateIndex(root).entries.added;
@@ -122,6 +137,6 @@ test("an old index rebuilds itself once, and --full rebuilds all", () => {
   const version = check.prepare("PRAGMA user_version").get() as { user_version: number };
   const old = check.prepare("SELECT name FROM sqlite_master WHERE name = 'fts'").get();
   check.close();
-  assert.equal(version.user_version, 5);
+  assert.equal(version.user_version, 6);
   assert.equal(old, undefined);
 });

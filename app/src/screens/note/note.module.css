@@ -62,9 +62,14 @@
   margin-top: var(--space-lg);
 }
 
-.noteEditTags {
+.editBody {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  padding-bottom: var(--space-sm);
+  flex: 1 0 auto;
+}
+
+.editTools {
+  --drawer-max: calc(var(--vvh, 100dvh) * 0.3);
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
 }

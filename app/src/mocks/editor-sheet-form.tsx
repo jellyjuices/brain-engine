@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { AddInput } from "@/components/add-input/add-input.tsx";
 import { AddToolbar } from "@/components/add-panel/add-toolbar.tsx";
 import { focusAtEnd } from "@/components/add-panel/focus-end.ts";
+import { useCaretAboveBar } from "@/components/live-input/use-caret-above-bar.ts";
 import { MentionDrawer } from "@/components/mention-suggestions/mention-drawer.tsx";
 import type { AwayBy } from "@/components/sheet/sheet.tsx";
 import { copy } from "@/content/index.ts";
@@ -19,7 +20,6 @@ import { fieldView } from "./editor-fields.ts";
 import { DayStep } from "./editor-pickers.tsx";
 import { EditorProperties } from "./editor-properties.tsx";
 import { SheetFieldStep } from "./editor-sheet-step.tsx";
-import { useCaretAboveBar } from "./use-caret-above-bar.ts";
 import { useMockBox } from "./use-mock-box.ts";
 import styles from "./editor-mock.module.css";
 
