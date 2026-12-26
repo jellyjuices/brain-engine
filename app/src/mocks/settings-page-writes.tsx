@@ -10,10 +10,9 @@ import type { PrivacySample } from "./settings-page-privacy-state.ts";
 import { WRITES_WORDS } from "./settings-page-privacy-words.ts";
 
 function pickLevel({ title, level }: IntakePart) {
-  const ask = WRITES_WORDS.ask(title);
-  return openSheet<WriteLevel>(ask, (finish) => (
+  return openSheet<WriteLevel>(title, (finish) => (
     <>
-      <SheetHead title={ask} />
+      <SheetHead title={title} />
       <MenuGroups
         groups={[
           WRITE_LEVELS.map((option) => ({
@@ -35,20 +34,24 @@ export function IntakeWritesPage({ privacy }: { privacy: PrivacySample }) {
 
   return (
     <List label={WRITES_WORDS.title}>
-      {privacy.parts.map((part) => (
-        <ListRow
-          key={part.slug}
-          title={part.title}
-          sub={part.about}
-          end={
-            <>
-              <span>{WRITE_LEVELS.find(({ id }) => id === part.level)?.title}</span>
-              <Icon icon={CaretDownIcon} />
-            </>
-          }
-          onClick={() => void change(part)}
-        />
-      ))}
+      {privacy.parts.map((part) => {
+        const { icon, title } = WRITE_LEVELS.find(({ id }) => id === part.level)!;
+        return (
+          <ListRow
+            key={part.slug}
+            title={part.title}
+            sub={part.about}
+            end={
+              <>
+                <Icon icon={icon} />
+                <span>{title}</span>
+                <Icon icon={CaretDownIcon} />
+              </>
+            }
+            onClick={() => void change(part)}
+          />
+        );
+      })}
     </List>
   );
 }

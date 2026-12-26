@@ -32,10 +32,11 @@ The owner, when something seems off or out of date, or about once a month.
 - The lock choices and the 9-8-8 help switch are kept on each device.
 - The look is the one style setting. It changes how the app looks, never how the brain works. No sorting settings: they are fixed in code.
 - No settings for things that should just work.
+- An error shows in red and a warning in amber, so the owner sees at once what needs them (owner, 2026-12-26).
 
 ## Groups
 
-In the mock C1. The owner likes the groups and named them on 2026-12-26. Privacy took the place of Sorting, because an owner can do nothing with a list of sort steps. The Privacy page is new, and the owner has not seen it yet.
+In the mock C1. The owner likes the groups and named them on 2026-12-26. Privacy took the place of Sorting, because an owner can do nothing with a list of sort steps. The owner saw the Privacy page on 2026-12-26 and changed one part: "What intake writes down" is now "Intake summarization", with Full, Summary or Ignore for each part of Me.
 
 | Group        | What it holds                                                                                                  |
 | ------------ | -------------------------------------------------------------------------------------------------------------- |
@@ -43,7 +44,7 @@ In the mock C1. The owner likes the groups and named them on 2026-12-26. Privacy
 | Devices      | The list, a page for each device, Add a device                                                                 |
 | App settings | For this device only: Lock, Not synced, 9-8-8 help, the app version                                            |
 | Plugins      | One card for each plugin                                                                                       |
-| Privacy      | AI on or off, sensitive words that lock a note, what intake writes down                                        |
+| Privacy      | AI on or off, sensitive words that lock a note, Intake summarization                                           |
 | Look         | Five looks, the name, colours, shapes, title font, the quiz                                                    |
 
 A thing that needs the owner shows above the groups and opens its page. A page with only one row moves one level up.

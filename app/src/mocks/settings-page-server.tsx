@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { ArrowsClockwiseIcon, ChartPieIcon, LinkIcon, SparkleIcon } from "@phosphor-icons/react";
+import {
+  ArrowsClockwiseIcon,
+  ChartPieIcon,
+  CloudSlashIcon,
+  LinkIcon,
+  SparkleIcon,
+} from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
@@ -46,7 +52,12 @@ function AwayServer() {
   return (
     <div className={styles.stack}>
       <List>
-        <ListRow title={SERVER_WORDS.awayTitle} sub={SERVER_WORDS.lastReached} />
+        <ListRow
+          variant="danger"
+          icon={CloudSlashIcon}
+          title={SERVER_WORDS.awayTitle}
+          sub={SERVER_WORDS.lastReached}
+        />
         <ListRow title={SERVER_WORDS.awaySafe} />
         <ListRow title={SERVER_WORDS.awayDo} />
       </List>

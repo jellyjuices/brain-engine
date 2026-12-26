@@ -135,6 +135,15 @@
   color: var(--text-accent);
 }
 
+.warning .icon {
+  background: var(--background-alert-soft);
+  color: var(--status-alert);
+}
+
+.warning .title {
+  color: var(--status-alert);
+}
+
 .danger .icon {
   background: color-mix(in srgb, var(--text-danger) 12%, transparent);
   color: var(--text-danger);

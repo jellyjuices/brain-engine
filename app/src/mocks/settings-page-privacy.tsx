@@ -12,6 +12,7 @@ import { toast } from "@/components/toast/toast-store.ts";
 import { turnOffAiSheet } from "./settings-page-ai-sheet.tsx";
 import { SERVER_WORDS, type Agent } from "./settings-page-data.ts";
 import { OpenRow, type PageTree } from "./settings-page-nest.tsx";
+import { levelSummary } from "./settings-page-privacy-data.ts";
 import {
   AI_WORDS,
   PRIVACY_WORDS,
@@ -57,7 +58,6 @@ function AiRow({ sample }: { sample: SettingsSample }) {
 function PrivacyPage({ sample }: { sample: SettingsSample }) {
   const { away, privacy } = sample;
   const { words, locked, parts } = privacy;
-  const less = parts.filter(({ level }) => level !== "full").length;
 
   function row(page: string, icon: PhosphorIcon, title: string, sub: string) {
     if (away) return <ListRow icon={icon} title={title} sub={sub} />;
@@ -70,6 +70,7 @@ function PrivacyPage({ sample }: { sample: SettingsSample }) {
         <div className={styles.stack}>
           <List>
             <ListRow
+              variant="danger"
               icon={CloudSlashIcon}
               title={SERVER_WORDS.awayTitle}
               sub={PRIVACY_WORDS.awaySafe}
@@ -88,12 +89,7 @@ function PrivacyPage({ sample }: { sample: SettingsSample }) {
           SENSITIVE_WORDS.title,
           SENSITIVE_WORDS.summary(words.length, locked.length),
         )}
-        {row(
-          "intakeWrites",
-          NotePencilIcon,
-          WRITES_WORDS.title,
-          WRITES_WORDS.summary(less, parts.length),
-        )}
+        {row("intakeWrites", NotePencilIcon, WRITES_WORDS.title, levelSummary(parts))}
       </List>
     </>
   );

@@ -1,3 +1,9 @@
+import {
+  ArticleIcon,
+  ListBulletsIcon,
+  ProhibitIcon,
+  type Icon as PhosphorIcon,
+} from "@phosphor-icons/react";
 import { escapeRegex } from "@shared/regex/index.ts";
 import { LOCKED_WORDS } from "./settings-page-privacy-words.ts";
 
@@ -17,11 +23,33 @@ export interface IntakePart {
   level: WriteLevel;
 }
 
-export const WRITE_LEVELS: { id: WriteLevel; title: string; sub: string }[] = [
-  { id: "full", title: "All of it", sub: "Each answer in your own words" },
-  { id: "headline", title: "A short line", sub: "One line for each answer, with no quote" },
-  { id: "skip", title: "Nothing", sub: "Intake saves no answer about this part" },
+export interface WriteOption {
+  id: WriteLevel;
+  icon: PhosphorIcon;
+  title: string;
+  sub: string;
+}
+
+export const WRITE_LEVELS: WriteOption[] = [
+  { id: "full", icon: ArticleIcon, title: "Full", sub: "Saves each answer in your own words" },
+  {
+    id: "headline",
+    icon: ListBulletsIcon,
+    title: "Summary",
+    sub: "Saves one short line for each answer",
+  },
+  { id: "skip", icon: ProhibitIcon, title: "Ignore", sub: "Saves nothing about this part" },
 ];
+
+export function levelSummary(parts: IntakePart[]): string {
+  return WRITE_LEVELS.map(({ id, title }) => ({
+    title,
+    count: parts.filter(({ level }) => level === id).length,
+  }))
+    .filter(({ count }) => count > 0)
+    .map(({ title, count }) => `${title} ${count}`)
+    .join(" · ");
+}
 
 export const INTAKE_PARTS: IntakePart[] = [
   { slug: "now", title: "Now", about: "What takes up room in your head", level: "full" },
