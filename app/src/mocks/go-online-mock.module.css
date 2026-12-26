@@ -73,25 +73,9 @@
 
 .problem {
   display: grid;
-  gap: var(--space-sm);
+  gap: var(--space-md);
   padding-top: var(--space-2xs);
   color: var(--text-primary);
-}
-
-.safe {
-  display: grid;
-  grid-template-columns: 1.25rem minmax(0, 1fr);
-  gap: var(--space-sm);
-  color: var(--text-accent);
-}
-
-.safe svg {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-.next {
-  color: var(--text-secondary);
 }
 
 .steps {

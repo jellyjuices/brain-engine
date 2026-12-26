@@ -27,6 +27,7 @@ export function IntakeRunnerSteps(props: IntakeRunnerStepsProps) {
   if (beat === "agents")
     return (
       <IntakeRunnerAgents
+        online={!!host}
         onBack={() => onBeat("pick")}
         onSkip={onSkip}
         onClaude={() => onBeat("claude")}

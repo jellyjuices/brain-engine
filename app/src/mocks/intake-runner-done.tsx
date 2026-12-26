@@ -1,48 +1,44 @@
-import { CloudIcon, GearIcon, ShieldCheckIcon } from "@phosphor-icons/react";
+import {
+  ChatCircleDotsIcon,
+  CloudIcon,
+  GlobeSimpleIcon,
+  KeyIcon,
+  ShieldCheckIcon,
+} from "@phosphor-icons/react";
 import { RUNNER_WORDS as WORDS, type Runner } from "./intake-runner-data.ts";
 import { OnboardingMoment } from "./onboarding-moment.tsx";
-import { PairingFacts, type PairingFact } from "./pairing-facts.tsx";
+import { OnboardingPoints, type Point } from "./onboarding-points.tsx";
 
-interface Done {
-  title: (name: string) => string;
-  text: string;
-  fact?: PairingFact;
-}
+const CHAT_ONLY: Point = { icon: ChatCircleDotsIcon, title: WORDS.chatOnly };
 
-const CHANGE: PairingFact = { icon: GearIcon, title: WORDS.change, sub: WORDS.changeHint };
-
-const DONE: Record<Runner["kind"], Done> = {
-  local: {
-    title: WORDS.linked,
-    text: WORDS.localDone,
-    fact: { icon: ShieldCheckIcon, title: WORDS.private, sub: WORDS.privateHint },
-  },
-  claude: {
-    title: WORDS.linked,
-    text: WORDS.claudeDone,
-    fact: { icon: CloudIcon, title: WORDS.notPrivate, sub: WORDS.notPrivateHint },
-  },
-  other: {
-    title: WORDS.linked,
-    text: WORDS.otherLinked,
-    fact: { icon: CloudIcon, title: WORDS.notPrivateOther, sub: WORDS.notPrivateHint },
-  },
+const LINKED: Record<Runner["kind"], Point[]> = {
+  local: [{ icon: ShieldCheckIcon, title: WORDS.stays }],
+  claude: [{ icon: CloudIcon, title: WORDS.toAnthropic, sub: WORDS.notPrivate }, CHAT_ONLY],
+  other: [{ icon: CloudIcon, title: WORDS.toCompany, sub: WORDS.notPrivate }, CHAT_ONLY],
 };
 
-const WAITS: Done = { title: () => WORDS.otherDone, text: WORDS.otherDoneText };
+const WAITS: Point[] = [
+  { icon: GlobeSimpleIcon, title: WORDS.waitsOnline },
+  { icon: KeyIcon, title: WORDS.waitsToken },
+];
 
 export interface IntakeRunnerDoneProps {
   agent: Runner;
   waits: boolean;
-  nextLabel: string;
+  nextLabel?: string;
   onNext: () => void;
 }
 
 export function IntakeRunnerDone({ agent, waits, nextLabel, onNext }: IntakeRunnerDoneProps) {
-  const { title, text, fact } = waits ? WAITS : DONE[agent.kind];
   return (
-    <OnboardingMoment title={title(agent.name)} text={text} nextLabel={nextLabel} onNext={onNext}>
-      <PairingFacts label={WORDS.facts} facts={fact ? [fact, CHANGE] : [CHANGE]} />
+    <OnboardingMoment
+      title={waits ? WORDS.waits : WORDS.linked(agent.name)}
+      text={waits ? WORDS.waitsText : undefined}
+      later={WORDS.change}
+      nextLabel={nextLabel}
+      onNext={onNext}
+    >
+      <OnboardingPoints label={WORDS.facts} points={waits ? WAITS : LINKED[agent.kind]} />
     </OnboardingMoment>
   );
 }

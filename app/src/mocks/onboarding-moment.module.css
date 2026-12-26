@@ -7,8 +7,13 @@
 
 .words {
   display: grid;
-  gap: var(--space-md);
+  gap: var(--space-xl);
   animation: rise var(--motion-pop) var(--motion-easing) both;
+}
+
+.lead {
+  display: grid;
+  gap: var(--space-sm);
 }
 
 .title {
@@ -27,6 +32,7 @@
 .text {
   font-size: var(--font-size-body-xl);
   line-height: var(--font-leading-normal);
+  text-wrap: pretty;
 }
 
 .foot {

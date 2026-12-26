@@ -22,7 +22,7 @@ export interface OnboardingFlowProps {
 
 export function OnboardingFlow({ scene, onAgain }: OnboardingFlowProps) {
   const { place, progress, steps, save, open, next } = useOnboarding(scene);
-  const { agent, answers } = progress;
+  const { agent } = progress;
   const look = homeLook(progress);
   const rail = <Stepper direction="row" label={WORDS.rail} steps={steps} />;
   const linkAgent = useCallback((linked: Runner) => save({ agent: linked }), [save]);
@@ -37,12 +37,7 @@ export function OnboardingFlow({ scene, onAgain }: OnboardingFlowProps) {
     case "welcome":
       return (
         <OnboardingPage look={{ mood: "happy", box: true }} rail={rail}>
-          <OnboardingMoment
-            title={WORDS.welcome}
-            text={WORDS.welcomeText}
-            nextLabel={WORDS.start}
-            onNext={next}
-          />
+          <OnboardingMoment title={WORDS.welcome} text={WORDS.welcomeText} onNext={next} />
         </OnboardingPage>
       );
     case "agent":
@@ -53,7 +48,6 @@ export function OnboardingFlow({ scene, onAgain }: OnboardingFlowProps) {
           host={progress.host}
           rail={rail}
           lookDone={look}
-          nextLabel={WORDS.nextIntake}
           onLinked={linkAgent}
           onNext={next}
           onSkip={next}
@@ -61,15 +55,7 @@ export function OnboardingFlow({ scene, onAgain }: OnboardingFlowProps) {
       );
     case "intake":
       return (
-        <IntakeChapter
-          agent={agent}
-          answers={answers}
-          rail={rail}
-          look={look}
-          nextLabel={WORDS.nextDevices}
-          onSaved={saveAnswers}
-          onNext={next}
-        />
+        <IntakeChapter agent={agent} rail={rail} look={look} onSaved={saveAnswers} onNext={next} />
       );
     case "devices":
       return (
@@ -77,10 +63,8 @@ export function OnboardingFlow({ scene, onAgain }: OnboardingFlowProps) {
           scene={DEVICE_SCENES[scene]}
           place={progress.place}
           door={agent?.kind === "other"}
-          linksAgent={agent?.kind === "other"}
           rail={rail}
           look={look}
-          nextLabel={WORDS.nextEnd}
           onOnline={(host, device) => save({ host, device, place: undefined })}
           onNext={next}
           onLeave={leaveDevices}

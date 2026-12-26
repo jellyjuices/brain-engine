@@ -1,0 +1,48 @@
+.points {
+  --mark: 1.5rem;
+  --beside: var(--space-md);
+  display: grid;
+  gap: var(--space-lg);
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-size-body-xl);
+  font-weight: 500;
+  list-style: none;
+}
+
+.sm {
+  --mark: 1.25rem;
+  --beside: var(--space-sm);
+  gap: var(--space-sm);
+  font-size: var(--font-size-body-md);
+  font-weight: 400;
+}
+
+.point {
+  display: grid;
+  grid-template-columns: var(--mark) minmax(0, 1fr);
+  gap: var(--space-2xs) var(--beside);
+  color: var(--text-primary);
+  line-height: var(--font-leading-normal);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  height: 1lh;
+  color: var(--text-accent);
+}
+
+.mark svg {
+  width: var(--mark);
+  height: var(--mark);
+}
+
+.sub {
+  grid-column: 2;
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-lg);
+  font-weight: 400;
+}
