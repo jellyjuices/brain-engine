@@ -20,7 +20,7 @@ The facts behind this file: [goals-problem-scope.md](../design/goals-problem-sco
 4. In free time, the owner sees a look across their goals, with quick actions that move any goal forward. They can put a quick action into their day.
 5. When the owner works on related things, the goal is there with them.
 6. A goal can start as one vague line. The owner fills it out over time.
-7. A goal keeps its history: what the owner hit, with dates. The history is out of the way of the active lines.
+7. A goal keeps its history: what the owner hit, with dates. The history is out of the way of the active lines, in a tab named Timeline.
 8. A goal can link to a person. What the owner notes about that person for the goal can show there, for example "Benches 340 lb".
 9. A goal shows its related decisions, people, groups, topics, projects and notes.
 10. When the owner adds a to-do, the brain suggests a goal, next to subjects and tags. It does the same for a to-do it finds in a journal entry.

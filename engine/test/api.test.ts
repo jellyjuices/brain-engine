@@ -1,5 +1,5 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { withApi } from "./api-helpers.ts";
@@ -149,4 +149,19 @@ test("drafts: a cut-off add is saved, resumed, and cleared when the add goes thr
   assert.equal((await a.call("GET", `/api/drafts/${id}`)).status, 404);
   assert.equal((await a.call("POST", "/api/drafts", { kind: "nope", data: {} })).status, 400);
   assert.equal((await a.call("GET", "/api/drafts/..%2Fx")).status, 400);
+}));
+
+test("a Japanese note can be made, read, linked and found by its path", () => withApi(async (a) => {
+  const made = await a.call("POST", "/api/notes", { type: "Topic", title: "日本語の勉強", description: "Study notes." });
+  assert.equal(made.data.path, "topics/日本語の勉強.md");
+  assert.equal(existsSync(join(a.root, made.data.path)), true, `${made.data.path} is missing`);
+  const read = await a.call("GET", `/api/notes/${encodeURIComponent(made.data.path).replace(/%2F/g, "/")}`);
+  assert.equal(read.status, 200);
+  assert.equal(read.data.path, made.data.path);
+  const link = await a.call("POST", "/api/relations", { from: "projects/garden-shed.md", to: made.data.path });
+  assert.equal(link.data.created, true);
+  const back = await a.call("GET", `/api/relations?path=${encodeURIComponent(made.data.path)}`);
+  assert.equal(back.data.in.length, 1);
+  const twice = await a.call("POST", "/api/notes", { type: "Topic", title: "日本語の勉強" });
+  assert.equal(twice.data.created, false);
 }));

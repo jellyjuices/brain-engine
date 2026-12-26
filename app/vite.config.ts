@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -82,6 +82,16 @@ const apiProxy = showLock
       },
     };
 
+const allTests = ["test/**/*.test.{ts,tsx}"];
+
+const needsOwnModules = /\bvi\.(mock|doMock|resetModules)\(/;
+
+const isolatedTests = globSync(allTests, { cwd: new URL(".", import.meta.url) }).filter(
+  (file) =>
+    file.includes(".isolated.") ||
+    needsOwnModules.test(readFileSync(new URL(file, import.meta.url), "utf8")),
+);
+
 export default defineConfig({
   cacheDir: fileURLToPath(new URL("../node_modules/.vite", import.meta.url)),
   envPrefix: ["VITE_", "SHOW_LOCK"],
@@ -107,9 +117,21 @@ export default defineConfig({
   build: { outDir: "dist", emptyOutDir: true, target: "es2022", assetsInlineLimit: 0 },
   test: {
     environment: "happy-dom",
-    include: ["test/**/*.test.{ts,tsx}"],
     setupFiles: ["test/setup.ts"],
     maxWorkers: 2,
     deps: { optimizer: { client: { enabled: true, include: ["@phosphor-icons/react"] } } },
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "shared",
+          isolate: false,
+          setupFiles: ["test/setup-shared.ts"],
+          include: allTests,
+          exclude: isolatedTests,
+        },
+      },
+      { extends: true, test: { name: "isolated", include: isolatedTests } },
+    ],
   },
 });

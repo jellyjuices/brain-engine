@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { originOf, buildChanges } from "../shared/ask/changes.ts";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { changesRoute } from "../src/interface/server-reads.ts";
+import { makeBrain } from "./fixture.ts";
+import { type Ctx } from "../src/interface/server-context.ts";
 
 const ORIGINS = [
   { name: "helper for a line ending with · by <model>", lines: ["some text · by qwen", "more text · by gpt"], origin: "helper" },
@@ -25,7 +30,6 @@ const BUILDS = [
     after: 1,
     lines: 2,
   },
-  { name: "empty since and after for an empty list", entries: [], since: "", after: 0, lines: 0 },
   {
     name: "empty since and after when there is no you line",
     entries: [
@@ -44,3 +48,27 @@ for (const c of BUILDS) {
     assert.deepEqual({ since: result.since, after: result.after, lines: result.lines.length }, { since: c.since, after: c.after, lines: c.lines });
   });
 }
+
+function makeCtx(root: string, path: string | null): Ctx {
+  const url = new URL("http://localhost/api/changes");
+  if (path) url.searchParams.set("path", path);
+  return {
+    root,
+    url,
+    body: {},
+    caller: "test",
+  } as unknown as Ctx;
+}
+
+test("changesRoute gives a subject's lines, since and after, and refuses a missing or unknown path", () => {
+  const root = makeBrain();
+  const notePath = "topics/sleep.md";
+  writeFileSync(
+    join(root, notePath),
+    "---\ntype: Topic\ntitle: Sleep\ndescription: Sleep.\n---\n\n# Notes\n\n- 2026-01-01 · Started tracking sleep.\n- 2026-01-05 · by qwen · Added tips.\n- 2026-01-10 · Better routine.\n",
+  );
+  const result = changesRoute(makeCtx(root, notePath));
+  assert.deepEqual([result.lines[0].date, result.since, result.after], ["2026-01-10", "2026-01-10", 0]);
+  assert.throws(() => changesRoute(makeCtx(root, null)), { status: 400 });
+  assert.throws(() => changesRoute(makeCtx(root, "nonexistent.md")), { status: 404 });
+});

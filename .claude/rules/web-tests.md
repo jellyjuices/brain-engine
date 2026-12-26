@@ -8,16 +8,16 @@ paths:
 
 # Tests
 
-A test earns its place only if it fails when the product breaks.
+A test earns its place only if it fails when the product breaks, and no cheaper test fails for the same break. When to write one and when to delete one: the `write-tests` skill.
 
 Engine and Worker tests use `node:test` and `node:assert/strict`. The Worker has a fake D1 in `worker/test/fake-d1.ts`. App tests use Vitest. The rules below apply to all three. The parts rules (`render()`, `userEvent`, queries) are for the app only.
 
 ## What a test covers
 
-- One behaviour per test: one action, then asserts on its result. A second action with its own asserts is a second test.
+- One behaviour per test: one action, then asserts on its result. A second action with its own asserts is a second test, except in a slow screen test: one user journey is one test.
 - Assert what a caller can see: the return value, the response, the file on disk, the screen. Never a private field, an internal call count or a snapshot of an internal object.
 - Real scenarios. Build input the way the product does. Never compute the expected value with the same logic as the code.
-- Test the error paths that really happen: a bad request, a missing note, a 4xx or 5xx, a lapsed session. A file with only happy paths is not done.
+- Test the error paths that really happen: a bad request, a missing note, a 4xx or 5xx, a lapsed session. Test each one time, on the cheapest level.
 - Test one input once. Two tests with the same input on the same unit become one.
 
 ## Isolation

@@ -78,6 +78,13 @@ export const color = {
     "#1E3E5C",
     "#13202D",
   ]),
+  drawing: {
+    character: "#EC9D8E",
+    "ground-light": "#84D0BF",
+    "ground-dark": "#4C9C8F",
+    "night-light": "#98D7C9",
+    "night-dark": "#42847C",
+  },
 };
 
 export const font = {

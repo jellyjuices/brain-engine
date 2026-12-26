@@ -10,7 +10,7 @@ A UI change is done when it works in context on every screen that shows it, and 
 ## Steps
 
 1. Read `.claude/rules/web.md`, `web-ui.md` and `design-system.md`. For the Add panel, also `docs/design/add-panel-behaviours.md`.
-2. From a mock: write `docs/design/<topic>-spec.md` first. Per story: where it shows, what the owner taps, what is sent, the words. Then build from the spec, not from the mock file.
+2. From a mock: read the roadmap step. It names the approved mock (the spec for the look) and the spec for the data, the failures and the files. If one is missing, do "When the owner approves" in `.claude/playbook/mocks.md` first. Build with the real parts. Never import a mock file into the app.
 3. Find every place the change shows. Use fallow `trace_export` or `symbol_impact` on the part.
 4. Fix at the lowest layer that owns the value:
    - Wrong everywhere: the part's CSS Module, or a token if many parts share it.
@@ -36,6 +36,6 @@ A UI change is done when it works in context on every screen that shows it, and 
 ## Before you stop
 
 - [ ] Every screen that shows the part is fixed, not only the one named.
-- [ ] Spec written for a mock build. Mock files listed for the owner to delete.
+- [ ] For a mock build: the screen matches the mock and the spec, and the mock files are listed for the owner to delete.
 - [ ] Changed tests, typecheck and lint pass. `web-reviewer` has no findings left.
 - [ ] Committed by path. The owner has a list of what to check on a small screen.

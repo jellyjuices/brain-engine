@@ -37,20 +37,11 @@ function seedFileNote(root: string, slug: string, asks: string[]): string {
   return path;
 }
 
-test("with no helper, GET /api/jobs answers off and no jobs", async (t) => {
+test("with no helper, there are no jobs: the list says off, a start is 409 and a file with asks makes no record", async (t) => {
   const api = await apiWithHelper(t, false);
-  const jobs = await api.call("GET", "/api/jobs");
-  assert.deepEqual(jobs.data, { helper: "off", jobs: [] });
-});
-
-test("with no helper, a start answers 409 in owner words", async (t) => {
-  const api = await apiWithHelper(t, false);
+  assert.deepEqual((await api.call("GET", "/api/jobs")).data, { helper: "off", jobs: [] });
   const start = await api.call("POST", "/api/jobs", { kind: "split", note: "resources/shed-plan.md" });
   assert.deepEqual([start.status, start.data.error], [409, "No helper is set up on your home server."]);
-});
-
-test("with no helper, a file with asks makes no job records", async (t) => {
-  const api = await apiWithHelper(t, false);
   const added = await api.call("POST", "/api/files", FILE);
   assert.deepEqual([added.data.jobs, existsSync(join(api.root, ".brain", "jobs"))], [undefined, false]);
 });

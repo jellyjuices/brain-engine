@@ -16,11 +16,21 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 - To-do blob grows when its chip row shows, and shrinks back when the row goes: transition on the outline's inset, slow. `add-panel/add-panel.module.css`
 - Suggested home chips fade up in turn: `chip-rise`, slow. `add-panel/destination-chips.module.css`
 
+## Where the panel lives
+
+- Top-level page on a small screen (To-dos, Goals, Find, Brain): in the middle of the tab bar. `shell/tab-bar/tab-bar.tsx`
+- Subpage on a small screen: there is no tab bar. The panel waits, hidden, at the bottom of the app (`layout="page"`). Nothing shows and nothing takes focus until `requestAdd()` opens it. The blob, the tool bar and the Save button then sit where they sit over the tab bar. `shell/tab-bar/tab-bar.tsx`
+- Both are the same panel at one place in the tree (`<TabBar shown>`), so a page change never closes an open box or loses its words or its recording. A page that opens under an open panel or sheet goes under its back step: back closes the panel first, then leaves the page. `lib/platform/back-stack.ts`
+- Wide screen: at the top of the rail, on every page (`layout="rail"`). `shell/rail/rail.tsx`
+- Which page has the tab bar: `showsTabBar()` in `shell/tab-bar/tab-bar-screens.ts`. `/goals/stopped`, a Brain folder and the archive are subpages.
+- A subject page has a plus in its header, "Add to <name>". It opens the kinds with the subject already set (`requestAdd({ about, into, kinds: true })`) and puts the focus on To-do. To-do and Journal link to the subject. Note opens at once, with no "which subject?" sheet. `screens/note/note-actions.tsx`
+- A goal page has "Add a to-do" on its Now tab. The Timeline has its own plus.
+
 ## Tool bar (to-do and journal)
 
 - A tool bar sits under the open box: Bold, Italic, List (journal only), Tag, Date, Mention, and Full screen (journal only) at the end. The note page uses the same bar with `variant="secondary"`: an icon and its label on the page, and To-do last. `add-panel/add-toolbar.tsx`
 - A tool shows pressed while its mark or list is on at the caret. `add-panel/tool-pressed.ts`
-- It is pinned to the bottom of the visual viewport, right above the tab bar: `--vvt` + `--vvh` - `--size-tabbar` - safe area. With the on-screen keyboard up, it sits on the keyboard. `add-panel/add-toolbar.module.css`
+- It is pinned to the bottom of the visual viewport, one tab bar's height above the bottom edge, so it clears the Save button. This is the same with or without a tab bar: `--vvt` + `--vvh` - `--size-tabbar` - safe area. With the on-screen keyboard up, it sits on the keyboard. `add-panel/add-toolbar.module.css`
 - The text box ends above the tool bar (`--add-tools`), so it never covers the line being typed. Full screen ends there too. `add-input/add-input.module.css`
 - Bold and Italic wrap the selection in `**` or `_`; tapped again on a wrapped selection they unwrap. With no selection they put the marks at the caret, caret inside. `lib/notes/markers.ts`
 - List adds `- ` to each selected line, or takes it off when every line has it.
@@ -45,7 +55,8 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 
 ## Toasts
 
-- Toasts sit under the tab bar and the rail. With the Add panel open or editing, its scrim, blob and tool bar cover the toast. On a plain screen a toast still shows above the screen. `toast/toast.module.css`
+- On a small screen a toast shows above the tab bar. On a subpage with nothing at the bottom it sits low, just above the safe area (`low`). On a subpage with a bar or buttons at the bottom (journal, Ask, the builders, the check screen, intake, a new resource, note edit), or while the Add panel is open, it keeps the height it has over the tab bar. `hasBottomBar()` in `shell/tab-bar/tab-bar-screens.ts`
+- Toasts draw under the tab bar, the rail and the panel of a subpage. With the Add panel open or editing, its scrim, blob and tool bar cover the toast. On a plain screen a toast still shows above the screen. `toast/toast.module.css`
 - An error toast (`tone: "error"`) draws above the tab bar and the open Add panel, so a failed save is always seen. `toast/toast.module.css`
 - A normal toast showing next to an error toast is lifted with it.
 - Sheets draw above every toast, an error toast too. Sheets mount outside `#app`, and `#app` is its own layer, so no toast layer inside it can rise above a sheet. Flow toasts show after their sheet closes.
@@ -75,10 +86,11 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 - Cmd+B and Cmd+I (Ctrl off a Mac) bold and italicize. Cmd+Z undoes and Cmd+Shift+Z redoes, in steps the box keeps itself, so a redraw of the marks never breaks undo. `live-input/use-live-text.ts`, `lib/notes/undo-steps.ts`
 - The Escape key listener is `useEscape` in `hooks/use-escape.ts`; the note page uses it too.
 - Closing blurs the text box, then waits for `add-deflate` to end. `add-panel/add-panel.tsx`
+- When `requestAdd()` opened the panel, the focus then goes back to what had it, such as the plus in the page header. `hooks/use-return-focus.ts`
 - Tap on button: closed opens kinds, open closes, editing saves (empty text closes). `add-panel/add-panel.tsx`
 - Saving disables the button (`aria-busy`). `add-panel/add-panel.tsx`
 - "Other" kind closes and goes to `/add`. `add-panel/use-add-panel.ts`
-- With an on-screen keyboard, the tab bar hides unless todo or journal is open (`[data-keyboard]`). `shell/tab-bar/tab-bar.module.css`
+- With an on-screen keyboard, the tab bar hides unless todo, journal or note is open (`[data-keyboard]`). `shell/tab-bar/tab-bar.module.css`
 
 ## Hold and drag
 
@@ -105,5 +117,6 @@ Check list for hand-testing later slices. Paths are under `app/src/components/`.
 ## Wide screens
 
 - Add sits at the top of the rail as a row with a label. `add-panel/add-panel.module.css (`layout="rail"`)`
+- While the panel is open, its one button (Close, Save or Done) comes down to the bottom centre of the box, where it sits on a small screen. Its label is hidden. The rail keeps the space of the row, so the links do not move. When the panel has closed, Add is back in the rail. Only the place changes: the order of the parts, the focus and Cmd+Enter stay the same. `add-panel/add-panel.module.css`
 - The tool bar is centred on the blob. `add-panel/add-toolbar.module.css`
-- Full screen keeps the words in a centred column, clear of the Save button. `add-input/add-input.module.css`
+- Full screen keeps the words in a centred column, above the tool bar and the Save button. `add-input/add-input.module.css`

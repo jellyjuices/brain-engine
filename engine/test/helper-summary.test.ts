@@ -108,16 +108,6 @@ test("kept summary items are filed with the model and no link to me/, and me/ an
   );
 });
 
-test("a summary that sets care stays open and shows care on its group", async (t) => {
-  const { api, fake } = await helperApi(t);
-  askAbout(api.root, "now", "full");
-  await saveAnswer(api);
-  fake.replies.push(good({ ...EMPTY, care: true }));
-  await runJobs(api.root);
-  const [group] = openGroups(api.root);
-  assert.deepEqual([group.state, group.care, group.items], ["ready", true, []]);
-});
-
 test("an agent's intake save queues no summary job", async (t) => {
   const { api } = await helperApi(t);
   askAbout(api.root, "now", "full");

@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { useState, type ReactNode } from "react";
 import { ViewTabs, type View } from "@/components/view-tabs/view-tabs.tsx";
 import host from "@/shell/screen-host.module.css";
@@ -7,11 +8,13 @@ export function MockFrame({
   title,
   scenarioLabel,
   scenarios,
+  flush = false,
   children,
 }: {
   title: string;
   scenarioLabel: string;
   scenarios: View[];
+  flush?: boolean;
   children: (scenario: string) => ReactNode;
 }) {
   const [scenario, setScenario] = useState(scenarios[0]?.value ?? "");
@@ -27,7 +30,7 @@ export function MockFrame({
         />
       </div>
       <div key={scenario} className={host.screenHost}>
-        <div className={host.screen}>{children(scenario)}</div>
+        <div className={clsx(host.screen, flush && host.flush)}>{children(scenario)}</div>
       </div>
     </div>
   );

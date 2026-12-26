@@ -1,0 +1,8 @@
+.eye {
+  fill: var(--drawing-line);
+  stroke: none;
+}
+
+.isOnInk {
+  fill: var(--drawing-paper);
+}

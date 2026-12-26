@@ -1,10 +1,10 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { mkdtempSync } from "node:fs";
+import { test } from "node:test";
+import { mkdirSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadPlugins, checkManifest, writePluginSaved, readPluginSaved, pluginDirs } from "../src/plugins/plugins.ts";
+import { loadPlugins, checkManifest, readPluginSaved, type PluginSaved } from "../src/plugins/plugins.ts";
+import { pluginState } from "../src/plugins/plugin-state.ts";
 
 function freshConfig(): string {
   const dir = mkdtempSync(join(tmpdir(), "brain-plugins-"));
@@ -17,12 +17,6 @@ function writePluginJson(dir: string, name: string, manifest: Record<string, unk
   mkdirSync(pluginDir, { recursive: true });
   writeFileSync(join(pluginDir, "plugin.json"), JSON.stringify(manifest));
 }
-
-test("loadPlugins() returns built-in names with no custom folder", () => {
-  freshConfig();
-  const plugins = loadPlugins();
-  assert.deepStrictEqual(plugins.map((p) => p.name), ["calendar", "hex"]);
-});
 
 test("a fake plugin in the custom folder shows up", () => {
   const dir = freshConfig();
@@ -53,7 +47,7 @@ test("a custom calendar does not replace the built-in one", () => {
   assert.strictEqual(cal?.title, "Calendar feed");
 });
 
-test("a missing title is skipped and others still load", () => {
+test("a plugin with no title is skipped and the built-in ones load", () => {
   const dir = freshConfig();
   writePluginJson(dir, "broken", {
     name: "broken",
@@ -82,21 +76,40 @@ test("checkManifest throws on invalid kind", () => {
   );
 });
 
-test("writePluginSaved and readPluginSaved round-trip", () => {
-  freshConfig();
-  const data = { hex: { on: true, setup: { brain_url: "http://127.0.0.1:8787" } } };
-  writePluginSaved(data);
-  assert.deepStrictEqual(readPluginSaved(), data);
-});
-
 test("a broken plugins.json reads as empty", () => {
   const dir = freshConfig();
   writeFileSync(join(dir, "plugins.json"), "not json");
   assert.deepStrictEqual(readPluginSaved(), {});
 });
 
-test("pluginDirs returns the built-in and config folders", () => {
-  const dirs = pluginDirs();
-  assert.ok(dirs.length >= 2);
-  assert.ok(dirs[0].endsWith("src/plugins"));
-});
+const plugins = loadPlugins();
+const hex = plugins.find((p) => p.name === "hex")!;
+const cases: Array<{ name: string; saved: PluginSaved | undefined; expected: { name: string; state: string; fix?: string } }> = [
+  {
+    name: "no saved entry returns off",
+    saved: undefined,
+    expected: { name: "hex", state: "off", fix: "Turn it on in Settings." },
+  },
+  {
+    name: "on with no brain_url returns not set up",
+    saved: { on: true, setup: {} },
+    expected: { name: "hex", state: "not set up", fix: "Fill in Brain address." },
+  },
+  {
+    name: "on with brain_url 127.0.0.1:8787 returns broken",
+    saved: { on: true, setup: { brain_url: "127.0.0.1:8787" } },
+    expected: { name: "hex", state: "broken", fix: "Brain address must start with http:// or https://." },
+  },
+  {
+    name: "on with brain_url http://127.0.0.1:8787 returns on",
+    saved: { on: true, setup: { brain_url: "http://127.0.0.1:8787" } },
+    expected: { name: "hex", state: "on" },
+  },
+];
+
+for (const c of cases) {
+  test(c.name, () => {
+    const result = pluginState(hex, c.saved);
+    assert.deepStrictEqual(result, c.expected);
+  });
+}

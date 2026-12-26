@@ -31,6 +31,7 @@ export function AddSurface({ panel, host }: AddSurfaceProps) {
     >
       {mode === "open" && (
         <AddMenu
+          focusFirst={target?.kinds}
           onTodo={() => panel.setMode("todo")}
           onJournal={() => panel.setMode("journal")}
           onNote={() => void panel.note()}

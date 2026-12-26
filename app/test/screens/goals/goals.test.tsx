@@ -59,37 +59,32 @@ function handles() {
 }
 
 describe("Your goals", () => {
-  it("lists each active goal in the order the server gives, and each one opens its goal", async () => {
-    serveGoals({ goals: ACTIVE });
-    openGoals();
-    await screen.findByRole("region", { name: copy.goals.yourGoals });
-    expect(goalLinks()).toEqual([
-      "/goal/goals/squat-more.md",
-      "/goal/goals/learn-spanish.md",
-      "/goal/goals/sleep-well.md",
-    ]);
-  });
-
-  it("shows the next target of a goal under its title", async () => {
+  it("lists each active goal in the server order, with its next target and a way in", async () => {
     serveGoals({ goals: ACTIVE });
     openGoals();
     const row = await screen.findByRole("link", { name: /Squat more/u });
-    expect(within(row).getByText("Squat: 285 lb × 8")).toBeInTheDocument();
+    expect([goalLinks(), within(row).getByText("Squat: 285 lb × 8").textContent]).toEqual([
+      ["/goal/goals/squat-more.md", "/goal/goals/learn-spanish.md", "/goal/goals/sleep-well.md"],
+      "Squat: 285 lb × 8",
+    ]);
   });
 
-  it.each([
-    { name: "a date this year", goal: { when: "2026-12-20" }, words: "Dec 20" },
-    { name: "a date 12 months away", goal: { when: "2027-11-01" }, words: "Nov 1, 2027" },
-    { name: "a date in words", goal: { when: "in the summer" }, words: "in the summer" },
-    {
-      name: "a pause that ends today",
-      goal: { when: "2026-12-20", back: "2026-11-05", backToday: true },
-      words: "Back today",
-    },
-  ])("$name reads as $words", async ({ goal, words }) => {
-    serveGoals({ goals: [listedGoal("paint-a-room", "Paint a room", goal)] });
+  it("shows the date of a goal, or that it is back today", async () => {
+    const back = { when: "2026-12-20", back: "2026-11-05", backToday: true };
+    serveGoals({
+      goals: [
+        listedGoal("paint-a-room", "Paint a room", { when: "2026-12-20" }),
+        listedGoal("run-far", "Run far", { when: "in the summer" }),
+        listedGoal("bake-bread", "Bake bread", back),
+      ],
+    });
     openGoals();
-    expect(await screen.findByRole("link")).toHaveTextContent(`Paint a room${words}`);
+    await screen.findByRole("region", { name: copy.goals.yourGoals });
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
+      "Paint a roomDec 20",
+      "Run farin the summer",
+      "Bake breadBack today",
+    ]);
   });
 
   it("is hidden when no goal is active, and the page says how to start one", async () => {
@@ -110,45 +105,29 @@ describe("Paused, done and archived row", () => {
       "3",
     ]);
   });
-
-  it("is hidden when no goal has stopped", async () => {
-    serveGoals({ goals: ACTIVE });
-    openGoals();
-    await screen.findByRole("region", { name: copy.goals.yourGoals });
-    expect(screen.queryByText(copy.goals.stopped)).toBeNull();
-  });
 });
 
 describe("Reorder", () => {
-  it("is hidden with one active goal", async () => {
+  it("is hidden with one active goal, and so is the row of stopped goals", async () => {
     serveGoals({ goals: [SQUAT] });
     openGoals();
     await screen.findByRole("region", { name: copy.goals.yourGoals });
-    expect(screen.queryByRole("button", { name: copy.goals.reorder })).toBeNull();
+    expect([
+      screen.queryByRole("button", { name: copy.goals.reorder }),
+      screen.queryByText(copy.goals.stopped),
+    ]).toEqual([null, null]);
   });
 
-  it("gives each goal a handle and stops the rows from opening", async () => {
-    serveGoals({ goals: ACTIVE });
-    await startOrder();
+  it("stops the rows from opening, sends the new order once, and Done keeps it", async () => {
+    const orders = serveGoals({ goals: ACTIVE });
+    const user = await startOrder();
     expect([handles(), screen.queryAllByRole("link")]).toEqual([
       ["Move Squat more", "Move Learn Spanish", "Move Sleep well"],
       [],
     ]);
-  });
-
-  it("one move sends every active path once and says the goal moved", async () => {
-    const orders = serveGoals({ goals: ACTIVE });
-    const user = await startOrder();
     await moveSquatDown(user);
     expect(await screen.findByText(copy.goals.moved)).toBeInTheDocument();
     expect(orders).toEqual([[SPANISH.path, SQUAT.path, SLEEP.path]]);
-  });
-
-  it("Done keeps the new order and the rows open again", async () => {
-    serveGoals({ goals: ACTIVE });
-    const user = await startOrder();
-    await moveSquatDown(user);
-    await screen.findByText(copy.goals.moved);
     await user.click(screen.getByRole("button", { name: copy.common.done }));
     expect(goalLinks()).toEqual([
       "/goal/goals/learn-spanish.md",

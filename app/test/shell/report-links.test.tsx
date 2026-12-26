@@ -16,8 +16,8 @@ const WORDS: Record<string, string> = {
 };
 
 const REPORTS = [
-  { row: copy.report.today, path: "/report/today", words: WORDS["/api/reports/today"]! },
-  { row: copy.report.weekly, path: "/report/weekly", words: WORDS["/api/reports/weekly"]! },
+  { row: copy.report.today, words: WORDS["/api/reports/today"]! },
+  { row: copy.report.weekly, words: WORDS["/api/reports/weekly"]! },
 ];
 
 beforeAll(unlockTestVault);
@@ -57,9 +57,11 @@ describe("the reports on the Brain tab", () => {
     expect(await screen.findByText(words)).toBeVisible();
   });
 
-  it.each(REPORTS)("a link to $path opens that report", async ({ path, words }) => {
-    openApp(path);
-    expect(await screen.findByText(words)).toBeVisible();
+  it("a link to a report opens it, with Brain as the current place", async () => {
+    openApp("/report/today");
+    expect(await screen.findByText(WORDS["/api/reports/today"]!)).toBeVisible();
+    const nav = screen.getByRole("navigation", { name: copy.nav.main });
+    expect(within(nav).getByRole("link", { current: "page" })).toHaveAccessibleName(copy.nav.brain);
   });
 
   it("Back from a report goes to the Brain tab", async () => {
@@ -71,11 +73,5 @@ describe("the reports on the Brain tab", () => {
     await user.click(await screen.findByRole("button", { name: copy.common.back }));
     expect(await screen.findByRole("heading", { name: copy.nav.brain })).toBeVisible();
     expect(location.pathname).toBe("/brain");
-  });
-
-  it("a report marks Brain as the current place", () => {
-    openApp("/report/today");
-    const nav = screen.getByRole("navigation", { name: copy.nav.main });
-    expect(within(nav).getByRole("link", { current: "page" })).toHaveAccessibleName(copy.nav.brain);
   });
 });

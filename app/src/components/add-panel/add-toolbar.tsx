@@ -2,12 +2,14 @@ import styles from "./add-toolbar.module.css";
 import {
   AtIcon,
   CalendarDotsIcon,
+  CheckIcon,
   HashIcon,
   ListBulletsIcon,
   TextBIcon,
   TextItalicIcon,
 } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
+import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { Toolbar } from "@/components/toolbar/toolbar.tsx";
 import { ToolbarButton } from "@/components/toolbar/toolbar-button.tsx";
 import { AddToolbarButton } from "./add-toolbar-button.tsx";
@@ -44,6 +46,7 @@ export function AddToolbar({
   pressed,
   drawer,
   details,
+  save,
   extra,
   end,
 }: {
@@ -53,28 +56,51 @@ export function AddToolbar({
   drawer: ReactNode;
   extra?: ReactNode;
   end?: ReactNode;
-} & ({ variant?: "primary"; details?: never } | { variant: "secondary"; details?: ReactNode })) {
+} & (
+  | { variant?: "primary"; details?: never; save?: never }
+  | {
+      variant: "secondary";
+      details?: ReactNode;
+      save?: { onSave: () => void; disabled?: boolean };
+    }
+)) {
   const shown = TOOLS.filter((tool) => list || tool.id !== "list");
 
-  if (variant === "secondary")
+  if (variant === "secondary") {
+    const tools = (
+      <>
+        {shown.map((tool) => (
+          <ToolbarButton
+            key={tool.id}
+            icon={tool.icon}
+            label={tool.label}
+            pressed={pressed[tool.pressed]}
+            onClick={actions[tool.id]}
+          />
+        ))}
+        {extra}
+        {end}
+      </>
+    );
     return (
       <div className={styles.pageBar} onPointerDown={keepFocus} onMouseDown={keepFocus}>
         {drawer}
         <Toolbar label={copy.add.format} meta={details}>
-          {shown.map((tool) => (
-            <ToolbarButton
-              key={tool.id}
-              icon={tool.icon}
-              label={tool.label}
-              pressed={pressed[tool.pressed]}
-              onClick={actions[tool.id]}
+          {save ? <div className={styles.strip}>{tools}</div> : tools}
+          {save && (
+            <IconButton
+              variant="secondary"
+              icon={CheckIcon}
+              label={copy.common.save}
+              className={styles.save}
+              disabled={save.disabled}
+              onClick={save.onSave}
             />
-          ))}
-          {extra}
-          {end}
+          )}
         </Toolbar>
       </div>
     );
+  }
 
   return (
     <div className={styles.addToolbar} onPointerDown={keepFocus} onMouseDown={keepFocus}>

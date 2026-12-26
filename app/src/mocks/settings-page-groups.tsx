@@ -1,115 +1,121 @@
-import { useState } from "react";
-import { Button } from "@/components/button/button.tsx";
-import { List } from "@/components/list/list.tsx";
-import { ListRow } from "@/components/list/list-row.tsx";
-import { SectionHeader } from "@/components/section-header/section-header.tsx";
-import { Switch } from "@/components/switch/switch.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
+import { ONLINE_WORDS } from "./go-online-data.ts";
+import { usePluginPages } from "./plugins-pages.tsx";
+import { AgentPage, AgentTokenPage } from "./settings-page-agent.tsx";
 import {
-  NEEDS_SERVER,
+  AGENT_WORDS,
+  DEVICE_WORDS,
+  SERVER_WORDS,
   SETTINGS_WORDS,
-  SORT_STEPS,
-  WAITING_LINES,
-  type SortStep,
+  STORAGE_WORDS,
+  type SettingsView,
 } from "./settings-page-data.ts";
+import {
+  AppSettingsPage,
+  LockPage,
+  UnsentPage,
+  useSettingsDevices,
+} from "./settings-page-devices.tsx";
+import { LOOK_WORDS } from "./settings-page-look-data.ts";
+import { LookDials, LookPage } from "./settings-page-look.tsx";
+import { NestedPages, type PageTree } from "./settings-page-nest.tsx";
+import { privacyPages } from "./settings-page-privacy.tsx";
+import { SettingsRoot } from "./settings-page-root.tsx";
+import { LinkDevicePage, ServerPage } from "./settings-page-server.tsx";
+import { useSettingsSample, type SettingsSample } from "./settings-page-state.ts";
+import { StoragePage } from "./settings-page-storage.tsx";
 
-export function NotSynced() {
-  const [lines, setLines] = useState(WAITING_LINES);
-  if (!lines.length) return null;
+const PLUGIN_VIEW: Partial<Record<SettingsView, string>> = {
+  away: "offline",
+  plugin: "fix",
+  fresh: "fresh",
+};
 
-  function sync() {
-    setLines([]);
-    toast(copy.sync.none);
-  }
-
-  return (
-    <List label={copy.settings.unsent}>
-      <ListRow
-        title={copy.settings.unsent}
-        sub={copy.settings.unsentHint}
-        end={
-          <>
-            <span>{lines.length}</span>
-            <Button variant="outlined" size="sm" onClick={sync}>
-              {copy.settings.syncNow}
-            </Button>
-          </>
-        }
-      />
-      {lines.map((line) => (
-        <ListRow key={line} title={line} />
-      ))}
-    </List>
-  );
+function groupPages(sample: SettingsSample, { devices, plugins, privacy }: PageTree): PageTree {
+  return {
+    settings: {
+      title: copy.settings.title,
+      body: <SettingsRoot sample={sample} devices={devices} plugins={plugins} privacy={privacy} />,
+    },
+    homeServer: {
+      title: copy.settings.homeServer,
+      sub: SERVER_WORDS.hint,
+      body: <ServerPage sample={sample} />,
+    },
+    appSettings: {
+      title: DEVICE_WORDS.appSettings,
+      sub: DEVICE_WORDS.appSettingsHint,
+      body: <AppSettingsPage sample={sample} />,
+    },
+    look: { title: LOOK_WORDS.title, sub: LOOK_WORDS.hint, body: <LookPage sample={sample} /> },
+  };
 }
 
-export function ServerStatus({ away }: { away: boolean }) {
-  if (away)
-    return (
-      <List>
-        <ListRow title={SETTINGS_WORDS.away} sub={SETTINGS_WORDS.awayHint} />
-      </List>
-    );
-  return (
-    <List>
-      <ListRow title={SETTINGS_WORDS.connected} sub={SETTINGS_WORDS.connectedHint} />
-      <ListRow
-        title={SETTINGS_WORDS.storage}
-        sub={SETTINGS_WORDS.storageHint}
-        end={SETTINGS_WORDS.storageTotal}
-      />
-    </List>
-  );
+function deepPages(sample: SettingsSample): PageTree {
+  return {
+    linkDevice: {
+      parent: "homeServer",
+      title: ONLINE_WORDS.title,
+      ownHeader: true,
+      body: <LinkDevicePage sample={sample} />,
+    },
+    storage: {
+      parent: "homeServer",
+      title: STORAGE_WORDS.title,
+      sub: STORAGE_WORDS.hint,
+      body: <StoragePage fresh={sample.fresh} />,
+    },
+    agent: {
+      parent: "homeServer",
+      title: AGENT_WORDS.title,
+      sub: AGENT_WORDS.hint,
+      body: <AgentPage sample={sample} />,
+    },
+    agentToken: {
+      parent: "agent",
+      title: AGENT_WORDS.details,
+      sub: AGENT_WORDS.detailsHint,
+      body: <AgentTokenPage />,
+    },
+    lock: {
+      parent: "appSettings",
+      title: DEVICE_WORDS.lock,
+      sub: DEVICE_WORDS.lockHint,
+      body: <LockPage sample={sample} />,
+    },
+    unsent: {
+      parent: "appSettings",
+      title: copy.settings.unsent,
+      sub: sample.away ? DEVICE_WORDS.unsentAwayHint : copy.settings.unsentHint,
+      body: <UnsentPage sample={sample} />,
+    },
+    lookColours: {
+      parent: "look",
+      title: LOOK_WORDS.colours,
+      sub: LOOK_WORDS.coloursHint,
+      body: <LookDials dials={["colour", "grey", "mode"]} sample={sample} />,
+    },
+    lookShapes: {
+      parent: "look",
+      title: LOOK_WORDS.shapes,
+      sub: LOOK_WORDS.shapesHint,
+      body: <LookDials dials={["mark", "set", "softness", "corners"]} sample={sample} />,
+    },
+  };
 }
 
-export function FingerprintSample() {
-  const [on, setOn] = useState(true);
+export function SettingsPages({ view }: { view: SettingsView }) {
+  const sample = useSettingsSample(view);
+  const devicePages = useSettingsDevices(sample);
+  const pluginPages = usePluginPages(PLUGIN_VIEW[view] ?? "used");
+  const linked = { ...devicePages, ...pluginPages, ...privacyPages(sample) };
   return (
-    <ListRow
-      title={<span id="mock-fingerprint">{copy.settings.fingerprint}</span>}
-      sub={copy.settings.fingerprintHint}
-      end={<Switch on={on} labelledBy="mock-fingerprint" onToggle={() => setOn(!on)} />}
+    <NestedPages
+      pages={{ ...groupPages(sample, linked), ...deepPages(sample), ...linked }}
+      root="settings"
+      besideRoot="homeServer"
+      onLeave={() => toast(SETTINGS_WORDS.leave)}
     />
-  );
-}
-
-function SortRow({ step, away }: { step: SortStep; away: boolean }) {
-  const stopped = away && step.needsServer;
-  return (
-    <ListRow
-      title={step.title}
-      sub={stopped ? NEEDS_SERVER : step.sub}
-      end={SETTINGS_WORDS.states[stopped ? "off" : step.state]}
-    />
-  );
-}
-
-export function SortSteps({ away }: { away: boolean }) {
-  return (
-    <section>
-      <SectionHeader title={SETTINGS_WORDS.sort} />
-      <List>
-        {SORT_STEPS.map((step) => (
-          <SortRow key={step.title} step={step} away={away} />
-        ))}
-      </List>
-    </section>
-  );
-}
-
-export function OpensRow({ group, title, sub }: { group: string; title: string; sub: string }) {
-  return (
-    <section>
-      <SectionHeader title={group} />
-      <List>
-        <ListRow
-          title={title}
-          sub={sub}
-          chevron
-          onClick={() => toast(SETTINGS_WORDS.opens(title))}
-        />
-      </List>
-    </section>
   );
 }

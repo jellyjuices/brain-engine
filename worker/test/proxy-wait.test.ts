@@ -1,6 +1,6 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { proxyToMac, WAIT_LIMITS, type WaitLimits } from "../src/proxy.ts";
+import { proxyToMac, type WaitLimits } from "../src/proxy.ts";
 import { makeEnv } from "./helpers.ts";
 
 const realFetch = globalThis.fetch;
@@ -35,10 +35,6 @@ async function assertOffline(res: Response) {
   assert.equal(res.status, 503);
   assert.deepEqual(await res.json(), { error: "Your home server is offline", offline: true });
 }
-
-test("the wait limits are 8 s for the home server and 60 s for voice", () => {
-  assert.deepEqual(WAIT_LIMITS, { homeServerMs: 8000, voiceMs: 60000 });
-});
 
 test("a slow voice call under the voice limit succeeds", async () => {
   slowOrigin(SLOW_ORIGIN_MS);

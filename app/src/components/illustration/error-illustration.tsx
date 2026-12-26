@@ -1,0 +1,39 @@
+import { BrainArm, StandingBrain } from "./ink-brain.tsx";
+import { HomeComputer } from "./ink-devices.tsx";
+import { Page } from "./ink-things.tsx";
+import { Place, Shape, Stroke } from "./ink.tsx";
+import { PageIllustration } from "./page-illustration.tsx";
+
+function EmptyMailbox() {
+  return (
+    <>
+      <Shape points="-5,0! -4,-54! 6,-54! 7,0!" />
+      <Shape points="10,-50! 28,-50! 33,-35! 14,-33!" />
+      <Shape points="-32,-50! -32,-72 -26,-84 -14,-88 18,-88 27,-82 30,-70 29,-50!" />
+      <Shape fill="ink" points="7,-50! 7,-72 11,-83 19,-87 27,-82 30,-70 29,-50!" />
+      <Stroke points="-21,-69 -4,-69" />
+    </>
+  );
+}
+
+export function ErrorIllustration() {
+  return (
+    <PageIllustration>
+      <Place x={78} y={151} size={0.55}>
+        <HomeComputer>
+          <Place x={-38} y={-5} size={1.6} turn={-4}>
+            <Page tick />
+          </Place>
+          <Place x={38} y={-5} size={1.6} turn={3}>
+            <Page tick />
+          </Place>
+        </HomeComputer>
+      </Place>
+      <Place x={168} y={208}>
+        <EmptyMailbox />
+      </Place>
+      <StandingBrain x={274} base={208} mood="curious" />
+      <BrainArm points="216,150 200,156 188,144" turn={-30} />
+    </PageIllustration>
+  );
+}

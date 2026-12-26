@@ -26,14 +26,9 @@ test("the move-out batch keeps the to-do and shows both notes as repeats of it",
   );
 });
 
-test("an exact repeat in the same batch is dropped, whatever its case and marks", () => {
-  const { items, dropped } = siftItems([item("a", "todo", "Move out"), item("b", "todo", "move out!")], none, []);
-  assert.deepEqual([items.map((i) => i.id), dropped], [["a"], 1]);
-});
-
-test("a near repeat in the same batch merges into the first one", () => {
-  const { items, dropped } = siftItems([item("a", "todo", "Pack the kitchen boxes"), item("b", "todo", "pack kitchen boxes soon")], none, []);
-  assert.deepEqual([items.map((i) => i.id), dropped], [["a"], 1]);
+test("an exact repeat and a near repeat in the same batch merge into the first one", () => {
+  const { items, dropped } = siftItems([item("a", "todo", "Pack the kitchen boxes"), item("b", "todo", "pack the kitchen boxes!"), item("c", "todo", "pack kitchen boxes soon")], none, []);
+  assert.deepEqual([items.map((i) => i.id), dropped], [["a"], 2]);
 });
 
 test("a to-do the subject has already is dropped, and a like one is shown as a repeat", () => {
@@ -59,25 +54,61 @@ test("items that only share one word stay apart", () => {
   assert.deepEqual([items.length, repeats], [3, 0]);
 });
 
-test("a summary job that gives one idea as a to-do and a note keeps only the to-do", async (t) => {
+test("a to-do a goal target says already is left out, and one open elsewhere is marked as a repeat", () => {
+  const stored = (path: string) => (path === "goals/build-a-cabin.md" ? ["Get a cabin permit"] : []);
+  const brain = { todos: ["Get a cabin permit", "Call the land agent"], goals: [] };
+  const { items, dropped } = siftItems(
+    [
+      { ...item("a", "todo", "get the cabin permit"), toward: "goals/build-a-cabin.md" },
+      item("b", "todo", "Call the land agent"),
+      item("c", "todo", "Buy an axe"),
+    ],
+    stored,
+    [],
+    brain,
+  );
+  assert.deepEqual(
+    [items.map((i) => [i.text, i.repeat]), dropped],
+    [
+      [
+        ["Call the land agent", "Call the land agent"],
+        ["Buy an axe", undefined],
+      ],
+      1,
+    ],
+  );
+});
+
+test("a goal idea the brain has as a goal is left out, and a near one is marked as a repeat", () => {
+  const brain = { todos: [], goals: ["Build a cabin", "Run a marathon"] };
+  const ideas = [
+    item("a", "goal_idea", "Build a cabin"),
+    item("b", "goal_idea", "Run a full marathon"),
+    item("c", "goal_idea", "Learn French"),
+  ];
+  const { items, dropped } = siftItems(ideas, () => [], [], brain);
+  assert.deepEqual(
+    [items.map((i) => [i.text, i.repeat]), dropped],
+    [
+      [
+        ["Run a full marathon", "Run a marathon"],
+        ["Learn French", undefined],
+      ],
+      1,
+    ],
+  );
+});
+
+test("a summary job keeps one of a to-do and a note with one idea, and leaves out a to-do the subject has open", async (t) => {
   const { api, fake } = await helperApi(t);
   askAbout(api.root, "now", "full");
   await saveAnswer(api);
   const from = "I need to buy cedar boards on Friday.";
-  fake.replies.push(good({ ...EMPTY, todos: [{ text: "Order lumber on Friday", into: SHED, check: false, from }], notes: [{ text: "I need to order lumber on Friday", into: SHED, check: false, from }] }));
+  const todo = (text: string) => ({ text, into: SHED, check: false, from });
+  fake.replies.push(good({ ...EMPTY, todos: [todo("Order lumber on Friday"), todo("Buy cedar boards")], notes: [todo("I need to order lumber on Friday")] }));
   await runJobs(api.root);
   const [job] = listJobs(api.root);
-  assert.deepEqual([job.items?.map((i) => [i.kind, i.text]), job.result?.counts.dropped], [[["todo", "Order lumber on Friday"]], 1]);
-});
-
-test("a summary job leaves out a to-do the subject has open already", async (t) => {
-  const { api, fake } = await helperApi(t);
-  askAbout(api.root, "now", "full");
-  await saveAnswer(api);
-  fake.replies.push(good({ ...EMPTY, todos: [{ text: "Buy cedar boards", into: SHED, check: false, from: "I need to buy cedar boards on Friday." }] }));
-  await runJobs(api.root);
-  const [job] = listJobs(api.root);
-  assert.deepEqual([job.items, job.result?.counts.dropped], [[], 1]);
+  assert.deepEqual([job.items?.map((i) => [i.kind, i.text]), job.result?.counts.dropped], [[["todo", "Order lumber on Friday"]], 2]);
 });
 
 test("match levels go from same to near to like", () => {

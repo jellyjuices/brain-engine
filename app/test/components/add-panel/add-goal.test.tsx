@@ -58,18 +58,12 @@ describe("AddPanel suggested goal", () => {
     expect(queueInbox.mock.calls[0]).toHaveLength(5);
   });
 
-  it("keeps the picked goal in the draft", async () => {
+  it("shows the picked goal again when the draft comes back", async () => {
     const { user } = await openAddBox("To-do", TEXT);
     await user.click(await screen.findByRole("button", offered));
     await waitFor(async () =>
       expect(await readDraft("add-todo")).toMatchObject({ goal: "goals/run.md" }),
     );
-  });
-
-  it("shows the picked goal again when the draft comes back", async () => {
-    const { user } = await openAddBox("To-do", TEXT);
-    await user.click(await screen.findByRole("button", offered));
-    await waitFor(async () => expect(await readDraft("add-todo")).toHaveProperty("goal"));
     cleanup();
     render(<AddPanel />);
     await user.click(screen.getByRole("button", { name: "Add" }));

@@ -1,0 +1,14 @@
+.illustration {
+  display: block;
+  width: 13rem;
+  max-width: 100%;
+  height: auto;
+  stroke: var(--drawing-line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ground {
+  fill: var(--drawing-ground);
+  stroke: none;
+}

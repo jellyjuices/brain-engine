@@ -11,11 +11,13 @@ export interface TodosListProps {
   items: ViewTodo[];
   now: string;
   empty: string;
+  openRef?: string;
+  onOpen?: (todo: ViewTodo) => void;
 }
 
 const SUBJECT_GROUPS: readonly TodoView[] = ["no-date", "all"];
 
-export function TodosList({ view, items, now, empty }: TodosListProps) {
+export function TodosList({ view, items, now, empty, openRef, onOpen }: TodosListProps) {
   if (!items.length) return <EmptyState title={empty} />;
   const showSubject = !SUBJECT_GROUPS.includes(view);
   return groupView(view, items, now).map((g) => (
@@ -23,7 +25,14 @@ export function TodosList({ view, items, now, empty }: TodosListProps) {
       <SectionHeader title={g.title} count={g.items.length} tone={g.late ? "late" : "default"} />
       <List variant="plain">
         {g.items.map((todo) => (
-          <TodoListRow key={todo.ref} todo={todo} now={now} showSubject={showSubject} />
+          <TodoListRow
+            key={todo.ref}
+            todo={todo}
+            now={now}
+            showSubject={showSubject}
+            current={todo.ref === openRef}
+            onOpen={onOpen}
+          />
         ))}
       </List>
     </section>

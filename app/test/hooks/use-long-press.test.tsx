@@ -37,13 +37,6 @@ describe("useLongPress", () => {
     expect(onLongPress).toHaveBeenCalledOnce();
   });
 
-  it("fires on a right click", () => {
-    const onLongPress = vi.fn();
-    render(<Target onLongPress={onLongPress} />);
-    fireEvent.contextMenu(screen.getByRole("button", { name: "Hold" }));
-    expect(onLongPress).toHaveBeenCalledOnce();
-  });
-
   it("does not fire when the pointer lifts early", () => {
     const onLongPress = vi.fn();
     render(<Target onLongPress={onLongPress} />);

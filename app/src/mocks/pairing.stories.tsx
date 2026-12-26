@@ -1,23 +1,25 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { PAIR_SCENES, PAIR_WORDS } from "./pairing-data.ts";
+import { mockHomeServer } from "./brain-tab-states-data.ts";
 import { PairingFlow } from "./pairing-flow.tsx";
 import { PairingFrame } from "./pairing-frame.tsx";
+import { LINK_SCENES, LINK_WORDS } from "./pairing-words.ts";
 
 const meta = {
-  title: "Mocks/Pairing",
+  title: "Approved/Devices",
   parameters: { layout: "fullscreen" },
   globals: { viewport: { value: "phone", isRotated: false } },
+  beforeEach: mockHomeServer,
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const D1PairThisDevice: Story = {
+export const D1OnTheNewDevice: Story = {
   render: () => (
     <PairingFrame
-      label={PAIR_WORDS.label}
-      note={PAIR_WORDS.tryIt}
-      scenes={PAIR_SCENES}
-      start="fresh"
+      label={LINK_WORDS.label}
+      note={LINK_WORDS.tryIt}
+      scenes={LINK_SCENES}
+      start="start"
     >
       {(scene) => <PairingFlow scene={scene} />}
     </PairingFrame>

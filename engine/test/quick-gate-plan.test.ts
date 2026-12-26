@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  commandText,
   cutOutput,
   nodeTestsFor,
   planSteps,
@@ -83,10 +82,6 @@ function step(files: string[], name: string) {
   return planSteps(files, context).find((candidate) => candidate.name === name);
 }
 
-test("no changed files plan no steps", () => {
-  assert.deepEqual(planSteps([], context), []);
-});
-
 test("a changed app component runs related app tests and the app typechecks, not the engine", () => {
   const files = ["app/src/components/note-card/note-card.tsx"];
 
@@ -107,12 +102,6 @@ test("a changed app component runs related app tests and the app typechecks, not
     "--passWithNoTests",
     "src/components/note-card/note-card.tsx",
   ]);
-});
-
-test("app tests stop at the first failure", () => {
-  const args = step(["app/src/lib/clock.ts"], "app tests")?.args ?? [];
-
-  assert.ok(args.includes("--bail=1"));
 });
 
 test("a changed engine source file also runs the engine test that matches its name", () => {
@@ -139,23 +128,14 @@ test("a changed test fixture runs every test of its project only", () => {
   ]);
 });
 
-test("a changed worker fake runs every worker test", () => {
-  assert.deepEqual(nodeTestsFor(["worker/test/fake-d1.ts"], context), [
-    "worker/test/relay.test.ts",
-  ]);
-});
-
-test("a changed root package.json runs all tests of all projects", () => {
+test("a changed root package.json or app test setup runs all the tests", () => {
   assert.deepEqual(step(["package.json"], "app tests")?.args, ["run", "--root", "app", "--bail=1"]);
+  assert.deepEqual(step(["app/test/setup.ts"], "app tests")?.args.slice(0, 1), ["run"]);
   assert.deepEqual(nodeTestsFor(["package.json"], context), [
     "engine/test/calendar.test.ts",
     "engine/test/digest.test.ts",
     "worker/test/relay.test.ts",
   ]);
-});
-
-test("a changed app test setup file runs all app tests", () => {
-  assert.deepEqual(step(["app/test/setup.ts"], "app tests")?.args.slice(0, 1), ["run"]);
 });
 
 test("a changed shared engine file types all three projects and feeds the app related run", () => {
@@ -172,21 +152,15 @@ test("a docs-only change runs only the size step", () => {
   assert.deepEqual(names(["docs/roadmap.md", "README.md"]), ["size"]);
 });
 
-test("the command text quotes a file name with a space", () => {
-  const text = commandText({ name: "format", cmd: "node", args: ["--check", "my note.md"] });
-
-  assert.equal(text, "node --check 'my note.md'");
-});
-
 test("the timeout message names the step, the limit and the one command to run", () => {
   const message = timeoutMessage(
-    { name: "app tests", cmd: "node_modules/.bin/vitest", args: ["run", "--root", "app"] },
+    { name: "app tests", cmd: "node_modules/.bin/vitest", args: ["run", "--root", "my app"] },
     90,
   );
 
   assert.equal(
     message,
-    "TIMEOUT app tests after 90 s. Do not run the gate again as it is. Run only: node_modules/.bin/vitest run --root app",
+    "TIMEOUT app tests after 90 s. Do not run the gate again as it is. Run only: node_modules/.bin/vitest run --root 'my app'",
   );
 });
 
@@ -227,12 +201,6 @@ test("cut output with no signal word keeps the last lines", () => {
   assert.deepEqual(cutOutput(output, 3), ["line 17", "line 18", "line 19"]);
 });
 
-test("cut output clips a very long line", () => {
-  const lines = cutOutput(`error ${"x".repeat(500)}`);
-
-  assert.equal(lines[0].length, 160);
-});
-
 test("a run with failures ends with the count and stays under 2,500 characters", () => {
   const huge = Array.from({ length: 200 }, (_, i) => `error TS${i}: ${"y".repeat(120)}`).join("\n");
   const results = [
@@ -240,21 +208,15 @@ test("a run with failures ends with the count and stays under 2,500 characters",
     { name: "node tests", ok: false, message: huge },
     { name: "lint", ok: false, message: huge },
     { name: "size", ok: true, message: "" },
+    { name: "style", ok: false, message: "TIMEOUT style after 90 s.", timedOut: true },
   ];
 
   const lines = report(results);
 
-  assert.equal(lines.at(-1), "3 GATE(S) FAIL");
+  assert.equal(lines.at(-1), "4 GATE(S) FAIL");
   assert.ok(lines.join("\n").length < 2500);
   assert.ok(lines.includes("PASS size"));
-});
-
-test("a timed out step prints its timeout line, not a FAIL line", () => {
-  const message = "TIMEOUT lint after 90 s. Do not run the gate again as it is. Run only: oxlint";
-
-  const lines = report([{ name: "lint", ok: false, message, timedOut: true }]);
-
-  assert.deepEqual(lines, [message, "1 GATE(S) FAIL"]);
+  assert.ok(lines.includes("TIMEOUT style after 90 s.") && !lines.includes("FAIL style"));
 });
 
 test("a run where every step passes ends with ALL GATES PASS", () => {

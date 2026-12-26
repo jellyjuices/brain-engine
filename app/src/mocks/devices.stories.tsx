@@ -1,12 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { DEVICES_SCENES, DEVICES_WORDS } from "./devices-data.ts";
+import { mockHomeServer } from "./brain-tab-states-data.ts";
+import { DEVICES_SCENES } from "./devices-data.ts";
 import { DevicesSettings } from "./devices-settings.tsx";
+import { DEVICES_WORDS } from "./devices-words.ts";
 import { PairingFrame } from "./pairing-frame.tsx";
 
 const meta = {
-  title: "Mocks/Devices",
+  title: "Approved/Devices",
   parameters: { layout: "fullscreen" },
   globals: { viewport: { value: "phone", isRotated: false } },
+  beforeEach: mockHomeServer,
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;

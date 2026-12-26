@@ -12,3 +12,11 @@
   background: linear-gradient(90deg, var(--progress-fill-start), var(--progress-fill-end));
   transition: width var(--motion-slow) var(--motion-easing);
 }
+
+.countdown :global(.goose-Progress-indicator) {
+  transition: width 1s linear;
+}
+
+.alert :global(.goose-Progress-indicator) {
+  background: var(--status-alert);
+}

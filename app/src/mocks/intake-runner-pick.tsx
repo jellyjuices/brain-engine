@@ -1,146 +1,108 @@
-import { useEffect, useState } from "react";
-import { CheckIcon } from "@phosphor-icons/react";
-import { Banner } from "@/components/banner/banner.tsx";
-import { Button } from "@/components/button/button.tsx";
+import { ChatCircleDotsIcon, CheckIcon, HouseLineIcon } from "@phosphor-icons/react";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
-import { confirmSheet } from "@/components/sheet/confirm-sheet.tsx";
-import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
 import { copy } from "@/content/index.ts";
-import {
-  CLAUDE,
-  MODELS,
-  RUNNER_WORDS,
-  type Runner,
-  type RunnerScene,
-} from "./intake-runner-data.ts";
-
-const LOOK_MS = 1200;
-
-function RunnerRow({
-  runner,
-  picked,
-  onPick,
-}: {
-  runner: Runner;
-  picked: Runner | null;
-  onPick: (runner: Runner) => void;
-}) {
-  const on = picked?.id === runner.id;
-  return (
-    <ListRow
-      title={runner.name}
-      sub={runner.from}
-      end={on && <CheckIcon aria-label={copy.sort.picked(runner.name)} />}
-      onClick={() => onPick(runner)}
-    />
-  );
-}
-
-function NoModel({ onLook }: { onLook: () => void }) {
-  return (
-    <List label={RUNNER_WORDS.models}>
-      <ListRow
-        title={RUNNER_WORDS.none}
-        sub={RUNNER_WORDS.noneHint}
-        end={
-          <Button type="button" variant="outlined" size="sm" onClick={onLook}>
-            {RUNNER_WORDS.lookAgain}
-          </Button>
-        }
-      />
-      <ListRow
-        title={RUNNER_WORDS.example}
-        chevron
-        onClick={() =>
-          void confirmSheet(RUNNER_WORDS.exampleTitle, RUNNER_WORDS.exampleBody, [
-            { id: "close", label: copy.common.close },
-          ])
-        }
-      />
-    </List>
-  );
-}
+import { GoOnlineProblem } from "./go-online-problem.tsx";
+import { MODELS, RUNNER_WORDS as WORDS } from "./intake-runner-data.ts";
+import type { ModelSearch } from "./intake-runner-search.ts";
+import { OnboardingStep, type OnboardingStepProps } from "./onboarding-step.tsx";
 
 export interface IntakeRunnerPickProps {
-  scene: RunnerScene;
-  current: Runner | null;
-  onClose?: () => void;
-  onUse: (runner: Runner) => void;
+  search: ModelSearch;
+  ways: Pick<OnboardingStepProps, "onClose" | "onSkip">;
+  onApps: () => void;
+  onSetUp: () => void;
 }
 
-export function IntakeRunnerPick({ scene, current, onClose, onUse }: IntakeRunnerPickProps) {
-  const [looking, setLooking] = useState(true);
-  const [picked, setPicked] = useState(current);
-  const [checking, setChecking] = useState(false);
-  const [stopped, setStopped] = useState<Runner | null>(null);
-
-  useEffect(() => {
-    if (!looking) return;
-    const timer = setTimeout(() => setLooking(false), LOOK_MS);
-    return () => clearTimeout(timer);
-  }, [looking]);
-
-  useEffect(() => {
-    if (!checking || !picked) return;
-    const timer = setTimeout(() => {
-      setChecking(false);
-      if (scene === "stopped") setStopped(picked);
-      else onUse(picked);
-    }, LOOK_MS);
-    return () => clearTimeout(timer);
-  }, [checking, picked, scene, onUse]);
-
-  function pick(runner: Runner) {
-    setPicked(runner);
-    setChecking(false);
-    setStopped(null);
-  }
-
-  function onNext() {
-    if (!picked) return;
-    setStopped(null);
-    if (picked.id === CLAUDE.id) onUse(picked);
-    else setChecking(true);
-  }
-
+function FoundStep({ search, ways, onApps }: IntakeRunnerPickProps) {
+  const { model, status, pick, check } = search;
   return (
-    <WizardStep
-      title={RUNNER_WORDS.title}
-      step={0}
-      count={1}
-      stepLabel=""
-      question={RUNNER_WORDS.question}
-      hint={RUNNER_WORDS.hint}
-      backLabel={copy.common.back}
-      onClose={onClose}
-      nextLabel={picked ? RUNNER_WORDS.confirm(picked.name) : RUNNER_WORDS.pick}
-      nextDisabled={!picked}
-      nextBusy={checking}
-      onNext={onNext}
+    <OnboardingStep
+      {...ways}
+      question={WORDS.question}
+      nextLabel={WORDS.confirm(model.name)}
+      nextBusy={status === "checking"}
+      nextBusyLabel={WORDS.checking(model.name)}
+      onNext={check}
     >
-      <SectionHeader title={RUNNER_WORDS.models} as="h3" />
-      <div aria-live="polite">
-        {looking && (
-          <List>
-            <ListRow title={RUNNER_WORDS.looking} busy />
-          </List>
-        )}
-        {!looking && scene === "none" && <NoModel onLook={() => setLooking(true)} />}
-        {!looking && scene !== "none" && (
-          <List label={RUNNER_WORDS.models}>
-            {MODELS.map((model) => (
-              <RunnerRow key={model.id} runner={model} picked={picked} onPick={pick} />
-            ))}
-          </List>
-        )}
-      </div>
-      <SectionHeader title={RUNNER_WORDS.apps} as="h3" />
-      <List label={RUNNER_WORDS.apps}>
-        <RunnerRow runner={CLAUDE} picked={picked} onPick={pick} />
+      <SectionHeader size="sm" title={WORDS.private} as="h3" />
+      <List label={WORDS.private}>
+        {MODELS.map((other) => (
+          <ListRow
+            key={other.name}
+            title={other.name}
+            sub={other.from}
+            end={
+              other.name === model.name && <CheckIcon aria-label={copy.sort.picked(other.name)} />
+            }
+            onClick={() => pick(other)}
+          />
+        ))}
       </List>
-      {stopped && <Banner tone="alert" message={RUNNER_WORDS.stopped(stopped)} />}
-    </WizardStep>
+      <SectionHeader size="sm" title={WORDS.online} as="h3" />
+      <List label={WORDS.online}>
+        <ListRow title={WORDS.useApp} sub={WORDS.useAppHint} chevron onClick={onApps} />
+      </List>
+    </OnboardingStep>
   );
+}
+
+function NoneStep({ ways, onApps, onSetUp }: IntakeRunnerPickProps) {
+  return (
+    <OnboardingStep {...ways} question={WORDS.none} hint={WORDS.noneHint}>
+      <List label={WORDS.ways}>
+        <ListRow
+          icon={ChatCircleDotsIcon}
+          title={WORDS.useApp}
+          sub={WORDS.appHint}
+          chevron
+          onClick={onApps}
+        />
+        <ListRow
+          icon={HouseLineIcon}
+          title={WORDS.local}
+          sub={WORDS.localHint}
+          chevron
+          onClick={onSetUp}
+        />
+      </List>
+    </OnboardingStep>
+  );
+}
+
+function StoppedStep({ search, ways, onApps }: IntakeRunnerPickProps) {
+  const { model, pick, check } = search;
+  return (
+    <OnboardingStep {...ways} question={WORDS.stopped} nextLabel={WORDS.checkAgain} onNext={check}>
+      <GoOnlineProblem
+        what={WORDS.stoppedWhat(model)}
+        safe={WORDS.stoppedSafe}
+        next={WORDS.stoppedNext(model)}
+      />
+      <List label={WORDS.ways}>
+        <ListRow title={WORDS.otherModel} chevron onClick={() => pick(MODELS[1]!)} />
+        <ListRow title={WORDS.useApp} chevron onClick={onApps} />
+      </List>
+    </OnboardingStep>
+  );
+}
+
+export function IntakeRunnerPick(props: IntakeRunnerPickProps) {
+  switch (props.search.status) {
+    case "looking":
+      return (
+        <OnboardingStep {...props.ways} question={WORDS.looking}>
+          <List>
+            <ListRow title={WORDS.models} busy />
+          </List>
+        </OnboardingStep>
+      );
+    case "none":
+      return <NoneStep {...props} />;
+    case "stopped":
+      return <StoppedStep {...props} />;
+    default:
+      return <FoundStep {...props} />;
+  }
 }

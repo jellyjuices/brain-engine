@@ -4,7 +4,7 @@ import styles from "./list.module.css";
 
 export interface ListProps {
   children: ReactNode;
-  variant?: "outlined" | "ghost" | "menu" | "plain";
+  variant?: "outlined" | "ghost" | "menu" | "plain" | "tiles" | "gallery";
   label?: string;
 }
 

@@ -38,7 +38,7 @@ test("find embeds the query when the embedder is there, and keeps the answer sma
   assert.ok(bytes < 4096, `got ${bytes} bytes`);
 }));
 
-test("find answers on words and strings with no embedder; filters drop the card; search is gone", () => withT9(false, async (a) => {
+test("find answers on words and strings with no embedder; filters drop the card", () => withT9(false, async (a) => {
   const typo = await a.call("GET", "/api/find?q=dentst");
   assert.equal(typo.data.meaning, "off");
   assert.equal(typo.data.hits[0].path, "topics/health-log.md");
@@ -48,7 +48,6 @@ test("find answers on words and strings with no embedder; filters drop the card;
   const filtered = await a.call("GET", "/api/find?q=Mira&type=Journal");
   assert.equal(filtered.data.card, undefined);
   assert.deepEqual(filtered.data.hits.filter((h: { type: string }) => h.type !== "Journal"), []);
-  assert.equal((await a.call("GET", "/api/search?q=Mira")).status, 404);
 }));
 
 test("the changes feed has an empty vector list before any embedding", () => withT9(false, async (a) => {
@@ -69,19 +68,13 @@ function clockAt(t: TestContext, ms: number) {
   t.after(() => mock.timers.reset());
 }
 
-test("the changes feed carries id, hash and int8 vector for every embedded entry, with the model", (t) => {
+test("the changes feed carries id, hash and int8 vector for every embedded entry, and none before since", (t) => {
   clockAt(t, FIRST_EMBED);
   return withT9(true, async (a) => {
     const all = await a.call("GET", "/api/notes");
     assert.equal(all.data.model, fakeEmbedder.model);
     assert.ok(all.data.vectors.length > 10, `only ${all.data.vectors.length} vectors`);
     assert.deepEqual(all.data.vectors.filter((v: Vector) => !HEX.test(v.id) || !HEX.test(v.hash) || Buffer.from(v.vec, "base64").length !== 4), []);
-  });
-});
-
-test("the changes feed has no vectors when since is after the last embedding", (t) => {
-  clockAt(t, FIRST_EMBED);
-  return withT9(true, async (a) => {
     assert.deepEqual((await a.call("GET", since(FIRST_EMBED + 60_000))).data.vectors, []);
   });
 });

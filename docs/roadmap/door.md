@@ -13,9 +13,11 @@
 
 **Settled (2026-12-06):** one tunnel for the app and the door. The Worker relay keeps `SERVER_TOKEN` for now. Access Managed OAuth is the sign-in for MCP apps, with the service token as the fallback, because some apps still fail the OAuth step.
 
-| #   | Step                                                                                         | Size   | Needs      |
-| --- | -------------------------------------------------------------------------------------------- | ------ | ---------- |
-| M4  | The owner runs the script and connects one AI app. Check OAuth sign-in and the service token | Small  | owner go K |
-| M5  | "Add <name> to your AI app" in "Use it on your phone". In W11                                | Medium | M4, W11    |
+| #   | Step                                                                                                                    | Size  | Needs              |
+| --- | ----------------------------------------------------------------------------------------------------------------------- | ----- | ------------------ |
+| M4  | The owner runs the script and connects one AI app. Check OAuth sign-in and the service token                            | Small | owner go K         |
+| M5  | **Another AI app** (G1, H1). The page with the address and the token, at the end of "Link a device" and in Linked agent | Small | M4, W6, W11f, W12c |
 
-Links: setup is `ops/setup.sh`, the tunnel check is R1 in [R](remote.md), "Use it on your phone" is W11 in [W](no-domain.md).
+M5 builds from the mocks G1 and H1: "Approved/Onboarding" in Storybook, `app/src/mocks/onboarding.stories.tsx`. Spec: "Another AI app" in [onboarding-spec.md](../design/onboarding-spec.md).
+
+Links: setup is `ops/setup.sh`, the tunnel check is R1 in [R](remote.md), "Link a device" is W11a to W11f in [W](no-domain.md).

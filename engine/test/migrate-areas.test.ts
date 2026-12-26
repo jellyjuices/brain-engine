@@ -39,9 +39,11 @@ test("T6: the dry run lists changes and writes nothing", () => {
   assert.equal(existsSync(join(root, "inbox/2026-11-01-sam.md")), true);
   const kinds = [...new Set(r.changes.map((c) => c.kind))].sort();
   assert.deepEqual(kinds, ["area", "capture", "general", "heading", "token"]);
+  assert.deepEqual(r.lists.needsAreas, ["goals/run.md"]);
+  assert.deepEqual(r.lists.undated.sort(), [".archive/old.md:9", "projects/garden.md:11"]);
 });
 
-test("T6: --write applies the 4 changes and keeps unknown tokens", () => {
+test("T6: --write applies the 4 changes and keeps unknown tokens, and a second run changes nothing", () => {
   const root = brain();
   const r = migrateAreasGeneral(root, { write: true });
   assert.equal(r.wrote, true);
@@ -61,22 +63,9 @@ test("T6: --write applies the 4 changes and keeps unknown tokens", () => {
   assert.match(general, /^- \[ \] Ask Sam Rivers about the bikes · with \[Sam Rivers\]\(\.\.\/people\/sam-rivers\.md\)$/m);
   assert.equal(existsSync(join(root, "inbox/2026-11-01-sam.md")), false);
   assert.equal(existsSync(join(root, "inbox/2026-11-02-tagged.md")), true);
-});
-
-test("T6: the owner lists name a goal with no areas and undated to-dos", () => {
-  const root = brain();
-  const { lists } = migrateAreasGeneral(root);
-  assert.deepEqual(lists.needsAreas, ["goals/run.md"]);
-  assert.deepEqual(lists.undated.sort(), [".archive/old.md:9", "projects/garden.md:11"]);
-});
-
-test("T6: a second --write run changes nothing", () => {
-  const root = brain();
-  migrateAreasGeneral(root, { write: true });
   git(root, "add", "-A");
   git(root, "-c", "user.email=t@example.com", "-c", "user.name=T", "commit", "-qm", "migrated");
-  const again = migrateAreasGeneral(root, { write: true });
-  assert.deepEqual(again.changes, []);
+  assert.deepEqual(migrateAreasGeneral(root, { write: true }).changes, []);
   assert.equal(spawnSync("git", ["-C", root, "status", "--porcelain"], { encoding: "utf8" }).stdout, "");
 });
 

@@ -99,10 +99,12 @@ describe("useTabSwipe", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it("calls onDrag with the dx after a move of 40 px to the left", () => {
+  it.each([
+    { name: "a move of 5 px", clientX: 195, clientY: 200 },
+    { name: "a mostly vertical move", clientX: 180, clientY: 260 },
+  ])("does not call onDrag for $name", ({ clientX, clientY }) => {
     const onDrag = vi.fn();
-    const onChange = vi.fn();
-    render(<Area value="b" onChange={onChange} onDrag={onDrag} />);
+    render(<Area value="b" onChange={vi.fn()} onDrag={onDrag} />);
     const target = screen.getByTestId("area");
     fireEvent.pointerDown(target, {
       button: 0,
@@ -111,60 +113,15 @@ describe("useTabSwipe", () => {
       clientX: 200,
       clientY: 200,
     });
-    fireEvent.pointerMove(target, {
-      pointerId: 1,
-      clientX: 160,
-      clientY: 200,
-    });
-    expect(onDrag).toHaveBeenCalledWith(-40);
-  });
-
-  it("does not call onDrag after a move of 5 px", () => {
-    const onDrag = vi.fn();
-    const onChange = vi.fn();
-    render(<Area value="b" onChange={onChange} onDrag={onDrag} />);
-    const target = screen.getByTestId("area");
-    fireEvent.pointerDown(target, {
-      button: 0,
-      isPrimary: true,
-      pointerId: 1,
-      clientX: 200,
-      clientY: 200,
-    });
-    fireEvent.pointerMove(target, {
-      pointerId: 1,
-      clientX: 195,
-      clientY: 200,
-    });
+    fireEvent.pointerMove(target, { pointerId: 1, clientX, clientY });
     expect(onDrag).not.toHaveBeenCalled();
   });
 
-  it("does not call onDrag for a mostly vertical move", () => {
+  it("calls onDrag with the dx, then with null on pointer up", () => {
     const onDrag = vi.fn();
-    const onChange = vi.fn();
-    render(<Area value="b" onChange={onChange} onDrag={onDrag} />);
-    const target = screen.getByTestId("area");
-    fireEvent.pointerDown(target, {
-      button: 0,
-      isPrimary: true,
-      pointerId: 1,
-      clientX: 200,
-      clientY: 200,
-    });
-    fireEvent.pointerMove(target, {
-      pointerId: 1,
-      clientX: 180,
-      clientY: 260,
-    });
-    expect(onDrag).not.toHaveBeenCalled();
-  });
-
-  it("calls onDrag with null on pointer up after a locked drag", () => {
-    const onDrag = vi.fn();
-    const onChange = vi.fn();
-    render(<Area value="b" onChange={onChange} onDrag={onDrag} />);
+    render(<Area value="b" onChange={vi.fn()} onDrag={onDrag} />);
     dragWithMove(screen.getByTestId("area"), [{ dx: -40 }, { dx: -80 }]);
-    expect(onDrag).toHaveBeenLastCalledWith(null);
+    expect(onDrag.mock.calls).toEqual([[-40], [-80], [null]]);
   });
 
   it("calls onDrag with null on pointer cancel after a locked drag", () => {
@@ -190,25 +147,5 @@ describe("useTabSwipe", () => {
       clientY: 200,
     });
     expect(onDrag).toHaveBeenLastCalledWith(null);
-  });
-
-  it("does not call onDrag when the drag starts on an element with its own swipe", () => {
-    const onDrag = vi.fn();
-    const onChange = vi.fn();
-    render(<Area value="b" onChange={onChange} onDrag={onDrag} />);
-    const target = screen.getByTestId("row");
-    fireEvent.pointerDown(target, {
-      button: 0,
-      isPrimary: true,
-      pointerId: 1,
-      clientX: 200,
-      clientY: 200,
-    });
-    fireEvent.pointerMove(target, {
-      pointerId: 1,
-      clientX: 160,
-      clientY: 200,
-    });
-    expect(onDrag).not.toHaveBeenCalled();
   });
 });

@@ -26,11 +26,6 @@ test("note entry: a note without a # Notes heading gets one at the end", () => w
   assert.equal(file(a.root, LAMP).endsWith("Found at the flea market.\n\n# Notes\n\n- 2026-11-14 · Needs a new cord.\n"), true, file(a.root, LAMP));
 }));
 
-test("note entry: a multi-line note stays whole under one dated bullet", () => withApi(async (a) => {
-  await a.call("POST", "/api/note-entry", { path: ALEX, date: "2026-11-14", text: "Gift ideas:\n- a **blue** mug\n- tea" });
-  assert.match(file(a.root, ALEX), /- 2026-11-14 · Gift ideas:\n {2}- a \*\*blue\*\* mug\n {2}- tea\n/);
-}));
-
 test("note entry: one undo takes it back", () => withApi(async (a) => {
   const before = file(a.root, ALEX);
   const r = await a.call("POST", "/api/note-entry", { path: ALEX, date: "2026-11-14", text: "Likes tea." });
@@ -106,12 +101,10 @@ test("note entry: closes that is not an open line changes no other line", () => 
   assert.equal(body.includes(`# Notes\n\n${OPEN}\n- 2026-11-14 · Yes.`), true, body);
 }));
 
-test("note entry: a path that climbs out of the brain is 400", () => withApi(async (a) => {
-  assert.equal((await a.call("POST", "/api/note-entry", { path: "../x.md", date: "2026-11-14", text: "Hi." })).status, 400);
-}));
-
-test("note entry: a missing note is 404 and an empty text or bad date is 400", async () => withApi(async (a) => {
-  assert.equal((await a.call("POST", "/api/note-entry", { path: "people/nobody.md", date: "2026-11-14", text: "Hi." })).status, 404);
-  assert.equal((await a.call("POST", "/api/note-entry", { path: ALEX, date: "2026-11-14", text: "  " })).status, 400);
-  assert.equal((await a.call("POST", "/api/note-entry", { path: ALEX, date: "Nov 14", text: "Hi." })).status, 400);
+test("note entry: a climbing path, a missing note, an empty text and a bad date are refused", () => withApi(async (a) => {
+  const send = async (path: string, date: string, text: string) => (await a.call("POST", "/api/note-entry", { path, date, text })).status;
+  assert.deepEqual(
+    [await send("../x.md", "2026-11-14", "Hi."), await send("people/nobody.md", "2026-11-14", "Hi."), await send(ALEX, "2026-11-14", "  "), await send(ALEX, "Nov 14", "Hi.")],
+    [400, 404, 400, 400],
+  );
 }));

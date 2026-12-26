@@ -53,28 +53,10 @@ async function typeTodo(text: string) {
 }
 
 describe("AddPanel suggested home", () => {
-  it("offers a subject the to-do names", async () => {
-    await typeTodo("pay the depot fee fri");
-    expect(await screen.findByRole("button", { name: "Sort to Depot" })).toBeInTheDocument();
-  });
-
-  it("shows the suggested homes in their own row right above three lines of to-do text", async () => {
-    await typeTodo("pay the depot fee fri\nbring the gate code\nask about parking");
-    const homes = await screen.findByRole("group", { name: "Where it goes" });
-    const row = screen.getByRole("group", { name: "Details" });
-    const box = screen.getByRole("textbox", { name: "To-do" });
-    expect([row.contains(homes), row.nextElementSibling]).toEqual([true, box]);
-  });
-
-  it("a tap on a suggested home keeps the focus in the to-do text", async () => {
+  it("offers a named subject, keeps the focus on the text, and sends the pick to Inbox", async () => {
     const user = await typeTodo("pay the depot fee fri");
     await user.click(await screen.findByRole("button", { name: "Sort to Depot" }));
     expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "To-do" }));
-  });
-
-  it("sends the picked home with the to-do and the toast says it waits in Inbox", async () => {
-    const user = await typeTodo("pay the depot fee fri");
-    await user.click(await screen.findByRole("button", { name: "Sort to Depot" }));
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect([queueInbox.mock.calls[0], sent[0]?.done]).toMatchObject([
       ["pay the depot fee fri", "places/depot.md", [], undefined, undefined],

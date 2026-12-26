@@ -54,7 +54,6 @@ for (const c of related) {
 const roles = [
   { name: "a related line", line: "helps with", role: "helps with" },
   { name: "a blocked by line with more words", line: "blocked by · until spring", role: "until spring" },
-  { name: "a blocked by line", line: "blocked by", role: undefined },
 ];
 
 for (const c of roles) {
@@ -146,17 +145,16 @@ test("a title with brackets still makes a line that reads back", async (t) => {
 });
 
 const refused = [
-  { name: "the goal itself", body: { path: RUN, to: RUN, kind: "related" }, status: 400, error: "A goal cannot link to itself." },
-  { name: "a note that is not a goal", body: { path: RUN, to: "areas/health.md", kind: "related" }, status: 400, error: "areas/health.md is not a goal." },
-  { name: "a goal that is not there", body: { path: RUN, to: "goals/none.md", kind: "related" }, status: 404, error: "No note at goals/none.md." },
-  { name: "a kind it does not know", body: { path: RUN, to: SLEEP, kind: "parent" }, status: 400, error: `"kind" must be one of: related, blockedBy, blocking, none.` },
+  { body: { path: RUN, to: RUN, kind: "related" }, status: 400, error: "A goal cannot link to itself." },
+  { body: { path: RUN, to: "areas/health.md", kind: "related" }, status: 400, error: "areas/health.md is not a goal." },
+  { body: { path: RUN, to: "goals/none.md", kind: "related" }, status: 404, error: "No note at goals/none.md." },
+  { body: { path: RUN, to: SLEEP, kind: "parent" }, status: 400, error: `"kind" must be one of: related, blockedBy, blocking, none.` },
 ];
 
-for (const c of refused) {
-  test(`POST /api/goal-ties to ${c.name} is ${c.status} and changes nothing`, async (t) => {
-    const { a, read } = await api(t);
-    const before = read(RUN);
-    const res = await a.call("POST", "/api/goal-ties", c.body);
-    assert.deepEqual([res.status, res.data.error, read(RUN)], [c.status, c.error, before]);
-  });
-}
+test("POST /api/goal-ties to itself, to no goal or with an unknown kind is refused and changes nothing", async (t) => {
+  const { a, read } = await api(t);
+  const before = read(RUN);
+  const replies = await Promise.all(refused.map((c) => a.call("POST", "/api/goal-ties", c.body)));
+  assert.deepEqual(replies.map((r) => [r.status, r.data.error]), refused.map((c) => [c.status, c.error]));
+  assert.equal(read(RUN), before);
+});

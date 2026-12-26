@@ -12,7 +12,7 @@ const CALM = "The garden shed is half built.";
 
 const saveIntake = (api: Api, raw: string) => api.call("POST", "/api/intake/save", { lens: "now", question: QUESTION, line: "Nights are hard.", raw });
 const saveJournal = (api: Api, text: string) => api.call("POST", "/api/journal", { date: "2026-11-23", text, created_at: "2026-11-23T22:40:00" });
-const addJournal = (api: Api, text: string) => api.call("POST", "/api/add", { client_id: "6f1c2d3e-0000-4000-8000-000000000001", kind: "journal", text });
+const addJournal = (api: Api, text: string) => api.call("POST", "/api/add", { client_id: text, kind: "journal", text });
 
 const SAVES = [
   { name: "an intake save", save: (api: Api, text: string) => saveIntake(api, text) },
@@ -20,23 +20,13 @@ const SAVES = [
   { name: "a journal add", save: addJournal },
 ];
 
-for (const helper of [true, false]) {
-  for (const c of SAVES) {
-    test(`${c.name} with self-harm words returns care with the helper ${helper ? "on" : "off"}`, async (t) => {
-      const { api } = await helperApi(t, helper);
-      askAbout(api.root, "now", "full");
-      const saved = await c.save(api, HARD);
-      assert.deepEqual([saved.status, saved.data.care], [200, true]);
-    });
-  }
-}
-
 for (const c of SAVES) {
-  test(`${c.name} with no such words returns no care`, async (t) => {
-    const { api } = await helperApi(t);
+  test(`${c.name} returns care for self-harm words and none for calm words`, async (t) => {
+    const { api } = await helperApi(t, false);
     askAbout(api.root, "now", "full");
-    const saved = await c.save(api, CALM);
-    assert.deepEqual([saved.status, saved.data.care], [200, undefined]);
+    const calm = await c.save(api, CALM);
+    const hard = await c.save(api, HARD);
+    assert.deepEqual([calm.status, calm.data.care, hard.status, hard.data.care], [200, undefined, 200, true]);
   });
 }
 

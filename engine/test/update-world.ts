@@ -1,5 +1,5 @@
 import type { TestContext } from "node:test";
-import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { makeBrain } from "./fixture.ts";
@@ -51,13 +51,22 @@ function setEnv(t: TestContext, values: Record<string, string>): void {
   }
 }
 
-function gitBrain(): string {
+let template: string | undefined;
+
+function gitTemplate(): string {
   const root = makeBrain();
   writeFileSync(join(root, ".gitignore"), ".brain/*\n!.brain/settings.json\n!.brain/never-subjects.txt\n");
   for (const args of [["init", "-q"], ["config", "user.name", "Sample"], ["config", "user.email", "sample@example.com"], ["add", "-A"], ["commit", "-q", "-m", "start"]]) {
     const done = real("git", args, root);
     if (!done.ok) throw new Error(done.out);
   }
+  return root;
+}
+
+function gitBrain(): string {
+  template ??= gitTemplate();
+  const root = mkdtempSync(join(tmpdir(), "brain-test-"));
+  cpSync(template, root, { recursive: true });
   return root;
 }
 

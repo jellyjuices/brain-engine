@@ -1,41 +1,63 @@
+import { useState } from "react";
+import { CheckIcon, DownloadSimpleIcon, KeyIcon } from "@phosphor-icons/react";
+import { Button } from "@/components/button/button.tsx";
 import { List } from "@/components/list/list.tsx";
-import { SectionHeader } from "@/components/section-header/section-header.tsx";
-import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
-import { copy } from "@/content/index.ts";
-import { RUNNER_WORDS } from "./intake-runner-data.ts";
+import { ListRow } from "@/components/list/list-row.tsx";
+import { ONLINE_WORDS } from "./go-online-data.ts";
+import { RUNNER_WORDS as WORDS } from "./intake-runner-data.ts";
+import { OnboardingPoints } from "./onboarding-points.tsx";
+import { OnboardingStep } from "./onboarding-step.tsx";
 import { PairingCopyRow } from "./pairing-copy-row.tsx";
 import { BRAIN } from "./pairing-data.ts";
-import styles from "./pairing-mock.module.css";
+import { useMockWait } from "./use-mock-wait.ts";
+
+const { address, token, tokenHint } = ONLINE_WORDS.door;
+
+function ClaudeFileRow() {
+  const [saved, setSaved] = useState(false);
+  return (
+    <ListRow
+      title={WORDS.claudeFile}
+      sub={WORDS.claudeFileName}
+      end={
+        <Button
+          type="button"
+          variant="outlined"
+          size="sm"
+          icon={saved ? CheckIcon : DownloadSimpleIcon}
+          onClick={() => setSaved(true)}
+        >
+          {saved ? WORDS.claudeDownloaded : WORDS.claudeDownload}
+        </Button>
+      }
+    />
+  );
+}
 
 export function IntakeRunnerClaude({
   onBack,
-  onFinish,
+  onLinked,
 }: {
   onBack: () => void;
-  onFinish: () => void;
+  onLinked: () => void;
 }) {
+  const link = useMockWait(onLinked);
   return (
-    <WizardStep
-      title={RUNNER_WORDS.title}
-      step={0}
-      count={1}
-      stepLabel=""
-      question={RUNNER_WORDS.claudeQuestion}
-      hint={RUNNER_WORDS.claudeHint}
-      backLabel={copy.common.back}
+    <OnboardingStep
+      question={WORDS.claudeQuestion}
+      hint={WORDS.claudeSteps}
       onClose={onBack}
-      nextLabel={RUNNER_WORDS.finish}
-      onNext={onFinish}
+      nextLabel={WORDS.claudeNext}
+      nextBusy={link.waiting}
+      nextBusyLabel={WORDS.claudeBusy}
+      onNext={link.start}
     >
-      <List label={RUNNER_WORDS.claudeQuestion}>
-        <PairingCopyRow title={RUNNER_WORDS.address} value={BRAIN.localDoor} />
-        <PairingCopyRow title={RUNNER_WORDS.token} value={BRAIN.token} />
+      <List label={WORDS.claudeQuestion}>
+        <ClaudeFileRow />
+        <PairingCopyRow title={address} value={BRAIN.localDoor} />
+        <PairingCopyRow title={token} value={BRAIN.token} />
       </List>
-      <p className={styles.hint}>{RUNNER_WORDS.tokenHint}</p>
-      <SectionHeader title={RUNNER_WORDS.start} as="h3" />
-      <List>
-        <PairingCopyRow title={RUNNER_WORDS.startLabel} value={RUNNER_WORDS.startLine} />
-      </List>
-    </WizardStep>
+      <OnboardingPoints size="sm" points={[{ icon: KeyIcon, title: tokenHint }]} />
+    </OnboardingStep>
   );
 }

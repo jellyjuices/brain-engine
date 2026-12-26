@@ -49,9 +49,33 @@
   height: 1.5rem;
 }
 
+.wordless {
+  position: relative;
+}
+
+.wordless :global(.goose-Button-label) {
+  visibility: hidden;
+}
+
+.wordless :global(.goose-Button-icon) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.hadIcon :global(.goose-Button-label) {
+  padding-inline-start: calc(1.5rem + var(--space-sm));
+}
+
 .primary {
   background: var(--background-accent);
   color: var(--text-on-accent);
+}
+
+.cloudflare {
+  background: rgb(243 128 32);
+  color: var(--color-neutral-900);
 }
 
 .secondary {

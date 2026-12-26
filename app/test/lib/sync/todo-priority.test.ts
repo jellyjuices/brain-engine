@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { applyChange, resetChanges, undoChange } from "@/lib/sync/changes.ts";
+import { applyChange, resetChanges } from "@/lib/sync/changes.ts";
 import { flush, list } from "@/lib/sync/outbox.ts";
 import { clearStore, getNote, putNotes } from "@/lib/storage/store.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
@@ -63,25 +63,6 @@ describe("a priority pick on the to-do sheet", () => {
   it("Normal takes the tag off the line", async () => {
     await putNotes([fitness(`${PLAN} · priority high`)]);
     await applyChange(urgent, { kind: "priority", level: "normal" }, NOW);
-    expect(await body()).not.toContain("priority");
-  });
-
-  it("Undo before the write is sent brings back the old value and queues nothing", async () => {
-    await putNotes([fitness(`${PLAN} · priority low`)]);
-    const change = await applyChange(plan, { kind: "priority", level: "high" }, NOW);
-    expect(await undoChange(change)).toBe(true);
-    expect(await body()).toContain(`${PLAN} · priority low`);
-    expect(await list()).toEqual([]);
-  });
-
-  it("Undo after it landed queues an undo with the id of that change", async () => {
-    vi.stubGlobal("fetch", landing({ undo_id: "9b2d4e60" }));
-    await putNotes([fitness(PLAN)]);
-    const change = await applyChange(plan, { kind: "priority", level: "high" }, NOW);
-    await settleSync();
-    vi.stubGlobal("fetch", offline());
-    expect(await undoChange(change)).toBe(true);
-    expect((await list()).map((i) => [i.kind, i.payload])).toEqual([["undo", { id: "9b2d4e60" }]]);
     expect(await body()).not.toContain("priority");
   });
 

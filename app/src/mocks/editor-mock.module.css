@@ -1,12 +1,28 @@
 .frame {
+  --screen-pad-x: var(--layout-gutter);
+  position: fixed;
+  inset: var(--vvt, 0) 0 auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
   max-width: var(--layout-max-width);
-  padding: var(--space-lg) var(--layout-gutter);
+  height: var(--vvh, 100dvh);
+  margin-inline: auto;
+  padding: calc(var(--space-lg) + env(safe-area-inset-top))
+    calc(var(--screen-pad-x) + env(safe-area-inset-right)) 0
+    calc(var(--screen-pad-x) + env(safe-area-inset-left));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--space-lg)
+    calc(var(--layout-tabbar) + var(--space-xl) + env(safe-area-inset-bottom));
+}
+
+.frame > * {
+  flex-shrink: 0;
 }
 
 .label {
+  margin: 0;
   font-size: var(--font-size-body-sm);
   font-weight: 600;
   color: var(--text-secondary);
@@ -14,13 +30,43 @@
 
 .screen {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
   gap: var(--space-lg);
 }
 
 .note {
+  margin: 0;
   font-size: var(--font-size-body-sm);
   color: var(--text-secondary);
+}
+
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xs);
+}
+
+.body {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  padding-block-end: var(--space-xl);
+}
+
+.body > [role="textbox"] {
+  flex: 1 0 auto;
+}
+
+.transcript {
+  padding-top: var(--space-lg);
+}
+
+.bar {
+  --drawer-max: calc(var(--vvh, 100dvh) * 0.3);
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
 }
 
 .context {
@@ -29,8 +75,42 @@
   gap: var(--space-sm);
 }
 
-.sheetBody {
+.sheetForm {
   display: flex;
+  flex: 1 0 auto;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-lg);
+}
+
+.title {
+  border-bottom: 0.0625rem solid var(--border-primary);
+}
+
+.title:focus-within {
+  border-color: var(--border-focus);
+}
+
+.text {
+  display: grid;
+  min-height: calc(var(--size-control) * 2);
+}
+
+.needsName {
+  margin: 0;
+  padding-block-start: var(--space-xs);
+  font-size: var(--font-size-body-sm);
+  color: var(--text-danger);
+}
+
+.sheetForm > .bar {
+  margin-block-start: auto;
+}
+
+[role="dialog"] > :has(> .sheetForm) {
+  scroll-padding-block-end: calc(var(--layout-tabbar) + var(--space-xl));
+}
+
+[role="dialog"]:has(.sheetForm:not([hidden])) {
+  overflow: clip;
+  padding-bottom: 0;
 }

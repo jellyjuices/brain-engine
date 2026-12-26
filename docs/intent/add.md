@@ -23,7 +23,7 @@ The owner, on a small screen between tasks, or on a large one mid-work. Often ti
 
 ## Constraints
 
-- The + sits in the middle of the tab bar on every screen. It opens over the current screen. It is never the first screen.
+- The + sits in the middle of the tab bar on the top-level pages: To-dos, Goals, Search and Brain. A subpage has no tab bar (owner, 2026-12-25). A subject or goal page has its own way to add. Add opens over the current screen. It is never the first screen.
 - - asks "What do you want to add?".
 - Quick choices: **To-do** (default), **Journal**, **Note**, **Other**. Other opens a list: Intake, the step-by-step builders and Resource.
 - A **Note** always belongs to one person or subject. The owner picks it first, in a sheet, and cannot write a note with none. The Note box says who it is for. A save writes the note into that person's or subject's own note, under its `# Notes` heading, with the date. It makes no journal entry. It never waits in Inbox, because the owner named the place. The toast says "Added to <name>" and Undo takes it back in one step.

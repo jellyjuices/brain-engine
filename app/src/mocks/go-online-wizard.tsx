@@ -1,44 +1,37 @@
 import { useCallback, useState } from "react";
 import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
 import { copy } from "@/content/index.ts";
-import { GoOnlineAddress, isAddressReady, type AddressAnswers } from "./go-online-address.tsx";
+import { GoOnlineAddress, isAddressReady } from "./go-online-address.tsx";
 import { FAIL_AT, ONLINE_WORDS, PREPARE, PUBLISH, type OnlineScene } from "./go-online-data.ts";
 import { GoOnlineDoor } from "./go-online-door.tsx";
+import { GoOnlineLinkStep } from "./go-online-link-step.tsx";
+import { FIRST_ANSWERS, type OnlinePlace } from "./go-online-place.ts";
 import { GoOnlineRunStep } from "./go-online-run-step.tsx";
 import { useMockRun } from "./go-online-run.ts";
-import { GoOnlineSignIn, useMockSignIn } from "./go-online-sign-in.tsx";
-import { BRAIN, workersHost } from "./pairing-data.ts";
-import { PairingCode } from "./pairing-code.tsx";
-
-const COUNT = 6;
+import { GoOnlineSignInStep } from "./go-online-sign-in-step.tsx";
+import { useMockSignIn, type SignInOutcome } from "./go-online-sign-in.ts";
+import { workersHost } from "./pairing-data.ts";
 
 export interface GoOnlineWizardProps {
   scene: OnlineScene;
-  onSkip: () => void;
-  onLeave: () => void;
-  onOnline: (host: string) => void;
-  onFinish: () => void;
+  nested?: boolean;
+  door?: boolean;
+  from?: OnlinePlace;
+  onBack?: () => void;
+  onLeave: (started: boolean, place: OnlinePlace) => void;
+  onFinish: (host: string, device: string | null) => void;
 }
 
-function outcomeOf(scene: OnlineScene) {
+function firstTry(scene: OnlineScene): SignInOutcome {
   if (scene === "offline") return "offline";
-  return scene === "signIn" ? "failsOnce" : "ok";
+  return scene === "signIn" ? "failed" : "ok";
 }
 
-export function GoOnlineWizard({
-  scene,
-  onSkip,
-  onLeave,
-  onOnline,
-  onFinish,
-}: GoOnlineWizardProps) {
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<AddressAnswers>({
-    account: BRAIN.account,
-    domain: null,
-    password: "",
-    again: "",
-  });
+export function GoOnlineWizard(props: GoOnlineWizardProps) {
+  const { scene, nested, door = true, from, onBack, onLeave, onFinish } = props;
+  const [step, setStep] = useState(from?.step ?? 0);
+  const [answers, setAnswers] = useState(from?.answers ?? FIRST_ANSWERS);
+  const [device, setDevice] = useState<string | null>(null);
   const prepare = useMockRun(PREPARE.length, FAIL_AT[scene]?.prepare);
   const publish = useMockRun(PUBLISH.length, FAIL_AT[scene]?.publish);
   const startPrepare = prepare.start;
@@ -46,46 +39,48 @@ export function GoOnlineWizard({
     setStep(1);
     startPrepare();
   }, [startPrepare]);
-  const signIn = useMockSignIn(outcomeOf(scene), signedIn);
+  const signIn = useMockSignIn(firstTry(scene), signedIn);
 
+  const count = door ? 6 : 5;
   const free = workersHost(answers.account);
   const host = answers.domain ?? free;
+
+  function leave() {
+    onLeave(step > 0, { step, answers });
+  }
+
   const shared = {
     title: ONLINE_WORDS.title,
     step,
-    count: COUNT,
-    stepLabel: ONLINE_WORDS.stepOf(step + 1, COUNT),
+    count,
+    stepLabel: ONLINE_WORDS.stepOf(step + 1, count),
     backLabel: copy.common.back,
-    onClose: onLeave,
+    nested,
+    onClose: step === 0 && onBack ? onBack : leave,
+    onLeave: leave,
   };
 
   function next() {
     setStep(step + 1);
   }
 
+  const linked = useCallback(
+    (name: string | null) => {
+      if (!door) return onFinish(host, name);
+      setDevice(name);
+      setStep(5);
+    },
+    [door, host, onFinish],
+  );
+
   switch (step) {
     case 0:
-      return (
-        <WizardStep
-          {...shared}
-          question={ONLINE_WORDS.signIn.question}
-          hint={ONLINE_WORDS.signIn.hint}
-          nextLabel={ONLINE_WORDS.signIn.next}
-          nextBusy={signIn.state === "waiting"}
-          onNext={signIn.start}
-          skipLabel={ONLINE_WORDS.signIn.skip}
-          onSkip={onSkip}
-        >
-          <GoOnlineSignIn state={signIn.state} />
-        </WizardStep>
-      );
+      return <GoOnlineSignInStep shared={shared} signIn={signIn} />;
     case 1:
       return (
         <GoOnlineRunStep
           shared={shared}
-          question={ONLINE_WORDS.prepare.question}
-          hint={ONLINE_WORDS.prepare.hint}
-          startLabel={ONLINE_WORDS.next}
+          words={ONLINE_WORDS.prepare}
           items={PREPARE}
           run={prepare}
           onDone={next}
@@ -111,39 +106,23 @@ export function GoOnlineWizard({
       return (
         <GoOnlineRunStep
           shared={shared}
-          question={ONLINE_WORDS.publish.question}
-          doneQuestion={ONLINE_WORDS.publish.done}
-          hint={ONLINE_WORDS.publish.hint(host)}
-          startLabel={ONLINE_WORDS.publish.next}
+          words={{ ...ONLINE_WORDS.publish, hint: ONLINE_WORDS.publish.hint(host) }}
           items={PUBLISH}
           run={publish}
           onBack={() => setStep(2)}
-          onDone={() => {
-            onOnline(host);
-            next();
-          }}
+          onDone={next}
         />
       );
     case 4:
-      return (
-        <WizardStep
-          {...shared}
-          question={ONLINE_WORDS.pair.question}
-          nextLabel={ONLINE_WORDS.next}
-          onNext={next}
-        >
-          <PairingCode host={host} />
-        </WizardStep>
-      );
+      return <GoOnlineLinkStep shared={shared} host={host} onDone={linked} />;
     default:
       return (
         <WizardStep
           {...shared}
-          question={ONLINE_WORDS.door.question(BRAIN.name)}
+          question={ONLINE_WORDS.door.question}
           hint={ONLINE_WORDS.door.hint}
-          nextLabel={ONLINE_WORDS.door.finish}
-          onNext={onFinish}
-          onBack={() => setStep(4)}
+          nextLabel={copy.common.done}
+          onNext={() => onFinish(host, device)}
         >
           <GoOnlineDoor
             freeHost={free}

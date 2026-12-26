@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TodoView } from "@shared/todos/index.ts";
 import { computeToday, fromServer } from "@/lib/notes/today.ts";
 import { fromTodosResponse } from "@/lib/notes/todo-views.ts";
@@ -54,27 +54,29 @@ afterEach(() => {
 });
 
 describe("a decision with a date", () => {
-  it.each(PLACES)("has no circle in $place", ({ list }) => {
-    render(list());
-    expect(screen.getByRole("button", { name: WORDS })).toBeVisible();
-    expect(screen.queryByRole("checkbox")).toBeNull();
-  });
-
-  it.each(PLACES)("has no to-do actions beside it in $place", ({ list }) => {
-    render(list());
-    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([WORDS]);
-  });
-
-  it.each(PLACES)("opens no menu on a right-click in $place", ({ list }) => {
-    render(list());
-    fireEvent.contextMenu(screen.getByRole("button", { name: WORDS }));
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-
-  it.each(PLACES)("opens the page of the decision on a tap in $place", async ({ list }) => {
+  it.each(PLACES)("in $place has no to-do actions and a tap opens its page", async ({ list }) => {
     const user = userEvent.setup({ delay: null });
     render(list());
-    await user.click(screen.getByRole("button", { name: WORDS }));
+    const row = screen.getByRole("button", { name: WORDS });
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([WORDS]);
+    fireEvent.contextMenu(row);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await user.click(row);
     expect(location.pathname).toBe(`/note/${PATH}`);
+  });
+});
+
+describe("a list with an open row", () => {
+  it.each(["decision", "todo"])("marks the open %s and gives a tap to its page", async (kind) => {
+    const open = { ...row, kind, due: NOW, noteTitle: "Pick a plan", done: false };
+    const items = fromTodosResponse({ date: NOW, items: [open] })!.items;
+    const onOpen = vi.fn();
+    render(
+      <TodosList view="today" items={items} now={NOW} empty="" openRef={row.ref} onOpen={onOpen} />,
+    );
+    const button = screen.getByRole("button", { current: "page" });
+    await userEvent.setup({ delay: null }).click(button);
+    expect([onOpen.mock.calls, location.pathname]).toEqual([[[items[0]]], "/"]);
   });
 });

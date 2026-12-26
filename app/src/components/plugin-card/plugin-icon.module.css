@@ -1,0 +1,41 @@
+.pluginIcon {
+  --tile-size: 3.25rem;
+
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tile-size);
+  height: var(--tile-size);
+  border-radius: var(--radius-md);
+  background: color-mix(in oklch, var(--background-accent) 18%, var(--background-secondary));
+  color: var(--text-accent);
+  transition:
+    background var(--motion-pop) var(--motion-easing),
+    color var(--motion-pop) var(--motion-easing);
+}
+
+.pluginIcon svg {
+  width: calc(var(--tile-size) * 0.54);
+  height: calc(var(--tile-size) * 0.54);
+}
+
+.lg {
+  --tile-size: 4.5rem;
+
+  border-radius: var(--radius-lg);
+}
+
+.isConnected {
+  background: var(--background-accent);
+  color: var(--text-on-accent);
+}
+
+.isBroken {
+  background: color-mix(in oklch, var(--status-alert) 22%, var(--background-secondary));
+  color: var(--status-alert);
+}
+
+.isPlanned {
+  background: color-mix(in oklch, var(--text-primary) 8%, var(--background-secondary));
+  color: var(--text-secondary);
+}

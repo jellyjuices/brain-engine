@@ -2,7 +2,7 @@
 
 **Intent:** the owner speaks, and the words reach the brain as a journal entry that the helper splits into to-dos and notes. No typing on a low-energy day.
 
-Hex is a plugin: the owner turns it on in Settings, and Settings shows the line to paste into Hex and the address to send to. This Settings part is not built yet (step Y5). Today `ops/setup.sh` asks about Hex and prints the line to paste.
+Hex is a plugin: the owner turns it on in Settings, and Settings shows the line to paste into Hex and the address to send to. This Settings part is not built yet (step Y5d). Today `ops/setup.sh` asks about Hex and prints the line to paste.
 
 ## Problem
 

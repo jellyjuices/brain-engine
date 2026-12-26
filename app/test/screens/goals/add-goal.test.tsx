@@ -59,17 +59,11 @@ async function openSheet() {
 
 async function addSpanish() {
   const user = await openSheet();
+  expect(screen.getByRole("button", { name: words.button })).toBeDisabled();
   await user.type(screen.getByRole("textbox", { name: words.label }), "Learn  Spanish{Enter}");
 }
 
 describe("Add a goal", () => {
-  it("cannot save with no name", async () => {
-    serveNewGoal(() => reply(200, { path: MADE.path, created: true }));
-    await openSheet();
-    expect(screen.getByRole("dialog", { name: words.title })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: words.button })).toBeDisabled();
-  });
-
   it("sends only the title, opens the new goal and shows no toast", async () => {
     const sent = serveNewGoal(() => reply(200, { path: MADE.path, created: true }));
     await addSpanish();

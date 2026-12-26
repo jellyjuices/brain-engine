@@ -94,19 +94,6 @@ describe("Answer in intake", () => {
     expect(fetch).not.toHaveBeenCalledWith("/api/intake/next", expect.anything());
   });
 
-  it.each([copy.intake.later, copy.common.back])(
-    "%s returns to the subject and the question stays open",
-    async (name) => {
-      serve("online");
-      const user = await open();
-      await user.type(await screen.findByLabelText(copy.intake.answer), "Not yet");
-      await user.click(screen.getByRole("button", { name }));
-      await waitFor(() => expect(routeSnapshot().name).toBe("note"));
-      expect(await bodyNow()).toBe(BODY);
-      expect(posted("/api/note-entry")).toEqual([]);
-    },
-  );
-
   it("Next adds the answer, closes the question, and returns to the subject", async () => {
     serve("online");
     const user = await open();
@@ -157,13 +144,15 @@ describe("Answer in intake", () => {
   });
 
   it.each([copy.intake.later, copy.common.back])(
-    "%s keeps the words, and the question opens with the caret after the last word",
+    "%s goes back with the question open, and it opens again with the words and caret",
     async (name) => {
       serve("online");
       const user = await open();
       await user.type(await screen.findByLabelText(copy.intake.answer), "Not yet ");
       await user.click(screen.getByRole("button", { name }));
       await waitFor(() => expect(routeSnapshot().name).toBe("note"));
+      expect(await bodyNow()).toBe(BODY);
+      expect(posted("/api/note-entry")).toEqual([]);
       cleanup();
       await open();
       const box = await screen.findByLabelText<HTMLTextAreaElement>(copy.intake.answer);

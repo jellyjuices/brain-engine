@@ -1,57 +1,103 @@
-import { useState, type FormEvent } from "react";
+import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
-import { EmptyState } from "@/components/empty-state/empty-state.tsx";
-import { toast } from "@/components/toast/toast-store.ts";
-import { LockScreen } from "@/screens/lock/lock.tsx";
-import { PAIR_WORDS, WAITING_ADDS, type PairScene } from "./pairing-data.ts";
+import { copy } from "@/content/index.ts";
+import type { NewDevice } from "./devices-data.ts";
+import { PairingCodeStep } from "./pairing-code-step.tsx";
+import { WORKING_CODE } from "./pairing-data.ts";
 import { PairingForm } from "./pairing-form.tsx";
-import { PairingGuide } from "./pairing-guide.tsx";
-import styles from "./pairing-mock.module.css";
+import { PairingOpened } from "./pairing-opened.tsx";
+import { PairingPage } from "./pairing-page.tsx";
+import { PairingScan } from "./pairing-scan.tsx";
+import { PairingState, type PairingStateProps } from "./pairing-state.tsx";
+import { PairingWays } from "./pairing-ways.tsx";
+import { LINK_PROBLEMS, LINK_WORDS, type LinkScene } from "./pairing-words.ts";
+import type { CodeProblem } from "./use-pairing-code.ts";
+import { usePairingFlow, type PairingFlowState, type PairingView } from "./use-pairing-flow.ts";
 
-type Step = "guide" | "pair" | "unlock" | "open";
+const TITLES: Partial<Record<PairingView, string>> = {
+  scan: LINK_WORDS.scanTitle,
+  code: LINK_WORDS.codeTitle,
+  name: LINK_WORDS.nameTitle,
+  done: LINK_WORDS.brain,
+};
 
-export function PairingFlow({ scene }: { scene: PairScene }) {
-  const first: Step = scene === "safari" ? "guide" : "pair";
-  const [step, setStep] = useState<Step>(first);
-
-  function onPaired(name: string) {
-    toast(PAIR_WORDS.paired(name), {
-      detail: scene === "waiting" ? PAIR_WORDS.cleared(WAITING_ADDS) : undefined,
-    });
-    setStep("unlock");
-  }
-
-  function onUnlock(event: FormEvent) {
-    event.preventDefault();
-    event.stopPropagation();
-    setStep("open");
-  }
-
-  if (step === "unlock")
-    return (
-      <div onSubmitCapture={onUnlock}>
-        <LockScreen />
-      </div>
-    );
-  if (step === "open")
-    return (
-      <EmptyState
-        title={PAIR_WORDS.openTitle}
-        body={PAIR_WORDS.openBody}
-        action={
-          <Button variant="outlined" onClick={() => setStep(first)}>
-            {PAIR_WORDS.again}
+function stateOf(flow: PairingFlowState, deleted: boolean): PairingStateProps {
+  const { view, laptop, link, go, retry } = flow;
+  switch (view) {
+    case "checking":
+      return { drawing: { pose: "close", mood: "hope", laptop }, title: LINK_WORDS.checking };
+    case "done":
+      return {
+        drawing: { pose: "joined", mood: "happy", laptop },
+        title: LINK_WORDS.doneTitle(flow.name),
+        action: <Button onClick={() => go("open")}>{LINK_WORDS.open}</Button>,
+      };
+    case "error":
+      return {
+        drawing: { pose: "apart", mood: "sad", laptop },
+        failed: true,
+        offline: link.state === "offline",
+        ...LINK_PROBLEMS[link.state as CodeProblem],
+        action: (
+          <Button icon={ArrowClockwiseIcon} onClick={retry}>
+            {copy.states.tryAgain}
           </Button>
-        }
+        ),
+      };
+    default:
+      return {
+        drawing: { pose: "apart", mood: deleted ? "sad" : "hope", laptop },
+        ...(deleted ? LINK_WORDS.gone : LINK_WORDS.start),
+        action: <PairingWays onPick={go} />,
+      };
+  }
+}
+
+export interface PairingFlowProps {
+  scene: LinkScene;
+  code?: string;
+  phoneName?: string;
+  onLinked?: (device: NewDevice) => void;
+}
+
+export function PairingFlow({
+  scene,
+  code = WORKING_CODE,
+  phoneName = "iPhone",
+  onLinked,
+}: PairingFlowProps) {
+  const flow = usePairingFlow({ scene, accepted: code, phoneName, onLinked });
+  const { view, laptop, name, link, go, finish } = flow;
+  const hasCamera = scene !== "noCamera";
+  const hasBack = view === "code" || (view === "scan" && !hasCamera);
+
+  function goStart() {
+    go("start");
+  }
+
+  function body() {
+    if (view === "code") return <PairingCodeStep link={link} />;
+    if (view === "name") return <PairingForm suggested={name} onLinked={finish} />;
+    if (view !== "scan") return <PairingState {...stateOf(flow, scene === "deleted")} />;
+    return (
+      <PairingScan
+        allowed={hasCamera}
+        code={code}
+        onScan={() => link.send(code)}
+        onCode={() => go("code")}
+        onCancel={goStart}
       />
     );
+  }
+
+  if (view === "open") return <PairingOpened laptop={laptop} />;
   return (
-    <div className={styles.pairPage}>
-      {step === "guide" ? (
-        <PairingGuide onStay={() => setStep("pair")} />
-      ) : (
-        <PairingForm scene={scene === "safari" ? "qr" : scene} onPaired={onPaired} />
-      )}
-    </div>
+    <PairingPage
+      view={view}
+      title={TITLES[view] ?? LINK_WORDS.link}
+      onBack={hasBack ? goStart : undefined}
+    >
+      {body()}
+    </PairingPage>
   );
 }

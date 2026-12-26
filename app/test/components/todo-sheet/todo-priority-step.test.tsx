@@ -36,14 +36,12 @@ function open(todo: typeof stakes, finish = vi.fn()) {
 }
 
 describe("the Priority row", () => {
-  it("a to-do with no mark shows Normal on the row", () => {
-    open(stakes);
-    expect(screen.getByRole("button", { name: /^Priority\s*Normal$/ })).toBeTruthy();
-  });
-
-  it("a high to-do shows High on the row", () => {
-    open(urgent);
-    expect(screen.getByRole("button", { name: /^Priority\s*High$/ })).toBeTruthy();
+  it.each([
+    { todo: stakes, level: "Normal" },
+    { todo: urgent, level: "High" },
+  ])("shows $level on the row", ({ todo, level }) => {
+    open(todo);
+    expect(screen.getByRole("button", { name: /^Priority/ })).toHaveTextContent(level);
   });
 
   it("an event has no Priority row", () => {
@@ -70,14 +68,10 @@ describe("the Priority step", () => {
     expect(finish).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ["High", "high"],
-    ["Normal", "normal"],
-    ["Low", "low"],
-  ])("tapping %s closes the sheet with that level", async (name, level) => {
+  it("closes the sheet with the tapped level", async () => {
     const { user, finish } = open(stakes);
     await user.click(screen.getByRole("button", { name: /^Priority/ }));
-    await user.click(screen.getByRole("button", { name: new RegExp(`^${name}`) }));
-    expect(finish.mock.calls).toEqual([[{ kind: "priority", level }]]);
+    await user.click(screen.getByRole("button", { name: /^Low/ }));
+    expect(finish.mock.calls).toEqual([[{ kind: "priority", level: "low" }]]);
   });
 });

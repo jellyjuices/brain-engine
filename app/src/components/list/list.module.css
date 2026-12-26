@@ -35,6 +35,39 @@
   border-top: 0.0625rem solid var(--border-primary);
 }
 
+.tiles {
+  --row-pad-block: var(--space-sm);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-sm);
+}
+
+.tiles > .item,
+.gallery > .item {
+  display: grid;
+  overflow: hidden;
+  border: 0.0625rem solid var(--border-primary);
+  border-radius: var(--radius-md);
+  background: var(--background-secondary);
+}
+
+.tiles > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+@media (width >= 48rem) {
+  .gallery {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-md);
+  }
+}
+
 .divider {
   flex: none;
   height: 0;

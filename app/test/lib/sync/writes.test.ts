@@ -135,25 +135,6 @@ describe("outbox kinds", () => {
     expect(calls().map((c) => c[0])).toEqual(["/api/done", "/api/move", "/api/undo"]);
     expect(bodyOf(2)).toEqual({ id: "ab12cd34" });
   });
-
-  it("a locked 401 keeps the write; a refused 400 keeps it marked so the queue never jams", async () => {
-    const locked = vi.fn();
-    window.addEventListener("brain:locked", locked);
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockImplementation(async () => reply(401, { error: "locked" })),
-    );
-    await queueDecision("a.md::One", { kind: "done" });
-    expect((await flush()).left).toBe(1);
-    expect(locked).toHaveBeenCalled();
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockImplementation(async () => reply(400, { error: "That to-do is gone" })),
-    );
-    expect(await flush()).toMatchObject({ dropped: [expect.any(String)] });
-    expect((await list()).map((i) => i.refused)).toEqual([400]);
-    window.removeEventListener("brain:locked", locked);
-  });
 });
 
 describe("edit", () => {

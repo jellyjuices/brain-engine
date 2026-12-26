@@ -4,7 +4,7 @@
 
 **Done when:**
 
-- Stage 0 asks the track question and saves `track: work` or `track: self` in `me/settings.yaml`.
+- Stage 0 asks the track question and saves `track: work` or `track: self` in `.brain/settings.json`.
 - `brain intake track work|self` switches the track. Stages already done stay done.
 - `brain intake status` shows the track, its next stage and the other track's state.
 - The work track has stages W1 to W11 with `work-` keys. `brain intake done 3` still means the self track; `W3` and `work-day` mean the work track.
@@ -19,9 +19,21 @@
 
 **Limits:** no new lens for work. Old settings files read unchanged. Owner words only.
 
-**Now:** the starter skill already has the deeper self-track questions and the stance list (landed with the specs). The engine has one stage list (`STAGES` in `engine/src/intake/lenses.ts`) and ten lenses, with mindset as stage 11 before the profile. The short exercises ([intake-exercises.md](../design/intake-exercises.md)) save their mindset lines to the mindset lens. The track value is built (N2): `track` and `tracks_done` in `me/settings.yaml`, `brain intake track work|self`, and the track in the status. A kept open question files as a line in its subject, and the check screen shows open questions (`n10a`). `brain migrate mindset` brings the mindset lens into an older brain. The work stages (N3), the scoped checks (N4), `GET /api/intake/status` (N6a) and open questions on a subject page (N10), "Answer in intake" from a subject page (N11), the look back (N7) and the yearly look back (N7b) are built.
+**Now:** both tracks, the check at the end of a track, the look back and the yearly look back work in a chat and in the `brain intake` command. The app shows only the saved questions, with no track and no phase. It cannot show an old answer next to its new one.
 
-| #   | Step                                                                                                                                                                                                      | Size   | Needs                   |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----------------------- |
-| N6b | The app's intake screen shows the track and its stages. `GET /api/intake/status` has the data. Mock: J1                                                                                                   | Medium | owner approves the mock |
-| N8  | Growth view. A lens note shows a revisiting line under the old one. A view lists every changed pair, newest first. Needs an engine route first: no route returns the pairs or what is `settled`. Mock: K1 | Medium | owner approves the mock |
+**Mocks.** The owner approved both on 2026-12-26. A mock is the spec for the look and the texts. The spec in [intake-tracks.md](../design/intake-tracks.md) holds the rest, with the "Done when" lines of each step.
+
+- J1, one question at a time: "Approved/Intake track" in Storybook, `app/src/mocks/intake-track.stories.tsx`. Spec: "The intake screen".
+- K1, the Timeline in Me: "Approved/Timeline in Me" in Storybook, `app/src/mocks/growth.stories.tsx`. Spec: "Seeing growth".
+
+| #    | Step                                                                                                                                                                | Size   | Needs            |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------- |
+| N6b1 | **Questions by phase.** `GET /api/intake/next` gives both tracks, with the questions of each phase. No route gives the first question of a stage today. Engine only | Medium | none             |
+| N6b2 | **Save and skip by phase.** The save and skip routes take the stage of a first question. A new route changes the track. Engine only                                 | Medium | N6b1             |
+| N6b3 | **One question, dark page.** The new intake screen of J1 with the saved questions of today, no bar yet. It also covers an open question from a subject page         | Medium | none             |
+| N6b4 | **Speak an answer.** The mic of J1 in the answer box                                                                                                                | Small  | N6b3             |
+| N6b5 | **Phases and tracks.** The bar, the phase name, the covered pages and the Add row of J1. Then delete the J1 mock                                                    | Medium | N6b2, N6b3, N6b4 |
+| N8a  | **Answers route.** `GET /api/intake/answers` gives each answer in Me with its older answers. No route ties two answers today. Engine only                           | Small  | none             |
+| N8b  | **Timeline page in Me.** The row in Me and the page `/timeline/me` of K1. It lists all the answers                                                                  | Medium | N8a              |
+| N8d  | **The raw talk opens.** The link "raw" of an answer opens the talk, read only. Today it opens an error, because no route gives `sources/`                           | Small  | none             |
+| N8c  | **Old and new in a note.** A note in Me shows an older answer under its newer one, as in K1, with the quote and the link "raw". Then delete the K1 mock             | Small  | N8a, N8b, N8d    |

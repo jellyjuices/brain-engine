@@ -23,6 +23,7 @@ function assertOldIsBack(w: World): void {
 test("a good update installs, changes the notes, restarts, checks and sends the app", async (t) => {
   const w = makeWorld(t);
   w.addToNote("Not committed yet.\n");
+  for (const version of ["0.0.8", "0.1.5"]) writeRelease(join(w.base, "releases", version), version);
   const done = await run(w);
   assert.deepEqual({ ...done, finished: undefined }, { to: NEW, step: "app", state: "done", finished: undefined });
   assert.equal(linkOf(w.base), NEW);
@@ -186,25 +187,14 @@ test("a failed deploy keeps the new version", async (t) => {
   assert.ok(w.note().includes(MIGRATED));
 });
 
-test("no web.env means no app step", async (t) => {
-  const w = makeWorld(t);
+test("no web.env, or one with only the calendar token, means no app step", async (t) => {
+  const none = makeWorld(t);
   rmSync(process.env.BRAIN_WEB_ENV!);
-  assert.equal((await run(w)).state, "done");
-  assert.deepEqual(outsideCalls(w).filter((c) => /^(bash|wrangler)/.test(c)), []);
-});
-
-test("a web.env with only the calendar token means no app step", async (t) => {
-  const w = makeWorld(t);
+  assert.equal((await run(none)).state, "done");
+  const calendar = makeWorld(t);
   writeFileSync(process.env.BRAIN_WEB_ENV!, "CAL_TOKEN=made-up\n");
-  assert.equal((await run(w)).state, "done");
-  assert.deepEqual(outsideCalls(w).filter((c) => /^(bash|wrangler)/.test(c)), []);
-});
-
-test("only the new version and the one before it stay", async (t) => {
-  const w = makeWorld(t);
-  for (const version of ["0.0.8", "0.1.5"]) writeRelease(join(w.base, "releases", version), version);
-  await run(w);
-  assert.deepEqual(releases(w), [OLD, NEW]);
+  assert.equal((await run(calendar)).state, "done");
+  assert.deepEqual([none, calendar].flatMap(outsideCalls).filter((c) => /^(bash|wrangler)/.test(c)), []);
 });
 
 test("an update is refused for a checkout, a version that is not the latest or newer, and a brain with no history", async (t) => {

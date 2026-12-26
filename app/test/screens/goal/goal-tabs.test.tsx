@@ -1,15 +1,12 @@
 import "fake-indexeddb/auto";
-import { screen, within, type BoundFunctions, type queries } from "@testing-library/react";
+import { render, screen, within, type BoundFunctions, type queries } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GoalHistoryEntry, GoalTie, GoalView } from "@shared/todos/index.ts";
-import { copy } from "@/content/index.ts";
-import { queueCrossOff } from "@/lib/sync/goal-writes.ts";
+import { GoalBody } from "@/screens/goal/goal-body.tsx";
 import { unlockTestVault } from "../../helpers.ts";
 import { BARE_GOAL, SAMPLE_GOAL } from "../goals/goal-fixture.ts";
-import { endGoalTest, GOAL, openGoal, SQUAT_GOAL, startGoalServer } from "./goal-setup.tsx";
-
-const words = copy.goals;
+import { endGoalTest, openGoal, startGoalServer } from "./goal-setup.tsx";
 
 const TIES: GoalTie[] = [
   { path: "goals/cook.md", title: "Cook food I am proud of", areas: ["health"], kind: "related" },
@@ -78,20 +75,14 @@ describe("the Linked tab of a goal", () => {
     expect([headings(tab, 3), headings(tab, 2)]).toEqual([["Blocked by"], []]);
   });
 
-  it("shows the words about a person after their name", async () => {
+  it("shows the words about a person or a linked goal after the name", async () => {
     const people = [{ ...SAMPLE_GOAL.people[0]!, role: "Benches 340 lb" }];
-    const tab = await openTab({ ...BARE_GOAL, people }, "Linked");
-    expect(tab.getByRole("link", { name: "Alex Sample" }).parentElement).toHaveTextContent(
-      "Alex Sample · Benches 340 lb",
-    );
-  });
-
-  it("shows the words about a linked goal after its name", async () => {
     const ties = [{ ...TIES[0]!, role: "helps with" }];
-    const tab = await openTab({ ...BARE_GOAL, ties }, "Linked");
-    expect(
-      tab.getByRole("link", { name: "Cook food I am proud of" }).parentElement,
-    ).toHaveTextContent("Cook food I am proud of · helps with");
+    const tab = await openTab({ ...BARE_GOAL, people, ties }, "Linked");
+    const names = ["Alex Sample", "Cook food I am proud of"];
+    expect(names.map((name) => tab.getByRole("link", { name }).parentElement?.textContent)).toEqual(
+      ["Alex Sample · Benches 340 lb", "Cook food I am proud of · helps with"],
+    );
   });
 
   it("opens the goal or the note of each link", async () => {
@@ -128,6 +119,12 @@ describe("the Linked tab of a goal", () => {
   });
 });
 
+it("leaves out the Linked tab when a page shows the links beside the goal", async () => {
+  await startGoalServer(SAMPLE_GOAL);
+  render(<GoalBody goal={SAMPLE_GOAL} linkedBeside />);
+  expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Now", "History"]);
+});
+
 describe("the History tab of a goal", () => {
   it("has a section for each year, the newest first, and the entries with no date last", async () => {
     const tab = await openTab({ ...SAMPLE_GOAL, history: HISTORY }, "History");
@@ -142,10 +139,6 @@ describe("the History tab of a goal", () => {
       ["First gym session with TheoSep 6"],
       ["Squat: 225 lb × 8"],
     ]);
-  });
-
-  it("has nothing to tap", async () => {
-    const tab = await openTab({ ...SAMPLE_GOAL, history: HISTORY }, "History");
     expect([tab.queryAllByRole("button"), tab.queryAllByRole("link")]).toEqual([[], []]);
   });
 
@@ -157,21 +150,5 @@ describe("the History tab of a goal", () => {
     await userEvent.setup({ delay: null }).click(tab);
     await screen.findByRole("region", { name: "2026" });
     expect(history.length).toBe(steps);
-  });
-
-  it("shows a row ticked offline at once", async () => {
-    const server = await startGoalServer({ ...SQUAT_GOAL, history: [] });
-    openGoal();
-    await screen.findByRole("tab", { name: "History" });
-    server.offline = true;
-    await queueCrossOff({ path: GOAL, text: "Squat", row: "285 lb × 8" });
-    await userEvent.setup({ delay: null }).click(screen.getByRole("tab", { name: "History" }));
-    const year = await screen.findByRole("region", { name: "2026" });
-    expect(within(year).getByRole("listitem")).toHaveTextContent("Squat: 285 lb × 8Nov 5");
-  });
-
-  it("says No history when there is none", async () => {
-    const tab = await openTab({ ...SAMPLE_GOAL, history: [] }, "History");
-    expect(tab.getByText(words.noHistory)).toBeInTheDocument();
   });
 });

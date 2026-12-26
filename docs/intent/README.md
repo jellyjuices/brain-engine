@@ -32,7 +32,7 @@ One person: the owner. They are the only user. Design for a busy person with low
 
 ## Areas
 
-The tab bar is **To-dos · Goals · + · Find · Brain**.
+The tab bar is **To-dos · Goals · + · Search · Brain**.
 
 | Area            | Intent                                                                                                                                   | File                                     |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
@@ -40,7 +40,7 @@ The tab bar is **To-dos · Goals · + · Find · Brain**.
 | To-dos          | What to do now; opens on Today, real dates only                                                                                          | [to-dos.md](to-dos.md)                   |
 | Goals           | Keep the why in view, remember what they hit, and hold related work under one purpose                                                    | [goals.md](goals.md)                     |
 | Decisions       | One page per big choice, with every thought placed                                                                                       | [decisions.md](decisions.md)             |
-| Find            | Get anything back in seconds, by words or a question                                                                                     | [find.md](find.md)                       |
+| Search          | Get anything back in seconds, by words or a question                                                                                     | [find.md](find.md)                       |
 | Brain           | Browse subjects, and deep dive on one when they need to                                                                                  | [brain.md](brain.md)                     |
 | Connections     | A visual web of how any item links to others                                                                                             | [connections.md](connections.md)         |
 | Me and intake   | The brain learns who the owner is: enrich what it knows, or collect new information                                                      | [me-and-intake.md](me-and-intake.md)     |
@@ -78,11 +78,35 @@ The tab bar is **To-dos · Goals · + · Find · Brain**.
 
 ### Words the owner sees
 
-add, done, move, delete, archive, find, to-do, note, subject, goal, decision, sort, view, priority, journal, intake, resource, plugin, Inbox, When, About what.
+add, done, move, delete, archive, search, pick, to-do, note, subject, goal, decision, sort, view, priority, journal, intake, resource, plugin, Inbox, When, About what.
+
+| Word           | Meaning                                                    |
+| -------------- | ---------------------------------------------------------- |
+| Add            | Make a new thing                                           |
+| Edit, Save     | Change words, then keep the change                         |
+| Done           | Finished. The record stays                                 |
+| Delete         | Gone from the brain                                        |
+| Remove         | Off this item. The thing itself stays                      |
+| Archive        | Kept, but out of the way                                   |
+| Move           | Go to another subject or another day                       |
+| Sort           | Give an Inbox item its subject                             |
+| Skip           | Not now. The next one shows                                |
+| Get details    | Go to the page of this item                                |
+| Open           | Go to another place or app, with its name                  |
+| Search         | Look for a thing by words                                  |
+| Pick           | Take one thing from a list or a calendar                   |
+| On hold        | A to-do that waits for a person or a thing                 |
+| Someday        | A to-do with no day, on purpose                            |
+| Syncing…       | Saved on this device. It goes to the home server by itself |
+| Could not sync | The home server refused it. The owner decides              |
+| Subject        | A page about a person, place, thing, project or area       |
+| Note           | Words the owner keeps that are not a to-do                 |
 
 A resource is a file or a long pasted text the owner adds. Never call it an upload or a file on screen.
 
-Never absorb, triage, loop, outcome, drop, park or schedule.
+Never absorb, triage, loop, outcome, drop, park, schedule, snooze, force push, unable, choose, enter or lens. Never "view" on a button that opens a page, and never "find" as a verb.
+
+Use the full form of a verb: "could not", "cannot", "you are". The map of old and new words is [words-spec.md](../design/words-spec.md).
 
 ### System
 

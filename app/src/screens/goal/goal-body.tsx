@@ -11,8 +11,15 @@ import { GoalStopNote } from "./goal-stop-note.tsx";
 import { GoalWhy } from "./goal-why.tsx";
 import styles from "./goal.module.css";
 
-export function GoalBody({ goal }: { goal: GoalView }) {
-  const [view, setView] = useState("now");
+export interface GoalBodyProps {
+  goal: GoalView;
+  linkedBeside?: boolean;
+}
+
+export function GoalBody({ goal, linkedBeside = false }: GoalBodyProps) {
+  const [picked, setView] = useState("now");
+  const view = linkedBeside && picked === "linked" ? "now" : picked;
+  const views = copy.goals.views.filter(({ value }) => !linkedBeside || value !== "linked");
   const isNew = isNewGoal(goal);
   const hasTabs = !isNew || goal.history.length > 0 || hasLinked(goal);
   return (
@@ -22,7 +29,7 @@ export function GoalBody({ goal }: { goal: GoalView }) {
       {!hasTabs && <GoalNow goal={goal} />}
       {hasTabs && (
         <ViewTabs
-          views={copy.goals.views}
+          views={views}
           value={view}
           label={copy.goals.viewsLabel}
           onValueChange={setView}

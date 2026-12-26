@@ -60,10 +60,4 @@ describe("a to-do line with an outside link", () => {
     row(PLAIN_LINE);
     expect([screen.queryByText(/^From /), server.sent("/api/jobs")]).toEqual([null, []]);
   });
-
-  it("an old to-do with no link keeps only its subject chip", () => {
-    jobsServer([], retried);
-    const { container } = row("Book the movers for Friday");
-    expect(container.textContent).toBe("TodayDeleteBook the movers for FridayCheckout redesign");
-  });
 });

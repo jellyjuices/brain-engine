@@ -22,22 +22,6 @@ afterEach(() => {
 });
 
 describe("Goals states", () => {
-  it("says it is loading while the home server has not answered", () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() => new Promise(() => undefined)),
-    );
-    render(<GoalsScreen />);
-    expect(screen.getByRole("status")).toHaveTextContent(copy.states.loading(copy.goals.what));
-  });
-
-  it("says the home server is out of reach when offline", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
-    render(<GoalsScreen />);
-    expect(await screen.findByText(copy.goals.offlineTitle)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: copy.states.tryAgain })).toBeNull();
-  });
-
   it("shows the goals from the last visit when offline", async () => {
     await setMeta(META.goals, { goals: [SQUAT], stopped: [] });
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));

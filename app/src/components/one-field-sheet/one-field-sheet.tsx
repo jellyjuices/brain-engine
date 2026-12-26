@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { useState } from "react";
 import { Button } from "@/components/button/button.tsx";
 import { TextField } from "@/components/field/text-field.tsx";
@@ -5,11 +6,20 @@ import { leaveUnsaved } from "@/components/sheet/leave-sheet.ts";
 import { openSheet } from "@/components/sheet/open-sheet.tsx";
 import { SheetActions } from "@/components/sheet/sheet-actions.tsx";
 import { SheetHead } from "@/components/sheet/sheet-head.tsx";
+import styles from "./one-field-sheet.module.css";
+
+export interface FieldHelp {
+  text: string;
+  tone?: "default" | "alert";
+  refuses?: boolean;
+}
 
 export interface OneFieldWords {
   title: string;
   label: string;
   button: string;
+  secret?: boolean;
+  help?: (typed: string) => FieldHelp;
 }
 
 interface OneFieldFormProps {
@@ -22,6 +32,8 @@ interface OneFieldFormProps {
 function OneFieldForm({ words, start, onChange, onSave }: OneFieldFormProps) {
   const [text, setText] = useState(start);
   const typed = text.trim();
+  const help = words.help?.(typed);
+  const canSave = !!typed && !help?.refuses;
 
   function change(next: string) {
     setText(next);
@@ -29,15 +41,27 @@ function OneFieldForm({ words, start, onChange, onSave }: OneFieldFormProps) {
   }
 
   function save() {
-    if (typed) onSave(typed);
+    if (canSave) onSave(typed);
   }
 
   return (
     <>
       <SheetHead title={words.title} />
-      <TextField label={words.label} autoFocus value={text} onChange={change} onEnter={save} />
+      <TextField
+        label={words.label}
+        secret={words.secret}
+        autoFocus
+        value={text}
+        onChange={change}
+        onEnter={save}
+      />
+      {help && (
+        <p role="status" className={clsx(styles.help, help.tone === "alert" && styles.alert)}>
+          {help.text}
+        </p>
+      )}
       <SheetActions>
-        <Button disabled={!typed} onClick={save}>
+        <Button disabled={!canSave} onClick={save}>
           {words.button}
         </Button>
       </SheetActions>

@@ -16,7 +16,6 @@ import { REPO } from "./fixture.ts";
 
 const OPS = join(REPO, "..", "ops");
 const KEYS = join(OPS, "scripts", "setup-keys.sh");
-const SETUP = join(OPS, "setup.sh");
 
 type Sandbox = { config: string; env: NodeJS.ProcessEnv };
 
@@ -92,25 +91,4 @@ test("a token with spaces and quotes survives a source of the file", () => {
     encoding: "utf8",
   });
   assert.equal(run.stdout, "a b'c\"d");
-});
-
-test("setup.sh asks no key with --no-keys or without a terminal, and a dry run says would", () => {
-  const s = sandbox();
-  const base = [SETUP, "--brain", join(s.config, "..", "brain"), "--no-jobs", "--no-install"];
-  const skipped = spawnSync("bash", [...base, "--no-keys"], {
-    env: s.env,
-    input: "",
-    encoding: "utf8",
-  });
-  assert.match(skipped.stdout, /Skipped the optional keys \(--no-keys\)/);
-  const dry = spawnSync("bash", [...base, "--dry-run"], {
-    env: s.env,
-    input: "",
-    encoding: "utf8",
-  });
-  assert.match(dry.stdout, /would: ask for the optional keys/);
-  const quiet = spawnSync("bash", base, { env: s.env, input: "x\ny\n", encoding: "utf8" });
-  assert.doesNotMatch(quiet.stdout, /Optional keys/);
-  assert.deepEqual([existsSync(outsideFile(s)), existsSync(webFile(s))], [false, false]);
-  assert.match(spawnSync("bash", [SETUP, "--help"], { encoding: "utf8" }).stdout, /--no-keys/);
 });

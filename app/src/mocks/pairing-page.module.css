@@ -1,0 +1,45 @@
+.screen {
+  container-type: inline-size;
+  flex: 1;
+  width: 100vw;
+  margin: 0 calc(50% - 50vw);
+  overflow-x: clip;
+}
+
+.screen:focus-visible {
+  outline: none;
+}
+
+.page {
+  --screen-pad-x: max(
+    var(--layout-gutter),
+    calc((100cqi - var(--layout-max-width)) / 2 + var(--layout-gutter))
+  );
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  padding: 0 var(--screen-pad-x) var(--space-2xl);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+}
+
+.status {
+  min-height: var(--space-xl);
+  color: var(--text-accent);
+  font-size: var(--font-size-body-lg);
+  font-weight: 600;
+}
+
+.refused {
+  color: var(--text-danger);
+}
+
+.finish {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

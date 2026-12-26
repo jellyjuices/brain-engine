@@ -62,22 +62,14 @@ test("a refreshed pull rewrites the same stack note with the new summary, in one
   assert.equal(read(root, path), before);
 });
 
-test("a refreshed pull queues no second split job while one waits, works or is done", async (t) => {
-  const { root, helper } = await pulled(t);
-  const splits = splitJobs(root);
-  helper.replies.push(good(SECOND));
-
-  await refresh(root);
-
-  assert.deepEqual([splits.length, splitJobs(root)], [1, splits]);
-});
-
-test("a refreshed pull does not queue a split job again after the first one is done", async (t) => {
+test("a refreshed pull queues no second split job while the first one waits, or after it is done", async (t) => {
   const { root, helper } = await pulled(t);
   const [split] = splitJobs(root);
-  saveJob(root, { ...split, state: "done", finished: "2026-12-09T10:00:00" });
-  helper.replies.push(good(SECOND));
+  helper.replies.push(good(SECOND), good(FIRST));
 
+  await refresh(root);
+  assert.deepEqual(splitJobs(root), [split]);
+  saveJob(root, { ...split, state: "done", finished: "2026-12-09T10:00:00" });
   await refresh(root);
 
   assert.deepEqual(splitJobs(root).map((j) => [j.id, j.state]), [[split.id, "done"]]);

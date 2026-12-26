@@ -2,22 +2,16 @@ import "fake-indexeddb/auto";
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import styles from "@/components/add-panel/add-panel.module.css";
 import { unlockTestVault } from "../../helpers.ts";
 import { HOLD_MS } from "@/components/add-panel/use-hold-to-pick.ts";
 import { HOME } from "@/lib/platform/router.ts";
 import { copy } from "@/content/index.ts";
-import { renderShell, resetShell, stubUnsorted } from "../shell-setup.tsx";
+import { finishClosing, renderShell, resetShell, stubUnsorted } from "../shell-setup.tsx";
 
 const PRESS = { pointerId: 1, isPrimary: true, button: 0, pointerType: "touch" };
 
 function addButton() {
   return screen.getByRole("button", { name: copy.nav.add });
-}
-
-function finishClosing() {
-  const blob = document.querySelector(`.${styles.addSurface}`)!;
-  fireEvent.animationEnd(blob, { animationName: styles["add-deflate"] });
 }
 
 async function holdAdd() {
@@ -69,19 +63,14 @@ describe("Add in the shell", () => {
     expect([screen.queryByRole("menu"), location.pathname]).toEqual([null, HOME]);
   });
 
-  it("holding Add opens the kinds before the finger lifts", async () => {
-    vi.useFakeTimers();
-    renderShell("phone");
-    await holdAdd();
-    expect(screen.getByRole("menu", { name: copy.add.newTitle })).toBeInTheDocument();
-  });
-
-  it("a short press does not open the kinds on its own", async () => {
+  it("holding Add opens the kinds before the finger lifts, and a shorter press does not", async () => {
     vi.useFakeTimers();
     renderShell("phone");
     fireEvent.pointerDown(addButton(), PRESS);
     await act(() => vi.advanceTimersByTimeAsync(HOLD_MS - 100));
     expect(screen.queryByRole("menu")).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    expect(screen.getByRole("menu", { name: copy.add.newTitle })).toBeInTheDocument();
   });
 
   it("letting go on Journal after a hold opens Journal", async () => {

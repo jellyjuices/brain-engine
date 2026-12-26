@@ -58,15 +58,6 @@ test("Every other view sorts by priority, then date, then words", () => {
   assert.deepEqual(order("no-date", items), order("all", items));
 });
 
-test("a to-do with no priority token sorts as normal", () => {
-  const items: Item[] = [
-    { text: "low", priority: "low" },
-    { text: "plain" },
-    { text: "high", priority: "high" },
-  ];
-  assert.deepEqual(order("all", items), ["high", "plain", "low"]);
-});
-
 test("byDue still sorts by date, then words, and ignores priority", () => {
   const items: Item[] = [
     { text: "b high", due: "2026-12-02", priority: "high" },

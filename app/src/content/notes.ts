@@ -72,6 +72,7 @@ export const notes = {
   delete: "Delete",
   options: "Options",
   addNote: "Add note",
+  addTo: (name: string) => `Add to ${name}`,
   deleteTitle: (name: string) => `Delete ${name}?`,
   deleteBody: (count: number) =>
     count === 0

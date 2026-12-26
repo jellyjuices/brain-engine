@@ -51,6 +51,13 @@
   outline: none;
 }
 
+.pageInput.lg {
+  --live-size: var(--font-size-display-md);
+  padding: var(--space-xs) 0 var(--space-sm);
+  font-family: var(--font-display);
+  line-height: var(--font-leading-snug);
+}
+
 .pageInput:empty::before {
   content: attr(data-placeholder);
   color: var(--text-secondary);

@@ -2,6 +2,7 @@ import "fake-indexeddb/auto";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { copy } from "@/content/index.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { IntakeScreen } from "@/screens/intake/intake.tsx";
 import { unlockTestVault } from "../../helpers.ts";
@@ -9,8 +10,8 @@ import { unlockTestVault } from "../../helpers.ts";
 const QUESTION = "What made weeks feel lighter in the past?";
 const ANSWER = "Honestly the long walks with Elena on Sundays, no phone.";
 
-function reply(body: unknown) {
-  return new Response(JSON.stringify(body), { status: 200 });
+function reply(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status });
 }
 
 function savedBody() {
@@ -69,22 +70,30 @@ describe("intake screen", () => {
     });
   });
 
-  it("moves a question to later and shows the next state", async () => {
-    const user = userEvent.setup({ delay: null });
-    render(<IntakeScreen />);
-    await user.click(await screen.findByRole("button", { name: "Skip" }));
-    expect(await screen.findByText("No questions waiting")).toBeInTheDocument();
-  });
-
-  it("says when the home server can't be reached", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
-    render(<IntakeScreen />);
-    expect(await screen.findByText("Can't reach your home server")).toBeInTheDocument();
-  });
-
   it("saves the full answer as the line, written by the owner, when the device can't summarize", async () => {
     await answerQuestion();
     await screen.findByText("No questions waiting");
     expect(savedBody()).toMatchObject({ line: ANSWER, raw: ANSWER, by: "owner" });
+  });
+
+  it("a server error then Try again asks the home server again and shows the question", async () => {
+    const user = userEvent.setup({ delay: null });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(reply({ error: "Boom" }, 500))
+      .mockResolvedValue(
+        reply({ threads: [{ question: QUESTION, lens: "wellbeing", privacy: "full" }] }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+    render(<IntakeScreen />);
+    await user.click(await screen.findByRole("button", { name: copy.states.tryAgain }));
+    expect(await screen.findByText(QUESTION)).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("no connection says the home server is out of reach", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
+    render(<IntakeScreen />);
+    expect(await screen.findByText(copy.intake.offlineTitle)).toBeInTheDocument();
   });
 });

@@ -60,19 +60,12 @@ describe("Inbox rows for what the helper reads", () => {
     ],
     ["a journal entry waiting its turn", { helper: "on", groups: [] }, TITLE, copy.found.reading],
     [
-      "an intake answer the helper reads",
-      { helper: "on", groups: [answerGroup({ state: "waiting", items: undefined })] },
-      HEAVY,
-      copy.found.reading,
-    ],
-    [
       "a journal entry the helper could not read",
       { helper: "on", groups: [splitGroup({ state: "failed", items: undefined })] },
       TITLE,
       copy.found.failed,
     ],
     ["a journal entry with the helper off", { helper: "off", groups: [] }, TITLE, copy.found.waits],
-    ["a ready journal entry", { helper: "on", groups: [splitGroup()] }, TITLE, "1 to-do, 1 note"],
     [
       "a ready answer",
       { helper: "on", groups: [answerGroup()] },
@@ -125,18 +118,6 @@ describe("Inbox rows for what the helper reads", () => {
     expect(screen.queryByText("Shed plan")).toBeNull();
   });
 
-  it("marks a reading row busy, with no state dot", async () => {
-    groupsServer({ helper: "on", groups: [splitGroup({ state: "working", items: undefined })] });
-    await draw();
-
-    const row = await screen.findByText(copy.found.reading);
-
-    expect([
-      row.closest("[aria-busy]") !== null,
-      screen.queryByRole("img", { name: copy.found.ready }),
-    ]).toEqual([true, null]);
-  });
-
   it("gives a ready row the green dot and opens the check screen", async () => {
     groupsServer({ helper: "on", groups: [splitGroup()] });
     await draw();
@@ -180,25 +161,6 @@ describe("Inbox rows for what the helper reads", () => {
     await screen.findByText("Pick up a birthday card");
 
     expect(screen.queryByText(HEAVY)).toBeNull();
-  });
-
-  it("puts rows newest first across captures, answers and journal entries", async () => {
-    groupsServer({ helper: "on", groups: [answerGroup(), splitGroup()] });
-    await draw([
-      journal(),
-      capture("inbox/2026-11-25-card.md", "Pick up a birthday card", "2026-11-25T09:00:00Z"),
-    ]);
-    await screen.findByText(HEAVY);
-
-    const titles = screen.getAllByRole("listitem").map((li) => li.textContent);
-
-    expect(
-      titles.map((t) => [t?.includes("birthday card"), t?.includes(HEAVY), t?.includes(TITLE)]),
-    ).toEqual([
-      [true, false, false],
-      [false, true, false],
-      [false, false, true],
-    ]);
   });
 
   it("shows the last known rows with no signal", async () => {

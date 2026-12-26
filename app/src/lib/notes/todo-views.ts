@@ -7,7 +7,8 @@ import {
   type TodoView,
 } from "@shared/todos/index.ts";
 import { isActiveGoal } from "./active-goals.ts";
-import { allLoops, todoRef } from "./todos.ts";
+import type { TodoRef } from "@/lib/sync/local-edit.ts";
+import { allLoops, makeTodo, todoRef } from "./todos.ts";
 import { isLive, longDate, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
 
@@ -54,6 +55,11 @@ export function localView(notes: StoredNote[], view: TodoView, now: string): Vie
     ...l,
     ref: todoRef(l.path, l.text),
   }));
+}
+
+export function refOfTodo(todo: ViewTodo): TodoRef {
+  const { text, path, noteTitle: subject, ref, due, every, priority } = todo;
+  return makeTodo({ text, path, subject, ref, due, every, priority });
 }
 
 function isViewTodo(x: unknown): x is ViewTodo {

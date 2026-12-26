@@ -1,0 +1,40 @@
+.line {
+  fill: none;
+}
+
+.paper {
+  fill: var(--drawing-paper);
+}
+
+.accent {
+  fill: var(--drawing-character);
+}
+
+.ink {
+  fill: var(--drawing-line);
+}
+
+.dot {
+  fill: var(--drawing-line);
+  stroke: none;
+}
+
+.onInk {
+  fill: none;
+  stroke: var(--drawing-paper);
+}
+
+.openOnInk {
+  fill: var(--drawing-paper);
+  stroke: none;
+}
+
+.gap {
+  fill: none;
+  stroke-dasharray: 8 9;
+}
+
+.accentOnInk {
+  fill: none;
+  stroke: var(--drawing-character);
+}

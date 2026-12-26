@@ -49,3 +49,25 @@ describe("a sheet with one field that closes with Escape", () => {
     expect([await answer, screen.queryByRole("button", { name: ask.leave })]).toEqual([null, null]);
   });
 });
+
+it("does not save words that the help line refuses", async () => {
+  const user = userEvent.setup({ delay: null });
+  const answer = oneFieldSheet({
+    title: "Add a word",
+    label: "Word",
+    button: "Add",
+    help: (typed) => ({ text: `Typed ${typed}`, refuses: typed === "salary" }),
+  });
+  const field = await screen.findByRole("textbox", { name: "Word" });
+  await waitFor(() => expect(screen.getByRole("dialog")).toHaveStyle({ pointerEvents: "auto" }));
+  await user.type(field, "salary{Enter}");
+  expect(screen.getByRole("status")).toHaveTextContent("Typed salary");
+  expect(screen.getByRole("button", { name: "Add" })).toBeDisabled();
+  await user.type(field, "s{Enter}");
+  expect(await answer).toBe("salarys");
+});
+
+it("a sheet for a secret key hides the key as the owner types it", async () => {
+  void oneFieldSheet({ title: "Change the key", label: "Key", button: "Save", secret: true });
+  expect(await screen.findByLabelText("Key")).toHaveAttribute("type", "password");
+});

@@ -77,6 +77,14 @@ const ACCENT_C = [0.045, 0.075, 0.085, 0.095, 0.095, 0.088, 0.072, 0.052, 0.02];
 const NEUTRAL_L = [0.975, 0.93, 0.85, 0.765, 0.62, 0.465, 0.33, 0.235, 0.165];
 const NEUTRAL_C = 0.008;
 const STEPS = ACCENT_L.map((_, i) => String((i + 1) * 100));
+const COMPANION_TURN = 212.5;
+const CHARACTER = { l: 0.77, c: 0.098 };
+const GROUNDS = {
+  "ground-light": { l: 0.803, c: 0.08 },
+  "ground-dark": { l: 0.638, c: 0.08 },
+  "night-light": { l: 0.833, c: 0.068 },
+  "night-dark": { l: 0.569, c: 0.068 },
+};
 
 function hexAt(l: number, c: number, h: number) {
   return toHex(lchToSrgb({ l, c, h }));
@@ -100,6 +108,23 @@ function neutralRamp(hue: number | undefined) {
   return NEUTRAL_L.map((l) => hexAt(l, NEUTRAL_C, hue));
 }
 
+function drawingColours(accent: Accent | undefined): Record<string, string> {
+  if (!accent) return color.drawing;
+  const { hue, chroma } = accent;
+  const grounds = Object.entries(GROUNDS).map(([name, { l, c }]) => [
+    name,
+    hexAt(l, c * chroma, hue),
+  ]);
+  const character = hexAt(CHARACTER.l, CHARACTER.c, (hue + COMPANION_TURN) % 360);
+  return { character, ...Object.fromEntries(grounds) };
+}
+
+function drawingVars(accent: Accent | undefined) {
+  return Object.fromEntries(
+    Object.entries(drawingColours(accent)).map(([name, hex]) => [`--color-drawing-${name}`, hex]),
+  );
+}
+
 function todayShapes() {
   return Object.fromEntries(
     KIND_ORDER.map((kind) => [`--shape-${kindShapes[kind]}`, shapes[kindShapes[kind]]]),
@@ -115,6 +140,7 @@ export function colourVars(look: Look): Record<string, string> {
   return {
     ...rampVars("accent", accentRamp(look.accent)),
     ...rampVars("neutral", neutralRamp(look.neutralHue)),
+    ...drawingVars(look.accent),
   };
 }
 

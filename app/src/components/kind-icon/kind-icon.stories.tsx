@@ -21,6 +21,7 @@ const KINDS: KindName[] = [
   "decision",
   "capture",
   "lens",
+  "device",
 ];
 
 const meta = {
@@ -29,8 +30,9 @@ const meta = {
   args: { name: "person", icon: kindLook("person").icon, size: "md", variant: "default" },
   argTypes: {
     name: { control: "select", options: KINDS },
-    size: { control: "inline-radio", options: ["md", "lg"] },
+    size: { control: "inline-radio", options: ["md", "lg", "xl"] },
     variant: { control: "inline-radio", options: ["default", "primary", "secondary"] },
+    state: { control: "inline-radio", options: [undefined, "busy", "failed"] },
   },
 } satisfies Meta<typeof KindIcon>;
 
@@ -39,6 +41,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 export const Large: Story = { args: { size: "lg" } };
+export const ExtraLarge: Story = { args: { size: "xl" } };
+export const Busy: Story = { args: { state: "busy" } };
+export const Failed: Story = { args: { state: "failed" } };
 export const Primary: Story = { args: { variant: "primary" } };
 export const Secondary: Story = { args: { variant: "secondary" } };
 

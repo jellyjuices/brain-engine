@@ -1,0 +1,13 @@
+.cut {
+  transition: opacity var(--motion-pop) var(--motion-easing);
+}
+
+.isWhole {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cut {
+    transition: none;
+  }
+}

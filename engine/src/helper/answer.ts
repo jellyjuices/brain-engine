@@ -1,6 +1,8 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readNote } from "../core/files.ts";
+import { titleOf, today } from "../core/notes.ts";
+import { canAsk, MAX_LINES } from "./ask-lines.ts";
 import type { Schema } from "./guard.ts";
+import { noteLines } from "./note-lines.ts";
 import { ask, HelperError } from "./runner.ts";
 import { shapeRule } from "./shape.ts";
 import { fenced } from "./subjects.ts";
@@ -15,7 +17,6 @@ export interface Answer {
   cites: string[];
 }
 
-export const MAX_LINES = 20;
 export const MAX_QUESTION = 500;
 const MAX_ANSWER = 600;
 const TAGS = ["question", "lines"];
@@ -42,6 +43,8 @@ const ANSWER_SYSTEM = [
   "You answer the owner's question from the lines of their notes listed below, and nothing else.",
   "Rules:",
   "- Use only what the lines say. Never add a fact.",
+  '- Each line ends with the note it is from, and the heading it is under. A line under "Avoid" is a thing to avoid.',
+  '- The question can spell a name in a loose way, such as "alexs" for Alex.',
   `- Keep the answer short: one to three plain sentences, at most ${MAX_ANSWER} characters.`,
   '- "cites" lists the id of each line you used, written exactly as given, such as "people/alex.md:12".',
   '- When the lines do not answer the question, say so and leave "cites" empty.',
@@ -49,18 +52,30 @@ const ANSWER_SYSTEM = [
   shapeRule(ANSWER_SCHEMA),
 ].join("\n");
 
-function lineText(root: string, l: AskedLine): string {
-  return readFileSync(join(root, l.path), "utf8").split("\n")[l.line - 1] ?? "";
+function lineReader(root: string): (l: AskedLine) => string {
+  const read = new Map<string, Map<number, string>>();
+  const linesOf = (path: string) => {
+    const from = `from "${titleOf(readNote(root, path))}"`;
+    return new Map(noteLines(root, path).map((l) => [l.line, `${l.raw} | ${from}${l.heading ? `, under "${l.heading}"` : ""}`]));
+  };
+  return ({ path, line }) => {
+    const known = read.get(path) ?? linesOf(path);
+    read.set(path, known);
+    return known.get(line) ?? "";
+  };
 }
 
 function answerUser(root: string, question: string, lines: readonly AskedLine[]): string {
-  const listed = lines.map((l) => `${lineRef(l)} | ${fenced(lineText(root, l), TAGS)}`).join("\n");
-  return `<question>\n${fenced(question, TAGS)}\n</question>\n\n<lines>\n${listed}\n</lines>`;
+  const textOf = lineReader(root);
+  const listed = lines.map((l) => `${lineRef(l)} | ${fenced(textOf(l), TAGS)}`).join("\n");
+  return `Today is ${today()}.\n\n<question>\n${fenced(question, TAGS)}\n</question>\n\n<lines>\n${listed}\n</lines>`;
 }
 
 export const answerFailure = (e: unknown) => (e instanceof HelperError || e instanceof MiscitedError ? e.message : "Something went wrong.");
 
-export async function answerQuestion(root: string, question: string, lines: readonly AskedLine[]): Promise<Answer> {
+export async function answerQuestion(root: string, question: string, asked: readonly AskedLine[]): Promise<Answer> {
+  const lines = asked.filter((l) => canAsk(l.path));
+  if (!lines.length) return { answer: "", cites: [] };
   const user = answerUser(root, question, lines);
   const reply = (await ask({ kind: "ask_answer", system: ANSWER_SYSTEM, user, schema: ANSWER_SCHEMA, maxTokens: 400, temperature: 0.2 })) as Answer;
   const refs = new Set(lines.map(lineRef));

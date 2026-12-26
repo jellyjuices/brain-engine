@@ -1,17 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { fn } from "storybook/test";
-import { GearIcon, TrashIcon, UserIcon } from "@phosphor-icons/react";
+import { GearIcon, TrashIcon, UserIcon, WarningIcon } from "@phosphor-icons/react";
 import { List } from "./list.tsx";
 import { ListRow } from "./list-row.tsx";
-import { kindLook } from "@/lib/notes/kinds.ts";
+import { deviceLook, kindLook } from "@/lib/notes/kinds.ts";
 
 const meta = {
   title: "Components/List",
   component: List,
   args: { variant: "outlined", children: null },
   argTypes: {
-    variant: { control: "inline-radio", options: ["outlined", "ghost", "menu", "plain"] },
+    variant: {
+      control: "inline-radio",
+      options: ["outlined", "ghost", "menu", "plain", "tiles", "gallery"],
+    },
   },
 } satisfies Meta<typeof List>;
 
@@ -38,13 +41,34 @@ export const WithKindIcons: Story = {
   ),
 };
 
+export const StateInPlaceOfIcon: Story = {
+  render: (args) => (
+    <List {...args}>
+      <ListRow {...deviceLook("laptop")} title="Sample laptop" sub="Last seen yesterday" />
+      <ListRow {...deviceLook("phone")} state="busy" title="Sample phone" sub="Deleting" />
+      <ListRow {...deviceLook("tablet")} state="failed" title="Sample tablet" sub="Not deleted" />
+    </List>
+  ),
+};
+
 export const Variants: Story = {
   render: (args) => (
     <List {...args}>
       <ListRow icon={UserIcon} title="Default" onClick={fn()} />
       <ListRow icon={GearIcon} title="Primary" variant="primary" onClick={fn()} />
+      <ListRow icon={WarningIcon} title="Not synced" variant="warning" onClick={fn()} />
       <ListRow icon={TrashIcon} title="Delete" variant="danger" onClick={fn()} />
       <ListRow icon={GearIcon} title="Saving" busy />
+    </List>
+  ),
+};
+
+export const SmallTiles: Story = {
+  args: { variant: "tiles" },
+  render: (args) => (
+    <List {...args}>
+      <ListRow size="sm" icon={UserIcon} title="Sample person" sub="Linked to" onClick={fn()} />
+      <ListRow size="sm" icon={GearIcon} title="Sample value" sub="Setting" onClick={fn()} />
     </List>
   ),
 };

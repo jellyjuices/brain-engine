@@ -24,7 +24,6 @@ export function LayoutToast() {
   }, []);
   return (
     <LayoutScenario
-      option="m1"
       tools={
         <Button variant="outlined" size="sm" onClick={showToast}>
           {LAYOUT_WORDS.again}

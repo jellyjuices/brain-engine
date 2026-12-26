@@ -65,8 +65,7 @@ export function AskAnswer({ view, onRetry }: { view: AnswerView; onRetry: () => 
                 clamp
                 sub={
                   <span>
-                    {niceDate(source.date)}
-                    {" · "}
+                    {source.date && `${niceDate(source.date)} · `}
                     {source.text}
                   </span>
                 }

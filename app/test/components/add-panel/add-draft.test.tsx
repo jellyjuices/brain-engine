@@ -6,7 +6,7 @@ import { AddPanel } from "@/components/add-panel/add-panel.tsx";
 import { requestAdd } from "@/components/add-panel/add-request.ts";
 import { editableSelection, editableText } from "@/lib/platform/editable.ts";
 import { clearStore } from "@/lib/storage/store.ts";
-import { readDraft, storeDraft } from "@/lib/storage/drafts.ts";
+import { DRAFT_MS, readDraft, storeDraft } from "@/lib/storage/drafts.ts";
 import { list } from "@/lib/sync/outbox.ts";
 import { unlockTestVault } from "../../helpers.ts";
 import { typeInto } from "../../live-box.ts";
@@ -45,6 +45,19 @@ async function queuedKinds() {
   return (await drafts()).map((i) => i.kind);
 }
 
+async function typeAndPause(box: HTMLElement, text: string) {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  typeInto(box, text);
+  await act(() => vi.advanceTimersByTimeAsync(DRAFT_MS));
+  vi.useRealTimers();
+}
+
+async function addAndPause(kind: "To-do" | "Journal", text: string) {
+  const opened = await openAddBox(kind, "");
+  await typeAndPause(opened.box, text);
+  return opened;
+}
+
 async function openEmpty(kind: "To-do" | "Journal") {
   const user = userEvent.setup({ delay: null });
   render(<AddPanel />);
@@ -55,7 +68,7 @@ async function openEmpty(kind: "To-do" | "Journal") {
 
 describe("a draft in an Add box", () => {
   it("is kept on the device and queued for save_draft after a pause in typing", async () => {
-    await openAddBox("To-do", "Call mom");
+    await addAndPause("To-do", "Call mom");
     await vi.waitFor(
       async () => expect(await readDraft("add-todo")).toEqual({ text: "Call mom", tags: [] }),
       KEPT_MS,
@@ -68,29 +81,22 @@ describe("a draft in an Add box", () => {
     });
   });
 
-  it("comes back in the box after the app closes", async () => {
+  it("comes back in the box after the app closes, with the caret after its last word", async () => {
     await storeDraft("add-journal", { text: "Slept badly", tags: [] });
     await openEmpty("Journal");
-    await vi.waitFor(
-      () =>
-        expect(editableText(screen.getByRole("textbox", { name: "Journal" }))).toBe("Slept badly"),
-      KEPT_MS,
-    );
-  });
-
-  it("comes back with the caret after its last word", async () => {
-    await storeDraft("add-todo", { text: "Call mom", tags: [] });
-    await openEmpty("To-do");
-    const end = "Call mom".length;
+    const end = "Slept badly".length;
     await vi.waitFor(() => {
-      const box = screen.getByRole("textbox", { name: "To-do" });
+      const box = screen.getByRole("textbox", { name: "Journal" });
+      expect([editableText(box), editableSelection(box)]).toEqual([
+        "Slept badly",
+        { start: end, end },
+      ]);
       expect(box).toHaveFocus();
-      expect(editableSelection(box)).toEqual({ start: end, end });
     }, KEPT_MS);
   });
 
   it("is dropped, locally and on the server, once the add saves", async () => {
-    const { user } = await openAddBox("To-do", "Call mom");
+    const { user } = await addAndPause("To-do", "Call mom");
     await vi.waitFor(async () => expect(await readDraft("add-todo")).not.toBeNull(), KEPT_MS);
     await user.click(screen.getByRole("button", { name: "Save" }));
     await vi.waitFor(async () => expect(await readDraft("add-todo")).toBeNull(), KEPT_MS);
@@ -98,39 +104,11 @@ describe("a draft in an Add box", () => {
   });
 
   it("is cleared when the box is emptied", async () => {
-    const { box } = await openAddBox("To-do", "Call mom");
+    const { box } = await addAndPause("To-do", "Call mom");
     await vi.waitFor(async () => expect(await readDraft("add-todo")).not.toBeNull(), KEPT_MS);
-    typeInto(box, "");
+    await typeAndPause(box, "");
     await vi.waitFor(async () => expect(await readDraft("add-todo")).toBeNull(), KEPT_MS);
     await vi.waitFor(async () => expect(await queuedKinds()).toEqual(["draft-drop"]), KEPT_MS);
-  });
-
-  it("keeps one queued save with the latest text, not one per keystroke", async () => {
-    const { box } = await openAddBox("To-do", "Call");
-    await vi.waitFor(async () => expect(await readDraft("add-todo")).not.toBeNull(), KEPT_MS);
-    typeInto(box, "Call mom");
-    await vi.waitFor(
-      async () => expect(await readDraft("add-todo")).toEqual({ text: "Call mom", tags: [] }),
-      KEPT_MS,
-    );
-    await vi.waitFor(async () => {
-      const queued = await drafts();
-      expect(queued.map((i) => i.payload)).toEqual([
-        { id: "add-todo", data: { text: "Call mom", tags: [] } },
-      ]);
-    }, KEPT_MS);
-  });
-
-  it("is kept apart for the to-do box and the journal box", async () => {
-    await openAddBox("To-do", "Call mom");
-    await vi.waitFor(async () => expect(await readDraft("add-todo")).not.toBeNull(), KEPT_MS);
-    cleanup();
-    await openAddBox("Journal", "Slept badly");
-    await vi.waitFor(async () => expect(await readDraft("add-journal")).not.toBeNull(), KEPT_MS);
-    expect([await readDraft("add-todo"), await readDraft("add-journal")]).toEqual([
-      { text: "Call mom", tags: [] },
-      { text: "Slept badly", tags: [] },
-    ]);
   });
 
   it("gives way to a text the panel was opened with, and leaves the kept draft alone", async () => {

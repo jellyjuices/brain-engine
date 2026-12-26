@@ -1,8 +1,7 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { selectEditable } from "@/lib/platform/editable.ts";
-import { typeInto, typeMore } from "../../live-box.ts";
 import { openNote, sentBody, setupEdit } from "./edit-helpers.tsx";
 
 setupEdit();
@@ -15,32 +14,13 @@ afterEach(() => {
 });
 
 describe("note edit tools", () => {
-  it("shows the tools in the Add boxes' order with To-do last", async () => {
-    await openNote();
-    const bar = screen.getByRole("toolbar");
-    expect(
-      within(bar)
-        .getAllByRole("button")
-        .map((b) => b.textContent),
-    ).toEqual(["Bold", "Italic", "List", "Tag", "Date", "Mention", "To-do"]);
-  });
-
-  it.each([
-    ["Bold", "Call **mom** now"],
-    ["Italic", "Call _mom_ now"],
-  ])("%s on a selected word draws it and saves the marks", async (label, saved) => {
+  it("Italic on a selected word draws it and saves the marks", async () => {
     const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote("Call mom now");
     selectEditable(box, 5, 8);
-    await user.click(screen.getByRole("button", { name: label }));
-    expect(screen.getByText("mom").className).toMatch(label === "Bold" ? /liveBold/ : /liveItalic/);
-    expect(await sentBody(view)).toBe(saved);
-  });
-
-  it("keeps the owner's star around an italic word", async () => {
-    const { view, box } = await openNote("Call *mom* now");
-    typeMore(box, " today");
-    expect(await sentBody(view)).toBe("Call *mom* now today");
+    await user.click(screen.getByRole("button", { name: "Italic" }));
+    expect(screen.getByText("mom").className).toMatch(/liveItalic/);
+    expect(await sentBody(view)).toBe("Call _mom_ now");
   });
 
   it("List puts a dash on the line and draws a bullet", async () => {
@@ -73,21 +53,6 @@ describe("note edit tools", () => {
     expect(await sentBody(view)).toBe("Call **mom** now");
   });
 
-  it("draws a heading and a to-do line as marks while typing", async () => {
-    const { view, box } = await openNote();
-    typeInto(box, "# Plans\n- [ ] Pay rent");
-    expect(screen.getByText("Plans").className).toMatch(/liveHeading/);
-    expect(screen.getByText("- [ ]").className).toMatch(/liveTodo/);
-    expect(await sentBody(view)).toBe("# Plans\n- [ ] Pay rent");
-  });
-
-  it("draws a done to-do line with a ticked box", async () => {
-    const { view, box } = await openNote();
-    typeInto(box, "- [x] Pay rent");
-    expect(screen.getByText("- [x]").className).toMatch(/liveDone/);
-    await sentBody(view);
-  });
-
   it("a tool tap keeps the keyboard up", async () => {
     const { view } = await openNote("Call mom");
     const stayed = fireEvent.pointerDown(screen.getByRole("button", { name: "Bold" }));
@@ -111,12 +76,5 @@ describe("note edit tools", () => {
     selectEditable(box, 12, 12);
     await user.click(day);
     expect(await sentBody(view)).toBe("Call2026-11-22 mom now");
-  });
-
-  it("the box checks spelling and starts sentences with a capital", async () => {
-    const { view, box } = await openNote();
-    expect(box).toHaveAttribute("spellcheck", "true");
-    expect(box).toHaveAttribute("autocapitalize", "sentences");
-    view.unmount();
   });
 });

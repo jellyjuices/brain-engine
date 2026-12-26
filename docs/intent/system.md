@@ -47,5 +47,5 @@ The owner, on any device. Also the agents that read and write the brain for them
 
 This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
 
-- Plugins as one standard shape, turned on in Settings. Steps Y3 to Y6. Today the calendar feed is the route `GET /api/cal.ics`, and Hex is the script `ops/scripts/hex-to-brain.sh` that `setup.sh` sets up.
+- Plugins as one standard shape, turned on in Settings. Steps Y5a to Y5d. Today the calendar feed is the route `GET /api/cal.ics`, and Hex is the script `ops/scripts/hex-to-brain.sh` that `setup.sh` sets up.
 - The private MCP door for an AI app away from home. Steps M4 and M5.

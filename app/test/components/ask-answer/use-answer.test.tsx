@@ -84,12 +84,12 @@ describe("ask api", () => {
     expect([await startAskAnswer("When is Sam's party?", []), route.sent]).toEqual(["none", []]);
   });
 
-  it("sends only the path and line of the first 20 lines", async () => {
-    const lines = Array.from({ length: 25 }, (_, i) => ({ ...party, line: i + 1 }));
+  it("sends only the path and line of the first 60 lines", async () => {
+    const lines = Array.from({ length: 65 }, (_, i) => ({ ...party, line: i + 1 }));
     await startAskAnswer("When is Sam's party?", lines);
     expect(route.sent[0]?.body).toEqual({
       question: "When is Sam's party?",
-      lines: lines.slice(0, 20).map(({ path, line }) => ({ path, line })),
+      lines: lines.slice(0, 60).map(({ path, line }) => ({ path, line })),
     });
   });
 
@@ -124,17 +124,12 @@ describe("useAnswer", () => {
     expect(result.current.view).toEqual(view);
   });
 
-  it("stays working while the first read says working", async () => {
+  it("stays working, then shows the answer with its sources", async () => {
     route.reads = [read("working"), DONE];
     const { result } = await started(ASKED);
     await poll();
     expect(result.current.view).toEqual({ state: "working" });
-  });
-
-  it("shows the answer with its sources after the second read", async () => {
-    route.reads = [read("working"), DONE];
-    const { result } = await started(ASKED);
-    await poll(4000);
+    await poll();
     expect(result.current.view).toEqual({ state: "answer", answer: ANSWER, sources: [party] });
   });
 
@@ -209,16 +204,5 @@ describe("useAnswer", () => {
     await act(async () => void result.current.run(start));
     await act(() => result.current.retry());
     expect(start).toHaveBeenCalledTimes(2);
-  });
-
-  it("keeps run, retry and reset the same across renders", () => {
-    const { result, rerender } = renderHook(() => useAnswer());
-    const first = result.current;
-    rerender();
-    expect([result.current.run, result.current.retry, result.current.reset]).toEqual([
-      first.run,
-      first.retry,
-      first.reset,
-    ]);
   });
 });

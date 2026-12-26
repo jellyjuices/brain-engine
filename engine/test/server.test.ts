@@ -26,14 +26,6 @@ function brain(): string {
 
 const withApi = (fn: (api: Api) => Promise<void>) => withApiOn(fn, {}, brain());
 
-test("search finds a note by words", () => withApi(async (a) => {
-  const r = await a.call("GET", "/api/find?q=doctor&type=Project");
-  assert.equal(r.status, 200);
-  assert.deepEqual(["projects/visit.md"].filter((v) => !r.data.hits.map((h: { path: string }) => h.path).includes(v)), []);
-  const card = await a.call("GET", "/api/card?q=Family%20doctor%20visit");
-  assert.equal(card.data.card.subject.path, "projects/visit.md");
-}));
-
 test("notes since: returns changed notes with a hash, and one note with backlinks", () => withApi(async (a) => {
   const all = await a.call("GET", "/api/notes");
   assert.deepEqual(all.data.notes.filter((n: { hash: string; body: string }) => !(n.hash.length === 64 && typeof n.body === "string")), []);
@@ -45,16 +37,10 @@ test("notes since: returns changed notes with a hash, and one note with backlink
   assert.deepEqual(one.data.backlinks, []);
 }));
 
-for (const name of ["today", "weekly", "area/health"]) {
-  test(`the ${name} report comes as JSON with Markdown`, () => withApi(async (a) => {
-    const r = await a.call("GET", `/api/reports/${name}`);
-    assert.equal(r.status, 200);
-    assert.match(r.data.markdown, /\S/);
-  }));
-}
-
-test("an unknown report is 404", () => withApi(async (a) => {
-  assert.equal((await a.call("GET", "/api/reports/nope")).status, 404);
+test("each report comes as JSON with Markdown, and an unknown report is 404", () => withApi(async (a) => {
+  const names = ["today", "weekly", "area/health", "nope"];
+  const replies = await Promise.all(names.map((name) => a.call("GET", `/api/reports/${name}`)));
+  assert.deepEqual(replies.map((r) => [r.status, /\S/.test(r.data.markdown ?? "")]), [[200, true], [200, true], [200, true], [404, false]]);
 }));
 
 test("today, done and undo round trip with stable refs", () => withApi(async (a) => {

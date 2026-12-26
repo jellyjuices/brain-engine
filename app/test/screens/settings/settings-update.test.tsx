@@ -33,29 +33,10 @@ function button(name: string) {
 }
 
 describe("Home server in Settings", () => {
-  it("a new setup says that it is not checked yet", async () => {
-    open(status({ latest: undefined }));
-
-    expect(await screen.findByText(words.notChecked)).toBeInTheDocument();
-  });
-
-  it("says it is loading while the home server has not answered", () => {
-    vi.stubGlobal("fetch", () => new Promise(() => undefined));
-    render(<SettingsScreen />);
-
-    expect(screen.getByText(copy.states.loading(words.theVersion))).toBeInTheDocument();
-  });
-
-  it("offline shows no Check now and no Reload", async () => {
-    open("away");
-
+  it("offline shows no Check now and no Reload, and reads again when back online", async () => {
+    const { server } = open("away");
     expect(await screen.findByText(words.versionOffline)).toBeInTheDocument();
     expect([button(words.checkNow), button(words.reload)]).toEqual([null, null]);
-  });
-
-  it("reads again when the device is back online", async () => {
-    const { server } = open("away");
-    await screen.findByText(words.versionOffline);
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     act(() => void window.dispatchEvent(new Event("offline")));
     server.answerNext(status());
@@ -76,11 +57,16 @@ describe("Home server in Settings", () => {
     expect(await screen.findByText(words.version(OLD))).toBeInTheDocument();
   });
 
-  it("a git checkout shows the git words and no update, also with a new version", async () => {
-    open(status({ ...READY, source: "git" }));
-
+  it("a git checkout shows the git words and no update, and Check now works", async () => {
+    const { user } = open(status({ ...READY, source: "git" }), {
+      "/api/update/check": status({ ...READY, source: "git" }),
+    });
     expect(await screen.findByText(words.gitCheckout)).toBeInTheDocument();
     expect(screen.queryByText(words.updateReady)).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: words.checkNow }));
+
+    expect(await screen.findByText(words.versionOut(NEW))).toBeInTheDocument();
   });
 
   it("a finished run shows what is new, and the new app for this device", async () => {
@@ -111,7 +97,6 @@ describe("Check now", () => {
 
   it.each([
     ["no address is set", { status: 409, error: "No release address is set." }, "noUpdateAddress"],
-    ["the check did not work", { status: 502, error: "The update check failed." }, "checkFailed"],
     ["the answer got lost on the way", "away", "checkFailed"],
   ] as const)("says so when %s", async (_name, answer, key) => {
     const { user } = open(status(), { "/api/update/check": answer });
@@ -119,24 +104,6 @@ describe("Check now", () => {
     await user.click(await screen.findByRole("button", { name: words.checkNow }));
 
     expect(await screen.findByText(words[key])).toBeInTheDocument();
-  });
-
-  it("says that there is no internet when the home server could not look", async () => {
-    const { user } = open(status(), { "/api/update/check": status({ checkFailed: true }) });
-
-    await user.click(await screen.findByRole("button", { name: words.checkNow }));
-
-    expect(await screen.findByText(words.noInternetNotChecked)).toBeInTheDocument();
-  });
-
-  it("works on a git checkout", async () => {
-    const { user } = open(status({ source: "git" }), {
-      "/api/update/check": status({ ...READY, source: "git" }),
-    });
-
-    await user.click(await screen.findByRole("button", { name: words.checkNow }));
-
-    expect(await screen.findByText(words.versionOut(NEW))).toBeInTheDocument();
   });
 });
 

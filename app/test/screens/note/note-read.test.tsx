@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { go } from "@/lib/platform/router.ts";
@@ -40,6 +40,14 @@ function serve(noteStatus: number) {
       ),
     ),
   );
+}
+
+function onScreenOrder(parts: Record<string, Element>) {
+  return Object.entries(parts)
+    .sort(([, a], [, b]) =>
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+    )
+    .map(([name]) => name);
 }
 
 beforeAll(unlockTestVault);
@@ -102,20 +110,62 @@ describe("a note and its goals", () => {
     );
   });
 
-  it.each([
-    ["a person the goal lists", ALEX.path],
-    ["a decision that lists the goal", SHOES.path],
-  ])("%s shows the goal once, as a chip", async (_, path) => {
-    render(<NoteRead path={path} />);
+  it("a decision that lists the goal shows it once, as a chip that opens the goal", async () => {
+    const user = userEvent.setup({ delay: null });
+    go(`/note/${SHOES.path}`);
+    render(<NoteRead path={SHOES.path} />);
     await screen.findByRole("button", { name: "Sample goal" });
     expect(screen.getAllByText("Sample goal")).toHaveLength(1);
+    await user.click(screen.getByRole("button", { name: "Sample goal" }));
+    await waitFor(() => expect(location.pathname).toBe("/goal/goals/sample-goal.md"));
+  });
+});
+
+describe("a spoken journal entry", () => {
+  const SPOKEN = note("journal/2026-12-10-1942-walk-with-mika.md", "We walked to the lake.\n", {
+    type: "Journal",
+    title: "Walk with Mika",
+    meta: { audio: "journal/audio/2026-12-10-1942-walk-with-mika.webm" },
+  });
+  const RECORDING_URL = `/api/journal/audio?path=${encodeURIComponent(SPOKEN.path)}`;
+
+  function serveRecording(status: number, body: unknown) {
+    const fetched = vi.fn(async (url: string) =>
+      url === RECORDING_URL ? reply(status, body) : reply(404, { error: "No" }),
+    );
+    vi.stubGlobal("fetch", fetched);
+    return fetched;
+  }
+
+  beforeEach(async () => {
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:walk");
+    vi.spyOn(URL, "revokeObjectURL").mockReturnValue(undefined);
+    await putNotes([SPOKEN]);
   });
 
-  it("tapping the goal chip opens the goal page", async () => {
-    const user = userEvent.setup({ delay: null });
-    go(`/note/${ALEX.path}`);
-    render(<NoteRead path={ALEX.path} />);
-    await user.click(await screen.findByRole("button", { name: "Sample goal" }));
-    await waitFor(() => expect(location.pathname).toBe("/goal/goals/sample-goal.md"));
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it("shows the player, then What you said, then the text", async () => {
+    serveRecording(200, { type: "audio/webm", audio: btoa("webm opus bytes") });
+    render(<NoteRead path={SPOKEN.path} />);
+    const parts = {
+      text: await screen.findByText("We walked to the lake."),
+      header: await screen.findByRole("heading", { name: copy.voice.transcript }),
+      player: await screen.findByRole("button", { name: copy.voice.play }),
+    };
+    expect(onScreenOrder(parts)).toEqual(["player", "header", "text"]);
+  });
+
+  it("shows only the text when the home server has no recording", async () => {
+    const fetched = serveRecording(404, { error: "This entry has no recording." });
+    render(<NoteRead path={SPOKEN.path} />);
+    await screen.findByText("We walked to the lake.");
+    await vi.waitFor(() => expect(fetched.mock.calls.flat()).toContain(RECORDING_URL));
+    await act(async () => {});
+    expect(screen.queryByRole("button", { name: copy.voice.play })).toBeNull();
+    expect(screen.queryByRole("heading", { name: copy.voice.transcript })).toBeNull();
   });
 });

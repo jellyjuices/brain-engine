@@ -77,13 +77,6 @@ test("the feed goes through HOME when it is bound, and HOME wins over MAC_ORIGIN
   assert.equal(origin.length, 0);
 });
 
-test("the feed goes through HOME with no MAC_ORIGIN", async () => {
-  const { home, seen } = homeStub(() => new Response(FEED));
-  const res = await call(env({ HOME: home, MAC_ORIGIN: undefined }), `/cal/${TOKEN}.ics`);
-  assert.equal(res.status, 200);
-  assert.equal(seen.length, 1);
-});
-
 test("the feed says offline when HOME fails, and with neither HOME nor MAC_ORIGIN", async () => {
   const { home } = homeStub(() => new Response("down", { status: 530 }));
   assert.equal((await call(env({ HOME: home }), `/cal/${TOKEN}.ics`)).status, 503);

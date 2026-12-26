@@ -12,6 +12,7 @@ import { registerWrites } from "@/lib/sync/writes.ts";
 import { copy } from "@/content/index.ts";
 import { unlockTestVault, note, tapWhenReady } from "../../helpers.ts";
 import { capture } from "../../found-helpers.ts";
+import { closeSheets } from "../../close-sheets.ts";
 
 const WAX_PATH = "inbox/2026-11-25-0910-wax-the-old-frame.md";
 const WAX = "Cycling: wax the old frame";
@@ -42,7 +43,7 @@ beforeEach(async () => {
 afterEach(async () => {
   await userEvent.keyboard("{Escape}");
   cleanup();
-  document.body.replaceChildren();
+  await closeSheets();
   vi.stubGlobal("fetch", () => Promise.reject(new TypeError("offline")));
 });
 

@@ -36,6 +36,7 @@ describe("a recording kept offline", () => {
       await headerOf(voice?.body),
       journal?.path,
       journal?.body,
+      server.sent.length,
       await list(),
     ]).toEqual([
       "/api/voice",
@@ -43,6 +44,7 @@ describe("a recording kept offline", () => {
       ["RIFF", "WAVE"],
       "/api/journal",
       { title: "", text: SAID, date: DAY, client_id: kept.id },
+      2,
       [],
     ]);
   });
@@ -72,13 +74,6 @@ describe("voice with a kept recording", () => {
     const audio = server.sent[2]!;
     expect(audio.type).toBe("audio/webm");
     expect(await (audio.body as Blob).text()).toBe("webm bytes");
-  });
-
-  it("sends no audio when there is no original", async () => {
-    await queueVoice(recording(), DAY);
-    const server = fakeServer();
-    await flush();
-    expect(server.sent.map((s) => s.path)).toEqual(["/api/voice", "/api/journal"]);
   });
 
   it("sends journal then audio when queued separately", async () => {

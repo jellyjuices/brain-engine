@@ -16,7 +16,7 @@
 4. With no signal, the owner unlocks with the password on a device that was unlocked before. A device that was never unlocked says "You're offline. Connect to unlock."
 5. When the password changes on the server, the device starts clean. It clears the changes that did not sync and says so.
 6. A new device is paired once before it can unlock. The owner scans a QR or types a code from setup or from Settings on a paired device. Someone with only the address never sees the unlock screen.
-7. The owner sees their paired devices in Settings and deletes a lost one. That device is shut out at once and starts clean.
+7. The owner sees their paired devices in Settings and deletes a lost one. That device is shut out at once and clears its notes. Changes that did not sync stay on it until the owner links it again.
 
 ## User
 
@@ -24,10 +24,10 @@ The owner, each time they open the app on one of their devices.
 
 ## Constraints
 
-- The Worker checks the password and limits the tries from one device. A higher limit counts the tries from all addresses together. Unlock and pairing count apart.
+- The Worker checks the password and limits the tries from one device. A higher limit counts the tries from all addresses together. Unlock and pairing count apart. Pairing has only the higher limit (step W5a), and the owner never sees it.
 - The Worker refuses a change that a browser sends from another origin.
 - With no session, every app route answers "locked". The exceptions are unlock and the health check.
-- The device key and the password are separate. A pairing code works once and ends after 10 minutes. Spec: [no-domain-spec.md](../design/no-domain-spec.md). Aims 6 and 7 are not built yet (track W).
+- The device key and the password are separate. A pairing code works once and expires after 10 minutes. Spec: [no-domain-spec.md](../design/no-domain-spec.md). Aims 6 and 7 are not built yet (track W).
 - The fingerprint is a choice in Settings, kept on each device. The owner still needs the password sometimes.
 - "Lock after" is kept on each device.
 - The app keeps its data on the device in an encrypted form. The password opens it.

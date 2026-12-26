@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AskAnswer } from "@/components/ask-answer/ask-answer.tsx";
 import { AskTurn } from "@/components/ask-answer/ask-turn.tsx";
 import { copy } from "@/content/index.ts";
 
@@ -66,6 +67,29 @@ describe("one turn of the Ask page", () => {
   it("sends a question with no question mark as it is", async () => {
     await draw();
     expect(route.sent).toEqual([`/api/ask?q=${encodeURIComponent(QUESTION)}`, "/api/ask/answer"]);
+  });
+
+  it("shows a fact with no date as its source, also when the search has no hit for that note", async () => {
+    const birthday = { path: "people/sam.md", line: 12, date: null, title: "Sam" };
+    route.ask = {
+      ok: true,
+      data: { hits: [], lines: [{ ...birthday, text: "Birthday: March 4, 1990" }] },
+    };
+    await draw();
+    await pass(2000);
+    expect(screen.getByText("Birthday: March 4, 1990")).toBeInTheDocument();
+    expect(screen.queryByText(copy.ask.noAnswer)).not.toBeInTheDocument();
+  });
+
+  it("links each source of the answer to its note", () => {
+    const source = { path: "people/sam.md", line: 12, date: "2026-11-28", title: "Sam" };
+    render(
+      <AskAnswer
+        view={{ state: "answer", answer: ANSWER, sources: [{ ...source, text: ANSWER }] }}
+        onRetry={() => {}}
+      />,
+    );
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/note/people/sam.md");
   });
 
   it("says the notes do not say, and starts no answer, when no line was found", async () => {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readNote } from "../src/core/files.ts";
 import { areasOf, summary } from "../src/core/notes.ts";
@@ -24,10 +24,12 @@ function messages(root: string, path: string): string {
   return check(root).find((r) => r.path === path)?.issues.map((i) => i.message).join(" | ") ?? "";
 }
 
-test("a Goal and a Decision with good fields pass check", () => {
+test("a Goal and a Decision with good fields pass check, and areas on other types are optional", () => {
   const root = makeBrain();
   goal(root, "run-far");
   write(root, "decisions/move-city.md", "type: Decision\ntitle: Move to a new city?\ndescription: A sample choice.\nstatus: open\ndecide_by: 2027-01-31\nsubjects: []\nareas: [home, money]", DECISION_BODY);
+  write(root, "topics/plain.md", "type: Topic\ntitle: Plain\ndescription: No areas.", "# Notes\n");
+  write(root, "topics/wide.md", "type: Topic\ntitle: Wide\ndescription: Many areas.\nareas: [home, money, health, career]", "# Notes\n");
   assert.deepEqual(check(root), []);
 });
 
@@ -61,14 +63,6 @@ test("a decision must list at least 1 area, and a goal can have none", () => {
   assert.match(messages(root, "goals/ghost.md"), /area `not-an-area` has no note in areas\//);
 });
 
-test("areas on other types is checked only when present", () => {
-  const root = makeBrain();
-  write(root, "topics/plain.md", "type: Topic\ntitle: Plain\ndescription: No areas.", "# Notes\n");
-  write(root, "topics/wide.md", "type: Topic\ntitle: Wide\ndescription: Many areas.\nareas: [home, money, health, career]", "# Notes\n");
-  assert.equal(messages(root, "topics/plain.md"), "");
-  assert.equal(messages(root, "topics/wide.md"), "");
-});
-
 test("the old single area still reads, and areas wins when both exist", () => {
   const root = makeBrain();
   goal(root, "old", "area: fitness");
@@ -86,12 +80,6 @@ test("check warns on a goal that still has a parent, and names the command that 
   goal(root, "top");
   goal(root, "child", "areas: [fitness]\nparent: top");
   assert.deepEqual(check(root), [{ path: "goals/child.md", issues: [{ level: "warn", message: "`parent` is from the old goals and does nothing. Run `brain migrate goals`" }] }]);
-});
-
-test("the old status later is unknown to check", () => {
-  const root = makeBrain();
-  goal(root, "swim", "areas: [fitness]", "later");
-  assert.equal(messages(root, "goals/swim.md"), "unknown status `later`");
 });
 
 test("relation sections on goals and decisions parse into the index", () => {

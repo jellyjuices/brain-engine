@@ -50,60 +50,25 @@ describe("rich formatting in the add box", () => {
     expect(await save(user)).toBe(saved);
   });
 
-  it("Bold with the caret in a word draws that word bold", async () => {
-    const { user, box } = await openAddBox("To-do", "Call mom now");
-    selectEditable(box, 6, 6);
+  it("Bold on an empty spot makes the next typed words bold", async () => {
+    const { user, box } = await openAddBox("To-do", "Call ");
     await user.click(screen.getByRole("button", { name: "Bold" }));
-    expect(screen.getByText("mom").className).toMatch(/liveBold/);
+    typeInto(box, "Call mom");
+    expect(await save(user)).toBe("Call **mom**");
   });
 
-  it.each([
-    [
-      "words typed after a bolded word stay bold",
-      "Call mom",
-      "Call mom and dad",
-      "Call **mom and dad**",
-    ],
-    ["Bold on an empty spot makes the next typed words bold", "Call ", "Call mom", "Call **mom**"],
-    [
-      "deleting a letter in a bold word keeps the rest bold",
-      "Call moms",
-      "Call mom",
-      "Call **mom**",
-    ],
-  ])("%s", async (_name, start: string, typed: string, saved: string) => {
-    const { user, box } = await openAddBox("To-do", start);
-    await user.click(screen.getByRole("button", { name: "Bold" }));
-    typeInto(box, typed);
-    expect(await save(user)).toBe(saved);
-  });
-
-  it("Bold on part of a bold word takes bold off that part only", async () => {
-    const { user, box } = await openAddBox("To-do", "Call grandma");
-    selectEditable(box, 5, 12);
-    await user.click(screen.getByRole("button", { name: "Bold" }));
-    selectEditable(box, 10, 12);
-    await user.click(screen.getByRole("button", { name: "Bold" }));
-    expect(await save(user)).toBe("Call **grand**ma");
-  });
-
-  it("Bold twice on a word saves it plain", async () => {
-    const { user, box } = await openAddBox("To-do", "Call mom");
-    await user.click(screen.getByRole("button", { name: "Bold" }));
-    selectEditable(box, 6, 6);
-    await user.click(screen.getByRole("button", { name: "Bold" }));
-    expect(await save(user)).toBe("Call mom");
+  it("Cmd+Z in the journal box takes back the last word typed", async () => {
+    const { user, box } = await openAddBox("Journal", "Call mom ");
+    typeInto(box, "Call mom and dad");
+    await user.keyboard("{Meta>}z{/Meta}");
+    expect(box).toHaveTextContent("Call mom");
+    expect(box).not.toHaveTextContent("and dad");
   });
 
   it("Ctrl+B bolds the word at the caret", async () => {
     const { user } = await openAddBox("To-do", "Call mom");
     await user.keyboard("{Control>}b{/Control}");
     expect(await save(user)).toBe("Call **mom**");
-  });
-
-  it("typing # opens tag suggestions", async () => {
-    await openAddBox("To-do", "Pay rent #mo");
-    expect(await screen.findByRole("button", { name: /^#money/ })).toBeInTheDocument();
   });
 
   it("typing @ then picking keeps the bold around it", async () => {

@@ -191,7 +191,7 @@ From the mock G1, which is built and removed. The words are in `app/src/content/
 - Right: `IconButton` with three dots, "Options for {goal}". No pencil, no area chips, no rename on the title.
 - Stopped goal only: the stop words and a small outlined button "Bring back". Sends `goal-fields` `status: active`. Toast "{goal} is active".
 - Why: the text, as a button that opens the why sheet. No why: ghost button "Add a why". Hidden on a new goal.
-- `ViewTabs` "Now", "Linked", "History" (label "Goal views"). A tab change adds no step to Back.
+- `ViewTabs` "Now", "Linked", "Timeline" (label "Goal views"). A tab change adds no step to Back.
 - **New goal** (no why, no open target, no to-do): it shows 3 `ListRow`s, "Add a why", "Add a target" and "Add a to-do". A stopped one shows none. With no history and nothing in the Linked tab, there are no tabs.
 
 Now tab, in order:
@@ -210,7 +210,7 @@ A person never shows as a to-do of a goal. The engine leaves a checklist line th
 
 Old free text (**pick**): when a goal has a `description` or text under `# Notes`, the Linked tab shows it last, under "Notes". A tap opens today's `goalFieldSheet` for it. A goal with no such text shows nothing, and no button adds one.
 
-History tab: one section per year, newest first. `ListRow` with the entry text and its date on the right. Entries with no date come last, under "No date". No tap. Empty: "No history".
+Timeline tab: one section per year, newest first. `ListRow` with the entry text and its date on the right. Entries with no date come last, under "No date". No tap. Empty: "No timeline".
 
 ### Target row and tick
 

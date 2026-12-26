@@ -3,10 +3,15 @@
   --bar-pad-x: var(--screen-pad-x, var(--space-lg));
   margin: 0 calc(-1 * (var(--bar-pad-x) + env(safe-area-inset-right))) 0
     calc(-1 * (var(--bar-pad-x) + env(safe-area-inset-left)));
-  padding: var(--space-sm) calc(var(--bar-pad-x) + env(safe-area-inset-right)) var(--space-sm)
+  padding: var(--space-sm) calc(var(--bar-pad-x) + env(safe-area-inset-right))
+    calc(var(--space-sm) + var(--bar-safe-bottom, env(safe-area-inset-bottom)))
     calc(var(--bar-pad-x) + env(safe-area-inset-left));
   border-top: 0.0625rem solid var(--border-primary);
   background: var(--background-secondary);
+}
+
+[data-keyboard] .toolbar {
+  padding-bottom: var(--space-sm);
 }
 
 .toolbarTools {

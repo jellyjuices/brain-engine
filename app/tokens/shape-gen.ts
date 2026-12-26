@@ -1,6 +1,6 @@
 type Pt = [number, number];
 
-export type Recipe =
+type Recipe =
   | { kind: "star"; points: number; inner: number; turn?: number }
   | { kind: "poly"; sides: number; turn?: number; squash?: number }
   | { kind: "path"; pts: Pt[] }
@@ -75,7 +75,7 @@ function fit(pts: Pt[]): Pt[] {
   return pts.map(([x, y]) => [(x - x0) / (x1 - x0), (y - y0) / (y1 - y0)]);
 }
 
-export function clipPath(recipe: Recipe, radius: number): string {
+function clipPath(recipe: Recipe, radius: number): string {
   if (recipe.kind === "fixed") return recipe.css;
   const pts = fit(roundCorners(corners(recipe), radius));
   return `polygon(${pts.map(([x, y]) => `${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%`).join(",")})`;
@@ -84,7 +84,7 @@ export function clipPath(recipe: Recipe, radius: number): string {
 const EGG =
   "polygon(50% 0%,60.8% 1.7%,71.3% 6.7%,81% 14.6%,89.4% 25%,95.7% 37.1%,99.4% 50%,99.7% 62.9%,96.2% 75%,88.9% 85.4%,78.1% 93.3%,64.8% 98.3%,50% 100%,35.2% 98.3%,21.9% 93.3%,11.1% 85.4%,3.8% 75%,0.3% 62.9%,0.6% 50%,4.3% 37.1%,10.6% 25%,19% 14.6%,28.7% 6.7%,39.2% 1.7%)";
 
-export const SHAPE_RECIPES = {
+const SHAPE_RECIPES = {
   cookie: { kind: "star", points: 9, inner: 0.84 },
   scallop: { kind: "star", points: 12, inner: 0.9 },
   blossom: { kind: "star", points: 5, inner: 0.74 },
@@ -172,7 +172,7 @@ export const KIND_ORDER = [
   "other",
 ] as const;
 
-export type Kind = (typeof KIND_ORDER)[number];
+type Kind = (typeof KIND_ORDER)[number];
 
 const TODAY: Record<Kind, RecipeName> = {
   add: "cookie",
@@ -210,7 +210,7 @@ const STARS: Record<Kind, Recipe> = {
   other: { kind: "star", points: 12, inner: 0.9 },
 };
 
-export function kindRecipe(set: ShapeSet, kind: Kind): Recipe {
+function kindRecipe(set: ShapeSet, kind: Kind): Recipe {
   if (set === "polygons") return POLYGONS[kind];
   if (set === "stars") return STARS[kind];
   return SHAPE_RECIPES[TODAY[kind]];

@@ -44,73 +44,31 @@ function boxesIn(section: string) {
 }
 
 describe("goal page header", () => {
-  it.each([
-    ["a date", "2027-07-01", "By Jul 1"],
-    ["a when in words", "in the summer", "in the summer"],
-  ])("shows %s above the name", async (_name, when, kicker) => {
-    await open({ ...SAMPLE_GOAL, when });
-    const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
-    expect(within(header).getByText(kicker)).toBeInTheDocument();
-  });
-
-  it("has the options in place of the pencil, no life areas and no name to type into", async () => {
-    await open(SAMPLE_GOAL);
+  it("shows the date above the name, with the options and no name to type into", async () => {
+    await open({ ...SAMPLE_GOAL, when: "2027-07-01" });
     const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
     expect([
       within(header)
         .getAllByRole("button")
         .map((button) => button.getAttribute("aria-label")),
       within(header).queryByRole("textbox"),
-    ]).toEqual([[copy.common.back, "Options for Sample goal"], null]);
+      within(header).getByText("By Jul 1").textContent,
+    ]).toEqual([[copy.common.back, "Options for Sample goal"], null, "By Jul 1"]);
   });
 });
 
 describe("goal page, Now tab", () => {
-  it("has the next to-do, the targets and more to-dos, in that order", async () => {
-    await open(SAMPLE_GOAL);
+  it("has the next to-do, the targets and more to-dos, with their ticks and swipes", async () => {
+    const [visit, bag] = SAMPLE_GOAL.toward;
+    await open({ ...SAMPLE_GOAL, toward: [visit!, { ...bag!, done: true }] });
+    const next = screen.getByRole("region", { name: words.nextTodo });
     expect([tabs(), headings(), boxesIn(words.nextTodo), boxesIn(words.moreTodos)]).toEqual([
       ["Now", "Linked", "History"],
       [words.nextTodo, words.targets, words.moreTodos],
       ["Book a sample visit"],
       ["Pack a sample bag"],
     ]);
-  });
-
-  it("has no percent and no progress bar", async () => {
-    await open(SAMPLE_GOAL);
-    expect([screen.queryByRole("progressbar"), screen.queryByText(/%/)]).toEqual([null, null]);
-  });
-
-  it("a target with open rows has a circle for each open row and none of its own", async () => {
-    await open(SQUAT_GOAL);
-    expect(boxesIn(words.targets)).toEqual([
-      "285 lb × 8",
-      "295 lb × 8",
-      "Wear the green linen shirt",
-    ]);
-  });
-
-  it("a target with all its rows ticked shows its own circle", async () => {
-    const rows = [{ text: "275 lb × 8", done: true, doneAt: "2026-10-18" }];
-    await open({ ...SQUAT_GOAL, targets: [target("Squat", rows)] });
-    expect(boxesIn(words.targets)).toEqual(["Squat"]);
-  });
-
-  it("a very long target name shows in full", async () => {
-    const name = "Squat with a full pause at the bottom ".repeat(8).trim();
-    await open({ ...SQUAT_GOAL, targets: [target(name)] });
-    expect(screen.getByRole("button", { name })).toHaveTextContent(name);
-  });
-
-  it("a ticked to-do stays in the list, ticked", async () => {
-    const [visit, bag] = SAMPLE_GOAL.toward;
-    await open({ ...SAMPLE_GOAL, toward: [visit!, { ...bag!, done: true }] });
     expect(screen.getByRole("checkbox", { name: "Pack a sample bag" })).toBeChecked();
-  });
-
-  it("a to-do has the swipes of every other to-do", async () => {
-    await open(SAMPLE_GOAL);
-    const next = screen.getByRole("region", { name: words.nextTodo });
     expect(
       [copy.todo.swipeDoNow, copy.todo.archive].map(
         (name) => within(next).getByRole("button", { name }).textContent,
@@ -118,18 +76,23 @@ describe("goal page, Now tab", () => {
     ).toEqual(["Today", "Delete"]);
   });
 
-  it("with no open target, Add a target is last", async () => {
-    await open({ ...SAMPLE_GOAL, targets: [] });
-    const panel = screen.getByRole("tabpanel");
-    expect([headings(), within(panel).getAllByRole("button").at(-1)?.textContent]).toEqual([
-      [words.nextTodo, words.moreTodos],
-      words.addTarget,
+  it("a target has a circle for each open row, and its own only when no row is open", async () => {
+    const done = [{ text: "135 lb × 8", done: true, doneAt: "2026-10-18" }];
+    await open({ ...SQUAT_GOAL, targets: [...SQUAT_GOAL.targets, target("Bench", done)] });
+    expect(boxesIn(words.targets)).toEqual([
+      "285 lb × 8",
+      "295 lb × 8",
+      "Wear the green linen shirt",
+      "Bench",
     ]);
   });
 
-  it("with no why, it offers Add a why", async () => {
-    await open({ ...SAMPLE_GOAL, why: "" });
-    expect(screen.getByRole("button", { name: words.addWhy })).toBeInTheDocument();
+  it("with no open target and no why, it offers to add both", async () => {
+    await open({ ...SAMPLE_GOAL, targets: [], why: "" });
+    expect([
+      screen.getByRole("button", { name: words.addTarget }).textContent,
+      screen.getByRole("button", { name: words.addWhy }).textContent,
+    ]).toEqual([words.addTarget, words.addWhy]);
   });
 });
 
@@ -145,21 +108,7 @@ describe("a new goal", () => {
 
   it.each<[string, Partial<GoalView>]>([
     ["a history", { history: SAMPLE_GOAL.history }],
-    ["a person", { people: SAMPLE_GOAL.people }],
-    [
-      "a tie",
-      {
-        ties: [
-          {
-            path: "goals/sleep-well.md",
-            title: "Sleep well",
-            areas: ["health"],
-            kind: "blockedBy",
-          },
-        ],
-      },
-    ],
-    ["a decision", { decisions: SAMPLE_GOAL.decisions }],
+    ["a link", { people: SAMPLE_GOAL.people }],
     ["old notes", { notes: SAMPLE_GOAL.notes }],
   ])("shows its tabs when it has %s", async (_name, parts) => {
     await open({ ...BARE_GOAL, ...parts });

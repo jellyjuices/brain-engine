@@ -1,0 +1,9 @@
+.drawing {
+  width: 16rem;
+  max-width: 100%;
+  margin-bottom: var(--space-md);
+}
+
+.failed > [role="alert"] > p:first-of-type {
+  color: var(--text-danger);
+}

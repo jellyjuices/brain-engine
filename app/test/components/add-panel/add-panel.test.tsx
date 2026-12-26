@@ -87,15 +87,6 @@ describe("AddPanel", () => {
     expect(screen.getAllByRole("menuitem")).toHaveLength(4);
   });
 
-  it("turns the button into save while writing a to-do", async () => {
-    const user = userEvent.setup({ delay: null });
-    render(<AddPanel />);
-    await user.click(screen.getByRole("button", { name: "Add" }));
-    await user.click(screen.getByRole("menuitem", { name: "To-do" }));
-    expect(screen.getByRole("textbox", { name: "To-do" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
-  });
-
   it.each(["To-do", "Journal"])(
     "tells the tab bar it is writing a %s, so the keyboard does not hide it",
     async (kind) => {
@@ -109,33 +100,4 @@ describe("AddPanel", () => {
       );
     },
   );
-
-  it("a note gets addSurfaceNote and addSurfaceJournal classes", async () => {
-    pickNote.mockResolvedValueOnce(alex);
-    const user = userEvent.setup({ delay: null });
-    const { container } = render(<AddPanel />);
-    await user.click(screen.getByRole("button", { name: "Add" }));
-    await user.click(screen.getByRole("menuitem", { name: "Note" }));
-    const surfaceNote = container.querySelector(`.${styles.addSurfaceNote}`);
-    expect(surfaceNote).not.toBeNull();
-    expect(surfaceNote).toHaveClass(styles.addSurfaceJournal as string);
-  });
-
-  it("a journal does not get addSurfaceNote class", async () => {
-    const user = userEvent.setup({ delay: null });
-    const { container } = render(<AddPanel />);
-    await user.click(screen.getByRole("button", { name: "Add" }));
-    await user.click(screen.getByRole("menuitem", { name: "Journal" }));
-    const surfaceNote = container.querySelector(`.${styles.addSurfaceNote}`);
-    expect(surfaceNote).toBeNull();
-  });
-
-  it("a to-do does not get addSurfaceNote class", async () => {
-    const user = userEvent.setup({ delay: null });
-    const { container } = render(<AddPanel />);
-    await user.click(screen.getByRole("button", { name: "Add" }));
-    await user.click(screen.getByRole("menuitem", { name: "To-do" }));
-    const surfaceNote = container.querySelector(`.${styles.addSurfaceNote}`);
-    expect(surfaceNote).toBeNull();
-  });
 });

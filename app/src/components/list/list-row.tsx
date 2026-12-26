@@ -9,14 +9,20 @@ import { ListRowStart, type ListRowStartProps } from "./list-row-start.tsx";
 export interface ListRowProps extends ListRowStartProps, ListRowEndProps {
   title: ReactNode;
   sub?: ReactNode;
-  variant?: "default" | "primary" | "danger";
+  variant?: "default" | "primary" | "warning" | "danger";
+  size?: "sm" | "md";
   href?: string;
   label?: string;
   autoFocus?: boolean;
   hidden?: boolean;
   clamp?: boolean;
+  current?: boolean;
   onClick?: (event: MouseEvent<HTMLElement>) => void;
   onLongPress?: () => void;
+}
+
+function titleText(title: ReactNode, inert: boolean): ReactNode {
+  return typeof title === "string" ? <LinkText text={title} inert={inert} /> : title;
 }
 
 export function ListRow({
@@ -24,10 +30,12 @@ export function ListRow({
   sub,
   icon,
   shape,
+  state,
   areas,
   end,
   mark,
   variant = "default",
+  size = "md",
   chevron,
   href,
   label,
@@ -36,26 +44,25 @@ export function ListRow({
   busy,
   checked,
   clamp,
+  current,
   onClick,
   onLongPress,
 }: ListRowProps) {
   const hold = useLongPress(onLongPress).handlers;
+  const openPage = current ? "page" : undefined;
   const className = clsx(
     styles.row,
-    variant === "primary" && styles.primary,
-    variant === "danger" && styles.danger,
+    styles[size],
+    styles[variant],
     busy && styles.busy,
+    current && styles.current,
   );
   const inner = (
     <>
-      <ListRowStart icon={icon} shape={shape} areas={areas} checked={checked} />
+      <ListRowStart icon={icon} shape={shape} state={state} areas={areas} checked={checked} />
       <span className={styles.main}>
         <span className={clsx(styles.title, clamp && styles.clamp)}>
-          {typeof title === "string" ? (
-            <LinkText text={title} inert={!!(href || onClick)} />
-          ) : (
-            title
-          )}
+          {titleText(title, !!(href || onClick))}
         </span>
         {sub && <span className={styles.sub}>{sub}</span>}
       </span>
@@ -68,6 +75,7 @@ export function ListRow({
         className={className}
         href={href}
         aria-label={label}
+        aria-current={openPage}
         hidden={hidden}
         onClick={onClick}
         {...hold}
@@ -82,6 +90,7 @@ export function ListRow({
         type="button"
         aria-label={label}
         aria-pressed={checked}
+        aria-current={openPage}
         autoFocus={autoFocus}
         hidden={hidden}
         onClick={onClick}

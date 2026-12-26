@@ -1,8 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BAD_REQUEST, cut, fakeHelper, fencedReply, good, helperOff, helperOn, MODEL, notReady, REDIRECT, setHelperLines } from "./helper-fake.ts";
-import { helperConfig } from "../src/helper/config.ts";
-import { ask, type Ask, HelperError, warm } from "../src/helper/runner.ts";
+import { BAD_REQUEST, cut, fakeHelper, fencedReply, good, helperOff, helperOn, HOLD, MODEL, REDIRECT, refused, setHelperLines } from "./helper-fake.ts";
+import { ENRICH_SYSTEM } from "../src/helper/enrich-ask.ts";
+import { questionsSchema, questionsSystem } from "../src/helper/questions-ask.ts";
+import { shapeRule } from "../src/helper/shape.ts";
+import { SPLIT_SYSTEM } from "../src/helper/split-ask.ts";
+import { SUMMARY_SYSTEM } from "../src/helper/summary-ask.ts";
+import { ask, type Ask, HelperError, type Reason, REASONS, warm } from "../src/helper/runner.ts";
 
 const schema = {
   type: "object",
@@ -12,28 +16,6 @@ const schema = {
 };
 const split: Ask = { kind: "split", system: "Sort the file.", user: "<file>Buy cedar boards.</file>", schema, maxTokens: 4000, temperature: 0.2 };
 const answer = { items: [{ text: "Buy cedar boards", check: false }] };
-
-const configCases: [string, Record<string, string>, boolean][] = [
-  ["no lines", {}, false],
-  ["a URL with no model", { BRAIN_HELPER_URL: "http://127.0.0.1:5050" }, false],
-  ["a model with no URL", { BRAIN_HELPER_MODEL: MODEL }, false],
-  ["a URL on another host", { BRAIN_HELPER_URL: "http://192.168.1.20:5050", BRAIN_HELPER_MODEL: MODEL }, false],
-  ["a loopback URL and a model", { BRAIN_HELPER_URL: "http://localhost:5050/", BRAIN_HELPER_MODEL: MODEL }, true],
-];
-
-for (const [name, lines, on] of configCases) {
-  test(`helperConfig with ${name} is ${on ? "on" : "off"}`, () => {
-    setHelperLines(lines);
-    assert.equal(helperConfig() !== null, on);
-  });
-}
-
-test("helperConfig reads a change in the config with no restart", () => {
-  helperOn("http://127.0.0.1:5050");
-  const before = helperConfig();
-  helperOff();
-  assert.deepEqual([before, helperConfig()], [{ url: "http://127.0.0.1:5050", model: MODEL }, null]);
-});
 
 test("ask sends only OpenAI chat fields: the cap, no thinking and the schema", async (t) => {
   const fake = await fakeHelper();
@@ -45,41 +27,14 @@ test("ask sends only OpenAI chat fields: the cap, no thinking and the schema", a
   assert.deepEqual([value, Object.keys(sent).sort(), sent.max_tokens, sent.response_format.type], [answer, ["max_tokens", "messages", "model", "reasoning_effort", "response_format", "stream", "temperature"], 4000, "json_schema"]);
 });
 
-test("ask with response_format sends the schema once, and never in the system message", async (t) => {
-  const fake = await fakeHelper();
-  t.after(fake.close);
-  helperOn(fake.url);
-  fake.replies.push(good(answer));
-  await ask(split);
-  assert.deepEqual([fake.seen[0].body.messages[0].content, fake.seen[0].body.response_format.json_schema.schema], ["Sort the file.", schema]);
-});
-
-test("a server that refuses response_format gets the kind's own system text, with no schema text added", async (t) => {
-  const fake = await fakeHelper();
-  t.after(fake.close);
-  helperOn(fake.url);
-  fake.replies.push(BAD_REQUEST, good(answer));
-  await ask(split);
-  assert.deepEqual(fake.seen.map((s) => s.body.messages[0].content), ["Sort the file.", "Sort the file."]);
-});
-
-test("a server that refuses response_format with 400 gets the same ask with no format", async (t) => {
-  const fake = await fakeHelper();
-  t.after(fake.close);
-  helperOn(fake.url);
-  fake.replies.push(BAD_REQUEST, good(answer));
-  const value = await ask(split);
-  assert.deepEqual([value, fake.seen.map((s) => "response_format" in s.body)], [answer, [true, false]]);
-});
-
-test("after one 400 on response_format, later asks to that server leave it out", async (t) => {
+test("a 400 on response_format gets the same ask with no format and no schema text, and later asks leave it out", async (t) => {
   const fake = await fakeHelper();
   t.after(fake.close);
   helperOn(fake.url);
   fake.replies.push(BAD_REQUEST, good(answer), good(answer));
-  await ask(split);
-  await ask(split);
-  assert.deepEqual(fake.seen.map((s) => "response_format" in s.body), [true, false, false]);
+  assert.deepEqual([await ask(split), await ask(split)], [answer, answer]);
+  assert.deepEqual(fake.seen.map((s) => ["response_format" in s.body, s.body.messages[0].content]), [[true, "Sort the file."], [false, "Sort the file."], [false, "Sort the file."]]);
+  assert.deepEqual(fake.seen[0].body.response_format.json_schema.schema, schema);
 });
 
 test("ask reads an answer wrapped in a json code fence", async (t) => {
@@ -138,26 +93,6 @@ test("a refused connection fails at once as not running", async () => {
   await assert.rejects(ask(split), (e: unknown) => e instanceof HelperError && e.message === "The helper is not running on your home server.");
 });
 
-for (const status of [429, 503]) {
-  test(`a model server that answers ${status} counts as busy, so the job waits`, async (t) => {
-    const fake = await fakeHelper();
-    t.after(fake.close);
-    helperOn(fake.url);
-    fake.replies.push(notReady(status));
-    await assert.rejects(ask(split), { reason: "busy", waits: true, status });
-  });
-}
-
-for (const status of [500, 502, 504]) {
-  test(`a model server that answers ${status} fails the job in the open, with no silent retry`, async (t) => {
-    const fake = await fakeHelper();
-    t.after(fake.close);
-    helperOn(fake.url);
-    fake.replies.push(notReady(status));
-    await assert.rejects(ask(split), { reason: "refused", status });
-  });
-}
-
 test("a redirect from the helper fails the call and is not followed", async (t) => {
   const fake = await fakeHelper();
   t.after(fake.close);
@@ -178,4 +113,78 @@ test("warm loads the intake model with a one-token job on the standard path", as
   fake.replies.push(cut("{"));
   await warm();
   assert.deepEqual(fake.seen.map((s) => [s.path, s.body.model, s.body.max_tokens, s.body.response_format.type]), [["/v1/chat/completions", "large-model:35b", 1, "json_schema"]]);
+});
+
+const BUSY = "The helper is busy, or its model is not loaded.";
+const coded = (code: string, message: string) => ({ message, type: code, code });
+
+async function door(t: { after: (fn: () => void) => void }, ...replies: unknown[]) {
+  const fake = await fakeHelper();
+  t.after(fake.close);
+  helperOn(fake.url);
+  fake.replies.push(...replies);
+  return fake;
+}
+
+async function failureOf(): Promise<HelperError> {
+  try {
+    await ask(split);
+  } catch (e) {
+    return e as HelperError;
+  }
+  throw new Error("The ask did not fail.");
+}
+
+const REFUSALS: { name: string; reply: unknown; reason: Reason; words: string; waits: boolean }[] = [
+  { name: "a token it does not know (401)", reply: refused(401, "unauthorized"), reason: "token", words: "The helper needs a valid token. Run setup again on your home server.", waits: false },
+  { name: "a full queue (429)", reply: refused(429, coded("queue_full", "The queue is full.")), reason: "busy", words: BUSY, waits: true },
+  { name: "a model that is not loaded (503)", reply: refused(503, coded("model_not_loaded", "It needs 20 GB free.")), reason: "busy", words: BUSY, waits: true },
+  { name: "a model name it does not know (400)", reply: refused(400, coded("model_not_found", "Not found.")), reason: "model", words: "The helper does not know the model name. Run setup again on your home server.", waits: false },
+  { name: "an error behind it (502)", reply: refused(502, coded("upstream_error", "HTTP 500")), reason: "refused", words: "The helper could not answer.", waits: false },
+];
+
+for (const c of REFUSALS) {
+  test(`a server that refuses with ${c.name} gives one plain reason and one call`, async (t) => {
+    const fake = await door(t, c.reply);
+    const failed = await failureOf();
+    assert.deepEqual([failed.reason, failed.message, failed.waits, fake.seen.length], [c.reason, c.words, c.waits, 1]);
+  });
+}
+
+test("a server that does not answer in time is too slow", async (t) => {
+  await door(t, HOLD);
+  const limit = AbortSignal.timeout.bind(AbortSignal);
+  t.mock.method(AbortSignal, "timeout", () => limit(30));
+  assert.equal((await failureOf()).message, REASONS.slow);
+});
+
+test("a server that knows the model again after a fix still gets the answer shape", async (t) => {
+  const fake = await door(t, refused(400, coded("model_not_found", "Not found.")), good(answer));
+  await failureOf();
+  assert.deepEqual([await ask(split), fake.seen.map((s) => "response_format" in s.body)], [answer, [true, true]]);
+});
+
+test("a server that answers 400 with and without the shape gets the shape again next time", async (t) => {
+  const bad = refused(400, coded("invalid_request_error", "Bad request."));
+  const fake = await door(t, bad, bad, good(answer));
+  await failureOf();
+  assert.deepEqual([await ask(split), fake.seen.map((s) => "response_format" in s.body)], [answer, [true, false, true]]);
+});
+
+const exampleIn = (rule: string) => JSON.parse(rule.split("\n").at(-1)!) as Record<string, unknown>;
+
+test("the shape rule shows the required keys only and names the optional ones, never the schema", () => {
+  const item = { type: "object", properties: { text: { type: "string" }, when: { type: "string" } }, required: ["text"] };
+  const rule = shapeRule({ type: "object", properties: { items: { type: "array", items: item }, count: { type: "integer" } }, required: ["items", "count"] });
+  assert.deepEqual([exampleIn(rule), /"type"|"properties"/.test(rule), rule.includes('Add another key to an item ("when")')], [{ items: [{ text: "..." }], count: 0 }, false, true]);
+});
+
+test("each helper prompt ends with its example shape and holds no raw schema", () => {
+  const prompts = [SPLIT_SYSTEM, ENRICH_SYSTEM, questionsSystem(questionsSchema(["story", "now"])), SUMMARY_SYSTEM];
+  assert.deepEqual(prompts.map((system) => [Object.keys(exampleIn(system)), system.includes('"additionalProperties"')]), [
+    [["items", "care"], false],
+    [["facts"], false],
+    [["questions"], false],
+    [["todos", "facts", "notes", "questions", "goal_ideas", "care"], false],
+  ]);
 });

@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { useDraft } from "@/hooks/use-draft.ts";
-import { DRAFT_MS, readDraft } from "@/lib/storage/drafts.ts";
+import { DRAFT_MS, readDraft, storeDraft } from "@/lib/storage/drafts.ts";
 import { list } from "@/lib/sync/outbox.ts";
 import { unlockTestVault } from "../helpers.ts";
 
@@ -23,6 +23,7 @@ describe("useDraft", () => {
   });
 
   it("drops a kept draft", async () => {
+    await storeDraft("notes/pets.md", EDIT);
     const { result } = renderHook(() => useDraft("notes/pets.md", () => {}));
     result.current.drop();
     await vi.waitFor(async () => expect(await readDraft("notes/pets.md")).toBeNull());

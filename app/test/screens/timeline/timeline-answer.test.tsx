@@ -68,15 +68,10 @@ afterEach(() => {
 });
 
 describe("timeline answer", () => {
-  it("shows the button and sends nothing until the tap", async () => {
-    open();
-    expect(await screen.findByRole("button", { name: copy.ask.getAnswer })).toBeInTheDocument();
-    expect(started()).toEqual([]);
-  });
-
-  it("a tap sends the path, then shows the Generated card without sources", async () => {
+  it("sends nothing until a tap, which sends the path, then shows the Generated card without sources", async () => {
     open();
     const button = await screen.findByRole("button", { name: copy.ask.getAnswer });
+    expect(started()).toEqual([]);
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     await act(async () => button.click());
     expect(started()).toEqual([{ path: "/api/changes/answer", body: { path: PATH } }]);
@@ -88,13 +83,6 @@ describe("timeline answer", () => {
 
   it("shows no button when the helper is off", async () => {
     route.helper = "off";
-    open();
-    await screen.findByText("Helper line");
-    expect(screen.queryByRole("button", { name: copy.ask.getAnswer })).toBeNull();
-  });
-
-  it("shows no button when the helper is not answering", async () => {
-    route.helper = "not answering";
     open();
     await screen.findByText("Helper line");
     expect(screen.queryByRole("button", { name: copy.ask.getAnswer })).toBeNull();

@@ -52,19 +52,12 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe("timeline add", () => {
-  it("the plus opens the note box for the subject", async () => {
-    const user = userEvent.setup({ delay: null });
-    open();
-    await user.click(await screen.findByRole("button", { name: copy.ask.addTo("Sam Okafor") }));
-    const box = await screen.findByRole("textbox", { name: "Note" });
-    expect(box).toHaveAttribute("data-placeholder", "Write a note for Sam Okafor");
-  });
-
   it("save sends the words Added to Today and the subject", async () => {
     const user = userEvent.setup({ delay: null });
     open();
     await user.click(await screen.findByRole("button", { name: copy.ask.addTo("Sam Okafor") }));
     const box = await screen.findByRole("textbox", { name: "Note" });
+    expect(box).toHaveAttribute("data-placeholder", "Write a note for Sam Okafor");
     box.textContent = "Called Sam";
     fireEvent.input(box);
     await user.click(screen.getByRole("button", { name: "Save" }));

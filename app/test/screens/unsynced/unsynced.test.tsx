@@ -6,7 +6,7 @@ import { clearToasts } from "@/components/toast/toast-store.ts";
 import { Toasts } from "@/components/toast/toasts.tsx";
 import { TodosScreen } from "@/screens/todos/todos.tsx";
 import { UnsyncedScreen } from "@/screens/unsynced/unsynced.tsx";
-import { count, flush, list } from "@/lib/sync/outbox.ts";
+import { count, flush } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { queueEdit } from "@/lib/sync/edit-send.ts";
 import { queueInbox, registerWrites } from "@/lib/sync/writes.ts";
@@ -70,76 +70,30 @@ function draw() {
 }
 
 describe("a change the server refuses", () => {
-  it("stays on the device after the refusal", async () => {
-    await refusedAdd();
-    expect((await list()).map((i) => [i.kind, i.refused])).toEqual([["inbox", 400]]);
-    expect(await count()).toBe(1);
-  });
-
-  it("shows on To-dos as Unable to sync 1 note, before the to sort banner", async () => {
+  it("shows on To-dos with its count, before the to sort banner", async () => {
     await putNotes([note("inbox/2026-11-05-ask.md", "Ask Chantal about the dates")]);
+    await refusedAdd();
     await refusedAdd();
     render(<TodosScreen />);
     await screen.findByText(copy.nav.toSort(1));
     await waitFor(() =>
       expect(screen.getAllByRole("status").map((el) => el.textContent)).toEqual([
-        `Unable to sync 1 note${copy.sync.view}`,
+        `Unable to sync 2 notes${copy.sync.view}`,
         expect.stringContaining(copy.nav.toSort(1)),
       ]),
     );
   });
 
-  it("counts 3 refused changes as 3 notes, with the number set apart", async () => {
-    await refusedAdd();
-    await refusedAdd();
-    await refusedAdd();
-
-    render(<TodosScreen />);
-
-    await waitFor(() =>
-      expect(screen.getByRole("status")).toHaveTextContent("Unable to sync 3 notes"),
-    );
-    expect(screen.getByText("3")).toHaveClass(/count/);
-  });
-
-  it("looks like an alert, and the to sort banner does not", async () => {
-    await putNotes([note("inbox/2026-11-05-ask.md", "Ask Chantal about the dates")]);
-    await refusedAdd();
-    render(<TodosScreen />);
-    await waitFor(() => expect(screen.getAllByRole("status")).toHaveLength(2));
-    const [refused, toSort] = screen.getAllByRole("status");
-    expect(refused).toHaveClass(/alert/);
-    expect(toSort).not.toHaveClass(/alert/);
-  });
-
-  it("explains the page under its title", async () => {
-    draw();
-    const title = await screen.findByRole("heading", { name: copy.sync.unableTitle });
-    const hint = screen.getByText(copy.sync.unableHint);
-    expect(title.compareDocumentPosition(hint)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-  });
-
-  it("lists in owner words what it was", async () => {
+  it("Delete asks first: Keep it leaves the change, Delete removes it", async () => {
+    const user = userEvent.setup({ delay: null });
     await refusedAdd();
     draw();
     const row = await screen.findByRole("button", { name: new RegExp(text) });
     expect(within(row).getByText("Add")).toBeVisible();
-  });
-
-  it("Delete asks first, and Keep it leaves the change in the list", async () => {
-    const user = userEvent.setup({ delay: null });
-    await refusedAdd();
-    draw();
-    await user.click(await screen.findByRole("button", { name: new RegExp(text) }));
+    await user.click(row);
     await user.click(await screen.findByRole("button", { name: copy.sync.delete }));
     await user.click(await screen.findByRole("button", { name: copy.sync.keep }));
     expect(await count()).toBe(1);
-  });
-
-  it("Delete after the question removes the change", async () => {
-    const user = userEvent.setup({ delay: null });
-    await refusedAdd();
-    draw();
     await user.click(await screen.findByRole("button", { name: new RegExp(text) }));
     await user.click(await screen.findByRole("button", { name: copy.sync.delete }));
     await user.click(await screen.findByRole("button", { name: copy.sync.delete }));

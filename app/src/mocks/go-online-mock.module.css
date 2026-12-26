@@ -1,0 +1,102 @@
+.route {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr auto;
+  padding: var(--space-lg) 0 var(--space-sm);
+}
+
+.stop {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  width: 6.5rem;
+  text-align: center;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  width: 3.625rem;
+  height: 3.625rem;
+  border-radius: 50%;
+  background: var(--background-accent-soft);
+  color: var(--text-accent);
+}
+
+.badge svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.isHome .badge {
+  background: var(--background-accent);
+  color: var(--text-on-accent);
+}
+
+.name {
+  display: grid;
+  gap: var(--space-2xs);
+  font-size: var(--font-size-body-md);
+  font-weight: 600;
+  line-height: var(--font-leading-snug);
+}
+
+.role {
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-sm);
+  font-weight: 400;
+}
+
+.link {
+  position: relative;
+  height: 0.125rem;
+  margin: calc(1.8125rem - 0.0625rem) -1rem 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklch, var(--background-accent) 30%, transparent);
+}
+
+.link::after {
+  content: "";
+  position: absolute;
+  top: -0.1875rem;
+  left: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--background-accent);
+  opacity: 0;
+  animation: travel 3.2s var(--motion-easing) infinite;
+}
+
+.isSecond::after {
+  animation-delay: 1.2s;
+}
+
+.problem {
+  display: grid;
+  gap: var(--space-md);
+  padding-top: var(--space-2xs);
+  color: var(--text-primary);
+}
+
+.steps {
+  padding-top: var(--space-md);
+}
+
+@keyframes travel {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  36% {
+    left: calc(100% - 0.5rem);
+    opacity: 1;
+  }
+  42%,
+  100% {
+    left: calc(100% - 0.5rem);
+    opacity: 0;
+  }
+}

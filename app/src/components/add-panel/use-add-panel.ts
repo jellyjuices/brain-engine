@@ -7,6 +7,7 @@ import { useAddPanelDraft } from "./use-add-panel-draft.ts";
 import { isRecording, type VoiceState } from "./use-voice.ts";
 import { useBackLayer } from "@/hooks/use-back-layer.ts";
 import { useEscape } from "@/hooks/use-escape.ts";
+import { useReturnFocus } from "@/hooks/use-return-focus.ts";
 import { keepCaretInView } from "@/lib/platform/caret.ts";
 import { pickSubject, saveJournal, saveNote } from "@/flows/create-flow.ts";
 import { addTodo } from "@/flows/add-flow.ts";
@@ -43,6 +44,7 @@ export function useAddPanel() {
   const reader = useRef<(() => EditorSaved) | null>(null);
   const [voiceStep, setVoiceStep] = useState<VoiceState>("rest");
   const finishVoice = useRef<() => void>(() => {});
+  const { rememberOpener, returnFocus } = useReturnFocus();
   const editing = mode === "todo" || mode === "journal" || mode === "note";
   const releaseBack = useBackLayer(mode !== "closed" && !closing, () => close());
   const hold = useHoldToPick(
@@ -59,12 +61,15 @@ export function useAddPanel() {
   }, [editing, restored]);
 
   useAddRequests(async (request) => {
+    const opener = document.activeElement;
     const subject = request.about ? await getNote(request.about) : undefined;
     if (request.about && !subject) return;
+    rememberOpener(opener);
     setTarget(request);
     setAbout(subject ?? null);
     setClosing(false);
-    setMode(subject ? "note" : "todo");
+    if (request.kinds) setMode("open");
+    else setMode(subject ? "note" : "todo");
   });
 
   useEscape(mode !== "closed", () => close());
@@ -79,7 +84,8 @@ export function useAddPanel() {
     if (mode === "todo") return addTodo({ ...saved, into: target?.into, from: target?.from });
     const day = date ?? todayIso();
     if (mode === "note" && about) return writeNote(text, about, day);
-    return saveJournal({ title: "", text, date: day }, recording);
+    const linked = target?.into && { about: target.into };
+    return saveJournal({ title: "", text, date: day, ...linked }, recording);
   }
 
   async function save() {
@@ -120,9 +126,11 @@ export function useAddPanel() {
     setAbout(null);
     draft.closed();
     setMode("closed");
+    returnFocus();
   }
 
   async function note() {
+    if (about) return setMode("note");
     if (picking.current) return;
     picking.current = true;
     try {

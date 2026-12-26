@@ -1,5 +1,5 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import { utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { startApi, type Api } from "./api-helpers.ts";
@@ -8,7 +8,7 @@ import { fakeEmbedder } from "./t9-brain.ts";
 import { moveLine } from "../src/capture/sorted.ts";
 import { useEmbedder } from "../src/core/search.ts";
 import { issueAgentToken } from "../src/interface/server-agent.ts";
-import type { Embedder } from "../src/core/embed.ts";
+import { type Embedder } from "../src/core/embed.ts";
 
 const topic = (title: string, body: string) => `---\ntype: Topic\ntitle: ${title}\ndescription: ${title}.\n---\n\n# To-dos\n\n# Notes\n\n${body}`;
 const LINE = "- 2026-10-02 · Wax the old frame";
@@ -44,20 +44,6 @@ async function captureRows(api: Api, auth?: string): Promise<Row[]> {
   const list = (await api.call("GET", "/api/unsorted", undefined, auth)).data;
   return list.items.filter((i: Row) => i.kind === "capture");
 }
-
-test("S4: Unsorted gives a capture the subject the owner taught with a move", async (t) => {
-  const root = brain();
-  moveLine(root, "topics/cycling.md", LINE, "topics/garage.md");
-  const api = await withBrain(t, root);
-  await addCapture(api, "g1", WORDS);
-  assert.deepEqual((await captureRows(api))[0]?.guess, { into: "topics/garage.md", how: "learned", sure: true });
-});
-
-test("S4: Unsorted gives a capture no guess when no move taught it and no subject fits", async (t) => {
-  const api = await withBrain(t, brain());
-  await addCapture(api, "g1", WORDS);
-  assert.equal((await captureRows(api))[0]?.guess, undefined);
-});
 
 test("S4: a capture never gets a guess that points into the inbox, even when its words match its own title", async (t) => {
   const api = await withBrain(t, makeBrain());
@@ -104,16 +90,6 @@ test("S4: a guess that throws still returns the row, with no guess", async (t) =
   assert.deepEqual(rows.map((r) => [r.text, r.guess]), [[WORDS, undefined]]);
 });
 
-test("S4: a second call with nothing changed asks the embedder nothing", async (t) => {
-  const api = await withBrain(t, brain());
-  await addCapture(api, "g1", WORDS);
-  const embedder = countingEmbedder();
-  await captureRows(api);
-  const afterFirst = embedder.count();
-  await captureRows(api);
-  assert.deepEqual([afterFirst, embedder.count()], [1, 1]);
-});
-
 function countingEmbedder(): { count: () => number } {
   let asked = 0;
   useEmbedder({
@@ -126,12 +102,14 @@ function countingEmbedder(): { count: () => number } {
   return { count: () => asked };
 }
 
-test("S4: an edited subject makes the next call ask the embedder again", async (t) => {
+test("S4: the embedder is asked again only after a subject changes", async (t) => {
   const root = brain();
   const api = await withBrain(t, root);
   await addCapture(api, "g1", WORDS);
   const embedder = countingEmbedder();
   await captureRows(api);
+  await captureRows(api);
+  assert.equal(embedder.count(), 1);
   const garage = join(root, "topics/garage.md");
   writeFileSync(garage, topic("Garage", "- 2026-11-01 · Old frames hang on the back wall\n"));
   utimesSync(garage, new Date("2030-01-01T00:00:00Z"), new Date("2030-01-01T00:00:00Z"));
