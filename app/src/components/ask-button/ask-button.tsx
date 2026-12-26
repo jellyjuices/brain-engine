@@ -2,18 +2,21 @@ import { SparkleIcon, WifiSlashIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { Icon } from "@/components/icon/icon.tsx";
 import { useHelperState } from "@/hooks/use-helper-state.ts";
+import { useSyncState } from "@/hooks/use-sync-state.ts";
 import { go } from "@/lib/platform/router.ts";
 import { copy } from "@/content/index.ts";
 import styles from "./ask-button.module.css";
 
 export function AskButton({ offlineLabel }: { offlineLabel?: string }) {
   const helper = useHelperState();
+  const { offline } = useSyncState();
+  const sign = offlineLabel ?? (offline ? copy.states.offlineSign : undefined);
 
-  if (offlineLabel)
+  if (sign)
     return (
       <p role="status" className={styles.offline}>
         <Icon icon={WifiSlashIcon} />
-        {offlineLabel}
+        {sign}
       </p>
     );
 

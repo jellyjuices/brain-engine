@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toStored } from "@/lib/notes/model.ts";
 import { back } from "@/lib/platform/router.ts";
 import { putNotes } from "@/lib/storage/store.ts";
@@ -24,29 +24,32 @@ export function NoteMissing({
   onFound?: (data: Data) => void;
 }) {
   const [outcome, setOutcome] = useState<Outcome>(onFound === keep ? "missing" : "loading");
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    void api<Data>(notePath(path)).then((res) => {
-      if (!alive) return;
+  const load = useCallback(
+    async (wanted: () => boolean) => {
+      const res = await api<Data>(notePath(path));
+      if (!wanted()) return;
       if (res.ok) onFound(res.data);
       else setOutcome(failed(res).kind);
-    });
+    },
+    [path, onFound],
+  );
+  useEffect(() => {
+    let alive = true;
+    void load(() => alive);
     return () => {
       alive = false;
     };
-  }, [path, attempt, onFound]);
+  }, [load]);
+  function retry() {
+    return load(() => true);
+  }
   return (
     <>
       <PageHeader title={copy.nav.note} onBack={() => back()} />
       {outcome === "loading" && <EmptyState kind="loading" what={copy.states.thisNote} />}
-      {outcome === "offline" && <EmptyState kind="offline" />}
+      {outcome === "offline" && <EmptyState kind="offline" onRetry={retry} />}
       {outcome === "error" && (
-        <EmptyState
-          kind="error"
-          what={copy.states.thisNote}
-          onRetry={() => setAttempt((n) => n + 1)}
-        />
+        <EmptyState kind="error" what={copy.states.thisNote} onRetry={retry} />
       )}
       {outcome === "missing" && (
         <EmptyState title={copy.notes.missingTitle} body={copy.notes.missingBody} />

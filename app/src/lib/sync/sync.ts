@@ -66,7 +66,7 @@ async function pull(full: boolean): Promise<SyncResult> {
     `/api/notes${since}`,
   );
   if (!res.ok) {
-    if (res.offline) state.offline = true;
+    state.offline = res.offline;
     return res.offline ? "offline" : "error";
   }
   const notes = res.data.notes.map(toStored);

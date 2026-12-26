@@ -5,7 +5,7 @@ import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { AskButton } from "@/components/ask-button/ask-button.tsx";
-import { SyncStatus } from "@/components/sync-status/sync-status.tsx";
+import { SkeletonList } from "@/components/skeleton-list/skeleton-list.tsx";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
 import { NotesEmptyState } from "@/components/empty-state/notes-empty-state.tsx";
 import { folderSummaries } from "@/lib/notes/folders.ts";
@@ -17,24 +17,37 @@ import { OpenCountChip } from "./open-count-chip.tsx";
 export function FolderList() {
   const { notes, state, retry } = useNotesState();
   const rows = notes ? folderSummaries(notes, FOLDERS) : [];
+  const header = <PageHeader title={copy.nav.brain} action={<AskButton />} />;
+  if (state === "offline" || state === "error")
+    return (
+      <>
+        {header}
+        <NotesEmptyState state={state} onRetry={retry} />
+      </>
+    );
   return (
     <>
-      <PageHeader title={copy.nav.brain} action={<AskButton />} />
-      <SyncStatus />
-      {state !== "ready" && <NotesEmptyState state={state} onRetry={retry} />}
-      <List>
-        {rows.map((f) => (
-          <ListRow
-            key={f.folder}
-            href={`/brain/${f.folder}`}
-            {...folderLook(f.folder)}
-            title={copy.notes.folders[f.folder as Folder]}
-            sub={f.count === 1 ? copy.common.oneNote : copy.common.noteCount(f.count)}
-            end={<OpenCountChip open={f.open} />}
-            chevron
-          />
-        ))}
-      </List>
+      {header}
+      {state === "loading" ? (
+        <SkeletonList
+          shapes={FOLDERS.map((folder) => folderLook(folder).shape)}
+          label={copy.states.loading(copy.states.yourNotes)}
+        />
+      ) : (
+        <List>
+          {rows.map((f) => (
+            <ListRow
+              key={f.folder}
+              href={`/brain/${f.folder}`}
+              {...folderLook(f.folder)}
+              title={copy.notes.folders[f.folder as Folder]}
+              sub={f.count === 1 ? copy.common.oneNote : copy.common.noteCount(f.count)}
+              end={<OpenCountChip open={f.open} />}
+              chevron
+            />
+          ))}
+        </List>
+      )}
       <SectionHeader title={copy.report.title} />
       <List>
         <ListRow

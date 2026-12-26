@@ -1,4 +1,5 @@
 import type { Priority } from "@shared/line/index.ts";
+import { oneFieldSheet } from "@/components/one-field-sheet/one-field-sheet.tsx";
 import type { Suggestion } from "@/lib/notes/mention.ts";
 import { longDate, noteHref, slugOf, todayIso } from "@/lib/notes/model.ts";
 import { dayInText } from "@/lib/notes/when-word.ts";
@@ -44,4 +45,9 @@ export async function addTodo(add: TodoAdd): Promise<boolean> {
   }
   const goal: [toward?: string] = add.toward ? [add.toward] : [];
   return saveFlow(() => queueInbox(add.text, into, tags, add.priority, add.from, ...goal), done);
+}
+
+export async function askForTodo(): Promise<void> {
+  const text = await oneFieldSheet(copy.states.addTodoSheet);
+  if (text) await addTodo({ text, tags: [], home: null });
 }

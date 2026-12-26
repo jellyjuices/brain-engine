@@ -17,6 +17,7 @@ import { longDate, slugOf } from "@/lib/notes/model.ts";
 import { timelineMonths } from "@/lib/notes/timeline.ts";
 import { back } from "@/lib/platform/router.ts";
 import type { Changes } from "@/lib/sync/changes-api.ts";
+import { syncNow } from "@/lib/sync/sync.ts";
 import { TimelineAnswer } from "./timeline-answer.tsx";
 
 function months(changes: Changes, path: string) {
@@ -47,7 +48,14 @@ function body(changes: Changes | null | undefined, title: string, path: string) 
         <ListRow title={copy.ask.timeline} busy />
       </List>
     );
-  if (changes === null) return <EmptyState title={copy.ask.timelineFailed} />;
+  if (changes === null)
+    return (
+      <EmptyState
+        kind="error"
+        title={copy.ask.timelineFailed}
+        onRetry={() => syncNow({ full: true })}
+      />
+    );
   if (changes.lines.length === 0) return <EmptyState title={copy.ask.empty(title)} />;
   return (
     <>

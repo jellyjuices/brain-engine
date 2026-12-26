@@ -1,10 +1,11 @@
 import styles from "./empty-state.module.css";
 import clsx from "clsx";
 import type { ReactNode } from "react";
-import { Button } from "@/components/button/button.tsx";
 import type { Size } from "@/components/button/button.tsx";
+import { ErrorIllustration } from "@/components/illustration/error-illustration.tsx";
+import { OfflineIllustration } from "@/components/illustration/offline-illustration.tsx";
+import { EmptyStateActions } from "./empty-state-actions.tsx";
 import { EmptyStateBody } from "./empty-state-body.tsx";
-import { copy } from "@/content/index.ts";
 import { stateTitle } from "@/content/states.ts";
 
 interface BaseProps {
@@ -18,27 +19,20 @@ interface BaseProps {
 export type EmptyStateProps =
   | (BaseProps & { kind?: "empty"; title: string })
   | (BaseProps & { kind: "loading"; what?: string; title?: string })
-  | (BaseProps & { kind: "error"; what?: string; title?: string; onRetry?: () => void })
-  | (BaseProps & { kind: "offline"; title?: string });
+  | (BaseProps & { kind: "error"; what?: string; title?: string; onRetry?: () => unknown })
+  | (BaseProps & { kind: "offline"; title?: string; onRetry?: () => unknown });
 
-function EmptyStateActions({ action, onRetry }: { action?: ReactNode; onRetry?: () => void }) {
-  if (!action && !onRetry) return null;
-  return (
-    <div className={styles.action}>
-      {action}
-      {onRetry && (
-        <Button variant="outlined" onClick={onRetry}>
-          {copy.common.tryAgain}
-        </Button>
-      )}
-    </div>
-  );
+function stateDrawing(kind: NonNullable<EmptyStateProps["kind"]>) {
+  if (kind === "error") return <ErrorIllustration />;
+  if (kind === "offline") return <OfflineIllustration />;
+  return undefined;
 }
 
 export function EmptyState(props: EmptyStateProps) {
-  const { body, size = "md", action, illustration, steps } = props;
+  const { body, size = "md", action, steps } = props;
   const kind = props.kind ?? "empty";
-  const retry = props.kind === "error" ? props.onRetry : undefined;
+  const illustration = props.illustration ?? (size === "md" ? stateDrawing(kind) : undefined);
+  const retry = props.kind === "error" || props.kind === "offline" ? props.onRetry : undefined;
   const what = props.kind === "loading" || props.kind === "error" ? props.what : undefined;
   return (
     <div
@@ -54,7 +48,7 @@ export function EmptyState(props: EmptyStateProps) {
       {illustration}
       <p className={styles.title}>{props.title ?? stateTitle(kind, what)}</p>
       <EmptyStateBody kind={kind} body={body} steps={steps} />
-      <EmptyStateActions action={action} onRetry={retry} />
+      <EmptyStateActions size={size} action={action} onRetry={retry} />
     </div>
   );
 }
