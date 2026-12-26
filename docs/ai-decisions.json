@@ -2841,7 +2841,7 @@
       "decision": "The devices table in D1 gets a column type. Migration 0002 builds the table again and keeps each row. A rename route PATCH /api/devices/<id> sets the first name with the device key only",
       "why": "SQLite cannot add a column only when it is missing, and a table made from the new schema has it already",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["worker/migrations/0002_device_type.sql", "worker/src/rename.ts", "ops/phone.sh"]
     },
     {
