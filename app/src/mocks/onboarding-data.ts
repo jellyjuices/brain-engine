@@ -59,18 +59,12 @@ export function isDone(chapter: Chapter, { agent, answers, host }: Progress): bo
   return chapter === "intake" ? answers > 0 : !!host;
 }
 
-export function homeLook(progress: Progress, change?: HomeSceneProps): HomeSceneProps {
-  const { agent, answers, host } = progress;
+export function homeLook(progress: Progress): HomeSceneProps {
+  const helper = progress.agent?.kind === "local" ? "home" : "away";
   return {
-    mood: "happy",
-    lamp: agent
-      ? {
-          state: isDone("agent", progress) ? "on" : "off",
-          place: agent.kind === "local" ? "inside" : "outside",
-        }
-      : undefined,
-    visitor: answers > 0,
-    devices: !!host,
-    ...change,
+    moment: "ready",
+    helper: isDone("agent", progress) ? helper : undefined,
+    answers: isDone("intake", progress),
+    devices: isDone("devices", progress),
   };
 }

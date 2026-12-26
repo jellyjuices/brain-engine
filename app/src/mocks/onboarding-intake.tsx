@@ -1,5 +1,4 @@
 import { useCallback, useState, type ReactNode } from "react";
-import type { HomeSceneProps } from "@/components/illustration/home-scene.tsx";
 import type { Runner } from "./intake-runner-data.ts";
 import { useDarkPage } from "./intake-track-dark.ts";
 import type { MockTrack } from "./intake-track-data.ts";
@@ -14,7 +13,6 @@ type Beat = "intro" | "chat" | "ask" | "done";
 export interface IntakeChapterProps {
   agent: Runner | null;
   rail: ReactNode;
-  look: HomeSceneProps;
   onSaved: (answers: number) => void;
   onNext: () => void;
 }
@@ -25,7 +23,7 @@ function NightPage({ children, ...page }: Parameters<typeof OnboardingPage>[0]) 
 }
 
 export function IntakeChapter(props: IntakeChapterProps) {
-  const { agent, rail, look, onSaved, onNext } = props;
+  const { agent, rail, onSaved, onNext } = props;
   const [beat, setBeat] = useState<Beat>("intro");
   const [track, setTrack] = useState<MockTrack>("work");
   const isClaude = agent?.kind === "claude";
@@ -47,16 +45,12 @@ export function IntakeChapter(props: IntakeChapterProps) {
   if (beat === "ask") return <OnboardingAsk track={track} rail={rail} onFinish={finish} />;
   if (beat === "done")
     return (
-      <OnboardingPage look={look} rail={rail}>
+      <OnboardingPage look={{ moment: "answersSaved" }} rail={rail}>
         <OnboardingIntakeDone agent={agent} onNext={onNext} />
       </OnboardingPage>
     );
   return (
-    <NightPage
-      look={{ night: true, visitor: true, mood: "hope" }}
-      rail={rail}
-      working={beat === "chat"}
-    >
+    <NightPage look={{ moment: "interview" }} rail={rail} working={beat === "chat"}>
       {beat === "chat" ? (
         <OnboardingChat onBack={() => setBeat("intro")} onSkip={onNext} onAnswered={finish} />
       ) : (

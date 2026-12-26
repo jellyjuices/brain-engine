@@ -11,8 +11,9 @@ export interface OnboardingPageProps {
 }
 
 export function OnboardingPage({ look, rail, working, children }: OnboardingPageProps) {
+  const isNight = look.moment === "interview";
   return (
-    <main className={clsx(styles.page, working && styles.isWorking, look.night && styles.isNight)}>
+    <main className={clsx(styles.page, working && styles.isWorking, isNight && styles.isNight)}>
       <div className={styles.hero}>
         <div className={styles.ground} />
         <div className={styles.drawing}>

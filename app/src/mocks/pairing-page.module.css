@@ -11,7 +11,6 @@
 
 .layout {
   --hero: 36cqb;
-  --ground: max(150cqi, 100cqb);
   display: flex;
   flex-direction: column;
   height: 100cqb;
@@ -35,24 +34,20 @@
   flex: 0 1 var(--hero);
   place-items: center;
   min-height: 8rem;
+  overflow: hidden;
   transition: flex-basis var(--motion-pop) var(--motion-easing);
 }
 
 .ground {
   position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: var(--ground);
-  height: var(--ground);
-  margin-left: calc(var(--ground) / -2);
-  background: var(--color-accent-700);
-  clip-path: var(--shape-kind-add);
-  animation: turn 60s linear infinite;
+  inset: 0 -12%;
+  background: color-mix(in oklch, var(--color-accent-400) 80%, var(--background-primary));
+  border-radius: 0 0 54% 46% / 0 0 30% 30%;
 }
 
 .drawing {
   position: absolute;
-  inset: 10% 0 27%;
+  inset: 10% 0 18%;
   width: min(74%, 24rem);
   margin-inline: auto;
 }
@@ -61,7 +56,7 @@
   position: absolute;
   top: calc(var(--space-sm) + env(safe-area-inset-top));
   left: var(--space-xs);
-  color: var(--color-neutral-0);
+  color: var(--color-accent-900);
 }
 
 .step {
@@ -138,18 +133,9 @@
 }
 
 @container pairing (max-height: 30rem) and (max-width: 47.99rem) {
-  .layout {
-    --ground: 220cqi;
-  }
-
   .hero {
     flex-basis: 4.75rem;
     min-height: 4.75rem;
-  }
-
-  .ground {
-    clip-path: circle();
-    animation: none;
   }
 
   .drawing {
@@ -176,7 +162,6 @@
 
 @container pairing (min-width: 48rem) {
   .layout {
-    --ground: max(62cqi, 130cqb);
     flex-direction: row;
     height: auto;
     min-height: 100cqb;
@@ -187,11 +172,8 @@
   }
 
   .ground {
-    top: calc(50% - var(--ground) / 2);
-    right: 0;
-    bottom: auto;
-    left: auto;
-    margin-left: 0;
+    inset: -14% 0;
+    border-radius: 0 42% 42% 0 / 0 54% 46% 0;
   }
 
   .drawing {
@@ -217,21 +199,9 @@
   }
 }
 
-@keyframes turn {
-  to {
-    rotate: 1turn;
-  }
-}
-
 @keyframes rise {
   from {
     opacity: 0;
     transform: translateY(var(--space-md));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ground {
-    animation: none;
   }
 }
