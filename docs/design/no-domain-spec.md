@@ -132,7 +132,7 @@ The mock D1 is the spec for the look and the texts: "Mocks/Devices" in Storybook
 - The scan has no button. The camera reads all the time, and the page goes on as soon as it finds the QR (owner, 2026-12-26).
 - The scan takes a QR only when its address is this app and its path is `/pair`. It uses the code and never opens the address.
 - The camera stops when the page closes, when the app goes to the background and after a good scan. No picture is kept or sent.
-- With no camera, or with a "no" to the camera, the page offers "Enter code".
+- With no camera, or with a "no" to the camera, the page offers "Type the code". The mock says "Camera access is off" for a "no". With no camera, say "No camera".
 - Done when: tests cover a good QR, a QR of another address, a "no" to the camera, no camera, and a camera that stops on each way out. The owner scans a real QR on a phone.
 
 **Step W8c, a deleted device.** The next call of a deleted device gets 401. The app clears its notes and shows the "deleted" page of D1.
@@ -161,14 +161,14 @@ The mock F1 is the spec for the look and the texts: "Approved/Devices" in Storyb
 
 **Step W5c, the pages in Settings.** `/settings/devices`, `/settings/devices/add` and `/settings/devices/<id>`. Until the Settings of C1 are built, a row "Devices" in the Settings of today opens the first one.
 
-- The list comes from `GET /api/devices`. The app keeps no copy, so offline and a list that did not load show the pages with a drawing, as in step U2a, with "Try again" (`copy.states.tryAgain`). "Adds that did not send" shows only for this device, from `useOutboxCount`. The Worker does not know the count of another device.
+- The list comes from `GET /api/devices`. The app keeps no copy, so offline and a list that did not load show the pages with a drawing, as in step U2a, with "Try again" (`copy.states.tryAgain`). "Still syncing" shows only for this device, from `useOutboxCount`. The Worker does not know the count of another device.
 - "Add a device" asks for the list again every 3 seconds while it is open. A new row with no name is "linking". It is "linked" when the name comes.
 - Delete another device: the Worker stops its key at once. That device clears its notes when it next opens and keeps its unsent adds (step W8c).
-- Delete this device: it asks first, and names the count of adds that did not send. "Send now" calls `flush()`. After the yes, it calls `DELETE`, then does the same clear as step W8c, and shows the "deleted" page of D1. If `DELETE` fails, it clears nothing.
-- The Worker holds the list, not the home server. The mock says "Your home server did not answer" for a list that did not load and a delete that did not work. Write "Your devices did not load. Try again." and "The delete did not work. <name> is still linked." in their place.
+- Delete this device: it asks first, and names the count of changes that still sync. "Sync now" calls `flush()`. After the yes, it calls `DELETE`, then does the same clear as step W8c, and shows the "deleted" page of D1. If `DELETE` fails, it clears nothing.
+- The Worker holds the list, not the home server. So no error here names the home server.
 - With `PAIRING` off, or on the home server itself, there is no device to list. The row "Devices" does not show. W11 gives the home server its own entry.
 - Words go to a new `app/src/content/devices.ts`.
-- Done when: tests cover the list with this device first, a rename, a delete of each kind, a delete that fails, adds that did not send, offline, and a new device from "linking" to "linked". The owner links a real phone with the QR and deletes it. Then delete the F1 mock, but keep each file that D1 or C1 imports.
+- Done when: tests cover the list with this device first, a rename, a delete of each kind, a delete that fails, changes that still sync, offline, and a new device from "linking" to "linked". The owner links a real phone with the QR and deletes it. Then delete the F1 mock, but keep each file that D1 or C1 imports.
 
 ## Desktop and menu bar
 
