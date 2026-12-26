@@ -15,6 +15,10 @@ export function linksAsNames(body: string, from: string, notes: StoredNote[]) {
   return { text, names };
 }
 
+export function namesTyped(text: string, notes: StoredNote[]) {
+  return notes.map((n) => n.title).filter((title) => title && text.includes(`@${title}`));
+}
+
 export function namesAsLinks(text: string, from: string, names: string[], notes: StoredNote[]) {
   const known = picker({ names, tags: [] });
   if (!known) return text;
