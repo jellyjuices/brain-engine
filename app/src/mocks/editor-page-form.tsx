@@ -4,6 +4,7 @@ import { AddInput } from "@/components/add-input/add-input.tsx";
 import { AddToolbar } from "@/components/add-panel/add-toolbar.tsx";
 import { AudioPlayer } from "@/components/audio-player/audio-player.tsx";
 import { Button } from "@/components/button/button.tsx";
+import { useCaretAboveBar } from "@/components/live-input/use-caret-above-bar.ts";
 import { MentionDrawer } from "@/components/mention-suggestions/mention-drawer.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
@@ -16,7 +17,6 @@ import { fieldView } from "./editor-fields.ts";
 import { EditorTargets, EditorTodos } from "./editor-goal-lists.tsx";
 import { pickOnPage } from "./editor-pickers.tsx";
 import { EditorProperties } from "./editor-properties.tsx";
-import { useCaretAboveBar } from "./use-caret-above-bar.ts";
 import { useMockBox, useMockSave } from "./use-mock-box.ts";
 import styles from "./editor-mock.module.css";
 

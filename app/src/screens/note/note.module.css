@@ -61,3 +61,15 @@
   gap: var(--space-sm);
   margin-top: var(--space-lg);
 }
+
+.editBody {
+  display: flex;
+  flex: 1 0 auto;
+}
+
+.editTools {
+  --drawer-max: calc(var(--vvh, 100dvh) * 0.3);
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}

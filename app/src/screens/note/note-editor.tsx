@@ -5,6 +5,7 @@ import { Button } from "@/components/button/button.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { AddToolbar } from "@/components/add-panel/add-toolbar.tsx";
 import { toolPressed } from "@/components/add-panel/tool-pressed.ts";
+import { useCaretAboveBar } from "@/components/live-input/use-caret-above-bar.ts";
 import { useLiveText } from "@/components/live-input/use-live-text.ts";
 import { MentionDrawer } from "@/components/mention-suggestions/mention-drawer.tsx";
 import { ToolbarButton } from "@/components/toolbar/toolbar-button.tsx";
@@ -16,6 +17,7 @@ import { pickDate } from "@/components/calendar/pick-date.tsx";
 import { pickInText } from "@/lib/notes/pick-link.ts";
 import { useNoteSave, type EditDraft } from "./use-note-save.ts";
 import { copy } from "@/content/index.ts";
+import styles from "./note.module.css";
 
 interface NoteEditorProps {
   note: StoredNote;
@@ -27,6 +29,8 @@ interface NoteEditorProps {
 
 export function NoteEditor({ note, notes, draft, onClose, children }: NoteEditorProps) {
   const box = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  useCaretAboveBar(bar);
   const save = useNoteSave(note, draft);
   const [seed] = useState(() => linksAsNames(save.first, note.path, notes));
   const words = useLiveText({
@@ -60,25 +64,29 @@ export function NoteEditor({ note, notes, draft, onClose, children }: NoteEditor
         }
       />
       {children}
-      <AddInput
-        ref={box}
-        variant="secondary"
-        words={{ label: copy.notes.editNote, hint: copy.notes.mentionHint }}
-        {...words.events}
-      />
-      <AddToolbar
-        variant="secondary"
-        actions={{ ...words, date: () => words.insertFrom(pickDate) }}
-        pressed={toolPressed(words)}
-        drawer={<MentionDrawer mentions={mentions} />}
-        end={
-          <ToolbarButton
-            icon={CheckSquareIcon}
-            label={copy.notes.insertTodo}
-            onClick={() => words.insert(todoText())}
-          />
-        }
-      />
+      <div className={styles.editBody}>
+        <AddInput
+          ref={box}
+          variant="secondary"
+          words={{ label: copy.notes.editNote, hint: copy.notes.mentionHint }}
+          {...words.events}
+        />
+      </div>
+      <div ref={bar} className={styles.editTools}>
+        <AddToolbar
+          variant="secondary"
+          actions={{ ...words, date: () => words.insertFrom(pickDate) }}
+          pressed={toolPressed(words)}
+          drawer={<MentionDrawer mentions={mentions} />}
+          end={
+            <ToolbarButton
+              icon={CheckSquareIcon}
+              label={copy.notes.insertTodo}
+              onClick={() => words.insert(todoText())}
+            />
+          }
+        />
+      </div>
     </>
   );
 }
