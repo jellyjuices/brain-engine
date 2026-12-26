@@ -2497,6 +2497,28 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/intent/settings.md", "docs/roadmap/screens.md"]
+    },
+    {
+      "id": 213,
+      "date": "2026-12-26",
+      "by": "Claude (docs agent, logged by the lead)",
+      "area": "process",
+      "decision": "An approved mock moves to the Approved group in Storybook and is the spec for the look. Its roadmap step names the mock. The spec holds only the data, the failures, the files and the Done when lines.",
+      "why": "The owner asked for it on 2026-12-26, so a look is not described twice.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [".claude/playbook/mocks.md", ".claude/skills/design-mock/SKILL.md"]
+    },
+    {
+      "id": 214,
+      "date": "2026-12-26",
+      "by": "Claude (docs agent, logged by the lead)",
+      "area": "N",
+      "decision": "J1 is split into N6b1 to N6b5 and K1 into N8a to N8c. New routes in the plan: POST /api/intake/track and GET /api/intake/answers. The server reads the first question of a stage from the brain's own files. The app never marks a stage with a lens as done. When both tracks are covered, the intake goes on with stages 8 to 11.",
+      "why": "No route gives the questions by phase or ties an old answer to a new one, and the approved mocks show both.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/intake-tracks.md", "docs/roadmap/intake-tracks.md"]
     }
   ]
 }
