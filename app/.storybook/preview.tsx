@@ -9,6 +9,12 @@ const preview: Preview = {
     layout: "padded",
     controls: { expanded: true },
     backgrounds: { disable: true },
+    options: {
+      storySort: {
+        method: "alphabetical",
+        order: ["Mocks", "Approved", "Screens", "App", "Areas", "Components"],
+      },
+    },
     viewport: {
       options: {
         phone: { name: "Phone (390)", styles: { width: "390px", height: "844px" }, type: "mobile" },
