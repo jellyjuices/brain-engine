@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { fn } from "storybook/test";
-import { GearIcon, TrashIcon, UserIcon } from "@phosphor-icons/react";
+import { GearIcon, TrashIcon, UserIcon, WarningIcon } from "@phosphor-icons/react";
 import { List } from "./list.tsx";
 import { ListRow } from "./list-row.tsx";
 import { deviceLook, kindLook } from "@/lib/notes/kinds.ts";
@@ -56,6 +56,7 @@ export const Variants: Story = {
     <List {...args}>
       <ListRow icon={UserIcon} title="Default" onClick={fn()} />
       <ListRow icon={GearIcon} title="Primary" variant="primary" onClick={fn()} />
+      <ListRow icon={WarningIcon} title="Not synced" variant="warning" onClick={fn()} />
       <ListRow icon={TrashIcon} title="Delete" variant="danger" onClick={fn()} />
       <ListRow icon={GearIcon} title="Saving" busy />
     </List>

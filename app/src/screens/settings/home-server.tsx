@@ -1,3 +1,4 @@
+import { WarningIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
@@ -22,6 +23,8 @@ function Failure({ title, hint, onRetry }: { title: string; hint?: string; onRet
     <div className={styles.failure}>
       <List>
         <ListRow
+          variant="danger"
+          icon={WarningIcon}
           title={
             <>
               {title}

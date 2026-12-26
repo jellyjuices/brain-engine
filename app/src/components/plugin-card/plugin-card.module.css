@@ -79,5 +79,5 @@ button.card:focus-visible {
 }
 
 .isBroken {
-  color: var(--status-alert);
+  color: var(--text-danger);
 }

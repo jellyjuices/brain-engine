@@ -1,5 +1,4 @@
-import { PencilSimpleIcon } from "@phosphor-icons/react";
-import { Icon } from "@/components/icon/icon.tsx";
+import { useEffect, useRef } from "react";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
@@ -38,7 +37,6 @@ function EditRows({
             title={row.title}
             sub={row.sub}
             label={EDITOR_WORDS.edit(row.title)}
-            end={<Icon icon={PencilSimpleIcon} />}
             onClick={() => onEdit(place)}
           />
         ))}
@@ -54,16 +52,21 @@ export function EditorTodos({
   todos: SheetDraft[];
   onChange: (todos: SheetDraft[]) => void;
 }) {
-  async function edit(place: number) {
-    const next = await editSheet(SAMPLES.todo, todos[place]!);
-    if (next) onChange(todos.map((todo, at) => (at === place ? next : todo)));
+  const latest = useRef({ todos, onChange });
+  useEffect(() => {
+    latest.current = { todos, onChange };
+  });
+
+  function keep(place: number, next: SheetDraft) {
+    const now = latest.current;
+    now.onChange(now.todos.map((todo, at) => (at === place ? next : todo)));
   }
 
   return (
     <EditRows
       title={copy.goals.todos}
       rows={todos.map(({ title, values }) => ({ title: todoTitle(title), sub: todoSub(values) }))}
-      onEdit={(place) => void edit(place)}
+      onEdit={(place) => void editSheet(SAMPLES.todo, todos[place]!, (next) => keep(place, next))}
     />
   );
 }
