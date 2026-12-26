@@ -13,7 +13,7 @@ import { type Job, type JobOptions, makeJob, mustBeReady, mustBeRelease, Progres
 import { UpdateError } from "./outside.ts";
 import { holdLock, isLive, isWaiting, putBack, readRun, savedRun, saveRun } from "./run-state.ts";
 
-export const BUSY ="An update is running now.";
+export const BUSY = "An update is running now.";
 const NO_JOB = "The update job did not start. Run ops/setup.sh on the home server.";
 
 async function sendApp(progress: Progress, dir: string): Promise<UpdateRun> {
