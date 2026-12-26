@@ -1,6 +1,7 @@
-import { SmallBrain } from "./ink-brain.tsx";
-import { HomeComputer, Phone } from "./ink-devices.tsx";
+import { StandingBrain } from "./ink-brain.tsx";
+import { Phone } from "./ink-devices.tsx";
 import { GripHand, Head, Shoe } from "./ink-person.tsx";
+import { House } from "./ink-things.tsx";
 import { Limb, Place, Shape, Stroke } from "./ink.tsx";
 
 function Plug() {
@@ -41,20 +42,21 @@ function PluggingPerson() {
 export function PlugInDrawing() {
   return (
     <>
-      <Stroke points="62,262 70,280 110,285 156,282 178,262 184,240 204,222 228,206 238,174" />
-      <Place x={62} y={208} size={0.6}>
-        <HomeComputer>
-          <SmallBrain x={0} y={0} size={1.05} />
-        </HomeComputer>
+      <Place x={76} y={276} size={0.96}>
+        <House />
       </Place>
-      <Place x={350} y={168} size={1.2}>
-        <Shape points="-46,-18! -34,-20! -34,20! -46,18!" />
+      <Stroke points="139,256 156,284 196,286 216,262 222,236 242,214 262,174" />
+      <StandingBrain x={74} mood="happy" />
+      <Place x={362} y={186} size={0.98}>
+        <Shape points="-46,-36! -34,-38! -34,2! -46,0!" />
         <Phone />
       </Place>
-      <Place x={254} y={169}>
-        <Plug />
+      <Place x={28}>
+        <Place x={254} y={169}>
+          <Plug />
+        </Place>
+        <PluggingPerson />
       </Place>
-      <PluggingPerson />
     </>
   );
 }

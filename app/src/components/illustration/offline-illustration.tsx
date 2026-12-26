@@ -1,5 +1,5 @@
 import { StandingBrain } from "./ink-brain.tsx";
-import { House, NotesBox } from "./ink-things.tsx";
+import { House, Page } from "./ink-things.tsx";
 import { Place, Shape, Stroke } from "./ink.tsx";
 import { PageIllustration } from "./page-illustration.tsx";
 import styles from "./ink.module.css";
@@ -41,14 +41,14 @@ function OfflineDevice() {
 export function OfflineIllustration() {
   return (
     <PageIllustration>
-      <Place x={114} y={208} size={1.1}>
+      <Place x={118} y={208} size={1.18}>
         <House />
       </Place>
-      <Place x={157} y={208} size={0.76}>
-        <NotesBox />
+      <Place x={118} y={68} turn={-3} size={0.7}>
+        <Page tick />
       </Place>
-      <StandingBrain x={91} y={208} size={0.62} mood="happy" />
-      <Place x={264} y={122} size={0.95}>
+      <StandingBrain x={118} base={208} mood="happy" />
+      <Place x={272} y={122} size={0.95}>
         <OfflineDevice />
       </Place>
     </PageIllustration>

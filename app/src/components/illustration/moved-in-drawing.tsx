@@ -1,8 +1,8 @@
-import { BrainHand, InkBrain } from "./ink-brain.tsx";
+import { Brain, BrainArm } from "./ink-brain.tsx";
 import { HomeComputer } from "./ink-devices.tsx";
 import { OpenHand } from "./ink-person.tsx";
 import { NotesBox } from "./ink-things.tsx";
-import { Limb, Place } from "./ink.tsx";
+import { Place } from "./ink.tsx";
 import { SittingPerson } from "./sitting-person.tsx";
 
 export function MovedInDrawing() {
@@ -10,18 +10,10 @@ export function MovedInDrawing() {
     <>
       <Place x={254} y={160} size={1.1}>
         <HomeComputer>
-          <Limb fill="accent" points="-38,-8,5 -62,-16,5 -63,-32,4" />
-          <Place x={-63} y={-34} turn={-6}>
-            <BrainHand />
-          </Place>
-          <Place x={4} y={6} size={1.04} turn={-4}>
-            <InkBrain mood="happy" />
-          </Place>
+          <BrainArm points="-38,-8 -62,-16 -63,-33" turn={-6} />
+          <Brain x={4} y={3} mood="happy" turn={-4} />
         </HomeComputer>
-        <Limb fill="accent" points="50,18,5 66,30,5 62,52,4" />
-        <Place x={62} y={52} turn={172}>
-          <BrainHand />
-        </Place>
+        <BrainArm points="50,18 66,30 62,52" turn={172} />
       </Place>
       <Place x={354} y={276}>
         <NotesBox />

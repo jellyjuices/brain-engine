@@ -1,6 +1,7 @@
-import { SmallBrain } from "./ink-brain.tsx";
-import { HomeComputer, Phone } from "./ink-devices.tsx";
+import { BrainArm, StandingBrain } from "./ink-brain.tsx";
+import { Phone } from "./ink-devices.tsx";
 import { GripHand, Head, OpenHand, Shoe } from "./ink-person.tsx";
+import { House } from "./ink-things.tsx";
 import { Limb, Place, Shape, Stroke } from "./ink.tsx";
 
 function StridingPerson() {
@@ -38,12 +39,12 @@ function StridingPerson() {
 export function LinkedDrawing() {
   return (
     <>
-      <Stroke points="72,140 78,104 98,74 126,64 146,74 148,94 134,104 120,96 118,76 132,52 166,30 214,18 270,14 320,22 344,44" />
-      <Place x={72} y={212} size={0.6}>
-        <HomeComputer>
-          <SmallBrain x={0} y={0} size={1.05} />
-        </HomeComputer>
+      <Place x={80} y={276}>
+        <House />
       </Place>
+      <Stroke points="150,160 168,132 176,92 160,70 142,82 148,104 170,100 184,62 226,26 280,14 324,22 344,44" />
+      <BrainArm points="132,206 152,196 149,170" turn={4} />
+      <StandingBrain x={78} mood="happy" turn={-3} />
       <StridingPerson />
     </>
   );

@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { BrainHand, InkBrain, type Mood } from "@/components/illustration/ink-brain.tsx";
+import { Brain, BrainArm, type Mood } from "@/components/illustration/ink-brain.tsx";
 import { Limb, Place, Shape, Stroke } from "@/components/illustration/ink.tsx";
 import styles from "./pairing-drawing-halves.module.css";
 
@@ -34,20 +34,9 @@ export function LaptopHalf() {
   );
 }
 
-const DOWN = { points: "48,12,5 63,26,5 60,42,4", x: 60, y: 43, turn: 172 };
-const UP = { points: "46,2,5 63,-8,5 62,-34,4", x: 62, y: -35, turn: 6 };
-const HIGH = { points: "44,-6,5 60,-22,5 54,-48,4", x: 54, y: -50, turn: 0 };
-
-function Arm({ arm, flip }: { arm: typeof DOWN; flip?: boolean }) {
-  return (
-    <Place flip={flip}>
-      <Limb fill="accent" points={arm.points} />
-      <Place x={arm.x} y={arm.y} turn={arm.turn}>
-        <BrainHand />
-      </Place>
-    </Place>
-  );
-}
+const DOWN = { points: "54,13 70,26 66,42", turn: 172 };
+const UP = { points: "52,2 71,-8 70,-34", turn: 6 };
+const HIGH = { points: "50,-7 67,-23 61,-48", turn: 0 };
 
 export interface SplitBrainProps {
   mood: Mood;
@@ -59,9 +48,11 @@ export function SplitBrain({ mood, greets, isWhole }: SplitBrainProps) {
   const rest = isWhole ? HIGH : DOWN;
   return (
     <>
-      <Arm arm={greets ? UP : rest} flip />
-      <Arm arm={rest} />
-      <InkBrain mood={mood} split={!isWhole} />
+      <Place flip>
+        <BrainArm {...(greets ? UP : rest)} />
+      </Place>
+      <BrainArm {...rest} />
+      <Brain mood={mood} split={!isWhole} />
     </>
   );
 }
@@ -69,9 +60,9 @@ export function SplitBrain({ mood, greets, isWhole }: SplitBrainProps) {
 export function Edge({ top, isWhole }: { top: number; isWhole: boolean }) {
   return (
     <>
-      <Stroke points={`0,${top} 0,-37|0,38 0,${top < -60 ? 68 : 62}`} />
+      <Stroke points={`0,${top} 0,-43|0,45 0,${top < -60 ? 68 : 62}`} />
       <g className={clsx(styles.cut, isWhole && styles.isWhole)}>
-        <Stroke points="0,-37 0,38" />
+        <Stroke points="0,-43 0,45" />
       </g>
     </>
   );

@@ -1,4 +1,4 @@
-import { BrainHand, BrainShoe, InkBrain } from "./ink-brain.tsx";
+import { Brain, BrainArm, BrainShoe } from "./ink-brain.tsx";
 import { HelperHead } from "./ink-helper.tsx";
 import { GripHand } from "./ink-person.tsx";
 import { Dot, Limb, Place, Shape, Stroke } from "./ink.tsx";
@@ -17,19 +17,10 @@ function SeatedBrain() {
     <>
       <Limb fill="accent" points="104,222,5 104,244,5 98,262,4" />
       <Limb fill="accent" points="142,222,5 142,244,5 146,262,4" />
-      <Place x={97} y={267} turn={8} flip>
-        <BrainShoe />
-      </Place>
-      <Place x={147} y={267} turn={-8}>
-        <BrainShoe />
-      </Place>
-      <Place x={122} y={176} size={1.24} turn={5}>
-        <InkBrain mood="happy" />
-      </Place>
-      <Limb fill="accent" points="62,184,5 46,204,5 52,222,4" />
-      <Place x={52} y={221} turn={150}>
-        <BrainHand />
-      </Place>
+      <BrainShoe x={97} y={267} turn={8} flip />
+      <BrainShoe x={147} y={267} turn={-8} />
+      <Brain x={122} y={178} mood="hope" turn={5} />
+      <BrainArm points="64,186 47,204 52,221" turn={150} />
     </>
   );
 }
@@ -42,7 +33,7 @@ function ReadingHelper() {
       <Shape fill="ink" points="230,272! 233,263 246,261 254,272!" />
       <Shape fill="ink" points="248,274! 251,265 264,263 272,274!" />
       <Place x={284} y={96} turn={-8} size={1.28}>
-        <HelperHead />
+        <HelperHead talks />
       </Place>
       <Shape points="266,226 266,176 276,156 298,156 310,176 311,226 288,230" />
       <Shape points="273,160 274,146 286,143 298,145 299,160" />

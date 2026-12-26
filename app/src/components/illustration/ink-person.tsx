@@ -1,13 +1,17 @@
 import { Eye } from "./ink-eye.tsx";
 import { Place, Shape, Stroke } from "./ink.tsx";
 
-export function Head() {
+export function Head({ talks }: { talks?: boolean }) {
   return (
     <>
       <Shape points="-13,-13 0,-19 12,-15 15,-5 21,2 20,6 15,7 15,13 8,19 -6,17 -15,6" />
       <Eye x={8} y={-3} />
       <Place line={2.8}>
-        <Stroke points="3,8 5,12 10,12" />
+        {talks ? (
+          <Shape fill="accent" points="3,6! 15,6! 13,13 8,15 4,12" />
+        ) : (
+          <Stroke points="3,8 5,12 10,12" />
+        )}
       </Place>
       <Shape
         fill="ink"
