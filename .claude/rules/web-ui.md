@@ -57,11 +57,11 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - A filed fact or feeling line on a note page: `FiledLineRow`, with a Delete row action. It calls `deleteFiledLine()` in `flows/line-flow.ts`.
 - When a to-do is due: `WhenChip`. Build its label with `whenLabel()` from `lib/notes/when-label.ts`.
 - Add or change a target of a goal, with its rows: `targetSheet()` through `editTarget()` in `flows/target-flow.ts`.
-- Ask for one line of text in a sheet (a new to-do, a new goal): `oneFieldSheet()`. For a key: `secret: true` in its words. Ask before typed words are lost: `leaveUnsaved()`.
+- Ask for one line of text in a sheet (a new to-do, a new goal): `oneFieldSheet()`. For a key: `secret: true` in its words. A line that answers as the owner types, and can refuse the words: `help`. Ask before typed words are lost: `leaveUnsaved()`.
 - Goal ideas the helper kept: one `Banner` on Goals, "See" opens `goalIdeasSheet()` (rows, then Make a goal or Decline in the same sheet) through `seeGoalIdeas()` in `flows/goal-ideas-flow.ts`. Make a goal calls `addGoal(idea)`, which opens the "Add a goal" sheet with the words of the idea.
 - Nothing to show: `EmptyState`. A drawing on top: `illustration`, with a part from `components/illustration/`. What to do, in order: `steps`.
 - Rows that still load, when the page shape is known: `SkeletonList` with one kind per row. Give `label` to the first list on the page only. The header and section titles stay real.
-- A plugin: `PluginCard` in a `List variant="gallery"`, one tap target that opens its page. Never a switch. Its state (`available`, `connected`, `broken`, `planned`) shows as a plug that is in or out of its socket, and in words from `PluginStatus`. On its page: `PluginIcon size="lg"`. No icon given: the puzzle piece. While the cards load: `SkeletonCards`.
+- A plugin: `PluginCard` in a `List variant="gallery"`, one tap target that opens its page. Never a switch. Its state (`available`, `connected`, `broken`, `planned`) shows in the fill of its rounded icon tile, and in words from `PluginStatus`. On its page: `PluginIcon size="lg"`. No icon given: the puzzle piece. While the cards load: `SkeletonCards`.
 - 9-8-8: `CareScreen` at `/care`. An intake or journal save goes there through `saveWithCare` in `flows/care-flow.ts`. Never draw a second care screen. Its call and text buttons are `CarePanel`, which the check screen also shows for a care answer. Settings turns it off per device: check `careOn()` from `lib/platform/care.ts` before any 9-8-8 line.
 
 ## Variants

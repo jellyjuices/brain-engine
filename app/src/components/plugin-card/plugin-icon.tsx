@@ -24,8 +24,7 @@ export function PluginIcon({ state, icon = PuzzlePieceIcon, size = "md" }: Plugi
       className={clsx(styles.pluginIcon, size === "lg" && styles.lg, STATE_CLASS[state])}
       aria-hidden="true"
     >
-      <span className={styles.socket} />
-      <span className={styles.plug}>{icon && <Icon icon={icon} />}</span>
+      {icon && <Icon icon={icon} />}
     </span>
   );
 }
