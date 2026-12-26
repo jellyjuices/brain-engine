@@ -2574,6 +2574,72 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/roadmap.md", "docs/intent/settings.md"]
+    },
+    {
+      "id": 220,
+      "date": "2026-12-26",
+      "by": "Claude docs agent",
+      "area": "screens",
+      "decision": "The AI switch and the sensitive words live in <brain>/.config/privacy.json, for the owner only. A file that cannot be read counts as AI off (U2g).",
+      "why": "Agents may not read .config, the words never reach git, and a broken file must not open the notes to an AI.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/settings-spec.md"]
+    },
+    {
+      "id": 221,
+      "date": "2026-12-26",
+      "by": "Claude docs agent",
+      "area": "screens",
+      "decision": "A locked note is worked out on each read and never marked in the file. An agent gets 404 for it (U2i, U2j).",
+      "why": "Nothing in the notes folder shows which notes are sensitive, and a deleted word opens its notes at once.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/settings-spec.md"]
+    },
+    {
+      "id": 222,
+      "date": "2026-12-26",
+      "by": "Claude docs agent",
+      "area": "screens",
+      "decision": "With AI off, POST /api/add with the agent token still works, and the app counts the notes for a word by itself (U2g, U2i).",
+      "why": "Hex sends its adds with that token, and no sensitive word goes in an address.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/settings-spec.md"]
+    },
+    {
+      "id": 223,
+      "date": "2026-12-26",
+      "by": "Claude docs agent",
+      "area": "screens",
+      "decision": "A hook in starter/.claude makes Claude Code obey AI off and locked notes (U2n).",
+      "why": "A program that opens the notes folder itself does not go through the engine.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/settings-spec.md"]
+    },
+    {
+      "id": 224,
+      "date": "2026-12-26",
+      "by": "Claude docs agent",
+      "area": "screens",
+      "decision": "Restart Brain stops brain serve, and launchd starts it again (U2f).",
+      "why": "The launchd job has KeepAlive, so no new process manager is needed.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/settings-spec.md"]
+    },
+    {
+      "id": 225,
+      "date": "2026-12-26",
+      "by": "Claude docs agent",
+      "area": "no-domain",
+      "decision": "A deleted device clears its notes but keeps its unsent adds, and sends them after a new link (W8c).",
+      "why": "The owner loses no add by a deleted link.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/no-domain-spec.md", "docs/intent/lock.md"]
     }
   ]
 }

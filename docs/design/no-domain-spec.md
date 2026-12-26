@@ -137,7 +137,7 @@ The mock D1 is the spec for the look and the texts: "Mocks/Devices" in Storybook
 **Step W8c, a deleted device.** The next call of a deleted device gets 401. The app clears its notes and shows the "deleted" page of D1.
 
 - `resetVault()` clears every store today, also the queue and its key. A new function clears the notes, vectors and drafts. It keeps the queue and the password record that opens it.
-- After the new link, the app password opens the queue. Then the owner's answer to task A applies: the adds send (agent pick), or the app deletes them after the question in D1.
+- After the new link, the app password opens the queue. Then the adds send, and the last page of D1 says so (agent pick, for the owner to see in D1).
 - If the app password changed in between, the queue cannot open. The app clears it and says so, as today ([lock.md](../intent/lock.md) aim 5).
 - Done when: tests cover a deleted device with and without adds in its queue, no note left on it, a new link with the same password, and one with a changed password.
 
