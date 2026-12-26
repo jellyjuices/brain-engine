@@ -51,7 +51,7 @@ describe("sorting one capture", () => {
     );
   });
 
-  it("a new subject's toast links to the note the home server made, with View to-do", async () => {
+  it("a new subject's toast links to the note the home server made, with Get details", async () => {
     rememberLanded("s1", { into: "people/sam-lee.md" });
 
     await sortedIntoPick(capture, [chantal], { type: "Person", name: "Sam Lee" });
@@ -60,7 +60,7 @@ describe("sorting one capture", () => {
       "Added to Sam Lee",
       expect.objectContaining({
         href: "/note/people/sam-lee.md",
-        actions: expect.arrayContaining([expect.objectContaining({ label: "View to-do" })]),
+        actions: expect.arrayContaining([expect.objectContaining({ label: "Get details" })]),
       }),
     );
   });

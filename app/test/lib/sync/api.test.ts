@@ -42,7 +42,7 @@ describe("api", () => {
       "fetch",
       vi
         .fn()
-        .mockResolvedValue(reply(503, { error: "Your home server is offline", offline: true })),
+        .mockResolvedValue(reply(503, { error: "Cannot reach your home server", offline: true })),
     );
     expect(await api("/api/today")).toEqual({ ok: false, offline: true });
   });

@@ -50,7 +50,7 @@ export function GoalDayStep({ title, start, min, buttonLabel, onPick, onBack }: 
       <Calendar key={jumpedTo} today={todayIso()} min={min} value={day} onPick={setDay} />
       <SheetActions>
         <Button disabled={!day} onClick={() => day && onPick(day)}>
-          {day ? buttonLabel(goalDay(day)) : words.pickDay}
+          {day ? buttonLabel(goalDay(day)) : copy.common.pickDay}
         </Button>
       </SheetActions>
     </>

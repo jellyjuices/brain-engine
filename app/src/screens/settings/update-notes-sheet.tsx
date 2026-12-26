@@ -40,6 +40,6 @@ export function askUpdateSheet(version: string, notes?: string): Promise<"update
 }
 
 export function whatsNewSheet(version: string, notes: string): Promise<null> {
-  const title = copy.settings.whatsNew(version);
+  const title = copy.settings.newIn(version);
   return openSheet<never>(title, () => <UpdateNotes title={title} notes={notes} />);
 }

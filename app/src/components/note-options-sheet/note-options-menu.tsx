@@ -44,7 +44,7 @@ export function NoteOptionsMenu({ note, finish, showTags }: NoteOptionsMenuProps
             canDeleteNote(note) && {
               id: "delete",
               icon: TrashIcon,
-              title: copy.notes.delete,
+              title: copy.common.delete,
               variant: "danger",
               onClick: () => finish({ kind: "delete" }),
             },

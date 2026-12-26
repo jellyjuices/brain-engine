@@ -31,7 +31,7 @@ function Failure({ title, hint, onRetry }: { title: string; hint?: string; onRet
         />
       </List>
       <Button variant="outlined" block onClick={onRetry}>
-        {copy.states.tryAgain}
+        {copy.common.tryAgain}
       </Button>
     </div>
   );

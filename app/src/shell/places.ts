@@ -33,7 +33,7 @@ export const GOALS: Place = {
 };
 
 export const FIND: Place = {
-  label: copy.nav.find,
+  label: copy.nav.search,
   icon: MagnifyingGlassIcon,
   href: "/find",
   screens: ["find", "ask"],

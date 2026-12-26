@@ -18,7 +18,7 @@ function bringBack(item: StoredNote) {
 }
 
 function deletedText(item: StoredNote): string {
-  return copy.toast.changeDropped(clip(inboxText(item)));
+  return copy.toast.changeDeleted(clip(inboxText(item)));
 }
 
 export async function openInboxItem(item: StoredNote, start?: InboxStep): Promise<void> {

@@ -55,8 +55,8 @@ export function ThisDevicePage({ sample }: { sample: SettingsSample }) {
         <OpenRow
           page="unsent"
           icon={ArrowsClockwiseIcon}
-          title={copy.settings.unsent}
-          sub={lines.length ? DEVICE_WORDS.unsent(lines.length) : copy.sync.none}
+          title={lines.length ? copy.common.syncing : copy.sync.allSynced}
+          sub={lines.length ? DEVICE_WORDS.unsent(lines.length) : undefined}
         />
       </List>
       <List>
@@ -85,16 +85,16 @@ export function LockPage({ sample }: { sample: SettingsSample }) {
 
 export function UnsentPage({ sample }: { sample: SettingsSample }) {
   const { away, lines, sync } = sample;
-  if (!lines.length) return <EmptyState title={copy.sync.none} />;
+  if (!lines.length) return <EmptyState title={copy.sync.allSynced} />;
 
   function send() {
     sync();
-    toast(copy.sync.none);
+    toast(copy.sync.allSynced);
   }
 
   return (
     <>
-      <List label={copy.settings.unsent}>
+      <List label={copy.common.syncing}>
         {lines.map((line) => (
           <ListRow key={line} title={line} />
         ))}

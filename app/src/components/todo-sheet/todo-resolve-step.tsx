@@ -23,7 +23,7 @@ export function TodoResolveStep({ todo, now, finish, show, step }: TodoResolveSt
       <TodoSheetHeader
         todo={todo}
         now={now}
-        title={done ? copy.todo.markDoneTitle : copy.todo.archiveTitle}
+        title={done ? copy.common.done : copy.todo.deleteTitle}
         onBack={() => show("menu")}
       />
       <TextField
@@ -41,11 +41,11 @@ export function TodoResolveStep({ todo, now, finish, show, step }: TodoResolveSt
             variant="outlined"
             onClick={() => finish({ kind: "doneThenAdd", happened: said })}
           >
-            {copy.todo.markDoneAddMore}
+            {copy.todo.doneAddMore}
           </Button>
         )}
         <Button variant={done ? "primary" : "danger"} onClick={save}>
-          {done ? copy.todo.markDone : copy.todo.archive}
+          {done ? copy.common.done : copy.common.delete}
         </Button>
       </SheetActions>
     </>

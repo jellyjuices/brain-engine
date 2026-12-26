@@ -34,7 +34,7 @@ function ruleLabel(every: string): string {
 
 function plainLabel(status: WhenStatus, due: string | undefined, now: string): string {
   if (status === "someday") return copy.common.someday;
-  if (status === "waiting") return copy.todos.waiting;
+  if (status === "waiting") return copy.common.onHold;
   if (status === "today") return copy.common.today;
   return niceDate(due ?? now);
 }

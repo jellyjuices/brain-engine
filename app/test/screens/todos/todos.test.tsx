@@ -61,7 +61,7 @@ describe("To-dos screen", () => {
   it("a tap on a view tab shows that view", async () => {
     const user = userEvent.setup({ delay: null });
     draw();
-    await user.click(await screen.findByRole("tab", { name: copy.todos.viewOnHold }));
+    await user.click(await screen.findByRole("tab", { name: copy.common.onHold }));
     expect(
       await screen.findByRole("button", { name: "Hear back about the quote" }),
     ).toBeInTheDocument();

@@ -13,10 +13,10 @@ import { isLive, longDate, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
 
 export const TODO_VIEW_TABS: { id: TodoView; label: string }[] = [
-  { id: "today", label: copy.todos.viewToday },
+  { id: "today", label: copy.common.today },
   { id: "soon", label: copy.todos.viewSoon },
-  { id: "no-date", label: copy.todos.viewNoDate },
-  { id: "on-hold", label: copy.todos.viewOnHold },
+  { id: "no-date", label: copy.common.noDate },
+  { id: "on-hold", label: copy.common.onHold },
   { id: "by-goal", label: copy.todos.viewByGoal },
   { id: "all", label: copy.todos.viewAll },
 ];

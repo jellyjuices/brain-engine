@@ -19,15 +19,15 @@ export function NoteConflict({ note, conflict }: { note: StoredNote; conflict: C
       const send = await keepMine(note.path);
       if (send) await queueEdit(note.path, send.body, send.base);
       void flush().then(() => syncNow());
-      toast(copy.toast.keptMine);
+      toast(copy.toast.keptYours);
     } else {
-      const choice = await confirmSheet(copy.notes.keepMacTitle, copy.notes.keepMacBody, [
-        { id: "mac", label: copy.notes.keepMacGo, variant: "danger" },
-        { id: "back", label: copy.notes.goBack, variant: "outlined" },
+      const choice = await confirmSheet(copy.notes.keepServerTitle, copy.notes.keepServerBody, [
+        { id: "mac", label: copy.notes.keepServerGo, variant: "danger" },
+        { id: "back", label: copy.common.cancel, variant: "outlined" },
       ]);
       if (choice !== "mac") return;
       await keepMacCopy(note.path);
-      toast(copy.toast.keptMac);
+      toast(copy.toast.keptServer);
     }
   }
   const modified = conflict.current.modified;
@@ -40,17 +40,17 @@ export function NoteConflict({ note, conflict }: { note: StoredNote; conflict: C
       />
       <p className={styles.lede}>{copy.notes.editConflict}</p>
       <VersionCopy
-        label={copy.notes.macVersion}
+        label={copy.notes.serverVersion}
         text={conflict.current.body}
         sub={modified ? longDate(modified) : undefined}
       />
       <VersionCopy label={copy.notes.yourVersion} text={conflict.mine} />
       <div className={styles.versionButtons}>
         <Button variant="outlined" block onClick={() => void keep(false)}>
-          {copy.notes.keepMac}
+          {copy.notes.keepServer}
         </Button>
         <Button block onClick={() => void keep(true)}>
-          {copy.notes.keepMine}
+          {copy.notes.keepYours}
         </Button>
       </div>
     </>

@@ -33,7 +33,7 @@ export function LinkStep({ own, onPick, onBack }: PickerProps & { own: string })
   return (
     <SubjectPickerBody
       title={copy.line.pickSubject}
-      placeholder={copy.line.findSubject}
+      placeholder={copy.line.searchSubject}
       items={noteItemsOf(SAMPLE_NOTES, (note) => note.title !== own)}
       existingOnly
       onBack={onBack}

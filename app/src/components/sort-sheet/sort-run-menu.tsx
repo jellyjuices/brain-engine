@@ -65,7 +65,7 @@ export function SortRunMenu(p: SortRunMenuProps) {
             {
               id: "open",
               icon: InfoIcon,
-              title: copy.inbox.getDetails,
+              title: copy.common.getDetails,
               chevron: true,
               onClick: p.onDetails,
             },
@@ -74,7 +74,7 @@ export function SortRunMenu(p: SortRunMenuProps) {
             {
               id: "archive",
               icon: TrashIcon,
-              title: copy.inbox.archive,
+              title: copy.common.delete,
               variant: "danger",
               onClick: p.onDelete,
             },

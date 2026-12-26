@@ -114,7 +114,7 @@ export function GlancePlace({ onBack }: { onBack: () => void }) {
           <ListRow
             icon={ClockCounterClockwiseIcon}
             shape="person"
-            title={copy.ask.viewTimeline}
+            title={copy.ask.openTimeline}
             chevron
             onClick={onlyMe}
           />

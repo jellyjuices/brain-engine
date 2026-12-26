@@ -19,8 +19,8 @@ function textOf(kind: string, payload: unknown) {
 describe("the words of a waiting change to a goal", () => {
   it.each([
     ["goal", { type: "Goal", title: "Squat more", areas: [] }, "New goal: Squat more"],
-    ["decline-idea", { id: "0a1b2c3d:aaaaaa:0" }, "Idea removed"],
-    ["goal-fields", { path: GOAL, base: "5d41402a", why: "Feel strong" }, "Goal changed"],
+    ["decline-idea", { id: "0a1b2c3d:aaaaaa:0" }, "Idea declined"],
+    ["goal-fields", { path: GOAL, base: "5d41402a", why: "Feel strong" }, "Goal edited"],
     ["goal-order", { paths: [GOAL, SLEEP.path] }, "Goal moved"],
     ["goal-ties", { ...TIE, kind: "related" }, "Linked to Sleep well"],
     ["goal-ties", { ...TIE, kind: "none" }, "Link removed: Sleep well"],

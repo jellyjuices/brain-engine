@@ -9,22 +9,22 @@ import { copy } from "@/content/index.ts";
 
 function choices(item: OutboxItem): SheetAction[] {
   return [
-    { id: "delete", label: copy.sync.delete, variant: "danger" },
+    { id: "delete", label: copy.common.delete, variant: "danger" },
     ...(forcePayload(item)
-      ? [{ id: "force", label: copy.sync.forcePush, variant: "outlined" as const }]
+      ? [{ id: "force", label: copy.sync.keepYours, variant: "outlined" as const }]
       : []),
-    { id: "retry", label: copy.sync.tryAgain, variant: "primary" },
+    { id: "retry", label: copy.common.tryAgain, variant: "primary" },
   ];
 }
 
 async function deleteItem(item: OutboxItem, line: string) {
   const sure = await confirmSheet(copy.sync.deleteTitle, copy.sync.deleteBody(line), [
-    { id: "keep", label: copy.sync.keep, variant: "outlined" },
-    { id: "delete", label: copy.sync.delete, variant: "danger" },
+    { id: "keep", label: copy.common.cancel, variant: "outlined" },
+    { id: "delete", label: copy.common.delete, variant: "danger" },
   ]);
   if (sure !== "delete") return;
   await remove(item.id);
-  toast(copy.sync.deleted, { tone: "deleted" });
+  toast(copy.common.deleted, { tone: "deleted" });
 }
 
 async function forcePush(item: OutboxItem, name: string) {
@@ -36,7 +36,7 @@ async function forcePush(item: OutboxItem, name: string) {
       await remove(item.id);
       return next;
     },
-    copy.sync.forced(name),
+    copy.sync.keptYours(name),
     true,
   );
 }
@@ -45,9 +45,9 @@ export async function openRefused(item: OutboxItem): Promise<void> {
   const { title, sub } = refusedLine(item);
   const line = sub ? `${title} (${sub})` : title;
   const body = forcePayload(item)
-    ? `${copy.sync.itemBody(line)} ${copy.sync.forceBody}`
+    ? `${copy.sync.itemBody(line)} ${copy.sync.keepYoursBody}`
     : copy.sync.itemBody(line);
-  const choice = await confirmSheet(copy.sync.itemTitle, body, choices(item));
+  const choice = await confirmSheet(copy.sync.couldNotSyncTitle, body, choices(item));
   if (choice === "delete") await deleteItem(item, line);
   else if (choice === "force") await forcePush(item, title);
   else if (choice === "retry")
@@ -56,7 +56,7 @@ export async function openRefused(item: OutboxItem): Promise<void> {
         await retryRefused(item.id);
         return item;
       },
-      copy.sync.tried,
+      copy.common.syncing,
       true,
     );
 }

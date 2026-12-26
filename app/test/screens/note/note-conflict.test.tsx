@@ -29,33 +29,33 @@ async function open() {
 }
 
 describe("note conflict", () => {
-  it("Keep home server version asks first, and Go back keeps the owner's text", async () => {
+  it("Keep the home server version asks first, and Cancel keeps the owner's text", async () => {
     const user = await open();
-    await user.click(screen.getByRole("button", { name: "Keep home server version" }));
-    expect(await screen.findByText(/Your version will be gone/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Go back" }));
+    await user.click(screen.getByRole("button", { name: "Keep the home server version" }));
+    expect(await screen.findByText(/This deletes your version/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect((await getConflict(FITNESS.path))?.mine).toBe("My careful words");
   });
 
   it("closing the sheet keeps the owner's text too", async () => {
     const user = await open();
-    await user.click(screen.getByRole("button", { name: "Keep home server version" }));
-    await screen.findByText(/Your version will be gone/);
+    await user.click(screen.getByRole("button", { name: "Keep the home server version" }));
+    await screen.findByText(/This deletes your version/);
     await user.keyboard("{Escape}");
     expect((await getConflict(FITNESS.path))?.mine).toBe("My careful words");
   });
 
   it("confirming drops the owner's version", async () => {
     const user = await open();
-    await user.click(screen.getByRole("button", { name: "Keep home server version" }));
-    await user.click(await screen.findByRole("button", { name: "Delete my version" }));
+    await user.click(screen.getByRole("button", { name: "Keep the home server version" }));
+    await user.click(await screen.findByRole("button", { name: "Delete your version" }));
     await vi.waitFor(async () => expect(await getConflict(FITNESS.path)).toBeUndefined());
   });
 
-  it("Keep mine needs no confirm", async () => {
+  it("Keep your version needs no confirm", async () => {
     const user = await open();
-    await user.click(screen.getByRole("button", { name: "Keep mine" }));
+    await user.click(screen.getByRole("button", { name: "Keep your version" }));
     await vi.waitFor(async () => expect(await getConflict(FITNESS.path)).toBeUndefined());
-    expect(screen.queryByText(/Your version will be gone/)).toBeNull();
+    expect(screen.queryByText(/This deletes your version/)).toBeNull();
   });
 });

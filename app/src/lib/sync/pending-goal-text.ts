@@ -14,7 +14,7 @@ function crossOffText({ text, row }: CrossOffPayload): string {
 }
 
 function targetText(request: TargetRequest): string {
-  if ("remove" in request) return copy.toast.changeDropped(request.was);
+  if ("remove" in request) return copy.toast.changeDeleted(request.was);
   const { text, was } = request;
   return was === undefined ? words.newTarget(text) : copy.toast.changeEdited(text);
 }
@@ -25,8 +25,8 @@ function tieText({ kind, ends: [, other] }: GoalTiePayload): string {
 
 const GOAL_WORDS: Record<string, Words> = {
   goal: ({ title }: GoalRequest) => words.newGoal(title),
-  "decline-idea": () => copy.goals.ideas.removed,
-  "goal-fields": () => words.changed,
+  "decline-idea": () => copy.goals.ideas.declined,
+  "goal-fields": () => words.edited,
   "goal-order": () => copy.goals.moved,
   "goal-ties": tieText,
   "cross-off": crossOffText,

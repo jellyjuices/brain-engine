@@ -103,7 +103,7 @@ function deepPages(sample: SettingsSample): PageTree {
     },
     unsent: {
       parent: "thisDevice",
-      title: copy.settings.unsent,
+      title: copy.common.syncing,
       sub: sample.away ? DEVICE_WORDS.unsentAwayHint : copy.settings.unsentHint,
       body: <UnsentPage sample={sample} />,
     },

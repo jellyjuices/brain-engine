@@ -196,7 +196,7 @@ describe("RecordedPlayer", () => {
     render(<RecordedPlayer audio={take} seconds={5} onRemove={onRemove} />);
     await userEvent
       .setup()
-      .click(await screen.findByRole("button", { name: copy.voice.removeAudio }));
+      .click(await screen.findByRole("button", { name: copy.voice.deleteAudio }));
     expect(onRemove).toHaveBeenCalledOnce();
   });
 });

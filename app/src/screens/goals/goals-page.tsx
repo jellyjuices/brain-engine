@@ -26,7 +26,7 @@ export function GoalsPage() {
         {ideas.length > 0 && (
           <Banner
             message={copy.goals.ideas.banner(ideas.length)}
-            actionLabel={copy.goals.ideas.see}
+            actionLabel={copy.common.getDetails}
             onAction={() => void seeGoalIdeas(ideas)}
           />
         )}

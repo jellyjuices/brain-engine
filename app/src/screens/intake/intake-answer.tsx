@@ -48,7 +48,7 @@ export function IntakeAnswer({
             disabled={doing !== null}
             onClick={onLater}
           >
-            {copy.intake.later}
+            {copy.intake.skip}
           </Button>
           <Button
             busy={doing === "next"}

@@ -18,7 +18,7 @@ export async function calendarFeed(request: Request, env: Env): Promise<Response
   if (!match || token.length < MIN_TOKEN_LENGTH || !(await safeEqual(match[1]!, token)))
     return notFound();
   if (!homeConfigured(env) || !env.SERVER_TOKEN)
-    return jsonError("Your home server is offline", 503);
+    return jsonError("Cannot reach your home server", 503);
   try {
     const res = await fetchFromHome(env, "/api/cal.ics", {
       headers: { Accept: "text/calendar", Authorization: `Bearer ${env.SERVER_TOKEN}` },
@@ -26,7 +26,7 @@ export async function calendarFeed(request: Request, env: Env): Promise<Response
     });
     if (!res.ok) {
       if (res.status === 404) return notFound();
-      return jsonError("Your home server is offline", 503);
+      return jsonError("Cannot reach your home server", 503);
     }
     return new Response(request.method === "HEAD" ? null : await res.text(), {
       headers: {
@@ -35,6 +35,6 @@ export async function calendarFeed(request: Request, env: Env): Promise<Response
       },
     });
   } catch {
-    return jsonError("Your home server is offline", 503);
+    return jsonError("Cannot reach your home server", 503);
   }
 }

@@ -10,7 +10,7 @@ import { GoalSection } from "./goal-section.tsx";
 
 export function GoalHistory({ goal }: { goal: GoalView }) {
   const years = historyYears(goal);
-  if (years.length === 0) return <EmptyState size="sm" title={copy.goals.noHistory} />;
+  if (years.length === 0) return <EmptyState size="sm" title={copy.goals.noTimeline} />;
   return years.map(({ label, entries }) => (
     <GoalSection key={label} title={label}>
       <List variant="plain">

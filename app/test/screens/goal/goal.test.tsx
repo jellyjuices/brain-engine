@@ -63,14 +63,14 @@ describe("goal page, Now tab", () => {
     await open({ ...SAMPLE_GOAL, toward: [visit!, { ...bag!, done: true }] });
     const next = screen.getByRole("region", { name: words.nextTodo });
     expect([tabs(), headings(), boxesIn(words.nextTodo), boxesIn(words.moreTodos)]).toEqual([
-      ["Now", "Linked", "History"],
+      ["Now", "Linked", "Timeline"],
       [words.nextTodo, words.targets, words.moreTodos],
       ["Book a sample visit"],
       ["Pack a sample bag"],
     ]);
     expect(screen.getByRole("checkbox", { name: "Pack a sample bag" })).toBeChecked();
     expect(
-      [copy.todo.swipeDoNow, copy.todo.archive].map(
+      [copy.common.today, copy.common.delete].map(
         (name) => within(next).getByRole("button", { name }).textContent,
       ),
     ).toEqual(["Today", "Delete"]);
@@ -112,7 +112,7 @@ describe("a new goal", () => {
     ["old notes", { notes: SAMPLE_GOAL.notes }],
   ])("shows its tabs when it has %s", async (_name, parts) => {
     await open({ ...BARE_GOAL, ...parts });
-    expect(tabs()).toEqual(["Now", "Linked", "History"]);
+    expect(tabs()).toEqual(["Now", "Linked", "Timeline"]);
   });
 
   it("shows no rows when it is stopped", async () => {
@@ -131,7 +131,7 @@ describe("a kept copy from before", () => {
     await setMeta(META.goal + GOAL, old);
     server.offline = true;
     const page = openGoal();
-    await screen.findByText(words.offlineTitle);
+    await screen.findByText(copy.common.noServer);
     page.unmount();
     server.offline = false;
     openGoal();

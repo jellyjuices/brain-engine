@@ -107,7 +107,7 @@ describe("one Inbox state from add to saved", () => {
     await screen.findByText(todo);
     release();
     await act(() => adding);
-    await waitFor(() => expect(screen.queryByText(copy.inbox.saving)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(copy.common.syncing)).toBeNull());
     const afterAdd = counts.slice(counts.indexOf(1));
     expect([...new Set(afterAdd)]).toEqual([1]);
   });
@@ -120,7 +120,7 @@ describe("one Inbox state from add to saved", () => {
     draw();
     const saving = saveFlow(() => queueJournal(journal), "Saved");
     const row = await screen.findByText(journal.title);
-    expect(row.closest("[aria-busy]")).toHaveTextContent(copy.inbox.sending);
+    expect(row.closest("[aria-busy]")).toHaveTextContent(copy.common.syncing);
     release();
     await act(() => saving);
   });
@@ -134,7 +134,7 @@ describe("one Inbox state from add to saved", () => {
     release();
     await act(() => saveFlow(() => queueJournal(journal), "Saved"));
     const row = await screen.findByText(journal.title);
-    expect(row.closest("[aria-busy]")).toHaveTextContent(copy.inbox.saving);
+    expect(row.closest("[aria-busy]")).toHaveTextContent(copy.common.syncing);
   });
 
   it("a to-do with a tag and a day never shows in the Inbox and the toast names its place", async () => {

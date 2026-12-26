@@ -295,7 +295,9 @@ describe("recording", () => {
     const server = fakeServer({ voice: "offline" });
     await speak(server);
     expect(
-      await screen.findByText("Recording kept. Its text goes to your journal once you are online."),
+      await screen.findByText(
+        "Recording saved. Its text goes to your journal when you are online.",
+      ),
     ).toBeInTheDocument();
     expect((await list()).map((item) => item.kind)).toEqual(["voice"]);
   });

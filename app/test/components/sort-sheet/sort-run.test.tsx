@@ -92,7 +92,7 @@ describe("sort run sheet", () => {
     expect(screen.getByText("Hang the shelf")).toBeInTheDocument();
     expect(actions.sortToGuess).not.toHaveBeenCalled();
     expect(actions.remove).not.toHaveBeenCalled();
-    await tap(user, copy.inbox.archive);
+    await tap(user, copy.common.delete);
 
     expect(actions.remove).toHaveBeenCalledWith(rows[1]);
     expect(screen.getByText("Polish the rim")).toBeInTheDocument();
@@ -129,7 +129,7 @@ describe("sort run sheet", () => {
     await tap(user, copy.sort.skip);
     await tap(user, copy.sort.sortTo("Garage"));
     await tap(user, copy.common.tomorrow);
-    await tap(user, copy.inbox.archive);
+    await tap(user, copy.common.delete);
 
     await waitFor(() => expect(isClosed()).toBe(true));
     expect(screen.queryByRole("status")).toBeNull();

@@ -34,7 +34,7 @@ describe("Today states", () => {
   it("a server error with no notes on the device offers Try again", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(500, { error: "Boom" })));
     render(<TodayScreen />);
-    expect(await screen.findByRole("button", { name: copy.states.tryAgain })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: copy.common.tryAgain })).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent(
       copy.states.errorTitle(copy.states.yourNotes),
     );

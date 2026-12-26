@@ -18,7 +18,7 @@ export async function deleteNote(note: StoredNote, leaving = false): Promise<boo
   const count = linkCount(await allNotes(), note.path);
   const choices: SheetAction[] = [
     { id: "cancel", label: copy.common.cancel, variant: "outlined" },
-    { id: "delete", label: copy.notes.delete, variant: "danger" },
+    { id: "delete", label: copy.common.delete, variant: "danger" },
     ...(count > 0
       ? [{ id: "links", label: copy.notes.deleteWithLinks(count), variant: "danger" as const }]
       : []),

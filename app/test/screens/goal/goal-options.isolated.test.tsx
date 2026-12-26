@@ -21,14 +21,7 @@ import {
   tap,
 } from "./options-setup.tsx";
 
-const EDIT_ROWS = [
-  "Edit the why",
-  "Name",
-  "Life areas",
-  "Add a target",
-  "Set a date",
-  "Link to a goal",
-];
+const EDIT_ROWS = ["Edit the why", "Name", "Areas", "Add a target", "Set a date", "Link to a goal"];
 const TIE = { ...SLEEP, kind: "related" } as const;
 
 vi.setConfig({ testTimeout: 20_000, hookTimeout: 20_000 });
@@ -51,15 +44,7 @@ describe("the options of a goal", () => {
     [
       "a goal with a date and no why",
       { state: "archived", why: "", when: "2027-07-01" },
-      [
-        "Add a why",
-        "Name",
-        "Life areas",
-        "Add a target",
-        "Change the date",
-        "Link to a goal",
-        "Delete",
-      ],
+      ["Add a why", "Name", "Areas", "Add a target", "Edit the date", "Link to a goal", "Delete"],
     ],
   ])("are the right rows for %s", async (_name, goal, rows) => {
     await openOptions(goal);
@@ -109,7 +94,7 @@ describe("stopping a goal from its options", () => {
     expect(sheet().getByRole("button", { name: "Pick a day" })).toBeDisabled();
     expect(sheet().getByRole("button", { name: /Thursday, November 5, 2026/ })).toBeDisabled();
     await tap(user, "Back");
-    expect(buttonNames()).toContain("Life areas");
+    expect(buttonNames()).toContain("Areas");
   });
 
   it("Pause saves the day, and the page says when the goal is back", async () => {
@@ -163,7 +148,7 @@ describe("the date of a goal", () => {
 
   it("starts from the day it has when it is changed", async () => {
     const { server, user } = await openOptions({ when: "2027-01-15" });
-    await tap(user, "Change the date");
+    await tap(user, "Edit the date");
     expect(sheet().getByRole("button", { name: "Set to Jan 15" })).toBeEnabled();
     await tap(user, "In 6 months");
     await tap(user, "Set to May 5");
@@ -172,7 +157,7 @@ describe("the date of a goal", () => {
 
   it("starts with no day when the goal has a date in words", async () => {
     const { user } = await openOptions({ when: "in the summer" });
-    await tap(user, "Change the date");
+    await tap(user, "Edit the date");
     expect(sheet().getByRole("button", { name: "Pick a day" })).toBeDisabled();
   });
 });
@@ -220,7 +205,7 @@ describe("a link to another goal", () => {
     await tap(user, "Sleep well");
     const shown = await lastToast();
     expect([shown.message, shown.detail, shown.actions, server.sent("/api/goal-ties")]).toEqual([
-      "Deleted",
+      "Link removed",
       "Sleep well",
       ["Undo"],
       [{ path: GOAL, to: SLEEP.path, kind: "none" }],
@@ -244,18 +229,18 @@ describe("a link to another goal", () => {
   });
 });
 
-describe("the life areas of a goal", () => {
+describe("the areas of a goal", () => {
   it.each([
     ["one more", "Fitness", ["fitness", "health"]],
     ["none", "Health", []],
   ])("are saved with %s", async (_name, area, areas) => {
     const { server, user } = await openOptions();
-    await tap(user, "Life areas");
+    await tap(user, "Areas");
     await tap(user, area);
     await tap(user, "Save");
     const shown = await lastToast();
     expect([shown.message, shown.actions, sentFields(server)]).toEqual([
-      "Changed Life areas of Sample goal",
+      "Edited Areas of Sample goal",
       ["Undo"],
       [{ areas }],
     ]);
@@ -263,7 +248,7 @@ describe("the life areas of a goal", () => {
 
   it("send nothing when no tick changed, also for an area with no note", async () => {
     const { user, server } = await openOptions({ areas: ["health", "music"] });
-    await tap(user, "Life areas");
+    await tap(user, "Areas");
     await tap(user, "Save");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect([sentFields(server), toastSnapshot()]).toEqual([[], []]);

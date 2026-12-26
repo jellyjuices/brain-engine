@@ -45,7 +45,7 @@ export function EmptyState(props: EmptyStateProps) {
           {action}
           {retry && (
             <Button variant="outlined" onClick={retry}>
-              {copy.states.tryAgain}
+              {copy.common.tryAgain}
             </Button>
           )}
         </div>

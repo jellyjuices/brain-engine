@@ -101,7 +101,7 @@ describe("inbox sheet toasts", () => {
     });
   });
 
-  it("the sort toast links to the subject, keeps Undo and has a View to-do action", async () => {
+  it("the sort toast links to the subject, keeps Undo and has a Get details action", async () => {
     answering({ undo_id: "5c1e" });
     inboxSheet.mockResolvedValue({ kind: "sort", into: chantal.path, when: "someday" });
 
@@ -110,9 +110,9 @@ describe("inbox sheet toasts", () => {
     const toast = toastSnapshot()[0];
     expect(toast?.message).toBe("Added to Chantal");
     expect(toast?.href).toBe(noteHref("people/chantal.md"));
-    expect(toast?.actions.map((a) => a.label)).toEqual(["View to-do", "Undo"]);
+    expect(toast?.actions.map((a) => a.label)).toEqual(["Get details", "Undo"]);
 
-    toast?.actions.find((a) => a.label === "View to-do")?.onClick();
+    toast?.actions.find((a) => a.label === "Get details")?.onClick();
 
     await vi.waitFor(() => expect(todoSheet).toHaveBeenCalled());
     expect(todoSheet.mock.calls[0]?.[0]).toEqual({
@@ -130,7 +130,7 @@ describe("inbox sheet toasts", () => {
 
     await openInboxItem(capture);
     toastSnapshot()[0]
-      ?.actions.find((a) => a.label === "View to-do")
+      ?.actions.find((a) => a.label === "Get details")
       ?.onClick();
 
     await vi.waitFor(() => expect(todoSheet).toHaveBeenCalled());
@@ -143,7 +143,7 @@ describe("inbox sheet toasts", () => {
 
     await openInboxItem(messy);
     toastSnapshot()[0]
-      ?.actions.find((a) => a.label === "View to-do")
+      ?.actions.find((a) => a.label === "Get details")
       ?.onClick();
 
     await vi.waitFor(() => expect(todoSheet).toHaveBeenCalled());

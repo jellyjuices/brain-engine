@@ -6,10 +6,9 @@ export const report = {
   weeklyHint: "Inbox, quiet projects and Someday",
   summarize: "Summarize on this device",
   summary: "Summary",
-  summaryFailed: "Couldn't summarize. Read the full report below.",
-  offlineTitle: "Can't reach your home server",
-  offlineBody: "Reports come from your home server. Try again soon.",
+  summaryFailed: "Could not summarize. Read the full report below.",
+  offlineBody: "Reports come from your home server. Try again.",
   what: "this report",
-  missingTitle: "No report here",
+  missingTitle: "No report",
   missingBody: "This report does not exist.",
 };

@@ -12,7 +12,7 @@ export function TodoMoveStep({ todo, finish, show }: TodoStepProps) {
     <SubjectPickerBody
       title={copy.line.pickSubject}
       items={items}
-      placeholder={copy.line.findSubject}
+      placeholder={copy.line.searchSubject}
       existingOnly
       onBack={() => show("menu")}
       onPick={(pick) => "note" in pick && finish({ kind: "moveLine", into: pick.note })}

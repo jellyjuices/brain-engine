@@ -16,9 +16,9 @@ What was meant: [one-editor-spec.md](one-editor-spec.md) (one box, one tool bar,
 | 4 | Add panel, note | Add, then Note, then a subject sheet | Blob | Text | Same as 3, no voice | Same as 2 |
 | 5 | Journal screen (`screens/journal/journal.tsx`) | Brain, Journal folder, Add | Page | Title, date, About, text, file | `TextField` + `TextArea` + old `Toolbar` | No button. Sends when the owner leaves the page |
 | 6 | To-do edit step (`components/todo-sheet/todo-edit-step.tsx`) | Tap a to-do, then Edit | Sheet step | One line of text | `TextField` | Save button or Enter. Toast "Edited" |
-| 7 | To-do done and archive steps (`todo-resolve-step.tsx`) | To-do menu | Sheet step | What happened | `TextField` multiline | Mark done button |
+| 7 | To-do done and archive steps (`todo-resolve-step.tsx`) | To-do menu | Sheet step | What happened | `TextField` multiline | Done button |
 | 8 | To-do detail steps (date, priority, tags, waiting) | To-do menu, one row each | Sheet steps | One field each | Calendar, list, `TagPicker`, `TextField` | A tap saves at once, tags have their own Save |
-| 9 | Inbox done step (`components/inbox-sheet/`) | Tap an Inbox row | Sheet step | What happened | `TextField` multiline | Mark done button |
+| 9 | Inbox done step (`components/inbox-sheet/`) | Tap an Inbox row | Sheet step | What happened | `TextField` multiline | Done button |
 | 10 | New subject step (`picker-sheet/subject-new-step.tsx`) | Subject picker | Sheet step | Name, kind | `TextField` | Enter or "Add and sort" |
 | 11 | Goal field sheet (`screens/goal/goal-field-sheet.tsx`) | Tap About, Why or When on a goal | Sheet | One field | `TextField` | Save button. Asks "Leave without saving?" |
 | 12 | Add target (`screens/goal/add-target-field.tsx`) | Bottom of Targets | Inline field | One line | `TextField` + plus button | Enter or plus |

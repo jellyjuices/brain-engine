@@ -114,8 +114,8 @@ function fileBit(root: string, notes: Note[], b: SortBit, text: string, kept: Ke
 
 export function sortBits(root: string, notes: Note[], capturePath: string, bits: SortBit[], made?: Draft): { into: string[]; deleted: string } {
   const cap = readNote(root, capturePath);
-  if (typeOf(cap) !== "Capture") throw new Error(`${capturePath} is not a capture.`);
-  if (!bits.length) throw new Error("Say where the capture goes.");
+  if (typeOf(cap) !== "Capture") throw new Error(`${capturePath} is not an Inbox item.`);
+  if (!bits.length) throw new Error("Say where the item goes.");
   const date = String(cap.meta.created ?? today()).slice(0, 10);
   const into = [...new Set(bits.map((b) => b.into))];
   changeFiles(root, [...into, capturePath], `sorted ${capturePath} into ${into.join(", ")}`, () => {

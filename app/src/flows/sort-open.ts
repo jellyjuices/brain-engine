@@ -28,7 +28,7 @@ export function filedToast(into: Subject, text: string, when?: string): DoneToas
     href: noteHref(into.path),
     actions: [
       {
-        label: copy.sort.openTodo,
+        label: copy.common.getDetails,
         onClick: () => void openFiledTodo(into, text, when),
       },
     ],

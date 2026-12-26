@@ -111,7 +111,7 @@ async function openList() {
       <Toasts />
     </>,
   );
-  await user.click(await screen.findByRole("button", { name: words.see }));
+  await user.click(await screen.findByRole("button", { name: copy.common.getDetails }));
   return user;
 }
 
@@ -123,28 +123,28 @@ async function openFirstIdea() {
 
 async function openSheetFromIdea() {
   const user = await openFirstIdea();
-  await user.click(await screen.findByRole("button", { name: words.makeGoal }));
+  await user.click(await screen.findByRole("button", { name: words.addGoal }));
   const dialog = await screen.findByRole("dialog", { name: sheet.title });
   await vi.waitFor(() => expect(dialog).toHaveStyle({ pointerEvents: "auto" }));
   return user;
 }
 
 function banner() {
-  return screen.getByRole("button", { name: words.see }).closest('[role="status"]');
+  return screen.getByRole("button", { name: copy.common.getDetails }).closest('[role="status"]');
 }
 
 describe("Goal ideas on the Goals tab", () => {
   it("shows no banner and no error when the server cannot be reached", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     render(<GoalsScreen />);
-    await screen.findByText(copy.goals.offlineTitle);
-    expect(screen.queryByRole("button", { name: words.see })).not.toBeInTheDocument();
+    await screen.findByText(copy.common.noServer);
+    expect(screen.queryByRole("button", { name: copy.common.getDetails })).not.toBeInTheDocument();
   });
 
   it("counts the ideas in one banner, and See lists each with where it came from", async () => {
     serve();
     render(<GoalsScreen />);
-    const see = await screen.findByRole("button", { name: words.see });
+    const see = await screen.findByRole("button", { name: copy.common.getDetails });
     expect(banner()).toHaveTextContent("2 goal ideas");
     await userEvent.setup({ delay: null }).click(see);
     expect(await screen.findByText(words.fromJournal("Nov 12"))).toBeInTheDocument();
@@ -187,7 +187,7 @@ describe("Goal ideas on the Goals tab", () => {
   it("Decline sends the idea, says it is removed, and Undo brings the banner count back", async () => {
     const user = await openFirstIdea();
     await user.click(await screen.findByRole("button", { name: words.decline }));
-    expect(await screen.findByText(words.removed)).toBeInTheDocument();
+    expect(await screen.findByText(words.declined)).toBeInTheDocument();
     expect(bodiesTo("/api/goal-ideas/decline")).toEqual([{ id: FIRST.id }]);
     await user.click(await screen.findByRole("button", { name: copy.common.close }));
     await vi.waitFor(() => expect(banner()).toHaveTextContent("1 goal idea"));
@@ -199,9 +199,9 @@ describe("Goal ideas on the Goals tab", () => {
     waiting = [FIRST];
     const user = await openFirstIdea();
     await user.click(await screen.findByRole("button", { name: words.decline }));
-    expect(await screen.findByText(words.removed)).toBeInTheDocument();
+    expect(await screen.findByText(words.declined)).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: words.see })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: copy.common.getDetails })).not.toBeInTheDocument();
   });
 
   it("Decline while offline waits in the queue and the toast still offers Undo", async () => {

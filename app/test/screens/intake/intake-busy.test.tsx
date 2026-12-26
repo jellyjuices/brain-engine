@@ -85,7 +85,7 @@ describe("intake buttons while the server is slow", () => {
   it("shows Skip as disabled while it waits and writes once", async () => {
     const user = userEvent.setup({ delay: null });
     render(<IntakeScreen />);
-    const later = await screen.findByRole("button", { name: copy.intake.later });
+    const later = await screen.findByRole("button", { name: copy.intake.skip });
     await user.dblClick(later);
     expect(later).toBeDisabled();
     expect(screen.getByRole("button", { name: copy.intake.next })).toBeDisabled();

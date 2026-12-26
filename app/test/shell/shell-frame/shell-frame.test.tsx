@@ -7,7 +7,7 @@ import { renderShell, resetShell, stubUnsorted } from "../shell-setup.tsx";
 const PLACES = [
   { label: copy.nav.todos, path: "/todos" },
   { label: copy.nav.goals, path: "/goals" },
-  { label: copy.nav.find, path: "/find" },
+  { label: copy.nav.search, path: "/find" },
   { label: copy.nav.brain, path: "/brain" },
 ];
 

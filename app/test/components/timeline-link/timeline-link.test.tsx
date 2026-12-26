@@ -42,7 +42,7 @@ describe("TimelineLink", () => {
 
   it("shows a given sub text and reads nothing", () => {
     render(<TimelineLink path="people/sam-okafor.md" sub="Sam Okafor" />);
-    expect(screen.getByRole("link", { name: "View timeline Sam Okafor" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Open timeline Sam Okafor" })).toHaveAttribute(
       "href",
       "/timeline/people/sam-okafor.md",
     );
@@ -61,7 +61,7 @@ describe("TimelineLink", () => {
     reply.current = { ok: true, status: 200, data: { lines: [], since: "", after: 0 } };
     render(<TimelineLink path="people/sam-okafor.md" />);
     await vi.waitFor(() => {
-      expect(screen.getByRole("link", { name: "View timeline" })).toBeTruthy();
+      expect(screen.getByRole("link", { name: "Open timeline" })).toBeTruthy();
     });
     expect(screen.queryByText("Nothing new since you last wrote")).toBeNull();
   });

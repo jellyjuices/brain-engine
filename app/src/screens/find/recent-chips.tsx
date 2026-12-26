@@ -13,7 +13,7 @@ export function RecentChips({ onPick }: { onPick: (q: string) => void }) {
     void recentSearches().then(setRecent);
   }, []);
   if (!recent) return null;
-  if (!recent.length) return <EmptyState size="sm" title={copy.notes.findHint} />;
+  if (!recent.length) return <EmptyState size="sm" title={copy.notes.searchHint} />;
   return (
     <>
       <SectionHeader title={copy.notes.recent} />

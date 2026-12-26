@@ -67,7 +67,7 @@ export function TargetForm({ title, start, onChange, onSave, onDelete }: TargetF
             />
             <IconButton
               icon={XIcon}
-              label={words.removeRow(index + 1)}
+              label={words.deleteRow(index + 1)}
               onClick={(event) => removeRow(row.id, event.currentTarget)}
             />
           </div>
@@ -81,7 +81,7 @@ export function TargetForm({ title, start, onChange, onSave, onDelete }: TargetF
       <SheetActions>
         {onDelete && (
           <Button variant="danger" onClick={onDelete}>
-            {words.delete}
+            {copy.common.delete}
           </Button>
         )}
         <Button disabled={!draft.text.trim()} onClick={() => onSave(draft)}>

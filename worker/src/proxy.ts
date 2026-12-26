@@ -19,7 +19,7 @@ function waitLimitMs(request: Request, pathname: string, limits: WaitLimits): nu
 }
 
 function offline() {
-  return json({ error: "Your home server is offline", offline: true }, 503);
+  return json({ error: "Cannot reach your home server", offline: true }, 503);
 }
 
 function forwardHeaders(request: Request, env: Env): Headers {

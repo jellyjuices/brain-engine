@@ -44,7 +44,7 @@ export async function closeOpenQuestion(path: string, line: string): Promise<boo
         throw error;
       }
     },
-    copy.line.markedDone,
+    copy.common.done,
     true,
     () => putNotes([before]),
   );

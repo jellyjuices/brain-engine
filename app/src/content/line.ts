@@ -1,8 +1,8 @@
 export const line = {
   move: "Move",
   pickSubject: "Pick a subject",
-  findSubject: "Find a subject",
-  findTag: "Find or add a tag",
+  searchSubject: "Search subjects",
+  searchTag: "Search or add a tag",
   addTag: (words: string) => `Add ${words} as a tag`,
   moved: (name: string) => `Moved to ${name}`,
   noRoom: "That line is not on the page any more.",
@@ -12,7 +12,4 @@ export const line = {
   openKind: "open question",
   answerInIntake: "Answer in intake",
   openFrom: (subject: string) => `Open question · ${subject}`,
-  markDone: "Done, no answer needed",
-  deleteQuestion: "Delete",
-  markedDone: "Marked done",
 } as const;

@@ -1,4 +1,3 @@
-import { copy } from "@/content/index.ts";
 import type { KindName } from "@/lib/notes/kinds.ts";
 import { addDays, todayIso } from "@/lib/notes/model.ts";
 import type { PriorityPick } from "@/lib/notes/priority.ts";
@@ -89,7 +88,7 @@ export const SAMPLES: Record<EditorKind, EditorSample> = {
     kind: "recording",
     editor: "page",
     shape: "journal",
-    kindLabel: copy.voice.spokenKicker,
+    kindLabel: "Journal · Spoken",
     title: "Kitchen plans on the drive home",
     hint: "Write what you said",
     body: "The tile store has the green one in stock, so I think we go with that. The installer can start the week after New Year.\n\nI still need to measure the wall behind the stove before I order.",

@@ -11,9 +11,9 @@ export function RefusedBanner() {
     <div className={styles.inboxBanner}>
       <Banner
         tone="alert"
-        message={copy.sync.unable(count)}
+        message={copy.sync.couldNotSync(count)}
         count={count}
-        actionLabel={copy.sync.view}
+        actionLabel={copy.common.getDetails}
         onAction={() => navigate("unsynced")}
       />
     </div>

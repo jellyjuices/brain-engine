@@ -14,7 +14,7 @@ export function InboxDoneStep({ item, show, onDone }: InboxDoneStepProps) {
   const [said, setSaid] = useState("");
   return (
     <>
-      <InboxSheetHeader item={item} title={copy.todo.markDoneTitle} onBack={() => show("menu")} />
+      <InboxSheetHeader item={item} title={copy.common.done} onBack={() => show("menu")} />
       <TextField
         label={copy.todo.whatHappened}
         placeholder={copy.todo.whatHappenedPlaceholder}
@@ -26,7 +26,7 @@ export function InboxDoneStep({ item, show, onDone }: InboxDoneStepProps) {
       />
       <SheetActions>
         <Button variant="primary" onClick={() => onDone(said)}>
-          {copy.todo.markDone}
+          {copy.common.done}
         </Button>
       </SheetActions>
     </>
