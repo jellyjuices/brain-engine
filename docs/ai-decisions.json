@@ -2678,6 +2678,83 @@
         "app/src/mocks/onboarding.stories.tsx",
         "app/src/mocks/pairing.stories.tsx"
       ]
+    },
+    {
+      "id": 229,
+      "date": "2026-12-26",
+      "by": "Claude docs agent",
+      "area": "no-domain",
+      "decision": "Claude's desktop app links through a file brain.mcpb that the engine makes (W12b). The mock H1 got a Download row for it.",
+      "why": "The app connects to a pasted address from Anthropic's cloud, so it cannot reach an address on the home server.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/onboarding-spec.md", "app/src/mocks/intake-runner-claude.tsx"]
+    },
+    {
+      "id": 230,
+      "date": "2026-12-26",
+      "by": "Claude docs agent",
+      "area": "no-domain",
+      "decision": "The app on the home server puts the brain online, through routes that answer only there and refuse under an AI agent (W11a to W11c).",
+      "why": "The owner is not technical and has no Terminal step. The owner's button press is the deploy.",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/onboarding-spec.md"]
+    },
+    {
+      "id": 231,
+      "date": "2026-12-26",
+      "by": "Claude docs agent",
+      "area": "no-domain",
+      "decision": "Brain URL is the workers.dev name of the whole Cloudflare account. If the account has one, the page shows it and does not change it (W11c).",
+      "why": "Every Worker in the account shares that name.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/onboarding-spec.md"]
+    },
+    {
+      "id": 232,
+      "date": "2026-12-26",
+      "by": "Claude docs agent",
+      "area": "no-domain",
+      "decision": "The app password goes from memory to the Worker when the app is sent, never to a file or a log (W11c).",
+      "why": "The page asks for the password after the keys are saved.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/onboarding-spec.md"]
+    },
+    {
+      "id": 233,
+      "date": "2026-12-26",
+      "by": "Claude docs agent",
+      "area": "no-domain",
+      "decision": "One agent token stays and Hex shares it. A new token stops both (W12b).",
+      "why": "It is how the engine works today, and the approved mock shows one token.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/onboarding-spec.md"]
+    },
+    {
+      "id": 234,
+      "date": "2026-12-26",
+      "by": "Claude docs agent",
+      "area": "no-domain",
+      "decision": "Only a new brain opens the first setup, from a setup value in .brain/settings.json (W13a).",
+      "why": "Nothing changes for an owner of today.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/onboarding-spec.md"]
+    },
+    {
+      "id": 235,
+      "date": "2026-12-26",
+      "by": "Claude docs agent",
+      "area": "no-domain",
+      "decision": "The home server passes device calls to the Worker with the relay token (W11e).",
+      "why": "The home server has no device key, but its Settings must list the devices.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/onboarding-spec.md"]
     }
   ]
 }

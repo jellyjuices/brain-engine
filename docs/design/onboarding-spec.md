@@ -43,7 +43,7 @@ The mocks S1, H1 and G1 are the spec for the look and the texts: "Approved/Onboa
 
 - `intake-runner-*.tsx` becomes `app/src/screens/setup/agent/`. The page address is `/setup/agent`. Until U2e is built, a row "Linked agent" under Home server in the Settings of today opens it.
 - The search runs again each time the page opens. "Set up a local model" ends with the same search.
-- The Claude page has one part more than the mock: a button that downloads `brain.mcpb`, above the two lines. The hint becomes "Open this file in the Claude desktop app, then paste both lines." The lines and the rest stay.
+- The Claude page has the row "File for Claude", which downloads `brain.mcpb`, above the two lines. It came into the mock after the owner's yes, because Claude's desktop app does not take a local address.
 - If there is an agent token already, the page cannot show it again. It shows "The token shows only when you make it." and "Make a new token", as the Settings mock C1 does.
 - "ChatGPT, Gemini, Grok or another app" saves the kind `other`, and the page says that it links later. M5 builds the page with its address and token.
 - "The model did not answer" also covers a check that is too slow and a model that is gone.

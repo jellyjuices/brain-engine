@@ -79,7 +79,11 @@ export const RUNNER_WORDS = {
   otherHintOnline: "Links now, with an address and a token",
 
   claudeQuestion: "Link Claude",
-  claudeSteps: "In the Claude desktop app, add a connector and paste both lines.",
+  claudeSteps: "Open this file in the Claude desktop app, then paste both lines there.",
+  claudeFile: "File for Claude",
+  claudeFileName: "brain.mcpb",
+  claudeDownload: "Download",
+  claudeDownloaded: "Downloaded",
   claudeNext: "Check the link",
   claudeBusy: "Waiting for Claude",
 
