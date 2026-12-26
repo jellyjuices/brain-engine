@@ -1,4 +1,5 @@
 import { escapeRegex } from "@shared/regex/index.ts";
+import { tagsInBody } from "@shared/tags/index.ts";
 
 export type Mark = "mark" | "bold" | "italic" | "mention" | "bullet" | "heading" | "todo" | "done";
 
@@ -29,6 +30,10 @@ const EMPTY = /(?<!\S)(\*\*\*\*|__)(?!\S)/;
 export const BULLET = /^(\s*)([-*] )/;
 export const TODO_LINE = /^(\s*)([-*] \[([ xX])\] )/;
 export const HEADING = /^(#{1,6} )(?=\S)/;
+
+export function withTagsIn(text: string, picked: Picked): Picked {
+  return { ...picked, tags: [...picked.tags, ...tagsInBody(text).map((tag) => tag.word)] };
+}
 
 export function picker(picked: Picked): RegExp | null {
   const words = [

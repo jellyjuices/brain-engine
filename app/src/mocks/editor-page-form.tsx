@@ -1,4 +1,5 @@
 import { CheckSquareIcon } from "@phosphor-icons/react";
+import { useRef } from "react";
 import { AddInput } from "@/components/add-input/add-input.tsx";
 import { AddToolbar } from "@/components/add-panel/add-toolbar.tsx";
 import { AudioPlayer } from "@/components/audio-player/audio-player.tsx";
@@ -9,45 +10,44 @@ import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { ToolbarButton } from "@/components/toolbar/toolbar-button.tsx";
 import { copy } from "@/content/index.ts";
 import { todoText } from "@/lib/notes/insert.ts";
-import type {
-  EditorLayout,
-  EditorSample,
-  EditorTarget,
-  EditorValues,
-  FieldId,
+import type { TargetDraft } from "@/lib/notes/target-draft.ts";
+import {
+  EDITOR_WORDS,
+  type EditorLayout,
+  type EditorSample,
+  type FieldId,
+  type SheetDraft,
 } from "./editor-data.ts";
 import { fieldView } from "./editor-fields.ts";
+import { EditorTargets, EditorTodos } from "./editor-goal-lists.tsx";
 import { pickOnPage } from "./editor-pickers.tsx";
 import { EditorProperties } from "./editor-properties.tsx";
-import { EditorTargets } from "./editor-targets.tsx";
+import { useCaretAboveBar } from "./use-caret-above-bar.ts";
 import { useMockBox, useMockSave } from "./use-mock-box.ts";
 import styles from "./editor-mock.module.css";
 
-export interface PageDraft {
-  title: string;
-  text: string;
-  values: EditorValues;
-  targets: EditorTarget[];
+export interface PageDraft extends SheetDraft {
+  todos?: SheetDraft[];
+  targets: TargetDraft[];
 }
 
 export function PageForm({
   sample,
-  layout,
   draft,
   onChange,
   onClose,
 }: {
   sample: EditorSample;
-  layout: EditorLayout;
+  layout?: EditorLayout;
   draft: PageDraft;
   onChange: (change: Partial<PageDraft>) => void;
   onClose: () => void;
 }) {
   const save = useMockSave();
+  const bar = useRef<HTMLDivElement>(null);
+  useCaretAboveBar(bar);
   const { box, words, actions, pressed } = useMockBox({
     initial: draft.text,
-    tags: draft.values.tags,
-    onTags: (tags) => change({ values: { ...draft.values, tags } }),
     onText: (text) => change({ text }),
   });
 
@@ -66,6 +66,7 @@ export function PageForm({
       <PageHeader
         kicker={`${sample.kindLabel} · ${copy.notes.saveState[save.state]}`}
         title={draft.title}
+        titleLabel={copy.notes.editTitle}
         onRename={(title) => change({ title })}
         onBack={onClose}
         action={
@@ -75,18 +76,18 @@ export function PageForm({
         }
       />
       <EditorProperties
-        fields={sample.fields.map((id) => fieldView(id, draft.values))}
-        layout={layout}
+        fields={sample.fields
+          .filter((id) => id !== "tags")
+          .map((id) => fieldView(id, draft.values))}
         onOpen={(id) => void openField(id)}
       />
-      {draft.targets.length > 0 && (
-        <EditorTargets targets={draft.targets} onChange={(targets) => change({ targets })} />
-      )}
+      <EditorTargets targets={draft.targets} onChange={(targets) => change({ targets })} />
+      <EditorTodos todos={draft.todos ?? []} onChange={(todos) => change({ todos })} />
       <section className={styles.body}>
         {sample.audio ? (
           <AudioPlayer path={sample.audio} title={copy.voice.recording}>
             <div className={styles.transcript}>
-              <SectionHeader size="sm" title={copy.voice.transcript} />
+              <SectionHeader size="sm" title={EDITOR_WORDS.transcript} />
             </div>
           </AudioPlayer>
         ) : (
@@ -99,7 +100,7 @@ export function PageForm({
           {...words.events}
         />
       </section>
-      <div className={styles.bar}>
+      <div ref={bar} className={styles.bar}>
         <AddToolbar
           variant="secondary"
           actions={actions}

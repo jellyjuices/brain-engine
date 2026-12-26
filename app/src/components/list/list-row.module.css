@@ -104,7 +104,7 @@
   --row-glyph: 1.25rem;
   gap: var(--space-sm);
   min-height: var(--size-control);
-  padding: var(--space-xs) var(--space-md);
+  padding: var(--row-pad-block, var(--space-xs)) var(--space-md);
 }
 
 .sm .icon {
