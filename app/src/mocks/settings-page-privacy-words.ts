@@ -91,6 +91,7 @@ function openWith(finger: boolean): string {
 
 export const LOCKED_WORDS = {
   locked: "Locked",
+  hiddenTitle: "Locked note",
   title: "This note is locked",
   body: (finger: boolean) => `It holds one of your sensitive words. ${openWith(finger)}`,
   listTitle: "Your sensitive words are locked",

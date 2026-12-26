@@ -10,7 +10,7 @@ import { toast } from "@/components/toast/toast-store.ts";
 import { typeLook } from "@/lib/notes/kinds.ts";
 import { LockedNotePage, LockGate } from "./settings-page-locked.tsx";
 import { OpenRow, usePageNav, type PageTree } from "./settings-page-nest.tsx";
-import { notesHolding } from "./settings-page-privacy-data.ts";
+import { closedTitle, notesHolding } from "./settings-page-privacy-data.ts";
 import type { PrivacySample } from "./settings-page-privacy-state.ts";
 import { LOCKED_WORDS, SENSITIVE_WORDS } from "./settings-page-privacy-words.ts";
 import type { SettingsSample } from "./settings-page-state.ts";
@@ -119,12 +119,12 @@ function WordPage({ word, privacy }: { word: string; privacy: PrivacySample }) {
         <EmptyState title={SENSITIVE_WORDS.noNotes} body={SENSITIVE_WORDS.noNotesBody} />
       ) : (
         <List label={SENSITIVE_WORDS.notesLocked(holding.length)}>
-          {holding.map(({ id, type, title }) => (
+          {holding.map((note) => (
             <OpenRow
-              key={id}
-              page={`locked-${word}-${id}`}
-              {...typeLook(type)}
-              title={title}
+              key={note.id}
+              page={`locked-${word}-${note.id}`}
+              {...typeLook(note.type)}
+              title={closedTitle(note, words)}
               sub={LOCKED_WORDS.locked}
               end={<Icon icon={LockKeyIcon} />}
             />
@@ -156,12 +156,15 @@ export function sensitivePages(sample: SettingsSample): PageTree {
       sub: SENSITIVE_WORDS.notesLocked(holding.length),
       body: <WordPage word={word} privacy={privacy} />,
     };
-    for (const note of holding)
+    for (const note of holding) {
+      const title = closedTitle(note, privacy.words);
       pages[`locked-${word}-${note.id}`] = {
         parent: `word-${word}`,
-        title: note.title,
-        body: <LockedNotePage note={note} finger={finger} />,
+        title,
+        ownHeader: true,
+        body: <LockedNotePage note={note} closedTitle={title} finger={finger} />,
       };
+    }
   }
   return pages;
 }

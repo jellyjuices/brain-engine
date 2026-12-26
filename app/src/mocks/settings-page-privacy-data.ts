@@ -1,4 +1,5 @@
 import { escapeRegex } from "@shared/regex/index.ts";
+import { LOCKED_WORDS } from "./settings-page-privacy-words.ts";
 
 export interface PrivateNote {
   id: string;
@@ -61,8 +62,8 @@ export const PRIVATE_NOTES: PrivateNote[] = [
   {
     id: "osei",
     type: "Person",
-    title: "Kwame Osei",
-    body: "Dr. Osei sees me every second Monday.\n\n- Therapy is on the third floor, and the lift is slow\n- He asks good questions and waits",
+    title: "Dr. Osei",
+    body: "Sees me every second Monday.\n\n- Therapy is on the third floor, and the lift is slow\n- He asks good questions and waits",
   },
   {
     id: "sleep",
@@ -114,11 +115,16 @@ export const PRIVATE_NOTES: PrivateNote[] = [
   },
 ];
 
-function holdsWord({ title, body }: PrivateNote, word: string): boolean {
-  const whole = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegex(word)}(?![\\p{L}\\p{N}])`, "iu");
-  return whole.test(`${title}\n${body}`);
+function holdsAny(text: string, words: string[]): boolean {
+  return words.some((word) =>
+    new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegex(word)}(?![\\p{L}\\p{N}])`, "iu").test(text),
+  );
 }
 
 export function notesHolding(notes: PrivateNote[], words: string[]): PrivateNote[] {
-  return notes.filter((note) => words.some((word) => holdsWord(note, word)));
+  return notes.filter(({ title, body }) => holdsAny(`${title}\n${body}`, words));
+}
+
+export function closedTitle({ title }: PrivateNote, words: string[]): string {
+  return holdsAny(title, words) ? LOCKED_WORDS.hiddenTitle : title;
 }
