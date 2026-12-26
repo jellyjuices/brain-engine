@@ -23,6 +23,6 @@ export function deviceStatus(device: LinkedDevice, unsent: number): DeviceStatus
   return {
     state: "busy",
     variant: "warning",
-    line: `${DEVICES_WORDS.thisDevice} · ${DEVICES_WORDS.notSynced(unsent)}`,
+    line: `${DEVICES_WORDS.thisDevice} · ${DEVICES_WORDS.syncing(unsent)}`,
   };
 }

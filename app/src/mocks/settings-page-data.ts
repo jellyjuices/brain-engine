@@ -15,7 +15,7 @@ export const SETTINGS_WORDS = {
   views: [
     { value: "works", label: "All works" },
     { value: "update", label: "Update ready" },
-    { value: "waiting", label: "Not synced" },
+    { value: "waiting", label: "Still syncing" },
     { value: "plugin", label: "Plugin fault" },
     { value: "away", label: "Offline" },
     { value: "fresh", label: "New brain" },
@@ -105,7 +105,7 @@ export const DEVICE_WORDS = {
   locksAfter: (time: string) => `Locks after ${time}`,
   neverLocks: "Never locks",
   finger: (on: boolean) => (on ? "Fingerprint on" : "Fingerprint off"),
-  unsent: DEVICES_WORDS.notSynced,
+  unsent: DEVICES_WORDS.syncing,
   unsentSub: "On this device only",
   unsentAway: "Waits for your home server",
   unsentAwayHint: "These changes sync when this device reaches your home server.",

@@ -19,7 +19,7 @@ import styles from "./devices-mock.module.css";
 
 function deleteWords({ name, current }: LinkedDevice, unsent: number): string {
   if (!current) return DEVICES_WORDS.deleteOther(name);
-  return unsent === 0 ? DEVICES_WORDS.deleteThis : DEVICES_WORDS.deleteNotSynced(unsent);
+  return unsent === 0 ? DEVICES_WORDS.deleteThis : DEVICES_WORDS.deleteSyncing(unsent);
 }
 
 export function DevicePage({ device, sample }: { device: LinkedDevice; sample: Devices }) {
@@ -86,7 +86,7 @@ export function DevicePage({ device, sample }: { device: LinkedDevice; sample: D
       {unsent > 0 && (
         <Banner
           tone="alert"
-          message={DEVICES_WORDS.notSyncedBody(unsent)}
+          message={DEVICES_WORDS.syncingBody(unsent)}
           actionLabel={DEVICES_WORDS.send}
           onAction={sample.send}
         />
@@ -94,7 +94,7 @@ export function DevicePage({ device, sample }: { device: LinkedDevice; sample: D
       <List label={DEVICES_WORDS.facts}>
         <ListRow title={DEVICES_WORDS.linked} end={sentence(linked)} />
         <ListRow title={DEVICES_WORDS.seen} end={sentence(seen)} />
-        {current && <ListRow title={DEVICES_WORDS.notSyncedTitle} end={String(unsent)} />}
+        {current && <ListRow title={DEVICES_WORDS.syncingTitle} end={String(unsent)} />}
       </List>
       <Button block variant="danger" onClick={failed ? remove : () => void askToRemove()}>
         {failed ? DEVICES_WORDS.deleteAgain : DEVICES_WORDS.delete(name)}

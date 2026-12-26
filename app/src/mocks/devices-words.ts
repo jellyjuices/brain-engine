@@ -4,8 +4,8 @@ function changes(count: number): string {
   return count === 1 ? "1 change" : `${count} changes`;
 }
 
-function notSynced(count: number): string {
-  return `${changes(count)} not synced`;
+function syncing(count: number): string {
+  return `Syncing ${changes(count)}…`;
 }
 
 function losesAccess(name: string): string {
@@ -50,9 +50,9 @@ export const DEVICES_WORDS = {
   renameYes: "Rename",
   renamed: (name: string) => `Renamed to ${name}`,
 
-  notSynced,
-  notSyncedTitle: "Changes not synced",
-  notSyncedBody: (count: number) =>
+  syncing,
+  syncingTitle: "Still syncing",
+  syncingBody: (count: number) =>
     `${changes(count)} ${count === 1 ? "is" : "are"} only on this device.`,
   send: copy.settings.syncNow,
   sent: copy.sync.none,
@@ -61,7 +61,7 @@ export const DEVICES_WORDS = {
   deleteAsk: (name: string) => `Delete ${name}?`,
   deleteOther: (name: string) => `${losesAccess(name)} ${KEEPS_ALL}`,
   deleteThis: `${losesAccess(THIS_DEVICE)} ${KEEPS_ALL}`,
-  deleteNotSynced: (count: number) =>
+  deleteSyncing: (count: number) =>
     `${losesAccess(THIS_DEVICE)} The ${changes(count)} still on it will sync when you link it again.`,
   cancel: copy.common.cancel,
   deleting: "Deleting…",

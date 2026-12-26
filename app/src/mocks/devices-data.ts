@@ -51,7 +51,7 @@ export type DevicesScene =
 export const DEVICES_SCENES: { value: DevicesScene; label: string }[] = [
   { value: "all", label: "Three devices" },
   { value: "one", label: "Only this one" },
-  { value: "waiting", label: "Not synced" },
+  { value: "waiting", label: "Still syncing" },
   { value: "newCode", label: "New code in 8 seconds" },
   { value: "notDeleted", label: "Delete failed" },
   { value: "offline", label: "No network" },
