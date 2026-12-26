@@ -17,7 +17,7 @@
 
 **Now:** every "Done when" line is true in code except the owner's small-screen check. Writes go through `saveFlow` (toast names the place, Undo, offline queue). Part 1 of the layout choices (P28) is on `staging`.
 
-**The wide screen (P28d to P28i).** The mock is the spec for the look and the texts: T1, "Approved/Wide screen" in Storybook, `app/src/mocks/desktop.stories.tsx`. It is final, feedback applied 2026-12-26. The rest is in [wide-screen-spec.md](../design/wide-screen-spec.md).
+**The wide screen (P28d to P28i).** The mock is the spec for the look and the texts: T1, "Approved/Wide screen" in Storybook, `app/src/mocks/desktop.stories.tsx`. The owner approved it with small fixes on 2026-12-26. The rest is in [wide-screen-spec.md](../design/wide-screen-spec.md).
 
 **The toast above Skip (P28c).** What mock M1 cannot show:
 

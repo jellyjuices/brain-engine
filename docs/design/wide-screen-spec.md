@@ -1,6 +1,6 @@
 # Spec: the wide screen
 
-On a wide screen, a list and the thing that is open show side by side. The mock T1 is the spec for the look and the texts: "Approved/Wide screen" in Storybook, `app/src/mocks/desktop.stories.tsx`. It is final, feedback applied 2026-12-26. Steps: P28d to P28i in [polish.md](../roadmap/polish.md). A small screen changes nothing.
+On a wide screen, a list and the thing that is open show side by side. The mock T1 is the spec for the look and the texts: "Approved/Wide screen" in Storybook, `app/src/mocks/desktop.stories.tsx`. The owner approved it with small fixes on 2026-12-26. Steps: P28d to P28i in [polish.md](../roadmap/polish.md). A small screen changes nothing.
 
 ## Rules for each page
 
@@ -61,5 +61,5 @@ On a wide screen, a list and the thing that is open show side by side. The mock 
 
 ## Settings (step P28i)
 
-- The groups and their pages show side by side. The pages are those of C1, so this step waits for U2e.
+- The groups and their pages show side by side. The pages are those of C1, so this step waits for U2e. A page that is built later, such as Privacy, uses the same part.
 - Done when: a test opens a group and its subpage and goes back. The owner looks at each page on a wide screen. Then delete the mocks T1, B1, E1 and E2. T1 imports the files of the other three, so they go together. Keep each file that another mock imports.

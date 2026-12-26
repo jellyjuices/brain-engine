@@ -53,10 +53,10 @@ No editor exists for: a target's text, a filed fact or feeling line, an open que
 
 The owner merged E1 and E2 into one design and denied E3 (edit in place). The kind of the thing picks the editor:
 
-| Kind                                   | Editor                              | Save                                                           |
-| -------------------------------------- | ----------------------------------- | -------------------------------------------------------------- |
-| Person or other subject, journal, goal | E1, a page                          | While you type. Done closes                                    |
-| To-do, note                            | E2, a sheet over where the owner is | Save button. Closing with changes asks "Leave without saving?" |
+| Kind                                   | Editor                              | Save                                                                                           |
+| -------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Person or other subject, journal, goal | E1, a page                          | While you type. Done closes                                                                    |
+| To-do, note                            | E2, a sheet over where the owner is | The checkmark, or a tap outside, a swipe down, Escape or back. Only the X asks, after a change |
 
 - E1 (story `E1OneEditorPage`) replaces 1, 5 and 11. Steps U7d, U7g and U7h.
 - E2 (story `E2OneEditSheet`) replaces 6, and 1 for a note. Step U7f. The steps in 8 stay in the to-do menu, because each is one tap.

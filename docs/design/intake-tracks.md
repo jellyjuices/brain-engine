@@ -299,9 +299,10 @@ Done when, with tests in `engine/test/look-back.test.ts`: a line with no tie, a 
 - Each `Answer` of the route is one entry, also with an empty `older`. A held answer shows as a changed one does.
 - The date of `newest` sets the order and the month.
 - A tap opens the note in Me. There is no Edit and no Delete, because an old answer never changes.
-- Offline, the page shows the failed state of the Timeline of a subject (`copy.ask.timelineFailed`).
+- With no answers yet, the page shows `TimelineIllustration` (`components/illustration/`). The empty Me folder shows it too.
+- Offline and on an error, the page shows `OfflineIllustration` or `ErrorIllustration` with "Try again" (`copy.states.tryAgain`) and the round arrow. The error text is `copy.ask.timelineFailed`.
 
-Done when, with tests in `app/test/screens/timeline/`: the entries show newest first, an answer with no later answer shows, an older answer shows under its newer one, a tap opens the note, and the empty and failed states show.
+Done when, with tests in `app/test/screens/timeline/`: the entries show newest first, an answer with no later answer shows, an older answer shows under its newer one, a tap opens the note, and the empty, offline and error pages show, each with its drawing.
 
 **The raw talk (step N8d).** Each answer links to its raw talk in `sources/intake/`. Today the link opens an error, because `safeNotePath()` in `engine/src/interface/server-context.ts` answers 403 for `sources/`. `GET /api/notes/` must give a file in `sources/intake/` to the owner's devices. An agent token still gets 403, and no route writes there, because a raw talk is never edited ([me-and-intake.md](../intent/me-and-intake.md)). The app opens the talk on the note page, with no options menu, no rename and no edit on tap. The other folders in `sources/` stay closed.
 

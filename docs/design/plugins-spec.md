@@ -145,7 +145,7 @@ The `script_line` is `BRAIN_URL=<url> bash <path>/ops/scripts/hex-to-brain.sh`. 
 
 ## The plugin pages
 
-The mock A1 is the spec for the look and the texts: "Approved/Plugins" in Storybook, `app/src/mocks/plugins.stories.tsx`. It is final, feedback applied 2026-12-26. Steps: Y5a to Y5d in [track Y](../roadmap/plugins.md).
+The mock A1 is the spec for the look and the texts: "Approved/Plugins" in Storybook, `app/src/mocks/plugins.stories.tsx`. The owner approved it with small fixes on 2026-12-26. Steps: Y5a to Y5d in [track Y](../roadmap/plugins.md).
 
 ### What the manifest says (step Y5a, engine only)
 
@@ -173,7 +173,7 @@ The mock A1 is the spec for the look and the texts: "Approved/Plugins" in Storyb
 ### The pages in the app (step Y5d)
 
 - `/settings/plugins`, `/settings/plugins/<name>` and `/settings/plugins/<name>/setup`. Until the Settings of C1 are built, a row "Plugins" in the Settings of today opens the first one.
-- Read with `GET /api/plugins` and write with `PUT /api/plugins`. The app keeps no copy and queues nothing, because a plugin runs on the home server. Offline shows the offline page of the mock.
+- Read with `GET /api/plugins` and write with `PUT /api/plugins`. The app keeps no copy and queues nothing, because a plugin runs on the home server. Offline shows the offline page of the mock, with `OfflineIllustration` and "Try again" (`copy.states.tryAgain`).
 - The words for a state are in `copy.plugins.states`. `not set up` shows as "Needs a fix".
 - "Connect" on the last step sends `on: true`. A setup that is not finished stays only while the app is open.
 - A copy value stays off the screen when the field has a `caution`. Copy puts it on the clipboard. The app never keeps it.
