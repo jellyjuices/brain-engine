@@ -1,4 +1,5 @@
 import { type Embedder, loadEmbedder, meaningReady, MODEL } from "../embed.ts";
+import { aiOn } from "../privacy.ts";
 
 let chosen: Embedder | null | undefined;
 let loading: Promise<Embedder | null> | undefined;
@@ -12,6 +13,7 @@ export function feedModel(): string {
 }
 
 export async function routeEmbedder(root: string): Promise<Embedder | null> {
+  if (!aiOn()) return null;
   if (chosen !== undefined) return chosen;
   if (!meaningReady(root)) return null;
   loading ??= loadEmbedder();

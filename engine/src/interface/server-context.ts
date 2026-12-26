@@ -69,6 +69,7 @@ export interface Ctx {
   caller?: Caller;
   agentFile?: string;
   req?: IncomingMessage;
+  stopAfterAnswer?: () => void;
 }
 
 export function textList(v: unknown, name: string): string[] | undefined {

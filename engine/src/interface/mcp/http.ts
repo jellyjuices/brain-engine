@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { AI_OFF, aiOn } from "../../core/privacy.ts";
 import { readAgentToken, type RateLimit } from "../server-agent.ts";
 import { HttpError, isAuthorized } from "../server-auth.ts";
 import { readBody } from "../server-context.ts";
@@ -50,6 +51,7 @@ export async function handleMcp(req: IncomingMessage, res: ServerResponse, deps:
   if (badOrigin(req)) return reply(res, 403, rpcError(-32600, "That origin may not call this server."));
   const agent = readAgentToken(deps.agentFile);
   if (!agent || !isAuthorized(req, agent)) return reply(res, 401, rpcError(-32600, "An agent token is needed."), { "WWW-Authenticate": "Bearer" });
+  if (!aiOn()) return reply(res, 403, rpcError(-32600, AI_OFF));
   if (req.method !== "POST") return reply(res, 405, rpcError(-32600, "Use POST."), { Allow: "POST" });
   const wait = deps.limit.take();
   if (wait) return reply(res, 429, rpcError(-32600, "Too many calls. Wait a little and try again.", { retry_after: wait }), { "Retry-After": String(wait) });

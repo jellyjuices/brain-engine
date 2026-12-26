@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { loadAll } from "../core/files.ts";
 import { nowStamp } from "../core/notes.ts";
+import { aiOn } from "../core/privacy.ts";
 import type { Job, JobKind } from "../interface/api-types-jobs.ts";
 import { helperConfig } from "./config.ts";
 import { isGroupJob } from "./groups.ts";
@@ -29,7 +30,7 @@ interface Worker {
   retry?: NodeJS.Timeout;
   running?: Promise<void>;
   again?: boolean;
-  current?: { id: string; ctl: AbortController };
+  current?: { waiting: Job; ctl: AbortController };
 }
 
 const WORKERS = new Map<string, Worker>();
@@ -75,13 +76,19 @@ function splitMade(root: string, job: Job, result: Job["result"]): void {
   for (const path of result.paths) queueJob(root, path, "split");
 }
 
+async function runKind(root: string, job: Job, signal: AbortSignal): Promise<Plan | Proposal> {
+  const out = await KINDS[job.kind](root, job, signal);
+  if (!aiOn()) throw new HelperError("aiOff");
+  return out;
+}
+
 async function runOne(root: string, w: Worker, waiting: Job, model: string): Promise<"ran" | "skipped" | "down"> {
   if (!stillAsked(root, waiting)) return "skipped";
   const job = saveJob(root, { ...waiting, state: "working", tries: waiting.tries + 1, started: nowStamp(), by: model });
   const ctl = new AbortController();
-  w.current = { id: job.id, ctl };
+  w.current = { waiting, ctl };
   try {
-    const out = await KINDS[job.kind](root, job, ctl.signal);
+    const out = await runKind(root, job, ctl.signal);
     if (ctl.signal.aborted || !stillAsked(root, job)) return "ran";
     const done = "items" in out ? held(root, job, out) : writePlan(root, out);
     finish(root, job, { state: "done", ...done });
@@ -156,14 +163,26 @@ export function startJobs(root: string): void {
   recoverJobs(root);
   if (!helperConfig()) return;
   pruneJobs(root, (note) => asksAt(root, note));
+  resumeJobs(root);
+}
+
+export function resumeJobs(root: string): void {
+  if (!workerFor(root).started || !helperConfig()) return;
   queueOpenAsks(root);
   kickJobs(root);
+}
+
+export function pauseJobs(root: string): void {
+  const current = WORKERS.get(root)?.current;
+  if (!current || current.ctl.signal.aborted) return;
+  current.ctl.abort();
+  saveJob(root, current.waiting);
 }
 
 export function stopJob(root: string, job: Job): Job {
   if (job.state !== "waiting" && job.state !== "working") return job;
   const w = WORKERS.get(root);
-  if (w?.current?.id === job.id) w.current.ctl.abort();
+  if (w?.current?.waiting.id === job.id) w.current.ctl.abort();
   return finish(root, job, { state: "failed", reason: REASONS.stopped });
 }
 

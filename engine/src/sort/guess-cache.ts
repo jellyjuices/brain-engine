@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { SortGuess } from "../../shared/sort/index.ts";
 import type { Embedder } from "../core/embed.ts";
 import type { Note } from "../core/notes.ts";
+import { aiOn } from "../core/privacy.ts";
 import { guessFor, isLiveSubject } from "./guess.ts";
 import { LEARNED_FILE } from "./learned.ts";
 
@@ -49,7 +50,7 @@ export async function cachedGuess(
   const key = `${root}\n${capture.path}`;
   const stamp = [capture.mtime, lessonsStamp(root), subjectsStamp(notes)].join("|");
   const hit = kept.get(key);
-  if (hit?.stamp === stamp) return hit.guess;
+  if (hit?.stamp === stamp && aiOn()) return hit.guess;
   const guess = await guessFor(root, notes, text, embedder);
   if (embedder) keep(key, { stamp, guess });
   return guess;

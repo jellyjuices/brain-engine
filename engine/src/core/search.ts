@@ -9,8 +9,9 @@ import { relationsIn } from "../../shared/relations/index.ts";
 import { areasOf, descOf, type Note, summary, type Summary, tagsOf, titleOf, typeOf } from "./notes.ts";
 import { loadAll, notePaths, readNote, statMtime } from "./files.ts";
 import { type Embedder, MODEL, queryVector } from "./embed.ts";
+import { aiOn } from "./privacy.ts";
 import { dropEntries, syncEntries, type EntryChanges } from "./search/entries.ts";
-import { feedVectors, type FeedVector } from "./search/feed.ts";
+import { feedVectors, type FeedVector, markVectorsNew } from "./search/feed.ts";
 import { recentNotes, type Filters, type StatusFilters } from "./search/filters.ts";
 import { findIn, type FindOptions, type FindResult, type NoteHit } from "./search/fused.ts";
 import { openIndex, prepareIndex } from "./search/schema.ts";
@@ -118,8 +119,18 @@ export async function find(root: string, q: string, f: Filters = {}, embedder: E
   return findEntries(root, q, f, { model: embedder?.model, queryVector: vector });
 }
 
+export function sendVectorsAgain(root: string): void {
+  const db = openIndex(root);
+  try {
+    markVectorsNew(db);
+  } finally {
+    db.close();
+  }
+}
+
 export function changedVectors(root: string, since: number, model: string): FeedVector[] {
   updateIndex(root);
+  if (!aiOn()) return [];
   const db = openIndex(root);
   try {
     return feedVectors(db, model, since);

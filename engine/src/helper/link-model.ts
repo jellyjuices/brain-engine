@@ -1,26 +1,15 @@
-import { randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { configDir, oldConfigDir } from "../core/home.ts";
-import { helperConfig } from "./config.ts";
-import { checkModel } from "./runner.ts";
+import { aiOn } from "../core/privacy.ts";
+import { writePrivate } from "../core/private-file.ts";
+import { savedHelperConfig } from "./config.ts";
+import { checkModel, HelperError } from "./runner.ts";
 
 const MODEL_LINES = /^BRAIN_HELPER_(URL|MODEL)=/;
 const SERVER_LINES = /^BRAIN_HELPER_(URL|MODEL|TOKEN|MODEL_[A-Z_]+)=/;
 
 const shellQuoted = (value: string) => value.replace(/[^A-Za-z0-9_./:-]/gu, "\\$&");
-
-function writePrivate(path: string, text: string): void {
-  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
-  const next = `${path}.${randomBytes(6).toString("hex")}`;
-  try {
-    writeFileSync(next, text, { mode: 0o600, flag: "wx" });
-    renameSync(next, path);
-  } catch (err) {
-    rmSync(next, { force: true });
-    throw err;
-  }
-}
 
 const textOf = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : "");
 const without = (text: string, lines: RegExp) => text.split("\n").filter((line) => !lines.test(line)).join("\n");
@@ -34,7 +23,7 @@ function dropFromOldFile(lines: RegExp): void {
 }
 
 function saveModel(url: string, model: string): void {
-  const replaced = helperConfig()?.url === url ? MODEL_LINES : SERVER_LINES;
+  const replaced = savedHelperConfig()?.url === url ? MODEL_LINES : SERVER_LINES;
   const file = join(configDir(), "env");
   const kept = without(textOf(file), replaced);
   const lineEnd = kept && !kept.endsWith("\n") ? "\n" : "";
@@ -43,7 +32,8 @@ function saveModel(url: string, model: string): void {
 }
 
 async function checkAndSave(url: string, model: string): Promise<void> {
-  const set = helperConfig();
+  if (!aiOn()) throw new HelperError("aiOff");
+  const set = savedHelperConfig();
   await checkModel({ url, model, ...(set?.url === url && set.token && { token: set.token }) });
   saveModel(url, model);
 }

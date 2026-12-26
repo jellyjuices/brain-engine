@@ -1,9 +1,11 @@
 import pc from "picocolors";
 import { check, writeIndexMd } from "../reports/reports.ts";
+import { AI_OFF, aiOn } from "../core/privacy.ts";
 import { updateIndex } from "../core/search.ts";
 import { type CliContext, out, plural } from "./cli-shared.ts";
 
 const OFF_LINE = `\n${pc.dim("Meaning search is off. Word search still works. To turn it on, run: BRAIN_MODEL_FETCH=1 brain index")}`;
+const AI_OFF_LINE = `\n${pc.dim(`Meaning search is off, because ${AI_OFF}. Word search still works.`)}`;
 
 async function embedNew(root: string) {
   const { embedPending, loadEmbedder, meaningReady, pendingCount } = await import("../core/embed.ts");
@@ -16,9 +18,9 @@ async function embedNew(root: string) {
 export async function indexCommand(c: CliContext): Promise<number> {
   const result = updateIndex(c.root, c.flags.full);
   writeIndexMd(c.root);
-  const { embedded, on } = await embedNew(c.root);
+  const { embedded, on, offLine } = aiOn() ? { ...(await embedNew(c.root)), offLine: OFF_LINE } : { embedded: 0, on: false, offLine: AI_OFF_LINE };
   const meaning = on ? "on" : "off";
-  c.report({ ...result, meaning, embedded }, `${pc.green("Index up to date.")} ${result.total} notes (${result.added} added, ${result.updated} changed, ${result.removed} removed). .reports/index.md rebuilt.${on ? "" : OFF_LINE}`);
+  c.report({ ...result, meaning, embedded }, `${pc.green("Index up to date.")} ${result.total} notes (${result.added} added, ${result.updated} changed, ${result.removed} removed). .reports/index.md rebuilt.${on ? "" : offLine}`);
   return 0;
 }
 
