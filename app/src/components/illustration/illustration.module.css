@@ -15,64 +15,8 @@
   fill: var(--color-amber-300);
 }
 
-.waffle {
-  fill: none;
-  stroke: var(--color-amber-400);
-  stroke-width: 3;
-}
-
-.coneMouth {
-  fill: var(--color-amber-600);
-  stroke: var(--color-amber-200);
-  stroke-width: 4;
-}
-
-.puddle,
 .cheek {
   fill: var(--color-coral-300);
-}
-
-.brain {
-  fill: var(--color-coral-200);
-}
-
-.folds {
-  fill: none;
-  stroke: var(--color-coral-400);
-  stroke-width: 3.2;
-}
-
-.gloss {
-  fill: none;
-  stroke: var(--color-coral-100);
-  stroke-width: 3.2;
-}
-
-.eye {
-  fill: var(--color-coral-800);
-}
-
-.smile {
-  fill: none;
-  stroke: var(--color-coral-800);
-  stroke-width: 2.6;
-}
-
-.sprinkles {
-  fill: none;
-  stroke-width: 3.4;
-}
-
-.seafoam {
-  stroke: var(--color-seafoam-300);
-}
-
-.yellow {
-  stroke: var(--color-yellow-300);
-}
-
-.sky {
-  stroke: var(--color-sky-300);
 }
 
 .server {

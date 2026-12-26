@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ErrorIllustration } from "./error-illustration.tsx";
 import { HomeScene, type HomeSceneProps } from "./home-scene.tsx";
-import { OfflineIllustration } from "./offline-illustration.tsx";
 
 const meta = { title: "Components/Illustration" } satisfies Meta;
 
@@ -42,7 +41,6 @@ const ground = {
   background: "color-mix(in oklch, var(--color-accent-400) 80%, var(--background-primary))",
 };
 
-export const Offline: Story = { render: () => <OfflineIllustration /> };
 export const DidNotLoad: Story = { render: () => <ErrorIllustration /> };
 export const Home: Story = {
   render: () => (
