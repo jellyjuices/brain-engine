@@ -1,6 +1,6 @@
 # Spec: Settings
 
-The mock C1 is the spec for the look and the texts: "Approved/Settings" in Storybook, `app/src/mocks/settings-page.stories.tsx`. The owner approved it with small fixes on 2026-12-26. Intent: [settings.md](../intent/settings.md). Steps: U2e to U2n in [track U](../roadmap/screens.md).
+The mock C1 is the spec for the look and the texts: "Approved/Settings" in Storybook, `app/src/mocks/settings-page.stories.tsx`. The owner approved it with small fixes on 2026-12-26. Intent: [settings.md](../intent/settings.md). Steps: U2e to U2n in [track U](../roadmap/screens.md), L9 in [track L](../roadmap/looks.md).
 
 ## The pages (step U2e)
 
@@ -9,7 +9,7 @@ The mock C1 is the spec for the look and the texts: "Approved/Settings" in Story
 - "Needs you" uses `useUpdate`, `useOutboxCount` and `useSyncState`. A plugin fault comes from `GET /api/plugins`.
 - "Last reached" uses the time of the last sync (`META.lastSync`).
 - Offline, a row that needs the home server cannot change. "Try again" (`copy.states.tryAgain`) asks the home server again.
-- A row shows only when its page is built. Its own step adds it: Devices (W5c), Plugins (Y5d), Privacy (U2h), Look (L9), Link a device (W11) and Linked agent (W12). If Devices or Plugins is built first, its row moves here from the Settings of today.
+- A row shows only when its page is built. Its own step adds it: Devices (W5c), Plugins (Y5d), Privacy (U2h), Look (L9), Link a device (W11f) and Linked agent (W12d). If a row is built first, it moves here from the Settings of today.
 - Words go to `app/src/content/settings.ts`.
 - Done when: tests cover each page by its address, back, each line of "Needs you" with its variant, offline, a failed update, a restart that comes back and one that does not. The tests of the update rows still pass.
 
@@ -40,7 +40,7 @@ The mock C1 is the spec for the look and the texts: "Approved/Settings" in Story
 ## The Privacy page (step U2h)
 
 - The page and the AI row. The rows "Sensitive words" and "Intake summarization" come with U2l and U2m.
-- With no agent linked, the AI row opens Linked agent. Until W12 it opens nothing.
+- With no agent linked, the AI row opens Linked agent. Until W12c it opens nothing.
 - With AI off, the app does not use the vectors it holds.
 - Done when: tests cover off with its question, on again, no agent, offline, and a search by words with AI off.
 
@@ -94,4 +94,12 @@ The mock C1 is the spec for the look and the texts: "Approved/Settings" in Story
 - A change counts for new answers only. No old line changes.
 - Done when: engine tests cover read, set, a bad level (400), a part with no note, and 403 for the agent token. App tests cover a pick, a pick that fails (the old level comes back), and offline.
 
-When U2e to U2n are built, delete the C1 mock. Keep each file that another mock imports.
+## The Look pages (step L9)
+
+- The "Look" page of C1, with its colours, shapes and fonts, and the name of the brain. It saves with `PUT /api/look`, the look pack that step L6 reads.
+- "Take the quiz again" shows when the quiz (L10a) can open from the app. Offline, nothing on the pages can change.
+- Done when: tests cover a pick of a look, one part changed ("Your own look"), a new name, a save that fails (the old look comes back), and offline.
+
+"Linked agent", "Address and token" and "Link a device" are in [onboarding-spec.md](onboarding-spec.md), steps W12d and W11f.
+
+When U2e to U2n, L9, W12d and W11f are built, delete the C1 mock. Keep each file that another mock imports.
