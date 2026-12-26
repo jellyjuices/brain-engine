@@ -93,7 +93,7 @@ function tryLoadOne(dir: string, seen: Map<string, PluginManifest>): void {
   }
 }
 
-export function pluginDirs(): string[] {
+function pluginDirs(): string[] {
   return [import.meta.dirname, join(configDir(), "plugins")];
 }
 

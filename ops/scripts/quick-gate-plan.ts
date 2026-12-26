@@ -39,7 +39,7 @@ function shellWord(word: string): string {
   return /^[\w@%+=:,./-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`;
 }
 
-export function commandText(step: Step): string {
+function commandText(step: Step): string {
   return [step.cmd, ...step.args].map(shellWord).join(" ");
 }
 

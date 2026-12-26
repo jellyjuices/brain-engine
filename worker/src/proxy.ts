@@ -7,7 +7,7 @@ export interface WaitLimits {
   readonly voiceMs: number;
 }
 
-export const WAIT_LIMITS: WaitLimits = { homeServerMs: 8000, voiceMs: 60000 };
+const WAIT_LIMITS: WaitLimits = { homeServerMs: 8000, voiceMs: 60000 };
 
 const VOICE_PATH = "/api/voice";
 const TUNNEL_DOWN = new Set([502, 503, 504, 530]);

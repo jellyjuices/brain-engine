@@ -5,7 +5,7 @@ import { listThreads } from "./threads.ts";
 const DAY_MS = 86_400_000;
 const LONG_LENSES = ["values", "story", "identity"];
 
-export const WAIT_DAYS: Record<string, number> = {
+const WAIT_DAYS: Record<string, number> = {
   now: 182,
   day: 182,
   people: 365,
