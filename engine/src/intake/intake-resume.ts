@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { STAGE_FILES, stageLines } from "./stage-files.ts";
 import { SELF_STAGES } from "./stages.ts";
 
 export interface LastQuestion {
@@ -8,16 +9,21 @@ export interface LastQuestion {
 }
 
 const RAW_DIR = "sources/intake";
-const STAGES_FILE = ".claude/skills/intake/stages.md";
 const MODULES: Record<number, string[]> = { 5: ["Modern life"], 7: ["Body"], 9: ["Identity", "LGBTQ+"] };
 const LAST = SELF_STAGES.length - 1;
 
-export function lastQuestion(root: string): LastQuestion | undefined {
+export function rawTalks(root: string): string[] {
   const dir = join(root, RAW_DIR);
-  if (!existsSync(dir)) return undefined;
-  const files = readdirSync(dir).filter((f) => f.endsWith(".md")).sort();
-  for (const file of files.reverse()) {
-    const found = lastIn(readFileSync(join(dir, file), "utf8"));
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".md"))
+    .sort()
+    .map((f) => readFileSync(join(dir, f), "utf8"));
+}
+
+export function lastQuestion(root: string): LastQuestion | undefined {
+  for (const talk of rawTalks(root).reverse()) {
+    const found = lastIn(talk);
     if (found) return found;
   }
   return undefined;
@@ -37,11 +43,10 @@ export function validStages(): string {
 }
 
 export function stageText(root: string, n: number): string {
-  const file = join(root, STAGES_FILE);
-  if (!existsSync(file)) throw new Error(`No stages file at ${STAGES_FILE} in the brain.`);
-  const lines = readFileSync(file, "utf8").split("\n");
+  const lines = stageLines(root, "self");
+  if (!lines) throw new Error(`No stages file at ${STAGE_FILES.self} in the brain.`);
   const row = lines.find((l) => l.startsWith(`| ${n} |`));
-  if (!row) throw new Error(`Stage ${n} is not in ${STAGES_FILE}. ${validStages()}`);
+  if (!row) throw new Error(`Stage ${n} is not in ${STAGE_FILES.self}. ${validStages()}`);
   const modules = (MODULES[n] ?? []).flatMap((name) => lines.filter((l) => l.startsWith(`- **${name}`)));
   return [row, ...modules].join("\n");
 }
