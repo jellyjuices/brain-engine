@@ -2799,6 +2799,61 @@
       "rank": "low",
       "told_owner": false,
       "links": ["engine/src/intake/look-back-answers.ts"]
+    },
+    {
+      "id": 240,
+      "date": "2026-12-26",
+      "by": "Claude Opus (N6b3 builder)",
+      "area": "intake-tracks",
+      "decision": "An intake answer that the home server refuses stays on its question with its words. Undo of a save puts the words back in the box",
+      "why": "Before, the app went on and the owner lost the words",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/screens/intake/intake-queue.tsx", "app/src/flows/intake-flow.ts"]
+    },
+    {
+      "id": 241,
+      "date": "2026-12-26",
+      "by": "Claude Opus (W12a builder)",
+      "area": "no-domain",
+      "decision": "A route can be local: true, so only the app on the home server opens it. GET /api/models and PUT /api/agent are the first two",
+      "why": "These routes change or show what runs on the home server, and the Worker must not reach them",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/interface/server.ts", "engine/src/interface/routes/table.ts"]
+    },
+    {
+      "id": 242,
+      "date": "2026-12-26",
+      "by": "Claude Opus (W12a builder)",
+      "area": "no-domain",
+      "decision": "Links to a model run one after the other, and a new address drops the old token, also when only localhost and 127.0.0.1 differ",
+      "why": "Two links at once must not mix their lines, and a token must never go to another server",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/helper/link-model.ts"]
+    },
+    {
+      "id": 243,
+      "date": "2026-12-26",
+      "by": "Claude Opus (W5a builder)",
+      "area": "no-domain",
+      "decision": "The devices table in D1 gets a column type. Migration 0002 builds the table again and keeps each row. A rename route PATCH /api/devices/<id> sets the first name with the device key only",
+      "why": "SQLite cannot add a column only when it is missing, and a table made from the new schema has it already",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["worker/migrations/0002_device_type.sql", "worker/src/rename.ts", "ops/phone.sh"]
+    },
+    {
+      "id": 244,
+      "date": "2026-12-26",
+      "by": "Claude Sonnet (W5b builder)",
+      "area": "no-domain",
+      "decision": "The time of a pairing code counts from the request, and the code leaves the page while the page is hidden",
+      "why": "A slow answer or a page that wakes up can never show an expired code",
+      "rank": "low",
+      "told_owner": false,
+      "links": ["app/src/components/pair-code/use-pair-code.ts"]
     }
   ]
 }
