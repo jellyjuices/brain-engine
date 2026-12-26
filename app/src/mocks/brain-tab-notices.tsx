@@ -5,6 +5,7 @@ import { ErrorIllustration } from "@/components/illustration/error-illustration.
 import { OfflineIllustration } from "@/components/illustration/offline-illustration.tsx";
 import { oneFieldSheet } from "@/components/one-field-sheet/one-field-sheet.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
+import { copy } from "@/content/index.ts";
 import { STATE_WORDS } from "./brain-tab-states-data.ts";
 
 async function addTodo() {
@@ -12,7 +13,7 @@ async function addTodo() {
 }
 
 export function OfflineEmptyNotice({ onCheck }: { onCheck: () => void }) {
-  const { title, body, check } = STATE_WORDS.offlineEmpty;
+  const { title, body } = STATE_WORDS.offlineEmpty;
   return (
     <EmptyState
       kind="offline"
@@ -22,7 +23,7 @@ export function OfflineEmptyNotice({ onCheck }: { onCheck: () => void }) {
       action={
         <>
           <Button icon={ArrowClockwiseIcon} onClick={onCheck}>
-            {check}
+            {copy.states.tryAgain}
           </Button>
           <Button variant="outlined" icon={PlusIcon} onClick={() => void addTodo()}>
             {STATE_WORDS.addTodo}
@@ -42,7 +43,7 @@ export function ErrorNotice({ again, onLoad }: { again: boolean; onLoad: () => v
       action={
         <>
           <Button icon={ArrowClockwiseIcon} onClick={onLoad}>
-            {STATE_WORDS.loadAgain}
+            {copy.states.tryAgain}
           </Button>
           {again && (
             <Button

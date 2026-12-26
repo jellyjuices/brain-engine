@@ -56,7 +56,6 @@ export const PLUGIN_WORDS = {
   offlineTitle: "This device cannot reach your home server",
   offlineBody:
     "Your plugins run on your home server, so they show here when this device reaches it. Check that the home server is on and that this device has internet.",
-  checkAgain: "Check again",
   checking: "Checking the home server",
   stillOffline: "Your home server did not answer",
 };

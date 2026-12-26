@@ -1,4 +1,4 @@
-import { PencilSimpleIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, WarningIcon } from "@phosphor-icons/react";
 import { Banner } from "@/components/banner/banner.tsx";
 import { Button } from "@/components/button/button.tsx";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
@@ -28,7 +28,8 @@ export function DevicePage({ device, sample }: { device: LinkedDevice; sample: D
   const wide = useShellLayout() === "wide";
   const { name, type, linked, seen, current, run } = device;
   const unsent = current ? sample.unsent : 0;
-  const { state, line } = deviceStatus(device, unsent);
+  const { state } = deviceStatus(device, unsent);
+  const failed = run === "notDeleted";
 
   async function rename() {
     const words = {
@@ -71,18 +72,21 @@ export function DevicePage({ device, sample }: { device: LinkedDevice; sample: D
         type={type}
         title={name}
         state={state}
-        line={run ? line : current && DEVICES_WORDS.thisDevice}
+        line={current && DEVICES_WORDS.thisDevice}
       />
-      {run === "notDeleted" && (
-        <Banner
-          tone="alert"
-          message={DEVICES_WORDS.notDeletedBody(name)}
-          actionLabel={DEVICES_WORDS.deleteAgain}
-          onAction={remove}
-        />
+      {failed && (
+        <List>
+          <ListRow
+            variant="danger"
+            icon={WarningIcon}
+            title={DEVICES_WORDS.notDeleted}
+            sub={DEVICES_WORDS.notDeletedBody(name)}
+          />
+        </List>
       )}
       {unsent > 0 && (
         <Banner
+          tone="alert"
           message={DEVICES_WORDS.waitBody(unsent)}
           actionLabel={DEVICES_WORDS.send}
           onAction={sample.send}
@@ -93,8 +97,8 @@ export function DevicePage({ device, sample }: { device: LinkedDevice; sample: D
         <ListRow title={DEVICES_WORDS.seen} end={sentence(seen)} />
         {current && <ListRow title={DEVICES_WORDS.notSent} end={String(unsent)} />}
       </List>
-      <Button block variant="danger" onClick={() => void askToRemove()}>
-        {DEVICES_WORDS.delete(name)}
+      <Button block variant="danger" onClick={failed ? remove : () => void askToRemove()}>
+        {failed ? DEVICES_WORDS.deleteAgain : DEVICES_WORDS.delete(name)}
       </Button>
     </div>
   );

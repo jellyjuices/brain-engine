@@ -49,9 +49,10 @@ export const DEVICES_WORDS = {
   delete: (name: string) => `Delete ${name}`,
   deleteAsk: (name: string) => `Delete ${name}?`,
   deleteOther: (name: string) =>
-    `${name} cannot open your brain after this. The copy of your notes on it is cleared when it next opens, with any adds that did not send. ${STAYS}`,
+    `${name} cannot open your brain after this. When it next opens, its copy of your notes is cleared. Adds that did not send stay on it until you link it again. ${STAYS}`,
   deleteThis: `This device cannot open your brain until you link it again with a new code. The copy of your notes on it is cleared now. ${STAYS}`,
-  deleteAdds: (count: number) => `The ${adds(count)} that did not send are deleted.`,
+  deleteAdds: (count: number) =>
+    `${adds(count)} did not send. Unsent adds stay on this device until you link it again.`,
   keep: (name: string) => `Keep ${name}`,
   deleting: "Deleting",
   deleted: (name: string) => `Deleted ${name}`,
@@ -62,8 +63,8 @@ export const DEVICES_WORDS = {
 
   errorTitle: "Your devices did not load",
   errorBody: "Your home server did not answer. Your devices stay linked.",
-  offlineTitle: "This device is offline",
-  offlineBody: "Connect to a network to see your devices. They stay linked.",
-  loadAgain: "Load your devices again",
+  offline: "Offline",
+  offlineTitle: "You are offline",
+  offlineBody: "Connect this device to the internet to see your devices. They stay linked.",
   stillOffline: "This device is still offline. Your devices stay linked.",
 };
