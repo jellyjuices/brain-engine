@@ -23,7 +23,7 @@ export function DeviceAddPage({ sample, host, startAt, openNewDevice }: DeviceAd
   const device = sample.devices.find(({ id }) => id === linkId);
   const linked = device !== undefined && device.run !== "linking";
 
-  async function useCode(code: string) {
+  async function linkWith(code: string) {
     setLinkId(openNewDevice ? sample.add(await openNewDevice(code)) : sample.link());
   }
 
@@ -32,7 +32,7 @@ export function DeviceAddPage({ sample, host, startAt, openNewDevice }: DeviceAd
       {!device && (
         <PairingCode host={host} startAt={startAt}>
           {(code) => (
-            <Button variant="ghost" onClick={() => void useCode(code)}>
+            <Button variant="ghost" onClick={() => void linkWith(code)}>
               {openNewDevice ? DEVICES_WORDS.scanQr : DEVICES_WORDS.useCode}
             </Button>
           )}

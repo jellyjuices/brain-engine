@@ -24,6 +24,20 @@ export type EmptyStateProps =
   | (BaseProps & { kind: "error"; what?: string; title?: string; onRetry?: () => void })
   | (BaseProps & { kind: "offline"; title?: string });
 
+function EmptyStateActions({ action, onRetry }: { action?: ReactNode; onRetry?: () => void }) {
+  if (!action && !onRetry) return null;
+  return (
+    <div className={styles.action}>
+      {action}
+      {onRetry && (
+        <Button variant="outlined" onClick={onRetry}>
+          {copy.states.tryAgain}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 export function EmptyState(props: EmptyStateProps) {
   const { body, size = "md", action, icon, illustration, steps } = props;
   const kind = props.kind ?? "empty";
@@ -48,16 +62,7 @@ export function EmptyState(props: EmptyStateProps) {
       {illustration}
       <p className={styles.title}>{props.title ?? stateTitle(kind, what)}</p>
       <EmptyStateBody kind={kind} body={body} steps={steps} />
-      {(action || retry) && (
-        <div className={styles.action}>
-          {action}
-          {retry && (
-            <Button variant="outlined" onClick={retry}>
-              {copy.states.tryAgain}
-            </Button>
-          )}
-        </div>
-      )}
+      <EmptyStateActions action={action} onRetry={retry} />
     </div>
   );
 }

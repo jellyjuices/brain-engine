@@ -11,13 +11,7 @@ import { ToolbarButton } from "@/components/toolbar/toolbar-button.tsx";
 import { copy } from "@/content/index.ts";
 import { todoText } from "@/lib/notes/insert.ts";
 import type { TargetDraft } from "@/lib/notes/target-draft.ts";
-import {
-  EDITOR_WORDS,
-  type EditorLayout,
-  type EditorSample,
-  type FieldId,
-  type SheetDraft,
-} from "./editor-data.ts";
+import { EDITOR_WORDS, type EditorSample, type FieldId, type SheetDraft } from "./editor-data.ts";
 import { fieldView } from "./editor-fields.ts";
 import { EditorTargets, EditorTodos } from "./editor-goal-lists.tsx";
 import { pickOnPage } from "./editor-pickers.tsx";
@@ -38,7 +32,6 @@ export function PageForm({
   onClose,
 }: {
   sample: EditorSample;
-  layout?: EditorLayout;
   draft: PageDraft;
   onChange: (change: Partial<PageDraft>) => void;
   onClose: () => void;
@@ -76,9 +69,7 @@ export function PageForm({
         }
       />
       <EditorProperties
-        fields={sample.fields
-          .filter((id) => id !== "tags")
-          .map((id) => fieldView(id, draft.values))}
+        fields={sample.fields.map((id) => fieldView(id, draft.values))}
         onOpen={(id) => void openField(id)}
       />
       <EditorTargets targets={draft.targets} onChange={(targets) => change({ targets })} />

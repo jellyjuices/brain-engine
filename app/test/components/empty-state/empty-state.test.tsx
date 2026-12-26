@@ -1,5 +1,5 @@
 import type { Icon, IconProps } from "@phosphor-icons/react";
-import { cleanup,render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 

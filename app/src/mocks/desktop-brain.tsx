@@ -25,22 +25,27 @@ function goBrain() {
   back("/brain");
 }
 
+function useWins(hasNotes: boolean) {
+  const saved = (hasNotes && BRAIN_SAMPLES.full?.wins) || [];
+  const [added, setAdded] = useState<typeof saved>([]);
+
+  function addWin(text: string) {
+    setAdded([{ text, date: todayIso() }, ...added]);
+  }
+
+  return { wins: [...added, ...saved], addWin };
+}
+
 export function DesktopBrain() {
   const { rest } = useRoute();
   const { split } = useDesktopLayout();
   const notes = useNotes();
-  const saved = notes?.length ? (BRAIN_SAMPLES.full?.wins ?? []) : [];
-  const [added, setAdded] = useState<typeof saved>([]);
-  const wins = [...added, ...saved];
+  const { wins, addWin } = useWins(!!notes?.length);
   const picked = isBrainView(rest);
   const view = picked ? rest : FIRST;
   const onBack = split ? undefined : goBrain;
   const sample = notes && brainSampleOf(notes, wins);
   const isEmpty = !picked && sample !== null && hasNothing(sample);
-
-  function addWin(text: string) {
-    setAdded([{ text, date: todayIso() }, ...added]);
-  }
 
   return (
     <DesktopSplit

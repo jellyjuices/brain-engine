@@ -5,14 +5,12 @@ import type { PriorityPick } from "@/lib/notes/priority.ts";
 import type { TargetDraft } from "@/lib/notes/target-draft.ts";
 
 export type EditorKind = "person" | "journal" | "recording" | "goal" | "todo" | "note";
-export type EditorLayout = "rows" | "tiles";
-export type FieldId = "when" | "link" | "priority" | "tags" | "why";
+export type FieldId = "when" | "link" | "priority" | "why";
 
 export interface EditorValues {
   when?: string;
   link?: { title: string; type?: string };
   priority?: PriorityPick;
-  tags?: string[];
   why?: string;
 }
 
@@ -43,7 +41,6 @@ export const EDITOR_WORDS = {
   sheet: "E2 · Edit sheet for to-dos and notes",
   properties: "Properties",
   linkedTo: "Linked to",
-  addTags: "Add tags",
   transcript: "Transcript",
   opensFrom: "Tap the row to open the editor.",
   edit: (title: string) => `Edit ${title}`,
