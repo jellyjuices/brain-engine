@@ -93,12 +93,9 @@ async function post(cfg: HelperConfig, body: object, ms: number, signal?: AbortS
     });
     if (!res.ok) throw await refusal(res);
     const data: unknown = await res.json().catch(() => undefined);
-    answering = true;
     return data;
   } catch (e) {
-    const err = failure(e, signal);
-    if (err.waits || err.reason === "slow") answering = false;
-    throw err;
+    throw failure(e, signal);
   }
 }
 
@@ -131,6 +128,18 @@ async function send(cfg: HelperConfig, a: Ask, ms: number): Promise<unknown> {
   return reply;
 }
 
+async function sendToHelper(cfg: HelperConfig, a: Ask, ms: number): Promise<unknown> {
+  try {
+    const reply = await send(cfg, a, ms);
+    answering = true;
+    return reply;
+  } catch (e) {
+    const err = e as HelperError;
+    if (err.waits || err.reason === "slow") answering = false;
+    throw err;
+  }
+}
+
 interface Choice {
   finish_reason?: string;
   message?: { content?: unknown };
@@ -158,7 +167,7 @@ function config(kind: string): HelperConfig {
 export async function ask(a: Ask): Promise<unknown> {
   const cfg = config(a.kind);
   for (let attempt = 0; attempt < 2; attempt++) {
-    const read = readReply(await send(cfg, a, JOB_MS), a.schema);
+    const read = readReply(await sendToHelper(cfg, a, JOB_MS), a.schema);
     if (read) return read.value;
   }
   throw new HelperError("unreadable");
@@ -174,7 +183,14 @@ const WARM: Ask = {
 };
 
 export async function warm(): Promise<void> {
-  await send(config(WARM.kind), WARM, WARM_MS).catch((e: HelperError) => {
+  await sendToHelper(config(WARM.kind), WARM, WARM_MS).catch((e: HelperError) => {
     if (e.reason !== "refused") throw e;
   });
+}
+
+const CHECK: Ask = { ...WARM, kind: "model_check", system: 'Answer with JSON only, exactly like this: {"ok": true}', maxTokens: 1000 };
+
+export async function checkModel(cfg: HelperConfig): Promise<void> {
+  if (!readReply(await send(cfg, CHECK, WARM_MS), CHECK.schema)) throw new HelperError("unreadable");
+  answering = true;
 }

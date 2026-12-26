@@ -1,0 +1,28 @@
+import { isModelName, pickedUrl } from "../../helper/config.ts";
+import { findModels, type FoundModel } from "../../helper/find-models.ts";
+import { linkModel } from "../../helper/link-model.ts";
+import { HelperError } from "../../helper/runner.ts";
+import { HttpError } from "../server-auth.ts";
+import { type Ctx, readBody, text } from "../server-context.ts";
+
+export async function modelsRoute(): Promise<{ models: FoundModel[] }> {
+  return { models: await findModels() };
+}
+
+function failedCheck(err: unknown): unknown {
+  return err instanceof HelperError ? new HttpError(400, err.message, { reason: err.reason }) : err;
+}
+
+export async function linkAgentRoute(c: Ctx): Promise<{ kind: "local"; name: string }> {
+  const body = await readBody(c.req!);
+  if (text(body.kind, "kind") !== "local") throw new HttpError(400, `"kind" must be local.`);
+  const url = pickedUrl(text(body.url, "url")!);
+  if (!url) throw new HttpError(400, "The address must be on your home server, like http://127.0.0.1:8080.");
+  const model = text(body.model, "model")!;
+  if (!isModelName(model)) throw new HttpError(400, "That model name is not valid.");
+  const name = model.trim();
+  await linkModel(url, name).catch((err: unknown) => {
+    throw failedCheck(err);
+  });
+  return { kind: "local", name };
+}
