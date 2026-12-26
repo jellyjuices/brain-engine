@@ -35,8 +35,12 @@
   background: var(--status-done);
 }
 
+.line[data-off="true"] {
+  color: var(--text-danger);
+}
+
 .line[data-off="true"]::before {
-  background: var(--status-alert);
+  background: currentcolor;
 }
 
 .mark {

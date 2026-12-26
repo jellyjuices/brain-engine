@@ -10,7 +10,7 @@ function notesLocked(count: number): string {
 
 export const PRIVACY_WORDS = {
   title: "Privacy",
-  hint: "What AI reads, which notes lock, and what intake writes down.",
+  hint: "What AI reads, which notes lock, and how much intake saves.",
   aiOn: "AI on",
   aiOff: "AI off",
   noAgent: "No agent linked",
@@ -104,9 +104,6 @@ export const LOCKED_WORDS = {
 };
 
 export const WRITES_WORDS = {
-  title: "What intake writes down",
-  hint: "This changes new answers only. The answers in your notes stay as they are.",
-  summary: (less: number, all: number) =>
-    less === 0 ? "All of it" : `Writes less for ${less} of ${all} parts`,
-  ask: (part: string) => `${part}: what intake writes down`,
+  title: "Intake summarization",
+  hint: "Pick how much of each answer goes in your notes. This changes new answers only.",
 };

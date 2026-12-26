@@ -9,7 +9,7 @@ import { ListRowStart, type ListRowStartProps } from "./list-row-start.tsx";
 export interface ListRowProps extends ListRowStartProps, ListRowEndProps {
   title: ReactNode;
   sub?: ReactNode;
-  variant?: "default" | "primary" | "danger";
+  variant?: "default" | "primary" | "warning" | "danger";
   size?: "sm" | "md";
   href?: string;
   label?: string;

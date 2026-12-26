@@ -38,12 +38,14 @@ interface Need {
   icon: PhosphorIcon;
   title: string;
   sub: string;
+  variant?: "warning" | "danger";
 }
 
 function updateNeed({ update }: SettingsSample): Need | undefined {
   if (update.loaded.kind !== "ready") return undefined;
   const view = homeView(update.loaded.data);
   const row = { page: "homeServer", icon: ArrowCircleUpIcon };
+  const failed = { ...row, icon: WarningIcon, variant: "danger" as const };
   switch (view.kind) {
     case "ready":
       return {
@@ -54,9 +56,9 @@ function updateNeed({ update }: SettingsSample): Need | undefined {
     case "running":
       return { ...row, title: copy.settings.updating(view.to), sub: copy.settings.updatingHint };
     case "failed":
-      return { ...row, icon: WarningIcon, title: copy.settings.updateFailed, sub: view.hint };
+      return { ...failed, title: copy.settings.updateFailed, sub: view.hint };
     case "appFailed":
-      return { ...row, icon: WarningIcon, title: copy.settings.appFailed, sub: view.hint };
+      return { ...failed, title: copy.settings.appFailed, sub: view.hint };
     default:
       return undefined;
   }
@@ -70,6 +72,7 @@ function needsOf(sample: SettingsSample, fault?: string): Need[] {
       icon: CloudSlashIcon,
       title: SERVER_WORDS.awayTitle,
       sub: SERVER_WORDS.awaySafe,
+      variant: "danger",
     },
     updateNeed(sample),
     lines.length > 0 && {
@@ -77,12 +80,14 @@ function needsOf(sample: SettingsSample, fault?: string): Need[] {
       icon: ArrowsClockwiseIcon,
       title: DEVICE_WORDS.unsent(lines.length),
       sub: away ? DEVICE_WORDS.unsentAway : DEVICE_WORDS.unsentSub,
+      variant: "warning",
     },
     fault !== undefined && {
       page: "plugins",
       icon: WarningIcon,
       title: PLUGIN_ROOT.fault(fault),
       sub: PLUGIN_ROOT.faultSub,
+      variant: "danger",
     },
     !agent && {
       page: "agent",

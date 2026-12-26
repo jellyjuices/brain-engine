@@ -49,7 +49,7 @@
 }
 
 .failed {
-  color: var(--status-alert);
+  color: var(--text-danger);
 }
 
 .shapeHouse .shapeBg {

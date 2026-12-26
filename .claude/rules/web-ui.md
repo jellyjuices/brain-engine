@@ -42,6 +42,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Tag, count, removable value: `Chip` (`tag`, `check`, `accent`). Row of chips: `Chips`. A to-do's priority mark (High accent, Low quiet, Normal none): `PriorityChip`.
 - Screen header: `PageHeader`. A sentence that explains the page goes under the title with `sub`. `kicker` is for one or two words above the title. Group header or group label with a count: `SectionHeader`. A small subheading close to its content: `SectionHeader size="sm"`. A field or fact label keeps its own style in its part.
 - Notice with one action: `Banner`. Something went wrong: `Banner tone="alert"`. Only an overdue date uses `--status-late`.
+- A problem in a row: an error (it failed, or it cannot be reached) is red, `ListRow variant="danger"`. A warning (it waits, or it needs the owner soon) is amber, `ListRow variant="warning"`. Never plain or accent colours for a problem.
 - Sheet: `openSheet()`, `confirmSheet()`. Sheet top: `SheetHead`. Sheet buttons: `SheetActions`, primary last. On one line, with the last button growing: `SheetActions inline`.
 - Pick one from a list: `Select`. Sheets, sheet menus and `Select` are a bottom sheet on a small screen and a dropdown on a large one, by CSS only.
 - Short message after an action: `toast()` from `components/toast/toast-store.ts`.
@@ -130,22 +131,22 @@ The code is the source of truth for every value. This file names where values li
 - Name a part for what it is or does. Read what it renders before you name it. Never name it for how it looks or moves: no `line`, `blob`, `arc`, `shape`, `box`.
 - The last word says the role. One role, one word:
 
-| Last word | Means | Example |
-| --- | --- | --- |
-| `Row` | a tappable row in a list, built on `ListRow` | `TodoRow`, `TargetRow` |
-| `Entry` | a dated record of text | `TimelineEntry` |
-| `Link` | a link to one place | `NoteLink`, `TimelineLink` |
-| `List` | a list of rows | `SearchList` |
-| `Sheet` / `Step` | a bottom sheet / one step in a sheet or wizard | `TodoSheet`, `TodoDateStep`, `WizardStep` |
-| `Menu` | a list of actions | `AddMenu`, `MenuGroups` |
-| `Picker` | chooses a value | `WhenPicker` |
-| `Input` / `Field` | a form control / a control with its label | `AddInput`, `TextField` |
-| `Button` | a button | `IconButton`, `ToolbarButton` |
-| `Bar` / `Toolbar` | a strip across the screen / a strip of buttons | `TabBar`, `ProgressBar`, `AddToolbar` |
-| `Chip` | a small inline label | `WhenChip` |
-| `Status` | live status text | `SyncStatus` |
-| `Header` | the top of a page, sheet or note | `PageHeader`, `NoteHeader` |
-| `EmptyState` | the nothing-here message | `EmptyState` |
+| Last word         | Means                                          | Example                                   |
+| ----------------- | ---------------------------------------------- | ----------------------------------------- |
+| `Row`             | a tappable row in a list, built on `ListRow`   | `TodoRow`, `TargetRow`                    |
+| `Entry`           | a dated record of text                         | `TimelineEntry`                           |
+| `Link`            | a link to one place                            | `NoteLink`, `TimelineLink`                |
+| `List`            | a list of rows                                 | `SearchList`                              |
+| `Sheet` / `Step`  | a bottom sheet / one step in a sheet or wizard | `TodoSheet`, `TodoDateStep`, `WizardStep` |
+| `Menu`            | a list of actions                              | `AddMenu`, `MenuGroups`                   |
+| `Picker`          | chooses a value                                | `WhenPicker`                              |
+| `Input` / `Field` | a form control / a control with its label      | `AddInput`, `TextField`                   |
+| `Button`          | a button                                       | `IconButton`, `ToolbarButton`             |
+| `Bar` / `Toolbar` | a strip across the screen / a strip of buttons | `TabBar`, `ProgressBar`, `AddToolbar`     |
+| `Chip`            | a small inline label                           | `WhenChip`                                |
+| `Status`          | live status text                               | `SyncStatus`                              |
+| `Header`          | the top of a page, sheet or note               | `PageHeader`, `NoteHeader`                |
+| `EmptyState`      | the nothing-here message                       | `EmptyState`                              |
 
 - Standard pattern, standard name: `Combobox`, `Checkbox`, `Toolbar`, `PullToRefresh`, `SwipeActions`.
 - Routes are named for the screen (`/add`, `/journal`), and the screen folder matches the route.

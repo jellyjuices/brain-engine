@@ -50,4 +50,4 @@ The groups are in [settings.md](../intent/settings.md). A restart of the home se
 
 - **AI on or off:** one stored setting that the home helper, Ask, meaning search, the agent routes and MCP all obey.
 - **Sensitive words:** a private word list, a whole-word index with a route for the count, a locked mark on a note that all AI reads skip, and a lock for a single note in the app.
-- **What intake writes down:** a route to read and set the level of each lens (`full`, `headline`, `skip`). Today only `brain intake privacy` sets it.
+- **Intake summarization:** a route to read and set the level of each lens. The app says Full, Summary and Ignore for `full`, `headline` and `skip`. Today only `brain intake privacy` sets it.
