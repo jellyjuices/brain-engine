@@ -113,7 +113,7 @@ Today `worker/src/pair.ts` makes a code, pairs, lists the devices and deletes on
 
 ### The first pages on a new device (steps W8a to W8d)
 
-The mock D1 is the spec for the look and the texts: "Mocks/Devices" in Storybook, `app/src/mocks/pairing.stories.tsx`. It waits for the owner's yes (owner task A).
+The mock D1 is the spec for the look and the texts: "Approved/Devices" in Storybook, `app/src/mocks/pairing.stories.tsx`. The owner approved it on 2026-12-26.
 
 **Step W8a, link with a code.** The app shows these pages, not the unlock page, when a route answers 401 "Pair this device first".
 

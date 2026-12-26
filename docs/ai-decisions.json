@@ -2662,6 +2662,22 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/design/no-domain-spec.md"]
+    },
+    {
+      "id": 228,
+      "date": "2026-12-26",
+      "by": "Owner, written down by Claude lead",
+      "area": "no-domain",
+      "decision": "The owner approved the last mocks: a new device (D1) and Onboarding (S1, G1, H1). One change: the address field is Brain URL. They are ready to become build steps.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": [
+        "docs/roadmap/no-domain.md",
+        "docs/design/no-domain-spec.md",
+        "app/src/mocks/onboarding.stories.tsx",
+        "app/src/mocks/pairing.stories.tsx"
+      ]
     }
   ]
 }

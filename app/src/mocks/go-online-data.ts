@@ -151,7 +151,7 @@ export const ONLINE_WORDS = {
   address: {
     question: "Pick an address and password",
     hint: "You need both to open your brain on a device.",
-    account: "Name in your address",
+    account: "Brain URL",
     preview: (host: string) => `Your address: ${host}`,
     haveDomain: "Use your own domain",
     noDomain: "Use the free address",

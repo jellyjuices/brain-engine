@@ -12,7 +12,7 @@ import { ONBOARDING_WORDS } from "./onboarding-words.ts";
 trackViewport();
 
 const meta = {
-  title: "Mocks/Onboarding",
+  title: "Approved/Onboarding",
   parameters: { layout: "fullscreen" },
   globals: { viewport: { value: "desktop", isRotated: false } },
 } satisfies Meta;

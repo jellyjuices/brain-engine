@@ -5,7 +5,7 @@ import { PairingFrame } from "./pairing-frame.tsx";
 import { LINK_SCENES, LINK_WORDS } from "./pairing-words.ts";
 
 const meta = {
-  title: "Mocks/Devices",
+  title: "Approved/Devices",
   parameters: { layout: "fullscreen" },
   globals: { viewport: { value: "phone", isRotated: false } },
   beforeEach: mockHomeServer,
