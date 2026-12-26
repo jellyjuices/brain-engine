@@ -13,9 +13,9 @@
 
 **Now:** the release script, the daily check, `brain update` and the Settings screen are on `main`. Every line above except the last (`ops/start.sh`) is true in tests with fakes, but no real update has run. The owner has not given feedback on the screen yet.
 
-| #   | Step                                                                                                                                                                                                                                                             | Size  | Needs             |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----------------- |
-| UP6 | **Start from a release.** `ops/start.sh` installs from the latest release                                                                                                                                                                                        | Small | W4                |
-| UP7 | **First real update.** Install one release on a machine with no brain, make the next release, and tap Update. Check the restart, the jobs, the notes and the app. Then break one on purpose                                                                      | Small | UP6, owner task R |
+| #   | Step                                                                                                                                                                                        | Size  | Needs             |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----------------- |
+| UP6 | **Start from a release.** `ops/start.sh` installs from the latest release                                                                                                                   | Small | W4a               |
+| UP7 | **First real update.** Install one release on a machine with no brain, make the next release, and tap Update. Check the restart, the jobs, the notes and the app. Then break one on purpose | Small | UP6, owner task R |
 
 Links: first run is [W](no-domain.md). The menu bar app rebuild joins `brain update` after W10.
