@@ -1,20 +1,27 @@
+import { HouseLineIcon, LockKeyIcon, UserCircleIcon } from "@phosphor-icons/react";
 import { Stepper, type StepperStep } from "@/components/stepper/stepper.tsx";
 import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
 import { ONLINE_WORDS, SIGN_IN_PROBLEMS } from "./go-online-data.ts";
-import { GoOnlineFacts } from "./go-online-facts.tsx";
 import { GoOnlineProblem } from "./go-online-problem.tsx";
 import { GoOnlineRoute } from "./go-online-route.tsx";
 import type { WizardShared } from "./go-online-run-step.tsx";
 import type { MockSignIn, SignInState } from "./go-online-sign-in.ts";
+import { OnboardingPoints, type Point } from "./onboarding-points.tsx";
 import styles from "./go-online-mock.module.css";
 
-const words = ONLINE_WORDS.signIn;
+const { facts, signIn: words } = ONLINE_WORDS;
 
-const NEXT: Record<SignInState, string> = {
-  idle: words.next,
-  waiting: words.next,
-  failed: words.reopen,
-  offline: ONLINE_WORDS.tryAgain,
+const FACTS: Point[] = [
+  { icon: UserCircleIcon, title: facts.free, sub: facts.freeHint },
+  { icon: LockKeyIcon, title: facts.lock, sub: facts.lockHint },
+  { icon: HouseLineIcon, title: facts.stay, sub: facts.stayHint },
+];
+
+const HEADINGS: Record<SignInState, { question: string; nextLabel: string }> = {
+  idle: { question: words.next, nextLabel: words.next },
+  waiting: { question: words.next, nextLabel: words.next },
+  failed: { question: words.failed, nextLabel: words.open },
+  offline: { question: words.offline, nextLabel: ONLINE_WORDS.tryAgain },
 };
 
 const STEPS: Record<Exclude<SignInState, "idle">, StepperStep[]> = {
@@ -52,19 +59,21 @@ export function GoOnlineSignInStep({
   return (
     <WizardStep
       {...shared}
-      question={idle && !shared.nested ? words.question : words.next}
-      hint={idle && !shared.nested ? words.hint : undefined}
-      nextLabel={NEXT[state]}
+      {...HEADINGS[state]}
       nextBrand="cloudflare"
       nextBusy={state === "waiting"}
       nextBusyLabel={words.busy}
       onNext={start}
-      skipLabel={stopped ? ONLINE_WORDS.finishLater : words.skip}
+      skipLabel={stopped ? ONLINE_WORDS.finishLater : ONLINE_WORDS.skip}
       onSkip={shared.onLeave}
     >
       <GoOnlineRoute />
       <div aria-live="polite" className={idle ? undefined : styles.steps}>
-        {idle ? <GoOnlineFacts /> : <Stepper label={words.next} steps={STEPS[state]} />}
+        {idle ? (
+          <OnboardingPoints label={facts.label} points={FACTS} />
+        ) : (
+          <Stepper label={words.next} steps={STEPS[state]} />
+        )}
       </div>
     </WizardStep>
   );

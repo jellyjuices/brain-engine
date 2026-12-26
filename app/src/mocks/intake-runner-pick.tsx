@@ -21,15 +21,13 @@ function FoundStep({ search, ways, onApps }: IntakeRunnerPickProps) {
     <OnboardingStep
       {...ways}
       question={WORDS.question}
-      hint={WORDS.found}
-      skipLabel={WORDS.skip}
       nextLabel={WORDS.confirm(model.name)}
       nextBusy={status === "checking"}
       nextBusyLabel={WORDS.checking(model.name)}
       onNext={check}
     >
-      <SectionHeader size="sm" title={WORDS.models} as="h3" />
-      <List label={WORDS.models}>
+      <SectionHeader size="sm" title={WORDS.private} as="h3" />
+      <List label={WORDS.private}>
         {MODELS.map((other) => (
           <ListRow
             key={other.name}
@@ -42,8 +40,8 @@ function FoundStep({ search, ways, onApps }: IntakeRunnerPickProps) {
           />
         ))}
       </List>
-      <SectionHeader size="sm" title={WORDS.apps} as="h3" />
-      <List label={WORDS.apps}>
+      <SectionHeader size="sm" title={WORDS.online} as="h3" />
+      <List label={WORDS.online}>
         <ListRow title={WORDS.useApp} sub={WORDS.useAppHint} chevron onClick={onApps} />
       </List>
     </OnboardingStep>
@@ -52,11 +50,11 @@ function FoundStep({ search, ways, onApps }: IntakeRunnerPickProps) {
 
 function NoneStep({ ways, onApps, onSetUp }: IntakeRunnerPickProps) {
   return (
-    <OnboardingStep {...ways} question={WORDS.none} hint={WORDS.noneHint} skipLabel={WORDS.skip}>
+    <OnboardingStep {...ways} question={WORDS.none} hint={WORDS.noneHint}>
       <List label={WORDS.ways}>
         <ListRow
           icon={ChatCircleDotsIcon}
-          title={WORDS.app}
+          title={WORDS.useApp}
           sub={WORDS.appHint}
           chevron
           onClick={onApps}
@@ -76,13 +74,7 @@ function NoneStep({ ways, onApps, onSetUp }: IntakeRunnerPickProps) {
 function StoppedStep({ search, ways, onApps }: IntakeRunnerPickProps) {
   const { model, pick, check } = search;
   return (
-    <OnboardingStep
-      {...ways}
-      question={WORDS.stopped(model.name)}
-      skipLabel={WORDS.skip}
-      nextLabel={WORDS.checkAgain}
-      onNext={check}
-    >
+    <OnboardingStep {...ways} question={WORDS.stopped} nextLabel={WORDS.checkAgain} onNext={check}>
       <GoOnlineProblem
         what={WORDS.stoppedWhat(model)}
         safe={WORDS.stoppedSafe}
@@ -100,7 +92,7 @@ export function IntakeRunnerPick(props: IntakeRunnerPickProps) {
   switch (props.search.status) {
     case "looking":
       return (
-        <OnboardingStep {...props.ways} question={WORDS.looking} skipLabel={WORDS.skip}>
+        <OnboardingStep {...props.ways} question={WORDS.looking}>
           <List>
             <ListRow title={WORDS.models} busy />
           </List>

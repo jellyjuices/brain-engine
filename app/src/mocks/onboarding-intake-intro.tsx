@@ -14,21 +14,9 @@ export interface OnboardingIntakeIntroProps {
 
 export function OnboardingIntakeIntro(props: OnboardingIntakeIntroProps) {
   const { isClaude, onChat, onTrack, onSkip } = props;
-  const shared = {
-    title: WORDS.intake,
-    later: WORDS.intakeLater,
-    skipLabel: WORDS.skip,
-    onSkip,
-  };
+  const shared = { title: WORDS.intake, later: WORDS.intakeLater, onSkip };
   if (isClaude)
-    return (
-      <OnboardingMoment
-        {...shared}
-        text={WORDS.intakeClaudeText}
-        nextLabel={WORDS.intakeNext}
-        onNext={onChat}
-      />
-    );
+    return <OnboardingMoment {...shared} text={WORDS.intakeClaudeText} onNext={onChat} />;
   return (
     <OnboardingMoment {...shared} text={WORDS.intakeText}>
       <List label={WORDS.intakeStart}>

@@ -10,7 +10,7 @@ import { TRACK_WORDS } from "./intake-track-words.ts";
 trackViewport();
 
 const meta = {
-  title: "Mocks/Intake track",
+  title: "Approved/Intake track",
   parameters: { layout: "fullscreen" },
   globals: { viewport: { value: "phone", isRotated: false } },
 } satisfies Meta;

@@ -24,5 +24,8 @@ The rules for every mock are in `.claude/playbook/mocks.md`: when a mock is need
 
 ## When the owner approves
 
-1. Hand over to the `build-ui` skill. It writes `docs/design/<topic>-spec.md` from the approved stories.
-2. The owner deletes `app/src/mocks/<topic>.stories.tsx` or tells you to. `rm` is blocked for agents in `.claude/settings.json`.
+Do the steps in "When the owner approves" of `.claude/playbook/mocks.md`. The brain-engine facts:
+
+- The story title changes from "Mocks/<Topic>" to "Approved/<Topic>". `storySort` in `app/.storybook/preview.tsx` holds the order of the groups.
+- The `build-ui` skill builds the steps.
+- `rm` is blocked for agents in `.claude/settings.json`. When the build lands, give the owner the list of mock files to delete.

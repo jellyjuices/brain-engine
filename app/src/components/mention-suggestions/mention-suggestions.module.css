@@ -1,5 +1,5 @@
 .mentionSuggestions {
-  max-height: 40dvh;
+  max-height: var(--drawer-max, 40dvh);
   margin: 0 calc(-1 * var(--space-lg));
   padding: var(--space-sm) var(--space-lg);
   overflow-y: auto;
