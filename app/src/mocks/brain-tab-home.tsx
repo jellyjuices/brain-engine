@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { ArchiveIcon, CalendarCheckIcon, CalendarDotsIcon } from "@phosphor-icons/react";
 import { AskButton } from "@/components/ask-button/ask-button.tsx";
 import { List } from "@/components/list/list.tsx";
@@ -115,21 +114,29 @@ function FolderSkeleton() {
   );
 }
 
+export function BrainHeader({ offline }: { offline?: boolean }) {
+  return (
+    <PageHeader
+      title={copy.nav.brain}
+      action={<AskButton offlineLabel={offline ? STATE_WORDS.offline : undefined} />}
+    />
+  );
+}
+
 export function BrainHome({
   sample,
-  notice,
+  offline,
   openView,
   onOpen,
 }: {
   sample: BrainSample | null;
-  notice?: ReactNode;
+  offline?: boolean;
   openView?: BrainView;
   onOpen: OpenView;
 }) {
   return (
     <>
-      <PageHeader title={copy.nav.brain} action={<AskButton />} />
-      {notice}
+      <BrainHeader offline={offline} />
       {sample ? (
         <FolderLists sample={sample} openView={openView} onOpen={onOpen} />
       ) : (

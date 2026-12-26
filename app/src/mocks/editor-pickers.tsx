@@ -4,28 +4,16 @@ import { noteItemsOf } from "@/components/picker-sheet/picker-sheet.tsx";
 import { SubjectPickerBody } from "@/components/picker-sheet/subject-picker-sheet.tsx";
 import { openSheet } from "@/components/sheet/open-sheet.tsx";
 import { SheetHead } from "@/components/sheet/sheet-head.tsx";
-import { TagPicker } from "@/components/tag-picker/tag-picker.tsx";
 import { copy } from "@/content/index.ts";
 import { todayIso } from "@/lib/notes/model.ts";
 import { GoalDayStep } from "@/screens/goal/goal-day-step.tsx";
 import type { EditorSample, EditorValues, FieldId } from "./editor-data.ts";
-import { SAMPLE_NOTES, SAMPLE_TAGS } from "./editor-fields.ts";
+import { SAMPLE_NOTES } from "./editor-fields.ts";
 
 interface PickerProps {
   values: EditorValues;
   onPick: (change: EditorValues) => void;
   onBack?: () => void;
-}
-
-function TagsStep({ values: { tags = [] }, onPick }: PickerProps) {
-  return (
-    <TagPicker
-      title={copy.line.tags}
-      tags={[...new Set([...SAMPLE_TAGS, ...tags])]}
-      picked={tags}
-      onSave={(picked) => onPick({ tags: picked })}
-    />
-  );
 }
 
 export function LinkStep({ own, onPick, onBack }: PickerProps & { own: string }) {
@@ -92,7 +80,6 @@ export function pickOnPage(
   if (id === "why") return pickWhy(values.why);
   return openSheet<EditorValues>(sample.title, (finish) => {
     const props = { values, onPick: finish };
-    if (id === "tags") return <TagsStep {...props} />;
     if (id === "link") return <LinkStep {...props} own={sample.title} />;
     return <PageWhenStep {...props} sample={sample} />;
   });

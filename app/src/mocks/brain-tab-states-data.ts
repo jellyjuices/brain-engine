@@ -5,10 +5,7 @@ export const STATE_WORDS = {
   addTodo: "Add a to-do",
   addSheet: { title: "Add a to-do", label: "To-do", button: "Add to-do" },
   added: "Added to To-dos. It sends when you are back online.",
-  offline: {
-    title: "You are offline, but your brain is still here",
-    body: "The notes below are from your last sync at 9:12 a.m. If you add a to-do, it sends when you are back online.",
-  },
+  offline: "Offline",
   offlineEmpty: {
     title: "You are offline, so your brain cannot load yet",
     body: "Your notes are safe on your home server. Connect this device to the internet to load them.",

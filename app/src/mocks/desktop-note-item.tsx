@@ -53,7 +53,6 @@ function NoteFacts({ note, notes }: PartProps) {
 }
 
 function NoteProperties({ note, notes }: PartProps) {
-  const { roomy } = useDesktopLayout();
   const sample = editorSampleOf(note, notes);
 
   async function pick(id: FieldId) {
@@ -64,7 +63,6 @@ function NoteProperties({ note, notes }: PartProps) {
   return (
     <EditorProperties
       fields={sample.fields.map((id) => fieldView(id, sample.values))}
-      layout={roomy ? "rows" : "tiles"}
       onOpen={(id) => void pick(id)}
     />
   );

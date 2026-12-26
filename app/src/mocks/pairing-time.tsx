@@ -6,7 +6,7 @@ import { CODE_SECONDS, LAST_SECONDS, PAIR_WORDS } from "./pairing-data.ts";
 import styles from "./pairing-code.module.css";
 
 export function PairingTime({ left }: { left: number }) {
-  const last = left > 0 && left <= LAST_SECONDS;
+  const last = left <= LAST_SECONDS;
   const words = PAIR_WORDS.timeLeft(left);
   return (
     <div className={styles.time}>

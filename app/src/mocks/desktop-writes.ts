@@ -6,7 +6,7 @@ import {
   NOTES_HEADING,
   parseTodoLine,
 } from "@shared/line/index.ts";
-import { lineWithoutTag, lineWithTag } from "@shared/tags/index.ts";
+import { bodyWithoutTag, bodyWithTag, lineWithoutTag, lineWithTag } from "@shared/tags/index.ts";
 import { datedTodo, parseWhen, splitPrefix } from "@shared/todos/index.ts";
 import { ARCHIVE, slugOf, todayIso, type StoredNote } from "@/lib/notes/model.ts";
 import { applyDecision, type Decision } from "@/lib/sync/local-edit.ts";
@@ -120,12 +120,14 @@ function tagIt(data: StoryData, { path, line, add, remove }: TagsBody): Written 
   function retag(words: string) {
     return add.reduce(lineWithTag, remove.reduce(lineWithoutTag, words));
   }
+  function retagText(body: string) {
+    return add.reduce(bodyWithTag, remove.reduce(bodyWithoutTag, body)).trim();
+  }
   return {
-    data: changeNote(data, path, (note) =>
-      line === undefined
-        ? { ...note, tags: [...note.tags.filter((tag) => !remove.includes(tag)), ...add] }
-        : { ...note, body: note.body.replace(line, retag(line)) },
-    ),
+    data: changeNote(data, path, (note) => ({
+      ...note,
+      body: line === undefined ? retagText(note.body) : note.body.replace(line, retag(line)),
+    })),
   };
 }
 

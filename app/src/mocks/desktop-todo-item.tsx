@@ -1,5 +1,4 @@
 import { DotsThreeIcon } from "@phosphor-icons/react";
-import { tagsInLine } from "@shared/tags/index.ts";
 import { Button } from "@/components/button/button.tsx";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
@@ -22,7 +21,6 @@ const PICKERS: Record<FieldId, Step> = {
   when: "day",
   link: "move",
   priority: "priority",
-  tags: "tags",
   why: "menu",
 };
 
@@ -47,9 +45,8 @@ export function DesktopTodoItem({ todo, picked, onBack }: DesktopTodoItemProps) 
   const values = {
     link: { title: todo.noteTitle, type: note?.type },
     priority: todo.priority,
-    tags: tagsInLine(todo.text).map((tag) => tag.word),
   };
-  const fields = (["when", "link", "priority", "tags"] as const).map((id) => fieldView(id, values));
+  const fields = (["when", "link", "priority"] as const).map((id) => fieldView(id, values));
   return (
     <>
       <PageHeader
@@ -74,7 +71,6 @@ export function DesktopTodoItem({ todo, picked, onBack }: DesktopTodoItemProps) 
         fields={fields.map((field) =>
           field.id === "when" ? { ...field, value: when?.label ?? copy.common.noDate } : field,
         )}
-        layout="tiles"
         onOpen={(id) => void openTodo(ref, PICKERS[id])}
       />
       {note && <SubjectCard card={buildCard(notes, withoutTodo(note, todo.text), now)} heading />}

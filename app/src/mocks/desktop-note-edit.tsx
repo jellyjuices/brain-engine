@@ -28,7 +28,6 @@ function NoteForm({ note, notes }: { note: StoredNote; notes: StoredNote[] }) {
   return (
     <PageForm
       sample={sample}
-      layout="tiles"
       draft={draft}
       onChange={change}
       onClose={() => back(noteHref(note.path))}

@@ -23,6 +23,7 @@ import { useDesktopLayout } from "./desktop-layout.ts";
 import { DesktopSplit } from "./desktop-split.tsx";
 
 const STOPPED = "stopped";
+const NO_GOALS: GoalLists = { goals: [], stopped: [] };
 
 function GoalRows({ lists, open }: { lists: GoalLists; open: string }) {
   const { split } = useDesktopLayout();
@@ -50,11 +51,6 @@ function GoalRows({ lists, open }: { lists: GoalLists; open: string }) {
   );
 }
 
-function useReadyGoals() {
-  const { goals: loaded } = useGoals();
-  return loaded.kind === "ready" ? loaded.data : { goals: [], stopped: [] };
-}
-
 function OpenGoal({ open, lists }: { open: string; lists: GoalLists }) {
   const { split } = useDesktopLayout();
   if (open === STOPPED) return <StoppedGoals />;
@@ -73,9 +69,12 @@ function OpenGoal({ open, lists }: { open: string; lists: GoalLists }) {
 export function DesktopGoals() {
   const { rest: open } = useRoute();
   const notes = useNotes();
-  const lists = useReadyGoals();
+  const { goals: loaded } = useGoals();
+  const lists = loaded.kind === "ready" ? loaded.data : NO_GOALS;
+  const isEmpty = open === "" && !lists.goals.length;
   const hasItem = open !== "" || nextSteps(lists.goals, notes).length > 0;
   const areas = [...lists.goals, ...lists.stopped].find((goal) => goal.path === open)?.areas;
+  const rows = <LoadedGoals>{(ready) => <GoalRows lists={ready} open={open} />}</LoadedGoals>;
   const list = (
     <>
       <PageHeader
@@ -86,15 +85,14 @@ export function DesktopGoals() {
           </Button>
         }
       />
-      <div className={goals.page}>
-        <LoadedGoals>{(loaded) => <GoalRows lists={loaded} open={open} />}</LoadedGoals>
-      </div>
+      {!isEmpty && <div className={goals.page}>{rows}</div>}
     </>
   );
   return (
     <DesktopSplit
       title={copy.goals.title}
       list={list}
+      empty={isEmpty && rows}
       item={hasItem ? <OpenGoal open={open} lists={lists} /> : undefined}
       itemKey={open}
       itemLabel={open ? copy.goals.kicker : copy.goals.nextForEach}
