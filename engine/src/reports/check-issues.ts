@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { configValue } from "../core/home.ts";
-import { helperConfig } from "../helper/config.ts";
+import { savedHelperConfig } from "../helper/config.ts";
 import { folderOf, titleOf, type Note } from "../core/notes.ts";
 import { type Issue, loadSchema, type Schema, validate } from "../core/schema.ts";
 import { missingAreaIssues } from "../core/schema-kinds.ts";
@@ -29,7 +29,7 @@ const mentionMessage = (m: Mention) => `${m.name} shows in ${m.notes.length} not
 function helperIssues(): Found[] {
   const url = configValue("BRAIN_HELPER_URL")?.trim();
   const model = configValue("BRAIN_HELPER_MODEL")?.trim();
-  if (!url || !model || helperConfig()) return [];
+  if (!url || !model || savedHelperConfig()) return [];
   return [["BRAIN_HELPER_URL", { level: "warn", message: "The home helper is off. Its address must be on this home server, like http://127.0.0.1:8080." }]];
 }
 

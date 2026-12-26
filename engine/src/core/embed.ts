@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { aiOn } from "./privacy.ts";
 import { openIndex } from "./search/schema.ts";
 import { hasVectors, pendingEntries, storeVectors } from "./search/vectors.ts";
 import { MODEL, QUERY_PREFIX } from "../../shared/search/embed-prefix.ts";
@@ -90,6 +91,7 @@ export async function embedPending(
   try {
     const pending = pendingEntries(db, embedder.model);
     for (let start = 0; start < pending.length; start += batch) {
+      if (!aiOn()) return start;
       const items = pending.slice(start, start + batch);
       const vectors = await embedder.embed(
         items.map((item) => item.embed),

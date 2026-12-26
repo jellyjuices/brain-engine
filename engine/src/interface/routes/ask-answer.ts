@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { answerFailure, answerQuestion, type AskedLine, MAX_QUESTION } from "../../helper/answer.ts";
 import { MAX_LINES } from "../../helper/ask-lines.ts";
 import { helperConfig } from "../../helper/config.ts";
-import { REASONS } from "../../helper/runner.ts";
+import { REASONS, whyOff } from "../../helper/runner.ts";
 import { HttpError } from "../server-auth.ts";
 import { type Ctx, existingNote, safeNotePath, text } from "../server-context.ts";
 
@@ -20,7 +20,7 @@ interface Slot extends AnswerState {
 const SLOTS = new Map<string, Slot>();
 
 export function needHelper(): void {
-  if (!helperConfig()) throw new HttpError(503, REASONS.off);
+  if (!helperConfig()) throw new HttpError(503, REASONS[whyOff()]);
 }
 
 function askedLine(c: Ctx, raw: unknown): AskedLine {

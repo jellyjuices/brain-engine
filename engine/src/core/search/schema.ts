@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-const INDEX_VERSION = 5;
+const INDEX_VERSION = 6;
 
 const TABLES = `
   CREATE TABLE IF NOT EXISTS notes (

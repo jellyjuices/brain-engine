@@ -11,7 +11,6 @@ import {
   type BrainView,
   type Win,
 } from "./brain-tab-data.ts";
-import { DESKTOP_WORDS } from "./desktop-words.ts";
 
 export interface FolderItem extends BrainItem {
   path: string;
@@ -37,7 +36,7 @@ export function viewOfNote(path: string): string {
 
 function decisionDay(decided: string, decideBy: string): string {
   if (decided) return `${BRAIN_WORDS.decided} ${longDate(decided)}`;
-  return decideBy ? DESKTOP_WORDS.decideBy(longDate(decideBy)) : copy.common.noDate;
+  return decideBy ? copy.todos.decideBy(longDate(decideBy)) : copy.common.noDate;
 }
 
 function decisionWords({ area, meta }: StoredNote): string {

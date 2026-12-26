@@ -1,7 +1,7 @@
 import { applyTriage, newNote } from "../capture/actions.ts";
 import { dump, type Meta, type Note, parse, typeOf } from "../core/notes.ts";
 import { loadAll, readNote, writeNote } from "../core/files.ts";
-import { undoLast } from "../core/log.ts";
+import { pastTexts, undoLast } from "../core/log.ts";
 import { loadSchema } from "../core/schema.ts";
 import { withGoalStatus } from "../core/goal-state.ts";
 import { statusChoices } from "../core/schema-kinds.ts";
@@ -117,12 +117,17 @@ export function editTodoRoute(c: Ctx) {
 
 export const undoRoute = (c: Ctx) => afterWrite(c.root, () => asUserError(() => undoLast(c.root, text(c.body.id, "id", false))));
 
-function editTags(root: string, raw: unknown): string[] | undefined {
+function putsBack(root: string, path: string, body: unknown, tags: string[]): boolean {
+  if (typeof body !== "string") return false;
+  return pastTexts(root, path).map((past) => parse(past)).some((past) => past.body.trim() === body.trim() && String(past.meta.tags) === String(tags));
+}
+
+function editTags(root: string, path: string, { tags: raw, body }: Ctx["body"]): string[] | undefined {
   if (raw === undefined) return undefined;
   if (!Array.isArray(raw) || !raw.every((x) => typeof x === "string")) throw new HttpError(400, `"tags" must be a list of text.`);
   const allowed = loadSchema(root).tags;
   const unknown = raw.find((t) => !allowed.has(t));
-  if (unknown !== undefined) throw new HttpError(400, `Unknown tag "${unknown}". Add it to .schema/tags.yaml first.`);
+  if (unknown !== undefined && !putsBack(root, path, body, raw)) throw new HttpError(400, `Unknown tag "${unknown}". Add it to .schema/tags.yaml first.`);
   return [...new Set(raw)];
 }
 
@@ -157,7 +162,7 @@ function withStatus(meta: Meta, status: string | undefined): Meta {
 export function editNote(c: Ctx, rawPath: string) {
   const path = safeNotePath(rawPath, true);
   const base = text(c.body.base, "base")!;
-  const tags = editTags(c.root, c.body.tags);
+  const tags = editTags(c.root, path, c.body);
   const current = existingNote(c.root, path);
   const body = text(c.body.body, "body", false) ?? current.body;
   const title = editTitle(c.body.title, current);

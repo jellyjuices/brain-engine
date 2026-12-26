@@ -18,9 +18,9 @@ import { LoadedGoals } from "@/screens/goals/loaded-goals.tsx";
 import { NextTodos } from "@/screens/goals/next-todos.tsx";
 import { StoppedGoals } from "@/screens/goals/stopped-goals.tsx";
 import { useGoalOrder } from "@/screens/goals/use-goal-order.ts";
+import { useDesktopLayout } from "@/shell/split/desktop-layout.ts";
+import { DesktopSplit } from "@/shell/split/desktop-split.tsx";
 import { DesktopGoalItem } from "./desktop-goal-item.tsx";
-import { useDesktopLayout } from "./desktop-layout.ts";
-import { DesktopSplit } from "./desktop-split.tsx";
 
 const STOPPED = "stopped";
 const NO_GOALS: GoalLists = { goals: [], stopped: [] };

@@ -1,4 +1,4 @@
-import { type HelperConfig, helperConfig, isModelName } from "./config.ts";
+import { type HelperConfig, isModelName, savedHelperConfig } from "./config.ts";
 
 export interface ModelServer {
   from: string;
@@ -22,7 +22,7 @@ type Asked = ModelServer & Pick<HelperConfig, "token">;
 const portOf = (url: string) => new URL(url).port;
 
 function serversToAsk(usual: ModelServer[]): Asked[] {
-  const set = helperConfig();
+  const set = savedHelperConfig();
   if (!set) return usual;
   const { url, token } = set;
   const known = usual.find((server) => portOf(server.url) === portOf(url));

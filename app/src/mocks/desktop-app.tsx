@@ -5,6 +5,7 @@ import { ViewTabs } from "@/components/view-tabs/view-tabs.tsx";
 import { copy } from "@/content/index.ts";
 import { useRoute } from "@/hooks/use-route.ts";
 import { goTab, HOME, type Route, type ScreenName } from "@/lib/platform/router.ts";
+import host from "@/shell/screen-host.module.css";
 import { ScreenHost } from "@/shell/screen-host.tsx";
 import { ShellFrame } from "@/shell/shell-frame/shell-frame.tsx";
 import { hasBottomBar } from "@/shell/tab-bar/tab-bar-screens.ts";
@@ -15,7 +16,6 @@ import { DesktopFind } from "./desktop-find.tsx";
 import { DesktopGoals } from "./desktop-goals.tsx";
 import { DesktopInbox } from "./desktop-inbox.tsx";
 import { showSample } from "./desktop-store.ts";
-import { DesktopTodos } from "./desktop-todos.tsx";
 import { DESKTOP_WORDS } from "./desktop-words.ts";
 import styles from "./desktop.module.css";
 import { SettingsPages } from "./settings-page-groups.tsx";
@@ -40,14 +40,48 @@ function OtherPage() {
   );
 }
 
+function SplitPage({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className={host.screenHost}>
+      <main className={host.screen} aria-label={title}>
+        {children}
+      </main>
+    </div>
+  );
+}
+
 const PAGES: Partial<Record<ScreenName, ReactNode>> = {
-  todos: <DesktopTodos />,
-  inbox: <DesktopInbox />,
-  goals: <DesktopGoals />,
-  goal: <DesktopGoals />,
-  brain: <DesktopBrain />,
-  note: <DesktopNote />,
-  find: <DesktopFind />,
+  todos: <ScreenHost />,
+  inbox: (
+    <SplitPage title={copy.nav.inbox}>
+      <DesktopInbox />
+    </SplitPage>
+  ),
+  goals: (
+    <SplitPage title={copy.nav.goals}>
+      <DesktopGoals />
+    </SplitPage>
+  ),
+  goal: (
+    <SplitPage title={copy.nav.goals}>
+      <DesktopGoals />
+    </SplitPage>
+  ),
+  brain: (
+    <SplitPage title={copy.nav.brain}>
+      <DesktopBrain />
+    </SplitPage>
+  ),
+  note: (
+    <SplitPage title={copy.nav.brain}>
+      <DesktopNote />
+    </SplitPage>
+  ),
+  find: (
+    <SplitPage title={copy.nav.search}>
+      <DesktopFind />
+    </SplitPage>
+  ),
   settings: <DesktopSettings />,
 };
 

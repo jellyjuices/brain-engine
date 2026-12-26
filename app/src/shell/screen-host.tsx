@@ -11,7 +11,9 @@ const PADDED = new Set(["find"]);
 const FLUSH = new Set(["journal", "build", "check", "resource", "ask", "intake"]);
 
 function screenKey(route: Route): string {
-  return `${route.name}/${route.rest}?${route.params}`;
+  const params = new URLSearchParams(route.params);
+  params.delete("open");
+  return `${route.name}/${route.rest}?${params}`;
 }
 
 function ScreenFrame({ route }: { route: Route }) {

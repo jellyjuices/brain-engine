@@ -1,24 +1,32 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs";
+import { basename, join } from "node:path";
 import { writeAtomic } from "../core/files.ts";
 import { configDir } from "../core/home.ts";
 
 export type SetupKind = "text" | "secret" | "copy" | "choice";
 
-export interface SetupField {
+const FIELD_WORDS = ["to", "caution"] as const;
+const PLUGIN_WORDS = ["reads", "changes", "needs", "now", "stops", "safe"] as const;
+const ICON_LIMIT = 10 * 1024;
+
+export interface SetupField extends Partial<Record<(typeof FIELD_WORDS)[number], string>> {
   key: string;
   label: string;
   kind: SetupKind;
   help: string;
 }
 
-export interface PluginManifest {
+export type PluginWords = Partial<Record<(typeof PLUGIN_WORDS)[number], string>>;
+
+export interface PluginManifest extends PluginWords {
   name: string;
   title: string;
   does: string;
   setup: SetupField[];
   state: string;
   version: number;
+  icon?: string;
+  svg?: string;
 }
 
 const VALID_KINDS = new Set(["text", "secret", "copy", "choice"]);
@@ -26,6 +34,17 @@ const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+function optionalText<K extends string>(obj: Record<string, unknown>, keys: readonly K[]) {
+  const found: Partial<Record<K, string>> = {};
+  for (const key of keys) {
+    const value = obj[key];
+    if (value === undefined) continue;
+    if (typeof value !== "string") throw new Error(`plugin.json "${key}" must be text.`);
+    found[key] = value;
+  }
+  return found;
 }
 
 function checkSetupField(field: unknown): void {
@@ -41,6 +60,7 @@ function checkSetupField(field: unknown): void {
   if (!VALID_KINDS.has(kind)) {
     throw new Error(`plugin.json "setup" kind must be text, secret, copy or choice.`);
   }
+  optionalText(field, FIELD_WORDS);
 }
 
 export function checkManifest(raw: unknown): PluginManifest {
@@ -74,7 +94,21 @@ export function checkManifest(raw: unknown): PluginManifest {
     setup: obj.setup as SetupField[],
     state: obj.state as string,
     version: obj.version as number,
+    ...optionalText(obj, ["icon", ...PLUGIN_WORDS]),
   };
+}
+
+function iconText(folder: string, file: string): string | undefined {
+  if (basename(file) !== file) return undefined;
+  try {
+    const path = join(folder, file);
+    const stat = lstatSync(path);
+    if (!stat.isFile() || stat.size > ICON_LIMIT) return undefined;
+    const text = readFileSync(path, "utf8");
+    return text.trimStart().startsWith("<") && text.includes("<svg") ? text : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function tryLoadOne(dir: string, seen: Map<string, PluginManifest>): void {
@@ -86,7 +120,9 @@ function tryLoadOne(dir: string, seen: Map<string, PluginManifest>): void {
     if (!existsSync(pj)) continue;
     try {
       const manifest = checkManifest(JSON.parse(readFileSync(pj, "utf8")));
-      if (manifest.name === entry.name && !seen.has(manifest.name)) seen.set(manifest.name, manifest);
+      if (manifest.name !== entry.name || seen.has(manifest.name)) continue;
+      const svg = manifest.icon ? iconText(join(dir, entry.name), manifest.icon) : undefined;
+      seen.set(manifest.name, { ...manifest, svg });
     } catch {
       continue;
     }

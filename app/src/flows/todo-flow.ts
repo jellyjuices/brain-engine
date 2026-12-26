@@ -6,17 +6,21 @@ import { todoSheet, type Step } from "@/components/todo-sheet/todo-sheet.tsx";
 import { requestAdd } from "@/components/add-panel/add-request.ts";
 import { toast } from "@/components/toast/toast-store.ts";
 import { moveLineTo, tagLineTo } from "./line-flow.ts";
+import { keepTodoOpen } from "./todo-address.ts";
 import { isOffline } from "@/lib/sync/queued-text.ts";
 import { copy } from "@/content/index.ts";
 
+async function undo(change: Change): Promise<void> {
+  if (!(await undoChange(change))) {
+    toast(copy.toast.undoTooLate, { tone: "error" });
+    return;
+  }
+  if (change.renamed) keepTodoOpen(change.renamed.now, change.renamed.was);
+  toast(copy.toast.undone);
+}
+
 function undoAction(change: Change) {
-  return {
-    label: copy.common.undo,
-    onClick: () =>
-      void undoChange(change).then((ok) =>
-        ok ? toast(copy.toast.undone) : toast(copy.toast.undoTooLate, { tone: "error" }),
-      ),
-  };
+  return { label: copy.common.undo, onClick: () => void undo(change) };
 }
 
 async function commit(
@@ -28,6 +32,7 @@ async function commit(
   await collapse?.();
   try {
     const change = await applyChange(todo, d, todayIso());
+    if (change.renamed) keepTodoOpen(change.renamed.was, change.renamed.now);
     const offline = isOffline();
     const words = label ?? change.label;
     toast(offline ? copy.toast.changeOffline(words) : words, {

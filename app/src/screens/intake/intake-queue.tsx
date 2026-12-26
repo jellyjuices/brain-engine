@@ -22,7 +22,7 @@ function emptyState(result: IntakeResult | null, onRetry: () => void): EmptyStat
   if (!result) return { kind: "loading", what: copy.intake.what };
   if (result.kind === "error") return { kind: "error", what: copy.intake.what, onRetry };
   if (result.kind === "offline")
-    return { kind: "offline", title: copy.common.noServer, body: copy.intake.offlineBody };
+    return { kind: "offline", title: copy.common.noServer, body: copy.intake.offlineBody, onRetry };
   return { title: copy.intake.noneTitle, body: copy.intake.noneBody };
 }
 

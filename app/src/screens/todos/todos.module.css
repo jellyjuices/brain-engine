@@ -42,6 +42,24 @@
   padding-inline: var(--screen-pad-x, 0%);
 }
 
+.viewport:has(.isAlone) {
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.slot:has(> .isAlone) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.isAlone {
+  display: grid;
+  grid-template-columns: minmax(0, 28rem);
+  place-content: center;
+  justify-items: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .track {
     transition: none;

@@ -40,7 +40,7 @@
   --live-quiet: var(--text-secondary);
   flex: 1;
   width: 100%;
-  min-height: 0;
+  min-height: calc(var(--size-control) * 2);
   padding: var(--space-sm) 0 var(--space-lg);
   overflow-y: auto;
   font-size: var(--live-size);
@@ -53,6 +53,7 @@
 
 .pageInput.lg {
   --live-size: var(--font-size-display-md);
+  min-height: 0;
   padding: var(--space-xs) 0 var(--space-sm);
   font-family: var(--font-display);
   line-height: var(--font-leading-snug);

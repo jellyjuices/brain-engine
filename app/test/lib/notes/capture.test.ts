@@ -50,15 +50,19 @@ describe("inboxDay", () => {
 });
 
 describe("tagsInUse", () => {
-  it("lists tags, most used first", () => {
-    function n(tags: string[]) {
-      return { tags } as StoredNote;
+  it("lists the tags of the frontmatter and the text, most used first, and no tag of a to-do", () => {
+    function n(tags: string[], body = "") {
+      return note("topics/shed.md", body, { tags });
     }
-    expect(tagsInUse([n(["idea"]), n(["idea", "meeting"]), n(["decision"])])).toEqual([
-      "idea",
-      "decision",
-      "meeting",
-    ]);
+    expect(
+      tagsInUse([
+        n(["idea"]),
+        n(["meeting"], "Plan the shed. #Idea\n- [ ] Buy cedar #wood"),
+        n(["decision"]),
+        n([], "#paint #meeting"),
+        n(["idea"], "#idea"),
+      ]),
+    ).toEqual(["idea", "meeting", "decision", "paint"]);
   });
 });
 

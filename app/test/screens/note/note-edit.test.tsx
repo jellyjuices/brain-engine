@@ -119,13 +119,21 @@ describe("note edit mentions and tags", () => {
     expect(await sentBody(view)).toBe("Read [Q1 *plan*](q1.md) soon now");
   });
 
-  it("a typed # lists tags and the pick joins the note's tags as a chip", async () => {
+  it("a typed # lists tags and the pick goes in the text at the cursor", async () => {
     const user = userEvent.setup({ delay: null });
     const { view, box } = await openNote();
-    typeInto(box, "Sample #mon");
+    typeInto(box, "Pay #mon on Friday", "Pay #mon".length);
     await user.click(await screen.findByRole("button", { name: /#money/ }));
-    expect(box).toHaveTextContent("Sample");
-    expect(screen.getByRole("button", { name: "Remove #money" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Remove #money" })).toBeNull();
+    expect(await sentBody(view)).toBe("Pay #money on Friday");
+  });
+
+  it("the tag list also holds a tag that is only in the text of a note", async () => {
+    await putNotes([note("areas/garden.md", "Plant in May. #seedlings", { title: "Garden" })]);
+    const { view, box } = await openNote();
+    typeInto(box, "Water the #seed");
+    const listed = await screen.findByRole("button", { name: /#seed/ });
+    expect(listed).toHaveTextContent("#seedlings");
     await sentBody(view);
   });
 

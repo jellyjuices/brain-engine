@@ -33,7 +33,13 @@ function hrefOf(words: string) {
 describe("results for a tag", () => {
   it("lists the notes with the tag and the lines with it, each linked to its note", () => {
     render(
-      <FindOutcome q="#garden" notes={notes} state="ready" remote={null} onRetry={() => {}} />,
+      <FindOutcome
+        q="#garden"
+        notes={notes}
+        state="ready"
+        remote={null}
+        onRetry={() => Promise.resolve("ok")}
+      />,
     );
     expect(screen.getByText(copy.notes.notes)).toBeInTheDocument();
     expect(screen.getByText(copy.notes.lines)).toBeInTheDocument();

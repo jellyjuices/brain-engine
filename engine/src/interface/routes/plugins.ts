@@ -1,3 +1,4 @@
+import type { PluginSetupView, PluginView } from "../api-types.ts";
 import { HttpError } from "../server-auth.ts";
 import type { Ctx } from "../server-context.ts";
 import { TextBody } from "../server-send.ts";
@@ -12,66 +13,54 @@ import { pluginOn, pluginState } from "../../plugins/plugin-state.ts";
 import { copyValue, savedPlugins } from "../../plugins/plugin-values.ts";
 import { calendarFeed } from "../../todos/calendar.ts";
 
-interface SetupEntry {
-  key: string;
-  label: string;
-  kind: string;
-  help: string;
-  value?: string;
-}
-
-interface PluginEntry {
-  name: string;
-  title: string;
-  does: string;
-  state: string;
-  fix?: string;
-  on: boolean;
-  setup: SetupEntry[];
-}
-
 function fieldValue(
   plugin: string,
   field: PluginManifest["setup"][number],
   saved: PluginSaved | undefined,
   caller: string | undefined,
-) {
-  if (field.kind === "secret") return undefined;
-  if (field.kind !== "copy") return saved?.setup?.[field.key];
-  return caller === "agent" ? undefined : copyValue(plugin, field.key, saved);
+): Pick<PluginSetupView, "value" | "unavailable"> {
+  if (field.kind === "secret") return {};
+  const isCopy = field.kind === "copy";
+  const value = isCopy ? copyValue(plugin, field.key, saved) : saved?.setup?.[field.key];
+  if (isCopy && !value) return { unavailable: true };
+  if (!value || (isCopy && caller === "agent")) return {};
+  return { value };
 }
 
 function buildEntry(
   manifest: PluginManifest,
   saved: PluginSaved | undefined,
   caller: string | undefined,
-): PluginEntry {
+): PluginView {
   const status = pluginState(manifest, saved);
-  const on = saved?.on ?? false;
-  const setup: SetupEntry[] = [];
-  for (const field of manifest.setup) {
-    const entry: SetupEntry = {
-      key: field.key,
-      label: field.label,
-      kind: field.kind,
-      help: field.help,
-    };
-    const value = fieldValue(manifest.name, field, saved, caller);
-    if (value) entry.value = value;
-    setup.push(entry);
-  }
+  const setup = manifest.setup.map((field) => ({
+    key: field.key,
+    label: field.label,
+    kind: field.kind,
+    help: field.help,
+    to: field.to,
+    caution: field.caution,
+    ...fieldValue(manifest.name, field, saved, caller),
+  }));
   return {
     name: manifest.name,
     title: manifest.title,
     does: manifest.does,
+    icon: manifest.svg,
+    reads: manifest.reads,
+    changes: manifest.changes,
+    needs: manifest.needs,
+    now: manifest.now,
+    stops: manifest.stops,
+    safe: manifest.safe,
     state: status.state,
     fix: status.fix,
-    on,
+    on: status.state !== "planned" && (saved?.on ?? false),
     setup,
   };
 }
 
-export function getPlugins(c: Ctx): { plugins: PluginEntry[] } {
+export function getPlugins(c: Ctx): { plugins: PluginView[] } {
   const manifests = loadPlugins();
   const saved = savedPlugins();
   const plugins = manifests.map((m) => buildEntry(m, saved[m.name], c.caller));
@@ -95,11 +84,13 @@ function setupValue(manifest: PluginManifest, key: string, value: unknown): stri
   return value;
 }
 
-export function putPlugin(c: Ctx): { plugins: PluginEntry[] } {
+export function putPlugin(c: Ctx): { plugins: PluginView[] } {
   const manifest = manifestFor(c.body.name);
   const { on, setup } = c.body;
   if (on !== undefined && typeof on !== "boolean")
     throw new HttpError(400, `"on" must be a boolean.`);
+  if (on && manifest.state === "planned")
+    throw new HttpError(400, `${manifest.title} is not ready yet.`);
   const saved = savedPlugins();
   const entry: PluginSaved = saved[manifest.name] ?? { on: false, setup: {} };
   if (typeof on === "boolean") entry.on = on;

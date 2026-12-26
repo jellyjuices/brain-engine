@@ -120,7 +120,7 @@
 }
 
 .isCurrent > .content::before {
-  background: var(--background-accent-soft);
+  background: var(--row-current, var(--background-accent-soft));
 }
 
 .body {
@@ -139,6 +139,7 @@
   composes: open from "../timeline-entry/timeline-entry.module.css";
   display: block;
   height: 0;
+  -webkit-touch-callout: none;
 }
 
 .isDragging .content,

@@ -1,6 +1,6 @@
 # Spec: the wide screen
 
-On a wide screen, a list and the thing that is open show side by side. The mock T1 is the spec for the look and the texts: "Approved/Wide screen" in Storybook, `app/src/mocks/desktop.stories.tsx`. The owner approved it with small fixes on 2026-12-26. Steps: P28d to P28i in [polish.md](../roadmap/polish.md). A small screen changes nothing.
+On a wide screen, a list and the thing that is open show side by side. The mock T1 is the spec for the look and the texts: "Approved/Wide screen" in Storybook, `app/src/mocks/desktop.stories.tsx`. The owner approved it with small fixes on 2026-12-26. Steps: P28e to P28i in [polish.md](../roadmap/polish.md). A small screen changes nothing.
 
 ## Rules for each page
 
@@ -15,20 +15,20 @@ On a wide screen, a list and the thing that is open show side by side. The mock 
   | Goals  | `/goals/<path>`, `/goals/stopped` |
   | Brain  | `/brain/<folder>`, `/note/<path>` |
 
-- **Back.** In two parts, a second pick replaces the history entry. So one back leaves the page.
+- **Back.** In two parts, the first pick adds a history entry, and each later pick replaces it. So one back shows the page with no pick, and the next back leaves the page.
 - **With no pick,** the first row is open, but the focus stays in the list.
 - **When the open row goes** (done, moved, deleted), the row that takes its place opens. The focus stays in the part where it was.
 - **With no rows,** the list fills the page and the second part does not show.
 - **`ScreenHost` builds a page again when its key changes, and the key holds each parameter.** Leave `open` out of `screenKey` in `shell/screen-host.tsx`. If not, a pick clears the list, its scroll place and its view.
-- **Cmd, Ctrl or Shift and a click** open a new tab or window, as a link does.
-- Loading, offline and error show in the list, with the parts of [track U](../roadmap/screens.md) step U2a. The second part does not show then.
-- Real parts take the place of the mock: `DesktopSplit` goes to `app/src/shell/split/`, with `useOpenItem`, `useKeptFocus` and `useDesktopLayout`. Each screen keeps its folder in `app/src/screens/` and gives a list and an item to it.
+- **Cmd, Ctrl or Shift and a click** open a new tab or window, as a link does. This works from 70rem, where a row is a link.
+- Loading, offline and error show in the list, with `NotesEmptyState`. The second part does not show then.
+- The shared part is `DesktopSplit` in `app/src/shell/split/`, with `useOpenItem`, `useKeptFocus` and `useDesktopLayout`. Each screen keeps its folder in `app/src/screens/` and gives a list and an item to it.
 
 ## To-dos (step P28d)
 
 - This step makes the shared split part and uses it on To-dos.
 - The open to-do shows the card of its home note. Done, date, priority, tags, move and delete go through `tickTodo` and `openTodo(ref, step)` in `flows/todo-flow.ts`, with Undo and the offline queue as today.
-- The date, "Linked to" and priority of the to-do use the properties part of E1 and E2. The first of P28d and U7d to land makes it a real part.
+- The date, "Linked to" and priority of the to-do use `PropertyList` (`components/property-list/`), the properties part of E1 and E2. U7d uses it too.
 - One more tap opens the note of the to-do. An open decision shows its note, because it has no line to change. An event does the same when P29 is built.
 - The ref is `path::text`, so an edit of the text changes it. Put the new ref in the address after the edit.
 - Done when: tests cover a pick, back after two picks, done on the open to-do, an edit of its text, no rows, and a small screen, where a tap still opens the note. A keyboard test goes through the list and ticks two to-dos with no lost focus.

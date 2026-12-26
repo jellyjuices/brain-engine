@@ -38,8 +38,6 @@ export const EDITOR_WORDS = {
   scenario: "Kind",
   page: "E1 · Page editor for people, journals and goals",
   sheet: "E2 · Edit sheet for to-dos and notes",
-  properties: "Properties",
-  linkedTo: "Linked to",
   transcript: "Transcript",
   opensFrom: "Tap the row to open the editor.",
   edit: (title: string) => `Edit ${title}`,

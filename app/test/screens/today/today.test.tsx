@@ -24,11 +24,11 @@ afterEach(() => {
 });
 
 describe("Today states", () => {
-  it("offline with no notes on the device says so and when it last synced", async () => {
+  it("offline with no notes on the device says the notes cannot load yet", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     render(<TodayScreen />);
-    expect(await screen.findByText(copy.states.offlineTitle)).toBeInTheDocument();
-    expect(screen.getByText(/Showing the copy on this device\. Last synced/)).toBeInTheDocument();
+    expect(await screen.findByText(copy.states.notesOfflineTitle)).toBeInTheDocument();
+    expect(screen.getByText(copy.states.notesOfflineBody)).toBeInTheDocument();
   });
 
   it("a server error with no notes on the device offers Try again", async () => {

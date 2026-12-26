@@ -1,5 +1,4 @@
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
-import { ErrorIllustration } from "@/components/illustration/error-illustration.tsx";
 import visually from "@/components/visually-hidden/visually-hidden.module.css";
 import { copy } from "@/content/index.ts";
 import { PairQr } from "./pair-qr.tsx";
@@ -20,14 +19,7 @@ export function LiveCode({ onRetry }: { onRetry: () => void }) {
   const state = usePairCode();
 
   if (state.kind === "failed") {
-    return (
-      <EmptyState
-        kind="error"
-        what={copy.devices.theCode}
-        illustration={<ErrorIllustration />}
-        onRetry={onRetry}
-      />
-    );
+    return <EmptyState kind="error" what={copy.devices.theCode} onRetry={onRetry} />;
   }
 
   return (

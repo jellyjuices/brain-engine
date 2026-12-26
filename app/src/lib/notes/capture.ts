@@ -1,4 +1,5 @@
 import { isCapture } from "@shared/inbox/index.ts";
+import { noteTags } from "@shared/tags/index.ts";
 import { addedDay } from "./inbox-days.ts";
 import { isLive, type StoredNote } from "./model.ts";
 import { splitWhen } from "./when.ts";
@@ -15,10 +16,23 @@ export function setWhenWord(text: string, word: string): string {
   return word ? `${word}: ${body}` : body;
 }
 
+const counted = new WeakMap<StoredNote[], string[]>();
+
+function countTags(notes: StoredNote[]): string[] {
+  const uses = new Map<string, { word: string; count: number }>();
+  for (const tag of notes.flatMap((note) => noteTags(note.body, note.tags))) {
+    const use = uses.get(tag.slug) ?? { word: tag.word, count: 0 };
+    uses.set(tag.slug, { ...use, count: use.count + 1 });
+  }
+  return [...uses.values()]
+    .sort((a, b) => b.count - a.count || a.word.localeCompare(b.word))
+    .map((use) => use.word);
+}
+
 export function tagsInUse(notes: StoredNote[]): string[] {
-  const n = new Map<string, number>();
-  for (const note of notes) for (const t of note.tags) n.set(t, (n.get(t) ?? 0) + 1);
-  return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t);
+  const tags = counted.get(notes) ?? countTags(notes);
+  counted.set(notes, tags);
+  return tags;
 }
 
 export function clip(text: string, max = 40): string {

@@ -47,6 +47,15 @@
   outline: none;
 }
 
+[data-keyboard] .sheet {
+  padding-bottom: var(--space-lg);
+}
+
+.sheet:has([role="toolbar"]):not(:has([hidden] [role="toolbar"])) {
+  padding-bottom: 0;
+  overflow: clip;
+}
+
 .sheet[data-state="open"] {
   animation: up var(--motion-slow) var(--motion-easing);
 }

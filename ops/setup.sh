@@ -245,7 +245,7 @@ ask_hex() {
     printf '  BRAIN_URL=%s bash %s\n' "$url" "$ENGINE/ops/scripts/hex-to-brain.sh"
     send_hex_test "$url"
   else
-    say "Hex is off in Settings. Turn it on there."
+    say "Hex is off in Settings. Connect it there."
   fi
 }
 

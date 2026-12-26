@@ -15,13 +15,11 @@
 
 **Limits:** owner words only. Plugin state lives in one place that the engine owns. No secret shows in the app except where the owner copies it on purpose. A plugin never writes to the brain except through `brain serve` routes. Easy setup holds: a new owner gets each plugin as an optional step.
 
-**Now:** the intent and the words call the calendar and Hex plugins. The calendar feed is `GET /api/cal.ics`, served outside through the Worker at `/cal/<token>` (`CAL_TOKEN`). Hex sends through `ops/scripts/hex-to-brain.sh`, set up only in `ops/setup.sh`. `ops/setup.sh` asks "Turn on the calendar?" and makes the token. The loader, the state check, `brain doctor` and `GET` and `PUT /api/plugins` are built. Settings shows statuses only. The plugin interface is written up in [plugins-spec.md](../design/plugins-spec.md) (Y2, done 2026-12-10).
+**Now:** the intent and the words call the calendar and Hex plugins. The calendar feed is `GET /api/cal.ics`, served outside through the Worker at `/cal/<token>` (`CAL_TOKEN`). Hex sends through `ops/scripts/hex-to-brain.sh`, set up only in `ops/setup.sh`. `ops/setup.sh` asks "Turn on the calendar?" and makes the token. The loader, the state check, `brain doctor` and `GET` and `PUT /api/plugins` are built. Each manifest holds its icon and its texts, and Hex sends nothing while it is off on the home server. Settings shows statuses only. The plugin interface is written up in [plugins-spec.md](../design/plugins-spec.md) (Y2, done 2026-12-10).
 
-| #   | Step                                                                                                  | Size   | Needs    |
-| --- | ----------------------------------------------------------------------------------------------------- | ------ | -------- |
-| Y5a | **Words and icons in the manifest.** The engine has no text for the plugin pages today. Engine only   | Medium | none     |
-| Y5b | **Keys and a changed line.** Save a key from the app, and know when a copied line is old. Engine only | Small  | none     |
-| Y5c | **Hex stops when it is off.** Today it still sends after a disconnect                                 | Small  | none     |
-| Y5d | **Plugins pages in Settings.** The cards, the page of each plugin and its setup, as in A1             | Medium | Y5a, Y5b |
+| #   | Step                                                                                                  | Size   | Needs |
+| --- | ----------------------------------------------------------------------------------------------------- | ------ | ----- |
+| Y5b | **Keys and a changed line.** Save a key from the app, and know when a copied line is old. Engine only | Small  | none  |
+| Y5d | **Plugins pages in Settings.** The cards, the page of each plugin and its setup, as in A1             | Medium | Y5b   |
 
 **The mock A1:** the owner approved it with small fixes on 2026-12-26. "Approved/Plugins" in Storybook, `app/src/mocks/plugins.stories.tsx`. Spec: [plugins-spec.md](../design/plugins-spec.md), "The plugin pages". A setup field of kind `choice` has no list of options. No plugin uses it yet.
