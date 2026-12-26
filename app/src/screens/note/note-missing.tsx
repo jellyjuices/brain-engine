@@ -12,7 +12,9 @@ import { copy } from "@/content/index.ts";
 type Outcome = "loading" | "missing" | "offline" | "error";
 type Data = Record<string, unknown>;
 
-const keep = (data: Data) => void putNotes([toStored(data)]);
+function keep(data: Data) {
+  void putNotes([toStored(data)]);
+}
 
 export function NoteMissing({
   path,
