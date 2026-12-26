@@ -42,6 +42,7 @@ function stateOf(flow: PairingFlowState, deleted: boolean): PairingStateProps {
       return {
         drawing: { pose: "apart", mood: "sad", laptop },
         failed: true,
+        offline: link.state === "offline",
         ...LINK_PROBLEMS[link.state as CodeProblem],
         action:
           link.state === "tooMany" ? (

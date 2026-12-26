@@ -1,16 +1,7 @@
-.ground {
-  position: relative;
-  width: 15rem;
-  max-width: 100%;
-  aspect-ratio: 3 / 2;
-  margin-bottom: var(--space-md);
-  border-radius: 46% 54% 52% 48% / 58% 50% 50% 42%;
-  background: var(--drawing-ground);
-}
-
 .drawing {
-  position: absolute;
-  inset: 12% 10%;
+  width: 16rem;
+  max-width: 100%;
+  margin-bottom: var(--space-md);
 }
 
 .clock {
