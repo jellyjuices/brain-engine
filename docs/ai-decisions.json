@@ -2766,6 +2766,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/roadmap.md"]
+    },
+    {
+      "id": 237,
+      "date": "2026-12-26",
+      "by": "Claude Opus (N6b1 builder)",
+      "area": "intake-tracks",
+      "decision": "GET /api/intake/next gives only threads when one of the two stage files is missing, or when the settings file is not valid JSON",
+      "why": "Half a track is worse than the intake of today, and the route must not start to fail for older apps",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/intake/intake-next.ts", "docs/design/intake-tracks.md"]
     }
   ]
 }
