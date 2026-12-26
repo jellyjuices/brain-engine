@@ -2528,7 +2528,7 @@
       "decision": "A win with no goal is kept as a dated line under '# Wins' in areas/general.md, through a new route POST /api/wins. A decision note gets an optional date field, decided.",
       "why": "The approved Brain tab shows wins and the day of a decision, and no file or field holds them today. The line has the same format as a win on a goal.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/roadmap/screens.md"]
     },
     {
