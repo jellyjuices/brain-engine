@@ -20,9 +20,9 @@ The note page editor is the body of a person or subject page, edited in place (`
 
 ## Left to build
 
-The mocks E1 and E2 are the spec for the look and the texts: "Approved/Editor pages" in Storybook, `app/src/mocks/editor.stories.tsx`. They are final, feedback applied 2026-12-26. The steps are in [track U](../roadmap/screens.md). The variants that they replace are in [editor-audit.md](editor-audit.md).
+The mocks E1 and E2 are the spec for the look and the texts: "Approved/Editor pages" in Storybook, `app/src/mocks/editor.stories.tsx`. The owner approved them with small fixes on 2026-12-26. The steps are in [track U](../roadmap/screens.md). The variants that they replace are in [editor-audit.md](editor-audit.md).
 
-People, other subjects, journals and goals edit on the page (E1). It saves while the owner types, by the rules above. To-dos and notes edit in the sheet (E2). It has a Save button, and a close with changes asks first (`leaveUnsaved`). The Add panel, the Resource page and the subject builder stay as they are.
+People, other subjects, journals and goals edit on the page (E1). It saves while the owner types, by the rules above. To-dos and notes edit in the sheet (E2). It saves with the checkmark, and also when the owner leaves it. Only the X asks (`leaveUnsaved`), and only after a change. The Add panel, the Resource page and the subject builder stay as they are.
 
 ### "Linked to"
 
@@ -45,7 +45,8 @@ With no link, the property says "No links" (`copy.goals.noLinks`).
 
 - Move `use-caret-above-bar.ts` from the mocks to `components/live-input/`. The note editor uses it.
 - Fix these parts, which cut off the text or the bar today: `.pageInput` in `add-input.module.css` shrinks under a tall card. `sheet.module.css` keeps the safe-area space at the bottom while the keyboard is open. `40dvh` in `mention-suggestions.module.css` does not shrink on iOS: use `--vvh`.
-- Done when: a CSS test finds the three fixes. The owner opens a long note on a phone with its real keyboard, types on the last line, opens the @ list, and sees the bar and the line each time. No one has tried the mock with a real keyboard.
+- In a sheet, the tool bar is the last part and has no space under it. The mock does this with `.bar` in `editor-mock.module.css`.
+- Done when: a CSS test finds the fixes. The owner opens a long note on a phone with its real keyboard, types on the last line, opens the @ list, and sees the bar and the line each time. No one has tried the mock with a real keyboard.
 
 ### Date and "Linked to" on a note (step U7c, engine only)
 
@@ -73,17 +74,23 @@ With no link, the property says "No links" (`copy.goals.noLinks`).
 ### Edit sheet for a to-do and a note (step U7f)
 
 - Edit in the to-do menu and Edit on a note of type Note open it. It replaces `todo-edit-step.tsx`. The to-do menu and its other steps stay, because each is one tap.
+- Three parts are real today: `onAway` on `Sheet` and `openSheet()`, and `save` on `AddToolbar`. The rest of the sheet is in `app/src/mocks/editor-edit-sheet.tsx` and `editor-sheet-form.tsx`.
+- **What saves.** The checkmark, a tap outside, a swipe down, Escape and the back button all do the same save. Tie `onAway` to it. Escape closes an open @ list first. With no change, the sheet closes and writes nothing.
+- **What asks.** Only the X, and only after a change. "Keep editing" opens the sheet again with the text that the owner typed.
+- **An empty title** keeps the sheet open and shows "Add a name to save.". Put this text in `app/src/content/`.
+- **A tab change.** `goTab()` calls `closeAllLayers()`, which removes the history entry of the sheet and cannot close a sheet with an empty title. The rule: `goTab()` saves and closes each sheet first. If a sheet stays open, the tab does not change, the sheet keeps its history entry, and the message shows.
+- The save goes through `saveFlow`, which gives the toast, Undo and the offline queue. The mock has its own toast.
 - A name in the text shows as `@Name` and stays a link in the file (`namesAsLinks`, `linksAsNames`).
 - The text box under the name of a to-do waits for step U7i. Until then a to-do has only its name line, and the sheet does not show the box.
 - A note saves through `PUT /api/notes/`, with the tags in the text as in U7a. If the note changed since the sheet opened, the conflict page of today opens.
-- Offline, Save goes to the queue and the toast says so, as for each change today.
-- Done when: tests cover one Save with a new name, date, link and priority, a close with changes, an empty name (Save is off), a to-do with a name and a tag in its text, and an offline Save.
+- Offline, the save goes to the queue and the toast says so, as for each change today.
+- Done when: tests cover one save with a new name, date, link and priority, each of the five ways to save, a close with no change (no write), the X with and without a change, "Keep editing" with the typed text, an empty title for each way out and for a tab change, a to-do with a name and a tag in its text, Undo, and an offline save.
 
 ### Goals on the edit page (step U7g)
 
 - The page saves through `POST /api/goal-fields`: title, `description` (the text), why, when and areas, with `base`. The refusal check of `lib/sync/goal-writes.ts` stays.
 - A target opens `targetSheet()`, which saves by itself as today. A to-do opens the sheet of U7f. The lists show open lines only. The goal page keeps its circles, counts and pages.
-- It replaces `goal-field-sheet.tsx`, and the pencil on a goal opens it in place of the raw note body. The menu rows that pause, finish or archive a goal stay.
+- It replaces `goal-field-sheet.tsx`. Edit on the goal page opens it in place of the raw note body. The rows on the edit page have no pencil: a tap on the row opens it. The menu rows that pause, finish or archive a goal stay.
 - Done when: tests cover an edit of each field, a tap on a target and on a to-do, and a goal that changed on the home server while the page was open. Keep the E1 and E2 mock: T1 imports it, and P28i deletes both.
 
 ### New journal entry (step U7h)
