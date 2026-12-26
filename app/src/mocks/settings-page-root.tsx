@@ -2,14 +2,14 @@ import {
   ArrowCircleUpIcon,
   ArrowsClockwiseIcon,
   CloudSlashIcon,
-  DeviceMobileIcon,
   DevicesIcon,
   HardDrivesIcon,
   LinkIcon,
   PaletteIcon,
-  PlugsConnectedIcon,
+  PuzzlePieceIcon,
+  ShieldCheckIcon,
+  SlidersHorizontalIcon,
   SparkleIcon,
-  TreeStructureIcon,
   WarningIcon,
   type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
@@ -25,12 +25,12 @@ import {
   PLUGIN_ROOT,
   SERVER_WORDS,
   SETTINGS_WORDS,
-  SORT_WORDS,
   storageTotal,
 } from "./settings-page-data.ts";
 import { BrainIdentity } from "./settings-page-identity.tsx";
 import { LOOK_WORDS, lookName } from "./settings-page-look-data.ts";
 import { OpenRow, type NestedPage } from "./settings-page-nest.tsx";
+import { PRIVACY_WORDS } from "./settings-page-privacy-words.ts";
 import type { SettingsSample } from "./settings-page-state.ts";
 
 interface Need {
@@ -109,12 +109,12 @@ export interface SettingsRootProps {
   sample: SettingsSample;
   devices?: NestedPage;
   plugins?: NestedPage;
+  privacy?: NestedPage;
 }
 
-export function SettingsRoot({ sample, devices, plugins }: SettingsRootProps) {
-  const { away, steps, look } = sample;
+export function SettingsRoot({ sample, devices, plugins, privacy }: SettingsRootProps) {
+  const { away, look } = sample;
   const needs = needsOf(sample, plugins?.fault);
-  const stepsOn = steps.filter(({ state }) => state === "on").length;
   return (
     <>
       <BrainIdentity
@@ -143,24 +143,24 @@ export function SettingsRoot({ sample, devices, plugins }: SettingsRootProps) {
           sub={devices?.summary}
         />
         <OpenRow
-          page="thisDevice"
-          icon={DeviceMobileIcon}
-          title={copy.settings.thisDevice}
+          page="appSettings"
+          icon={SlidersHorizontalIcon}
+          title={DEVICE_WORDS.appSettings}
           sub={lockText(lockAfter())}
         />
       </List>
       <List>
         <OpenRow
           page="plugins"
-          icon={PlugsConnectedIcon}
+          icon={PuzzlePieceIcon}
           title={PLUGIN_ROOT.title}
           sub={plugins?.summary}
         />
         <OpenRow
-          page="sorting"
-          icon={TreeStructureIcon}
-          title={SORT_WORDS.title}
-          sub={SORT_WORDS.on(stepsOn, steps.length)}
+          page="privacy"
+          icon={ShieldCheckIcon}
+          title={PRIVACY_WORDS.title}
+          sub={privacy?.summary}
         />
         <OpenRow page="look" icon={PaletteIcon} title={LOOK_WORDS.title} sub={lookName(look)} />
       </List>

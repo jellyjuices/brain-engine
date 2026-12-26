@@ -262,7 +262,7 @@ A reframe in the mindset lens comes back as: "On <date> you wrote '<reframe>'. H
 
 - **The growth exercises read the past first.** "Recent change" and "Recent growth" (story stage, and W7 in the work track) start from the owner's own then-and-now pairs. They ask only about what the pairs do not cover.
 - **A note in Me shows an answer and its later answers together,** so the owner reads the old and the new side by side.
-- **The Timeline in Me** lists each changed answer with the old one, newest first, from all the notes in Me. It is a view. The brain writes no report about the owner.
+- **The Timeline in Me** lists all the answers from all the notes in Me, newest first. An older answer sits under its newer one. The one way in is "View timeline" at the top of Me. It is a view. The brain writes no report about the owner.
 
 **The mock is the spec for the look and the texts:** K1, `app/src/mocks/growth.stories.tsx`. The owner said yes with the name Timeline on 2026-12-26, and wants it to match the other Timelines. The rest of this section holds what the mock cannot show.
 
@@ -294,12 +294,13 @@ Done when, with tests in `engine/test/look-back.test.ts`: a changed line, a held
 
 **The Timeline page (step N8b).** It is `/timeline/me`. Add it to `app/src/screens/timeline/` as its own part. Use the parts and the states of the Timeline of a subject (`timeline.tsx`, `lib/notes/timeline.ts`).
 
-- The row in Me is `TimelineLink` in `screens/brain/folder-view.tsx`, for the folder `me` only.
-- A pair is a later answer with `held: false` and the line in its `revisits`. The date of the new answer sets the order and the month.
+- The row in Me is `TimelineLink` at the top of `screens/brain/folder-view.tsx`, for the folder `me` only. With no note in Me, the row does not show. A note of the type `Lens` shows no `TimelineLink`, so there is one way in.
+- Each `Answer` of the route is one entry, also with an empty `later`. The entry shows the newest line, and under it the older lines, from the newest to the oldest. A held answer shows as a changed one does. No line shows two times.
+- The date of the newest line sets the order and the month.
 - A tap opens the note in Me. There is no Edit and no Delete, because an old answer never changes.
 - Offline, the page shows the failed state of the Timeline of a subject (`copy.ask.timelineFailed`).
 
-Done when, with tests in `app/test/screens/timeline/`: the pairs show newest first, a held answer does not show, a tap opens the note, and the empty and failed states show.
+Done when, with tests in `app/test/screens/timeline/`: the entries show newest first, an answer with no later answer shows, an older answer shows under its newer one, a tap opens the note, and the empty and failed states show.
 
 **The note in Me (step N8c).** `screens/note/note-read.tsx` shows the answers of the route in place of the `# Intake log` section, for a note of the type `Lens`. All other sections stay as they are today.
 

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { LENSES, UNCHANGED_LENSES } from "./growth-data.ts";
+import { FIRST_LENSES, LENSES } from "./growth-data.ts";
 import { GrowthPages } from "./growth-pages.tsx";
 import { GROWTH_WORDS } from "./growth-words.ts";
 import { MockFrame } from "./intake-track-frame.tsx";
@@ -12,20 +12,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const K1ThenAndNow: Story = {
+const PAGES = {
+  older: <GrowthPages lenses={LENSES} hasGlance />,
+  first: <GrowthPages lenses={FIRST_LENSES} />,
+  none: <GrowthPages lenses={[]} />,
+};
+
+export const K1Timeline: Story = {
   render: () => (
     <MockFrame
       title={GROWTH_WORDS.title}
       scenarioLabel={GROWTH_WORDS.scenario}
       scenarios={GROWTH_WORDS.scenarios}
     >
-      {(scenario) =>
-        scenario === "none" ? (
-          <GrowthPages lenses={UNCHANGED_LENSES} hasGlance={false} />
-        ) : (
-          <GrowthPages lenses={LENSES} />
-        )
-      }
+      {(scenario) => PAGES[scenario as keyof typeof PAGES]}
     </MockFrame>
   ),
 };

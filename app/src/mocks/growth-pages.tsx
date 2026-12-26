@@ -1,20 +1,21 @@
 import { useState } from "react";
-import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { NoteIntro } from "@/components/facts/note-intro.tsx";
 import { List } from "@/components/list/list.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
+import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { Toasts } from "@/components/toast/toasts.tsx";
 import { copy } from "@/content/index.ts";
-import { changedPairs, noteOf, type GrowthLens } from "./growth-data.ts";
+import { longDate } from "@/lib/notes/model.ts";
+import { answerMonths, dateWithYear, noteOf, type GrowthLens } from "./growth-data.ts";
 import { GrowthPair } from "./growth-pair.tsx";
 import { BrainPlace, GlancePlace, MePlace } from "./growth-places.tsx";
 import { GROWTH_WORDS } from "./growth-words.ts";
 
-type Page = { name: "brain" | "me" | "glance" | "view" } | { name: "lens"; slug: string };
+type Page = { name: "brain" | "me" | "glance" | "timeline" } | { name: "lens"; slug: string };
 
 export function GrowthPages({
   lenses,
-  hasGlance = true,
+  hasGlance = false,
 }: {
   lenses: GrowthLens[];
   hasGlance?: boolean;
@@ -67,21 +68,21 @@ function GrowthPage({
           lenses={lenses}
           hasGlance={hasGlance}
           onBack={onBack}
-          onView={() => onOpen({ name: "view" })}
+          onTimeline={() => onOpen({ name: "timeline" })}
           onGlance={() => onOpen({ name: "glance" })}
           onLens={openLens}
         />
       );
     case "glance":
       return <GlancePlace onBack={onBack} />;
-    case "view":
-      return <ThenAndNow lenses={lenses} onBack={onBack} onLens={openLens} />;
+    case "timeline":
+      return <MeTimeline lenses={lenses} onBack={onBack} onLens={openLens} />;
     case "lens":
       return <LensPage lens={lenses.find((l) => l.slug === page.slug)} onBack={onBack} />;
   }
 }
 
-function ThenAndNow({
+function MeTimeline({
   lenses,
   onBack,
   onLens,
@@ -90,31 +91,29 @@ function ThenAndNow({
   onBack: () => void;
   onLens: (slug: string) => void;
 }) {
-  const pairs = changedPairs(lenses);
   return (
     <>
       <PageHeader
         kicker={copy.notes.folders.me}
-        title={GROWTH_WORDS.view}
-        sub={GROWTH_WORDS.viewSub}
+        title={copy.ask.timeline}
+        sub={GROWTH_WORDS.about}
         onBack={onBack}
-        wrap
       />
-      {pairs.length === 0 ? (
-        <EmptyState title={GROWTH_WORDS.noPairs} body={GROWTH_WORDS.noPairsBody} />
-      ) : (
-        <List>
-          {pairs.map(({ lens, line, later }) => (
-            <GrowthPair
-              key={`${lens.slug}-${later.date}`}
-              line={line}
-              later={[later]}
-              about={lens.title}
-              onOpen={() => onLens(lens.slug)}
-            />
-          ))}
-        </List>
-      )}
+      {answerMonths(lenses).map(({ month, label, groups }) => (
+        <section key={month}>
+          <SectionHeader title={label} count={groups.length} />
+          <List>
+            {groups.map(({ lens, group }) => (
+              <GrowthPair
+                key={`${lens.slug}-${group.newest.date}`}
+                group={group}
+                sub={`${longDate(group.newest.date)} · ${lens.title}`}
+                onOpen={() => onLens(lens.slug)}
+              />
+            ))}
+          </List>
+        </section>
+      ))}
     </>
   );
 }
@@ -126,8 +125,8 @@ function LensPage({ lens, onBack }: { lens?: GrowthLens; onBack: () => void }) {
       <PageHeader onBack={onBack} />
       <NoteIntro note={noteOf(lens)} notes={[]} />
       <List>
-        {lens.lines.map((line) => (
-          <GrowthPair key={line.date} line={line} later={line.later} />
+        {lens.groups.map((group) => (
+          <GrowthPair key={group.newest.date} group={group} sub={dateWithYear(group.newest.date)} />
         ))}
       </List>
     </>
