@@ -33,7 +33,7 @@ Updated 2026-12-26. The map of what is left to build. Each track has one file in
 
 | #   | Task or choice                                                                                                                                                                                        | Unblocks                |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| A   | Say yes or give feedback on the last two mocks: the new flow on a new device (D1) and Onboarding (S1, with G1 and H1). In D1, a deleted device sends its unsent adds after a new link (agent pick)    | W8a, W11, W12, then W5c |
+| A   | Say yes or give feedback on the last two mocks: the new flow on a new device (D1) and Onboarding (S1, with G1 and H1). D1 has the owner's feedback of 2026-12-26 on the scan, the states and the copy | W8a, W11, W12, then W5c |
 | E   | Pick where the text under a to-do is kept: lines right under the to-do in the same note (agent pick), or a note of its own that the to-do links to                                                    | U7i                     |
 | B   | Restart the brain server, then ask a question in Find. jelly has a `brain-helper` device since 2026-12-10. If no answer comes, make a new token and run `ops/setup.sh --helper`                       | R4                      |
 | C   | Old tags (frontmatter `tags:`): read them as tags, or rewrite them once with `brain migrate`                                                                                                          | T4                      |

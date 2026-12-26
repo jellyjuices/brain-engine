@@ -72,8 +72,8 @@ A device must be paired once before it can unlock. The app password stays separa
 
 **The QR.** It holds the app address and a pairing code: `https://<app address>/pair#<code>`. The code is in the `#` part, so it never reaches a server log.
 
-- A code works once and ends after 10 minutes. A photo of the QR is no use after the first scan.
-- A screen that shows a code makes a new one at once when the time is up. It never shows an ended code (owner, 2026-12-26).
+- A code works once and expires after 10 minutes. A photo of the QR is no use after the first scan.
+- A screen that shows a code makes a new one at once when the time is up. It never shows an expired code (owner, 2026-12-26).
 - The code is 8 letters and digits, shown under the QR, so a device with no camera can type it.
 
 **Where a code comes from.**
@@ -106,10 +106,10 @@ Today `worker/src/pair.ts` makes a code, pairs, lists the devices and deletes on
 - `PATCH /api/devices/<id>` takes `{ name }`, 1 to 60 letters. It needs a device key and a session, as the delete does. A device can rename each device.
 - `devices` gets a column `type`: `phone`, `tablet`, `laptop` or `desktop`, for the icon. The new device sends it with the code. No type gives the laptop icon.
 - `POST /api/pair` takes the code with no name, because D1 asks for the name after the code. Today an empty name becomes "This device". The name stays empty until the new device sends it to the rename route. While the name is empty, that call needs the device key only. An empty name means "linking", and the list says so.
-- A wrong code and an ended code give two answers: `wrong` and `ended`. Today both give one text with 400. The Worker deletes ended codes when it makes a new one. Keep each one for a day, so it can tell them apart.
-- After too many tries, the Worker answers 429 with the wait in `Retry-After`, in seconds. It does this today, so nothing changes here.
+- A wrong code and an expired code give two answers: `wrong` and `expired`. Today both give one text with 400. The Worker deletes expired codes when it makes a new one. Keep each one for a day, so it can tell them apart.
+- The owner never sees "too many tries" for a code (owner, 2026-12-26). Take the limit of 5 tries for each client off `pair`. Keep the limit of 200 tries in one window for all clients: a code has 32^8 forms, so 200 guesses are no risk. The limits on the app password (`unlock`) stay.
 - `ops/phone.sh` adds the column to a database that is there already, as `add_from_column` does. `worker/schema.sql` and a new file in `worker/migrations/` get it too.
-- Done when: Worker tests cover a rename, a name that is empty or too long, a pair with no name and then a name, a second name with no session (401), both code answers, 429 with `Retry-After`, and a rename with no device key (401).
+- Done when: Worker tests cover a rename, a name that is empty or too long, a pair with no name and then a name, a second name with no session (401), both code answers, a sixth wrong code that still answers `wrong`, the limit for all clients, and a rename with no device key (401).
 
 ### The first pages on a new device (steps W8a to W8d)
 
@@ -120,15 +120,16 @@ The mock D1 is the spec for the look and the texts: "Mocks/Devices" in Storybook
 - `/pair#<code>`, from the phone's camera app, skips the two choices and checks the code at once. Take the code out of the address after the read (`history.replaceState`).
 - The code goes to `POST /api/pair` with the device type. Then the name goes to `PATCH /api/devices/<id>` and the app password to `POST /api/unlock`. Send the name once. A wrong password keeps the page open with the name in it.
 - If the app closes after the code and before the name, the device has a key and no name. Keep the `id` from the pair answer on the device until the name is sent. While it is there, the next open shows the name page. `GET /api/devices` cannot tell the app this, because it needs a session.
-- One error page holds `wrong`, `ended`, no network and too many tries. "Try again" goes back to the first page. For too many tries, the time comes from `Retry-After`, and the button works when it ends.
+- One error page holds `wrong`, `expired` and no network. "Try again" goes back to the page that the owner came from. There is no page for too many tries. A 429 shows the `wrong` page.
 - Until W8b, "Scan QR code" does not show, and the first page is the code page.
 - The app on the home server never shows these pages.
 - Words go to a new `app/src/content/pairing.ts`.
-- Done when: tests cover a typed code, a code in the address, each of the four errors, a wrong password, a name that did not send, an app closed after the code, and a device that is linked already.
+- Done when: tests cover a typed code, a code in the address, each of the three errors, a wrong password, a name that did not send, an app closed after the code, and a device that is linked already.
 
 **Step W8b, scan in the page.** The camera opens on a tap on "Scan QR code".
 
 - Safari on an iPhone cannot read a QR by itself ([BarcodeDetector](https://caniuse.com/mdn-api_barcodedetector)), so `qr/decode.js` reads it, from the package `qr`. Load it only on this page. It is plain JavaScript, and the content rules of the app (`app/public/_headers`) refuse WebAssembly.
+- The scan has no button. The camera reads all the time, and the page goes on as soon as it finds the QR (owner, 2026-12-26).
 - The scan takes a QR only when its address is this app and its path is `/pair`. It uses the code and never opens the address.
 - The camera stops when the page closes, when the app goes to the background and after a good scan. No picture is kept or sent.
 - With no camera, or with a "no" to the camera, the page offers "Enter code".
@@ -137,7 +138,7 @@ The mock D1 is the spec for the look and the texts: "Mocks/Devices" in Storybook
 **Step W8c, a deleted device.** The next call of a deleted device gets 401. The app clears its notes and shows the "deleted" page of D1.
 
 - `resetVault()` clears every store today, also the queue and its key. A new function clears the notes, vectors and drafts. It keeps the queue and the password record that opens it.
-- After the new link, the app password opens the queue. Then the adds send, and the last page of D1 says so (agent pick, for the owner to see in D1).
+- After the new link, the app password opens the queue. Then the adds sync by themselves. D1 says nothing about them (owner, 2026-12-26).
 - If the app password changed in between, the queue cannot open. The app clears it and says so, as today ([lock.md](../intent/lock.md) aim 5).
 - Done when: tests cover a deleted device with and without adds in its queue, no note left on it, a new link with the same password, and one with a changed password.
 
@@ -153,7 +154,7 @@ The mock F1 is the spec for the look and the texts: "Approved/Devices" in Storyb
 
 **Step W5b, the code and QR part.** One part in `app/src/components/` draws the QR and the code. F1 and "Link a device" use it.
 
-- It asks `POST /api/pair/code` when it opens. It asks for a new code when `expires_in` ends, and when the page shows again after the time is up. It never shows an ended code.
+- It asks `POST /api/pair/code` when it opens. It asks for a new code when `expires_in` ends, and when the page shows again after the time is up. It never shows an expired code.
 - If no code comes, it shows the error page with "Try again". Offline, it shows the offline page and no code.
 - The package `qr` makes the QR on the device (owner's pick, 2026-12-26). It has no dependencies, and the code never goes to another service. `pairing-qr.tsx` in the mocks shows how to draw it with the tokens.
 - Done when: tests with a fake clock cover the renewal, a failed renewal, a page that was hidden past the end, and the QR content `https://<app address>/pair#<code>`.

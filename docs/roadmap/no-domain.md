@@ -12,7 +12,7 @@
 - The setup helper asks nothing about Cloudflare. "Link a device" is in the app on the home server, comes after the first intake, can be skipped, and is also in Settings on the home server. One Cloudflare sign-in, a domain only if the owner says they have one, never `MAC_HOST`. The owner's button press is the deploy. Each step is safe to run again.
 - Before the first intake, the owner picks a model on the home server or Claude, and the app sets up that one. Settings changes it.
 - `phone.sh` and `go-live.sh` are gone. `ops/start.sh --online` runs the same steps in Terminal.
-- With no device key, every `/api/*` route but pair and health answers 401. A pairing code works once and ends after 10 minutes.
+- With no device key, every `/api/*` route but pair and health answers 401. A pairing code works once and expires after 10 minutes.
 - Setup ends with a pairing QR and code. Settings shows a new one under "Add a device", lists paired devices, and deletes one at once.
 - A desktop browser pairs with the typed code.
 - A Tauri menu bar app on macOS shows the same app in a popover, as a paired device, built on the owner's Mac.

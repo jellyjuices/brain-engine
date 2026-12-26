@@ -2651,6 +2651,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["package.json", "docs/design/no-domain-spec.md", "docs/roadmap/no-domain.md"]
+    },
+    {
+      "id": 227,
+      "date": "2026-12-26",
+      "by": "Claude lead",
+      "area": "no-domain",
+      "decision": "Pairing drops the limit of 5 tries for each client and keeps the limit of 200 tries for all clients (W5a). The app password keeps both limits.",
+      "why": "The owner never wants a page for too many wrong codes. A code has 32^8 forms and lives 10 minutes, so 200 guesses are no risk.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/no-domain-spec.md"]
     }
   ]
 }
