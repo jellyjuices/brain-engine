@@ -1,9 +1,22 @@
 {
   "name": "calendar",
   "title": "Calendar feed",
-  "does": "Send dated items as an iCalendar feed.",
+  "icon": "icon.svg",
+  "does": "Shows your dated to-dos and events in your calendar app.",
+  "reads": "The words and dates of your open to-dos and events",
+  "changes": "Nothing. A change in your calendar app does not reach your brain.",
+  "needs": "A linked device, and a calendar app that adds a calendar from a link",
+  "now": "Your calendar app shows your dated to-dos and events after it reads the link. This can take a few hours.",
+  "stops": "The feed link stops, so your calendar app gets no new dates. Your to-dos and events stay in your brain. The link is the same if you connect again.",
   "setup": [
-    { "key": "feed_url", "label": "Feed URL", "kind": "copy", "help": "Paste this link into your calendar app." }
+    {
+      "key": "feed_url",
+      "label": "Feed link",
+      "kind": "copy",
+      "to": "your calendar app",
+      "caution": "Anyone with this link can read your to-dos and their dates.",
+      "help": "In your calendar app, add a calendar from a link. In Google Calendar, open Other calendars, then From URL."
+    }
   ],
   "state": "check",
   "version": 1

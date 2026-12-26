@@ -1,0 +1,12 @@
+{
+  "name": "slack",
+  "title": "Slack",
+  "icon": "icon.svg",
+  "does": "Reads the Slack threads you link in a to-do or a note.",
+  "reads": "Only the Slack threads you link",
+  "changes": "Puts the to-dos and notes it finds in Inbox for you to check",
+  "needs": "A Slack account, and the helper on your home server",
+  "setup": [],
+  "state": "planned",
+  "version": 1
+}

@@ -1,0 +1,12 @@
+{
+  "name": "google",
+  "title": "Google",
+  "icon": "icon.svg",
+  "does": "Reads the Meet calls and Calendar events you link in a to-do or a note.",
+  "reads": "Only the Meet calls and Calendar events you link",
+  "changes": "Puts the to-dos and notes it finds in Inbox for you to check",
+  "needs": "A Google account, and the helper on your home server",
+  "setup": [],
+  "state": "planned",
+  "version": 1
+}

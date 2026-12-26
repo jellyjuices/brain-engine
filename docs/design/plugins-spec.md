@@ -24,25 +24,36 @@ Each plugin has a `plugin.json` file in its folder. The engine reads it to know 
 }
 ```
 
-| Field     | Required | What it is                                            |
-| --------- | -------- | ----------------------------------------------------- |
-| `name`    | yes      | Kebab-case id. Matches the folder name.               |
-| `title`   | yes      | Owner words. Shows in Settings.                       |
-| `does`    | yes      | One line. Owner words.                                |
-| `setup`   | yes      | List of setup fields the plugin needs.                |
-| `state`   | yes      | How the state check runs.                             |
-| `version` | yes      | Schema version. Bump when the manifest shape changes. |
+| Field     | Required | What it is                                                                                                                                                           |
+| --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`    | yes      | Kebab-case id. Matches the folder name.                                                                                                                              |
+| `title`   | yes      | Owner words. Shows in Settings.                                                                                                                                      |
+| `does`    | yes      | One line. Owner words.                                                                                                                                               |
+| `setup`   | yes      | List of setup fields the plugin needs.                                                                                                                               |
+| `state`   | yes      | `check` runs the state check. `planned` is not ready: its state is `planned`, it refuses `on`, and `brain doctor` leaves it out.                                     |
+| `version` | yes      | Schema version. Bump when the manifest shape changes.                                                                                                                |
+| `icon`    | no       | Name of an SVG file in the plugin's folder, one colour, at most 10 kB. `GET /api/plugins` gives its text. A path, a link, a larger file or other text gives no icon. |
+| `reads`   | no       | What the plugin reads. Owner words.                                                                                                                                  |
+| `changes` | no       | What the plugin changes. Owner words.                                                                                                                                |
+| `needs`   | no       | What the owner needs before the setup. Owner words.                                                                                                                  |
+| `now`     | no       | What is true after the owner connects. Owner words.                                                                                                                  |
+| `stops`   | no       | What stops and what stays after a disconnect. Owner words.                                                                                                           |
+| `safe`    | no       | What is safe while the plugin needs a fix. Owner words.                                                                                                              |
 
 ## Setup fields
 
 Each setup field has a `key`, `label`, `kind` and `help`.
 
-| Field   | What it is                             |
-| ------- | -------------------------------------- |
-| `key`   | The field name in the setup object.    |
-| `label` | Owner words for the label in Settings. |
-| `kind`  | `text`, `secret`, `copy` or `choice`.  |
-| `help`  | Owner words for the help text.         |
+| Field     | What it is                                                                         |
+| --------- | ---------------------------------------------------------------------------------- |
+| `key`     | The field name in the setup object.                                                |
+| `label`   | Owner words for the label in Settings.                                             |
+| `kind`    | `text`, `secret`, `copy` or `choice`.                                              |
+| `help`    | Owner words for the help text.                                                     |
+| `to`      | Optional, for a `copy` field: where the owner pastes the value.                    |
+| `caution` | Optional, for a `copy` field: hides the value on screen and says why. Owner words. |
+
+In the answer of `GET /api/plugins`, a `copy` field whose value cannot be made yet has `"unavailable": true`.
 
 A `copy` field is a value the engine makes and the owner copies. The calendar feed link and the Hex script line are `copy` fields.
 

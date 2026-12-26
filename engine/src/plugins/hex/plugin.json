@@ -1,10 +1,28 @@
 {
   "name": "hex",
   "title": "Hex voice input",
-  "does": "Send voice notes from Hex to the brain.",
+  "icon": "icon.svg",
+  "does": "Adds what you say after the word \"brain\" to your journal.",
+  "reads": "Only what you say after the word \"brain\"",
+  "changes": "Adds a journal entry each time you start with \"brain\"",
+  "needs": "The Hex app on your home server",
+  "now": "Start with the word \"brain\" when you speak in Hex. What you say after it goes to your journal.",
+  "stops": "Hex stops adding to your journal. Each entry it added stays in your brain. Your home server keeps the address for the next time.",
+  "safe": "What you said waits on the computer with Hex. It goes to your journal after the fix.",
   "setup": [
-    { "key": "script_line", "label": "Script line", "kind": "copy", "help": "Paste this into Hex as the output step." },
-    { "key": "brain_url", "label": "Brain address", "kind": "text", "help": "The address of your home server." }
+    {
+      "key": "brain_url",
+      "label": "Home server address",
+      "kind": "text",
+      "help": "This address is correct when Hex runs on your home server."
+    },
+    {
+      "key": "script_line",
+      "label": "Line for Hex",
+      "kind": "copy",
+      "to": "Hex",
+      "help": "In Hex, paste the line in the command that runs after you speak."
+    }
   ],
   "state": "check",
   "version": 1
