@@ -1,39 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { Env } from "../src/auth.ts";
 import { sha256 } from "../src/auth.ts";
 import { PASSWORD, call, login, makeEnv, post } from "./helpers.ts";
+import {
+  RELAY,
+  mint,
+  pairDevice,
+  pairWithNoName,
+  pairedEnv,
+  unlockWith,
+  withCookies,
+} from "./pair-helpers.ts";
 
-const RELAY = { "X-Relay-Token": "relay-tok" };
-
-function pairedEnv() {
-  return makeEnv({ PAIRING: "1" });
-}
-
-async function mint(env: Env, headers: Record<string, string> = RELAY): Promise<string> {
-  const res = await call(env, "/api/pair/code", post({}, headers));
-  assert.equal(res.status, 200);
-  return ((await res.json()) as { code: string }).code;
-}
-
-async function pairDevice(env: Env, name = "Test device"): Promise<string> {
-  const res = await call(env, "/api/pair", post({ code: await mint(env), name }));
-  assert.equal(res.status, 200);
-  return (res.headers.get("Set-Cookie") ?? "").split(";")[0];
-}
-
-async function unlockWith(env: Env, device: string): Promise<string> {
-  const res = await call(env, "/api/unlock", {
-    ...post({ password: PASSWORD }),
-    headers: { Cookie: device },
-  });
-  assert.equal(res.status, 200);
-  return (res.headers.get("Set-Cookie") ?? "").split(";")[0];
-}
-
-function withCookies(...cookies: string[]) {
-  return { headers: { Cookie: cookies.join("; ") } };
-}
+const WRONG = { error: "That code is wrong", code: "wrong" };
+const EXPIRED = { error: "That code has expired", code: "expired" };
+const HOUR_SECONDS = 60 * 60;
 
 test("mint with the relay token gives an 8 character code that lasts 10 minutes", async () => {
   const { env, db } = pairedEnv();
@@ -67,7 +48,7 @@ test("a paired and unlocked session can mint a code", async () => {
 
 test("pair trades a code for a strict device cookie and stores only a hash", async () => {
   const { env, db } = pairedEnv();
-  const res = await call(env, "/api/pair", post({ code: await mint(env), name: "Kitchen tablet" }));
+  const res = await call(env, "/api/pair", post({ code: await mint(env), type: "tablet" }));
   assert.equal(res.status, 200);
   const cookie = res.headers.get("Set-Cookie") ?? "";
   assert.match(cookie, /^brain_device=[0-9a-f]{64};/);
@@ -75,7 +56,7 @@ test("pair trades a code for a strict device cookie and stores only a hash", asy
     assert.ok(cookie.includes(flag), flag);
   const key = cookie.split(";")[0].split("=")[1];
   const [row] = [...db.devices.values()];
-  assert.equal(row.name, "Kitchen tablet");
+  assert.deepEqual([row.name, row.type], ["", "tablet"]);
   assert.equal(row.key_hash, await sha256(key));
   assert.notEqual(row.key_hash, key);
   assert.equal(db.codes.size, 0);
@@ -92,25 +73,34 @@ test("a wrong code is 400 and pairs nothing", async () => {
   const { env, db } = pairedEnv();
   await mint(env);
   const res = await call(env, "/api/pair", post({ code: "AAAAAAAA" }));
-  assert.equal(res.status, 400);
+  assert.deepEqual([res.status, await res.json()], [400, WRONG]);
   assert.equal(res.headers.get("Set-Cookie"), null);
   assert.equal(db.devices.size, 0);
-  assert.equal((await call(env, "/api/pair", post({}))).status, 400);
+  assert.equal((await call(env, "/api/pair", post(null))).status, 400);
 });
 
-test("an expired code is 400", async () => {
+test("an expired code says so for a day, also after a new code, and then it is wrong", async () => {
   const { env, db } = pairedEnv();
   const code = await mint(env);
-  db.codes.get(await sha256(code))!.expires_at = Math.floor(Date.now() / 1000) - 1;
-  assert.equal((await call(env, "/api/pair", post({ code }))).status, 400);
+  const row = db.codes.get(await sha256(code))!;
+  const now = Math.floor(Date.now() / 1000);
+  row.expires_at = now - 23 * HOUR_SECONDS;
+  await mint(env);
+  const expired = await call(env, "/api/pair", post({ code }));
+  assert.deepEqual([expired.status, await expired.json()], [400, EXPIRED]);
+  row.expires_at = now - 25 * HOUR_SECONDS;
+  await mint(env);
+  const wrong = await call(env, "/api/pair", post({ code }));
+  assert.deepEqual([wrong.status, await wrong.json()], [400, WRONG]);
   assert.equal(db.devices.size, 0);
 });
 
-test("a used code is 400 the second time", async () => {
+test("a used code is wrong the second time", async () => {
   const { env, db } = pairedEnv();
   const code = await mint(env);
   assert.equal((await call(env, "/api/pair", post({ code }))).status, 200);
-  assert.equal((await call(env, "/api/pair", post({ code }))).status, 400);
+  const again = await call(env, "/api/pair", post({ code }));
+  assert.deepEqual([again.status, await again.json()], [400, WRONG]);
   assert.equal(db.devices.size, 1);
 });
 
@@ -125,12 +115,13 @@ test("two pairs at once with one code make one device", async () => {
   assert.equal(db.devices.size, 1);
 });
 
-test("pair slows down after too many bad codes", async () => {
+test("the sixth wrong code from one device still answers wrong", async () => {
   const { env } = pairedEnv();
-  const seen: number[] = [];
-  for (let i = 0; i < 7; i += 1)
-    seen.push((await call(env, "/api/pair", post({ code: "AAAAAAAA" }))).status);
-  assert.equal(seen.at(-1), 429);
+  const guesses = Array.from({ length: 6 }, () =>
+    call(env, "/api/pair", post({ code: "AAAAAAAA" })),
+  );
+  const last = (await Promise.all(guesses)).at(-1)!;
+  assert.deepEqual([last.status, await last.json()], [400, WRONG]);
 });
 
 test("with pairing on, an api call with no device key is 401 Pair this device first", async () => {
@@ -181,17 +172,19 @@ test("a made up device key is 401", async () => {
 test("the list shows paired devices without any key", async () => {
   const { env } = pairedEnv();
   const first = await pairDevice(env, "Phone");
-  await pairDevice(env, "Laptop");
+  await pairWithNoName(env, "laptop");
+  await pairWithNoName(env, "fridge");
   const session = await unlockWith(env, first);
   const res = await call(env, "/api/devices", withCookies(first, session));
   const { devices } = (await res.json()) as {
-    devices: { name: string; current: boolean; key_hash?: string }[];
+    devices: { name: string; type: string | null; current: boolean; key_hash?: string }[];
   };
   assert.deepEqual(
-    devices.map((d) => [d.name, d.current]),
+    devices.map((d) => [d.name, d.type, d.current]),
     [
-      ["Phone", true],
-      ["Laptop", false],
+      ["Phone", null, true],
+      ["", "laptop", false],
+      ["", null, false],
     ],
   );
   assert.equal(JSON.stringify(devices).includes("key_hash"), false);

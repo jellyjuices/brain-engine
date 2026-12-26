@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS devices (
   name TEXT NOT NULL,
   created_at INTEGER NOT NULL,
   last_seen INTEGER NOT NULL,
-  revoked_at INTEGER
+  revoked_at INTEGER,
+  type TEXT
 );
 
 CREATE TABLE IF NOT EXISTS pair_codes (
