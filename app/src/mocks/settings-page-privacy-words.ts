@@ -33,6 +33,7 @@ export const AI_WORDS = {
   stopped: [
     "To-dos and notes from your journal and intake",
     "Answers in Search",
+    "Matches by meaning in adds and Search",
     "The link to your AI app",
   ],
   stays: "Still works",
