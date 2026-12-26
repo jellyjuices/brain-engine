@@ -22,6 +22,7 @@ function setup() {
 function envFor(port: number): NodeJS.ProcessEnv {
   return {
     ...process.env,
+    BRAIN_CONFIG: tmpDir,
     BRAIN_URL: `http://127.0.0.1:${port}`,
     BRAIN_AGENT_TOKEN_FILE: tokenFile,
     BRAIN_HEX_QUEUE: queueFile,
@@ -130,4 +131,36 @@ test("a queued line is resent with the same client_id when the server is up, and
   assert.equal(sent.length, 2);
   const content = readFileSync(queueFile, "utf8").trim();
   assert.equal(content, "", "queue should be empty after resend");
+});
+
+const WORDS = "Brain, water the plants";
+const states = [
+  { name: "hex on", file: { hex: { on: true, setup: {} } }, stdout: "", sent: 1 },
+  { name: "hex off", file: { hex: { on: false, setup: {} } }, stdout: WORDS, sent: 0 },
+  { name: "no state for hex", file: { calendar: { on: false, setup: {} } }, stdout: "", sent: 1 },
+];
+
+for (const c of states) {
+  test(`with ${c.name}, a brain line sends ${c.sent}`, async (t) => {
+    setup();
+    writeFileSync(join(tmpDir, "plugins.json"), JSON.stringify(c.file, null, 2));
+    const { port, sent } = await serve(t);
+    const result = await runScript(WORDS, port);
+    assert.deepEqual([result.status, result.stdout, sent.length], [0, c.stdout, c.sent]);
+  });
+}
+
+test("a queue waits while hex is off and goes out when it is on again", async (t) => {
+  setup();
+  await runScript("Brain, call the dentist", 1);
+  const waiting = readFileSync(queueFile, "utf8");
+  const { port, sent } = await serve(t);
+
+  writeFileSync(join(tmpDir, "plugins.json"), JSON.stringify({ hex: { on: false, setup: {} } }));
+  await runScript(WORDS, port);
+  assert.deepEqual([sent.length, readFileSync(queueFile, "utf8")], [0, waiting]);
+
+  writeFileSync(join(tmpDir, "plugins.json"), JSON.stringify({ hex: { on: true, setup: {} } }));
+  await runScript(WORDS, port);
+  assert.deepEqual([sent.length, readFileSync(queueFile, "utf8")], [2, ""]);
 });
