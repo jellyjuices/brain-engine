@@ -16,7 +16,7 @@
 4. With no signal, the owner unlocks with the password on a device that was unlocked before. A device that was never unlocked says "You're offline. Connect to unlock."
 5. When the password changes on the server, the device starts clean. It clears the changes that did not sync and says so.
 6. A new device is paired once before it can unlock. The owner scans a QR or types a code from setup or from Settings on a paired device. Someone with only the address never sees the unlock screen.
-7. The owner sees their paired devices in Settings and deletes a lost one. That device is shut out at once and starts clean.
+7. The owner sees their paired devices in Settings and deletes a lost one. That device is shut out at once and clears its notes. Adds that did not send stay on it until the owner links it again.
 
 ## User
 

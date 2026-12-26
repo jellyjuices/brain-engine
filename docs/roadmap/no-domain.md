@@ -20,22 +20,28 @@
 - The MCP door works with no domain, or the docs say plainly that it needs one.
 - `docs/phone-setup.md` describes the one path.
 
-| #   | Step                                                                                                                                      | Size   | Needs             |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----------------- |
-| W1  | Check Workers VPC on the owner's account with a test Worker, not the live one. Answer the spec's open questions                           | Small  | owner go H        |
-| W8  | App: the first screen on a new device with a typed code, and clear data when the device is deleted. Mock: D1                              | Medium | W5a, owner task A |
-| W4  | `ops/start.sh`: install, the notes folder, keep awake, open the helper. `--online` runs part 3 of the spec. Rewrite `phone-setup.md`      | Medium | W1                |
-| W12 | "Link an agent": find a local model server and write the helper config, or show the local MCP address and token for Claude. Mocks: S1, H1 | Medium | W4, owner task A  |
-| W11 | "Link a device": local-only `brain serve` routes for part 3, the app step after the first intake, and its Settings entry. Mocks: S1, G1   | Medium | W4, owner task A  |
-| W5a | **Worker: name and type of a device.** Rename, a type for the icon, a name that comes after the code, two answers for a bad code          | Medium | none              |
-| W5b | **The code and QR part.** It makes a new code by itself when the time is up                                                               | Small  | owner choice L    |
-| W5c | **Devices pages in Settings.** The list, "Add a device" and a page for each device, as in F1                                              | Medium | W5a, W5b, W8      |
-| W6  | MCP door with no domain, as W1 found                                                                                                      | Small  | W1                |
-| W9  | Menu bar app spec: popover size, shortcut, what SwiftBar shows today                                                                      | Small  | W8                |
-| W10 | Tauri menu bar app for macOS, built by setup. Split after W9                                                                              | Large  | W9                |
+| #   | Step                                                                                                                                      | Size   | Needs               |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------- |
+| W1  | Check Workers VPC on the owner's account with a test Worker, not the live one. Answer the spec's open questions                           | Small  | owner go H          |
+| W8a | **Link with a code** (D1). A typed code or a code from the camera app, then the name and the app password, and one error page             | Medium | W5a, owner task A   |
+| W8b | **Scan in the page** (D1). The camera reads the QR                                                                                        | Small  | W8a, owner choice L |
+| W8c | **A deleted device** (D1). It clears its notes and keeps its unsent adds                                                                  | Small  | W8a                 |
+| W8d | **The Home Screen tip** (D1), and the check on a real iPhone                                                                              | Small  | W8a                 |
+| W4  | `ops/start.sh`: install, the notes folder, keep awake, open the helper. `--online` runs part 3 of the spec. Rewrite `phone-setup.md`      | Medium | W1                  |
+| W12 | "Link an agent": find a local model server and write the helper config, or show the local MCP address and token for Claude. Mocks: S1, H1 | Medium | W4, owner task A    |
+| W11 | "Link a device": local-only `brain serve` routes for part 3, the app step after the first intake, and its Settings entry. Mocks: S1, G1   | Medium | W4, owner task A    |
+| W5a | **Worker: name and type of a device.** Rename, a type for the icon, a name that comes after the code, two answers for a bad code          | Medium | none                |
+| W5b | **The code and QR part.** It makes a new code by itself when the time is up                                                               | Small  | owner choice L      |
+| W5c | **Devices pages in Settings.** The list, "Add a device" and a page for each device, as in F1                                              | Medium | W5a, W5b, W8c       |
+| W6  | MCP door with no domain, as W1 found                                                                                                      | Small  | W1                  |
+| W9  | Menu bar app spec: popover size, shortcut, what SwiftBar shows today                                                                      | Small  | W8a                 |
+| W10 | Tauri menu bar app for macOS, built by setup. Split after W9                                                                              | Large  | W9                  |
 
-**The Devices mock (F1)** is final, feedback applied 2026-12-26: "Approved/Devices" in Storybook, `app/src/mocks/devices.stories.tsx`. Spec: [no-domain-spec.md](../design/no-domain-spec.md), "The Devices pages".
+**The mocks** are the spec for the look and the texts. The rest is in [no-domain-spec.md](../design/no-domain-spec.md).
 
-**From the mocks** (D1, G1, H1), to settle in the spec before the build: the app password must be asked before the Worker secrets are set. The spec does not say which part of the `workers.dev` name the owner picks. With an own domain, the door needs the owner's email and no step asks for it. The engine keeps one agent token, and a new one stops the old one. Check if Claude's desktop app takes a local address and a token. The first screen shows the brain's name to anyone with the address. ChatGPT, Gemini and Grok through the door are not proven (M4). A deleted device with adds that did not send: the scene "Adds wait" of D1 shows it, and F1 says that the device clears them. Make the two agree in D1. Open owner choices: keep one agent token (agent pick) or one for each AI app; Settings gets "Take my brain offline" (agent pick) or not.
+- F1, the Devices pages: "Approved/Devices" in Storybook, `app/src/mocks/devices.stories.tsx`. The owner approved it with small fixes on 2026-12-26. Spec: "The Devices pages".
+- D1, a new device: "Mocks/Devices", `app/src/mocks/pairing.stories.tsx`. It waits for the owner's yes (A). Spec: "The first pages on a new device".
 
-Links: the door is [M](door.md). Moving the owner's own setup is owner task O. The W8, W11 and W12 mocks go together. The local model intake itself is R4; the Claude intake is [intake-mcp-spec.md](../design/intake-mcp-spec.md). The order of the first run (look, intake, then online) is in the spec.
+**From the mocks** (G1, H1), to settle in the spec before the build: the app password must be asked before the Worker secrets are set. The spec does not say which part of the `workers.dev` name the owner picks. With an own domain, the door needs the owner's email and no step asks for it. The engine keeps one agent token, and a new one stops the old one. Check if Claude's desktop app takes a local address and a token. The first screen shows the brain's name to anyone with the address. ChatGPT, Gemini and Grok through the door are not proven (M4). Open owner choices: keep one agent token (agent pick) or one for each AI app; Settings gets "Take my brain offline" (agent pick) or not.
+
+Links: the door is [M](door.md). Moving the owner's own setup is owner task O. The local model intake itself is R4; the Claude intake is [intake-mcp-spec.md](../design/intake-mcp-spec.md). The order of the first run (look, intake, then online) is in the spec.
