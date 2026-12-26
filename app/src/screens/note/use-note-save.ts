@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useDraft } from "@/hooks/use-draft.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
+import { tagsInText } from "@/lib/notes/tags-in-text.ts";
 import {
   finishNoteEdit,
   sendNoteEdit,
@@ -21,10 +22,13 @@ function same(a: EditContent, b: EditContent) {
 type SaveState = "open" | "saving" | "kept" | "sent";
 
 export function useNoteSave(note: StoredNote, draft: EditDraft | null) {
-  const [tags, setTags] = useState(draft?.tags ?? note.tags);
+  const [opened] = useState(() => tagsInText(note));
+  const [first] = useState(() =>
+    draft ? tagsInText({ ...note, body: draft.text, tags: draft.tags }) : opened,
+  );
   const [state, setState] = useState<SaveState>(draft ? "kept" : "open");
-  const current = useRef<EditContent>({ text: draft?.text ?? note.body, tags });
-  const sent = useRef<EditContent>({ text: note.body, tags: note.tags });
+  const current = useRef<EditContent>(first);
+  const sent = useRef<EditContent>(opened);
   const session = useRef<EditSession>({
     start: { text: note.body, tags: note.tags },
     base: draft?.base ?? note.hash,
@@ -33,10 +37,9 @@ export function useNoteSave(note: StoredNote, draft: EditDraft | null) {
   const timer = useRef<number | undefined>(undefined);
   const queue = useRef(Promise.resolve());
 
-  function update(change: Partial<EditContent>) {
-    const next = { ...current.current, ...change };
+  function update(text: string) {
+    const next = { text, tags: first.tags };
     current.current = next;
-    setTags(next.tags);
     setState("saving");
     saver.keep({ ...next, base: session.current.base }, () => {
       if (current.current === next) setState("kept");
@@ -73,5 +76,5 @@ export function useNoteSave(note: StoredNote, draft: EditDraft | null) {
 
   const saver = useDraft<EditDraft>(note.path, () => void leave());
 
-  return { tags, state, update };
+  return { first: first.text, state, update };
 }

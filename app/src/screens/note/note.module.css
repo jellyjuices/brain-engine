@@ -61,10 +61,3 @@
   gap: var(--space-sm);
   margin-top: var(--space-lg);
 }
-
-.noteEditTags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  padding-bottom: var(--space-sm);
-}

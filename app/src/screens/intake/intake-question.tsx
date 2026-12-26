@@ -10,17 +10,11 @@ import { MentionDrawer } from "@/components/mention-suggestions/mention-drawer.t
 import { SheetActions } from "@/components/sheet/sheet-actions.tsx";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { namesTyped } from "@/lib/notes/link-names.ts";
-import type { Picked } from "@/lib/notes/live-marks.ts";
-import type { Suggestion } from "@/lib/notes/mention.ts";
-import { pickLink } from "@/lib/notes/pick-link.ts";
+import { pickInText } from "@/lib/notes/pick-link.ts";
 import { copy } from "@/content/index.ts";
 import styles from "./intake.module.css";
 
 const LONG_QUESTION = 110;
-
-function pickInText(picked: Suggestion, names: Picked) {
-  return picked.kind === "tag" ? `#${picked.value}` : pickLink(picked, names);
-}
 
 export function IntakeQuestion({
   question,

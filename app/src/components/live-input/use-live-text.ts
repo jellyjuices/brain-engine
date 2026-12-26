@@ -30,9 +30,9 @@ export interface LiveTextOptions {
   blocks: Blocks;
   initial?: string;
   names?: string[];
-  tags: string[];
+  tags?: string[];
   inlineTags?: boolean;
-  setTags: (next: string[]) => void;
+  setTags?: (next: string[]) => void;
   pick: (s: Suggestion, picked: Picked) => string;
   kinds?: readonly string[] | null;
   notes?: StoredNote[];
@@ -58,6 +58,7 @@ export function useLiveText(options: LiveTextOptions) {
     text,
     setText: write,
     tags: options.tags,
+    inlineTags: options.inlineTags,
     setTags: options.setTags,
     insert: (s) => options.pick(s, picked.current),
     kinds: options.kinds,
