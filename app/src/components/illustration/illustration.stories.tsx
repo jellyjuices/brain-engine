@@ -1,6 +1,12 @@
+import type { CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { themed } from "../../../tokens/index.ts";
+import { withLookColours } from "../../../tokens/look-guard.ts";
+import { LOOKS, type Look } from "../../../tokens/look.ts";
+import { hexOf, type Mode } from "../../../tokens/resolve.ts";
 import { ErrorIllustration } from "./error-illustration.tsx";
 import { HomeScene, type HomeSceneProps } from "./home-scene.tsx";
+import { OfflineIllustration } from "./offline-illustration.tsx";
 
 const meta = { title: "Components/Illustration" } satisfies Meta;
 
@@ -38,10 +44,53 @@ const gallery = {
 const ground = {
   padding: "var(--space-xl)",
   borderRadius: "var(--space-xl)",
-  background: "color-mix(in oklch, var(--color-accent-400) 80%, var(--background-primary))",
+  background: "var(--drawing-ground)",
 };
 
+function lookStyle(look: Look, mode: Mode): CSSProperties {
+  const roles = Object.keys(themed).filter(
+    (name) => name.startsWith("drawing-") || name === "background-primary",
+  );
+  const colours = withLookColours(look, () =>
+    roles.map((name) => [`--${name}`, hexOf([name], mode)]),
+  );
+  return {
+    ...Object.fromEntries(colours),
+    padding: "var(--space-lg)",
+    background: "var(--background-primary)",
+  };
+}
+
+function LookRow({ look, mode }: { look: Look; mode: Mode }) {
+  return (
+    <figure style={{ margin: 0 }}>
+      <figcaption>{`${look.name}, ${mode}`}</figcaption>
+      <div style={{ ...gallery, ...lookStyle(look, mode) }}>
+        <ErrorIllustration />
+        <OfflineIllustration />
+        <div style={ground}>
+          <HomeScene moment="answersSaved" />
+        </div>
+        <div style={{ ...ground, background: "var(--drawing-ground-night)" }}>
+          <HomeScene moment="interview" />
+        </div>
+      </div>
+    </figure>
+  );
+}
+
 export const DidNotLoad: Story = { render: () => <ErrorIllustration /> };
+export const Offline: Story = { render: () => <OfflineIllustration /> };
+export const Looks: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--space-xl)" }}>
+      {LOOKS.flatMap((look) => [
+        <LookRow key={`${look.id}-light`} look={look} mode="light" />,
+        <LookRow key={`${look.id}-dark`} look={look} mode="dark" />,
+      ])}
+    </div>
+  ),
+};
 export const Home: Story = {
   render: () => (
     <div style={gallery}>
