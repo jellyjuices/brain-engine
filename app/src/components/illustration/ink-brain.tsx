@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Eye } from "./ink-eye.tsx";
-import { Limb, Place, Shape, Stroke } from "./ink.tsx";
+import { LINE, Limb, Place, Shape, Stroke } from "./ink.tsx";
 import styles from "./ink.module.css";
 
 export type Mood = "happy" | "curious" | "hope" | "sad";
@@ -57,6 +57,25 @@ export function SmallBrain({ x, y, size }: { x: number; y: number; size: number 
       <Eye x={-15} y={7} r={5} />
       <Eye x={16} y={6} r={5} />
       <Stroke points="-8,17 0,22 9,16" />
+    </Place>
+  );
+}
+
+interface StandingBrainProps extends Pick<InkBrainProps, "mood"> {
+  x: number;
+  y: number;
+  size: number;
+  children?: ReactNode;
+}
+
+export function StandingBrain({ x, y, size, mood, children }: StandingBrainProps) {
+  return (
+    <Place x={x} y={y - 275 * size} size={size}>
+      <BrainLegs x={0} />
+      <Place y={204} size={1.18} line={LINE / size}>
+        <InkBrain mood={mood} />
+      </Place>
+      {children}
     </Place>
   );
 }
