@@ -1,8 +1,8 @@
-.pair {
-  padding-block: var(--space-sm);
+.group:has(.earlier) {
+  padding-bottom: var(--space-md);
 }
 
-.later {
-  margin-inline-start: var(--space-lg);
-  border-inline-start: 0.125rem solid var(--border-primary);
+.earlier {
+  margin-inline: var(--space-lg);
+  border-inline-start: 0.125rem solid var(--border-strong);
 }
