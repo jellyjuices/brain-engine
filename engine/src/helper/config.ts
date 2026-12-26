@@ -19,6 +19,16 @@ function loopbackUrl(raw: string): string | null {
   }
 }
 
+const BREAKS = /[\p{Cc}\u2028\u2029]/u;
+
+export function pickedUrl(raw: string): string | null {
+  if (BREAKS.test(raw) || !URL.canParse(raw)) return null;
+  const { protocol, username, password, search, hash } = new URL(raw);
+  return protocol === "http:" && !(username || password || search || hash) ? loopbackUrl(raw) : null;
+}
+
+export const isModelName = (name: string) => name.trim() !== "" && !BREAKS.test(name);
+
 const jobModel = (kind: string) => configValue(`BRAIN_HELPER_MODEL_${kind.toUpperCase()}`)?.trim();
 
 export function helperConfig(kind?: string): HelperConfig | null {
