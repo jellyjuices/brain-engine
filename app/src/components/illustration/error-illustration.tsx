@@ -1,40 +1,46 @@
-import styles from "./illustration.module.css";
+import { BrainHand, StandingBrain } from "./ink-brain.tsx";
+import { HomeComputer } from "./ink-devices.tsx";
+import { Page } from "./ink-things.tsx";
+import { Limb, Place, Shape, Stroke } from "./ink.tsx";
+import { PageIllustration } from "./page-illustration.tsx";
+
+function EmptyMailbox() {
+  return (
+    <>
+      <Shape points="-5,0! -4,-54! 6,-54! 7,0!" />
+      <Shape points="10,-50! 28,-50! 33,-35! 14,-33!" />
+      <Shape points="-32,-50! -32,-72 -26,-84 -14,-88 18,-88 27,-82 30,-70 29,-50!" />
+      <Shape fill="ink" points="7,-50! 7,-72 11,-83 19,-87 27,-82 30,-70 29,-50!" />
+      <Stroke points="-21,-69 -4,-69" />
+    </>
+  );
+}
 
 export function ErrorIllustration() {
   return (
-    <svg className={styles.illustration} viewBox="0 0 240 144" aria-hidden="true">
-      <ellipse className={styles.ground} cx="122" cy="126" rx="110" ry="9" />
-      <path
-        className={styles.cable}
-        d="M118 108 C140 108 138 127 156 126 C172 125 164 106 178 106 L190 106"
-      />
-      <path className={styles.prongs} d="M204 101 L214 101 M204 111 L214 111" />
-      <path
-        className={styles.cone}
-        d="M190 96 L198 94 Q206 94 206 101 L206 111 Q206 118 198 118 L190 116 Q186 106 190 96 Z"
-      />
-      <rect className={styles.foot} x="36" y="116" width="18" height="11" rx="4" />
-      <rect className={styles.foot} x="98" y="116" width="18" height="11" rx="4" />
-      <path
-        className={styles.server}
-        d="M24 58 Q24 48 32 43 L66 21 Q76 15 86 21 L120 43 Q128 48 128 58 L128 106 Q128 120 114 120 L38 120 Q24 120 24 106 Z"
-      />
-      <path
-        className={styles.roof}
-        d="M32 43 L66 21 Q76 15 86 21 L120 43 Q128 48 128 58 L128 60 L24 60 L24 58 Q24 48 32 43 Z"
-      />
-      <path className={styles.vents} d="M64 38 L88 38 M58 47 L94 47 M40 108 L64 108" />
-      <circle className={styles.light} cx="110" cy="108" r="3.5" />
-      <path
-        className={styles.asleep}
-        d="M56 80 Q61 85 66 80 M86 80 Q91 85 96 80 M72 90 Q76 87 80 90"
-      />
-      <ellipse className={styles.cheek} cx="52" cy="90" rx="5" ry="3.2" />
-      <ellipse className={styles.cheek} cx="100" cy="90" rx="5" ry="3.2" />
-      <path
-        className={styles.snore}
-        d="M140 42 L150 42 L140 54 L150 54 M160 22 L174 22 L160 38 L174 38"
-      />
-    </svg>
+    <PageIllustration>
+      <Place x={103} y={136} size={0.69}>
+        <HomeComputer>
+          <Place x={-50} y={-5} size={1.1} turn={-4}>
+            <Page tick />
+          </Place>
+          <Place y={-5} size={1.1} turn={2}>
+            <Page tick />
+          </Place>
+          <Place x={50} y={-5} size={1.1} turn={-2}>
+            <Page tick />
+          </Place>
+        </HomeComputer>
+      </Place>
+      <Place x={208} y={208} size={1.06}>
+        <EmptyMailbox />
+      </Place>
+      <StandingBrain x={292} y={208} size={0.6} mood="curious">
+        <Limb fill="accent" points="-54,206,5 -76,208,5 -92,190,4" />
+        <Place x={-93} y={188} turn={-30}>
+          <BrainHand />
+        </Place>
+      </StandingBrain>
+    </PageIllustration>
   );
 }

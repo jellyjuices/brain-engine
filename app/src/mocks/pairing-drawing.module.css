@@ -3,7 +3,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  stroke: var(--color-accent-900);
+  stroke: var(--drawing-line);
   stroke-linecap: round;
   stroke-linejoin: round;
 }

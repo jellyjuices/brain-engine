@@ -1,7 +1,8 @@
-import { ArrowClockwiseIcon, GearIcon, PlusIcon, WifiSlashIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon, GearIcon, PlusIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { ErrorIllustration } from "@/components/illustration/error-illustration.tsx";
+import { OfflineIllustration } from "@/components/illustration/offline-illustration.tsx";
 import { oneFieldSheet } from "@/components/one-field-sheet/one-field-sheet.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { STATE_WORDS } from "./brain-tab-states-data.ts";
@@ -15,7 +16,7 @@ export function OfflineEmptyNotice({ onCheck }: { onCheck: () => void }) {
   return (
     <EmptyState
       kind="offline"
-      icon={WifiSlashIcon}
+      illustration={<OfflineIllustration />}
       title={title}
       body={body}
       action={

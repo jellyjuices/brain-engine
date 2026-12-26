@@ -3,64 +3,12 @@
   width: 13rem;
   max-width: 100%;
   height: auto;
+  stroke: var(--drawing-line);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .ground {
-  fill: color-mix(in oklch, var(--text-primary) 9%, transparent);
-}
-
-.cone {
-  fill: var(--color-amber-300);
-}
-
-.cheek {
-  fill: var(--color-coral-300);
-}
-
-.server {
-  fill: var(--color-seafoam-300);
-}
-
-.roof {
-  fill: var(--color-seafoam-200);
-}
-
-.foot {
-  fill: var(--color-seafoam-600);
-}
-
-.vents {
-  fill: none;
-  stroke: var(--color-seafoam-600);
-  stroke-width: 3.2;
-}
-
-.light {
-  fill: var(--color-coral-400);
-}
-
-.asleep {
-  fill: none;
-  stroke: var(--color-seafoam-900);
-  stroke-width: 2.8;
-}
-
-.snore {
-  fill: none;
-  stroke: var(--color-seafoam-500);
-  stroke-width: 3;
-}
-
-.cable {
-  fill: none;
-  stroke: var(--color-neutral-500);
-  stroke-width: 5;
-}
-
-.prongs {
-  fill: none;
-  stroke: var(--color-neutral-400);
-  stroke-width: 4;
+  fill: var(--drawing-ground);
+  stroke: none;
 }

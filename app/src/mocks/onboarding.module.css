@@ -44,12 +44,12 @@
 .ground {
   position: absolute;
   inset: 0 -12%;
-  background: color-mix(in oklch, var(--color-accent-400) 80%, var(--background-primary));
+  background: var(--drawing-ground);
   border-radius: 0 0 54% 46% / 0 0 30% 30%;
 }
 
 .isNight .ground {
-  background: color-mix(in oklch, var(--color-accent-400) 68%, var(--background-primary));
+  background: var(--drawing-ground-night);
   animation: dusk 1.4s var(--motion-easing);
 }
 

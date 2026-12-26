@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { LOOKS, lookVars, type Look } from "../../tokens/look.ts";
 import { guardAccent, guardLook, lookFailures, withLookColours } from "../../tokens/look-guard.ts";
 import { primitiveNames, themed } from "../../tokens/index.ts";
+import { rgbToLch } from "../../tokens/oklch.ts";
 import { hexOf } from "../../tokens/resolve.ts";
 
 const css = readFileSync(new URL("../../tokens/design-tokens.css", import.meta.url), "utf8");
@@ -14,7 +15,9 @@ const builtVars = new Map(
 );
 
 const [seafoam, fridge] = LOOKS as [Look, Look, ...Look[]];
-const LOOK_VAR = /^--(color-(accent|neutral)-\d00|radius-scale|font-display|shape-[\w-]+)$/;
+const LOOK_VAR =
+  /^--(color-(accent|neutral)-\d00|color-drawing-[\w-]+|radius-scale|font-display|shape-[\w-]+)$/;
+const CHARACTER_APART = 0.1;
 const customAccents = [0.25, 0.6, 1, 1.45, 2].flatMap((chroma) =>
   Array.from({ length: 25 }, (_, i) => ({ hue: i * 15, chroma })),
 );
@@ -38,6 +41,24 @@ function resolvedFixedColours(look: Look) {
 function failingCustomAccents() {
   return customAccents.filter(
     (accent) => lookFailures(guardLook({ ...fridge, accent })).length > 0,
+  );
+}
+
+function oklab(hex: string) {
+  const { l, c, h } = rgbToLch([1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)));
+  const angle = (h * Math.PI) / 180;
+  return [l, c * Math.cos(angle), c * Math.sin(angle)];
+}
+
+function characterFromGround(look: Look) {
+  return withLookColours(look, () =>
+    (["light", "dark"] as const).flatMap((mode) =>
+      ["drawing-ground", "drawing-ground-night"].map((ground) => {
+        const under = oklab(hexOf([ground], mode));
+        const character = oklab(hexOf(["drawing-character"], mode));
+        return Math.hypot(...character.map((value, i) => value - under[i]!));
+      }),
+    ),
   );
 }
 
@@ -75,6 +96,14 @@ describe("contrast guard", () => {
 
   it("passes every custom hue from 0 to 360 after the guard", () =>
     assert.deepEqual(failingCustomAccents(), []));
+
+  it("keeps the drawn character apart from its ground in every look and custom hue", () => {
+    const custom = customAccents.map((accent) => ({ ...fridge, accent }));
+    const tooClose = [...LOOKS, ...custom].filter(
+      (look) => Math.min(...characterFromGround(look)) < CHARACTER_APART,
+    );
+    assert.deepEqual(tooClose, []);
+  });
 
   it("keeps the accent of a look that already passes", () =>
     assert.deepEqual(

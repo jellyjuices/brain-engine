@@ -1,5 +1,5 @@
 .eye {
-  fill: var(--color-accent-900);
+  fill: var(--drawing-line);
   stroke: none;
   transform-box: fill-box;
   transform-origin: center;
@@ -7,7 +7,7 @@
 }
 
 .isOnInk {
-  fill: var(--color-neutral-0);
+  fill: var(--drawing-paper);
 }
 
 @keyframes blink {

@@ -1,6 +1,7 @@
-import { ArrowClockwiseIcon, WifiSlashIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
+import { OfflineIllustration } from "@/components/illustration/offline-illustration.tsx";
 import { List } from "@/components/list/list.tsx";
 import { PluginCard } from "@/components/plugin-card/plugin-card.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
@@ -46,7 +47,7 @@ function OfflinePlugins() {
   return (
     <EmptyState
       kind="offline"
-      icon={WifiSlashIcon}
+      illustration={<OfflineIllustration />}
       title={PLUGIN_WORDS.offlineTitle}
       body={PLUGIN_WORDS.offlineBody}
       action={
