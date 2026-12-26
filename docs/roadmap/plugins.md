@@ -24,4 +24,4 @@
 | Y5c | **Hex stops when it is off.** Today it still sends after a disconnect                                 | Small  | none     |
 | Y5d | **Plugins pages in Settings.** The cards, the page of each plugin and its setup, as in A1             | Medium | Y5a, Y5b |
 
-**The mock A1** is final, feedback applied 2026-12-26: "Approved/Plugins" in Storybook, `app/src/mocks/plugins.stories.tsx`. Spec: [plugins-spec.md](../design/plugins-spec.md), "The plugin pages". A setup field of kind `choice` has no list of options. No plugin uses it yet.
+**The mock A1:** the owner approved it with small fixes on 2026-12-26. "Approved/Plugins" in Storybook, `app/src/mocks/plugins.stories.tsx`. Spec: [plugins-spec.md](../design/plugins-spec.md), "The plugin pages". A setup field of kind `choice` has no list of options. No plugin uses it yet.
