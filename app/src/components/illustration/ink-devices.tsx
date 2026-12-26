@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { SmallBrain } from "./ink-brain.tsx";
 import { Limb, Shape, Stroke } from "./ink.tsx";
 
 export function HomeComputer({ children }: { children?: ReactNode }) {
@@ -39,18 +38,7 @@ export function Phone({ on }: { on?: boolean }) {
         points="-26,-66 -22,-71 0,-72 22,-71 27,-66 28,0 26,58 22,62 0,63 -22,62 -27,58 -28,0"
       />
       <Stroke points="-6,74 7,74" />
-      {on && <SmallBrain x={0} y={-4} size={0.42} />}
-    </>
-  );
-}
-
-export function Tablet() {
-  return (
-    <>
-      <Shape points="-46,-60 -40,-67 0,-68 41,-67 47,-59 48,0 47,60 41,67 0,68 -41,67 -47,60 -48,0" />
-      <Shape points="-37,-52 -33,-56 0,-57 34,-56 38,-51 39,0 37,44 33,48 0,49 -33,48 -38,44 -39,0" />
-      <Stroke points="-4,58 5,58" />
-      <SmallBrain x={0} y={-4} size={0.56} />
+      {on && <Stroke points="-13,-12! -3,0! 14,-26!|-12,26 0,25 12,26" />}
     </>
   );
 }
@@ -60,7 +48,7 @@ export function Laptop() {
     <>
       <Shape points="-46,-62 -41,-67 0,-68 42,-67 47,-62 48,-6! -47,-6!" />
       <Shape points="-38,-55 -35,-59 0,-60 35,-59 39,-55 39,-12! -38,-12!" />
-      <SmallBrain x={0} y={-35} size={0.42} />
+      <Stroke points="-24,-37! -16,-28! -3,-47!|10,-42 26,-42|10,-29 22,-29" />
       <Shape points="-58,-7! 0,-6 59,-7! 55,0 49,2 0,3 -49,2 -55,0" />
     </>
   );

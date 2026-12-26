@@ -7,6 +7,7 @@ import { hexOf, type Mode } from "../../../tokens/resolve.ts";
 import { ErrorIllustration } from "./error-illustration.tsx";
 import { HomeScene, type HomeSceneProps } from "./home-scene.tsx";
 import { OfflineIllustration } from "./offline-illustration.tsx";
+import { TimelineIllustration } from "./timeline-illustration.tsx";
 
 const meta = { title: "Components/Illustration" } satisfies Meta;
 
@@ -81,6 +82,7 @@ function LookRow({ look, mode }: { look: Look; mode: Mode }) {
 
 export const DidNotLoad: Story = { render: () => <ErrorIllustration /> };
 export const Offline: Story = { render: () => <OfflineIllustration /> };
+export const NoAnswers: Story = { render: () => <TimelineIllustration /> };
 export const Looks: Story = {
   render: () => (
     <div style={{ display: "grid", gap: "var(--space-xl)" }}>

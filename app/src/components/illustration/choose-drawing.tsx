@@ -1,4 +1,4 @@
-import { BrainHand, BrainLegs, InkBrain } from "./ink-brain.tsx";
+import { BrainArm, StandingBrain } from "./ink-brain.tsx";
 import { HelperOnCloud, StandingHelper } from "./ink-helper.tsx";
 import { OpenHand } from "./ink-person.tsx";
 import { House } from "./ink-things.tsx";
@@ -45,14 +45,8 @@ export function ChooseDrawing() {
     <>
       <HelperAtHome />
       <HelperFarAway />
-      <BrainLegs x={236} />
-      <Place x={236} y={206} size={1.12} turn={-3}>
-        <InkBrain mood="curious" />
-      </Place>
-      <Limb fill="accent" points="288,214,5 294,242,5 268,246,4" />
-      <Place x={268} y={247} turn={-34}>
-        <BrainHand />
-      </Place>
+      <StandingBrain x={236} mood="curious" turn={-3} />
+      <BrainArm points="290,214 295,242 268,247" turn={-34} />
       <Stroke points="226,122 230,113 240,112 246,120 242,129 235,134 235,140" />
       <Dot x={235} y={150} r={3} />
     </>
