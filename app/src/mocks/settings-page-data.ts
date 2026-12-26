@@ -3,13 +3,6 @@ import type { LockAfterId } from "@/lib/lock/lock-after.ts";
 import { DEVICES_WORDS } from "./devices-words.ts";
 
 export type SettingsView = "works" | "update" | "waiting" | "plugin" | "away" | "fresh";
-export type SortState = "on" | "off" | "notSetUp";
-
-export interface SortStep {
-  title: string;
-  sub: string;
-  state: SortState;
-}
 
 export interface Agent {
   id: string;
@@ -32,7 +25,6 @@ export const SETTINGS_WORDS = {
   needsYou: "Needs you",
   notSetUp: "Not set up",
   needsServer: "Works again when this device reaches your home server",
-  states: { on: "On", off: "Off", notSetUp: "Not set up" },
 };
 
 export const SERVER_WORDS = {
@@ -107,7 +99,8 @@ export const DEVICE_WORDS = {
   none: "No device linked",
   noneTitle: "No device is linked",
   noneBody: "Link a device to read your notes and add when you are away from your home server.",
-  thisHint: "These choices change only this device.",
+  appSettings: "App settings",
+  appSettingsHint: "These choices change only this device.",
   lock: "Lock",
   lockHint: "Keeps your notes private when someone else has this device.",
   locksAfter: (time: string) => `Locks after ${time}`,
@@ -126,21 +119,6 @@ export const PLUGIN_ROOT = {
   fault: (title: string) => `${title} needs a fix`,
   faultSub: "Open your plugins to fix it.",
 };
-
-export const SORT_WORDS = {
-  title: "Sorting",
-  hint: "How Brain finds the place for each thing you add.",
-  on: (on: number, all: number) =>
-    on === all ? `All ${all} steps on` : `${on} of ${all} steps on`,
-  linkFirst: "Link an agent in Home server to use this step",
-};
-
-const SORT_STEPS: SortStep[] = [
-  { title: "Rules", sub: "Reads the names, tags and dates you type", state: "on" },
-  { title: "Word matching", sub: "Finds a subject with almost the same words", state: "on" },
-  { title: "Meaning matching", sub: "Finds a subject that means the same thing", state: "on" },
-  { title: "AI", sub: "Finds to-dos and notes in your journal and intake", state: "on" },
-];
 
 export const WAITING_LINES = [
   "Add: Ask Theo about the counter samples",
@@ -163,12 +141,4 @@ export function lockText(after: LockAfterId): string {
 
 export function sizeText(mb: number): string {
   return `${mb} MB`;
-}
-
-export function sortSteps(away: boolean, hasAgent: boolean): SortStep[] {
-  return SORT_STEPS.map((step) => {
-    if (step.title !== "AI") return step;
-    if (!hasAgent) return { ...step, state: "notSetUp", sub: SORT_WORDS.linkFirst };
-    return away ? { ...step, state: "off", sub: SETTINGS_WORDS.needsServer } : step;
-  });
 }

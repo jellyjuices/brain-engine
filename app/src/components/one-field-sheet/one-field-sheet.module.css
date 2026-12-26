@@ -1,0 +1,10 @@
+.help {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-md);
+  line-height: var(--font-leading-normal);
+}
+
+.alert {
+  color: var(--status-alert);
+}

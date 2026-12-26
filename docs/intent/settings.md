@@ -13,7 +13,7 @@
 1. The owner sees whether the home server is reachable from where they are.
 2. They see anything that has not synced yet.
 3. They see how much storage the brain uses.
-4. They see each sort step as on, off or not set up: rules, word matching, meaning matching, AI.
+4. They control their privacy: if AI reads their notes, which words lock a note, and what intake writes down (owner, 2026-12-26).
 5. They can set the fingerprint lock, and how long the app waits before it locks. See [lock.md](lock.md).
 6. They can see the app version and check for an update.
 7. They can change how their brain looks: its name, mark, colours, type, corners and shapes, or take the setup quiz again. See [looks-spec.md](../design/brand/looks-spec.md).
@@ -25,7 +25,7 @@ The owner, when something seems off or out of date, or about once a month.
 ## Constraints
 
 - Settings opens on a short list of groups, each with an icon. A group opens a subpage, and a subpage can open its own subpages (owner, 2026-12-25). Nothing is put on the first page only because it has no other place.
-- Settings shows statuses. Its switches are the lock choices and the 9-8-8 help switch ([me-and-intake.md](me-and-intake.md)). A plugin is a card with an icon that the owner connects or disconnects, with its setup and its state (owner, 2026-12-25).
+- Settings shows statuses. Its switches are the lock choices, the 9-8-8 help switch ([me-and-intake.md](me-and-intake.md)) and AI. A row that only shows how the brain works inside, with nothing to do, does not go in (owner, 2026-12-26). A plugin is a card with an icon that the owner connects or disconnects, with its setup and its state (owner, 2026-12-25).
 - A switch works at once, with no config file and no terminal step.
 - Not in the tab bar.
 - The lock choices and the 9-8-8 help switch are kept on each device.
@@ -39,10 +39,10 @@ In the mock C1. The owner has not approved it yet.
 | Group        | What it holds                                                                                                  |
 | ------------ | -------------------------------------------------------------------------------------------------------------- |
 | Home server  | If this device reaches it, Linked agent (with the address and token), Link a device, Storage, version, restart |
-| Your devices | The list, a page for each device, Add a device                                                                 |
-| This device  | Lock, Not synced, 9-8-8 help, the app version                                                                  |
+| Devices      | The list, a page for each device, Add a device                                                                 |
+| App settings | For this device only: Lock, Not synced, 9-8-8 help, the app version                                            |
 | Plugins      | One card for each plugin                                                                                       |
-| Sorting      | The four sort steps and their state                                                                            |
+| Privacy      | AI on or off, Sensitive words, What intake writes down                                                         |
 | Look         | Five looks, the name, colours, shapes, title font, the quiz                                                    |
 
 A thing that needs the owner shows above the groups and opens its page. A page with only one row moves one level up.
@@ -51,7 +51,7 @@ A thing that needs the owner shows above the groups and opens its page. A page w
 
 This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
 
-- A row that says the home server is reachable (aim 1), storage use (aim 3) and the sort steps (aim 4). No roadmap step.
+- A row that says the home server is reachable (aim 1), storage use (aim 3) and Privacy (aim 4). No roadmap step.
 - The Look part (aim 7). Step L9.
 - The plugin switches. Steps Y3 to Y5.
 - Built today: the list of changes not synced with Sync now, the fingerprint and Lock after rows, the 9-8-8 help switch, the home server's version with Check now and Update, and this device's version with Reload.

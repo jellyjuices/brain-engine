@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckIcon, KeyIcon } from "@phosphor-icons/react";
+import { CheckIcon, KeyIcon, ShieldCheckIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
@@ -11,10 +11,11 @@ import { PairingCopyRow } from "./pairing-copy-row.tsx";
 import { BRAIN } from "./pairing-data.ts";
 import { AGENT_WORDS, CLAUDE_AGENT, LOCAL_AGENTS, type Agent } from "./settings-page-data.ts";
 import { OpenRow } from "./settings-page-nest.tsx";
+import { AI_WORDS } from "./settings-page-privacy-words.ts";
 import type { SettingsSample } from "./settings-page-state.ts";
 
 export function AgentPage({ sample }: { sample: SettingsSample }) {
-  const { agent, setAgent } = sample;
+  const { agent, setAgent, privacy } = sample;
 
   function link(next: Agent) {
     setAgent(next);
@@ -49,6 +50,16 @@ export function AgentPage({ sample }: { sample: SettingsSample }) {
 
   return (
     <>
+      {!privacy.aiOn && (
+        <List>
+          <OpenRow
+            page="privacy"
+            icon={ShieldCheckIcon}
+            title={AI_WORDS.nowOff}
+            sub={AI_WORDS.agentOff}
+          />
+        </List>
+      )}
       <section>
         <SectionHeader title={AGENT_WORDS.local} />
         <List label={AGENT_WORDS.local}>

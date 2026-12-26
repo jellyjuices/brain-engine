@@ -4,13 +4,13 @@ import { lookVars } from "../../tokens/look.ts";
 import { BRAIN, workersHost } from "./pairing-data.ts";
 import {
   LOCAL_AGENTS,
-  sortSteps,
   WAITING_LINES,
   type Agent,
   type SettingsView,
 } from "./settings-page-data.ts";
 import { FIRST_LOOK, lookOf } from "./settings-page-look-data.ts";
 import type { LookChoices } from "./settings-page-look-dials.ts";
+import { usePrivacySample } from "./settings-page-privacy-state.ts";
 
 function useLiveLook(choices: LookChoices) {
   useLayoutEffect(() => {
@@ -31,6 +31,7 @@ export function useSettingsSample(view: SettingsView) {
   const [finger, setFinger] = useState(true);
   const [name, setName] = useState(BRAIN.name);
   const [look, setLook] = useState(FIRST_LOOK);
+  const privacy = usePrivacySample(fresh);
   useLiveLook(look);
   return {
     view,
@@ -49,7 +50,7 @@ export function useSettingsSample(view: SettingsView) {
     setName,
     look,
     setLook,
-    steps: sortSteps(away, agent !== null),
+    privacy,
   };
 }
 
