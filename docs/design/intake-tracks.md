@@ -260,13 +260,13 @@ A reframe in the mindset lens comes back as: "On <date> you wrote '<reframe>'. H
 
 ### Seeing growth
 
-- **The growth exercises read the past first.** "Recent change" and "Recent growth" (story stage, and W7 in the work track) start from the owner's own then-and-now pairs. They ask only about what the pairs do not cover.
-- **A note in Me shows an answer and its later answers together,** so the owner reads the old and the new side by side.
+- **The growth exercises read the past first.** "Recent change" and "Recent growth" (story stage, and W7 in the work track) start from the owner's own older and newer answers. They ask only about what those answers do not cover.
+- **A note in Me shows an older answer under its newer one,** so the owner reads the two together.
 - **The Timeline in Me** lists all the answers from all the notes in Me, newest first. An older answer sits under its newer one. The one way in is "View timeline" at the top of Me. It is a view. The brain writes no report about the owner.
 
-**The mock is the spec for the look and the texts:** K1, `app/src/mocks/growth.stories.tsx`. The owner said yes with the name Timeline on 2026-12-26, and wants it to match the other Timelines. The rest of this section holds what the mock cannot show.
+**The mock is the spec for the look and the texts:** K1, "Approved/Timeline in Me" in Storybook, `app/src/mocks/growth.stories.tsx`. The owner said yes with the name Timeline on 2026-12-26, and wants it to match the other Timelines. The rest of this section holds what the mock cannot show.
 
-**The answers route (step N8a).** The save adds `· revisits <id> · changed` or `· held` to a new line. The `id` is a hash of the old line (`lineId()` in `engine/src/intake/look-back.ts`). The `settled` mark is in `.brain/look-back.json`, which the app does not get. `GET /api/changes` gives single lines with no tie between two lines, so this needs its own route: `GET /api/intake/answers`, for the app only (`mcp: false`).
+**The answers route (step N8a).** The save adds `· revisits <id> · changed` or `· held` to a new line. The `id` is a hash of the old line (`lineId()` in `engine/src/intake/look-back.ts`). `GET /api/changes` gives single lines with no tie between two lines, so this needs its own route: `GET /api/intake/answers`, for the app only (`mcp: false`).
 
 ```ts
 interface AnswersReply {
@@ -279,35 +279,41 @@ interface AnswerLine {
   quote?: string;
   raw?: string;
 }
-interface Answer extends AnswerLine {
-  settled: boolean;
-  later: (AnswerLine & { revisits: string; held: boolean })[];
+interface Answer {
+  newest: AnswerLine;
+  older: AnswerLine[];
 }
 ```
 
-- `text` has no marks: no `revisits`, no `by`, no `[raw]` link. `quote` is the "In their words" line. `raw` is the path of the raw talk.
-- `answers` goes from the newest to the oldest. `later` goes from the oldest to the newest.
-- A later answer to a later answer goes in the same `later` list. `revisits` names the line that it answers.
+- `text` has no marks: no `revisits`, `changed`, `held`, `work`, `hard` or `by`, and no `[raw]` link. `quote` is the "In their words" line. `raw` is the path of the raw talk.
+- Lines tied by `revisits` are one `Answer`, also when a later answer has its own later answer. `newest` is the last of them. `older` holds the others, from the newest to the oldest. A line with no tie has an empty `older`.
+- `answers` goes from the newest to the oldest, by the date of `newest`. For two lines of one day, the lower line in the file is the newer one.
 - If the old line is gone, the new line is an answer of its own.
+- The reply does not say if an answer changed, held or is settled, because K1 does not show it.
 
-Done when, with tests in `engine/test/look-back.test.ts`: a changed line, a held line, a line that held twice (`settled`), a chain of three and a missing old line each give the correct reply. An agent token gets status 403.
+Done when, with tests in `engine/test/look-back.test.ts`: a line with no tie, a changed line, a held line, a chain of three, two lines of one day and a missing old line each give the correct reply. An agent token gets status 403.
 
 **The Timeline page (step N8b).** It is `/timeline/me`. Add it to `app/src/screens/timeline/` as its own part. Use the parts and the states of the Timeline of a subject (`timeline.tsx`, `lib/notes/timeline.ts`).
 
 - The row in Me is `TimelineLink` at the top of `screens/brain/folder-view.tsx`, for the folder `me` only. With no note in Me, the row does not show. A note of the type `Lens` shows no `TimelineLink`, so there is one way in.
-- Each `Answer` of the route is one entry, also with an empty `later`. The entry shows the newest line, and under it the older lines, from the newest to the oldest. A held answer shows as a changed one does. No line shows two times.
-- The date of the newest line sets the order and the month.
+- Each `Answer` of the route is one entry, also with an empty `older`. A held answer shows as a changed one does.
+- The date of `newest` sets the order and the month.
 - A tap opens the note in Me. There is no Edit and no Delete, because an old answer never changes.
 - Offline, the page shows the failed state of the Timeline of a subject (`copy.ask.timelineFailed`).
 
 Done when, with tests in `app/test/screens/timeline/`: the entries show newest first, an answer with no later answer shows, an older answer shows under its newer one, a tap opens the note, and the empty and failed states show.
 
-**The note in Me (step N8c).** `screens/note/note-read.tsx` shows the answers of the route in place of the `# Intake log` section, for a note of the type `Lens`. All other sections stay as they are today.
+**The raw talk (step N8d).** Each answer links to its raw talk in `sources/intake/`. Today the link opens an error, because `safeNotePath()` in `engine/src/interface/server-context.ts` answers 403 for `sources/`. `GET /api/notes/` must give a file in `sources/intake/` to the owner's devices. An agent token still gets 403, and no route writes there, because a raw talk is never edited ([me-and-intake.md](../intent/me-and-intake.md)). The app opens the talk on the note page, with no options menu, no rename and no edit on tap. The other folders in `sources/` stay closed.
+
+Done when: engine tests show the talk for a device, 403 for an agent token, 403 for a write and 403 for another folder in `sources/`. An app test in `app/test/screens/note/` shows the talk with no menu and no edit.
+
+**The note in Me (step N8c).** `screens/note/note-read.tsx` shows the answers of the route in place of the `# Intake log` section, for a note of the type `Lens`. K1 shows only the answers on this page. All other sections stay as they are today, also "What we know" and the open questions.
 
 - Offline, on an error and while it loads, the section shows as it does today.
-- The quote and the link to the raw talk must stay on the page ([me-and-intake.md](../intent/me-and-intake.md) aim 5).
+- K1 does not show the quote and the link to the raw talk, but both must stay ([me-and-intake.md](../intent/me-and-intake.md) aim 5). They keep the place that they have on the note page today. The link "raw" is at the end of the text of its answer. The quote is a line of its own, directly under its answer, and starts with "In their words". An older answer keeps its own link and quote.
+- A tap on an answer does nothing. To change the file, the owner uses Edit in the options menu.
 
-Done when, with tests in `app/test/screens/note/`: a later answer shows under the old one, a settled answer shows its mark, no line shows `revisits` or an id, and the section of today shows offline.
+Done when, with tests in `app/test/screens/note/`: an older answer shows under its newer one, the quote and the link show with their own answer, the link opens the raw talk, no line shows `revisits` or an id, and the section of today shows offline.
 
 ### Limits
 

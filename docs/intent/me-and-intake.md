@@ -59,7 +59,7 @@ The owner, when they have the energy to reflect. Never at a set time.
 This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
 
 - The two tracks on the intake screen of the app (aim 8). Steps N6b1 to N6b5. In a chat, both tracks work.
-- The Timeline in Me (aim 9). Steps N8a to N8c. The look back in a chat is built.
+- The Timeline in Me (aim 9). Steps N8a to N8d. The look back in a chat is built.
 - Picking who runs the intake. Step W12. The local model intake in the app is R4.
 
 ## Open questions

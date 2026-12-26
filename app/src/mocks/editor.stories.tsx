@@ -6,7 +6,7 @@ import { EditorScenario } from "./editor-scenario.tsx";
 trackViewport();
 
 const meta = {
-  title: "Mocks/Editor pages",
+  title: "Approved/Editor pages",
   parameters: { layout: "fullscreen" },
   globals: { viewport: { value: "phone", isRotated: false } },
   beforeEach: serveRecording,

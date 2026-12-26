@@ -5,7 +5,7 @@ import { GROWTH_WORDS } from "./growth-words.ts";
 import { MockFrame } from "./intake-track-frame.tsx";
 
 const meta = {
-  title: "Mocks/Growth",
+  title: "Approved/Timeline in Me",
   parameters: { layout: "fullscreen" },
   globals: { viewport: { value: "phone", isRotated: false } },
 } satisfies Meta;

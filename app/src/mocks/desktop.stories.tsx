@@ -3,7 +3,7 @@ import { DesktopApp } from "./desktop-app.tsx";
 import { openDesktopStory } from "./desktop-store.ts";
 
 const meta = {
-  title: "Mocks/Wide screen",
+  title: "Approved/Wide screen",
   parameters: {
     layout: "fullscreen",
     viewport: {

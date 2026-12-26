@@ -32,7 +32,7 @@ The owner, first thing in the day, or when they switch to work on one client.
 - Today is a view of To-dos, not its own tab.
 - Someday to-dos show under No date.
 - Waiting on someone is a status (On hold), not a When answer.
-- Tap a row: open its note. Tap the tick box: done. Long-press: the menu.
+- Tap a row: open its note. Tap the tick box: done. Long-press: the menu. On a wide screen, a tap on a row shows the to-do beside the list, and one more tap opens its note. Not built yet: step P28d.
 - One menu everywhere: Done, Set a date, Priority (High, Normal, Low), Edit, Put on hold, Move to Someday, Tags, Move, Get details and Delete.
 - Undo is always offered after done.
 - Undo stores only the changed lines and checks they are still there. If another agent changed them since, undo stops and says so, and never overwrites their work.

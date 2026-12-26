@@ -53,5 +53,5 @@ This file is the intent. The app does not do these parts yet. The step IDs are i
 
 - Feelings grouped by what they are about, the row of faces, gift ideas and the Filter button (aims 1 to 6). Step U1. The page shows the card, facts, Soon, Lately and Related today.
 - The timeline and what changed, with "Not what I think now" (aims 2, 3 and 12). Steps Q6 and Q7.
-- Decisions and Wins in the Brain tab (aim 8). Step U1. The folders today are Areas, Projects, People, Groups, Places, Things, Topics, Events, Journal, Resources and Me.
+- Decisions and Wins in the Brain tab (aim 8). Steps U2b to U2d. The folders today are Areas, Projects, People, Groups, Places, Things, Topics, Events, Journal, Resources and Me.
 - Connections (aim 11). Step U1.

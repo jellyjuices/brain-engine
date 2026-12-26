@@ -79,7 +79,7 @@ A device must be paired once before it can unlock. The app password stays separa
 **Where a code comes from.**
 
 - The setup script makes the first one at the end. It asks the Worker with `RELAY_TOKEN`, which only the home server holds.
-- Settings, "Add a device", on any paired and unlocked device. It shows a QR and the typed code. The Settings part needs a mock first.
+- Settings, "Add a device", on any paired and unlocked device. It shows a QR and the typed code. See "The Devices pages" below.
 
 **The trade.** The app posts the code to `POST /api/pair`. The Worker checks it, deletes it, and makes a device key. It stores only a hash of the key in D1, with a device name, the date and the last time it was seen.
 
@@ -92,6 +92,39 @@ A device must be paired once before it can unlock. The app password stays separa
 **iOS.** A Home Screen app keeps its own storage, apart from Safari. So the owner scans the QR in Safari, adds the page to the Home Screen, opens it, and types the code there. Or the app's pairing screen scans the QR itself with the camera. Pick: the typed code first, the in-app scan later. In Safari, the pairing page shows three pictures of "Add to Home Screen" before anything else.
 
 **The home server.** The app that `brain serve` serves on the home server itself does not go through the Worker, so it needs no pairing.
+
+### The Devices pages
+
+The mock F1 is the spec for the look and the texts: "Approved/Devices" in Storybook, `app/src/mocks/devices.stories.tsx`. It is final, feedback applied 2026-12-26. "Mocks/Devices" holds D1, the first screen on a new device. D1 is not final.
+
+**What the Worker does today** (`worker/src/pair.ts`): it makes a code, pairs, lists the devices and deletes one. No app code calls these routes, and the check is off (`PAIRING`) until W8.
+
+**Step W5a, the Worker.**
+
+- `PATCH /api/devices/<id>` takes `{ name }`, 1 to 60 letters. It needs a device key and a session, as the delete does. A device can rename each device.
+- `devices` gets a column `type`: `phone`, `tablet`, `laptop` or `desktop`, for the icon. The new device sends it with the code. No type gives the laptop icon.
+- `POST /api/pair` takes the code with no name, because D1 asks for the name after the code. The name stays empty until the new device sends it to the rename route. That one call needs the device key only, because the device has no session yet. An empty name means "linking", and the list says so.
+- A wrong code and an ended code give two answers: `wrong` and `ended`. The Worker deletes ended codes when it makes a new one today. Keep each one for a day, so it can tell them apart.
+- `ops/phone.sh` adds the column to a database that is there already, as `add_from_column` does. `worker/schema.sql` and a new file in `worker/migrations/` get it too.
+- Done when: Worker tests cover a rename, a name that is empty or too long, a pair with no name and then a name, both code answers, and a rename with no device key (401).
+
+**Step W5b, the code and QR part.** One part in `app/src/components/` draws the QR and the code. F1, D1 and "Link a device" use it.
+
+- It asks `POST /api/pair/code` when it opens. It asks for a new code when `expires_in` ends, and when the page shows again after the time is up. It never shows an ended code.
+- If no code comes, it shows the error with a button to try again. Offline, it shows the offline text and no code.
+- The QR needs one small package in the root `package.json` (owner choice L). It draws an SVG on the device. The code never goes to another service.
+- Done when: tests with a fake clock cover the renewal, a failed renewal, a page that was hidden past the end, and the QR content `https://<app address>/pair#<code>`.
+
+**Step W5c, the pages in Settings.** `/settings/devices`, `/settings/devices/add` and `/settings/devices/<id>`. Until the Settings of C1 are built, a row "Devices" in the Settings of today opens the first one.
+
+- The list comes from `GET /api/devices`. The app keeps no copy, so offline shows the offline page. "Adds that did not send" shows only for this device, from `useOutboxCount`. The Worker does not know the count of another device.
+- "Add a device" asks for the list again every 3 seconds while it is open. A new row with no name is "linking". It is "linked" when the name comes.
+- Delete another device: the Worker stops its key at once. That device clears its notes and its adds that did not send when it next opens. The page says so.
+- Delete this device: it asks first, and names the count of adds that did not send. "Send now" calls `flush()`. After the yes, it calls `DELETE`, then clears the notes (`resetVault`), the queue and the drafts, and shows the "deleted" page of D1. If `DELETE` fails, it clears nothing.
+- The Worker holds the list, not the home server. The mock says "Your home server did not answer" for a list that did not load and a delete that did not work. Write "Your devices did not load. Try again." and "The delete did not work. <name> is still linked." in their place.
+- With `PAIRING` off, or on the home server itself, there is no device to list. The row "Devices" does not show. W11 gives the home server its own entry.
+- Words go to a new `app/src/content/devices.ts`.
+- Done when: tests cover the list with this device first, a rename, a delete of each kind, a delete that fails, adds that did not send, offline, and a new device from "linking" to "linked". The owner links a real phone with the QR and deletes it. Then delete the F1 mock, but keep each file that D1 or C1 imports.
 
 ## Desktop and menu bar
 
