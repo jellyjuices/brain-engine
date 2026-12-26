@@ -48,11 +48,8 @@ export const LINK_WORDS = {
 
   goneTitle: "This device was deleted in Settings",
   waitingTitle: `${WAITING_ADDS} adds did not send`,
-  waitingBody: "This device was deleted first. The adds stay here until you link it again.",
-  askTitle: `Delete ${WAITING_ADDS} adds?`,
-  askBody: "They are only on this device. You cannot undo this.",
-  askNo: "Keep the adds",
-  askYes: "Delete and link",
+  waitingBody: "This device was deleted in Settings. Link it again to send them.",
+  waitingSent: `${WAITING_ADDS} adds that waited are sent`,
 };
 
 export const LINK_PROBLEMS = {

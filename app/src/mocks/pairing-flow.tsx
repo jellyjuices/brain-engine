@@ -36,6 +36,7 @@ function stateOf(flow: PairingFlowState, deleted: boolean): PairingStateProps {
       return {
         drawing: { pose: "joined", mood: "happy", laptop },
         title: LINK_WORDS.doneTitle(flow.name),
+        body: addsWait ? LINK_WORDS.waitingSent : undefined,
         action: <Button onClick={() => go("open")}>{LINK_WORDS.open}</Button>,
       };
     case "error":
@@ -57,7 +58,7 @@ function stateOf(flow: PairingFlowState, deleted: boolean): PairingStateProps {
       return {
         drawing: { pose: "apart", mood: deleted || addsWait ? "sad" : "hope", laptop },
         ...startWords(deleted, addsWait),
-        action: <PairingWays addsWait={addsWait} onPick={go} />,
+        action: <PairingWays onPick={go} />,
       };
   }
 }

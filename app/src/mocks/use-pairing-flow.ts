@@ -29,12 +29,11 @@ export function usePairingFlow({ scene, accepted, phoneName, onLinked }: Pairing
   const [laptop] = useState(onLaptop);
   const [step, setStep] = useState<Step>(ON_CODE_PAGE.includes(scene) ? "code" : "start");
   const [name, setName] = useState(laptop ? "Laptop" : phoneName);
-  const [addsWait, setAddsWait] = useState(scene === "waiting");
+  const addsWait = scene === "waiting";
   const link = usePairingCode(scene, accepted, () => setStep("name"));
 
   function go(next: Step) {
     link.clear();
-    setAddsWait(addsWait && next === "start");
     setStep(next);
   }
 
