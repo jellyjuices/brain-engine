@@ -13,10 +13,8 @@ type Beat = "intro" | "chat" | "ask" | "done";
 
 export interface IntakeChapterProps {
   agent: Runner | null;
-  answers: number;
   rail: ReactNode;
   look: HomeSceneProps;
-  nextLabel: string;
   onSaved: (answers: number) => void;
   onNext: () => void;
 }
@@ -27,7 +25,7 @@ function NightPage({ children, ...page }: Parameters<typeof OnboardingPage>[0]) 
 }
 
 export function IntakeChapter(props: IntakeChapterProps) {
-  const { agent, answers, rail, look, nextLabel, onSaved, onNext } = props;
+  const { agent, rail, look, onSaved, onNext } = props;
   const [beat, setBeat] = useState<Beat>("intro");
   const [track, setTrack] = useState<MockTrack>("work");
   const isClaude = agent?.kind === "claude";
@@ -50,12 +48,7 @@ export function IntakeChapter(props: IntakeChapterProps) {
   if (beat === "done")
     return (
       <OnboardingPage look={look} rail={rail}>
-        <OnboardingIntakeDone
-          agent={agent}
-          answers={answers}
-          nextLabel={nextLabel}
-          onNext={onNext}
-        />
+        <OnboardingIntakeDone agent={agent} onNext={onNext} />
       </OnboardingPage>
     );
   return (

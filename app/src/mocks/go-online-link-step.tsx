@@ -26,7 +26,7 @@ export function GoOnlineLinkStep({ shared, host, onDone }: GoOnlineLinkStepProps
       nextBusy
       nextBusyLabel={words.busy}
       onNext={() => {}}
-      skipLabel={words.skip}
+      skipLabel={ONLINE_WORDS.skip}
       onSkip={() => onDone(null)}
     >
       <PairingCode host={host} />

@@ -3,12 +3,17 @@ import {
   NumberCircleThreeIcon,
   NumberCircleTwoIcon,
 } from "@phosphor-icons/react";
-import { List } from "@/components/list/list.tsx";
-import { ListRow } from "@/components/list/list-row.tsx";
 import { RUNNER_WORDS as WORDS } from "./intake-runner-data.ts";
+import { OnboardingPoints, type Point } from "./onboarding-points.tsx";
 import { OnboardingStep } from "./onboarding-step.tsx";
 
-const NUMBERS = [NumberCircleOneIcon, NumberCircleTwoIcon, NumberCircleThreeIcon];
+const { install, download, start } = WORDS.setUpSteps;
+
+const STEPS: Point[] = [
+  { icon: NumberCircleOneIcon, ...install },
+  { icon: NumberCircleTwoIcon, ...download },
+  { icon: NumberCircleThreeIcon, ...start },
+];
 
 export interface IntakeRunnerSetUpProps {
   looking: boolean;
@@ -22,7 +27,6 @@ export function IntakeRunnerSetUp({ looking, onBack, onSkip, onLook }: IntakeRun
     <OnboardingStep
       question={WORDS.setUp}
       hint={WORDS.setUpHint}
-      skipLabel={WORDS.skip}
       onClose={onBack}
       onSkip={onSkip}
       nextLabel={WORDS.setUpNext}
@@ -30,11 +34,7 @@ export function IntakeRunnerSetUp({ looking, onBack, onSkip, onLook }: IntakeRun
       nextBusyLabel={WORDS.looking}
       onNext={onLook}
     >
-      <List variant="plain" label={WORDS.setUp}>
-        {WORDS.setUpSteps.map(({ title, sub }, at) => (
-          <ListRow key={title} icon={NUMBERS[at]} title={title} sub={sub} />
-        ))}
-      </List>
+      <OnboardingPoints label={WORDS.setUp} points={STEPS} />
     </OnboardingStep>
   );
 }

@@ -10,7 +10,7 @@ import { GoOnlineRunStep } from "./go-online-run-step.tsx";
 import { useMockRun } from "./go-online-run.ts";
 import { GoOnlineSignInStep } from "./go-online-sign-in-step.tsx";
 import { useMockSignIn, type SignInOutcome } from "./go-online-sign-in.ts";
-import { BRAIN, workersHost } from "./pairing-data.ts";
+import { workersHost } from "./pairing-data.ts";
 
 export interface GoOnlineWizardProps {
   scene: OnlineScene;
@@ -106,11 +106,7 @@ export function GoOnlineWizard(props: GoOnlineWizardProps) {
       return (
         <GoOnlineRunStep
           shared={shared}
-          words={{
-            ...ONLINE_WORDS.publish,
-            hint: ONLINE_WORDS.publish.hint(host),
-            doneHint: ONLINE_WORDS.publish.doneHint(host),
-          }}
+          words={{ ...ONLINE_WORDS.publish, hint: ONLINE_WORDS.publish.hint(host) }}
           items={PUBLISH}
           run={publish}
           onBack={() => setStep(2)}
@@ -123,9 +119,9 @@ export function GoOnlineWizard(props: GoOnlineWizardProps) {
       return (
         <WizardStep
           {...shared}
-          question={ONLINE_WORDS.door.question(BRAIN.name)}
+          question={ONLINE_WORDS.door.question}
           hint={ONLINE_WORDS.door.hint}
-          nextLabel={ONLINE_WORDS.door.finish}
+          nextLabel={copy.common.done}
           onNext={() => onFinish(host, device)}
         >
           <GoOnlineDoor
