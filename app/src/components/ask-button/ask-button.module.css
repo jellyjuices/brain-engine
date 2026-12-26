@@ -1,0 +1,18 @@
+.offline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--size-control-sm);
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-md);
+  font-weight: 600;
+  line-height: var(--font-leading-snug);
+  white-space: nowrap;
+}
+
+.offline svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}

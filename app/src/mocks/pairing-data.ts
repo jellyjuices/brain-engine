@@ -31,8 +31,8 @@ export function asCode(typed: string): string {
 export type PairScene = "fresh" | "qr" | "safari" | "deleted" | "waiting" | "offline" | "tooMany";
 
 export const PAIR_SCENES: { value: PairScene; label: string }[] = [
-  { value: "fresh", label: "New device" },
   { value: "qr", label: "From the QR" },
+  { value: "fresh", label: "No camera" },
   { value: "safari", label: "Safari on iPhone" },
   { value: "deleted", label: "Deleted device" },
   { value: "waiting", label: "Adds wait" },
@@ -41,9 +41,8 @@ export const PAIR_SCENES: { value: PairScene; label: string }[] = [
 ];
 
 function timeLeft(seconds: number): string {
-  if (seconds === 0) return "0 minutes left";
-  if (seconds > LAST_SECONDS) return `${Math.ceil(seconds / 60)} minutes left`;
-  return `Last minute: ${seconds} ${seconds === 1 ? "second" : "seconds"} left`;
+  if (seconds > LAST_SECONDS) return `New code in ${Math.ceil(seconds / 60)} minutes`;
+  return `New code in ${seconds} ${seconds === 1 ? "second" : "seconds"}`;
 }
 
 export const PAIR_WORDS = {
@@ -53,12 +52,7 @@ export const PAIR_WORDS = {
   qr: "QR to link a device",
   time: "Time left for this code",
   timeLeft,
-  newCode: "Make a new code",
-  oldStops: "The code above stops when you make a new one.",
-  ended: "This code has ended",
-  endedWhy: "A code works once, for 10 minutes.",
-  endedSafe: "No device used this code.",
-  afterEnd: "Make a new code to link a device",
+  changed: (code: string) => `The code changed. The new code is ${code}.`,
   copy: "Copy",
   copied: "Copied",
   copyLabel: (what: string) => `Copy ${what}`,

@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "@/components/toast/toast-store.ts";
-import { devicesIn, NEW_DEVICE, type DevicesScene, type LinkedDevice } from "./devices-data.ts";
+import {
+  devicesIn,
+  NEW_DEVICE,
+  type DevicesScene,
+  type LinkedDevice,
+  type NewDevice,
+} from "./devices-data.ts";
 import { DEVICES_WORDS } from "./devices-words.ts";
 import { WAITING_ADDS } from "./pairing-data.ts";
 
@@ -72,6 +78,12 @@ export function useDevices({ scene, unsent, onDeletedThis }: DevicesOptions) {
     later(() => forget(device), ANSWER_MS);
   }
 
+  function add(device: NewDevice): string {
+    const id = crypto.randomUUID();
+    setDevices((now) => [...now, { ...NEW_DEVICE, ...device, id }]);
+    return id;
+  }
+
   function link(): string {
     const id = crypto.randomUUID();
     const starting: LinkedDevice = {
@@ -90,7 +102,7 @@ export function useDevices({ scene, unsent, onDeletedThis }: DevicesOptions) {
     toast(DEVICES_WORDS.sent(adds.count));
   }
 
-  return { load, devices, unsent: adds.count, send, loadAgain, rename, remove, link };
+  return { load, devices, unsent: adds.count, send, loadAgain, rename, remove, add, link };
 }
 
 export type Devices = ReturnType<typeof useDevices>;

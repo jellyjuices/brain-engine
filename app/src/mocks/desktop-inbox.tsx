@@ -76,6 +76,7 @@ export function DesktopInbox() {
   const wanted = params.get("open");
   const open = useOpenItem(all, pathOf, wanted, "inbox");
   const picked = wanted !== null && (split || open?.path === wanted);
+  const isEmpty = !all.length && !older && pending.every(({ item }) => item.kind === "voice-audio");
 
   function openNext() {
     const next = open && (all[all.indexOf(open) + 1] ?? all.find((note) => note !== open));
@@ -86,7 +87,6 @@ export function DesktopInbox() {
     <>
       <PageHeader title={copy.nav.inbox} onBack={() => back(HOME)} />
       <InboxPendingList older={older} pending={pending} />
-      {!all.length && !pending.length && <EmptyState title={DESKTOP_WORDS.inboxEmpty} />}
       {days.map(({ day, label, notes }) => (
         <section key={day}>
           <SectionHeader title={label} />
@@ -109,6 +109,7 @@ export function DesktopInbox() {
     <DesktopSplit
       title={copy.nav.inbox}
       list={list}
+      empty={isEmpty && <EmptyState title={DESKTOP_WORDS.inboxEmpty} />}
       item={open && <SortItem note={open} all={all} onNext={openNext} />}
       itemKey={open?.path ?? ""}
       itemLabel={copy.inbox.sortTitle}

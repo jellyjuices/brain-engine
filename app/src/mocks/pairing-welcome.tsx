@@ -1,29 +1,28 @@
 import { CheckIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { Icon } from "@/components/icon/icon.tsx";
-import { WORKING_CODE } from "./pairing-data.ts";
 import { PairingTitle } from "./pairing-title.tsx";
 import { LINK_WORDS } from "./pairing-words.ts";
 import page from "./pairing-page.module.css";
 import styles from "./pairing-code-step.module.css";
 
 export interface PairingWelcomeProps {
-  fromQr: boolean;
+  scanned?: string;
   checking: boolean;
   onLink: () => void;
 }
 
-export function PairingWelcome({ fromQr, checking, onLink }: PairingWelcomeProps) {
+export function PairingWelcome({ scanned, checking, onLink }: PairingWelcomeProps) {
   return (
     <div className={page.step}>
       <PairingTitle brand>{LINK_WORDS.brain}</PairingTitle>
       <p className={page.text}>{LINK_WORDS.welcome}</p>
       <div className={page.foot}>
-        {fromQr && (
+        {scanned && (
           <p className={styles.scanned}>
             <Icon icon={CheckIcon} />
             {LINK_WORDS.fromQr}
-            <span className={styles.scannedCode}>{WORKING_CODE}</span>
+            <span className={styles.scannedCode}>{scanned}</span>
           </p>
         )}
         <Button size="lg" block disabled={checking} onClick={onLink}>

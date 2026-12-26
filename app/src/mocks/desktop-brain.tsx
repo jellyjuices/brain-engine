@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { PlusIcon } from "@phosphor-icons/react";
+import { Button } from "@/components/button/button.tsx";
+import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { copy } from "@/content/index.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { useRoute } from "@/hooks/use-route.ts";
@@ -6,14 +9,15 @@ import { areasOf } from "@/lib/notes/goals.ts";
 import { todayIso } from "@/lib/notes/model.ts";
 import { back, go } from "@/lib/platform/router.ts";
 import { BRAIN_SAMPLES, BRAIN_WORDS, FIRST_FOLDERS, type BrainView } from "./brain-tab-data.ts";
-import { BrainHome } from "./brain-tab-home.tsx";
+import { BrainHeader, BrainHome } from "./brain-tab-home.tsx";
 import { WinsPage } from "./brain-tab-page.tsx";
-import { brainSampleOf, isBrainView, viewOfNote } from "./desktop-brain-data.ts";
+import { brainSampleOf, hasNothing, isBrainView, viewOfNote } from "./desktop-brain-data.ts";
 import { DesktopFolder } from "./desktop-folder.tsx";
 import { useDesktopLayout } from "./desktop-layout.ts";
 import { DesktopNoteEdit } from "./desktop-note-edit.tsx";
 import { DesktopNoteItem } from "./desktop-note-item.tsx";
 import { DesktopSplit } from "./desktop-split.tsx";
+import { DESKTOP_WORDS } from "./desktop-words.ts";
 
 const FIRST: BrainView = FIRST_FOLDERS[0] ?? "areas";
 
@@ -31,6 +35,8 @@ export function DesktopBrain() {
   const picked = isBrainView(rest);
   const view = picked ? rest : FIRST;
   const onBack = split ? undefined : goBrain;
+  const sample = notes && brainSampleOf(notes, wins);
+  const isEmpty = !picked && sample !== null && hasNothing(sample);
 
   function addWin(text: string) {
     setAdded([{ text, date: todayIso() }, ...added]);
@@ -40,11 +46,27 @@ export function DesktopBrain() {
     <DesktopSplit
       title={copy.nav.brain}
       list={
-        <BrainHome
-          sample={notes && brainSampleOf(notes, wins)}
-          openView={picked ? view : undefined}
-          onOpen={(next) => go(`/brain/${next}`, split && picked)}
-        />
+        isEmpty ? (
+          <BrainHeader />
+        ) : (
+          <BrainHome
+            sample={sample}
+            openView={picked ? view : undefined}
+            onOpen={(next) => go(`/brain/${next}`, split && picked)}
+          />
+        )
+      }
+      empty={
+        isEmpty && (
+          <EmptyState
+            {...DESKTOP_WORDS.brainEmpty}
+            action={
+              <Button icon={PlusIcon} onClick={() => go("/build/person")}>
+                {copy.notes.addIn.people}
+              </Button>
+            }
+          />
+        )
       }
       item={
         view === "wins" ? (

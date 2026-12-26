@@ -121,8 +121,16 @@
   --page-measure: none;
 }
 
-.pane.full > * {
+.pane.full > *,
+.pane > .center {
   max-width: none;
+}
+
+.pane > .center {
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-columns: minmax(0, 28rem);
+  place-content: center;
 }
 
 .listGap {

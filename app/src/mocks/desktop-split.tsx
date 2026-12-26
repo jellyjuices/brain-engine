@@ -16,6 +16,8 @@ export interface DesktopSplitProps {
   title: string;
   list: ReactNode;
   item?: ReactNode;
+  empty?: ReactNode;
+  keepColumns?: boolean;
   itemKey: string;
   itemLabel: string;
   picked: boolean;
@@ -43,7 +45,8 @@ function useKeptFocus(itemKey: string, picked: boolean, split: boolean) {
 
   function keepFocus() {
     if (!lostFocus()) return;
-    const shown = picked ? item.current : last.current && list.current;
+    if (last.current && !last.current.isConnected) last.current = list.current;
+    const shown = (picked && item.current) || (last.current && list.current);
     ((split && last.current) || shown)?.focus({ preventScroll: true });
   }
 
@@ -61,7 +64,7 @@ function useKeptFocus(itemKey: string, picked: boolean, split: boolean) {
 }
 
 export function DesktopSplit(props: DesktopSplitProps) {
-  const { title, list, item, itemKey, itemLabel, picked, areas } = props;
+  const { title, list, item, empty, keepColumns, itemKey, itemLabel, picked, areas } = props;
   const { split } = useDesktopLayout();
   const {
     list: listPane,
@@ -70,7 +73,8 @@ export function DesktopSplit(props: DesktopSplitProps) {
     keepFocus,
   } = useKeptFocus(itemKey, picked, split);
   const glow = areas?.length ? ({ "--page-glow": mixGlow(areas) } as CSSProperties) : undefined;
-  const hasItem = item !== undefined;
+  const hasItem = item !== undefined && !empty;
+  const hasColumns = split && !empty && (hasItem || keepColumns);
 
   function onClick(event: MouseEvent) {
     const inList = event.target instanceof Node && listPane.current?.contains(event.target);
@@ -81,19 +85,20 @@ export function DesktopSplit(props: DesktopSplitProps) {
   return (
     <main className={styles.page} aria-label={title}>
       <div
-        className={clsx(styles.frame, split && hasItem && styles.split)}
+        className={clsx(styles.frame, hasColumns && styles.split)}
         onFocus={onFocus}
         onClick={onClick}
       >
         <div className={styles.corner} style={glow} aria-hidden />
         <section
           ref={listPane}
-          className={styles.pane}
+          className={clsx(styles.pane, empty && styles.full)}
           aria-label={title}
           tabIndex={-1}
           hidden={!split && picked && hasItem}
         >
           {list}
+          {empty && <div className={styles.center}>{empty}</div>}
         </section>
         {hasItem && (
           <section

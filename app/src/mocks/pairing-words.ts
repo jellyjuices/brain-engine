@@ -18,11 +18,11 @@ export const LINK_SCENES: { value: LinkScene; label: string }[] = [
 export const ENDED_CODE = CODES[1]!;
 export const WRONG_PASSWORD = "wrong";
 
-const WHERE = "Settings, Your devices, Add a device";
+const WHERE = "Settings, Devices, Add a device";
 
 export const LINK_WORDS = {
-  label: "D1 · Link this device",
-  tryIt: `Mock: the code ${WORKING_CODE} works, ${ENDED_CODE} has ended and any other code is wrong. Any password works, but not "${WRONG_PASSWORD}".`,
+  label: "D1 · On the new device, after you scan the QR",
+  tryIt: `The new device shows this page when its camera reads the QR from Add a device (F1). Mock: the code ${WORKING_CODE} works, ${ENDED_CODE} has ended and any other code is wrong. Any password works, but not "${WRONG_PASSWORD}".`,
   back: "Back",
   keyboard: "The keyboard is here",
 
@@ -41,10 +41,10 @@ export const LINK_WORDS = {
   whereServerPath: "The last step of setup",
 
   wrongTitle: "The code is wrong",
-  wrongBody: `Compare it with the code on your other device. If that code is gone, open ${WHERE}, and make a new code.`,
+  wrongBody: `Compare it with the code that your home server shows now. To see it on a linked device, open ${WHERE}.`,
   wrongAction: "Clear the code",
   endedTitle: "The code has ended",
-  endedBody: `A code works once, for 10 minutes. On your other device, open ${WHERE}, and make a new code.`,
+  endedBody: `Your home server already shows a new one. To see it on a linked device, open ${WHERE}.`,
   endedAction: "Type the new code",
   offlineTitle: "This device is offline",
   offlineBody:
@@ -52,10 +52,10 @@ export const LINK_WORDS = {
   offlineAction: "Send the code again",
   waitTitle: "Too many wrong codes",
   waitBody:
-    "You can type a code again when this time ends. Make a new code then, because each code ends after 10 minutes.",
+    "You can type a code again when this time ends. Type the code that your home server shows then, because the code changes every 10 minutes.",
 
   nameTitle: "Name this device",
-  nameHint: "The name shows in Settings, Your devices.",
+  nameHint: "The name shows in Settings, Devices.",
   name: "Name",
   password: "App password, from setup",
   passwordWrong: "The password is wrong. Type the app password that you set during setup.",
@@ -69,9 +69,10 @@ export const LINK_WORDS = {
   openTitle: "To-dos opens here",
   openBody: "The device is linked and unlocked.",
   again: "Start again",
+  toFirst: "Mock: go back to the first device",
 
   goneTitle: "This device is not linked any more",
-  goneBody: "It was deleted in Settings, Your devices.",
+  goneBody: "It was deleted in Settings, Devices.",
   goneSafe: "All your notes are on your home server.",
   goneLost: "The copy on this device is cleared.",
   linkAgain: "Link it again",
