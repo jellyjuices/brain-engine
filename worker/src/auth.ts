@@ -104,6 +104,10 @@ export async function hasValidSession(env: Env, request: Request): Promise<boole
   );
 }
 
+export function brainLocked(): Response {
+  return jsonError("This brain is locked", 401);
+}
+
 function clientKey(request: Request): string {
   return request.headers.get("CF-Connecting-IP") || "unknown";
 }
@@ -132,10 +136,12 @@ async function takeTry(env: Env, key: string, limit: number, nowSeconds: number)
 
 async function waitBeforeTry(
   env: Env,
-  keys: { client: string; all: string },
+  kind: TryKind,
+  request: Request,
   nowSeconds = Math.floor(Date.now() / 1000),
 ): Promise<number> {
-  const client = await takeTry(env, keys.client, MAX_FAILURES, nowSeconds);
+  const keys = tryKeys(kind, request);
+  const client = kind === "unlock" ? await takeTry(env, keys.client, MAX_FAILURES, nowSeconds) : 0;
   return client || takeTry(env, keys.all, MAX_ALL_CLIENTS, nowSeconds);
 }
 
@@ -144,7 +150,7 @@ export async function tooManyTries(
   kind: TryKind,
   request: Request,
 ): Promise<Response | null> {
-  const wait = await waitBeforeTry(env, tryKeys(kind, request));
+  const wait = await waitBeforeTry(env, kind, request);
   return wait > 0
     ? jsonError("Too many attempts. Try again later", 429, { "Retry-After": String(wait) })
     : null;

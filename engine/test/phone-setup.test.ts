@@ -108,6 +108,7 @@ test("a first phone setup writes the settings, makes D1 and sends the secrets on
   assert.equal(count(calls(s), /wrangler d1 create brain_inbox/g), 1);
   assert.match(calls(s), /wrangler d1 execute brain_inbox --remote .*--file \S+\/worker\/schema\.sql/);
   assert.match(calls(s), /wrangler d1 execute brain_inbox --remote .*--command ALTER TABLE inbox ADD COLUMN from_path TEXT/);
+  assert.match(calls(s), /wrangler d1 execute brain_inbox --remote .*--command ALTER TABLE devices ADD COLUMN type TEXT/);
   assert.match(
     readFileSync(join(s.home, ".d1-config"), "utf8"),
     /database_id = "0a1b2c3d-1111-2222-3333-444455556666"/,
@@ -148,7 +149,7 @@ test("the phone setup keeps the values already set, and a long CAL_TOKEN becomes
   assert.doesNotMatch(calls(s), /c{40}/);
 });
 
-test("a short CAL_TOKEN sets no secret, and a from_path column that is there does not stop the setup", () => {
+test("a short CAL_TOKEN sets no secret, and columns that are there do not stop the setup", () => {
   const s = sandbox();
   writeFileSync(join(s.config, "web.env"), "CAL_TOKEN=short\n");
   writeFileSync(join(s.home, ".d1-dup"), "");
@@ -156,6 +157,7 @@ test("a short CAL_TOKEN sets no secret, and a from_path column that is there doe
   assert.equal(existsSync(join(s.home, ".secrets", "CAL_TOKEN")), false);
   assert.match(out, /32 characters or more/);
   assert.match(out, /from_path column already exists in inbox/);
+  assert.match(out, /type column already exists in devices/);
 });
 
 test("a phone setup dry run writes nothing, asks no password and logs in nowhere", () => {

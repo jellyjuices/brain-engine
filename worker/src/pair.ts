@@ -10,20 +10,21 @@ import {
   clearDeviceCookie,
   deviceCookie,
   findDevice,
+  knownType,
   missingDatabase,
   newDeviceKey,
+  noSuchDevice,
   notPaired,
   nowSeconds,
   type DeviceRow,
 } from "./devices.ts";
-import { json, jsonError } from "./headers.ts";
+import { json } from "./headers.ts";
 
 const CODE_LIFE_SECONDS = 10 * 60;
 const CODE_LENGTH = 8;
 const CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const MAX_NAME = 60;
-const DEFAULT_NAME = "This device";
-const BAD_CODE = "That code is wrong or has ended";
+const EXPIRED_CODE_KEPT_SECONDS = 24 * 60 * 60;
+const BAD_CODES = { wrong: "That code is wrong", expired: "That code has expired" };
 
 function newCode(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH));
@@ -34,14 +35,8 @@ function normalCode(raw: unknown): string {
   return typeof raw === "string" ? raw.toUpperCase().replace(/[\s-]/g, "") : "";
 }
 
-function cleanName(raw: unknown): string {
-  if (typeof raw !== "string") return DEFAULT_NAME;
-  const name = [...raw]
-    .filter((c) => c.charCodeAt(0) >= 32)
-    .join("")
-    .trim()
-    .slice(0, MAX_NAME);
-  return name || DEFAULT_NAME;
+function badCode(code: keyof typeof BAD_CODES): Response {
+  return json({ error: BAD_CODES[code], code }, 400);
 }
 
 export async function mintCode(env: Env, request: Request): Promise<Response> {
@@ -55,7 +50,9 @@ export async function mintCode(env: Env, request: Request): Promise<Response> {
   }
   const code = newCode();
   const now = nowSeconds();
-  await env.DB.prepare("DELETE FROM pair_codes WHERE expires_at <= ?").bind(now).run();
+  await env.DB.prepare("DELETE FROM pair_codes WHERE expires_at <= ?")
+    .bind(now - EXPIRED_CODE_KEPT_SECONDS)
+    .run();
   await env.DB.prepare(
     "INSERT INTO pair_codes (code_hash, created_at, expires_at) VALUES (?, ?, ?)",
   )
@@ -64,28 +61,39 @@ export async function mintCode(env: Env, request: Request): Promise<Response> {
   return json({ code, expires_at: now + CODE_LIFE_SECONDS, expires_in: CODE_LIFE_SECONDS });
 }
 
+async function isKeptCode(env: Env, codeHash: string): Promise<boolean> {
+  const row = await env.DB.prepare("SELECT code_hash FROM pair_codes WHERE code_hash = ?")
+    .bind(codeHash)
+    .first<{ code_hash: string }>();
+  return row !== null;
+}
+
 export async function pair(env: Env, request: Request): Promise<Response> {
   const noDb = missingDatabase(env);
   if (noDb) return noDb;
   const tooMany = await tooManyTries(env, "pair", request);
   if (tooMany) return tooMany;
-  const body = (await request.json().catch(() => ({}))) as { code?: unknown; name?: unknown };
-  const code = normalCode(body.code);
-  if (code.length !== CODE_LENGTH) return jsonError(BAD_CODE, 400);
+  const body = (await request.json().catch(() => null)) as {
+    code?: unknown;
+    type?: unknown;
+  } | null;
+  const code = normalCode(body?.code);
+  if (code.length !== CODE_LENGTH) return badCode("wrong");
   const now = nowSeconds();
+  const codeHash = await sha256(code);
   const used = await env.DB.prepare(
     "DELETE FROM pair_codes WHERE code_hash = ? AND expires_at > ? RETURNING code_hash",
   )
-    .bind(await sha256(code), now)
+    .bind(codeHash, now)
     .first<{ code_hash: string }>();
-  if (!used) return jsonError(BAD_CODE, 400);
+  if (!used) return badCode((await isKeptCode(env, codeHash)) ? "expired" : "wrong");
   await clearTries(env, "pair", request);
   const deviceKey = newDeviceKey();
   const id = crypto.randomUUID();
   await env.DB.prepare(
-    "INSERT INTO devices (id, key_hash, name, created_at, last_seen) VALUES (?, ?, ?, ?, ?)",
+    "INSERT INTO devices (id, key_hash, name, created_at, last_seen, type) VALUES (?, ?, '', ?, ?, ?)",
   )
-    .bind(id, await sha256(deviceKey), cleanName(body.name), now, now)
+    .bind(id, await sha256(deviceKey), now, now, knownType(body?.type))
     .run();
   return json({ paired: true, id }, 200, { "Set-Cookie": deviceCookie(deviceKey) });
 }
@@ -95,7 +103,7 @@ export async function listDevices(env: Env, request: Request): Promise<Response>
   if (noDb) return noDb;
   const me = await findDevice(env, request);
   const { results } = await env.DB.prepare(
-    "SELECT id, name, created_at, last_seen FROM devices WHERE revoked_at IS NULL ORDER BY created_at ASC, id ASC",
+    "SELECT id, name, type, created_at, last_seen FROM devices WHERE revoked_at IS NULL ORDER BY created_at ASC, id ASC",
   ).all<DeviceRow>();
   return json({ devices: results.map((row) => ({ ...row, current: row.id === me?.id })) });
 }
@@ -109,7 +117,7 @@ export async function deleteDevice(env: Env, request: Request, id: string): Prom
   )
     .bind(nowSeconds(), id)
     .first<{ id: string }>();
-  if (!done) return jsonError("No such device", 404);
+  if (!done) return noSuchDevice();
   const headers: Record<string, string> =
     me?.id === id ? { "Set-Cookie": clearDeviceCookie() } : {};
   return json({ deleted: true, id, self: me?.id === id }, 200, headers);

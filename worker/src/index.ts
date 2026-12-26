@@ -1,4 +1,4 @@
-import { hasValidSession, requireRelayToken, type Env } from "./auth.ts";
+import { brainLocked, hasValidSession, requireRelayToken, type Env } from "./auth.ts";
 import { json, jsonError, withHeaders } from "./headers.ts";
 import { calendarFeed } from "./calendar.ts";
 import {
@@ -11,6 +11,7 @@ import {
 import { deleteDevice, listDevices, mintCode, pair } from "./pair.ts";
 import { proxyToMac } from "./proxy.ts";
 import { ack, addToInbox, pending } from "./relay.ts";
+import { renameDevice } from "./rename.ts";
 import { isCrossOrigin } from "./same-origin.ts";
 import { lock, unlock, unlockStatus } from "./unlock.ts";
 
@@ -43,6 +44,11 @@ const LOCKED_API: Record<string, Methods> = {
 
 const DEVICE_PREFIX = "/api/devices/";
 
+function deviceIdIn(pathname: string): string {
+  const id = pathname.startsWith(DEVICE_PREFIX) ? pathname.slice(DEVICE_PREFIX.length) : "";
+  return id.includes("/") ? "" : id;
+}
+
 function byMethod(methods: Methods, request: Request, env: Env): Response | Promise<Response> {
   const handler = Object.hasOwn(methods, request.method) ? methods[request.method] : undefined;
   return handler ? handler(request, env) : methodNotAllowed();
@@ -63,11 +69,12 @@ const PAIR_API: Record<string, Methods> = {
 async function pairedApi(request: Request, env: Env, pathname: string): Promise<Response> {
   const open = OPEN_API[pathname];
   if (open) return byMethod(open, request, env);
-  if (!(await hasValidSession(env, request))) return jsonError("This brain is locked", 401);
+  const deviceId = deviceIdIn(pathname);
+  if (deviceId && request.method === "PATCH") return renameDevice(env, request, deviceId);
+  if (!(await hasValidSession(env, request))) return brainLocked();
   const locked = LOCKED_API[pathname];
   if (locked) return byMethod(locked, request, env);
-  const deviceId = pathname.startsWith(DEVICE_PREFIX) ? pathname.slice(DEVICE_PREFIX.length) : "";
-  if (deviceId && !deviceId.includes("/"))
+  if (deviceId)
     return request.method === "DELETE"
       ? deleteDevice(env, request, decodeURIComponent(deviceId))
       : methodNotAllowed();

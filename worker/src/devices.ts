@@ -7,11 +7,24 @@ const RENEW_AFTER_SECONDS = 60 * 60 * 24;
 
 const NOT_PAIRED = "Pair this device first";
 
+const DEVICE_TYPES = ["phone", "tablet", "laptop", "desktop"] as const;
+
+type DeviceType = (typeof DEVICE_TYPES)[number];
+
 export interface DeviceRow {
   id: string;
   name: string;
+  type: DeviceType | null;
   created_at: number;
   last_seen: number;
+}
+
+export function knownType(raw: unknown): DeviceType | null {
+  return DEVICE_TYPES.find((type) => type === raw) ?? null;
+}
+
+export function noSuchDevice(): Response {
+  return jsonError("No such device", 404);
 }
 
 export function nowSeconds(): number {
