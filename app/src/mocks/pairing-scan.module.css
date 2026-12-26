@@ -1,0 +1,23 @@
+.scan {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.camera {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--background-inverse);
+  color: var(--text-inverse);
+  font-size: var(--font-size-body-md);
+}
+
+.camera svg {
+  width: 13rem;
+  height: 13rem;
+}

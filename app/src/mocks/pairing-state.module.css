@@ -1,0 +1,25 @@
+.ground {
+  position: relative;
+  width: 15rem;
+  max-width: 100%;
+  aspect-ratio: 3 / 2;
+  margin-bottom: var(--space-md);
+  border-radius: 46% 54% 52% 48% / 58% 50% 50% 42%;
+  background: var(--drawing-ground);
+}
+
+.drawing {
+  position: absolute;
+  inset: 12% 10%;
+}
+
+.clock {
+  margin: 0;
+  font-family: var(--font-number);
+  font-size: var(--font-size-number-2xl);
+  line-height: var(--font-leading-tight);
+}
+
+.failed > [role="alert"] > p:first-of-type {
+  color: var(--text-danger);
+}

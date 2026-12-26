@@ -23,7 +23,7 @@ export interface UnsentAdds {
 export interface DevicesOptions {
   scene: DevicesScene;
   unsent?: UnsentAdds;
-  onDeletedThis?: () => void;
+  onDeletedThis?: (unsent: number) => void;
 }
 
 function firstLoad(scene: DevicesScene): Load {
@@ -68,7 +68,7 @@ export function useDevices({ scene, unsent, onDeletedThis }: DevicesOptions) {
   }
 
   function forget({ id, name, current }: LinkedDevice) {
-    if (current && onDeletedThis) return onDeletedThis();
+    if (current && onDeletedThis) return onDeletedThis(adds.count);
     setDevices((now) => now.filter((device) => device.id !== id));
     toast(DEVICES_WORDS.deleted(name), { tone: "deleted" });
   }
