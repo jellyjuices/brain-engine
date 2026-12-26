@@ -7,9 +7,12 @@ import visually from "../visually-hidden/visually-hidden.module.css";
 import { useDragClose } from "./use-drag-close.ts";
 import styles from "./sheet.module.css";
 
+export type AwayBy = "outside" | "swipe" | "escape" | "back";
+
 export type SheetProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onAway?: (by: AwayBy) => boolean;
   title: string;
   hideTitle?: boolean;
   description?: string;
@@ -21,6 +24,7 @@ export type SheetProps = {
 export function Sheet({
   open,
   onOpenChange,
+  onAway,
   title,
   hideTitle,
   description,
@@ -28,7 +32,21 @@ export function Sheet({
   closeLabel,
   children,
 }: SheetProps) {
-  const drag = useDragClose(() => onOpenChange(false));
+  const drag = useDragClose(() => (onAway ? onAway("swipe") : onOpenChange(false)));
+
+  function onEscape(e: KeyboardEvent) {
+    e.stopPropagation();
+    if (!onAway) return;
+    e.preventDefault();
+    onAway("escape");
+  }
+
+  function onOutside(e: CustomEvent<{ originalEvent: PointerEvent }>) {
+    if (!onAway || e.detail.originalEvent.button !== 0) return;
+    e.preventDefault();
+    onAway("outside");
+  }
+
   return (
     <Dialog.Root
       open={open}
@@ -38,12 +56,16 @@ export function Sheet({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className={styles.scrim} />
+        <Dialog.Overlay
+          className={styles.scrim}
+          onMouseDown={(e) => onAway && e.preventDefault()}
+        />
         <Dialog.Content
           className={clsx(styles.sheet, drag.dragging && styles.isDragging)}
           style={{ transform: drag.offset ? `translateY(${drag.offset}px)` : undefined }}
           onAnimationEnd={drag.reset}
-          onEscapeKeyDown={(e) => e.stopPropagation()}
+          onEscapeKeyDown={onEscape}
+          onPointerDownOutside={onOutside}
           {...(description ? {} : { "aria-describedby": undefined })}
         >
           <div className={styles.grip} {...drag.handlers}>

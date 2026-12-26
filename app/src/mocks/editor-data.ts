@@ -44,6 +44,7 @@ export const EDITOR_WORDS = {
   transcript: "Transcript",
   opensFrom: "Tap the row to open the editor.",
   edit: (title: string) => `Edit ${title}`,
+  needsName: "Add a name to save.",
   saved: (title: string) => `Saved to ${title}`,
   the: (kind: string) => `the ${kind.toLowerCase()}`,
 };

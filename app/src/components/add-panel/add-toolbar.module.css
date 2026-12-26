@@ -25,6 +25,28 @@
   flex: none;
 }
 
+.strip {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.strip > button {
+  flex: 1 0 auto;
+  min-width: calc(var(--size-control) + var(--space-sm));
+}
+
+.strip > button:focus-visible {
+  outline-offset: calc(-1 * var(--space-2xs));
+}
+
+.save {
+  align-self: center;
+  margin-inline-start: var(--space-md);
+}
+
 .tools {
   display: flex;
   flex: 1;

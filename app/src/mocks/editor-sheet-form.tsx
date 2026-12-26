@@ -1,14 +1,20 @@
-import { useRef, useState } from "react";
+import { useImperativeHandle, useRef, useState, type Ref } from "react";
+import { flushSync } from "react-dom";
 import { AddInput } from "@/components/add-input/add-input.tsx";
 import { AddToolbar } from "@/components/add-panel/add-toolbar.tsx";
 import { focusAtEnd } from "@/components/add-panel/focus-end.ts";
-import { Button } from "@/components/button/button.tsx";
 import { MentionDrawer } from "@/components/mention-suggestions/mention-drawer.tsx";
-import { SheetActions } from "@/components/sheet/sheet-actions.tsx";
+import type { AwayBy } from "@/components/sheet/sheet.tsx";
 import { copy } from "@/content/index.ts";
 import { dateText, type Insertion } from "@/lib/notes/insert.ts";
 import { todoTitle } from "@/lib/notes/todo-title.ts";
-import type { EditorSample, EditorValues, FieldId, SheetDraft } from "./editor-data.ts";
+import {
+  EDITOR_WORDS,
+  type EditorSample,
+  type EditorValues,
+  type FieldId,
+  type SheetDraft,
+} from "./editor-data.ts";
 import { fieldView } from "./editor-fields.ts";
 import { DayStep } from "./editor-pickers.tsx";
 import { EditorProperties } from "./editor-properties.tsx";
@@ -22,12 +28,18 @@ type Step =
 
 const EDIT: Step = { id: "edit" };
 
+export interface SheetFormHandle {
+  leave: (by: AwayBy) => void;
+}
+
 export function SheetForm({
+  ref,
   sample,
   start,
   onChange,
   onSave,
 }: {
+  ref: Ref<SheetFormHandle>;
   sample: EditorSample;
   start: SheetDraft;
   onChange: (draft: SheetDraft) => void;
@@ -36,6 +48,7 @@ export function SheetForm({
   const [draft, setDraft] = useState(start);
   const [step, setStep] = useState<Step>(EDIT);
   const [inTitle, setInTitle] = useState(false);
+  const [needsName, setNeedsName] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
   useCaretAboveBar(bar);
   const title = useMockBox({
@@ -50,7 +63,25 @@ export function SheetForm({
     askDate,
   });
   const active = inTitle ? title : text;
+  const { mentions } = active.words;
   const name = todoTitle(draft.title);
+
+  useImperativeHandle(ref, () => ({
+    leave(by) {
+      const isPicking = step.id === "edit" && mentions.suggestions.length > 0;
+      if (by === "escape" && isPicking) mentions.dismiss();
+      else save();
+    },
+  }));
+
+  function save() {
+    if (name) return onSave(draft);
+    flushSync(() => {
+      setStep(EDIT);
+      setNeedsName(true);
+    });
+    focusAtEnd(title.box.current);
+  }
 
   function change(next: Partial<SheetDraft>) {
     const now = { ...draft, ...next };
@@ -88,6 +119,11 @@ export function SheetForm({
             onEnter={() => focusAtEnd(text.box.current)}
             {...title.words.events}
           />
+          {needsName && !name && (
+            <p role="alert" className={styles.needsName}>
+              {EDITOR_WORDS.needsName}
+            </p>
+          )}
         </div>
         <div className={styles.text} onFocus={() => setInTitle(false)}>
           <AddInput
@@ -101,19 +137,15 @@ export function SheetForm({
           fields={sample.fields.map((id) => fieldView(id, draft.values))}
           onOpen={(id) => setStep({ id })}
         />
-        <div ref={bar} className={styles.foot}>
+        <div ref={bar} className={styles.bar}>
           <AddToolbar
             variant="secondary"
             list={sample.kind !== "todo"}
             actions={{ ...active.actions, list: text.actions.list }}
             pressed={active.pressed}
-            drawer={<MentionDrawer mentions={active.words.mentions} />}
+            drawer={<MentionDrawer mentions={mentions} />}
+            save={{ onSave: save, disabled: !name }}
           />
-          <SheetActions>
-            <Button block disabled={!name} onClick={() => onSave(draft)}>
-              {copy.common.save}
-            </Button>
-          </SheetActions>
         </div>
       </div>
       {step.id === "day" && (

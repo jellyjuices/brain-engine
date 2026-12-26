@@ -2,7 +2,7 @@ import { useRef, useState, type PointerEvent } from "react";
 
 const WIDE = "(min-width: 48rem)";
 
-export const useDragClose = (onClose: () => void) => {
+export const useDragClose = (onClose: () => boolean | void) => {
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
   const start = useRef({ y: 0, t: 0, height: 0 });
@@ -25,8 +25,8 @@ export const useDragClose = (onClose: () => void) => {
     if (!dragging) return;
     setDragging(false);
     const speed = offset / Math.max(1, e.timeStamp - start.current.t);
-    if (offset > start.current.height * 0.3 || speed > 0.6) onClose();
-    else setOffset(0);
+    const isFar = offset > start.current.height * 0.3 || speed > 0.6;
+    if (!isFar || onClose() === false) setOffset(0);
   };
 
   const reset = () => setOffset(0);
