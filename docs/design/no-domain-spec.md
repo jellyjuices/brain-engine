@@ -128,7 +128,7 @@ The mock D1 is the spec for the look and the texts: "Mocks/Devices" in Storybook
 
 **Step W8b, scan in the page.** The camera opens on a tap on "Scan QR code".
 
-- Safari on an iPhone cannot read a QR by itself ([BarcodeDetector](https://caniuse.com/mdn-api_barcodedetector)), so this needs a package (owner choice L). Load it only on this page. It must be plain JavaScript, because the content rules of the app (`app/public/_headers`) refuse WebAssembly.
+- Safari on an iPhone cannot read a QR by itself ([BarcodeDetector](https://caniuse.com/mdn-api_barcodedetector)), so `qr/decode.js` reads it, from the package `qr`. Load it only on this page. It is plain JavaScript, and the content rules of the app (`app/public/_headers`) refuse WebAssembly.
 - The scan takes a QR only when its address is this app and its path is `/pair`. It uses the code and never opens the address.
 - The camera stops when the page closes, when the app goes to the background and after a good scan. No picture is kept or sent.
 - With no camera, or with a "no" to the camera, the page offers "Enter code".
@@ -155,7 +155,7 @@ The mock F1 is the spec for the look and the texts: "Approved/Devices" in Storyb
 
 - It asks `POST /api/pair/code` when it opens. It asks for a new code when `expires_in` ends, and when the page shows again after the time is up. It never shows an ended code.
 - If no code comes, it shows the error page with "Try again". Offline, it shows the offline page and no code.
-- **Owner choice L.** The agent's pick is the package `qr`: it makes and reads a QR, has no dependencies, and draws an SVG on the device. The code never goes to another service. Our own code can make a QR, but reading one from a camera is too much to write. So with that choice, W8b is not built: the owner scans with the phone's camera app or types the code.
+- The package `qr` makes the QR on the device (owner's pick, 2026-12-26). It has no dependencies, and the code never goes to another service. `pairing-qr.tsx` in the mocks shows how to draw it with the tokens.
 - Done when: tests with a fake clock cover the renewal, a failed renewal, a page that was hidden past the end, and the QR content `https://<app address>/pair#<code>`.
 
 **Step W5c, the pages in Settings.** `/settings/devices`, `/settings/devices/add` and `/settings/devices/<id>`. Until the Settings of C1 are built, a row "Devices" in the Settings of today opens the first one.
@@ -205,7 +205,7 @@ Steps 2 and 4 change the live Cloudflare setup. The owner runs them or says go.
 1. Can the tunnel be made and run from a token with only the `wrangler` sign-in? Does the owner's current tunnel `brain` (local config) work with a VPC service, or must it move to a token too?
 2. Does a voice upload (60 s of audio) fit the VPC request limits and the 60 s wait?
 3. Can Cloudflare Access guard a `workers.dev` address, with Managed OAuth, for the MCP door ([door.md](../roadmap/door.md))? If not, the door without a domain is `/mcp` on the Worker, behind the agent token only.
-4. What makes the QR in the terminal and in the app? Pick: the package `qr` in the root `package.json`, used by both (owner choice L).
+4. What makes the QR in the terminal and in the app? The package `qr` in the root `package.json`, used by both (owner's pick, 2026-12-26).
 5. Does a `SameSite=Strict` cookie reach the Worker from the Tauri webview on macOS? If not, the menu bar app sends the key as a header.
 6. Does a cookie set in Safari reach the Home Screen app on iOS? Yes, from iOS 17.2, by the WebKit notes. See "The Home Screen on an iPhone or iPad". The check on a real iPhone is in step W8d.
 

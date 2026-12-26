@@ -32,7 +32,7 @@ export function PairingCode({ host, startAt = CODE_SECONDS, children }: PairingC
   return (
     <div className={styles.code}>
       <p className={styles.words}>{PAIR_WORDS.scan}</p>
-      <PairingQr code={code} />
+      <PairingQr host={host} code={code} />
       <p className={styles.words}>{PAIR_WORDS.typeAt(host)}</p>
       <p className={styles.letters}>{code}</p>
       <PairingTime key={made} left={left} />

@@ -2640,6 +2640,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/design/no-domain-spec.md", "docs/intent/lock.md"]
+    },
+    {
+      "id": 226,
+      "date": "2026-12-26",
+      "by": "Owner, written down by Claude lead",
+      "area": "no-domain",
+      "decision": "The owner approved the package qr to make and read QR codes (choice L).",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["package.json", "docs/design/no-domain-spec.md", "docs/roadmap/no-domain.md"]
     }
   ]
 }
