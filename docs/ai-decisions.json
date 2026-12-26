@@ -2935,6 +2935,17 @@
       "rank": "low",
       "told_owner": false,
       "links": ["ops/scripts/hex-to-brain.sh"]
+    },
+    {
+      "id": 252,
+      "date": "2026-12-26",
+      "by": "Claude Opus (lead)",
+      "area": "polish",
+      "decision": "The open row of a page lives in the address as open=<ref>, and screenKey leaves it out. An edit, a tag or a move of the open to-do puts its new ref in the address, and Undo puts the old one back",
+      "why": "Back, reload and a shared link must open the same to-do, and a pick must not clear the list",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/wide-screen-spec.md", "app/src/flows/todo-address.ts"]
     }
   ]
 }
