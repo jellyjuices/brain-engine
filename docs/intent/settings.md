@@ -53,11 +53,11 @@ A thing that needs the owner shows above the groups and opens its page. A page w
 
 This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
 
-- The groups, a row that says the home server is reachable (aim 1) and storage use (aim 3). Steps U2e and U2f.
-- Privacy (aim 4). Steps U2g to U2n. Spec: [settings-spec.md](../design/settings-spec.md).
+- The groups, a row that says the home server is reachable (aim 1) and storage use (aim 3). Step U2e.
+- Privacy (aim 4). Steps U2h to U2n. Spec: [settings-spec.md](../design/settings-spec.md).
 - The Look part (aim 7). Step L9.
-- The plugin cards. Steps Y5a to Y5d.
-- The Devices pages. Steps W5a to W5c.
+- The plugin cards. Steps Y5b and Y5d.
+- The Devices pages. Step W5c.
 - Built today: the list of changes not synced with Sync now, the fingerprint and Lock after rows, the 9-8-8 help switch, the home server's version with Check now and Update, and this device's version with Reload.
 
 ## Open questions

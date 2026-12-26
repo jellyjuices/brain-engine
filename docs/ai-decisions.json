@@ -2854,6 +2854,87 @@
       "rank": "low",
       "told_owner": false,
       "links": ["app/src/components/pair-code/use-pair-code.ts"]
+    },
+    {
+      "id": 245,
+      "date": "2026-12-26",
+      "by": "Claude Opus (lead)",
+      "area": "screens",
+      "decision": "privacy.json in the config folder holds { ai, words }. A file that cannot be read, or has a wrong type, counts as AI off. A save of one field over a broken file is refused",
+      "why": "The owner turns AI off with one choice. A broken file must never turn it on or lose the word list with no notice",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["engine/src/core/privacy.ts", "docs/design/settings-spec.md"]
+    },
+    {
+      "id": 246,
+      "date": "2026-12-26",
+      "by": "Claude Opus (lead)",
+      "area": "screens",
+      "decision": "When AI goes on again, every stored vector counts as new, so each device gets all of them once",
+      "why": "A device that synced while AI was off could miss some for good",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/core/search/feed.ts"]
+    },
+    {
+      "id": 247,
+      "date": "2026-12-26",
+      "by": "Claude Opus (lead)",
+      "area": "screens",
+      "decision": "POST /api/restart works only when launchd runs the server. It waits 30 seconds at most for open calls, then cuts them. A server run by the owner's own script gets 409 until U2o",
+      "why": "A server that nothing starts again must not stop itself",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/interface/routes/home-server.ts", "docs/roadmap/screens.md"]
+    },
+    {
+      "id": 248,
+      "date": "2026-12-26",
+      "by": "Claude Opus (lead)",
+      "area": "screens",
+      "decision": "A save in the note editor moves the old frontmatter tags of that note into its text as #tag. Search, the area page and the # lists read both places. The search index goes to version 6, so the home server builds it and its vectors again once",
+      "why": "The tags intent keeps a tag as #word in the text. Choice C on all old tags stays open",
+      "rank": "high",
+      "told_owner": false,
+      "links": [
+        "app/src/lib/notes/tags-in-text.ts",
+        "engine/shared/tags/uses.ts",
+        "engine/src/core/search/schema.ts"
+      ]
+    },
+    {
+      "id": 249,
+      "date": "2026-12-26",
+      "by": "Claude Opus (lead)",
+      "area": "screens",
+      "decision": "PUT /api/notes takes a tag that is not in .schema/tags.yaml only when the text and the tags are an earlier version of that note, from the change log",
+      "why": "Undo of an edit must put back what was there. A new unknown tag stays refused",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/core/log.ts", "engine/src/interface/server-writes.ts"]
+    },
+    {
+      "id": 250,
+      "date": "2026-12-26",
+      "by": "Claude Opus (lead)",
+      "area": "plugins",
+      "decision": "A plugin manifest holds its icon and page texts. A bad icon leaves the plugin with no icon, and a text field that is not text refuses that manifest. A planned plugin has state planned and cannot connect",
+      "why": "The app draws each plugin page with no plugin named in its code",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/plugins-spec.md"]
+    },
+    {
+      "id": 251,
+      "date": "2026-12-26",
+      "by": "Claude Opus (lead)",
+      "area": "plugins",
+      "decision": "hex-to-brain.sh reads the plugin state on the home server and sends nothing when Hex is off. On another device it still sends",
+      "why": "Only the home server holds the plugin state",
+      "rank": "low",
+      "told_owner": false,
+      "links": ["ops/scripts/hex-to-brain.sh"]
     }
   ]
 }
