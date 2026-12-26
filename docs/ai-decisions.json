@@ -2519,6 +2519,50 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/design/intake-tracks.md", "docs/roadmap/intake-tracks.md"]
+    },
+    {
+      "id": 215,
+      "date": "2026-12-26",
+      "by": "Claude Opus 5.6, lead",
+      "area": "screens",
+      "decision": "A win with no goal is kept as a dated line under '# Wins' in areas/general.md, through a new route POST /api/wins. A decision note gets an optional date field, decided.",
+      "why": "The approved Brain tab shows wins and the day of a decision, and no file or field holds them today. The line has the same format as a win on a goal.",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["docs/roadmap/screens.md"]
+    },
+    {
+      "id": 216,
+      "date": "2026-12-26",
+      "by": "Claude Opus 5.6, lead",
+      "area": "screens",
+      "decision": "A to-do saves its text, date, priority, goal and home note in one write with one Undo (POST /api/edit-todo). A tag that is only in the frontmatter moves into the text when the owner edits the note.",
+      "why": "The editor mock has one Save. Three writes would give three Undos and could stop halfway.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/roadmap/screens.md", "docs/design/one-editor-spec.md"]
+    },
+    {
+      "id": 217,
+      "date": "2026-12-26",
+      "by": "Claude Opus 5.6, lead",
+      "area": "intake-tracks",
+      "decision": "The raw talk behind an answer opens read only on the owner's devices. Agents get 403.",
+      "why": "The Timeline links each answer to its talk, and no route gives sources/ today. The talk is private.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/roadmap/intake-tracks.md"]
+    },
+    {
+      "id": 218,
+      "date": "2026-12-26",
+      "by": "Claude Opus 5.6, lead",
+      "area": "plugins",
+      "decision": "The app can save a plugin key. The key goes in its own file in the brain's .config/ folder, and the app never reads it back.",
+      "why": "The Plugins pages set up a plugin with no terminal step. Keys live only in .config/.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/roadmap/plugins.md", "docs/design/plugins-spec.md"]
     }
   ]
 }
