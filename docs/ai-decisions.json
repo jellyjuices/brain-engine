@@ -2777,6 +2777,28 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["engine/src/intake/intake-next.ts", "docs/design/intake-tracks.md"]
+    },
+    {
+      "id": 238,
+      "date": "2026-12-26",
+      "by": "Claude Sonnet (N8d builder)",
+      "area": "intake-tracks",
+      "decision": "A raw talk opens through a check of its own (readableNotePath), used only by the note read route. The app keeps no copy, so a raw talk does not open offline",
+      "why": "Every write route keeps the strict check, and a raw talk stays on the home server",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/interface/server-context.ts", "app/src/screens/note/raw-talk.tsx"]
+    },
+    {
+      "id": 239,
+      "date": "2026-12-26",
+      "by": "Claude Sonnet (N8a builder)",
+      "area": "intake-tracks",
+      "decision": "Two new lines that revisit the same old line show as one answer, and a tie always points to an older line",
+      "why": "The owner reads one story of a change, and a loop cannot occur",
+      "rank": "low",
+      "told_owner": false,
+      "links": ["engine/src/intake/look-back-answers.ts"]
     }
   ]
 }
