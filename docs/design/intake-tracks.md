@@ -147,7 +147,7 @@ Done when, with the fakes in `app/test/voice-fakes.ts`: the text of a recording 
 - **Both tracks covered.** The next time the intake opens, it goes on with stages 8 to 11 if they have a question.
 - **No `tracks` in the reply.** The screen shows the saved questions with no progress bar, as in step N6b3. The "No questions" page shows if none waits.
 - **The Intake row on the Add page** (`screens/add/add.tsx`). It reads the same route. Offline, on an error and while it loads, it shows the text of today (`copy.add.intakeHint`).
-- **A brain with no `track`** starts on the self track. The intake screen does not ask for the track. The first setup asks for it (mock S1, not approved yet).
+- **A brain with no `track`** starts on the self track. The intake screen does not ask for the track. The first setup asks for it (mock S1, step W13b).
 
 Done when, each with a test in `app/test/`:
 

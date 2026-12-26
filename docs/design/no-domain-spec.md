@@ -26,7 +26,7 @@ your device ──HTTPS──▶ Worker at brain.<account>.workers.dev
 3. **The token stays.** The Worker still sends `SERVER_TOKEN`, and `brain serve` still checks it. Two locks, not one.
 4. **Fallback.** While `HOME` is not bound, `proxyToMac` uses `MAC_ORIGIN` as today. So the Worker change lands before any owner moves.
 5. **Relay.** `brain pull` reads `RELAY_URL`. It becomes the app address, `workers.dev` or `APP_HOST`.
-6. **Lost tunnel.** The VPC call fails like a tunnel down today. The app says "Your home server is offline" and adds wait in the D1 inbox.
+6. **Lost tunnel.** The VPC call fails like a tunnel down today. The app says "Your home server is offline" and changes wait in the D1 inbox.
 
 ## First run: set it up, then put it online
 
@@ -36,35 +36,27 @@ The owner is not technical. Nobody puts an empty brain online. So the brain is s
 
 **Part 2, the setup helper, then the first intake.** The helper is designed: [setup-helper-spec.md](brand/setup-helper-spec.md) and its mock. It asks the folder, the look and the name, then opens the app on this computer. There the owner does the first intake ([track N](../roadmap/intake-tracks.md)). The brain works here with no Cloudflare at all.
 
-**The order in the app** (mock S1, "Mocks/Onboarding"): welcome, "Link an agent", "First intake", "Link a device", all set. The folder, the look and the name show only as done. Each part has the same three beats: a drawing with one title and one sentence, the action, then what is true now and the next step. The owner always sees where they are. Each part after the welcome has "Skip" and says where to find it later. An owner who comes back starts at the first part that is not finished.
+**The order in the app:** welcome, "Link an agent", the first intake, "Link a device", all set. The mocks S1, H1 and G1 show it ("Approved/Onboarding", `app/src/mocks/onboarding.stories.tsx`). What they cannot show is in [onboarding-spec.md](onboarding-spec.md).
 
-**"Link an agent".** The app first asks who processes the brain and runs the intake ([me-and-intake.md](../intent/me-and-intake.md)):
-
-- **A model on this computer.** The app looks for a model server on `127.0.0.1` (Ollama, LM Studio, llama.cpp ports), lists its models, and writes `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL`. It says that what the model reads stays on this computer. The intake then runs in the app ([R4](../roadmap/remote.md)).
-- **No model found.** This is information, not a fault. The app says that an AI agent such as Claude, ChatGPT, Gemini or Grok can process the brain, that what the agent reads goes to its company, and that it may not stay private. It says what a local model gives and what it needs, from the example setup ([local-models.md](local-models.md)). The choices are an AI agent, a local model, or "Skip".
-- **The model does not answer.** The app says what happened and that nothing changed in the brain. The owner can check it again, use an AI agent, or skip.
-- **Claude.** The app shows the address `http://127.0.0.1:<port>/mcp`, a "Copy" button for the agent token (shown once), and a short line on where to paste it in Claude's desktop app. Then a "Start my intake" line to paste into the chat. No door is needed: Claude runs on this computer. What Claude reads goes to Anthropic, and the app says so before the link and after it.
-- **Another AI agent.** It runs outside this computer, so it needs the MCP door. The app says that the brain goes online first, and part 3 then gives the address and the token. This is not proven for each app yet ([door.md](../roadmap/door.md), M4).
-- Settings on the home server has a row "Linked agent" with the name of the agent. It opens the same choice.
-
-**Part 3, "Link a device".** A step in the app on the home server, after the first intake. It can be skipped, and it stays in Settings on the home server. It never shows on another device. On screen the word is "link", never "pair".
-
-1. "Sign in to Cloudflare": `wrangler login` opens the browser. One sign-in. Never `cloudflared tunnel login`: it asks for a domain and fails with none.
-2. Make the tunnel `brain` through the Cloudflare API with that sign-in, if it is missing. Run it from its token. No DNS route.
-3. Make the VPC service `brain-home` on that tunnel, pointed at `brain serve`'s local port. Save its id as `VPC_SERVICE_ID` in `web.env`.
-4. Make the D1 inbox, the tables and the Worker secrets, as `phone.sh` does today.
-5. Ask for the `workers.dev` name and the app password. A link "I have my own domain" asks for `APP_HOST`. `MAC_HOST` is never asked again.
-6. "Put my brain online". Build, deploy, write `RELAY_URL`, keep the tunnel running.
-7. Show the pairing QR and code on screen (see "Pair a device").
-8. "Link your AI agent to <name>": the MCP door address and a "Copy" button (see "The MCP door"). The first setup shows this step only when the owner picked an AI agent that is not on this computer.
-
-When a step fails, the page says what happened, what is safe and what to do next, with "Try again" and "Finish later". "Finish later" keeps the finished steps, and "Go on" starts at the step that is left.
-
-`brain serve` runs these steps through routes that answer only on `127.0.0.1` and are not MCP tools (`mcp: false`). The Worker refuses them, like the agent token. The owner's button press is the deploy. An agent never presses it or calls the route: the deploy rule in `AGENTS.md` still holds.
-
-Until W11 is built, `ops/start.sh --online` runs part 3 in Terminal with the same steps. `phone.sh` and `go-live.sh` fold into it.
+**Part 3, "Link a device".** A part of the app on the home server, after the first intake. It can be skipped, and it stays in Settings on the home server. It never shows on another device. On screen the word is "link", never "pair". The owner signs in to Cloudflare once, gives a Brain URL and an app password, and puts the brain online. `MAC_HOST` is never asked again. Steps W11a to W11f.
 
 `write-config.sh` writes `workers_dev = true` always, the custom domain route only when `APP_HOST` is set, and the `[[vpc_services]]` binding when `VPC_SERVICE_ID` is set. Each step is safe to run again.
+
+### One command to start (step W4a)
+
+- `ops/start.sh` does part 1. It runs `setup.sh`, and asks only for the notes folder. It skips the keys of `setup.sh` and the outside tools.
+- A job `com.brain.awake` runs `caffeinate -i`, so the home server does not sleep and nobody types a computer password.
+- It ends when `GET /api/health` answers, then opens the setup helper (L10b). Until L10b is built, it opens the app.
+- A second run changes nothing that is there already. `--dry-run` prints each step, as `setup.sh` does.
+- Done when: a test runs it with fake `brew`, `npm` and `launchctl`, for a new computer, a second run, a missing Homebrew and a "no" to an install. The owner runs it once on a computer with no brain.
+
+### The same in Terminal (step W4b)
+
+- `ops/start.sh --online` calls the engine code of W11a to W11c, so there is one way to go online. It shows the QR and the code in Terminal at the end, with the package `qr`.
+- It moves an owner of today: see "Moving an existing owner".
+- `phone.sh` goes. The scripts that name it (`setup.sh`, `setup-calendar.sh`, `worker-secrets.sh`) and `AGENTS.md` follow. The owner deletes `ops/go-live.sh`, because agents may not change it.
+- Rewrite `docs/phone-setup.md` for the one path.
+- Done when: tests with fakes cover a new owner, an owner with a domain, and a second run. No file names `phone.sh`.
 
 ## Pair a device
 
@@ -78,7 +70,7 @@ A device must be paired once before it can unlock. The app password stays separa
 
 **Where a code comes from.**
 
-- The setup script makes the first one at the end. It asks the Worker with `RELAY_TOKEN`, which only the home server holds.
+- The first one shows at the end of "Link a device" (step W11f). The home server asks the Worker with `RELAY_TOKEN`, which only it holds.
 - Settings, "Add a device", on any paired and unlocked device. It shows a QR and the typed code. See "The Devices pages" below.
 
 **The trade.** The app posts the code to `POST /api/pair`. The Worker checks it, deletes it, and makes a device key. It stores only a hash of the key in D1, with the device type, the date and the last time it was seen. The name comes after the code.
@@ -87,7 +79,7 @@ A device must be paired once before it can unlock. The app password stays separa
 
 **The check.** With no valid device key, every `/api/*` route answers 401 "Pair this device first". The exceptions are `/api/pair` and `/api/health`. The app then shows the pairing screen, not the unlock screen. `/relay/*` keeps `RELAY_TOKEN`. `/cal/*` keeps its own secret, because Google cannot pair.
 
-**Remove a device.** Settings lists the paired devices by name and last seen. Delete marks the key revoked in D1, and its next call gets 401 at once. The device then clears its notes. Adds that did not send stay on it until the owner links it again ([lock.md](../intent/lock.md) aim 7).
+**Remove a device.** Settings lists the paired devices by name and last seen. Delete marks the key revoked in D1, and its next call gets 401 at once. The device then clears its notes. Changes that did not sync stay on it until the owner links it again ([lock.md](../intent/lock.md) aim 7).
 
 **The Home Screen on an iPhone or iPad.** The owner links in the browser and saves the app to the Home Screen after that. The link carries over, so the owner does not link twice:
 
@@ -95,7 +87,7 @@ A device must be paired once before it can unlock. The app password stays separa
 - The browser and the Home Screen app then hold the same key. They are one row in Devices, and a delete stops both.
 - No other storage is copied, so the Home Screen app has no notes at first. It asks for the app password once, then loads them.
 - A test by other developers saw the copy work for `HttpOnly` and `SameSite=Strict` cookies on iOS 26.5, on a public address only ([report](https://github.com/WeGotWorkspace/WeGotWorkspace/pull/2469)). Not known: iPhone browsers other than Safari. Before iOS 17.2, the Home Screen app asks for a code.
-- **If the check on a real iPhone fails** (step W8d), use a one-time hand-over in the saved address. After the link, the page points to a manifest from the Worker. Its `start_url` holds a hand-over code for this device, which works once and ends after 10 minutes. The Home Screen app gives the code to the Worker at its first open and gets the device key. Do not build this before the check.
+- **If the check on a real iPhone fails** (step W8d), use a one-time hand-over in the saved address. After the link, the page points to a manifest from the Worker. Its `start_url` holds a hand-over code for this device, which works once and expires after 10 minutes. The Home Screen app gives the code to the Worker at its first open and gets the device key. Do not build this before the check.
 
 **The home server.** The app that `brain serve` serves on the home server itself does not go through the Worker, so it needs no pairing.
 
@@ -120,8 +112,9 @@ The mock D1 is the spec for the look and the texts: "Approved/Devices" in Storyb
 - `/pair#<code>`, from the phone's camera app, skips the two choices and checks the code at once. Take the code out of the address after the read (`history.replaceState`).
 - The code goes to `POST /api/pair` with the device type. Then the name goes to `PATCH /api/devices/<id>` and the app password to `POST /api/unlock`. Send the name once. A wrong password keeps the page open with the name in it.
 - If the app closes after the code and before the name, the device has a key and no name. Keep the `id` from the pair answer on the device until the name is sent. While it is there, the next open shows the name page. `GET /api/devices` cannot tell the app this, because it needs a session.
-- One error page holds `wrong`, `expired` and no network. "Try again" goes back to the page that the owner came from. There is no page for too many tries. A 429 shows the `wrong` page.
+- One error page holds `wrong`, `expired` and no network. With no network, "Try again" sends the same code again. For the other two, it goes back to the page that the owner came from, with an empty code. There is no page for too many tries. A 429 shows the `wrong` page.
 - Until W8b, "Scan QR code" does not show, and the first page is the code page.
+- The name of the brain shows only after the link, so a stranger with the address does not see it. It comes from `/api/look`, which is behind the lock. After step L8, the web manifest is public and holds the name, because the Home Screen needs it there.
 - The app on the home server never shows these pages.
 - Words go to a new `app/src/content/pairing.ts`.
 - Done when: tests cover a typed code, a code in the address, each of the three errors, a wrong password, a name that did not send, an app closed after the code, and a device that is linked already.
@@ -138,9 +131,9 @@ The mock D1 is the spec for the look and the texts: "Approved/Devices" in Storyb
 **Step W8c, a deleted device.** The next call of a deleted device gets 401. The app clears its notes and shows the "deleted" page of D1.
 
 - `resetVault()` clears every store today, also the queue and its key. A new function clears the notes, vectors and drafts. It keeps the queue and the password record that opens it.
-- After the new link, the app password opens the queue. Then the adds sync by themselves. D1 says nothing about them (owner, 2026-12-26).
+- After the new link, the app password opens the queue. Then the changes sync by themselves. D1 says nothing about them (owner, 2026-12-26).
 - If the app password changed in between, the queue cannot open. The app clears it and says so, as today ([lock.md](../intent/lock.md) aim 5).
-- Done when: tests cover a deleted device with and without adds in its queue, no note left on it, a new link with the same password, and one with a changed password.
+- Done when: tests cover a deleted device with and without changes in its queue, no note left on it, a new link with the same password, and one with a changed password.
 
 **Step W8d, the Home Screen tip.** It shows once, after the first link, only in a browser on a phone or tablet. It does not show in the Home Screen app (`display-mode: standalone`). A key in `lib/storage/keys.ts` keeps "seen".
 
@@ -163,10 +156,10 @@ The mock F1 is the spec for the look and the texts: "Approved/Devices" in Storyb
 
 - The list comes from `GET /api/devices`. The app keeps no copy, so offline and a list that did not load show the pages with a drawing, as in step U2a, with "Try again" (`copy.states.tryAgain`). "Still syncing" shows only for this device, from `useOutboxCount`. The Worker does not know the count of another device.
 - "Add a device" asks for the list again every 3 seconds while it is open. A new row with no name is "linking". It is "linked" when the name comes.
-- Delete another device: the Worker stops its key at once. That device clears its notes when it next opens and keeps its unsent adds (step W8c).
+- Delete another device: the Worker stops its key at once. That device clears its notes when it next opens and keeps the changes that still sync (step W8c).
 - Delete this device: it asks first, and names the count of changes that still sync. "Sync now" calls `flush()`. After the yes, it calls `DELETE`, then does the same clear as step W8c, and shows the "deleted" page of D1. If `DELETE` fails, it clears nothing.
 - The Worker holds the list, not the home server. So no error here names the home server.
-- With `PAIRING` off, or on the home server itself, there is no device to list. The row "Devices" does not show. W11 gives the home server its own entry.
+- With `PAIRING` off, there is no device to list, and the row "Devices" does not show. On the home server it does not show until step W11e. The list there has no "this device".
 - Words go to a new `app/src/content/devices.ts`.
 - Done when: tests cover the list with this device first, a rename, a delete of each kind, a delete that fails, changes that still sync, offline, and a new device from "linking" to "linked". The owner links a real phone with the QR and deletes it. Then delete the F1 mock, but keep each file that D1 or C1 imports.
 
@@ -190,7 +183,7 @@ The owner's own AI app adds to the brain and runs intake through `/mcp` in `brai
 
 - **With a domain:** the host `brain-mcp.<domain>` on the same tunnel. The tunnel sends only `/mcp` there, and every other path gets 404 at the edge. A Cloudflare Access app guards the host with one rule: only the owner's email. Managed OAuth is on. An Access service token is the fallback for an app that fails the OAuth step.
 - **With no domain:** as W1 finds. Pick: Access on the `workers.dev` address if it works. If not, the Worker passes `/mcp` through the VPC binding, behind the agent token only.
-- The agent token shows on screen once, in step 8 above.
+- There is one agent token, and Hex uses it too. It shows on screen once. The pages are in [onboarding-spec.md](onboarding-spec.md), steps W12c and M5.
 
 ## Moving an existing owner
 
@@ -203,7 +196,7 @@ Steps 2 and 4 change the live Cloudflare setup. The owner runs them or says go.
 
 ## Open questions, answered by the W1 check
 
-1. Can the tunnel be made and run from a token with only the `wrangler` sign-in? Does the owner's current tunnel `brain` (local config) work with a VPC service, or must it move to a token too?
+1. Can one `wrangler` sign-in do it all: make the tunnel (`wrangler tunnel create`, still experimental) and get its token, make the VPC service, and set the `workers.dev` name of an account that has none? Does the owner's current tunnel `brain` (local config) work with a VPC service, or must it move to a token too?
 2. Does a voice upload (60 s of audio) fit the VPC request limits and the 60 s wait?
 3. Can Cloudflare Access guard a `workers.dev` address, with Managed OAuth, for the MCP door ([door.md](../roadmap/door.md))? If not, the door without a domain is `/mcp` on the Worker, behind the agent token only.
 4. What makes the QR in the terminal and in the app? The package `qr` in the root `package.json`, used by both (owner's pick, 2026-12-26).
