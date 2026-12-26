@@ -55,6 +55,22 @@ describe("Build screen", () => {
     expect(add).toBeEnabled();
   });
 
+  it("marks the footer for the toast on steps 2 and 3, where Skip is above the button", async () => {
+    const user = userEvent.setup({ delay: null });
+    await open("person");
+    function marked() {
+      return document.querySelector("footer[data-skip-above]") !== null;
+    }
+    expect(marked()).toBe(false);
+    await user.type(screen.getByLabelText(copy.add.name), "Alex");
+    await user.click(screen.getByRole("button", { name: copy.sort.addKind.person }));
+    await screen.findByText(copy.sort.stepOf(2, 3));
+    expect(marked()).toBe(true);
+    await user.click(screen.getByRole("button", { name: copy.sort.skip }));
+    await screen.findByText(copy.sort.stepOf(3, 3));
+    expect(marked()).toBe(true);
+  });
+
   it("a new place asks for a name only, with no birthday", async () => {
     await open("place");
     expect(screen.getByRole("heading", { name: copy.sort.nameQuestion.place })).toBeVisible();

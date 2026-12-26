@@ -27,3 +27,10 @@ describe("toast layer", () => {
     expect(layer(TOASTS, ".viewport:has(.error)")).toBeGreaterThan(layer(file, rule));
   });
 });
+
+describe("toast above Skip", () => {
+  it("lifts the toasts when a footer marks Skip above its button", () => {
+    const css = readFileSync(join(import.meta.dirname, "../../../src", TOASTS), "utf8");
+    expect(css).toMatch(/body:has\(\[data-skip-above\]\) \.viewport \{\s*bottom:/);
+  });
+});
