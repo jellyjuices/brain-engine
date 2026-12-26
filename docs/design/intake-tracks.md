@@ -20,6 +20,17 @@ Stage 0 stays shared. After the three-line explanation, privacy and the stop wor
 - The owner can switch at any time: "Let's do the work part now." The helper runs `brain intake track work|self`. Stages already done stay done.
 - `brain intake status` shows the current track, its stages and the other track's state in one line.
 
+## The intake screen
+
+The owner approved mock J1 on 2026-12-26 (`app/src/mocks/intake-track.stories.tsx`). The mock is the source for the look.
+
+- The screen is always dark, so an intake feels like its own place. `theme-color` in `app/index.html` needs a dark value while it is open.
+- A progress bar and one subheading show the current phase only. No list of phases, no "what is next".
+- One question at a time, set as text. It is not on a card, because a card looks like a button.
+- The answer box has the same formatting tools as the other boxes.
+- Skip is on the left. Next is on the same line and fills the rest.
+- Done is at the top right. It ends the session at any time. It finishes a recording first.
+
 ## Handoff
 
 A track hands off when its "scoped" check passes. The helper says so in one line and starts the other track's first open stage. It does not ask permission (the SKILL rule: keep going, stop only on their words).
@@ -121,7 +132,7 @@ A reframe in the mindset lens comes back as: "On <date> you wrote '<reframe>'. H
 
 - **The growth exercises read the past first.** "Recent change" and "Recent growth" (story stage, and W7 in the work track) start from the owner's own then-and-now pairs. They ask only about what the pairs do not cover.
 - **A lens note shows pairs together.** A line that revisits another shows under it, so the owner reads then and now side by side.
-- **A growth view** lists every changed pair, newest first, across all lenses. The owner opens it from the profile. It is a view, not a report the brain writes about them.
+- **A Timeline in Me** lists every changed pair, newest first, across all lenses (mock K1; the owner said yes with this name, 2026-12-26). It looks like and opens like the Timeline of a subject. It is a view, not a report the brain writes about them.
 
 ### Limits
 

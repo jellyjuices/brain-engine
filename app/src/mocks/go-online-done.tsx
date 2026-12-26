@@ -1,34 +1,30 @@
-import { DevicesIcon, HouseLineIcon, SparkleIcon } from "@phosphor-icons/react";
+import { DevicesIcon, GlobeSimpleIcon, HouseLineIcon } from "@phosphor-icons/react";
 import { ONLINE_WORDS } from "./go-online-data.ts";
 import { OnboardingMoment } from "./onboarding-moment.tsx";
-import { PairingFacts, type PairingFact } from "./pairing-facts.tsx";
+import { OnboardingPoints, type Point } from "./onboarding-points.tsx";
 
 const words = ONLINE_WORDS.done;
 
-const FACTS: PairingFact[] = [
-  { icon: DevicesIcon, title: words.more, sub: words.moreHint },
-  { icon: HouseLineIcon, title: words.keepOn, sub: words.keepOnHint },
-];
-
-const AGENT_FACT: PairingFact = { icon: SparkleIcon, title: words.agent, sub: words.agentHint };
+const KEEP_ON: Point = { icon: HouseLineIcon, title: words.keepOn, sub: words.keepOnHint };
+const LINK_MORE: Point = { icon: DevicesIcon, title: words.more, sub: words.moreHint };
 
 export interface GoOnlineDoneProps {
   host: string;
   device: string | null;
-  linksAgent?: boolean;
-  nextLabel: string;
+  nextLabel?: string;
   onNext: () => void;
 }
 
-export function GoOnlineDone({ host, device, linksAgent, nextLabel, onNext }: GoOnlineDoneProps) {
+export function GoOnlineDone({ host, device, nextLabel, onNext }: GoOnlineDoneProps) {
+  const address: Point = { icon: GlobeSimpleIcon, title: host, sub: words.address };
+  const link = device ? LINK_MORE : { ...LINK_MORE, title: ONLINE_WORDS.title };
   return (
     <OnboardingMoment
       title={device ? words.device(device) : words.noDevice}
-      text={words.text(host)}
       nextLabel={nextLabel}
       onNext={onNext}
     >
-      <PairingFacts label={words.facts} facts={linksAgent ? [AGENT_FACT, ...FACTS] : FACTS} />
+      <OnboardingPoints label={words.facts} points={[address, KEEP_ON, link]} />
     </OnboardingMoment>
   );
 }

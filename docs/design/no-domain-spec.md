@@ -73,6 +73,7 @@ A device must be paired once before it can unlock. The app password stays separa
 **The QR.** It holds the app address and a pairing code: `https://<app address>/pair#<code>`. The code is in the `#` part, so it never reaches a server log.
 
 - A code works once and ends after 10 minutes. A photo of the QR is no use after the first scan.
+- A screen that shows a code makes a new one at once when the time is up. It never shows an ended code (owner, 2026-12-26).
 - The code is 8 letters and digits, shown under the QR, so a device with no camera can type it.
 
 **Where a code comes from.**

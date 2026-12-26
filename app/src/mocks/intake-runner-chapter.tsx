@@ -1,3 +1,4 @@
+import { BookOpenTextIcon, ChatCircleDotsIcon, CheckCircleIcon } from "@phosphor-icons/react";
 import { useCallback, useState, type ReactNode } from "react";
 import type { HomeSceneProps } from "@/components/illustration/home-scene.tsx";
 import {
@@ -12,6 +13,13 @@ import { agentLook, type AgentBeat } from "./intake-runner-look.ts";
 import { IntakeRunnerSteps } from "./intake-runner-steps.tsx";
 import { OnboardingMoment } from "./onboarding-moment.tsx";
 import { OnboardingPage } from "./onboarding-page.tsx";
+import { OnboardingPoints, type Point } from "./onboarding-points.tsx";
+
+const WHAT_IT_DOES: Point[] = [
+  { icon: ChatCircleDotsIcon, title: WORDS.introAsks },
+  { icon: BookOpenTextIcon, title: WORDS.introReads },
+  { icon: CheckCircleIcon, title: WORDS.introApprove },
+];
 
 export interface AgentChapterProps {
   scene: RunnerScene;
@@ -20,7 +28,7 @@ export interface AgentChapterProps {
   host?: string | null;
   rail?: ReactNode;
   lookDone: HomeSceneProps;
-  nextLabel: string;
+  nextLabel?: string;
   onLinked: (agent: Runner) => void;
   onNext: () => void;
   onSkip?: () => void;
@@ -47,11 +55,11 @@ export function AgentChapter(props: AgentChapterProps) {
           title={WORDS.intro}
           text={WORDS.introText}
           later={WORDS.introLater}
-          skipLabel={WORDS.skip}
           onSkip={onSkip}
-          nextLabel={WORDS.introNext}
           onNext={() => setBeat("pick")}
-        />
+        >
+          <OnboardingPoints label={WORDS.introPoints} points={WHAT_IT_DOES} />
+        </OnboardingMoment>
       );
     if (beat === "done" && agent)
       return (

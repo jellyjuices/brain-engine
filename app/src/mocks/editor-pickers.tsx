@@ -17,13 +17,12 @@ interface PickerProps {
   onBack?: () => void;
 }
 
-export function TagsStep({ values: { tags = [] }, onPick, onBack }: PickerProps) {
+function TagsStep({ values: { tags = [] }, onPick }: PickerProps) {
   return (
     <TagPicker
       title={copy.line.tags}
       tags={[...new Set([...SAMPLE_TAGS, ...tags])]}
       picked={tags}
-      onBack={onBack}
       onSave={(picked) => onPick({ tags: picked })}
     />
   );

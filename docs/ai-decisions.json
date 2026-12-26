@@ -2453,6 +2453,50 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/design/words-spec.md", "docs/intent/README.md", "docs/roadmap/polish.md"]
+    },
+    {
+      "id": 209,
+      "date": "2026-12-26",
+      "by": "Owner, written down by Claude (lead)",
+      "area": "N",
+      "decision": "The owner approved mock J1: the intake screen is always dark, asks one question at a time, shows the current phase only, and has Done at the top right (N6b).",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/design/intake-tracks.md", "docs/roadmap/intake-tracks.md"]
+    },
+    {
+      "id": 210,
+      "date": "2026-12-26",
+      "by": "Owner, written down by Claude (lead)",
+      "area": "P",
+      "decision": "The owner approved mock M1: the Added to toast sits above Skip in the builder (P28 part 3).",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/polish.md"]
+    },
+    {
+      "id": 211,
+      "date": "2026-12-26",
+      "by": "Owner, written down by Claude (lead)",
+      "area": "N",
+      "decision": "The owner approved mock K1 with the name Timeline: old and new answers about the owner sit side by side in Me, in the look of the other Timelines (N8).",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/design/intake-tracks.md", "docs/roadmap/intake-tracks.md"]
+    },
+    {
+      "id": 212,
+      "date": "2026-12-26",
+      "by": "Owner, written down by Claude (lead)",
+      "area": "U",
+      "decision": "The owner named the Settings groups Devices and App settings, and replaced Sorting with Privacy (U2).",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/settings.md", "docs/roadmap/screens.md"]
     }
   ]
 }

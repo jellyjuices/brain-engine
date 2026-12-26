@@ -7,7 +7,7 @@ import {
 import { copy } from "@/content/index.ts";
 import { typeLook } from "@/lib/notes/kinds.ts";
 import { longDate, toStored } from "@/lib/notes/model.ts";
-import { PRIORITY_ICON } from "@/lib/notes/priority.ts";
+import { hasPriorityMark, PRIORITY_ICON } from "@/lib/notes/priority.ts";
 import { knownTags } from "@/lib/notes/tag-order.ts";
 import { EDITOR_WORDS, type EditorValues, type FieldId } from "./editor-data.ts";
 
@@ -59,6 +59,12 @@ const VIEWS: Record<FieldId, (values: EditorValues) => Omit<FieldView, "id">> = 
   }),
   why: ({ why = "" }) => ({ label: copy.goals.why, value: why, icon: LightbulbIcon }),
 };
+
+export function todoSub({ when, priority }: EditorValues): string {
+  return [whenWords(when), hasPriorityMark(priority) && copy.priority[priority]]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 export function fieldView(id: FieldId, values: EditorValues): FieldView {
   return { id, ...VIEWS[id](values) };

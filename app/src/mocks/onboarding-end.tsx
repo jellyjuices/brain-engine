@@ -28,7 +28,7 @@ export function OnboardingEnd({ progress, onChapter, onOpen }: OnboardingEndProp
   return (
     <OnboardingMoment
       title={WORDS.end}
-      text={all ? WORDS.endAll : WORDS.endSome}
+      text={all ? undefined : WORDS.endSome}
       nextLabel={WORDS.open}
       onNext={onOpen}
     >

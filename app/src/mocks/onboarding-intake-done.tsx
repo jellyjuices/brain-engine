@@ -1,36 +1,32 @@
-import { PlusIcon } from "@phosphor-icons/react";
+import { ChatCircleDotsIcon, PlusIcon, SparkleIcon, TrayIcon } from "@phosphor-icons/react";
 import type { Runner } from "./intake-runner-data.ts";
 import { OnboardingMoment } from "./onboarding-moment.tsx";
+import { OnboardingPoints, type Point } from "./onboarding-points.tsx";
 import { ONBOARDING_WORDS as WORDS } from "./onboarding-words.ts";
-import { PairingFacts } from "./pairing-facts.tsx";
 
-function whatNow(agent: Runner | null): string {
-  if (agent?.kind === "local") return WORDS.intakeDone.local(agent.name);
-  return agent?.kind === "claude" ? WORDS.intakeDone.claude : WORDS.intakeDone.none;
+const LATER: Point = { icon: SparkleIcon, title: WORDS.readLater, sub: WORDS.readLaterHint };
+const AGAIN: Point = { icon: PlusIcon, title: WORDS.again, sub: WORDS.againHint };
+const IN_CLAUDE: Point = {
+  icon: ChatCircleDotsIcon,
+  title: WORDS.again,
+  sub: WORDS.againClaudeHint,
+};
+
+function pointsFor(agent: Runner | null): Point[] {
+  if (agent?.kind === "claude") return [IN_CLAUDE];
+  if (agent?.kind !== "local") return [LATER, AGAIN];
+  return [{ icon: TrayIcon, title: WORDS.inbox, sub: WORDS.inboxHint(agent.name) }, AGAIN];
 }
 
 export interface OnboardingIntakeDoneProps {
   agent: Runner | null;
-  answers: number;
-  nextLabel: string;
   onNext: () => void;
 }
 
-export function OnboardingIntakeDone(props: OnboardingIntakeDoneProps) {
-  const { agent, answers, nextLabel, onNext } = props;
+export function OnboardingIntakeDone({ agent, onNext }: OnboardingIntakeDoneProps) {
   return (
-    <OnboardingMoment
-      title={WORDS.saved(answers)}
-      text={whatNow(agent)}
-      nextLabel={nextLabel}
-      onNext={onNext}
-    >
-      {agent?.kind !== "claude" && (
-        <PairingFacts
-          label={WORDS.facts}
-          facts={[{ icon: PlusIcon, title: WORDS.again, sub: WORDS.againHint }]}
-        />
-      )}
+    <OnboardingMoment title={WORDS.intakeDone} text={WORDS.answersAt} onNext={onNext}>
+      <OnboardingPoints points={pointsFor(agent)} />
     </OnboardingMoment>
   );
 }

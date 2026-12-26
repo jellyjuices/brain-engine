@@ -19,7 +19,6 @@ export function OnboardingChat({ onBack, onSkip, onAnswered }: OnboardingChatPro
       question={WORDS.chat}
       hint={WORDS.chatHint}
       onClose={onBack}
-      skipLabel={WORDS.skip}
       onSkip={onSkip}
       nextLabel={WORDS.chatNext}
       nextBusy={chat.waiting}
