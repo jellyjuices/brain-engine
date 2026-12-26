@@ -9,8 +9,6 @@ export function LoadedGoals({ children }: { children: (lists: GoalLists) => Reac
   if (goals.kind === "ready") return children(goals.data);
   if (goals.kind === "loading") return <EmptyState kind="loading" what={copy.goals.what} />;
   if (goals.kind === "offline")
-    return (
-      <EmptyState kind="offline" title={copy.goals.offlineTitle} body={copy.goals.offlineBody} />
-    );
+    return <EmptyState kind="offline" title={copy.common.noServer} body={copy.goals.offlineBody} />;
   return <EmptyState kind="error" what={copy.goals.what} onRetry={retry} />;
 }

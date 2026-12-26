@@ -92,7 +92,7 @@ describe("a sent to-do in Inbox", () => {
     draw();
     const adding = addTodo({ text, tags: [], home: null });
     const row = await screen.findByText(text);
-    expect(row.closest("[aria-busy]")).toHaveTextContent(copy.inbox.sending);
+    expect(row.closest("[aria-busy]")).toHaveTextContent(copy.common.syncing);
     expect(screen.getByRole("status")).toHaveTextContent(copy.nav.toSort(1));
     release();
     await adding;
@@ -102,7 +102,7 @@ describe("a sent to-do in Inbox", () => {
     server({ inbox: "ok", notes: "ok" });
     draw();
     await send();
-    await waitFor(() => expect(screen.queryByText(copy.inbox.sending)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(copy.common.syncing)).toBeNull());
     expect(screen.getAllByText(text)).toHaveLength(1);
     expect(screen.getByRole("status")).toHaveTextContent(copy.nav.toSort(1));
   });
@@ -111,10 +111,10 @@ describe("a sent to-do in Inbox", () => {
     server({ inbox: "offline", notes: "ok" });
     draw();
     await send(second);
-    expect(await screen.findByText(copy.inbox.waiting)).toBeVisible();
+    expect(await screen.findByText(copy.common.offlineSyncing)).toBeVisible();
     cleanup();
     draw();
-    expect(await screen.findByText(copy.inbox.waiting)).toBeVisible();
+    expect(await screen.findByText(copy.common.offlineSyncing)).toBeVisible();
     expect(screen.getByText(second)).toBeVisible();
     expect(await list()).toHaveLength(1);
   });
@@ -123,12 +123,12 @@ describe("a sent to-do in Inbox", () => {
     server({ inbox: "offline", notes: "ok" });
     draw();
     await send();
-    await screen.findByText(copy.inbox.waiting);
+    await screen.findByText(copy.common.offlineSyncing);
     server({ inbox: "ok", notes: "ok" });
     await act(async () => {
       await syncNow();
     });
-    await waitFor(() => expect(screen.queryByText(copy.inbox.waiting)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(copy.common.offlineSyncing)).toBeNull());
     expect(screen.getAllByText(text)).toHaveLength(1);
     expect(await list()).toHaveLength(0);
   });
@@ -139,8 +139,8 @@ describe("a sent to-do in Inbox", () => {
     await send();
     expect(await list()).toHaveLength(0);
     const row = await screen.findByText(text);
-    expect(row.closest("[aria-busy]")).toHaveTextContent(copy.inbox.saving);
-    expect(screen.queryByText(copy.inbox.waiting)).toBeNull();
+    expect(row.closest("[aria-busy]")).toHaveTextContent(copy.common.syncing);
+    expect(screen.queryByText(copy.common.offlineSyncing)).toBeNull();
     expect(screen.getByRole("status")).toHaveTextContent(copy.nav.toSort(1));
   });
 
@@ -148,7 +148,7 @@ describe("a sent to-do in Inbox", () => {
     server({ inbox: "refused", notes: "ok" });
     draw();
     await send();
-    await waitFor(() => expect(screen.queryByText(copy.inbox.sending)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(copy.common.syncing)).toBeNull());
     expect(screen.queryByText(text)).toBeNull();
     expect(screen.queryByRole("status")).toBeNull();
     expect((await list()).map((i) => i.refused)).toEqual([400]);
@@ -163,7 +163,7 @@ describe("a sent to-do in Inbox", () => {
     await screen.findByText(second);
     release();
     await Promise.all([first, next]);
-    await waitFor(() => expect(screen.queryByText(copy.inbox.sending)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(copy.common.syncing)).toBeNull());
     expect([screen.getAllByText(text).length, screen.getAllByText(second).length]).toEqual([1, 1]);
     expect(await list()).toHaveLength(0);
   });

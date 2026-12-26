@@ -37,7 +37,7 @@ export function SettingsScreen() {
         {waiting > 0 && (
           <>
             <ListRow
-              title={copy.settings.unsent}
+              title={copy.common.syncing}
               sub={offline ? copy.settings.unsentOffline : copy.settings.unsentHint}
               end={
                 <>

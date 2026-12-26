@@ -31,7 +31,7 @@ function Text({ multiline }: { multiline?: boolean }) {
 function Search() {
   const [value, setValue] = useState("");
   return (
-    <SearchInput placeholder="Find a note" value={value} onChange={setValue} autoFocus={false} />
+    <SearchInput placeholder="Search notes" value={value} onChange={setValue} autoFocus={false} />
   );
 }
 

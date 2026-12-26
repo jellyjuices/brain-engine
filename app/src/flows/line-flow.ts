@@ -51,7 +51,7 @@ export async function deleteFiledLine(path: string, line: string): Promise<boole
         throw error;
       }
     },
-    { message: copy.toast.changeDropped(clip(plainText(text))), tone: "deleted" },
+    { message: copy.toast.changeDeleted(clip(plainText(text))), tone: "deleted" },
     true,
     () => putNotes([before]),
   );

@@ -35,5 +35,5 @@ export function saveIntakeAnswer(q: IntakeQuestion, draft: IntakeDraft): Promise
 }
 
 export function laterIntakeQuestion(question: string): Promise<boolean> {
-  return saveFlow(() => queueIntakeSkip(question), copy.intake.laterDone);
+  return saveFlow(() => queueIntakeSkip(question), copy.intake.skipped);
 }

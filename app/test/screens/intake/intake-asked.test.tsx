@@ -143,7 +143,7 @@ describe("Answer in intake", () => {
     expect(screen.queryByRole("button", { name: copy.intake.next })).toBeNull();
   });
 
-  it.each([copy.intake.later, copy.common.back])(
+  it.each([copy.intake.skip, copy.common.back])(
     "%s goes back with the question open, and it opens again with the words and caret",
     async (name) => {
       serve("online");

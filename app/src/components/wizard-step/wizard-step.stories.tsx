@@ -51,7 +51,7 @@ function Builder({ start = 0 }: { start?: number }) {
         {...shared}
         question={copy.sort.nameQuestion.person}
         hint={copy.sort.nameHint}
-        nextLabel={copy.add.addPerson}
+        nextLabel={copy.sort.addKind.person}
         nextDisabled={!name.trim()}
       >
         <TextField
@@ -146,7 +146,7 @@ const meta = {
     stepLabel: copy.sort.stepOf(1, COUNT),
     question: copy.sort.nameQuestion.person,
     backLabel: copy.common.back,
-    nextLabel: copy.add.addPerson,
+    nextLabel: copy.sort.addKind.person,
     onNext: fn(),
   },
 } satisfies Meta<typeof WizardStep>;

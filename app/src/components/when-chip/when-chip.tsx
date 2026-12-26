@@ -35,7 +35,7 @@ export function WhenChip({ label, status, statusLabel }: WhenChipProps) {
         className={styles.glyph}
       />
       {statusLabel && <VisuallyHidden>{statusLabel} </VisuallyHidden>}
-      {status === "waiting" && label !== copy.todos.waiting ? "@" : ""}
+      {status === "waiting" && label !== copy.common.onHold ? "@" : ""}
       {label}
     </span>
   );

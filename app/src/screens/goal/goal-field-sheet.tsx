@@ -30,7 +30,7 @@ interface SheetWords {
 
 function sheetWords(goal: GoalView, field: GoalField): SheetWords {
   if (field === "why") return copy.goals.whySheet;
-  const title = copy.goals.fields.change(fieldLabel(field));
+  const title = copy.goals.fields.edit(fieldLabel(field));
   return { title, button: copy.common.save, context: goal.title };
 }
 

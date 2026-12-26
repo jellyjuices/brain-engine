@@ -69,7 +69,7 @@ function draw() {
 
 function deleteButton(title: string) {
   const row = screen.getByText(title, ROW).closest("li")!;
-  return within(row).getByRole("button", { name: copy.todo.archive });
+  return within(row).getByRole("button", { name: copy.common.delete });
 }
 
 async function tapUndo(user: ReturnType<typeof userEvent.setup>) {

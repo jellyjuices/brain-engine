@@ -32,7 +32,7 @@ export function AskAnswer({ view, onRetry }: { view: AnswerView; onRetry: () => 
         body={copy.ask.failedBody}
         action={
           <Button variant="outlined" size="sm" onClick={onRetry}>
-            {copy.ask.tryAgain}
+            {copy.common.tryAgain}
           </Button>
         }
       />
@@ -48,7 +48,7 @@ export function AskAnswer({ view, onRetry }: { view: AnswerView; onRetry: () => 
       <div className={styles.card}>
         <p className={styles.label}>
           <Icon icon={SparkleIcon} />
-          {copy.ask.generated}
+          {copy.ask.helper}
         </p>
         <p className={styles.big}>{view.answer}</p>
       </div>

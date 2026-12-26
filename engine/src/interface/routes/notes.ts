@@ -19,7 +19,7 @@ const NOT_MADE_HERE = ["Capture"];
 
 export function makeNote(c: Ctx): MadeResponse {
   const type = text(c.body.type, "type")!.trim();
-  if (NOT_MADE_HERE.includes(type)) throw new HttpError(400, "A capture comes from an add, not from here.");
+  if (NOT_MADE_HERE.includes(type)) throw new HttpError(400, "An Inbox item comes from an add, not from here.");
   const title = text(c.body.title, "title")!.trim().replace(/\s+/g, " ");
   if (!title || title.length > 120) throw new HttpError(400, `"title" must be 1 to 120 characters.`);
   const description = text(c.body.description, "description", false)?.trim().slice(0, 150) ?? "";

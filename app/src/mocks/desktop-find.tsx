@@ -138,7 +138,7 @@ function FindBox({ value, onSearch }: { value: string; onSearch: (next: string) 
   return (
     <SearchInput
       inputRef={input}
-      placeholder={copy.notes.findPlaceholder}
+      placeholder={copy.notes.searchPlaceholder}
       autoFocus={false}
       value={value}
       onChange={onSearch}
@@ -184,7 +184,7 @@ export function DesktopFind() {
 
   const list = (
     <>
-      <PageHeader title={copy.nav.find} action={<AskButton />} />
+      <PageHeader title={copy.nav.search} action={<AskButton />} />
       <FindBox value={value} onSearch={search} />
       {!isEmpty && (
         <div className={styles.listGap} aria-live="polite">
@@ -201,7 +201,7 @@ export function DesktopFind() {
 
   return (
     <DesktopSplit
-      title={copy.nav.find}
+      title={copy.nav.search}
       list={list}
       item={openItem()}
       empty={isEmpty && <EmptyState {...DESKTOP_WORDS.findEmpty} />}

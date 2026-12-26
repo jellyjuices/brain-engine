@@ -27,14 +27,14 @@ function summed(counts: Counts): string {
 }
 
 export const found = {
-  reading: "Finding to-dos and notes",
+  reading: "Searching for to-dos and notes…",
   failed: "Could not read. Tap to try again.",
   waits: "Waits for a helper",
   ready: "Ready to sort",
   notRunning: "The helper is not running on your home server.",
   stop: "Stop",
   stopped: "Stopped",
-  older: (n: number) => `Find to-dos and notes in ${n} older ${n === 1 ? "answer" : "answers"}`,
+  older: (n: number) => `Search ${n} older ${n === 1 ? "answer" : "answers"} for to-dos and notes`,
   summary: summed,
   forResource: (counts: Counts) => `Found ${summed(counts)} for this resource`,
   title: (counts: Counts) =>
@@ -59,7 +59,7 @@ export const found = {
   goal: "Goal",
   noGoal: "No goal",
   pickGoal: "Pick a goal",
-  searchGoals: "Find a goal",
+  searchGoals: "Search goals",
   newSubject: (name: string) => `${name} (new)`,
   unsure: "Not sure where",
   repeat: (text: string) => `Looks like “${text}”`,
@@ -67,7 +67,7 @@ export const found = {
   keep: (text: string) => `Keep “${text}”`,
   button: (count: number, place: string | undefined) => {
     if (count === 0) return "Done";
-    return place ? `Add ${count} to ${place}` : `Add ${count} to your brain`;
+    return place ? `Add ${count} to ${place}` : `Add ${count} to your notes`;
   },
   addedTo: (places: string[]) => {
     const shown =

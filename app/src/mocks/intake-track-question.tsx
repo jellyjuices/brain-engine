@@ -73,7 +73,7 @@ export function IntakeQuestion({
         />
         <SheetActions inline>
           <Button variant="outlined" disabled={voice.recording} onClick={onSkip}>
-            {copy.intake.later}
+            {copy.intake.skip}
           </Button>
           <Button disabled={!typed.trim() || voice.recording} onClick={onNext}>
             {copy.intake.next}

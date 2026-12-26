@@ -22,7 +22,7 @@ export function InboxMenu({ item, finish, show }: InboxStepProps) {
             {
               id: "done",
               icon: CheckIcon,
-              title: copy.todo.markDone,
+              title: copy.common.done,
               chevron: true,
               onClick: () => show("done"),
             },
@@ -31,7 +31,7 @@ export function InboxMenu({ item, finish, show }: InboxStepProps) {
             {
               id: "open",
               icon: InfoIcon,
-              title: copy.inbox.getDetails,
+              title: copy.common.getDetails,
               chevron: true,
               onClick: () => finish({ kind: "open" }),
             },
@@ -40,7 +40,7 @@ export function InboxMenu({ item, finish, show }: InboxStepProps) {
             {
               id: "archive",
               icon: TrashIcon,
-              title: copy.inbox.archive,
+              title: copy.common.delete,
               variant: "danger",
               onClick: () => finish({ kind: "archive" }),
             },

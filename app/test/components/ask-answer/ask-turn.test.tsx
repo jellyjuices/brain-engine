@@ -107,7 +107,7 @@ describe("one turn of the Ask page", () => {
     expect(screen.getByText(QUESTION)).toBeInTheDocument();
     expect(onBusy).toHaveBeenLastCalledWith(false);
     route.sent = [];
-    fireEvent.click(screen.getByRole("button", { name: copy.ask.tryAgain }));
+    fireEvent.click(screen.getByRole("button", { name: copy.common.tryAgain }));
     await pass();
     expect(route.sent).toContain("/api/ask/answer");
   });

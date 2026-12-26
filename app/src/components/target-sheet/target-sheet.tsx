@@ -12,7 +12,7 @@ export async function targetSheet(
 ): Promise<TargetAnswer | null> {
   const words = copy.goals.target;
   const isNew = saved.was === undefined;
-  const title = isNew ? copy.goals.addTarget : words.change;
+  const title = isNew ? copy.goals.addTarget : words.edit;
   const live = { draft: typed };
   const answer = await openSheet<TargetAnswer>(title, (finish) => (
     <TargetForm

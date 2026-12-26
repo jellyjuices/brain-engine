@@ -50,7 +50,7 @@ export function TodoRepeatMenu({ todo, now, finish, show }: TodoStepProps) {
             {
               id: "drop",
               icon: TrashIcon,
-              title: copy.todo.archive,
+              title: copy.common.delete,
               variant: "danger",
               chevron: true,
               onClick: () => show("drop"),

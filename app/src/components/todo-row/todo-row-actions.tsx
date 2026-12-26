@@ -16,7 +16,7 @@ export type TodoRowAction = {
 export function doNowAction(onSelect: () => void): TodoRowAction {
   return {
     id: "doNow",
-    label: copy.todo.swipeDoNow,
+    label: copy.common.today,
     icon: CalendarDotsIcon,
     side: "start",
     tone: "sort",
@@ -27,7 +27,7 @@ export function doNowAction(onSelect: () => void): TodoRowAction {
 export function deleteAction(onSelect: () => void): TodoRowAction {
   return {
     id: "delete",
-    label: copy.todo.archive,
+    label: copy.common.delete,
     icon: TrashIcon,
     side: "end",
     tone: "delete",

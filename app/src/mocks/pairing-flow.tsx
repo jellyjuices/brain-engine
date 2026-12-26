@@ -40,7 +40,7 @@ function stateOf(flow: PairingFlowState, deleted: boolean): PairingStateProps {
         ...LINK_PROBLEMS[link.state as CodeProblem],
         action: (
           <Button icon={ArrowClockwiseIcon} onClick={retry}>
-            {copy.states.tryAgain}
+            {copy.common.tryAgain}
           </Button>
         ),
       };

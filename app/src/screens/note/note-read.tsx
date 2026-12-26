@@ -77,7 +77,7 @@ export function NoteRead({ path, editing = false }: { path: string; editing?: bo
       {intro}
       <NoteTags note={note} />
       <RelatedGoals goals={goals} />
-      {status.waiting && <p className={styles.pending}>{copy.notes.editWaiting}</p>}
+      {status.waiting && <p className={styles.pending}>{copy.common.syncing}</p>}
       {isSubject(note) && (
         <div className={styles.about}>
           {cardPart}

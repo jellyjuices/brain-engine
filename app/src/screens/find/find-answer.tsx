@@ -22,7 +22,7 @@ export function FindAnswer({ q, remote }: { q: string; remote: RemoteSearch | nu
   }, [q, on, lines, run]);
 
   if (helper === null) return null;
-  if (helper !== "on") return <p className={styles.off}>{copy.ask.findOff}</p>;
+  if (helper !== "on") return <p className={styles.off}>{copy.ask.searchOff}</p>;
   const shown = view.state === "idle" ? { state: "working" as const } : view;
   return <AskAnswer view={shown} onRetry={retry} />;
 }

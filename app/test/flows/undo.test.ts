@@ -47,9 +47,9 @@ function save() {
 }
 
 describe("saveFlow Undo", () => {
-  it("offline: the toast says it will send later and Undo takes the write out of the outbox", async () => {
+  it("offline: the toast says it is syncing and Undo takes the write out of the outbox", async () => {
     await save();
-    expect(shown()[0]).toMatch(/offline|later/i);
+    expect(shown()[0]).toContain(copy.common.syncing);
     expect(await list()).toHaveLength(1);
 
     tapUndo();

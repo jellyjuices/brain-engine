@@ -21,7 +21,7 @@ export function FingerprintRow() {
         copy.settings.fingerprintOffBody,
         [
           { id: "off", label: copy.settings.turnOff, variant: "danger" },
-          { id: "keep", label: copy.settings.keepOn, variant: "outlined" },
+          { id: "keep", label: copy.common.cancel, variant: "outlined" },
         ],
       );
       if (choice === "off") await forget();

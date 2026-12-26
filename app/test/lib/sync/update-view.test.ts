@@ -63,13 +63,13 @@ describe("what the home server section shows", () => {
 describe("when the last check was", () => {
   it.each<[string, Partial<UpdateStatus>, string]>([
     ["never", {}, "Not checked yet"],
-    ["never, and the check failed", { checkFailed: true }, "No internet. Not checked yet"],
+    ["never, and the check failed", { checkFailed: true }, "Could not check. Not checked yet"],
     ["10 seconds ago", { checked: "2026-11-05T14:59:50" }, "Up to date. Checked just now"],
     ["this morning", { checked: "2026-11-05T06:12:00" }, "Up to date. Checked today at 6:12 a.m."],
     [
       "yesterday, and the check failed today",
       { checked: "2026-11-04T06:12:00", checkFailed: true },
-      "No internet. Last checked yesterday at 6:12 a.m.",
+      "Could not check. Last checked yesterday at 6:12 a.m.",
     ],
     [
       "three days ago",

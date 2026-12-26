@@ -78,26 +78,26 @@ describe("a change the server refuses", () => {
     await screen.findByText(copy.nav.toSort(1));
     await waitFor(() =>
       expect(screen.getAllByRole("status").map((el) => el.textContent)).toEqual([
-        `Unable to sync 2 notes${copy.sync.view}`,
+        `${copy.sync.couldNotSync(2)}${copy.common.getDetails}`,
         expect.stringContaining(copy.nav.toSort(1)),
       ]),
     );
   });
 
-  it("Delete asks first: Keep it leaves the change, Delete removes it", async () => {
+  it("Delete asks first: Cancel leaves the change, Delete removes it", async () => {
     const user = userEvent.setup({ delay: null });
     await refusedAdd();
     draw();
     const row = await screen.findByRole("button", { name: new RegExp(text) });
     expect(within(row).getByText("Add")).toBeVisible();
     await user.click(row);
-    await user.click(await screen.findByRole("button", { name: copy.sync.delete }));
-    await user.click(await screen.findByRole("button", { name: copy.sync.keep }));
+    await user.click(await screen.findByRole("button", { name: copy.common.delete }));
+    await user.click(await screen.findByRole("button", { name: copy.common.cancel }));
     expect(await count()).toBe(1);
     await user.click(await screen.findByRole("button", { name: new RegExp(text) }));
-    await user.click(await screen.findByRole("button", { name: copy.sync.delete }));
-    await user.click(await screen.findByRole("button", { name: copy.sync.delete }));
-    await waitFor(() => expect(screen.getByText(copy.sync.none)).toBeVisible());
+    await user.click(await screen.findByRole("button", { name: copy.common.delete }));
+    await user.click(await screen.findByRole("button", { name: copy.common.delete }));
+    await waitFor(() => expect(screen.getByText(copy.sync.allSynced)).toBeVisible());
     expect(await count()).toBe(0);
   });
 
@@ -107,15 +107,15 @@ describe("a change the server refuses", () => {
     const fetchMock = server(() => Response.json({ saved: true }));
     draw();
     await user.click(await screen.findByRole("button", { name: new RegExp(text) }));
-    await user.click(await screen.findByRole("button", { name: copy.sync.tryAgain }));
+    await user.click(await screen.findByRole("button", { name: copy.common.tryAgain }));
     await waitFor(async () => {
       expect(await count()).toBe(0);
       expect(calls(fetchMock, "/api/inbox")).toHaveLength(1);
     });
-    expect(screen.getByText(copy.sync.none)).toBeVisible();
+    expect(screen.getByText(copy.sync.allSynced)).toBeVisible();
   });
 
-  it("Force push sends the device's version to the force push route", async () => {
+  it("Keep your version sends the device's version to the force push route", async () => {
     const user = userEvent.setup({ delay: null });
     server(refuse);
     await queueEdit(path, mine, "base-hash");
@@ -127,21 +127,21 @@ describe("a change the server refuses", () => {
     );
     draw();
     await user.click(await screen.findByRole("button", { name: /Garden shed/ }));
-    await user.click(await screen.findByRole("button", { name: copy.sync.forcePush }));
+    await user.click(await screen.findByRole("button", { name: copy.sync.keepYours }));
     await waitFor(() => expect(calls(fetchMock, "/api/force-push")).toHaveLength(1));
     expect(JSON.parse(calls(fetchMock, "/api/force-push")[0]![1]!.body!)).toEqual({
       path,
       body: mine,
     });
-    await waitFor(() => expect(screen.getByText(copy.sync.none)).toBeVisible());
+    await waitFor(() => expect(screen.getByText(copy.sync.allSynced)).toBeVisible());
   });
 
-  it("an add has no Force push, only Delete and Try again", async () => {
+  it("an add has no Keep your version, only Delete and Try again", async () => {
     const user = userEvent.setup({ delay: null });
     await refusedAdd();
     draw();
     await user.click(await screen.findByRole("button", { name: new RegExp(text) }));
-    await screen.findByRole("button", { name: copy.sync.tryAgain });
-    expect(screen.queryByRole("button", { name: copy.sync.forcePush })).toBeNull();
+    await screen.findByRole("button", { name: copy.common.tryAgain });
+    expect(screen.queryByRole("button", { name: copy.sync.keepYours })).toBeNull();
   });
 });

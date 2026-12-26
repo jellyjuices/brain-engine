@@ -103,7 +103,7 @@ describe("the check screen", () => {
   it.each([
     ["only the to-do for Sam kept", splitGroup(), [FACT], "Add 1 to Sam"],
     ["nothing kept", splitGroup(), [FACT, TODO], "Done"],
-    ["one item with no subject", { ...splitGroup(), items: noSubject }, [], "Add 2 to your brain"],
+    ["one item with no subject", { ...splitGroup(), items: noSubject }, [], "Add 2 to your notes"],
   ])("with %s, the button says what it adds", async (_case, group, removed, words) => {
     const user = userEvent.setup({ delay: null });
     groupsServer({ helper: "on", groups: [group] });
@@ -227,7 +227,7 @@ describe("the add button", () => {
     const held = heldReply();
     server.on("/api/groups/keep", () => held.promise);
     await open();
-    const button = screen.getByRole("button", { name: "Add 2 to your brain" });
+    const button = screen.getByRole("button", { name: "Add 2 to your notes" });
 
     await user.dblClick(button);
 

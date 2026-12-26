@@ -6,7 +6,7 @@ import { go } from "@/lib/platform/router.ts";
 import { ReportScreen } from "@/screens/report/report.tsx";
 import { reply } from "../../shell/shell-setup.tsx";
 
-const WEEKLY = "# Weekly review, 2026-11-06\n\nInbox: 3 notes to sort.\n";
+const WEEKLY = "# This week, 2026-11-06\n\nInbox: 3 notes to sort.\n";
 
 afterEach(cleanup);
 
@@ -43,7 +43,7 @@ describe("report screen", () => {
   it("says the home server is out of reach when offline", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     render(<ReportScreen />);
-    expect(await screen.findByText(copy.report.offlineTitle)).toBeInTheDocument();
+    expect(await screen.findByText(copy.common.noServer)).toBeInTheDocument();
   });
 
   it("offers Try again after a server error and shows the report on the next try", async () => {
@@ -59,7 +59,7 @@ describe("report screen", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       copy.states.errorTitle(copy.report.what),
     );
-    await user.click(screen.getByRole("button", { name: copy.states.tryAgain }));
+    await user.click(screen.getByRole("button", { name: copy.common.tryAgain }));
     expect(await screen.findByText("Two to-dos are due.")).toBeInTheDocument();
   });
 });

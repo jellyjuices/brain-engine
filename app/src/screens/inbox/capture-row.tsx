@@ -24,7 +24,7 @@ export function CaptureRow({ note, notes, guesses }: CaptureRowProps) {
         onSwipe: () => openInboxItem(note, "about"),
       }}
       left={{
-        label: copy.inbox.archive,
+        label: copy.common.delete,
         icon: TrashIcon,
         away: true,
         onSwipe: (collapse) => archiveInboxItem(note, collapse),

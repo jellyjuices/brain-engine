@@ -14,7 +14,7 @@ export function noteMenuSheet(title: string): Promise<"delete" | null> {
             {
               id: "delete",
               icon: TrashIcon,
-              title: copy.notes.delete,
+              title: copy.common.delete,
               variant: "danger",
               onClick: () => finish("delete"),
             },

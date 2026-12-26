@@ -31,11 +31,7 @@ export function IntakeQueue() {
       <PageHeader title={copy.nav.intake} fallback="/add" />
       {!result && <EmptyState kind="loading" what={copy.intake.what} />}
       {result?.kind === "offline" && (
-        <EmptyState
-          kind="offline"
-          title={copy.intake.offlineTitle}
-          body={copy.intake.offlineBody}
-        />
+        <EmptyState kind="offline" title={copy.common.noServer} body={copy.intake.offlineBody} />
       )}
       {result?.kind === "error" && (
         <EmptyState kind="error" what={copy.intake.what} onRetry={retry} />

@@ -3,7 +3,7 @@ import { check, writeIndexMd } from "../reports/reports.ts";
 import { updateIndex } from "../core/search.ts";
 import { type CliContext, out, plural } from "./cli-shared.ts";
 
-const OFF_LINE = `\n${pc.dim("Meaning search is off. Find still works on words. To turn it on, run: BRAIN_MODEL_FETCH=1 brain index")}`;
+const OFF_LINE = `\n${pc.dim("Meaning search is off. Word search still works. To turn it on, run: BRAIN_MODEL_FETCH=1 brain index")}`;
 
 async function embedNew(root: string) {
   const { embedPending, loadEmbedder, meaningReady, pendingCount } = await import("../core/embed.ts");

@@ -31,7 +31,7 @@ export function GoalIdeaStep({ idea, onBack, onMake, onDecline }: GoalIdeaStepPr
             {
               id: "make",
               icon: TargetIcon,
-              title: words.makeGoal,
+              title: words.addGoal,
               variant: "primary",
               chevron: true,
               onClick: onMake,

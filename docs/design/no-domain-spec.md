@@ -154,7 +154,7 @@ The mock F1 is the spec for the look and the texts: "Approved/Devices" in Storyb
 
 **Step W5c, the pages in Settings.** `/settings/devices`, `/settings/devices/add` and `/settings/devices/<id>`. Until the Settings of C1 are built, a row "Devices" in the Settings of today opens the first one.
 
-- The list comes from `GET /api/devices`. The app keeps no copy, so offline and a list that did not load show the pages with a drawing, as in step U2a, with "Try again" (`copy.states.tryAgain`). "Still syncing" shows only for this device, from `useOutboxCount`. The Worker does not know the count of another device.
+- The list comes from `GET /api/devices`. The app keeps no copy, so offline and a list that did not load show the pages with a drawing, as in step U2a, with "Try again" (`copy.common.tryAgain`). "Still syncing" shows only for this device, from `useOutboxCount`. The Worker does not know the count of another device.
 - "Add a device" asks for the list again every 3 seconds while it is open. A new row with no name is "linking". It is "linked" when the name comes.
 - Delete another device: the Worker stops its key at once. That device clears its notes when it next opens and keeps the changes that still sync (step W8c).
 - Delete this device: it asks first, and names the count of changes that still sync. "Sync now" calls `flush()`. After the yes, it calls `DELETE`, then does the same clear as step W8c, and shows the "deleted" page of D1. If `DELETE` fails, it clears nothing.

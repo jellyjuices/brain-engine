@@ -11,7 +11,7 @@ async function declineGoalIdea(idea: GoalIdea): Promise<void> {
   hideGoalIdea(idea.id);
   const ok = await saveFlow(
     () => queueDeclineIdea({ id: idea.id }),
-    { message: copy.goals.ideas.removed, tone: "deleted" },
+    { message: copy.goals.ideas.declined, tone: "deleted" },
     false,
     async () => {
       await flush();

@@ -58,7 +58,7 @@ function OfflinePlugins() {
           disabled={waiting}
           onClick={check}
         >
-          {copy.states.tryAgain}
+          {copy.common.tryAgain}
         </Button>
       }
     />

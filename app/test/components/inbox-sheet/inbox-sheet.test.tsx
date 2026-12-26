@@ -39,7 +39,7 @@ describe("inbox sheet", () => {
     await tapWhenReady(user, copy.inbox.sort);
     expect(await screen.findByText(copy.inbox.when)).toBeInTheDocument();
     await tapWhenReady(user, copy.common.back);
-    await tapWhenReady(user, copy.inbox.archive);
+    await tapWhenReady(user, copy.common.delete);
     expect(await result).toEqual({ kind: "archive" });
   });
 
@@ -54,9 +54,9 @@ describe("inbox sheet", () => {
   it("marks a capture done, then asks where it goes", async () => {
     const user = userEvent.setup({ delay: null });
     const result = inboxSheet(capture);
-    await tapWhenReady(user, copy.todo.markDone);
+    await tapWhenReady(user, copy.common.done);
     await user.keyboard("Bought both");
-    await tapWhenReady(user, copy.todo.markDone);
+    await tapWhenReady(user, copy.common.done);
     await tapWhenReady(user, /Fitness/);
     expect(await result).toEqual({
       kind: "sort",

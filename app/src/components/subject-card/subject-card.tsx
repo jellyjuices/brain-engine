@@ -47,7 +47,7 @@ export function SubjectCard({ card, heading, bare }: SubjectCardProps) {
         </SubjectCardSection>
       )}
       {card.history.length > 0 && (
-        <SubjectCardSection label={copy.notes.lately}>
+        <SubjectCardSection label={copy.notes.timeline}>
           {card.history.map((l, i) => (
             <p key={i}>
               <span className={styles.cardWhen}>{`${longDate(l.date)} · `}</span>

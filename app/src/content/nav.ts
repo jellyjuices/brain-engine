@@ -6,7 +6,7 @@ export const nav = {
   toSort: (count: number) => `${count} to sort`,
   skipTo: (place: string) => `Skip to ${place}`,
   today: "Today",
-  find: "Find",
+  search: "Search",
   add: "Add",
   journal: "Journal",
   brain: "Brain",
@@ -15,5 +15,5 @@ export const nav = {
   inbox: "Inbox",
   intake: "Intake",
   report: "Report",
-  inboxCount: (count: number) => `Inbox, ${count} items`,
+  inboxCount: (count: number) => `Inbox, ${count} to sort`,
 };

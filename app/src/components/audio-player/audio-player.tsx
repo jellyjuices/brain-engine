@@ -58,7 +58,7 @@ function Player({
       </div>
       <span className={styles.playerTime}>{time}</span>
       {onRemove && (
-        <IconButton icon={XIcon} label={copy.voice.removeAudio} size="sm" onClick={onRemove} />
+        <IconButton icon={XIcon} label={copy.voice.deleteAudio} size="sm" onClick={onRemove} />
       )}
     </section>
   );

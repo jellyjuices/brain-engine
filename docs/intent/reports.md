@@ -29,6 +29,5 @@ The owner, when they want to look across everything. Never at a set time.
 
 ## Open questions
 
-1. The weekly report is named "Weekly review" in the engine, and the README says "no weekly or set review". Keep it as an on-demand page, or rename it?
-2. Roadmap step U5 lists `report` as an old screen to delete. The Brain tab still links to it. Which one is right?
-3. This file was written from the code on 2026-12-11. The owner has not checked the Problem and the Aims.
+1. Roadmap step U5 lists `report` as an old screen to delete. The Brain tab still links to it. Which one is right?
+2. This file was written from the code on 2026-12-11. The owner has not checked the Problem and the Aims.

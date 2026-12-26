@@ -90,11 +90,11 @@ describe("Open questions on a note page", () => {
     const user = draw();
     await screen.findByText("Should I see a sleep doctor?");
     await user.click(await screen.findByText("Should I see a sleep doctor?"));
-    await user.click(await screen.findByText(copy.line.markDone));
+    await user.click(await screen.findByText(copy.common.done));
     await waitFor(() =>
       expect(posted("/api/close-question")).toEqual([{ path: PATH, line: OPEN1 }]),
     );
-    await waitFor(() => expect(screen.getByText("Marked done")).toBeVisible());
+    await waitFor(() => expect(screen.getByText(copy.common.done)).toBeVisible());
     expect(screen.getByText("1")).toBeVisible();
     const body = await bodyNow();
     expect(body).toContain("done 2026-12-13");
@@ -114,8 +114,8 @@ describe("Open questions on a note page", () => {
     const dialog = await screen.findByRole("dialog");
     const choices = within(dialog).getAllByRole("listitem");
     expect(choices[0]).toHaveTextContent(copy.line.answerInIntake);
-    expect(dialog).toHaveTextContent(copy.line.markDone);
-    expect(dialog).toHaveTextContent(copy.line.deleteQuestion);
+    expect(dialog).toHaveTextContent(copy.common.done);
+    expect(dialog).toHaveTextContent(copy.common.delete);
     await user.click(within(dialog).getByRole("button", { name: copy.line.answerInIntake }));
     await waitFor(() => expect(location.pathname).toBe("/intake"));
     const params = new URLSearchParams(location.search);
@@ -129,7 +129,7 @@ describe("Open questions on a note page", () => {
     await screen.findByText("Is the room too warm?");
     await user.click(await screen.findByText("Is the room too warm?"));
     const dialog = await screen.findByRole("dialog");
-    const deleteBtn = within(dialog).getByRole("button", { name: copy.line.deleteQuestion });
+    const deleteBtn = within(dialog).getByRole("button", { name: copy.common.delete });
     await user.click(deleteBtn);
     await waitFor(() => expect(posted("/api/delete-line")).toEqual([{ path: PATH, line: OPEN2 }]));
     expect(screen.getByText("1")).toBeVisible();

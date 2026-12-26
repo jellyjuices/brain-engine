@@ -67,8 +67,8 @@ async function tick(ms = 2000) {
   await act(() => vi.advanceTimersByTimeAsync(ms));
 }
 
-const OFF = "The helper is off on your home server. Find shows what your notes say.";
-const WORKING = "Finding the answer in your notes";
+const OFF = "The helper is off on your home server. Search shows what your notes say.";
+const WORKING = "Searching your notes…";
 
 async function draw(q: string, remote: RemoteSearch | null) {
   const view = render(<FindAnswer q={q} remote={remote} />);
@@ -99,7 +99,7 @@ describe("FindAnswer", () => {
     ]);
     await tick();
     expect(screen.getByText(ANSWER)).toBeInTheDocument();
-    expect(screen.getByText("Generated")).toBeInTheDocument();
+    expect(screen.getByText("Helper")).toBeInTheDocument();
   });
 
   it("shows the none message when remote has empty lines", async () => {
@@ -114,7 +114,7 @@ describe("FindAnswer", () => {
     route.reads = [read("failed")];
     await draw(questionQ, makeRemote(questionQ, [party]));
     await tick();
-    expect(screen.getByText("No answer this time")).toBeInTheDocument();
+    expect(screen.getByText("Could not get an answer")).toBeInTheDocument();
     expect(screen.getByText("Try again")).toBeInTheDocument();
   });
 

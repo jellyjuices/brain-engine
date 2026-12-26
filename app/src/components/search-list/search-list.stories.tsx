@@ -21,7 +21,7 @@ const items: SearchItem<string>[] = NOTES.map((n) => ({
 const meta = {
   title: "Components/Search list",
   component: SearchList<string>,
-  args: { placeholder: "Find a note", items, onPick: fn(), chevron: false },
+  args: { placeholder: "Search notes", items, onPick: fn(), chevron: false },
 } satisfies Meta<typeof SearchList<string>>;
 
 export default meta;

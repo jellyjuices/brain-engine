@@ -32,7 +32,7 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
-async function openTab(goal: GoalView, name: "Linked" | "History") {
+async function openTab(goal: GoalView, name: "Linked" | "Timeline") {
   await startGoalServer(goal);
   openGoal();
   await userEvent.setup({ delay: null }).click(await screen.findByRole("tab", { name }));
@@ -122,12 +122,12 @@ describe("the Linked tab of a goal", () => {
 it("leaves out the Linked tab when a page shows the links beside the goal", async () => {
   await startGoalServer(SAMPLE_GOAL);
   render(<GoalBody goal={SAMPLE_GOAL} linkedBeside />);
-  expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Now", "History"]);
+  expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Now", "Timeline"]);
 });
 
-describe("the History tab of a goal", () => {
+describe("the Timeline tab of a goal", () => {
   it("has a section for each year, the newest first, and the entries with no date last", async () => {
-    const tab = await openTab({ ...SAMPLE_GOAL, history: HISTORY }, "History");
+    const tab = await openTab({ ...SAMPLE_GOAL, history: HISTORY }, "Timeline");
     expect([
       headings(tab, 2),
       rowsOf(tab, "2026"),
@@ -145,7 +145,7 @@ describe("the History tab of a goal", () => {
   it("adds no step to Back", async () => {
     await startGoalServer(SAMPLE_GOAL);
     openGoal();
-    const tab = await screen.findByRole("tab", { name: "History" });
+    const tab = await screen.findByRole("tab", { name: "Timeline" });
     const steps = history.length;
     await userEvent.setup({ delay: null }).click(tab);
     await screen.findByRole("region", { name: "2026" });

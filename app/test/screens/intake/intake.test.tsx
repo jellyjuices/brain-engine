@@ -60,7 +60,7 @@ describe("intake screen", () => {
   it("offers the phone's short line and saves it as written by Gemini Nano", async () => {
     stubSummarizer("Long walks with Elena help.");
     await answerQuestion();
-    await screen.findByText("No questions waiting");
+    await screen.findByText(copy.intake.noneTitle);
     expect(savedBody()).toEqual({
       lens: "wellbeing",
       question: QUESTION,
@@ -72,7 +72,7 @@ describe("intake screen", () => {
 
   it("saves the full answer as the line, written by the owner, when the device can't summarize", async () => {
     await answerQuestion();
-    await screen.findByText("No questions waiting");
+    await screen.findByText(copy.intake.noneTitle);
     expect(savedBody()).toMatchObject({ line: ANSWER, raw: ANSWER, by: "owner" });
   });
 
@@ -86,7 +86,7 @@ describe("intake screen", () => {
       );
     vi.stubGlobal("fetch", fetchMock);
     render(<IntakeScreen />);
-    await user.click(await screen.findByRole("button", { name: copy.states.tryAgain }));
+    await user.click(await screen.findByRole("button", { name: copy.common.tryAgain }));
     expect(await screen.findByText(QUESTION)).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -94,6 +94,6 @@ describe("intake screen", () => {
   it("no connection says the home server is out of reach", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     render(<IntakeScreen />);
-    expect(await screen.findByText(copy.intake.offlineTitle)).toBeInTheDocument();
+    expect(await screen.findByText(copy.common.noServer)).toBeInTheDocument();
   });
 });

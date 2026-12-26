@@ -52,7 +52,7 @@ describe("Home server in Settings", () => {
     await screen.findByText(copy.states.errorTitle(words.theVersion));
     server.answerNext(status());
 
-    await user.click(screen.getByRole("button", { name: copy.states.tryAgain }));
+    await user.click(screen.getByRole("button", { name: copy.common.tryAgain }));
 
     expect(await screen.findByText(words.version(OLD))).toBeInTheDocument();
   });
@@ -77,7 +77,7 @@ describe("Home server in Settings", () => {
 
     await user.click(screen.getByRole("button", { name: new RegExp(words.updated(NEW)) }));
 
-    expect(await screen.findByRole("dialog", { name: words.whatsNew(NEW) })).toHaveTextContent(
+    expect(await screen.findByRole("dialog", { name: words.newIn(NEW) })).toHaveTextContent(
       "Find opens faster",
     );
   });
@@ -136,7 +136,7 @@ describe("Update", () => {
     const { server, user } = open(failed, { "/api/update": status({ ...READY, run: run() }) });
     expect(await screen.findByText(new RegExp(reason))).toHaveTextContent(words.versionBack(OLD));
 
-    await user.click(screen.getByRole("button", { name: copy.states.tryAgain }));
+    await user.click(screen.getByRole("button", { name: copy.common.tryAgain }));
 
     expect(await screen.findByText(words.updating(NEW))).toBeInTheDocument();
     expect(server.sent).toEqual([{ path: "/api/update", body: { version: NEW } }]);
@@ -148,7 +148,7 @@ describe("Update", () => {
       { "/api/update/app": status({ ...ON_NEW, run: run({ step: "app" }) }) },
     );
 
-    await user.click(await screen.findByRole("button", { name: copy.states.tryAgain }));
+    await user.click(await screen.findByRole("button", { name: copy.common.tryAgain }));
 
     expect(await screen.findByText(words.updating(NEW))).toBeInTheDocument();
     expect(server.sent).toEqual([{ path: "/api/update/app" }]);
