@@ -1,0 +1,87 @@
+.frame {
+  display: contents;
+  padding: inherit;
+  scrollbar-width: inherit;
+}
+
+.split {
+  --split-list: clamp(25rem, 32%, 30rem);
+  --row-hover: var(--background-hover);
+}
+
+.split:not(.isPicked) {
+  --row-current: transparent;
+}
+
+.corner {
+  composes: glow from "../../components/page-header/page-header.module.css";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.split header::before,
+.split header::after {
+  display: none;
+}
+
+.pane {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: inherit;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: inherit;
+}
+
+:where(.pane > *) {
+  flex-shrink: 0;
+}
+
+.pane:focus {
+  outline: none;
+}
+
+.pane[inert] {
+  visibility: hidden;
+}
+
+.item,
+.columns > .list {
+  --measure: 42rem;
+  --page-measure: calc(var(--measure) + 2 * var(--screen-pad-x));
+}
+
+:where(.item, .columns > .list) > :where(:not(header)) {
+  max-width: var(--measure);
+}
+
+.item {
+  gap: var(--space-lg);
+  padding-block-end: var(--space-3xl);
+}
+
+.item:has(> * > aside:not(:empty)) {
+  --measure: 62rem;
+}
+
+.columns > .list {
+  inset-inline-end: auto;
+  inline-size: var(--split-list);
+}
+
+.columns > .item {
+  inset-inline-start: var(--split-list);
+  border-inline-start: 0.0625rem solid var(--border-primary);
+}
+
+.center {
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-columns: minmax(0, 28rem);
+  place-content: center;
+}

@@ -5,8 +5,6 @@ export const DESKTOP_WORDS = {
     { value: "full", label: "Full" },
     { value: "empty", label: "Empty" },
   ],
-  toward: (goal: string) => `Toward ${goal}`,
-  decideBy: (day: string) => `Decide by ${day}`,
   result: "Result",
   firstResult: "The first result opens here",
   inboxEmpty: "Nothing to sort",

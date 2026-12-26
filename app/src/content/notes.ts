@@ -17,6 +17,8 @@ export const notes = {
   mentionHint: "Type @ for a person, place, thing or date. Type # for a tag.",
   editConflict: "This note changed on your home server. Pick which version to keep.",
   linkedFrom: "Linked from",
+  linkedTo: "Linked to",
+  properties: "Properties",
   missingTitle: "Note not on this device yet",
   missingBody: "It appears once this device connects to your home server.",
   conflictTitle: "Changed on your home server",

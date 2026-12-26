@@ -23,9 +23,9 @@ import { RecentChips } from "@/screens/find/recent-chips.tsx";
 import { TagResults } from "@/screens/find/tag-results.tsx";
 import { useDeviceFind } from "@/screens/find/use-device-find.ts";
 import { DesktopGoalItem } from "./desktop-goal-item.tsx";
-import { useDesktopLayout } from "./desktop-layout.ts";
+import { useDesktopLayout } from "@/shell/split/desktop-layout.ts";
+import { DesktopSplit } from "@/shell/split/desktop-split.tsx";
 import { DesktopNoteItem } from "./desktop-note-item.tsx";
-import { DesktopSplit } from "./desktop-split.tsx";
 import { DESKTOP_WORDS } from "./desktop-words.ts";
 import styles from "./desktop.module.css";
 

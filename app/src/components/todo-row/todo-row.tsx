@@ -15,6 +15,7 @@ import type { Icon } from "@phosphor-icons/react";
 import type { WhenChipProps } from "../when-chip/when-chip.tsx";
 import { TodoRowActions, type TodoRowAction } from "./todo-row-actions.tsx";
 import { TodoRowMeta, hasMeta } from "./todo-row-meta.tsx";
+import { TodoRowOpen } from "./todo-row-open.tsx";
 import { useLongPress } from "@/hooks/use-long-press.ts";
 import { OWN_SWIPE } from "@/hooks/use-tab-swipe.ts";
 import { useSwipe } from "./use-swipe.ts";
@@ -43,6 +44,7 @@ export type TodoRowProps = {
   pressed?: boolean;
   current?: boolean;
   defaultSwiped?: boolean;
+  href?: string;
   onOpen?: () => void;
   onMenu?: () => void;
 };
@@ -154,16 +156,13 @@ export function TodoRow(props: TodoRowProps) {
       >
         {start && <span className={styles.start}>{start}</span>}
         <div className={styles.body}>
-          {onOpen && (
-            <button
-              type="button"
-              className={styles.open}
-              aria-label={title}
-              aria-current={current ? "page" : undefined}
-              onClick={onOpen}
-              disabled={disabled}
-            />
-          )}
+          <TodoRowOpen
+            title={title}
+            href={props.href}
+            current={current}
+            disabled={disabled}
+            onOpen={onOpen}
+          />
           <span className={styles.title}>
             {linksFrom ? (
               <InlineText tokens={inline(title, linksFrom)} />

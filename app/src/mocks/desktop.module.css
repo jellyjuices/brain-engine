@@ -33,10 +33,6 @@
   isolation: isolate;
 }
 
-.split {
-  grid-template-columns: clamp(25rem, 32%, 30rem) minmax(0, 1fr);
-}
-
 .corner {
   composes: glow from "../components/page-header/page-header.module.css";
   position: absolute;
@@ -66,14 +62,6 @@
   overscroll-behavior: contain;
 }
 
-.pane[hidden] {
-  display: none;
-}
-
-.pane:focus {
-  outline: none;
-}
-
 .pane > * {
   flex-shrink: 0;
 }
@@ -83,23 +71,11 @@
   max-width: var(--measure);
 }
 
-.item {
-  gap: var(--space-lg);
-}
-
-.split > .item {
-  border-inline-start: 0.0625rem solid var(--border-primary);
-}
-
 .column {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-lg);
-}
-
-.item:has(> .beside > aside:not(:empty)) {
-  --measure: 62rem;
 }
 
 .beside {
@@ -112,7 +88,6 @@
   display: block;
 }
 
-.page,
 .plain,
 .full {
   display: flex;
@@ -125,16 +100,16 @@
   --page-measure: none;
 }
 
-.pane.full > *,
-.pane > .center {
+.pane.full > * {
   max-width: none;
 }
 
-.pane > .center {
+.center {
   display: grid;
   flex: 1 0 auto;
   grid-template-columns: minmax(0, 28rem);
   place-content: center;
+  max-width: none;
 }
 
 .listGap {

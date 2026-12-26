@@ -20,4 +20,6 @@ export const todos = {
   every: (rule: string) => `Every ${rule}`,
   everyOn: (rule: string, day: string) => `Every ${rule} · ${day}`,
   followUp: "Follow-up",
+  toward: (goal: string) => `Toward ${goal}`,
+  decideBy: (day: string) => `Decide by ${day}`,
 };
