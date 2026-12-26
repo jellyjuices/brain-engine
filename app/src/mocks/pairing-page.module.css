@@ -45,7 +45,7 @@
   width: var(--ground);
   height: var(--ground);
   margin-left: calc(var(--ground) / -2);
-  background: var(--color-accent-700);
+  background: color-mix(in oklch, var(--color-accent-400) 80%, var(--background-primary));
   clip-path: var(--shape-kind-add);
   animation: turn 60s linear infinite;
 }
@@ -61,7 +61,7 @@
   position: absolute;
   top: calc(var(--space-sm) + env(safe-area-inset-top));
   left: var(--space-xs);
-  color: var(--color-neutral-0);
+  color: var(--color-accent-900);
 }
 
 .step {
