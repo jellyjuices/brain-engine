@@ -13,8 +13,11 @@ import type { FindResponse, LogResponse, TodosResponse } from "../api-types.ts";
 import { HttpError } from "../server-auth.ts";
 import type { Ctx } from "../server-context.ts";
 import { readQuestion } from "../../../shared/ask/question.ts";
+import { intakeAnswers } from "../../intake/look-back-answers.ts";
 
 const MAX_LOG = 200;
+
+export const answersRoute = (c: Ctx) => intakeAnswers(c.root);
 
 const FILTERS = ["type", "tag", "area", "status"] as const;
 
