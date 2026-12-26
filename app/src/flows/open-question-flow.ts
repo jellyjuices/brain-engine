@@ -1,11 +1,11 @@
 import { needsCare } from "@shared/care/index.ts";
 import { closedLine, type OpenLine } from "@shared/line/index.ts";
 import { toast } from "@/components/toast/toast-store.ts";
-import { noteHref, type StoredNote, todayIso } from "@/lib/notes/model.ts";
+import { type StoredNote, todayIso } from "@/lib/notes/model.ts";
 import { withAnswer } from "@/lib/notes/note-entry.ts";
 import { isSubject } from "@/lib/notes/subject-card.ts";
 import { careOn, showCare } from "@/lib/platform/care.ts";
-import { back, go, routeSnapshot } from "@/lib/platform/router.ts";
+import { go, routeSnapshot } from "@/lib/platform/router.ts";
 import { getNote, putNotes } from "@/lib/storage/store.ts";
 import { queueCloseQuestion } from "@/lib/sync/line-writes.ts";
 import { queueNoteEntry } from "@/lib/sync/writes.ts";
@@ -54,7 +54,7 @@ export async function answerOpenQuestion(
   path: string,
   line: string,
   answer: string,
-  onSaved: () => void,
+  { onSaved, onUndone }: { onSaved: () => void; onUndone: () => void },
 ): Promise<void> {
   const before = await getNote(path);
   if (!before) {
@@ -72,13 +72,12 @@ export async function answerOpenQuestion(
     () => queueNoteEntry({ path, text, date, closes: line }),
     copy.sort.addedTo(before.title),
     true,
-    restore,
+    () => restore().then(onUndone),
   );
   if (outcome === "saved") onSaved();
   else await restore();
-  const leave = outcome === "saved" && routeSnapshot().key === from;
-  if (outcome !== "failed" && needsCare(text) && careOn()) showCare(leave);
-  else if (leave) back(noteHref(path));
+  if (outcome !== "failed" && needsCare(text) && careOn())
+    showCare(outcome === "saved" && routeSnapshot().key === from);
 }
 
 export async function openQuestionMenu(note: StoredNote, question: OpenLine): Promise<void> {

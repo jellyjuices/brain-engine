@@ -1,5 +1,5 @@
-import { saveFlow } from "@/flows/save-flow.ts";
-import { saveWithCare } from "@/flows/care-flow.ts";
+import { saveFlow, saveOutcome, type SaveOutcome } from "@/flows/save-flow.ts";
+import { withCare } from "@/flows/care-flow.ts";
 import { lensLabel } from "@/lib/notes/lens-label.ts";
 import { summarize } from "@/lib/platform/summarizer.ts";
 import { queueIntakeSave, queueIntakeSkip } from "@/lib/sync/writes.ts";
@@ -17,20 +17,28 @@ export async function shortenAnswer(answer: string): Promise<IntakeDraft> {
   return { answer, line: summary ?? answer.trim(), summary };
 }
 
-export function saveIntakeAnswer(q: IntakeQuestion, draft: IntakeDraft): Promise<boolean> {
+export function saveIntakeAnswer(
+  q: IntakeQuestion,
+  draft: IntakeDraft,
+  onUndone?: () => Promise<void>,
+): Promise<SaveOutcome> {
   const line = draft.line.trim();
-  return saveWithCare(
-    () =>
-      queueIntakeSave({
-        lens: q.lens,
-        question: q.question,
-        line,
-        raw: draft.answer.trim(),
-        by: draft.summary !== null && line === draft.summary ? "gemini-nano" : "owner",
-      }),
+  return saveOutcome(
+    withCare(
+      () =>
+        queueIntakeSave({
+          lens: q.lens,
+          question: q.question,
+          line,
+          raw: draft.answer.trim(),
+          by: draft.summary !== null && line === draft.summary ? "gemini-nano" : "owner",
+        }),
+      line,
+      draft.answer,
+    ),
     copy.toast.savedTo(lensLabel(q.lens)),
-    line,
-    draft.answer,
+    false,
+    onUndone,
   );
 }
 
