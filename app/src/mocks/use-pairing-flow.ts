@@ -6,7 +6,7 @@ import { usePairingCode, type CodeState } from "./use-pairing-code.ts";
 type Step = "start" | "scan" | "code" | "name" | "done" | "open";
 export type PairingView = Step | "checking" | "error";
 
-const ON_CODE_PAGE: LinkScene[] = ["ended", "offline", "tooMany"];
+const ON_CODE_PAGE: LinkScene[] = ["expired", "offline"];
 
 export interface PairingFlowOptions {
   scene: LinkScene;
@@ -29,7 +29,6 @@ export function usePairingFlow({ scene, accepted, phoneName, onLinked }: Pairing
   const [laptop] = useState(onLaptop);
   const [step, setStep] = useState<Step>(ON_CODE_PAGE.includes(scene) ? "code" : "start");
   const [name, setName] = useState(laptop ? "Laptop" : phoneName);
-  const addsWait = scene === "waiting";
   const link = usePairingCode(scene, accepted, () => setStep("name"));
 
   function go(next: Step) {
@@ -49,7 +48,7 @@ export function usePairingFlow({ scene, accepted, phoneName, onLinked }: Pairing
   }
 
   const view = viewOf(step, link.state);
-  return { view, laptop, name, link, addsWait, go, retry, finish };
+  return { view, laptop, name, link, go, retry, finish };
 }
 
 export type PairingFlowState = ReturnType<typeof usePairingFlow>;

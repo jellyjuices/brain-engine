@@ -16,12 +16,12 @@ interface Walk {
 }
 
 export function DevicesSettings({ scene }: { scene: DevicesScene }) {
-  const [shutOut, setShutOut] = useState<"deleted" | "waiting" | null>(null);
+  const [shutOut, setShutOut] = useState(false);
   const [walk, setWalk] = useState<Walk | null>(null);
   const pages = useDevicePages({
     scene,
     host: workersHost(BRAIN.account),
-    onDeletedThis: (unsent) => setShutOut(unsent > 0 ? "waiting" : "deleted"),
+    onDeletedThis: () => setShutOut(true),
     openNewDevice: (code) => new Promise((onLinked) => setWalk({ code, onLinked })),
   });
 
@@ -30,7 +30,7 @@ export function DevicesSettings({ scene }: { scene: DevicesScene }) {
     setWalk(null);
   }
 
-  if (shutOut) return <PairingFlow scene={shutOut} />;
+  if (shutOut) return <PairingFlow scene="deleted" />;
   return (
     <>
       <div hidden={walk !== null}>

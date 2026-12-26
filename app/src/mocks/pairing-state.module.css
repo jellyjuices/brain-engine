@@ -4,13 +4,6 @@
   margin-bottom: var(--space-md);
 }
 
-.clock {
-  margin: 0;
-  font-family: var(--font-number);
-  font-size: var(--font-size-number-2xl);
-  line-height: var(--font-leading-tight);
-}
-
 .failed > [role="alert"] > p:first-of-type {
   color: var(--text-danger);
 }

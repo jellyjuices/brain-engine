@@ -1,32 +1,29 @@
-import { BRAIN, CODES, WAITING_ADDS, WORKING_CODE } from "./pairing-data.ts";
+import { BRAIN, CODES, WORKING_CODE } from "./pairing-data.ts";
 
-export type LinkScene =
-  "start" | "qr" | "noCamera" | "ended" | "offline" | "tooMany" | "deleted" | "waiting";
+export type LinkScene = "start" | "qr" | "noCamera" | "expired" | "offline" | "deleted";
 
 export const LINK_SCENES: { value: LinkScene; label: string }[] = [
   { value: "start", label: "First page" },
   { value: "qr", label: "From the camera app" },
   { value: "noCamera", label: "Camera not allowed" },
-  { value: "ended", label: "Code ended" },
+  { value: "expired", label: "Code expired" },
   { value: "offline", label: "No network" },
-  { value: "tooMany", label: "Too many tries" },
   { value: "deleted", label: "Deleted device" },
-  { value: "waiting", label: "Adds wait" },
 ];
 
-export const ENDED_CODE = CODES[1]!;
+export const EXPIRED_CODE = CODES[1]!;
 export const WRONG_PASSWORD = "wrong";
 
 export const LINK_WORDS = {
   label: "D1 · On the new device",
-  tryIt: `Mock: tap the camera view to scan. The code ${WORKING_CODE} works, ${ENDED_CODE} has ended and any other code is wrong. Any password works, but not "${WRONG_PASSWORD}".`,
+  tryIt: `Mock: the camera finds the QR code after 2 seconds. The code ${WORKING_CODE} works, ${EXPIRED_CODE} is expired and any other code is wrong. Any password works, but not "${WRONG_PASSWORD}".`,
 
   link: "Link this device",
   where: "The code is on a linked device, in Settings, Devices",
   scan: "Scan QR code",
   enter: "Enter code",
   scanTitle: "Scan the QR code",
-  mockScan: "Mock: tap to scan",
+  scanHint: "Point the camera at the QR code.",
   noCamera: "This app is not allowed to use the camera",
   codeTitle: "Enter the code",
   codeLabel: "Code, 8 letters and numbers",
@@ -47,14 +44,11 @@ export const LINK_WORDS = {
   saveAdd: "Tap Add to Home Screen.",
 
   goneTitle: "This device was deleted in Settings",
-  waitingTitle: `${WAITING_ADDS} adds did not send`,
-  waitingBody: "This device was deleted in Settings. Link it again to send them.",
-  waitingSent: `${WAITING_ADDS} adds that waited are sent`,
+  goneBody: "Link it again to use your brain here.",
 };
 
 export const LINK_PROBLEMS = {
   wrong: { title: "The code is wrong", body: "Compare it with the code that shows now." },
-  ended: { title: "The code has ended", body: "Use the new code that shows now." },
+  expired: { title: "The code is expired", body: "Use the new code that shows now." },
   offline: { title: "You are offline", body: "Connect this device to the internet." },
-  tooMany: { title: "Too many wrong codes", body: "Try again when this time ends." },
 };
