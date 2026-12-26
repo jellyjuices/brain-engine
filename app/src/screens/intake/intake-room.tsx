@@ -14,7 +14,7 @@ export function IntakeRoom({
 }: {
   light?: number;
   turn?: number;
-  top?: string;
+  top?: ReactNode;
   onDone?: () => void;
   children: ReactNode;
 }) {
@@ -37,7 +37,7 @@ export function IntakeRoom({
           )
         }
       />
-      {top && <p className={styles.top}>{top}</p>}
+      {top}
       {children}
     </>
   );

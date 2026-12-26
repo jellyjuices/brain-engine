@@ -5,7 +5,7 @@ import { ToolbarButton } from "@/components/toolbar/toolbar-button.tsx";
 import { clock, useLevels, type Heard, type Wave } from "@/components/voice-recorder/levels.ts";
 import { SoundWave } from "@/components/voice-recorder/sound-wave.tsx";
 import { copy } from "@/content/index.ts";
-import styles from "./intake-track-room.module.css";
+import styles from "./intake-track-mock.module.css";
 
 function sampleSpeech(): Heard {
   const time = performance.now() / 1000;

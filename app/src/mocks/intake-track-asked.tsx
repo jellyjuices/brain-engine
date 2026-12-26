@@ -6,12 +6,12 @@ import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { TimelineEntry } from "@/components/timeline-entry/timeline-entry.tsx";
 import { copy } from "@/content/index.ts";
 import { niceDate } from "@/lib/notes/model.ts";
+import { IntakeMoment } from "@/screens/intake/intake-moment.tsx";
+import { IntakeRoom } from "@/screens/intake/intake-room.tsx";
+import room from "@/screens/intake/intake.module.css";
 import { ASKED } from "./intake-track-data.ts";
-import { IntakeMoment } from "./intake-track-moment.tsx";
 import { IntakeQuestion } from "./intake-track-question.tsx";
-import { IntakeRoom } from "./intake-track-room.tsx";
 import { TRACK_WORDS } from "./intake-track-words.ts";
-import styles from "./intake-track-room.module.css";
 
 type Place = "asking" | "closing" | "saved" | "away";
 
@@ -57,7 +57,7 @@ export function IntakeAskedScreen() {
     <IntakeRoom
       light={place === "asking" ? 0.4 : 0}
       turn={0}
-      top={place === "asking" && <p className={styles.phase}>{copy.line.openFrom(ASKED.about)}</p>}
+      top={place === "asking" && <p className={room.top}>{copy.line.openFrom(ASKED.about)}</p>}
       onDone={place === "asking" ? () => setPlace("closing") : undefined}
     >
       {place === "asking" && (

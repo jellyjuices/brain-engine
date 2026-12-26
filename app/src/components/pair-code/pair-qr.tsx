@@ -8,8 +8,8 @@ function inkPath(rows: boolean[][]): string {
   return rows.flatMap((row, y) => row.map((ink, x) => (ink ? `M${x} ${y}h1v1h-1z` : ""))).join("");
 }
 
-export function PairQr({ code }: { code: string }) {
-  const rows = encodeQR(`${window.location.origin}/pair#${code}`, "raw", { border: QUIET_ZONE });
+export function PairQr({ app, code }: { app: string; code: string }) {
+  const rows = encodeQR(`${app}/pair#${code}`, "raw", { border: QUIET_ZONE });
   const side = rows.length;
   return (
     <svg

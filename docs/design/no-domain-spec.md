@@ -149,7 +149,7 @@ The mock F1 is the spec for the look and the texts: "Approved/Devices" in Storyb
 
 - It asks `POST /api/pair/code` when it opens. It asks for a new code when `expires_in` ends, and when the page shows again after the time is up. It never shows an expired code.
 - If no code comes, it shows the error page with "Try again". Offline, it shows the offline page and no code.
-- The package `qr` makes the QR on the device (owner's pick, 2026-12-26). It has no dependencies, and the code never goes to another service. `pairing-qr.tsx` in the mocks shows how to draw it with the tokens.
+- The package `qr` makes the QR on the device (owner's pick, 2026-12-26). It has no dependencies, and the code never goes to another service. `components/pair-code/pair-qr.tsx` draws it with the tokens.
 - Done when: tests with a fake clock cover the renewal, a failed renewal, a page that was hidden past the end, and the QR content `https://<app address>/pair#<code>`.
 
 **Step W5c, the pages in Settings.** `/settings/devices`, `/settings/devices/add` and `/settings/devices/<id>`. Until the Settings of C1 are built, a row "Devices" in the Settings of today opens the first one.

@@ -37,7 +37,7 @@ export function LiveCode({ onRetry }: { onRetry: () => void }) {
       ) : (
         <>
           <p className={styles.words}>{copy.devices.scan}</p>
-          <PairQr code={state.code} />
+          <PairQr app={window.location.origin} code={state.code} />
           <p className={styles.words}>{copy.devices.typeAt(window.location.host)}</p>
           <p className={styles.letters} aria-hidden="true">
             {grouped(state.code)}

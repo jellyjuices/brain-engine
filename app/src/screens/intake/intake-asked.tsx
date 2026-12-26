@@ -13,6 +13,7 @@ import { IntakeMoment } from "./intake-moment.tsx";
 import { IntakeQuestion } from "./intake-question.tsx";
 import { IntakeRoom } from "./intake-room.tsx";
 import { useAnswerDraft } from "./use-answer-draft.ts";
+import styles from "./intake.module.css";
 
 const ASKED_LIGHT = 0.4;
 
@@ -91,7 +92,7 @@ export function IntakeAsked({ path, line }: { path: string; line: string }) {
   return (
     <IntakeRoom
       light={ASKED_LIGHT}
-      top={copy.line.openFrom(note.title)}
+      top={<p className={styles.top}>{copy.line.openFrom(note.title)}</p>}
       onDone={() => setPlace("closing")}
     >
       <IntakeQuestion

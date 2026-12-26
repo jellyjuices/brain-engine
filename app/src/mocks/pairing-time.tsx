@@ -1,9 +1,9 @@
 import { TimerIcon } from "@phosphor-icons/react";
 import clsx from "clsx";
 import { Icon } from "@/components/icon/icon.tsx";
+import styles from "@/components/pair-code/pair-code.module.css";
 import { ProgressBar } from "@/components/progress-bar/progress-bar.tsx";
 import { CODE_SECONDS, LAST_SECONDS, PAIR_WORDS } from "./pairing-data.ts";
-import styles from "./pairing-code.module.css";
 
 export function PairingTime({ left }: { left: number }) {
   const last = left <= LAST_SECONDS;

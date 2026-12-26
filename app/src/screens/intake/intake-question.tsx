@@ -1,6 +1,5 @@
 import clsx from "clsx";
-import { useEffect, useRef, useState } from "react";
-import { AddInput } from "@/components/add-input/add-input.tsx";
+import { useRef, useState } from "react";
 import { AddToolbar } from "@/components/add-panel/add-toolbar.tsx";
 import { toolPressed } from "@/components/add-panel/tool-pressed.ts";
 import { Button } from "@/components/button/button.tsx";
@@ -14,9 +13,8 @@ import type { Picked } from "@/lib/notes/live-marks.ts";
 import type { Suggestion } from "@/lib/notes/mention.ts";
 import { pickLink } from "@/lib/notes/pick-link.ts";
 import { copy } from "@/content/index.ts";
+import { IntakeQuestionBody } from "./intake-question-body.tsx";
 import styles from "./intake.module.css";
-
-const LONG_QUESTION = 110;
 
 function pickInText(picked: Suggestion, names: Picked) {
   return picked.kind === "tag" ? `#${picked.value}` : pickLink(picked, names);
@@ -41,7 +39,6 @@ export function IntakeQuestion({
   onSkip: () => void;
   onNext: () => void;
 }) {
-  const heading = useRef<HTMLHeadingElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const notes = useNotes();
   const [names] = useState(() => namesTyped(typed, notes ?? []));
@@ -60,27 +57,9 @@ export function IntakeQuestion({
     onChange: onType,
   });
 
-  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
-
   return (
     <>
-      <div className={styles.body}>
-        <h1
-          ref={heading}
-          tabIndex={-1}
-          className={clsx(styles.question, question.length > LONG_QUESTION && styles.isLong)}
-        >
-          {question}
-        </h1>
-        <div className={styles.answer}>
-          <AddInput
-            ref={box}
-            variant="secondary"
-            words={{ label: copy.intake.answer, hint: copy.intake.answerPlaceholder }}
-            {...words.events}
-          />
-        </div>
-      </div>
+      <IntakeQuestionBody question={question} box={box} events={words.events} />
       <footer className={clsx(styles.dock, styles.hasTools)}>
         <AddToolbar
           variant="secondary"
