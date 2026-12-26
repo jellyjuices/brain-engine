@@ -10,6 +10,7 @@ import { registerWrites } from "@/lib/sync/writes.ts";
 import { CareRow } from "@/screens/settings/care-row.tsx";
 import { SCREENS } from "@/shell/screens.ts";
 import { endScreenTest, unlockTestVault } from "../../helpers.ts";
+import { typeInto } from "../../live-box.ts";
 
 const QUESTION = "What made weeks feel lighter in the past?";
 const CARE_TEXT = "Some days I want to die.";
@@ -51,7 +52,7 @@ async function answer(text: string, route = "/intake") {
   startRouter();
   const user = userEvent.setup({ delay: null });
   render(<Host />);
-  await user.type(await screen.findByLabelText(copy.intake.answer), text);
+  typeInto(await screen.findByLabelText(copy.intake.answer), text);
   await user.click(screen.getByRole("button", { name: copy.intake.next }));
 }
 

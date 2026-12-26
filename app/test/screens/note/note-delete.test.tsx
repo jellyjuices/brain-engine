@@ -54,8 +54,8 @@ async function deleteFromPage(path: string) {
   );
   const user = userEvent.setup({ delay: null });
   await user.click(await screen.findByRole("button", { name: copy.notes.options }));
-  await user.click(await screen.findByRole("button", { name: copy.notes.delete }));
-  await user.click(await screen.findByRole("button", { name: copy.notes.delete }));
+  await user.click(await screen.findByRole("button", { name: copy.common.delete }));
+  await user.click(await screen.findByRole("button", { name: copy.common.delete }));
   return user;
 }
 

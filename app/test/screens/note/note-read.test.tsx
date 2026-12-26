@@ -80,7 +80,7 @@ describe("Note states", () => {
   it("a server error offers Try again", async () => {
     serve(500);
     render(<NoteRead path={PATH} />);
-    expect(await screen.findByRole("button", { name: copy.states.tryAgain })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: copy.common.tryAgain })).toBeInTheDocument();
   });
 });
 

@@ -11,7 +11,7 @@ describe("RecordArea", () => {
   it.each([
     ["recording", "1:34"],
     ["paused", "1:34 · Paused"],
-    ["working", "Making text"],
+    ["working", "Making text…"],
   ] as const)("while %s shows %s", (step, shown) => {
     render(<RecordArea step={step} seconds={94} wave={wave} />);
     expect(screen.getByRole("status").textContent).toBe(shown);

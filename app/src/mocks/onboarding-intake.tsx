@@ -1,6 +1,6 @@
 import { useCallback, useState, type ReactNode } from "react";
+import { useDarkPage } from "@/hooks/use-dark-page.ts";
 import type { Runner } from "./intake-runner-data.ts";
-import { useDarkPage } from "./intake-track-dark.ts";
 import type { MockTrack } from "./intake-track-data.ts";
 import { OnboardingAsk } from "./onboarding-ask.tsx";
 import { OnboardingChat } from "./onboarding-chat.tsx";

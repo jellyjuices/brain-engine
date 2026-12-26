@@ -26,7 +26,7 @@ function rolledTo(todo: TodoRef, d: Decision, now: string): string | undefined {
 }
 
 function movedLabel(when: string, now: string) {
-  if (when === "waiting") return copy.todo.putOnHold;
+  if (when === "waiting") return copy.common.onHold;
   return copy.line.moved(when === "someday" ? copy.common.someday : dayLabel(when, now));
 }
 

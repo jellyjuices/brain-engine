@@ -15,7 +15,7 @@ export function TimelineLink({ path, sub }: { path: string; sub?: string }) {
       <ListRow
         icon={ClockCounterClockwiseIcon}
         shape="person"
-        title={copy.ask.viewTimeline}
+        title={copy.ask.openTimeline}
         chevron
         href={timelineHref(path)}
         sub={subText}

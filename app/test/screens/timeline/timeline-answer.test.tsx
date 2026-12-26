@@ -68,7 +68,7 @@ afterEach(() => {
 });
 
 describe("timeline answer", () => {
-  it("sends nothing until a tap, which sends the path, then shows the Generated card without sources", async () => {
+  it("sends nothing until a tap, which sends the path, then shows the Helper card without sources", async () => {
     open();
     const button = await screen.findByRole("button", { name: copy.ask.getAnswer });
     expect(started()).toEqual([]);
@@ -77,7 +77,8 @@ describe("timeline answer", () => {
     expect(started()).toEqual([{ path: "/api/changes/answer", body: { path: PATH } }]);
     expect(screen.getByText(copy.ask.working)).toBeInTheDocument();
     await act(() => vi.advanceTimersByTimeAsync(2000));
-    expect(screen.getByText(copy.ask.generated)).toBeInTheDocument();
+    expect(screen.queryByText(copy.ask.working)).toBeNull();
+    expect(screen.getAllByText(copy.ask.helper).length).toBeGreaterThan(1);
     expect(screen.queryByText(copy.ask.sources)).toBeNull();
   });
 
@@ -100,7 +101,7 @@ describe("timeline answer", () => {
     const user = userEvent.setup({ delay: null });
     open();
     await user.click(await screen.findByRole("button", { name: copy.ask.getAnswer }));
-    await user.click(await screen.findByRole("button", { name: copy.ask.tryAgain }));
+    await user.click(await screen.findByRole("button", { name: copy.common.tryAgain }));
     expect(started()).toHaveLength(2);
   });
 });

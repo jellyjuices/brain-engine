@@ -23,7 +23,7 @@ export function timelineSheet(line: ChangeLine): Promise<"edit" | "delete" | nul
             {
               id: "delete",
               icon: TrashIcon,
-              title: copy.notes.delete,
+              title: copy.common.delete,
               variant: "danger",
               onClick: () => finish("delete"),
             },

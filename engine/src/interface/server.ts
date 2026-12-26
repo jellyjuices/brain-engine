@@ -2,11 +2,12 @@ import { createServer as httpServer, type IncomingMessage, type Server, type Ser
 import { health } from "./server-reads.ts";
 import { readBody } from "./server-context.ts";
 import { send } from "./server-send.ts";
-import { DEFAULT_PORT, HttpError, loadToken, serveApp, tokenPath } from "./server-auth.ts";
+import { DEFAULT_PORT, HttpError, isLocalApp, loadToken, serveApp, tokenPath } from "./server-auth.ts";
 import { AGENT_RATE, agentTokenPath, callerOf, RateLimit } from "./server-agent.ts";
 import { snapshot, withCheck, withUndoId } from "./server-check.ts";
 import { logMark } from "../core/log.ts";
-import { matchRoute } from "./routes/table.ts";
+import type { Caller } from "./api-types.ts";
+import { matchRoute, type Route } from "./routes/table.ts";
 import { runAs } from "../core/agent-writes.ts";
 import { handleMcp, isMcp } from "./mcp/http.ts";
 import { startJobs } from "../helper/worker.ts";
@@ -36,13 +37,18 @@ function requestUrl(req: IncomingMessage): URL {
   }
 }
 
+function refuseCaller(route: Route, caller: Caller, onHomeServer: boolean): void {
+  if ((route.owner || route.mcp === false) && caller !== "owner") throw new HttpError(403, "Only the owner can do that.");
+  if (route.local && !onHomeServer) throw new HttpError(403, "Do this on your home server");
+}
+
 async function handle(root: string, token: string, url: URL, req: IncomingMessage, agentFile: string, limit: RateLimit): Promise<unknown> {
   if (!url.pathname.startsWith("/api/")) throw new HttpError(404, "Not found.");
   if (url.pathname === "/api/health") return health(root);
   const caller = authorize(req, token, agentFile, limit);
   const method = req.method ?? "GET";
   const { route, rest } = matchRoute(method, url.pathname);
-  if ((route.owner || route.mcp === false) && caller !== "owner") throw new HttpError(403, "Only the owner can do that.");
+  refuseCaller(route, caller, isLocalApp(req, token));
   if (route.raw) return route.handler({ root, url, body: {}, caller, agentFile, req }, rest);
   const body = hasBody(method) ? await readBody(req) : {};
   return runAs(caller, root, () => withWriteCheck(root, method, () => route.handler({ root, url, body, caller, agentFile }, rest)));

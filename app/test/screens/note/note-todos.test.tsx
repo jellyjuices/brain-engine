@@ -79,9 +79,9 @@ describe("to-dos on a note page", () => {
   it("Mark not done puts it back as open, with Undo", async () => {
     const user = draw();
     await user.click(await screen.findByRole("button", { name: "Order cedar boards" }));
-    const names = [copy.todo.markNotDone, copy.common.edit, copy.todo.archive];
+    const names = [copy.todo.notDone, copy.common.edit, copy.common.delete];
     expect(names.map((name) => screen.getByRole("button", { name }).textContent)).toEqual(names);
-    await user.click(screen.getByRole("button", { name: copy.todo.markNotDone }));
+    await user.click(screen.getByRole("button", { name: copy.todo.notDone }));
     await waitFor(async () => expect(await bodyNow()).toContain("- [ ] Order cedar boards\n"));
     expect(await screen.findByRole("button", { name: /^Undo: /u })).toBeVisible();
   });

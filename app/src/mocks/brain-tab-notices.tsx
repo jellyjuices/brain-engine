@@ -23,7 +23,7 @@ export function OfflineEmptyNotice({ onCheck }: { onCheck: () => void }) {
       action={
         <>
           <Button icon={ArrowClockwiseIcon} onClick={onCheck}>
-            {copy.states.tryAgain}
+            {copy.common.tryAgain}
           </Button>
           <Button variant="outlined" icon={PlusIcon} onClick={() => void addTodo()}>
             {STATE_WORDS.addTodo}
@@ -43,7 +43,7 @@ export function ErrorNotice({ again, onLoad }: { again: boolean; onLoad: () => v
       action={
         <>
           <Button icon={ArrowClockwiseIcon} onClick={onLoad}>
-            {copy.states.tryAgain}
+            {copy.common.tryAgain}
           </Button>
           {again && (
             <Button

@@ -2,9 +2,9 @@ import { useEffect, useRef } from "react";
 import { KeyboardIcon, ScanIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
+import { PairQr } from "@/components/pair-code/pair-qr.tsx";
 import { copy } from "@/content/index.ts";
 import { BRAIN, workersHost } from "./pairing-data.ts";
-import { PairingQr } from "./pairing-qr.tsx";
 import { LINK_WORDS } from "./pairing-words.ts";
 import styles from "./pairing-scan.module.css";
 
@@ -32,7 +32,7 @@ function CameraView({ code, onScan }: Pick<PairingScanProps, "code" | "onScan">)
   return (
     <div className={styles.camera} aria-hidden="true">
       <div className={styles.seen}>
-        <PairingQr host={workersHost(BRAIN.account)} code={code} />
+        <PairQr app={`https://${workersHost(BRAIN.account)}`} code={code.replace(" ", "")} />
       </div>
       <ScanIcon weight="thin" className={styles.frame} />
     </div>

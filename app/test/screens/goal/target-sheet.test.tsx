@@ -46,7 +46,7 @@ describe("a new target", () => {
     const { server, user } = await openForm(copy.goals.addTarget);
     expect([
       screen.getByRole("button", { name: copy.common.save }).hasAttribute("disabled"),
-      screen.queryByRole("button", { name: words.delete }),
+      screen.queryByRole("button", { name: copy.common.delete }),
     ]).toEqual([true, null]);
     await user.type(screen.getByRole("textbox", { name: words.name }), "Bench{Enter}");
     await user.keyboard("225 lb × 5{Enter}");
@@ -66,8 +66,8 @@ describe("a new target", () => {
 describe("a change to a target", () => {
   it("the focus goes to the next X, then to Add a row, when a row goes away", async () => {
     const { user } = await openForm("Squat");
-    await user.click(screen.getByRole("button", { name: words.removeRow(1) }));
-    expect(screen.getByRole("button", { name: words.removeRow(1) })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: words.deleteRow(1) }));
+    expect(screen.getByRole("button", { name: words.deleteRow(1) })).toHaveFocus();
     await user.keyboard("{Enter}");
     expect(screen.getByRole("button", { name: words.addRow })).toHaveFocus();
   });
@@ -75,12 +75,12 @@ describe("a change to a target", () => {
   it("shows the open rows only, and sends the old words with a row out and a row in", async () => {
     const { server, user } = await openForm("Squat");
     expect(fields()).toEqual(["Squat", "285 lb × 8", "295 lb × 8"]);
-    await user.click(screen.getByRole("button", { name: words.removeRow(1) }));
+    await user.click(screen.getByRole("button", { name: words.deleteRow(1) }));
     await user.click(screen.getByRole("button", { name: words.addRow }));
     await user.keyboard("315 lb × 1");
     await save(user);
     expect([(await lastToast()).message, server.sent("/api/targets")]).toEqual([
-      "Changed",
+      copy.goals.edited,
       [
         {
           path: GOAL,
@@ -101,7 +101,7 @@ describe("a change to a target", () => {
 
   it("Delete takes the target away and offers Undo", async () => {
     const { server, user } = await openForm("Squat");
-    await user.click(screen.getByRole("button", { name: words.delete }));
+    await user.click(screen.getByRole("button", { name: copy.common.delete }));
     expect([await lastToast(), server.sent("/api/targets")]).toEqual([
       expect.objectContaining({ message: "Deleted", detail: "Squat", actions: ["Undo"] }),
       [{ path: GOAL, was: "Squat", remove: true }],

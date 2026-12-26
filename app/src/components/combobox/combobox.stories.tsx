@@ -7,7 +7,7 @@ const meta = {
   component: Combobox,
   args: {
     label: "About what?",
-    placeholder: "Find a subject",
+    placeholder: "Search subjects",
     disabled: false,
     hideLabel: false,
     onPick: fn(),

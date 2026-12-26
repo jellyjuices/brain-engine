@@ -136,7 +136,7 @@ export function nextThread(root: string, f: { lens?: string } = {}): ThreadSumma
 
 type FoundThread = ThreadSummary & { line: number };
 
-const plain = (q: string) => q.toLowerCase().replace(/\s+/g, " ").trim();
+export const plain = (q: string) => q.toLowerCase().replace(/\s+/g, " ").trim();
 const allThreads = (root: string): FoundThread[] => LENSES.flatMap((l) => threadsInLens(root, l.slug).items);
 
 export function matchThread(root: string, query: string): FoundThread {

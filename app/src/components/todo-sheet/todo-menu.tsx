@@ -38,7 +38,7 @@ export function TodoMenu({ todo, now, finish, show }: TodoStepProps) {
             {
               id: "done",
               icon: CheckIcon,
-              title: copy.todo.done,
+              title: copy.common.done,
               variant: "primary",
               chevron: true,
               onClick: () => show("done"),
@@ -100,7 +100,7 @@ export function TodoMenu({ todo, now, finish, show }: TodoStepProps) {
             {
               id: "open",
               icon: InfoIcon,
-              title: copy.todo.getDetails,
+              title: copy.common.getDetails,
               chevron: true,
               onClick: () => finish({ kind: "open" }),
             },
@@ -109,7 +109,7 @@ export function TodoMenu({ todo, now, finish, show }: TodoStepProps) {
             {
               id: "drop",
               icon: TrashIcon,
-              title: isTodo ? copy.todo.archive : copy.todo.cancelEvent,
+              title: isTodo ? copy.common.delete : copy.todo.cancelEvent,
               variant: "danger",
               chevron: true,
               onClick: () => show("drop"),

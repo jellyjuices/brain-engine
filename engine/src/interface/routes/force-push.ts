@@ -23,7 +23,7 @@ function metaForNew(root: string, path: string): Meta {
 
 function serverMeta(root: string, path: string): Meta {
   const current = parse(fileText(root, path));
-  if (current.error) throw new HttpError(400, `The note on your home server has broken front matter: ${current.error}`);
+  if (current.error) throw new HttpError(400, `The top part of the note on your home server has an error: ${current.error}`);
   return { ...current.meta };
 }
 
@@ -31,7 +31,7 @@ export function forcePushRoute(c: Ctx): ForcePushResponse {
   const path = safeNotePath(text(c.body.path, "path")!, true);
   const body = text(c.body.body, "body", false) ?? "";
   if (Buffer.byteLength(body) > MAX_FILE) throw new HttpError(413, "A note can be 60 KB at most.");
-  if (FRONT_MATTER_START.test(body)) throw new HttpError(400, "A note body cannot start with front matter.");
+  if (FRONT_MATTER_START.test(body)) throw new HttpError(400, "The text of a note cannot start with a line of ---.");
   const existed = existsSync(join(c.root, path));
   const meta = existed ? serverMeta(c.root, path) : metaForNew(c.root, path);
   const message = existed ? `force push: replaced ${path}` : `force push: added ${path} again`;

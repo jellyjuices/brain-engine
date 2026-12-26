@@ -7,13 +7,14 @@ import { areaBrief, areaMarkdown, todayMarkdown, todayReport, weeklyMarkdown, we
 import { changedVectors, feedModel, list, search } from "../core/search.ts";
 import type { NotesSinceResponse } from "./api-types.ts";
 import { dayList, ref } from "../todos/day-list.ts";
+import { nextQuestions } from "../intake/intake-next.ts";
 import { intakeStatus } from "../intake/intake-status.ts";
 import { LENSES, lensPath, lensPrivacy } from "../intake/lenses.ts";
 import { changeFiles } from "../core/log.ts";
 import { saveLensAnswer } from "../intake/lens-answers.ts";
-import { listThreads, updateThread } from "../intake/threads.ts";
+import { updateThread } from "../intake/threads.ts";
 import { HttpError } from "./server-auth.ts";
-import { afterWrite, asUserError, type Ctx, existingNote, fullNoteJson, noteJson, safeNotePath, text } from "./server-context.ts";
+import { afterWrite, asUserError, type Ctx, existingNote, fullNoteJson, noteJson, readableNotePath, text } from "./server-context.ts";
 import { jobForAnswer } from "../helper/queue.ts";
 import { needsCare } from "../../shared/care/index.ts";
 import { OWNER_BY, ownerWriters } from "../core/owner.ts";
@@ -34,7 +35,7 @@ export function notesSince(c: Ctx): NotesSinceResponse {
 }
 
 export function oneNote(c: Ctx, rawPath: string) {
-  const note = existingNote(c.root, safeNotePath(rawPath, false));
+  const note = existingNote(c.root, readableNotePath(c, rawPath));
   return fullNoteJson(c.root, loadAll(c.root), note);
 }
 
@@ -85,11 +86,7 @@ export function intakeStatusRoute(c: Ctx) {
 }
 
 export function intakeNext(c: Ctx) {
-  const threads = listThreads(c.root, { status: "open" })
-    .slice(0, 10)
-    .map((t) => ({ question: t.question, lens: t.lens, privacy: lensPrivacy(c.root, t.lens) }))
-    .filter((t) => t.privacy !== "skip");
-  return { threads };
+  return nextQuestions(c.root);
 }
 
 export function intakeSave(c: Ctx) {

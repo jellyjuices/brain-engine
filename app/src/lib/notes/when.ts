@@ -21,7 +21,7 @@ function preview({ kind, due }: When, word: string, now: string): WhenPreview {
   if (kind === "note") return { kind, label: copy.common.note };
   if (kind === "today") return { kind, label: copy.common.today, due: now };
   if (kind === "someday") return { kind, label: copy.common.someday, outcome: kind };
-  if (kind === "waiting") return { kind, label: copy.common.waitingOnSomeone, outcome: kind };
+  if (kind === "waiting") return { kind, label: copy.common.onHold, outcome: kind };
   const date = chipDate(due!);
   return { kind, label: word === "tomorrow" ? `${copy.common.tomorrow}, ${date}` : date, due };
 }
@@ -36,5 +36,5 @@ export function splitWhen(input: string, now = todayIso()): { when?: WhenPreview
 export function previewWhen(input: string, now = todayIso()): WhenPreview | null {
   if (!input.trim()) return null;
   const { when } = splitWhen(input, now);
-  return when ? { kind: when.kind, label: when.label } : { kind: "inbox", label: "Inbox" };
+  return when ? { kind: when.kind, label: when.label } : { kind: "inbox", label: copy.nav.inbox };
 }

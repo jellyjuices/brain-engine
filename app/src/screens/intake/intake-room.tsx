@@ -1,19 +1,19 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Button } from "@/components/button/button.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
+import { useDarkPage } from "@/hooks/use-dark-page.ts";
 import { copy } from "@/content/index.ts";
-import { useDarkPage } from "./intake-track-dark.ts";
-import styles from "./intake-track-room.module.css";
+import styles from "./intake.module.css";
 
 export function IntakeRoom({
-  light,
-  turn,
+  light = 0,
+  turn = 0,
   top,
   onDone,
   children,
 }: {
-  light: number;
-  turn: number;
+  light?: number;
+  turn?: number;
   top?: ReactNode;
   onDone?: () => void;
   children: ReactNode;
@@ -37,7 +37,7 @@ export function IntakeRoom({
           )
         }
       />
-      {top && <div className={styles.top}>{top}</div>}
+      {top}
       {children}
     </>
   );

@@ -37,8 +37,8 @@ export async function addTodo(add: TodoAdd): Promise<boolean> {
       ...(day && { detail: longDate(day) }),
       actions: [
         filed
-          ? { label: copy.sync.view, onClick: () => go(noteHref(filed)) }
-          : { label: copy.sort.move, onClick: () => navigate("inbox") },
+          ? { label: copy.common.getDetails, onClick: () => go(noteHref(filed)) }
+          : { label: copy.sort.openInbox, onClick: () => navigate("inbox") },
       ],
     };
   }

@@ -92,10 +92,10 @@ describe("addTodo toast", () => {
     return { message, actions };
   }
 
-  it("says the to-do waits in Inbox, even with a home picked, and Move opens Inbox", async () => {
+  it("says the to-do waits in Inbox, even with a home picked, and its action opens Inbox", async () => {
     const { message, actions } = await savedToast();
 
-    actions.find((a: { label: string }) => a.label === "Move")?.onClick();
+    actions.find((a: { label: string }) => a.label === copy.sort.openInbox)?.onClick();
 
     expect(message).toBe("Added to Inbox");
     expect(navigate).toHaveBeenCalledWith("inbox");

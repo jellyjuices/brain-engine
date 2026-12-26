@@ -58,7 +58,7 @@ const waits = (c: Ctx, item: PendingItem) => !hasTagAndWhen(item) && !hasWhenAnd
 async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
   const t =text(c.body.text, "text")!.trim();
   if (!t) throw new HttpError(400, `Missing "text".`);
-  if (Buffer.byteLength(t) > MAX_CAPTURE) throw new HttpError(413, "A capture can be 64 KB at most.");
+  if (Buffer.byteLength(t) > MAX_CAPTURE) throw new HttpError(413, "An add can be 64 KB at most.");
   const clientId = text(c.body.client_id, "client_id")!;
   const kind = text(c.body.kind, "kind", false);
   if (kind && !ADD_KINDS.includes(kind)) throw new HttpError(400, `"kind" must be one of: ${ADD_KINDS.join(", ")}.`);
@@ -136,7 +136,7 @@ export function sortRoute(c: Ctx): SortResponse {
   if (c.body.more !== undefined && typeof c.body.more !== "boolean") throw new HttpError(400, `"more" must be true or false.`);
   const more = c.body.more === true;
   if (isJournalPath(c.body.path)) {
-    if (c.body.new !== undefined) throw new HttpError(400, `A new subject works for a capture only.`);
+    if (c.body.new !== undefined) throw new HttpError(400, "A new subject works for an Inbox item only.");
     const r = sortJournalRoute(c, c.body.path, bitsOf(c), more);
     clearDraft(c.root, c.body.draft_id);
     return r;

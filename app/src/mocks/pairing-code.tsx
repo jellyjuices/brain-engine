@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
+import styles from "@/components/pair-code/pair-code.module.css";
+import { PairQr } from "@/components/pair-code/pair-qr.tsx";
 import visually from "@/components/visually-hidden/visually-hidden.module.css";
 import { CODES, CODE_SECONDS, PAIR_WORDS } from "./pairing-data.ts";
-import { PairingQr } from "./pairing-qr.tsx";
 import { PairingTime } from "./pairing-time.tsx";
-import styles from "./pairing-code.module.css";
 
 export interface PairingCodeProps {
   host: string;
@@ -32,7 +32,7 @@ export function PairingCode({ host, startAt = CODE_SECONDS, children }: PairingC
   return (
     <div className={styles.code}>
       <p className={styles.words}>{PAIR_WORDS.scan}</p>
-      <PairingQr host={host} code={code} />
+      <PairQr app={`https://${host}`} code={code.replace(" ", "")} />
       <p className={styles.words}>{PAIR_WORDS.typeAt(host)}</p>
       <p className={styles.letters}>{code}</p>
       <PairingTime key={made} left={left} />

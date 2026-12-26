@@ -27,14 +27,14 @@ describe("Goals states", () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     render(<GoalsScreen />);
     expect(await screen.findByRole("link", { name: /Squat more/u })).toBeInTheDocument();
-    expect(screen.queryByText(copy.goals.offlineTitle)).toBeNull();
+    expect(screen.queryByText(copy.common.noServer)).toBeNull();
   });
 
   it("says the home server is out of reach when the kept copy has the old form", async () => {
     await setMeta(META.goals, [SQUAT]);
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     render(<GoalsScreen />);
-    expect(await screen.findByText(copy.goals.offlineTitle)).toBeInTheDocument();
+    expect(await screen.findByText(copy.common.noServer)).toBeInTheDocument();
   });
 
   it("says it could not load on a server error, and Try again loads the goals", async () => {
@@ -48,7 +48,7 @@ describe("Goals states", () => {
     );
     render(<GoalsScreen />);
     expect(await screen.findByText(copy.states.errorTitle(copy.goals.what))).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: copy.states.tryAgain }));
+    await user.click(screen.getByRole("button", { name: copy.common.tryAgain }));
     expect(await screen.findByText(copy.goals.noGoalsTitle)).toBeInTheDocument();
   });
 });
@@ -59,14 +59,14 @@ describe("Goal states", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(404, { error: "No goal" })));
     render(<GoalScreen />);
     expect(await screen.findByText(copy.goals.missingTitle)).toBeInTheDocument();
-    expect(screen.queryByText(copy.goals.offlineTitle)).toBeNull();
+    expect(screen.queryByText(copy.common.noServer)).toBeNull();
   });
 
   it("no connection says offline, not missing", async () => {
     go("/goal/goals/sample-goal.md");
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
     render(<GoalScreen />);
-    expect(await screen.findByText(copy.goals.offlineTitle)).toBeInTheDocument();
+    expect(await screen.findByText(copy.common.noServer)).toBeInTheDocument();
     expect(screen.queryByText(copy.goals.missingTitle)).toBeNull();
   });
 });

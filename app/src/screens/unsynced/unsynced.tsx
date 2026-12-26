@@ -13,13 +13,13 @@ export function UnsyncedScreen() {
   return (
     <>
       <PageHeader
-        title={copy.sync.unableTitle}
-        sub={copy.sync.unableHint}
+        title={copy.sync.couldNotSyncTitle}
+        sub={copy.sync.couldNotSyncHint}
         onBack={() => back()}
         wrap
       />
       {items.length === 0 ? (
-        <EmptyState title={copy.sync.none} />
+        <EmptyState title={copy.sync.allSynced} />
       ) : (
         <List>
           {items.map((item) => {

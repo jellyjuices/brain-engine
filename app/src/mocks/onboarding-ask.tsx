@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/button/button.tsx";
+import { IntakeMoment } from "@/screens/intake/intake-moment.tsx";
+import { IntakeRoom } from "@/screens/intake/intake-room.tsx";
 import type { MockTrack } from "./intake-track-data.ts";
-import { IntakeMoment } from "./intake-track-moment.tsx";
 import { IntakeQuestion } from "./intake-track-question.tsx";
-import { IntakeRoom } from "./intake-track-room.tsx";
 import { ONBOARDING_WORDS as WORDS } from "./onboarding-words.ts";
 import { useIntakeTrack } from "./use-intake-track.ts";
+import mock from "./intake-track-mock.module.css";
 import styles from "./onboarding.module.css";
 
 const ENOUGH = 3;
@@ -34,10 +35,10 @@ export function OnboardingAsk({ track, rail, onFinish }: OnboardingAskProps) {
         light={asks ? phaseAt / phases.length : 0}
         turn={moves}
         top={
-          <>
+          <div className={mock.progress}>
             {rail}
             {asks && phase && <p className={styles.phase}>{phase.name}</p>}
-          </>
+          </div>
         }
         onDone={asks ? session.done : undefined}
       >

@@ -14,7 +14,7 @@ export function TodoDoneMenu({ todo, now, finish, show }: TodoStepProps) {
             {
               id: "reopen",
               icon: ArrowCounterClockwiseIcon,
-              title: copy.todo.markNotDone,
+              title: copy.todo.notDone,
               variant: "primary",
               onClick: () => finish({ kind: "reopen" }),
             },
@@ -30,7 +30,7 @@ export function TodoDoneMenu({ todo, now, finish, show }: TodoStepProps) {
             {
               id: "drop",
               icon: TrashIcon,
-              title: copy.todo.archive,
+              title: copy.common.delete,
               variant: "danger",
               onClick: () => finish({ kind: "drop" }),
             },

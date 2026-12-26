@@ -7,7 +7,7 @@ import { copy } from "@/content/index.ts";
 const CHANGE_WORD = {
   done: copy.toast.changeDone,
   move: copy.toast.changeMoved,
-  drop: copy.toast.changeDropped,
+  drop: copy.toast.changeDeleted,
   edit: copy.toast.changeEdited,
 };
 
@@ -42,7 +42,7 @@ export function pendingText(item: OutboxItem, notes: StoredNote[] = []): string 
   if (item.kind === "voice") return copy.voice.kept;
   if (item.kind === "voice-audio") return copy.voice.kept;
   if (p.question) return p.question;
-  if (item.kind === "undo") return copy.toast.changeUndo;
+  if (item.kind === "undo") return copy.common.undo;
   const name = nameOf(p, notes);
   if (isChange(item.kind)) return CHANGE_WORD[item.kind](name ?? copy.sync.aNote);
   const word = copy.sync.kindWord[item.kind] ?? copy.sync.kindWordOther;

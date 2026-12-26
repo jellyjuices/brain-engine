@@ -4,10 +4,12 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { toastSnapshot } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
+import { clearStore } from "@/lib/storage/store.ts";
 import { list } from "@/lib/sync/outbox.ts";
 import * as writes from "@/lib/sync/writes.ts";
 import { IntakeScreen } from "@/screens/intake/intake.tsx";
 import { unlockTestVault } from "../../helpers.ts";
+import { typeInto } from "../../live-box.ts";
 
 const QUESTION = "What made weeks feel lighter in the past?";
 const ANSWER = "Honestly the long walks on Sundays, no phone.";
@@ -34,6 +36,7 @@ beforeAll(unlockTestVault);
 
 beforeEach(async () => {
   writes.registerWrites();
+  await clearStore();
   holdWrites();
   fetchMock = vi.fn().mockImplementation(async (url: string) => {
     if (url === "/api/intake/next")
@@ -54,7 +57,7 @@ afterEach(() => {
 async function typeAnswer() {
   const user = userEvent.setup({ delay: null });
   render(<IntakeScreen />);
-  await user.type(await screen.findByLabelText(copy.intake.answer), ANSWER);
+  typeInto(await screen.findByLabelText(copy.intake.answer), ANSWER);
   return { user, next: screen.getByRole("button", { name: copy.intake.next }) };
 }
 
@@ -85,7 +88,7 @@ describe("intake buttons while the server is slow", () => {
   it("shows Skip as disabled while it waits and writes once", async () => {
     const user = userEvent.setup({ delay: null });
     render(<IntakeScreen />);
-    const later = await screen.findByRole("button", { name: copy.intake.later });
+    const later = await screen.findByRole("button", { name: copy.intake.skip });
     await user.dblClick(later);
     expect(later).toBeDisabled();
     expect(screen.getByRole("button", { name: copy.intake.next })).toBeDisabled();
@@ -101,7 +104,17 @@ describe("intake buttons while the server is slow", () => {
     await waitFor(() => expect(next).toBeEnabled());
     expect(next).not.toHaveAttribute("aria-busy");
     expect(toastSnapshot().some((t) => t.message === copy.toast.failed)).toBe(true);
-    expect(screen.getByLabelText(copy.intake.answer)).toHaveValue(ANSWER);
+    expect(screen.getByLabelText(copy.intake.answer)).toHaveTextContent(ANSWER);
     expect(writeCalls()).toBe(0);
+  });
+
+  it("gives the page its theme back when the owner leaves in the middle of a save", async () => {
+    const { user, next } = await typeAnswer();
+    await user.click(next);
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    cleanup();
+    release();
+    await waitFor(async () => expect(await list()).toHaveLength(0));
+    expect(document.documentElement).not.toHaveAttribute("data-theme");
   });
 });

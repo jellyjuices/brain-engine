@@ -44,7 +44,7 @@ export function CheckAgain() {
 
   return (
     <Button block icon={ArrowClockwiseIcon} busy={checking} onClick={check}>
-      {copy.states.tryAgain}
+      {copy.common.tryAgain}
     </Button>
   );
 }

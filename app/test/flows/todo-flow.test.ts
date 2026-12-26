@@ -67,7 +67,7 @@ describe("openTodo", () => {
 
   it.each([
     ["someday", "Moved to Someday"],
-    ["waiting", "Put on hold"],
+    ["waiting", "On hold"],
     ["2026-11-05", "Moved to Today"],
     ["2026-11-09", "Moved to Mon"],
     ["2027-01-20", "Moved to Jan 20"],
@@ -90,7 +90,7 @@ describe("openTodo", () => {
     expect((await getNote(garden.path))?.body).toContain("#spring · priority high");
     expect((await list()).map((item) => item.kind)).toEqual(["edit-todo"]);
     expect(toastSnapshot().map((t) => [t.message, t.actions.map((a) => a.label)])).toEqual([
-      ["Priority changed", ["Undo"]],
+      ["Priority edited", ["Undo"]],
     ]);
   });
 });

@@ -8,7 +8,7 @@ import { showsTabBar } from "./tab-bar/tab-bar-screens.ts";
 import { copy } from "@/content/index.ts";
 
 const PADDED = new Set(["find"]);
-const FLUSH = new Set(["journal", "build", "check", "resource", "ask"]);
+const FLUSH = new Set(["journal", "build", "check", "resource", "ask", "intake"]);
 
 function screenKey(route: Route): string {
   return `${route.name}/${route.rest}?${route.params}`;

@@ -57,7 +57,7 @@ describe("timeline add", () => {
     open();
     await user.click(await screen.findByRole("button", { name: copy.ask.addTo("Sam Okafor") }));
     const box = await screen.findByRole("textbox", { name: "Note" });
-    expect(box).toHaveAttribute("data-placeholder", "Write a note for Sam Okafor");
+    expect(box).toHaveAttribute("data-placeholder", "Type a note for Sam Okafor");
     box.textContent = "Called Sam";
     fireEvent.input(box);
     await user.click(screen.getByRole("button", { name: "Save" }));

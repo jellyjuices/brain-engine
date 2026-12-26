@@ -50,7 +50,7 @@ export function planAbsorb(root: string, notes = loadAll(root)): AbsorbPlan[] {
 export function absorb(root: string, capturePath: string, into: string): { into: string; as: "loop" | "note"; archived: string } {
   if (!existsSync(join(root, into))) throw new Error(`No note at ${into}.`);
   const cap = readNote(root, capturePath);
-  if (typeOf(cap) !== "Capture") throw new Error(`${capturePath} is not a capture.`);
+  if (typeOf(cap) !== "Capture") throw new Error(`${capturePath} is not an Inbox item.`);
   const text = captureText(cap);
   const as = asLoop(cap) ? "loop" : "note";
   if (as === "loop") addLoop(root, into, { text, due: str(cap.meta.due), outcome: toOutcome(str(cap.meta.outcome)) });

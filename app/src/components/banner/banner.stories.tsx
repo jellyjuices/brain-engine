@@ -25,5 +25,5 @@ export const NoCount: Story = {
 };
 export const NoAction: Story = { args: { actionLabel: undefined } };
 export const Alert: Story = {
-  args: { tone: "alert", message: "Unable to sync 3 notes", actionLabel: "View" },
+  args: { tone: "alert", message: "Could not sync 3 notes", actionLabel: "Get details" },
 };

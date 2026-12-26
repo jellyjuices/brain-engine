@@ -52,9 +52,9 @@ function checkedWhen(checked: string, at: string): string {
 
 export function checkedText({ status, at }: UpdateRead): string {
   const { checked, checkFailed, ready } = status;
-  if (!checked) return checkFailed ? copy.settings.noInternetNotChecked : copy.settings.notChecked;
+  if (!checked) return checkFailed ? copy.settings.couldNotCheckYet : copy.settings.notChecked;
   const when = checkedWhen(checked, at);
-  if (checkFailed) return copy.settings.noInternet(when);
+  if (checkFailed) return copy.settings.couldNotCheckSince(when);
   return ready ? copy.settings.checked(when) : copy.settings.upToDate(when);
 }
 

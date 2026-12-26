@@ -26,7 +26,7 @@ export function openQuestionSheet(text: string, canAnswer: boolean): Promise<Pic
             {
               id: "done",
               icon: CheckIcon,
-              title: copy.line.markDone,
+              title: copy.common.done,
               onClick: () => finish("done"),
             },
           ],
@@ -34,7 +34,7 @@ export function openQuestionSheet(text: string, canAnswer: boolean): Promise<Pic
             {
               id: "delete",
               icon: TrashIcon,
-              title: copy.line.deleteQuestion,
+              title: copy.common.delete,
               variant: "danger",
               onClick: () => finish("delete"),
             },

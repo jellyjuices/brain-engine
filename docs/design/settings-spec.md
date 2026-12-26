@@ -8,7 +8,7 @@ The mock C1 is the spec for the look and the texts: "Approved/Settings" in Story
 - These parts of `screens/settings/` stay as they are and move to their new page: `CareRow`, `DeviceRow`, `FingerprintRow`, `LockAfterRow`, `HomeServer` with `useUpdate`, and the list of changes not synced.
 - "Needs you" uses `useUpdate`, `useOutboxCount` and `useSyncState`. A plugin fault comes from `GET /api/plugins`.
 - "Last reached" uses the time of the last sync (`META.lastSync`).
-- Offline, a row that needs the home server cannot change. "Try again" (`copy.states.tryAgain`) asks the home server again.
+- Offline, a row that needs the home server cannot change. "Try again" (`copy.common.tryAgain`) asks the home server again.
 - A row shows only when its page is built. Its own step adds it: Devices (W5c), Plugins (Y5d), Privacy (U2h), Look (L9), Link a device (W11f) and Linked agent (W12d). If a row is built first, it moves here from the Settings of today.
 - Words go to `app/src/content/settings.ts`.
 - Done when: tests cover each page by its address, back, each line of "Needs you" with its variant, offline, a failed update, a restart that comes back and one that does not. The tests of the update rows still pass.

@@ -16,7 +16,7 @@ function saveFields(goal: GoalView, fields: GoalFields, done: string | DoneToast
 }
 
 export function saveGoalField(goal: GoalView, fields: GoalFields, field: string) {
-  return saveFields(goal, fields, copy.goals.fields.saved(field, goal.title));
+  return saveFields(goal, fields, copy.goals.fields.edited(field, goal.title));
 }
 
 export function bringBackGoal(goal: GoalView) {
@@ -45,7 +45,7 @@ export function tieGoals(goal: GoalView, other: TieEnd, kind: GoalTiePayload["ki
     {
       detail: other.title,
       ...(kind === "none"
-        ? { message: copy.goals.options.deleted, tone: "deleted" }
+        ? { message: copy.goals.options.linkRemoved, tone: "deleted" }
         : { message: copy.goals.ties[kind] }),
     },
   );

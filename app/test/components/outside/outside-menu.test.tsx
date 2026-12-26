@@ -74,7 +74,7 @@ describe("the to-do sheet for a line with an outside link", () => {
     menu(FIGMA_LINE);
     const user = userEvent.setup({ delay: null });
     await user.click(await screen.findByRole("button", { name: "Refresh · Dec 2" }));
-    await waitFor(() => expect(toastWords()).toEqual(["Refreshing “Figma: Checkout flow”"]));
+    await waitFor(() => expect(toastWords()).toEqual(["Refreshing Figma: Checkout flow…"]));
     expect(server.sent("/api/jobs/retry")).toEqual([{ id: figmaRead.id }]);
   });
 

@@ -74,7 +74,7 @@ describe("AddPanel", () => {
     await user.click(screen.getByRole("menuitem", { name: "Note" }));
     const box = await screen.findByRole("textbox", { name: "Note" });
     expect(pickNote).toHaveBeenCalledWith("Add a note to which subject?", expect.any(Function));
-    expect(box).toHaveAttribute("data-placeholder", "Write a note for Alex Sample");
+    expect(box).toHaveAttribute("data-placeholder", "Type a note for Alex Sample");
   });
 
   it("a note with no subject picked never opens the box", async () => {

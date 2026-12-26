@@ -56,7 +56,7 @@ export function GoalOptionsMenu({ goal, finish, show }: GoalOptionsMenuProps) {
     {
       id: "date",
       icon: CalendarBlankIcon,
-      title: goal.when?.trim() ? words.changeDate : words.setDate,
+      title: goal.when?.trim() ? words.editDate : words.setDate,
       chevron: true,
       onClick: () => show("date"),
     },
@@ -101,7 +101,7 @@ export function GoalOptionsMenu({ goal, finish, show }: GoalOptionsMenuProps) {
             {
               id: "delete",
               icon: TrashIcon,
-              title: words.delete,
+              title: copy.common.delete,
               variant: "danger",
               onClick: () => finish({ kind: "delete" }),
             },

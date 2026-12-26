@@ -30,7 +30,7 @@ async function sendTarget(goal: GoalView, draft: TargetDraft): Promise<boolean> 
       return item;
     },
     {
-      message: draft.was === undefined ? copy.toast.added : copy.goals.changed,
+      message: draft.was === undefined ? copy.toast.added : copy.goals.edited,
       detail: firstWords(draft),
     },
   );
@@ -41,7 +41,7 @@ async function sendTarget(goal: GoalView, draft: TargetDraft): Promise<boolean> 
 
 function deleteTarget(goal: GoalView, was: string) {
   return saveFlow(() => queueTargets({ path: goal.path, was, remove: true }), {
-    message: copy.goals.target.deleted,
+    message: copy.common.deleted,
     detail: plainText(was),
     tone: "deleted",
   });

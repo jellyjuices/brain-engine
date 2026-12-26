@@ -57,7 +57,7 @@ export function DesktopTodoItem({ todo, picked, onBack }: DesktopTodoItemProps) 
         action={
           <>
             <Button size="sm" onClick={() => void tickTodo(ref, goal)}>
-              {copy.todo.markDone}
+              {copy.common.done}
             </Button>
             <IconButton
               icon={DotsThreeIcon}

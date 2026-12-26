@@ -7,7 +7,7 @@ import { copy } from "@/content/index.ts";
 export const GROUPS: { id: DayGroup; label: string }[] = [
   { id: "overdue", label: copy.today.overdue },
   { id: "today", label: copy.common.today },
-  { id: "waiting", label: copy.common.waitingOnSomeone },
+  { id: "waiting", label: copy.common.onHold },
 ];
 
 export interface TodayItem {

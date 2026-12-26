@@ -20,11 +20,7 @@ export function ReportScreen() {
       <PageHeader title={copy.nav.report} fallback="/brain" />
       {!report && <EmptyState kind="loading" what={copy.report.what} />}
       {report?.kind === "offline" && (
-        <EmptyState
-          kind="offline"
-          title={copy.report.offlineTitle}
-          body={copy.report.offlineBody}
-        />
+        <EmptyState kind="offline" title={copy.common.noServer} body={copy.report.offlineBody} />
       )}
       {report?.kind === "error" && (
         <EmptyState kind="error" what={copy.report.what} onRetry={retry} />

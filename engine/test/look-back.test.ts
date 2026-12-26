@@ -8,6 +8,7 @@ import {
   lensLines,
   readLookBack,
 } from "../src/intake/look-back.ts";
+import { withApi } from "./api-helpers.ts";
 import { makeBrain } from "./fixture.ts";
 
 afterEach(() => delete process.env.BRAIN_TODAY);
@@ -96,3 +97,28 @@ test("a changed save after a held save takes held back to 0", () => {
 test("a save that revisits an unknown id is refused", () => {
   assert.throws(() => saveLensAnswer(fixture(), "values", "new line", { revisits: "00000000", held: true }), /No values line has the id/);
 });
+
+test("answers tie revisits into one, newest first, and drop the marks", () => withApi(async (a) => {
+  const tie = (old: string, how: string) => ` · revisits ${lineId(old)} · ${how}`;
+  const plain = "- Plain one ([raw](../sources/intake/2026-10-01.md)) · by claude";
+  const first = "- Twin · by claude";
+  const second = `- Second${tie(first, "changed")} · work · by claude`;
+  const third = `- Third${tie(second, "held")} · by claude`;
+  const orphan = `- Orphan${tie("- Removed line", "changed")} · by claude`;
+  mkdirSync(join(a.root, "me"), { recursive: true });
+  writeFileSync(join(a.root, "me/values.md"), [
+    "---", "type: Lens", "title: Values", "---", "", "# Intake log", "",
+    "## 2026-10-01", "", plain, '  - In their words: "so plain"', "- Twin · by claude", "",
+    "## 2026-10-02", "", first, "",
+    "## 2026-11-04", "", second, third, orphan, "",
+    "# Open threads", "", "- Not an answer", "",
+  ].join("\n"));
+  const res = await a.call("GET", "/api/intake/answers");
+  const [note] = res.data.notes;
+  assert.deepEqual([note.path, note.title], ["me/values.md", "Values"]);
+  const shown = note.answers.map((x: any) => [x.newest.text, ...x.older.map((o: any) => `${o.date} ${o.text}`)]);
+  assert.deepEqual(shown, [["Orphan"], ["Third", "2026-11-04 Second", "2026-10-02 Twin"], ["Twin"], ["Plain one"]]);
+  assert.deepEqual(note.answers[3].newest, { id: lineId(plain), date: "2026-10-01", text: "Plain one", quote: "so plain", raw: "sources/intake/2026-10-01.md" });
+  const agent = (await a.call("POST", "/api/agent-token", {})).data.token as string;
+  assert.equal((await a.call("GET", "/api/intake/answers", undefined, agent)).status, 403);
+}));

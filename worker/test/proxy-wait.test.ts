@@ -33,7 +33,7 @@ function proxy(method: string, path: string, limits: WaitLimits = SCALED) {
 
 async function assertOffline(res: Response) {
   assert.equal(res.status, 503);
-  assert.deepEqual(await res.json(), { error: "Your home server is offline", offline: true });
+  assert.deepEqual(await res.json(), { error: "Cannot reach your home server", offline: true });
 }
 
 test("a slow voice call under the voice limit succeeds", async () => {

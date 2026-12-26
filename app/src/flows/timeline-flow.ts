@@ -51,7 +51,7 @@ function deleteLine(note: StoredNote, raw: string) {
   const body = withLine(note.body, raw, null);
   return saveFlow(
     () => change(note, body, () => queueDeleteLine(note.path, raw)),
-    copy.ask.deleted,
+    copy.common.deleted,
     true,
     () => putNotes([note]),
   );

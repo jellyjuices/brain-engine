@@ -55,7 +55,7 @@ export const DEVICES_WORDS = {
   syncingBody: (count: number) =>
     `${changes(count)} ${count === 1 ? "is" : "are"} only on this device.`,
   send: copy.settings.syncNow,
-  sent: copy.sync.none,
+  sent: copy.sync.allSynced,
 
   delete: (name: string) => `Delete ${name}`,
   deleteAsk: (name: string) => `Delete ${name}?`,
@@ -68,7 +68,7 @@ export const DEVICES_WORDS = {
   deleted: (name: string) => `Deleted ${name}`,
   notDeleted: "Could not delete",
   notDeletedBody: (name: string) => `${name} is still linked and can open your brain.`,
-  deleteAgain: copy.states.tryAgain,
+  deleteAgain: copy.common.tryAgain,
 
   errorTitle: "Could not load your devices",
   errorBody: "Your devices are still linked.",

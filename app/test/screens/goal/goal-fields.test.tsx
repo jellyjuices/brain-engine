@@ -42,7 +42,7 @@ describe("the why of a goal", () => {
     await vi.waitFor(() => expect(server.sent("/api/undo")).toEqual([{ id: UNDO_ID }]));
     expect([server.sent("/api/goal-fields"), shown.message]).toEqual([
       [{ path: GOAL, base: SAMPLE_GOAL.hash, why: "Stay strong for the long hikes." }],
-      words.fields.saved(words.why, "Sample goal"),
+      words.fields.edited(words.why, "Sample goal"),
     ]);
   });
 

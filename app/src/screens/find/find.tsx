@@ -57,10 +57,10 @@ export function FindScreen() {
 
   return (
     <>
-      <PageHeader title={copy.nav.find} action={<AskButton />} />
+      <PageHeader title={copy.nav.search} action={<AskButton />} />
       <SearchInput
         inputRef={input}
-        placeholder={copy.notes.findPlaceholder}
+        placeholder={copy.notes.searchPlaceholder}
         autoFocus={false}
         value={value}
         onChange={(next) => {

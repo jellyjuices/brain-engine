@@ -1,18 +1,19 @@
 import { Button } from "@/components/button/button.tsx";
-import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { ProgressBar } from "@/components/progress-bar/progress-bar.tsx";
 import { copy } from "@/content/index.ts";
 import { kindLook } from "@/lib/notes/kinds.ts";
+import { IntakeEmpty } from "@/screens/intake/intake-empty.tsx";
+import { IntakeMoment } from "@/screens/intake/intake-moment.tsx";
+import { IntakeRoom } from "@/screens/intake/intake-room.tsx";
+import room from "@/screens/intake/intake.module.css";
 import type { MockStart } from "./intake-track-data.ts";
-import { IntakeMoment } from "./intake-track-moment.tsx";
 import { IntakeQuestion } from "./intake-track-question.tsx";
-import { IntakeRoom } from "./intake-track-room.tsx";
 import { TRACK_WORDS } from "./intake-track-words.ts";
 import { useIntakeTrack } from "./use-intake-track.ts";
-import styles from "./intake-track-room.module.css";
+import styles from "./intake-track-mock.module.css";
 
 type Session = ReturnType<typeof useIntakeTrack>;
 
@@ -23,14 +24,14 @@ function PhaseProgress({ session }: { session: Session }) {
     ? TRACK_WORDS.phase(phase.name, phaseAt + 1, total)
     : TRACK_WORDS.allPhases(total);
   return (
-    <>
+    <div className={styles.progress}>
       <ProgressBar label={label} done={phaseAt} total={total} />
       {phase && (
-        <p key={phase.name} className={styles.phase}>
+        <p key={phase.name} className={room.top}>
           {phase.name}
         </p>
       )}
-    </>
+    </div>
   );
 }
 
@@ -95,9 +96,7 @@ export function IntakeTrackScreen({ start, empty }: { start: MockStart; empty: b
   if (empty)
     return (
       <IntakeRoom light={0} turn={0} onDone={session.close}>
-        <div className={styles.body}>
-          <EmptyState title={copy.intake.noneTitle} body={copy.intake.noneBody} />
-        </div>
+        <IntakeEmpty title={copy.intake.noneTitle} body={copy.intake.noneBody} />
       </IntakeRoom>
     );
 

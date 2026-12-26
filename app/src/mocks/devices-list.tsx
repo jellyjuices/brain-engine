@@ -36,7 +36,7 @@ function NoDevices({ offline, onRetry }: { offline: boolean; onRetry: () => void
       body={offline ? DEVICES_WORDS.offlineBody : DEVICES_WORDS.errorBody}
       action={
         <Button icon={ArrowClockwiseIcon} onClick={onRetry}>
-          {copy.states.tryAgain}
+          {copy.common.tryAgain}
         </Button>
       }
     />

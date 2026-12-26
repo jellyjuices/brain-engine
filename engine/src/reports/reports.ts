@@ -91,11 +91,11 @@ export function weeklyReport(root: string, notes = loadAll(root)): WeeklyReport 
 
 export function weeklyMarkdown(r: WeeklyReport): string {
   return [
-    `# Weekly review, ${r.date}\n`,
+    `# This week, ${r.date}\n`,
     `Inbox: ${r.inboxCount} note${r.inboxCount === 1 ? "" : "s"} to sort.\n`,
     section("Past their check date", r.stale.map((s) => `- ${link(s)} · check again`)),
     section("Projects with no change in 14 days", r.quietProjects.map((s) => `- ${link(s)} · ${s.days} days`)),
-    section("Written by a helper, not checked by the owner", r.unverified.map((s) => `- ${link(s)}`)),
+    section("Written by a helper, not checked by you", r.unverified.map((s) => `- ${link(s)}`)),
     section("Someday", r.parked.map((s) => `- ${link(s)}`)),
   ].join("\n");
 }
@@ -133,7 +133,7 @@ export function areaMarkdown(b: AreaBrief): string {
     `# ${title}\n`,
     b.note ? `${descOf(b.note)}\n\nSource: [${b.note.path}](../${b.note.path})\n` : `No note at areas/${b.area}.md yet.\n`,
     section("Projects", b.projects.map(line)),
-    section("Open items", b.open.map(line)),
+    section("Open to-dos", b.open.map(line)),
     section("Changed in the last 14 days", b.recent.map((s) => `- ${s.modified} · ${link(s)}`)),
     section(`All notes in this area (${b.related.length})`, b.related.map((s) => `- ${link(s)}`)),
   ].join("\n");

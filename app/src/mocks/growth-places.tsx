@@ -74,7 +74,7 @@ export function MePlace({
               <ListRow
                 icon={ClockCounterClockwiseIcon}
                 shape="person"
-                title={copy.ask.viewTimeline}
+                title={copy.ask.openTimeline}
                 sub={GROWTH_WORDS.about}
                 chevron
                 onClick={onTimeline}

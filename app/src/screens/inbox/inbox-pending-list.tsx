@@ -17,7 +17,12 @@ export function InboxPendingList({ older, pending }: InboxPendingListProps) {
     <List>
       {older > 0 && <OlderRow count={older} />}
       {rows.map(({ item, state }) => (
-        <ListRow key={item.id} title={pendingText(item)} sub={copy.inbox[state]} busy />
+        <ListRow
+          key={item.id}
+          title={pendingText(item)}
+          sub={state === "waiting" ? copy.common.offlineSyncing : copy.common.syncing}
+          busy
+        />
       ))}
     </List>
   );

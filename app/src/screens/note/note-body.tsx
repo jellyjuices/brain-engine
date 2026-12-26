@@ -88,7 +88,7 @@ export function NoteBody({ note, onEdit }: { note: StoredNote; onEdit: () => voi
           isRow={(item) => filedOf(item) !== undefined}
         />
       ) : (
-        <p className={styles.bodyEmpty}>{copy.notes.tapToAdd}</p>
+        <p className={styles.bodyEmpty}>{copy.notes.tapToType}</p>
       )}
     </div>
   );

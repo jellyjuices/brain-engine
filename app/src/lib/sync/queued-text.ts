@@ -6,5 +6,5 @@ export function isOffline(): boolean {
 }
 
 export function queuedText(): string {
-  return isOffline() ? copy.toast.savedOffline : copy.toast.savedRetry;
+  return isOffline() ? copy.common.offlineSyncing : copy.common.syncing;
 }

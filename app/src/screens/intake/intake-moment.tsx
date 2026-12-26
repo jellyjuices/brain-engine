@@ -1,7 +1,8 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { SheetActions } from "@/components/sheet/sheet-actions.tsx";
-import styles from "./intake-track-room.module.css";
+import { IntakeHeading } from "./intake-heading.tsx";
+import styles from "./intake.module.css";
 
 export function IntakeMoment({
   title,
@@ -14,16 +15,10 @@ export function IntakeMoment({
   again?: { label: string; question: string };
   children?: ReactNode;
 }) {
-  const heading = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
-
   return (
     <>
       <div className={styles.body}>
-        <h1 ref={heading} tabIndex={-1} className={styles.question}>
-          {title}
-        </h1>
+        <IntakeHeading text={title} />
         {line && <p className={styles.line}>{line}</p>}
         {again && (
           <section>

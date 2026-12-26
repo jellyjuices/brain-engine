@@ -32,7 +32,12 @@ export function quickChoices(now: string, ids: QuickId[]): QuickChoice[] {
     if (id === "someday")
       return { id, label: copy.common.someday, sub: copy.common.noDate, value: "someday" };
     if (id === "waiting")
-      return { id, label: copy.common.waiting, sub: copy.common.onSomeone, value: "waiting" };
+      return {
+        id,
+        label: copy.common.onHold,
+        sub: copy.common.waitingOnSomeone,
+        value: "waiting",
+      };
     const [label, value] = dated[id]!;
     return { id, label, sub: longDate(value === "today" ? now : value), value };
   });

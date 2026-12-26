@@ -43,7 +43,7 @@ export function TagPicker({ title, tags, picked: start, onBack, onSave }: TagPic
     <>
       <SheetHead title={title} onBack={onBack} />
       <SearchInput
-        placeholder={copy.line.findTag}
+        placeholder={copy.line.searchTag}
         value={query}
         onChange={setQuery}
         onEnter={showAdd ? addNew : undefined}

@@ -112,5 +112,6 @@ export function typeLook(type: string | undefined): KindLook {
 }
 
 export function typeWord(type: string | undefined): string | undefined {
-  return type === "Capture" ? copy.inbox.tag : type;
+  if (type === "Capture") return copy.inbox.tag;
+  return type === "Lens" ? copy.notes.folders.me : type;
 }

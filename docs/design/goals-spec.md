@@ -236,15 +236,15 @@ Timeline tab: one section per year, newest first. `ListRow` with the entry text 
 
 `MenuGroups` under the goal title, in 3 groups. After Done, Pause and Archive the sheet closes and the page stays.
 
-| Row                              | Shows when   | Does                                                                                                                   |
-| -------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| "Add a why" or "Edit the why"    | always       | Why sheet                                                                                                              |
-| "Name" (**pick**)                | always       | Today's `goalFieldSheet` for `title`                                                                                   |
-| "Life areas" (**pick**)          | always       | Step with `GoalAreas` and "Save". No area is fine. Sends `goal-fields` `areas`                                         |
-| "Add a target"                   | always       | Target sheet                                                                                                           |
-| "Set a date" / "Change the date" | always       | Date step                                                                                                              |
-| "Link to a goal"                 | always       | Link step                                                                                                              |
-| "Done"                           | active       | `status: done`. No confirm. Toast "Done", detail the goal                                                              |
-| "Pause"                          | active       | Pause step                                                                                                             |
-| "Archive" (danger)               | not archived | `status: archived`. No confirm. Toast "Archived", detail the goal                                                      |
-| "Delete" (danger)                | always       | The delete of every note (`deleteNote` in `delete-note-flow.ts`): its sheet, words and toast. Then open the Goals page |
+| Row                            | Shows when   | Does                                                                                                                   |
+| ------------------------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| "Add a why" or "Edit the why"  | always       | Why sheet                                                                                                              |
+| "Name" (**pick**)              | always       | Today's `goalFieldSheet` for `title`                                                                                   |
+| "Areas" (**pick**)             | always       | Step with `GoalAreas` and "Save". No area is fine. Sends `goal-fields` `areas`                                         |
+| "Add a target"                 | always       | Target sheet                                                                                                           |
+| "Set a date" / "Edit the date" | always       | Date step                                                                                                              |
+| "Link to a goal"               | always       | Link step                                                                                                              |
+| "Done"                         | active       | `status: done`. No confirm. Toast "Done", detail the goal                                                              |
+| "Pause"                        | active       | Pause step                                                                                                             |
+| "Archive" (danger)             | not archived | `status: archived`. No confirm. Toast "Archived", detail the goal                                                      |
+| "Delete" (danger)              | always       | The delete of every note (`deleteNote` in `delete-note-flow.ts`): its sheet, words and toast. Then open the Goals page |

@@ -28,7 +28,7 @@ function EmptyStateActions({ action, onRetry }: { action?: ReactNode; onRetry?: 
       {action}
       {onRetry && (
         <Button variant="outlined" onClick={onRetry}>
-          {copy.states.tryAgain}
+          {copy.common.tryAgain}
         </Button>
       )}
     </div>

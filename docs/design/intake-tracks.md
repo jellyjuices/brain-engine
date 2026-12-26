@@ -95,16 +95,13 @@ Done when, each with a test in `engine/test/`:
 
 This step uses the saved questions of today (`threads`). It does not need N6b1 or N6b2. It shows no progress bar.
 
-| Mock file                                               | Real file                                                                                                                            |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `intake-track-dark.ts`                                  | New `app/src/hooks/use-dark-page.ts`. The dark tokens for `data-theme="dark"` are built                                              |
-| `intake-track-room.tsx`, `intake-track-room.module.css` | New `screens/intake/intake-room.tsx`, and `intake.module.css`                                                                        |
-| `intake-track-question.tsx`                             | New `screens/intake/intake-question.tsx`. It replaces `intake-answer.tsx`: delete that file                                          |
-| `intake-track-moment.tsx`                               | New `screens/intake/intake-moment.tsx`                                                                                               |
-| `use-mock-box.ts`                                       | `useLiveText()`, connected as in `screens/note/note-editor.tsx`                                                                      |
-| `intake-track-asked.tsx`                                | `screens/intake/intake-asked.tsx`                                                                                                    |
-| `intake-track-screen.tsx`, `use-intake-track.ts`        | `screens/intake/intake-queue.tsx`, `hooks/use-intake-questions.ts`                                                                   |
-| `intake-track-words.ts`                                 | `app/src/content/intake.ts`, with the words of [words-spec.md](words-spec.md). Leave out `title`, `scenario`, `scenarios` and `said` |
+| Mock file                                        | Real file                                                                                                                            |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `intake-track-question.tsx`                      | New `screens/intake/intake-question.tsx`. It replaces `intake-answer.tsx`: delete that file                                          |
+| `use-mock-box.ts`                                | `useLiveText()`, connected as in `screens/note/note-editor.tsx`                                                                      |
+| `intake-track-asked.tsx`                         | `screens/intake/intake-asked.tsx`                                                                                                    |
+| `intake-track-screen.tsx`, `use-intake-track.ts` | `screens/intake/intake-queue.tsx`, `hooks/use-intake-questions.ts`                                                                   |
+| `intake-track-words.ts`                          | `app/src/content/intake.ts`, with the words of [words-spec.md](words-spec.md). Leave out `title`, `scenario`, `scenarios` and `said` |
 
 - **Dark page.** The hook sets `data-theme="dark"` on the page root while the intake is open, and removes it on leave. It also changes both `theme-color` tags of `app/index.html` to the dark value, then puts them back.
 - **Page frame.** Add `intake` to `FLUSH` in `app/src/shell/screen-host.tsx`.
@@ -300,7 +297,7 @@ Done when, with tests in `engine/test/look-back.test.ts`: a line with no tie, a 
 - The date of `newest` sets the order and the month.
 - A tap opens the note in Me. There is no Edit and no Delete, because an old answer never changes.
 - With no answers yet, the page shows `TimelineIllustration` (`components/illustration/`). The empty Me folder shows it too.
-- Offline and on an error, the page shows `OfflineIllustration` or `ErrorIllustration` with "Try again" (`copy.states.tryAgain`) and the round arrow. The error text is `copy.ask.timelineFailed`.
+- Offline and on an error, the page shows `OfflineIllustration` or `ErrorIllustration` with "Try again" (`copy.common.tryAgain`) and the round arrow. The error text is `copy.ask.timelineFailed`.
 
 Done when, with tests in `app/test/screens/timeline/`: the entries show newest first, an answer with no later answer shows, an older answer shows under its newer one, a tap opens the note, and the empty, offline and error pages show, each with its drawing.
 
