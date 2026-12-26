@@ -3,23 +3,28 @@
 }
 
 .paper {
-  fill: var(--color-neutral-0);
+  fill: var(--drawing-paper);
 }
 
 .accent {
-  fill: var(--color-coral-300);
+  fill: var(--drawing-character);
 }
 
 .ink {
-  fill: var(--color-accent-900);
+  fill: var(--drawing-line);
 }
 
 .dot {
-  fill: var(--color-accent-900);
+  fill: var(--drawing-line);
   stroke: none;
 }
 
 .onInk {
   fill: none;
-  stroke: var(--color-neutral-0);
+  stroke: var(--drawing-paper);
+}
+
+.accentOnInk {
+  fill: none;
+  stroke: var(--drawing-character);
 }

@@ -122,6 +122,11 @@
   --color-sky-700: #2B5880;
   --color-sky-800: #1E3E5C;
   --color-sky-900: #13202D;
+  --color-drawing-character: #EC9D8E;
+  --color-drawing-ground-light: #84D0BF;
+  --color-drawing-ground-dark: #4C9C8F;
+  --color-drawing-night-light: #98D7C9;
+  --color-drawing-night-dark: #42847C;
   --font-display: "Hedvig Letters Serif", "Iowan Old Style", Georgia, serif;
   --font-body: "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", system-ui, sans-serif;
   --font-number: "Space Mono", ui-monospace, monospace;
@@ -267,6 +272,11 @@
   --toast-info: var(--color-sky-300);
   --toast-neutral: var(--color-neutral-400);
   --toast-icon: var(--color-neutral-900);
+  --drawing-line: var(--color-accent-900);
+  --drawing-paper: var(--color-neutral-0);
+  --drawing-character: var(--color-drawing-character);
+  --drawing-ground: var(--color-drawing-ground-light);
+  --drawing-ground-night: var(--color-drawing-night-light);
   --glow-corner-start: var(--color-accent-300);
   --glow-corner-end: var(--color-accent-100);
   --glow-corner-opacity: 0.5;
@@ -360,6 +370,11 @@
     --toast-info: var(--color-sky-600);
     --toast-neutral: var(--color-neutral-600);
     --toast-icon: var(--color-neutral-0);
+    --drawing-line: var(--color-accent-900);
+    --drawing-paper: var(--color-neutral-0);
+    --drawing-character: var(--color-drawing-character);
+    --drawing-ground: var(--color-drawing-ground-dark);
+    --drawing-ground-night: var(--color-drawing-night-dark);
     --glow-corner-start: var(--color-accent-500);
     --glow-corner-end: var(--color-accent-200);
     --glow-corner-opacity: 0.38;
@@ -454,6 +469,11 @@
   --toast-info: var(--color-sky-600);
   --toast-neutral: var(--color-neutral-600);
   --toast-icon: var(--color-neutral-0);
+  --drawing-line: var(--color-accent-900);
+  --drawing-paper: var(--color-neutral-0);
+  --drawing-character: var(--color-drawing-character);
+  --drawing-ground: var(--color-drawing-ground-dark);
+  --drawing-ground-night: var(--color-drawing-night-dark);
   --glow-corner-start: var(--color-accent-500);
   --glow-corner-end: var(--color-accent-200);
   --glow-corner-opacity: 0.38;
