@@ -2755,6 +2755,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/design/onboarding-spec.md"]
+    },
+    {
+      "id": 236,
+      "date": "2026-12-26",
+      "by": "Owner, written down by Claude lead",
+      "area": "process",
+      "decision": "The owner approved the merge of staging into main: the approved mocks, their specs and build steps. Another agent starts the build with project-cycle. Version 0.162.0.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md"]
     }
   ]
 }
