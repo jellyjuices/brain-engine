@@ -19,11 +19,12 @@ export interface GoalListRowProps {
 export function GoalListRow({ goal, ordering = false, current }: GoalListRowProps) {
   return (
     <ListRow
+      size="lg"
       current={current}
       shape="goal"
       areas={goal.areas.length ? goal.areas : ["general"]}
       title={goal.title}
-      sub={stopWords(goal) ?? goal.lead}
+      sub={stopWords(goal) ?? goal.description}
       end={ordering ? undefined : dateWords(goal)}
       href={ordering ? undefined : noteHref(goal.path)}
     />

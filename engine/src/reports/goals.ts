@@ -2,7 +2,7 @@ import { areasOf, descOf, str, today, type Note } from "../core/notes.ts";
 import { decisionsUnder } from "./decisions.ts";
 import { goalLinks, sectionText } from "./goal-links.ts";
 import { NOTES_HEADING } from "../../shared/line/index.ts";
-import { goalListsOf, historyIn, leadOf, todoOrder, type GoalLists, type GoalStep, type GoalSummary, type GoalView } from "../../shared/todos/index.ts";
+import { goalListsOf, historyIn, todoOrder, type GoalLists, type GoalStep, type GoalSummary, type GoalView } from "../../shared/todos/index.ts";
 import { goalPlace } from "../todos/goal-order.ts";
 import { ownSteps, stepSources, type OwnSteps } from "../todos/goal-steps.ts";
 import { goalTies } from "../todos/goal-ties.ts";
@@ -18,7 +18,7 @@ function nextOf(toward: GoalStep[]): GoalStep | undefined {
 function summaryOf(notes: Note[], own: OwnSteps): GoalSummary {
   const { note } = own;
   const next = nextOf(own.toward);
-  const lead = leadOf(own.targets);
+  const description = descOf(note);
   return {
     path: note.path,
     status: str(note.meta.status) ?? "active",
@@ -26,7 +26,7 @@ function summaryOf(notes: Note[], own: OwnSteps): GoalSummary {
     ...goalPlace(own),
     ...goalStops(note),
     ...(next && { next }),
-    ...(lead && { lead }),
+    ...(description && { description }),
     decisions: decisionsUnder(notes, note.path),
   };
 }

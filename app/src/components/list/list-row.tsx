@@ -10,7 +10,7 @@ export interface ListRowProps extends ListRowStartProps, ListRowEndProps {
   title: ReactNode;
   sub?: ReactNode;
   variant?: "default" | "primary" | "warning" | "danger";
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   href?: string;
   label?: string;
   autoFocus?: boolean;

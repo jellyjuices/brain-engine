@@ -59,13 +59,13 @@ function handles() {
 }
 
 describe("Your goals", () => {
-  it("lists each active goal in the server order, with its next target and a way in", async () => {
+  it("lists each active goal in the server order, with its description and a way in", async () => {
     serveGoals({ goals: ACTIVE });
     openGoals();
     const row = await screen.findByRole("link", { name: /Squat more/u });
-    expect([goalLinks(), within(row).getByText("Squat: 285 lb × 8").textContent]).toEqual([
+    expect([goalLinks(), within(row).getByText("Get strong legs.").textContent]).toEqual([
       ["/goal/goals/squat-more.md", "/goal/goals/learn-spanish.md", "/goal/goals/sleep-well.md"],
-      "Squat: 285 lb × 8",
+      "Get strong legs.",
     ]);
   });
 

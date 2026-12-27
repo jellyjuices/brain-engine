@@ -27,7 +27,7 @@ function next(slug: string, text: string, more: Partial<GoalStep> = {}): GoalSte
 const ACTIVE = [
   goal("squat-more", "Squat more", {
     areas: ["fitness", "health"],
-    lead: "Squat: 285 lb × 8",
+    description: "Get strong enough to lift heavy things at any age.",
     when: inDays(60),
     next: next("squat-more", "Buy a lifting belt", { due: inDays(0) }),
   }),
@@ -38,7 +38,8 @@ const ACTIVE = [
   }),
   goal("paint-the-house", "Paint each room of the house before winter comes back", {
     areas: ["home"],
-    lead: "Bedroom: Pick a colour that goes with the floor and the old curtains",
+    description:
+      "Give each room a fresh colour that goes with the floor and the old curtains, one room at a time, so the house feels new and warm when the cold days start.",
     when: inDays(500),
     next: next("paint-the-house", "Get three paint samples from the store on the corner", {
       priority: "high",

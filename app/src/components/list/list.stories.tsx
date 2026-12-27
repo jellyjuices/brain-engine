@@ -73,6 +73,23 @@ export const SmallTiles: Story = {
   ),
 };
 
+export const Large: Story = {
+  args: { variant: "plain" },
+  render: (args) => (
+    <List {...args}>
+      <ListRow
+        size="lg"
+        {...kindLook("goal")}
+        title="Sample goal"
+        sub="Sample description"
+        end="Dec 20"
+        onClick={fn()}
+      />
+      <ListRow size="lg" {...kindLook("goal")} title="Sample goal" onClick={fn()} />
+    </List>
+  ),
+};
+
 function Checks() {
   const [on, setOn] = useState(new Set(["b"]));
   const items = [

@@ -2,7 +2,6 @@ import {
   goalListsOf,
   goalStateOf,
   historyIn,
-  leadOf,
   linkLabel,
   targetsIn,
   todoOrder,
@@ -76,7 +75,6 @@ function savedGoal(notes: StoredNote[], goal: StoredNote): GoalView {
     backToday: false,
     areas: areasOf(goal),
     decisions: [],
-    lead: leadOf(targets),
     lastTick: history[0]?.date,
     next: state === "active" ? open[0] : undefined,
     targets,
@@ -107,10 +105,7 @@ export function goalViewAt(
 }
 
 export function goalListsFrom(notes: StoredNote[], edits: OutboxItem[]): GoalLists {
-  const lists = goalListsOf(
-    goalViews(notes, edits).map((goal) => ({ ...goal, lead: leadOf(goal.targets) })),
-  );
-  return withGoalListEdits(lists, edits);
+  return withGoalListEdits(goalListsOf(goalViews(notes, edits)), edits);
 }
 
 export function goalsOfNote(notes: StoredNote[], edits: OutboxItem[], path: string) {

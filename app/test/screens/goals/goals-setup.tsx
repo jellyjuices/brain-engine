@@ -23,14 +23,14 @@ export function listedGoal(
   };
 }
 
-export const SQUAT = listedGoal("squat-more", "Squat more", { lead: "Squat: 285 lb × 8" });
+export const SQUAT = listedGoal("squat-more", "Squat more", { description: "Get strong legs." });
 export const SPANISH = listedGoal("learn-spanish", "Learn Spanish", { areas: [] });
 export const SLEEP = listedGoal("sleep-well", "Sleep well");
 
 export const PAUSED = listedGoal("paint-a-room", "Paint a room", {
   state: "paused",
   back: "2026-12-01",
-  lead: "Pick a colour",
+  description: "Make the bedroom calm.",
   when: "2027-01-10",
 });
 export const DONE = listedGoal("run-a-10k", "Run a 10K", { state: "done", stopped: "2026-10-12" });
