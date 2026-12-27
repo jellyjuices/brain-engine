@@ -1007,7 +1007,8 @@
       "type": "object",
       "properties": {
         "lens": {
-          "type": "string"
+          "type": "string",
+          "description": "Needed, except for the stages dump, work-dump and work-map."
         },
         "question": {
           "type": "string"
@@ -1020,10 +1021,17 @@
         },
         "raw": {
           "type": "string"
+        },
+        "stage": {
+          "type": "string",
+          "description": "The stage from intake_next, for the first question of a stage."
+        },
+        "client_id": {
+          "type": "string",
+          "description": "Any unique id. A retry with the same id makes no copy."
         }
       },
       "required": [
-        "lens",
         "question",
         "line"
       ],
@@ -1043,10 +1051,39 @@
       "properties": {
         "question": {
           "type": "string"
+        },
+        "stage": {
+          "type": "string",
+          "description": "The stage from intake_next, for the first question of a stage."
         }
       },
       "required": [
         "question"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "intake_track",
+    "description": "Change the intake track to work or self. Stages already done stay done. Use when the owner picks where to start, or changes track.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "track": {
+          "type": "string",
+          "enum": [
+            "work",
+            "self"
+          ]
+        }
+      },
+      "required": [
+        "track"
       ],
       "additionalProperties": false
     },

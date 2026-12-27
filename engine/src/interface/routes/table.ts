@@ -1,7 +1,7 @@
 import { HttpError } from "../server-auth.ts";
 import type { Ctx } from "../server-context.ts";
 import { addFile, addPerson, addSubject, doneRoute, dropRoute, editNote, editTodoRoute, inboxDrop, moveRoute, reopenRoute, setBirthday, skipRoute, stopRepeatRoute, undoRoute } from "../server-writes.ts";
-import { cardRoute, changesRoute, intakeNext, intakeSave, intakeSkip, intakeStatusRoute, listRoute, notesSince, oneNote, report, todayRoute } from "../server-reads.ts";
+import { cardRoute, changesRoute, intakeNext, intakeSave, intakeSkip, intakeStatusRoute, intakeTrack, listRoute, notesSince, oneNote, report, todayRoute } from "../server-reads.ts";
 import { newAgentToken, revokeAgent } from "./agent.ts";
 import { addRoute, appAddRoute, sortRoute, unsortedRoute } from "./capture.ts";
 import { decisionRoute, editGoalRoute, goalOrderRoute, goalRoute, goalsRoute, goalTiesRoute, noteGoalsRoute } from "./goals.ts";
@@ -126,6 +126,7 @@ export const ROUTES: Route[] = [
   r("GET", "/api/intake/status", "intake_status", "Where the intake stands: the track, each stage and the next one.", "Use before an intake to pick the next stage.", intakeStatusRoute),
   r("POST", "/api/intake/save", "intake_save", "Save an intake answer.", "Use after the owner answers.", intakeSave),
   r("POST", "/api/intake/skip", "intake_skip", "Park an intake question.", "Use when the owner passes.", intakeSkip),
+  r("POST", "/api/intake/track", "intake_track", "Change the intake track to work or self. Stages already done stay done.", "Use when the owner picks where to start, or changes track.", intakeTrack),
   r("GET", "/api/jobs", "jobs", "Whether the home helper is on, and its jobs on file asks, newest first.", "Read before a file ask, so you skip one a job is doing.", jobsRoute),
   r("POST", "/api/jobs", "start_job", "Start a home helper job on a file ask. Owner only.", "", startJob, { owner: true }),
   r("POST", "/api/jobs/retry", "retry_job", "Try a failed job again. Owner only.", "", retryJobRoute, { owner: true }),

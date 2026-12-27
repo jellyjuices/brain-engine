@@ -12,7 +12,7 @@ import { addNoteLine } from "../todos/todos.ts";
 import { ensureLens, lensPath, lensPrivacy, needLens } from "./lenses.ts";
 import { lensLines, recordLook } from "./look-back.ts";
 import { closeInNote, findQuestion } from "./open-questions.ts";
-import { matchThread, updateThread, waitingThread } from "./threads.ts";
+import { addThread, isKept, matchThread, updateThread, waitingThread } from "./threads.ts";
 
 export interface SaveOptions {
   session?: number;
@@ -27,6 +27,8 @@ export interface SaveOptions {
   revisits?: string;
   held?: boolean;
   closes?: string;
+  keepQuestion?: boolean;
+  logMark?: string;
 }
 
 export interface SavedFact {
@@ -96,6 +98,10 @@ function revisitedText(root: string, slug: string, text: string, opts: SaveOptio
   return `${text.trim()} · revisits ${id} · ${opts.held ? "held" : "changed"}`;
 }
 
+function keepAsTalked(root: string, lens: string, question?: string): void {
+  if (question && !isKept(root, question)) addThread(root, { question, lens, status: "talked" });
+}
+
 export function saveLens(root: string, slug: string, text: string, opts: SaveOptions = {}): Saved {
   const quote = checkedQuote(root, slug, opts);
   text = revisitedText(root, slug, text, opts);
@@ -105,10 +111,11 @@ export function saveLens(root: string, slug: string, text: string, opts: SaveOpt
   const question = opts.thread ? thread?.question : opts.question;
   const asked = opts.closes === undefined ? undefined : findQuestion(root, opts.closes);
   const paths = [lensPath(slug), ...(thread ? [thread.path] : []), ...(rawRel ? [rawRel] : []), ...facts.map((f) => f.path), ...(asked ? [asked.path] : [])];
-  const msg = `intake: answer saved to ${lensPath(slug)}${rawRel ? ` (raw in ${rawRel})` : ""}`;
+  const msg = `intake: answer saved to ${lensPath(slug)}${rawRel ? ` (raw in ${rawRel})` : ""}${opts.logMark ? ` ${opts.logMark}` : ""}`;
   const written = changeFiles(root, paths, msg, () => {
     const saved = writeLensLine(root, slug, text, quote, { ...opts, question });
     if (thread) updateThread(root, thread.question, { status: "talked" });
+    else if (opts.keepQuestion) keepAsTalked(root, slug, question);
     if (opts.revisits !== undefined) recordLook(root, opts.revisits, opts.held === true);
     for (const f of facts) addNoteLine(root, f.path, f.text);
     if (asked) closeInNote(root, asked);

@@ -16,13 +16,14 @@ interface Birthday { path: string; birthday: string }
 interface TodoWords { ref: string; text?: string; priority?: "high" | "normal" | "low" }
 interface CrossOff { path: string; text: string; row?: string }
 interface SaveTarget { path: string; text?: string; was?: string; rows?: RowInput[]; remove?: boolean }
-interface IntakeSave { lens: string; question: string; line: string; by?: string; raw?: string }
+interface IntakeSave { lens?: string; question: string; line: string; by?: string; raw?: string; stage?: string; client_id?: string }
 
 const REF = "A to-do ref from todos or today.";
 const WHEN = "today, tomorrow, someday, waiting, note, or a date like 2026-05-04.";
 const PATH = "A note path, like people/alex-sample.md.";
 const PATHS = "Note paths.";
 const BY = "Your name. It goes on the generated label.";
+const STAGE = "The stage from intake_next, for the first question of a stage.";
 
 const add = obj<AddRequest>({
   client_id: req(str("Any unique id. A retry with the same id makes no copy.")),
@@ -138,7 +139,16 @@ export const INPUTS: Record<string, Input> = {
   set_birthday: obj<Birthday>({ path: req(str(PATH)), birthday: req(str("Like 1990-05-04.")) }),
   intake_next: NONE,
   intake_status: NONE,
-  intake_save: obj<IntakeSave>({ lens: req(str()), question: req(str()), line: req(str()), by: str(), raw: str() }),
-  intake_skip: obj<{ question: string }>({ question: req(str()) }),
+  intake_save: obj<IntakeSave>({
+    lens: str("Needed, except for the stages dump, work-dump and work-map."),
+    question: req(str()),
+    line: req(str()),
+    by: str(),
+    raw: str(),
+    stage: str(STAGE),
+    client_id: str("Any unique id. A retry with the same id makes no copy."),
+  }),
+  intake_skip: obj<{ question: string; stage?: string }>({ question: req(str()), stage: str(STAGE) }),
+  intake_track: obj<{ track: string }>({ track: req(oneOf(["work", "self"])) }),
   jobs: obj<{ note?: string }>({ note: str("A note path. Leave it out for every job.") }),
 };
