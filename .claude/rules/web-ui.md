@@ -58,6 +58,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Pull down to refresh: `PullToRefresh`. Sync state line: `SyncStatus`. Bottom tabs: `TabBar`. Padded box: `Panel`. Load a text file: `FilePicker`.
 - To-do line: `TodoRow`. For a `TodoRef` from `makeTodo()`: `TodoRefRow`. For a decision with a date in a to-do list (no circle, no menu): `DecisionRow`. For an event: `DecisionRow look={kindLook("event")}`. Give `href` when the row opens beside the list, so a new tab works.
 - A list and the open thing side by side from 70rem, one at a time below: `DesktopSplit` in `shell/split/`, with `useOpenItem()` for which row is open and `useDesktopLayout()` for the width. The open row is `open` in the address, which `screenKey` leaves out.
+- An intake answer with its older answers under it: `AnswerEntry`.
 - Properties of a to-do or a note (date, "Linked to", priority): `PropertyList`, with the rows from `lib/notes/properties.ts`.
 - A filed fact or feeling line on a note page: `FiledLineRow`, with a Delete row action. It calls `deleteFiledLine()` in `flows/line-flow.ts`.
 - When a to-do is due: `WhenChip`. Build its label with `whenLabel()` from `lib/notes/when-label.ts`.
@@ -118,7 +119,7 @@ The code is the source of truth for every value. This file names where values li
 - In Search, the helper's answer is always the second card: after the subject card or the Open timeline row, before the other results.
 - Search answers only a question: text that ends in "?" or starts with a question word. A plain search gets no answer offer. Ask stays one tap away in the header, and that button is disabled when the helper is off.
 - When the helper goes off, a helper-only screen goes back with a toast. Never show a dead screen the owner cannot reach.
-- A view of lines from other notes (Timeline) is only a view. A tap on a line gives Edit and Delete, as the note options sheet does. Its header has a plus to add, which goes to Today and the subject.
+- A view of lines from other notes (Timeline) is only a view. A tap on a line gives Edit and Delete, as the note options sheet does. Its header has a plus to add, which goes to Today and the subject. The Timeline in Me has no plus, and a tap opens the note, because an old answer never changes.
 - Only the top-level pages (To-dos, Goals, Search, Brain) have the bottom nav. A subpage has a back arrow and no bottom nav.
 - A picker for a date, a mention, a tag, a priority or a subject is always the shared sheet or step. Never draw a new one, also not in a mock.
 - When an action fails, say what happened, what is safe, and give a button for what to do next. "Try again" alone is not enough.

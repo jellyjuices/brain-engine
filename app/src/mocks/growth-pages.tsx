@@ -5,11 +5,10 @@ import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { Toasts } from "@/components/toast/toasts.tsx";
 import { copy } from "@/content/index.ts";
-import { longDate } from "@/lib/notes/model.ts";
-import { answerMonths, dateWithYear, noteOf, type GrowthLens } from "./growth-data.ts";
-import { GrowthPair } from "./growth-pair.tsx";
+import { AnswerEntry } from "@/components/answer-entry/answer-entry.tsx";
+import { dateWithYear, longDate } from "@/lib/notes/model.ts";
+import { lensMonths, noteOf, type GrowthLens } from "./growth-data.ts";
 import { BrainPlace, GlancePlace, MePlace } from "./growth-places.tsx";
-import { GROWTH_WORDS } from "./growth-words.ts";
 
 type Page = { name: "brain" | "me" | "glance" | "timeline" } | { name: "lens"; slug: string };
 
@@ -96,19 +95,19 @@ function MeTimeline({
       <PageHeader
         kicker={copy.notes.folders.me}
         title={copy.ask.timeline}
-        sub={GROWTH_WORDS.about}
+        sub={copy.ask.answersAbout}
         onBack={onBack}
       />
-      {answerMonths(lenses).map(({ month, label, groups }) => (
+      {lensMonths(lenses).map(({ month, label, items }) => (
         <section key={month}>
-          <SectionHeader title={label} count={groups.length} />
+          <SectionHeader title={label} count={items.length} />
           <List>
-            {groups.map(({ lens, group }) => (
-              <GrowthPair
+            {items.map(({ lens, group }) => (
+              <AnswerEntry
                 key={`${lens.slug}-${group.newest.date}`}
-                group={group}
+                {...group}
                 sub={`${longDate(group.newest.date)} · ${lens.title}`}
-                onOpen={() => onLens(lens.slug)}
+                onClick={() => onLens(lens.slug)}
               />
             ))}
           </List>
@@ -126,7 +125,7 @@ function LensPage({ lens, onBack }: { lens?: GrowthLens; onBack: () => void }) {
       <NoteIntro note={noteOf(lens)} notes={[]} />
       <List>
         {lens.groups.map((group) => (
-          <GrowthPair key={group.newest.date} group={group} sub={dateWithYear(group.newest.date)} />
+          <AnswerEntry key={group.newest.date} {...group} sub={dateWithYear(group.newest.date)} />
         ))}
       </List>
     </>

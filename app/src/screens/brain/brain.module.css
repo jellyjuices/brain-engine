@@ -1,3 +1,7 @@
 .archive {
   margin-top: var(--space-lg);
 }
+
+.timeline {
+  margin-bottom: var(--space-lg);
+}

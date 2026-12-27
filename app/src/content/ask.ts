@@ -20,6 +20,11 @@ export const ask = {
   addedTo: (name: string) => `Added to Today and ${name}`,
   empty: (name: string) => `No notes or to-dos name ${name} yet.`,
   timelineFailed: "Cannot reach your home server. Try again.",
+  answersAbout: "Your own answers about yourself, old and new.",
+  earlierAnswer: (date: string) => `Earlier · ${date}`,
+  answersWhat: "your answers",
+  answersOffline: "Your answers come from your home server. Try again.",
+  noAnswers: "No answers yet",
   edited: "Edited",
   origin: { you: "You", helper: "Helper", file: "File" },
 };

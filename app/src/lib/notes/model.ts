@@ -94,3 +94,6 @@ export function longDate(iso: string) {
     .format(at(iso))
     .replace(/,/g, "");
 }
+export function dateWithYear(iso: string) {
+  return `${longDate(iso)} ${iso.slice(0, 4)}`;
+}

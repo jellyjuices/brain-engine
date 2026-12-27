@@ -75,7 +75,7 @@ export function MePlace({
                 icon={ClockCounterClockwiseIcon}
                 shape="person"
                 title={copy.ask.openTimeline}
-                sub={GROWTH_WORDS.about}
+                sub={copy.ask.answersAbout}
                 chevron
                 onClick={onTimeline}
               />

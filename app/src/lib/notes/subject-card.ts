@@ -35,6 +35,10 @@ export function isSubject(n: StoredNote) {
   return SUBJECT_TYPES.includes(n.type ?? "") && !isArchived(n);
 }
 
+export function hasTimeline({ type }: { type?: string }) {
+  return type !== "Lens";
+}
+
 export function matchSubject(notes: StoredNote[], query: string): StoredNote | undefined {
   const q = query.toLowerCase().trim();
   if (!q) return undefined;
