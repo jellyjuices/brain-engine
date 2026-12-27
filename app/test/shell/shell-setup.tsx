@@ -19,7 +19,7 @@ export function reply(status: number, body: unknown = {}) {
   });
 }
 
-function stubLayout(layout: ShellLayout) {
+export function stubLayout(layout: ShellLayout) {
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: MATCHES[layout].includes(query),
     media: query,

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "@/components/toast/toast-store.ts";
 import { useOnline } from "@/hooks/use-online.ts";
 import { usePoll } from "@/hooks/use-poll.ts";
+import { useSyncState } from "@/hooks/use-sync-state.ts";
 import type { Loaded } from "@/lib/sync/loaded.ts";
 import {
   checkForUpdate,
@@ -22,6 +23,7 @@ function isRunning(loaded: Loaded<UpdateRead>): boolean {
 
 export function useUpdate() {
   const online = useOnline();
+  const { offline } = useSyncState();
   const [loaded, setLoaded] = useState<Loaded<UpdateRead>>({ kind: "loading" });
   const [starting, setStarting] = useState<{ to: string; step: UpdateStep } | null>(null);
   const [checking, setChecking] = useState(false);
@@ -38,8 +40,9 @@ export function useUpdate() {
 
   async function load() {
     asking.current = true;
-    await settle(fetchUpdate(), (next) => next);
+    const answer = await settle(fetchUpdate(), (next) => next);
     asking.current = false;
+    return answer;
   }
 
   function askAgain() {
@@ -48,7 +51,7 @@ export function useUpdate() {
 
   useEffect(() => {
     void load();
-  }, [online]);
+  }, [online, offline]);
   usePoll(askAgain, RUN_POLL_MS, isRunning(loaded));
 
   async function start(to: string, step: UpdateStep, send: () => Promise<UpdateSent>) {
@@ -72,12 +75,19 @@ export function useUpdate() {
     void load();
   }
 
+  function markAway() {
+    newest.current += 1;
+    setLoaded({ kind: "offline" });
+  }
+
   return {
     loaded,
     starting,
     checking,
     checkProblem,
     retry,
+    ask: load,
+    markAway,
     check: () => void check(),
     update: (version: string) => void start(version, "download", () => startUpdate(version)),
     retryApp: (version: string) => void start(version, "app", retryAppUpdate),

@@ -1,3 +1,122 @@
+.page {
+  min-width: 0;
+  outline: none;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  padding-top: var(--space-sm);
+}
+
+.wide {
+  display: grid;
+  grid-template-columns: minmax(18rem, 22rem) minmax(0, 36rem);
+  gap: var(--space-3xl);
+  align-items: start;
+  margin-top: calc(-1 * var(--screen-pad-top, 0rem));
+}
+
+.wide > * {
+  --screen-pad-x: 0rem;
+  --screen-pad-top: 0rem;
+}
+
+.side {
+  position: sticky;
+  top: 0;
+  max-height: 100dvh;
+  padding-bottom: var(--space-lg);
+  overflow-y: auto;
+}
+
+.wide > .page {
+  padding-bottom: var(--space-2xl);
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  padding-block: var(--space-xs) var(--space-sm);
+}
+
+.identityText {
+  display: grid;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--font-size-display-lg);
+  line-height: var(--font-leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-md);
+}
+
+.status[data-away]::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--status-done);
+}
+
+.status[data-away="true"] {
+  color: var(--text-danger);
+}
+
+.status[data-away="true"]::before {
+  background: currentcolor;
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.total {
+  font-family: var(--font-display);
+  font-size: var(--font-size-display-3xl);
+  line-height: var(--font-leading-tight);
+}
+
+.storage {
+  display: flex;
+  gap: var(--space-2xs);
+  height: var(--space-md);
+}
+
+.part {
+  min-width: var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--part-colour);
+}
+
+.keyed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.key {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radius-full);
+  background: var(--part-colour);
+}
+
 .pendingRow {
   color: var(--text-secondary);
   font-size: var(--font-size-body-md);

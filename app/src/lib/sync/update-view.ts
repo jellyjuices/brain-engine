@@ -40,11 +40,11 @@ export function homeView({ status, at }: UpdateRead): HomeView {
   return run ? endedView(run, at) : { kind: "idle" };
 }
 
-function checkedWhen(checked: string, at: string): string {
-  if (Date.parse(at) - Date.parse(checked) < MINUTE_MS) return copy.settings.justNow;
-  const day = isoDay(new Date(checked));
+export function pastTime(past: string, at: string): string {
+  if (Date.parse(at) - Date.parse(past) < MINUTE_MS) return copy.settings.justNow;
+  const day = isoDay(new Date(past));
   const today = isoDay(new Date(at));
-  const time = syncTime(checked);
+  const time = syncTime(past);
   if (day === today) return copy.settings.todayAt(time);
   if (day === addDays(today, -1)) return copy.settings.yesterdayAt(time);
   return copy.settings.dayAt(niceDate(day), time);
@@ -53,7 +53,7 @@ function checkedWhen(checked: string, at: string): string {
 export function checkedText({ status, at }: UpdateRead): string {
   const { checked, checkFailed, ready } = status;
   if (!checked) return checkFailed ? copy.settings.couldNotCheckYet : copy.settings.notChecked;
-  const when = checkedWhen(checked, at);
+  const when = pastTime(checked, at);
   if (checkFailed) return copy.settings.couldNotCheckSince(when);
   return ready ? copy.settings.checked(when) : copy.settings.upToDate(when);
 }

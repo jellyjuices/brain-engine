@@ -6,10 +6,7 @@
 }
 
 .body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-lg);
-  padding-top: var(--space-sm);
+  composes: body from "../screens/settings/settings.module.css";
 }
 
 .ownHeader {

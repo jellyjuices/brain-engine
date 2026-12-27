@@ -32,7 +32,7 @@ export function BrainIdentity({
       </span>
       <div className={styles.identityText}>
         <p className={styles.name}>{sample.name}</p>
-        <p className={styles.line} data-off={off}>
+        <p className={styles.line} data-away={off}>
           {line}
         </p>
       </div>

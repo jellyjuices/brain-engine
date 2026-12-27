@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openLayer } from "@/lib/platform/back-stack.ts";
-import { back, go, goTab, HOME, startRouter, stopRouter } from "@/lib/platform/router.ts";
+import { back, backUp, go, goTab, HOME, startRouter, stopRouter } from "@/lib/platform/router.ts";
 
 function here() {
   return location.pathname + location.search;
@@ -47,6 +47,18 @@ describe("back", () => {
     history.replaceState(null, "", "/brain");
     back();
     expect(here()).toBe(HOME);
+  });
+
+  it("goes up one level at a time from a page that was opened past its parent", async () => {
+    start(HOME);
+    go("/settings");
+    go("/settings/app/unsent");
+    backUp("/settings/app");
+    expect(here()).toBe("/settings/app");
+    backUp("/settings");
+    await vi.waitFor(() => expect(here()).toBe("/settings"));
+    back();
+    await vi.waitFor(() => expect(here()).toBe(HOME));
   });
 
   it("from a main tab lands on To-dos", async () => {
