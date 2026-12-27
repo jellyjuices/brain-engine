@@ -57,7 +57,6 @@ The owner, first thing in the day, or when they switch to work on one client.
 This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
 
 - Saved own views (aim 4). Step U3.
-- Events on Today, with no circle. Step P29.
 - A "Moves me toward" row in the to-do menu, to point a to-do at a goal. No roadmap step. Today the owner links to-dos from the goal page.
 - The subject timeline that a done to-do joins (aim 6). Step Q6. The done line is in the note today.
 

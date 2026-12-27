@@ -31,7 +31,7 @@ export function today(): string {
   return localDate(new Date());
 }
 
-import { isoDay as localDate } from "../../shared/todos/index.ts";
+import { eventDayOf, isoDay as localDate } from "../../shared/todos/index.ts";
 
 export { addDays } from "../../shared/todos/index.ts";
 
@@ -129,10 +129,8 @@ export interface Summary {
   subitems?: string[];
 }
 
-const EVENT_CLOSED = ["done", "cancelled"];
 export function eventDue(n: Note): string | undefined {
-  if (typeOf(n) !== "Event" || EVENT_CLOSED.includes(String(n.meta.status))) return undefined;
-  return str(n.meta.date)?.slice(0, 10);
+  return eventDayOf(typeOf(n), n.meta);
 }
 
 export function summary(n: Note): Summary {

@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TodoView } from "@shared/todos/index.ts";
-import { groupView, localView } from "@/lib/notes/todo-views.ts";
+import golden from "@shared/todos/events.golden.json";
+import { groupView, localView, TODO_VIEW_TABS } from "@/lib/notes/todo-views.ts";
 import { fixture, NOW, note } from "../../helpers.ts";
 
 const NOTES = [
@@ -55,7 +56,7 @@ describe("to-do views from the local copy", () => {
   it("Today holds only real dates, overdue first", () => {
     expect(titles("today")).toEqual([
       ["Overdue", ["Follow up on the report"]],
-      ["Due today", ["Make a sample plan"]],
+      ["Due today", ["A sample event", "Make a sample plan"]],
     ]);
   });
 
@@ -107,6 +108,20 @@ describe("decisions with a date from the local copy", () => {
     expect(shown.map((t) => t.text)).toEqual(texts);
     expect(shown.every((t) => t.kind === "decision")).toBe(true);
   });
+});
+
+describe("events from the local copy", () => {
+  const notes = golden.notes.map(({ path, meta }) =>
+    note(path, "# Notes\n", { type: meta.type, title: meta.title, status: meta.status, meta }),
+  );
+
+  it.each(TODO_VIEW_TABS.map(({ id }) => id))(
+    "%s shows the same events and decisions as the server, in the shared cases",
+    (view) => {
+      const shown = localView(notes, view, golden.now);
+      expect(shown.map((t) => [t.kind, t.text, t.due, t.ref])).toEqual(golden.views[view]);
+    },
+  );
 });
 
 function goal(slug: string, meta: Record<string, unknown>, todo?: string) {

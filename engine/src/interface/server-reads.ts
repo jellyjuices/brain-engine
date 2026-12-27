@@ -6,7 +6,7 @@ import { loadAll, notePaths } from "../core/files.ts";
 import { areaBrief, areaMarkdown, todayMarkdown, todayReport, weeklyMarkdown, weeklyReport } from "../reports/reports.ts";
 import { changedVectors, feedModel, list, search } from "../core/search.ts";
 import type { NotesSinceResponse } from "./api-types.ts";
-import { dayList, ref } from "../todos/day-list.ts";
+import { dayList, rowRef } from "../todos/day-list.ts";
 import { nextQuestions } from "../intake/intake-next.ts";
 import { intakeStatus } from "../intake/intake-status.ts";
 import { LENSES, lensPath, lensPrivacy } from "../intake/lenses.ts";
@@ -116,7 +116,7 @@ export function intakeSkip(c: Ctx) {
 }
 
 export function todayRoute(c: Ctx) {
-  const items = dayList(c.root).map((x) => ({ ...x, ref: x.kind === "event" ? x.path : ref(x.path, x.text) }));
+  const items = dayList(c.root).map((x) => ({ ...x, ref: rowRef(x) }));
   return { date: new Date().toLocaleDateString("en-CA"), items };
 }
 

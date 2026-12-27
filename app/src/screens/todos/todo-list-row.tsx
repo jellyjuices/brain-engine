@@ -1,6 +1,7 @@
 import { DecisionRow } from "@/components/todo-row/decision-row.tsx";
 import { TodoRefRow } from "@/components/todo-row/todo-ref-row.tsx";
 import { todoHref } from "@/flows/todo-address.ts";
+import { kindLook } from "@/lib/notes/kinds.ts";
 import { noteHref } from "@/lib/notes/model.ts";
 import { goalOf, refOfTodo, type ViewTodo } from "@/lib/notes/todo-views.ts";
 import { go } from "@/lib/platform/router.ts";
@@ -18,12 +19,13 @@ export function TodoListRow(props: TodoListRowProps) {
   const { todo, now, showSubject, current, linked, onOpen } = props;
   const open = onOpen && (() => onOpen(todo));
   const href = linked ? todoHref(todo.ref) : undefined;
-  if (todo.kind === "decision")
+  if (todo.kind)
     return (
       <DecisionRow
         text={todo.text}
         path={todo.path}
         due={todo.due}
+        look={todo.kind === "event" ? kindLook("event") : undefined}
         now={now}
         current={current}
         href={href}
