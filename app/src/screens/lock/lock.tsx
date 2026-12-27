@@ -3,6 +3,7 @@ import { EyeIcon, EyeSlashIcon, FingerprintIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import clsx from "clsx";
 import { Button } from "@/components/button/button.tsx";
+import shaking from "@/components/field/shake.module.css";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { isEnrolled, verify } from "@/lib/lock/fingerprint.ts";
 import { isSessionLapsed, writeUnlocked } from "@/lib/lock/session.ts";
@@ -29,9 +30,9 @@ export function LockScreen() {
   function shake() {
     const el = panel.current;
     if (!el) return;
-    el.classList.remove(styles.shake!);
+    el.classList.remove(shaking.shake!);
     void el.offsetWidth;
-    el.classList.add(styles.shake!);
+    el.classList.add(shaking.shake!);
   }
 
   async function tryFingerprint(auto = false) {

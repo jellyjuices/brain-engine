@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { markCall } from "../../agent/last-call.ts";
 import { AI_OFF, aiOn } from "../../core/privacy.ts";
 import { readAgentToken, type RateLimit } from "../server-agent.ts";
 import { HttpError, isAuthorized } from "../server-auth.ts";
@@ -63,5 +64,6 @@ export async function handleMcp(req: IncomingMessage, res: ServerResponse, deps:
     return reply(res, status, rpcError(-32700, (e as Error).message || "Parse error."));
   }
   const out = await dispatch({ root: deps.root, agentFile: deps.agentFile, version: VERSION, header: header(req) }, msg);
+  if (out.status < 400) markCall();
   reply(res, out.status, out.body);
 }

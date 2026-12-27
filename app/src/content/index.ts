@@ -10,6 +10,7 @@ import { lock } from "./lock.ts";
 import { nav } from "./nav.ts";
 import { notes } from "./notes.ts";
 import { outside } from "./outside.ts";
+import { pairing } from "./pairing.ts";
 import { plugins } from "./plugins.ts";
 import { priority } from "./priority.ts";
 import { report } from "./report.ts";
@@ -39,6 +40,7 @@ export const copy = {
   nav,
   notes,
   outside,
+  pairing,
   plugins,
   priority,
   report,

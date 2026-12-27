@@ -126,6 +126,27 @@
   font-size: var(--font-size-body-xs);
 }
 
+.lg {
+  gap: var(--space-lg);
+  padding: var(--space-md) var(--space-xl);
+}
+
+.lg .main {
+  gap: var(--space-xs);
+}
+
+.lg .title {
+  font-size: var(--font-size-body-xl);
+}
+
+.lg .sub {
+  font-size: var(--font-size-body-lg);
+}
+
+.lg .end {
+  gap: var(--space-md);
+}
+
 .primary .icon {
   background: var(--background-accent);
   color: var(--text-on-accent);

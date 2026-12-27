@@ -85,10 +85,14 @@ function depth(): number {
   return storedDepth() ?? 0;
 }
 
+function cameFrom(): string | undefined {
+  return (history.state as { from?: string } | null)?.from;
+}
+
 export function go(url: string, replace = false) {
   moveUnderLayers(() => {
-    const next = replace ? depth() : depth() + 1;
-    history[replace ? "replaceState" : "pushState"]({ depth: next }, "", url);
+    if (replace) history.replaceState({ depth: depth(), from: cameFrom() }, "", url);
+    else history.pushState({ depth: depth() + 1, from: here() }, "", url);
     notify();
   });
 }
@@ -101,6 +105,13 @@ export function back(fallback = HOME) {
   whenSettled(() => {
     if (depth() > 0) history.back();
     else go(fallback, true);
+  });
+}
+
+export function backUp(parent: string) {
+  whenSettled(() => {
+    if (cameFrom() === parent) history.back();
+    else go(parent, true);
   });
 }
 

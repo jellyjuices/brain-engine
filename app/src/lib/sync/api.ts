@@ -1,5 +1,7 @@
 import { copy } from "@/content/index.ts";
 export const LOCKED_EVENT = "brain:locked";
+export const UNLINKED_EVENT = "brain:unlinked";
+const UNLINKED_ERROR = "Pair this device first";
 
 export type ApiResult<T = unknown> =
   | { ok: true; status: number; data: T }
@@ -26,6 +28,11 @@ function requestBody(opts: ApiOptions): { headers?: HeadersInit; body?: BodyInit
   return { headers: { "Content-Type": "application/json" }, body: JSON.stringify(opts.body) };
 }
 
+function tellRefused(error: unknown, quiet = false) {
+  if (error === UNLINKED_ERROR) window.dispatchEvent(new Event(UNLINKED_EVENT));
+  else if (!quiet) window.dispatchEvent(new Event(LOCKED_EVENT));
+}
+
 export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Promise<ApiResult<T>> {
   let res: Response;
   const sent = requestBody(opts);
@@ -41,7 +48,7 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
 
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (res.status === 503 && data.offline === true) return { ok: false, offline: true };
-  if (res.status === 401 && !opts.quiet401) window.dispatchEvent(new Event(LOCKED_EVENT));
+  if (res.status === 401) tellRefused(data.error, opts.quiet401);
   if (res.ok) return { ok: true, status: res.status, data: data as T };
 
   const retry = Number(res.headers.get("Retry-After"));

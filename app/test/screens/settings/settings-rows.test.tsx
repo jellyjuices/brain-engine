@@ -1,27 +1,17 @@
-import "fake-indexeddb/auto";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { copy } from "@/content/index.ts";
-import { clearStore, putNotes } from "@/lib/storage/store.ts";
-import { queueEdit } from "@/lib/sync/edit-send.ts";
-import { resetSyncState } from "@/lib/sync/sync.ts";
 import { CareRow } from "@/screens/settings/care-row.tsx";
 import { LockAfterRow } from "@/screens/settings/lock-after-row.tsx";
-import { SettingsScreen } from "@/screens/settings/settings.tsx";
-import { note, unlockTestVault } from "../../helpers.ts";
 
 const words = copy.settings.lockAfterOptions;
-const health = note("areas/health.md", "# Notes\n", { title: "Health and sleep" });
-
-beforeAll(unlockTestVault);
 
 beforeEach(() => localStorage.clear());
 
 afterEach(() => {
   cleanup();
   document.body.removeAttribute("style");
-  vi.unstubAllGlobals();
 });
 
 function careSwitch() {
@@ -69,25 +59,5 @@ describe("Lock after row in Settings", () => {
     render(<LockAfterRow />);
 
     expect(screen.getByText(words["1h"])).toBeInTheDocument();
-  });
-});
-
-describe("a waiting change in Settings", () => {
-  beforeEach(async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() => Promise.reject(new TypeError("offline"))),
-    );
-    resetSyncState();
-    await clearStore();
-    await putNotes([health]);
-  });
-
-  it("names the note by its title", async () => {
-    await queueEdit(health.path, "# Notes\n\n- 2026-11-05 · Slept well\n", health.hash);
-
-    render(<SettingsScreen />);
-
-    expect(await screen.findByText("Edited: Health and sleep")).toBeInTheDocument();
   });
 });

@@ -31,7 +31,7 @@ function pickLockAfter(current: LockAfterId) {
   ));
 }
 
-export function LockAfterRow() {
+export function LockAfterRow({ onChange }: { onChange?: () => void }) {
   const [current, setCurrent] = useState(lockAfter);
 
   async function choose() {
@@ -39,6 +39,7 @@ export function LockAfterRow() {
     if (!picked) return;
     setLockAfter(picked);
     setCurrent(picked);
+    onChange?.();
   }
 
   return (

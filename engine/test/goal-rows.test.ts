@@ -6,7 +6,7 @@ import { chunkNote } from "../shared/search/index.ts";
 import { loadAll } from "../src/core/files.ts";
 import { openTodoTexts } from "../src/helper/goal-lookup.ts";
 import { allIssues } from "../src/reports/check-issues.ts";
-import { goalLists, goalView } from "../src/reports/goals.ts";
+import { goalView } from "../src/reports/goals.ts";
 import { withApi } from "./api-helpers.ts";
 import { makeBrain } from "./fixture.ts";
 
@@ -46,19 +46,6 @@ const handWritten = [
 for (const c of handWritten) {
   test(`targets read well with ${c.name}`, () => {
     assert.deepEqual(targetsOn(c.lines), c.want);
-  });
-}
-
-const leads = [
-  { name: "the first open row of the first open target", lines: `- [x] Run 5 km · done 2026-10-01\n${ROWS}`, want: "Squat: 285 lb × 8" },
-  { name: "the target when it has no rows", lines: "- [ ] Wear the green shirt", want: "Wear the green shirt" },
-  { name: "the target when each of its rows is ticked", lines: "- [ ] Squat\n  - [x] 275 lb × 8 · done 2026-10-18", want: "Squat" },
-  { name: "nothing when each target is ticked", lines: "- [x] Run 5 km · done 2026-10-01", want: undefined },
-];
-
-for (const c of leads) {
-  test(`the lead of a goal in the list is ${c.name}`, () => {
-    assert.equal(goalLists(loadAll(brain(c.lines))).goals[0]!.lead, c.want);
   });
 }
 

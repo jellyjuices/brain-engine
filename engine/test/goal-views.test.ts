@@ -170,7 +170,10 @@ test("a goal view carries its # Notes text, and its # Why text when the why fiel
   assert.deepEqual([v.notes, v.why, v.description], ["- 2026-11-02 · Felt good on the hills.", "I want to finish a marathon.", "Run a long way."]);
 });
 
-test("the goals list gives each goal its areas, next to-do and decisions", () => {
+test("the goals list gives each goal its description, areas, next to-do and decisions", () => {
   const [run] = goalLists(loadAll(linkedBrain())).goals;
-  assert.deepEqual([run.path, run.areas, run.next?.text, run.decisions.map((d) => d.path)], [RUN, ["health", "fitness"], "Stretch daily", ["decisions/shoes.md"]]);
+  assert.deepEqual(
+    [run.path, run.description, run.areas, run.next?.text, run.decisions.map((d) => d.path)],
+    [RUN, "Run a long way.", ["health", "fitness"], "Stretch daily", ["decisions/shoes.md"]],
+  );
 });

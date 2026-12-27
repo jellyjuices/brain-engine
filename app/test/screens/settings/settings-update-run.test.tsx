@@ -1,11 +1,12 @@
 import "fake-indexeddb/auto";
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { copy } from "@/content/index.ts";
+import { stopRouter } from "@/lib/platform/router.ts";
 import { RESTART_SLOW_MS } from "@/screens/settings/home-server.tsx";
-import { SettingsScreen } from "@/screens/settings/settings.tsx";
 import { RUN_POLL_MS } from "@/screens/settings/use-update.ts";
 import { unlockTestVault } from "../../helpers.ts";
+import { renderSettings } from "./render-settings.tsx";
 import { type Answer, fakeUpdates, NEW, ON_NEW, READY, run, status } from "./update-fake.ts";
 
 const words = copy.settings;
@@ -22,6 +23,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  stopRouter();
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -33,7 +35,7 @@ function pass(ms: number) {
 
 async function open(first: Answer) {
   const server = fakeUpdates(first);
-  const { unmount } = render(<SettingsScreen />);
+  const { unmount } = renderSettings("/settings/server");
   await pass(0);
   return { server, unmount };
 }
@@ -72,7 +74,7 @@ describe("while the home server updates", () => {
     server.answerNext("away");
     unmount();
 
-    render(<SettingsScreen />);
+    renderSettings("/settings/server");
     await pass(0);
 
     expect(screen.getByText(words.restartHint)).toBeInTheDocument();

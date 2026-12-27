@@ -1,12 +1,13 @@
 import "fake-indexeddb/auto";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
+import { stopRouter } from "@/lib/platform/router.ts";
 import { list } from "@/lib/sync/outbox.ts";
-import { SettingsScreen } from "@/screens/settings/settings.tsx";
 import { tapWhenReady, unlockTestVault } from "../../helpers.ts";
+import { renderSettings } from "./render-settings.tsx";
 import { type Answer, fakeUpdates, NEW, OLD, ON_NEW, READY, run, status } from "./update-fake.ts";
 
 const words = copy.settings;
@@ -16,6 +17,7 @@ beforeAll(unlockTestVault);
 beforeEach(() => localStorage.clear());
 afterEach(() => {
   cleanup();
+  stopRouter();
   clearToasts();
   document.body.removeAttribute("style");
   vi.unstubAllGlobals();
@@ -24,7 +26,7 @@ afterEach(() => {
 
 function open(first: Answer, posts: Record<string, Answer> = {}) {
   const server = fakeUpdates(first, posts);
-  render(<SettingsScreen />);
+  renderSettings("/settings/server");
   return { server, user: userEvent.setup({ delay: null }) };
 }
 
@@ -33,10 +35,10 @@ function button(name: string) {
 }
 
 describe("Home server in Settings", () => {
-  it("offline shows no Check now and no Reload, and reads again when back online", async () => {
+  it("offline shows no Check now and no Restart, and reads again when back online", async () => {
     const { server } = open("away");
-    expect(await screen.findByText(words.versionOffline)).toBeInTheDocument();
-    expect([button(words.checkNow), button(words.reload)]).toEqual([null, null]);
+    expect(await screen.findByText(words.awayTitle)).toBeInTheDocument();
+    expect([button(words.checkNow), screen.queryByText(words.restart)]).toEqual([null, null]);
     vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     act(() => void window.dispatchEvent(new Event("offline")));
     server.answerNext(status());
@@ -69,13 +71,12 @@ describe("Home server in Settings", () => {
     expect(await screen.findByText(words.versionOut(NEW))).toBeInTheDocument();
   });
 
-  it("a finished run shows what is new, and the new app for this device", async () => {
+  it("a finished run shows what is new", async () => {
     const { user } = open(
       status({ ...ON_NEW, run: run({ step: "app", state: "done", finished: ENDED }) }),
     );
-    expect(await screen.findByText(words.appReady(NEW))).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: new RegExp(words.updated(NEW)) }));
+    await user.click(await screen.findByRole("button", { name: new RegExp(words.updated(NEW)) }));
 
     expect(await screen.findByRole("dialog", { name: words.newIn(NEW) })).toHaveTextContent(
       "Find opens faster",
@@ -172,7 +173,7 @@ describe("Update", () => {
 
     await tapWhenReady(user, words.update);
 
-    expect(await screen.findByText(words.versionOffline)).toBeInTheDocument();
+    expect(await screen.findByText(words.awayTitle)).toBeInTheDocument();
     expect(await list()).toEqual([]);
   });
 });

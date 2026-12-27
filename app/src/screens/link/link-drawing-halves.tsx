@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Brain, BrainArm, type Mood } from "@/components/illustration/ink-brain.tsx";
 import { Limb, Place, Shape, Stroke } from "@/components/illustration/ink.tsx";
-import styles from "./pairing-drawing-halves.module.css";
+import styles from "./link-drawing-halves.module.css";
 
 export function HouseHalf() {
   return (
