@@ -34,5 +34,6 @@ export const LOCAL = {
   lockAfter: "brain:lock-after",
   voiceReady: "brain:voice-ready",
   updateRun: "brain:update-run",
+  unnamedDevice: "brain:unnamed-device",
   legacyRecent: "brain.recent",
 } as const;

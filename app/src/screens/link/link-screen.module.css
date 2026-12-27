@@ -1,0 +1,10 @@
+.cover {
+  position: fixed;
+  top: var(--vvt, 0);
+  right: 0;
+  left: 0;
+  z-index: 100;
+  height: var(--vvh, 100%);
+  overflow: hidden auto;
+  background: var(--background-primary);
+}

@@ -3,12 +3,12 @@ import clsx from "clsx";
 import { closedCurve } from "@/components/illustration/curve.ts";
 import type { Mood } from "@/components/illustration/ink-brain.tsx";
 import { LINE } from "@/components/illustration/ink.tsx";
-import { Edge, HouseHalf, LaptopHalf, PhoneHalf, SplitBrain } from "./pairing-drawing-halves.tsx";
-import styles from "./pairing-drawing.module.css";
+import { Edge, HouseHalf, LaptopHalf, PhoneHalf, SplitBrain } from "./link-drawing-halves.tsx";
+import styles from "./link-drawing.module.css";
 
-export type Pose = "apart" | "near" | "close" | "joined";
+type Pose = "apart" | "near" | "close" | "joined";
 
-export interface PairingDrawingProps {
+export interface LinkDrawingProps {
   pose: Pose;
   mood: Mood;
   laptop: boolean;
@@ -19,7 +19,7 @@ const GROUND =
 const WIDE_GROUND =
   "-180,-8 -168,-72 -112,-106 10,-112 136,-108 204,-78 220,-6 206,62 142,92 10,97 -114,93 -168,58";
 
-export function PairingDrawing({ pose, mood, laptop }: PairingDrawingProps) {
+export function LinkDrawing({ pose, mood, laptop }: LinkDrawingProps) {
   const left = useId();
   const right = useId();
   const overlap = useId();

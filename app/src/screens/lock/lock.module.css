@@ -68,27 +68,8 @@
   color: var(--text-secondary);
 }
 
-.shake {
-  animation: shake 360ms var(--motion-easing);
-}
-
 @keyframes fade-in {
   from {
     opacity: 0;
-  }
-}
-
-@keyframes shake {
-  20% {
-    transform: translateX(calc(var(--space-sm) * -1));
-  }
-  40% {
-    transform: translateX(calc(var(--space-sm) * 0.8));
-  }
-  60% {
-    transform: translateX(calc(var(--space-sm) * -0.6));
-  }
-  80% {
-    transform: translateX(calc(var(--space-sm) * 0.3));
   }
 }

@@ -2,7 +2,11 @@ import "goose-ds/styles.css";
 import "./styles/goose-theme.css";
 import "./styles/global.css";
 
-import { LOCKED_EVENT } from "./lib/sync/api.ts";
+import { LOCKED_EVENT, UNLINKED_EVENT } from "./lib/sync/api.ts";
+import { openLink, showLinkPages } from "./flows/link-flow.ts";
+import { takeLinkCode } from "./lib/lock/link-code.ts";
+import { linkStep, subscribeLink } from "./lib/lock/link-state.ts";
+import { mountLink } from "./screens/link/mount-link.tsx";
 import { mountLock } from "./screens/lock/mount-lock.tsx";
 import {
   expireSession,
@@ -24,6 +28,8 @@ if (location.pathname === "/share") {
   history.replaceState(null, "", "/");
 }
 
+const arrivedCode = takeLinkCode();
+
 const app = document.getElementById("app") as HTMLElement;
 let unmount: (() => void) | null = null;
 let mounting: Promise<void> | null = null;
@@ -40,7 +46,7 @@ function openApp() {
   if (unmount || mounting) return;
   mounting = import("./shell/app.tsx")
     .then(({ mountApp }) => {
-      if (isUnlocked() && !unmount) {
+      if (isUnlocked() && !linkStep() && !unmount) {
         unmount = mountApp(app);
         const notice = takeNotice();
         if (notice) toast(notice, 7000);
@@ -52,11 +58,13 @@ function openApp() {
 }
 
 function gate() {
-  return isUnlocked() ? openApp() : lockApp();
+  if (!isUnlocked()) return lockApp();
+  if (!linkStep()) openApp();
 }
 
 trackViewport();
 subscribeSession(gate);
+subscribeLink(gate);
 
 const ON_MAC = document.querySelector('meta[name="brain-local"]') !== null;
 
@@ -70,8 +78,11 @@ void (() => {
     });
   } else {
     watchSession();
-    mountLock();
     window.addEventListener(LOCKED_EVENT, expireSession);
+    window.addEventListener(UNLINKED_EVENT, showLinkPages);
+    void openLink(arrivedCode);
+    mountLink();
+    mountLock();
     gate();
   }
 })();
