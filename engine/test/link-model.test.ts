@@ -9,7 +9,7 @@ import { TEST_CONFIG } from "./fixture.ts";
 import { cut, fakeHelper, good, HOLD, REDIRECT, refused } from "./helper-fake.ts";
 import { helperConfig } from "../src/helper/config.ts";
 import { linkModel } from "../src/helper/link-model.ts";
-import { helperAnswering, REASONS } from "../src/helper/runner.ts";
+import { helperState, REASONS } from "../src/helper/runner.ts";
 import { issueAgentToken } from "../src/interface/server-agent.ts";
 import { LOCAL_COOKIE, localSecret } from "../src/interface/server-auth.ts";
 
@@ -101,7 +101,7 @@ for (const [name, reply, words] of BAD_CHECKS) {
     const limit = AbortSignal.timeout.bind(AbortSignal);
     t.mock.method(AbortSignal, "timeout", (ms: number) => limit(ms === 90_000 && reply === HOLD ? 30 : ms));
     const put = await putAgent(api, { kind: "local", url: helper.url, model: "new-model" });
-    assert.deepEqual([put.status, JSON.parse(put.text).error, envText(), helperAnswering()], [400, words, OLD_ENV, true]);
+    assert.deepEqual([put.status, JSON.parse(put.text).error, envText(), helperState()], [400, words, OLD_ENV, "on"]);
     assert.deepEqual([put.text.includes(OLD_TOKEN), helper.seen.map((s) => s.auth)], [false, [undefined]]);
   });
 }
@@ -111,7 +111,7 @@ test("a server that is not running gives 400 and changes nothing", async (t) => 
   helper.close();
   writeFileSync(ENV, OLD_ENV);
   const put = await putAgent(await apiFor(t), { kind: "local", url: helper.url, model: "new-model" });
-  assert.deepEqual([put.status, JSON.parse(put.text).reason, envText(), helperAnswering()], [400, "down", OLD_ENV, true]);
+  assert.deepEqual([put.status, JSON.parse(put.text).reason, envText(), helperState()], [400, "down", OLD_ENV, "on"]);
 });
 
 const HERE = "http://127.0.0.1:9";

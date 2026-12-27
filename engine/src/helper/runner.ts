@@ -1,3 +1,4 @@
+import type { HelperState } from "../../shared/groups/index.ts";
 import { AI_OFF, aiOn } from "../core/privacy.ts";
 import { type HelperConfig, helperConfig } from "./config.ts";
 import { fits, type Schema } from "./guard.ts";
@@ -48,12 +49,16 @@ const CHAT = "/v1/chat/completions";
 const WARM_MS = 90_000;
 const JOB_MS = 180_000;
 
-let answering = true;
+const FAILED_STATES = new Map<Reason, HelperState>([
+  ["down", "not answering"],
+  ["busy", "busy"],
+  ["slow", "busy"],
+]);
+
+let lastState: HelperState = "on";
 const noFormat = new Set<string>();
 
-export function helperAnswering(): boolean {
-  return answering;
-}
+export const helperState = (): HelperState => (helperConfig() ? lastState : "off");
 
 const SLOW_NAMES = new Set(["TimeoutError", "AbortError"]);
 const STATUS_REASONS = new Map<number, Reason>([
@@ -133,12 +138,11 @@ async function send(cfg: HelperConfig, a: Ask, ms: number): Promise<unknown> {
 async function sendToHelper(cfg: HelperConfig, a: Ask, ms: number): Promise<unknown> {
   try {
     const reply = await send(cfg, a, ms);
-    answering = true;
+    lastState = "on";
     return reply;
   } catch (e) {
-    const err = e as HelperError;
-    if (err.waits || err.reason === "slow") answering = false;
-    throw err;
+    lastState = FAILED_STATES.get((e as HelperError).reason) ?? lastState;
+    throw e;
   }
 }
 
@@ -195,5 +199,5 @@ const CHECK: Ask = { ...WARM, kind: "model_check", system: 'Answer with JSON onl
 
 export async function checkModel(cfg: HelperConfig): Promise<void> {
   if (!readReply(await send(cfg, CHECK, WARM_MS), CHECK.schema)) throw new HelperError("unreadable");
-  answering = true;
+  lastState = "on";
 }

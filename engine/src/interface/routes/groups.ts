@@ -2,14 +2,12 @@ import { helperConfig } from "../../helper/config.ts";
 import { isGroupJob, openGroups } from "../../helper/groups.ts";
 import { keepItems, type Moves } from "../../helper/keep.ts";
 import { queueAnswers, unqueuedAnswers } from "../../helper/queue.ts";
-import { helperAnswering } from "../../helper/runner.ts";
+import { helperState } from "../../helper/runner.ts";
 import { findJob, isClosed, undoneIds } from "../../helper/store.ts";
-import type { GroupsResponse, HelperState, Job, KeepResponse, QueueGroupsResponse } from "../api-types-jobs.ts";
+import type { GroupsResponse, Job, KeepResponse, QueueGroupsResponse } from "../api-types-jobs.ts";
 import { HttpError } from "../server-auth.ts";
 import { asUserError, type Ctx, safeNotePath, text, textList } from "../server-context.ts";
 import { type Fresh, newSubjects } from "./keep-new.ts";
-
-const helperState = (on: boolean): HelperState => (!on ? "off" : helperAnswering() ? "on" : "not answering");
 
 export function groupsRoute(c: Ctx): GroupsResponse {
   const on = !!helperConfig();
@@ -17,7 +15,7 @@ export function groupsRoute(c: Ctx): GroupsResponse {
   const note = c.url.searchParams.get("note");
   const groups = openGroups(c.root, on).filter((g) => (!kind || g.kind === kind) && (!note || g.source.note === note));
   const older = on ? unqueuedAnswers(c.root).length : 0;
-  return { helper: helperState(on), groups, ...(older > 0 && { older }) };
+  return { helper: helperState(), groups, ...(older > 0 && { older }) };
 }
 
 function readyGroup(c: Ctx): Job {
