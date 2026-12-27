@@ -28,6 +28,7 @@ import { voiceRoute, voiceStatusRoute } from "./voice.ts";
 import { checkUpdateRoute, startAppRoute, startUpdateRoute, updateRoute } from "./update.ts";
 import { readAudioRoute, saveAudioRoute } from "./journal-audio.ts";
 import { linkAgentRoute, modelsRoute } from "./models.ts";
+import { claudeFileRoute, linkedAgentRoute } from "./linked-agent.ts";
 import { restartRoute, storageRoute } from "./home-server.ts";
 import { getPrivacy, putPrivacy } from "./privacy.ts";
 export type Method = "GET" | "POST" | "PUT" | "DELETE";
@@ -147,6 +148,8 @@ export const ROUTES: Route[] = [
   r("POST", "/api/restart", "restart_server", "Answer, then stop the server. launchd starts it again. Owner only.", "", restartRoute, { owner: true, ...HIDDEN }),
   r("GET", "/api/models", "models", "The local models that run on the home server. Home server only.", "", modelsRoute, { local: true, ...HIDDEN }),
   r("PUT", "/api/agent", "link_agent", "Link a local model after a short test chat. Home server only.", "", linkAgentRoute, { local: true, raw: true, ...HIDDEN }),
+  r("GET", "/api/agent", "linked_agent", "Which agent is linked, whether there is an agent token, and the time of its last call.", "", linkedAgentRoute, HIDDEN),
+  r("GET", "/api/agent/claude-file", "claude_file", "The file that links Claude's desktop app. It holds no token. Home server only.", "", claudeFileRoute, { local: true, ...HIDDEN }),
   r("POST", "/api/helper/warm", "warm_helper", "Load the home helper's model. Owner only.", "", warmHelper, { owner: true }),
 ];
 
