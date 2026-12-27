@@ -2966,7 +2966,7 @@
       "decision": "GET /api/online and POST /api/online/sign-in return { step, parts: [{ id, state }], problem?, account?, brainUrl?, address? }. The state lives in <brain>/.config/online.json with no password or token. Both routes are for the home server only and are not tools",
       "why": "The pages of G1 need one state that survives a restart, and W11b and W11c add their steps to it",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["engine/src/online/run.ts", "engine/src/interface/api-types-online.ts"]
     },
     {
@@ -2988,7 +2988,7 @@
       "decision": "The linked agent lives in a new folder engine/src/agent/. <brain>/.config/agent.json holds { kind: claude | other }, and a set local model wins over it. GET /api/agent/claude-file answers JSON { name, type, file } with the file in base64",
       "why": "The engine sends only text, as /api/journal/audio does, and the helper lines already hold a local model",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["engine/src/agent/linked.ts", "engine/src/interface/routes/linked-agent.ts"]
     },
     {
