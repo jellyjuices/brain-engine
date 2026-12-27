@@ -87,7 +87,7 @@ All in `routes/table.ts`. Job routes are live calls through the Worker proxy, no
 
 | Route | Tool | MCP | What |
 | --- | --- | --- | --- |
-| `GET /api/jobs?note=` | `jobs` | yes | `helper` (`on`, `off`, `not answering`) and the jobs, newest first, without `items` or `goal_ideas`. A Claude chat reads it so it does not do an ask a job is doing |
+| `GET /api/jobs?note=` | `jobs` | yes | `helper` (`on`, `off`, `busy`, `not answering`) and the jobs, newest first, without `items` or `goal_ideas`. A Claude chat reads it so it does not do an ask a job is doing |
 | `POST /api/jobs` `{ kind, note }` | `start_job` | owner only | Start one job. 409 when the helper is off |
 | `POST /api/jobs/retry` `{ id }` | `retry_job` | owner only | A `failed` job goes back to `waiting` |
 | `POST /api/jobs/stop` `{ id }` | `stop_job` | owner only | Stops a `waiting` or `working` job. A working call is cut off and writes nothing |

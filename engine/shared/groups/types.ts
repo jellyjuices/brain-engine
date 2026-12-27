@@ -1,4 +1,4 @@
-export type HelperState = "on" | "off" | "not answering";
+export type HelperState = "on" | "off" | "busy" | "not answering";
 export type GroupItemKind = "todo" | "fact" | "note" | "question" | "goal_idea";
 export type GroupState = "waiting" | "working" | "ready" | "failed";
 

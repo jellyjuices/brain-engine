@@ -11,7 +11,7 @@ export interface AnswerState {
 }
 
 const MAX_LINES = 60;
-const HELPER_STATES: readonly string[] = ["on", "off", "not answering"];
+const HELPER_STATES: readonly string[] = ["on", "off", "busy", "not answering"];
 
 function isHelperState(value: unknown): value is HelperState {
   return typeof value === "string" && HELPER_STATES.includes(value);

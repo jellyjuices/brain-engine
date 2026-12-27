@@ -238,10 +238,13 @@ describe("tapping a row that could not be read", () => {
     ]);
   });
 
-  it("says the helper is not running when it is not answering", async () => {
+  it.each([
+    ["not running", "not answering", copy.found.notRunning],
+    ["busy", "busy", copy.found.busy],
+  ] as const)("says the helper is %s when its state is %s", async (_, helper, words) => {
     const user = userEvent.setup({ delay: null });
     const server = groupsServer({
-      helper: "not answering",
+      helper,
       groups: [splitGroup({ state: "failed", items: undefined })],
     });
     server.on("/api/jobs/retry", () => Response.json({ job: { id: SPLIT_ID, state: "waiting" } }));
@@ -250,9 +253,7 @@ describe("tapping a row that could not be read", () => {
     await user.click(await screen.findByRole("button", { name: new RegExp(copy.found.failed) }));
 
     await waitFor(() =>
-      expect(toastSnapshot().map((t) => [t.message, t.tone])).toEqual([
-        [copy.found.notRunning, "error"],
-      ]),
+      expect(toastSnapshot().map((t) => [t.message, t.tone])).toEqual([[words, "error"]]),
     );
   });
 });
