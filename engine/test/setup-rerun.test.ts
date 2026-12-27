@@ -85,7 +85,12 @@ test("a dry run writes no brain folder and no env", () => {
   const s = sandbox();
   const out = runSetup(s, "--dry-run");
   assert.match(out, /Dry run finished/);
-  assert.match(out, /would: ask for the optional keys/);
-  assert.match(out, /would: ask to turn on the calendar/);
+  assert.deepEqual(out.match(/(?<=would: ask )(about (the )?\w+|to turn on \w+ \w+|for .*)/g), [
+    "about the home",
+    "about voice",
+    "about the Hex",
+    "to turn on the calendar",
+    "for the optional keys",
+  ]);
   assert.deepEqual([existsSync(s.brain), existsSync(join(s.config, "env"))], [false, false]);
 });

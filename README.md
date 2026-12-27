@@ -9,12 +9,14 @@ The home server is the one always-on machine that holds your notes. Setup runs o
 ```
 git clone <your fork URL> ~/Git/brain-engine
 cd ~/Git/brain-engine
-ops/setup.sh
+ops/start.sh
 ```
 
-Setup asks where your notes live (the default is `~/brain`). To skip that question, run `ops/setup.sh --brain <folder>`. Run `brain doctor` to see each part of the setup as set, not set or broken, with the fix.
+`ops/start.sh` asks before it installs what is missing (Homebrew, Node and `cloudflared`). It then asks where your notes live (the default is `~/brain`), starts the server, keeps the home server awake and opens the app. A second run changes nothing that is there already. `ops/start.sh --dry-run` prints each step.
 
-Setup fills an empty folder from `starter/`, writes `~/.config/brain/env` (where Node, the engine and the brain are) and the brain's hidden `.config/` folder, puts `brain` on your PATH, makes the brain folder a git repo, and loads the background jobs. It then offers the optional parts below, one question each. Run `ops/setup.sh --help` for options. Run it again after you move the engine, so the jobs find the right paths. It never overwrites a file in your brain folder unless you pass `--force-agent-files` or `--update`.
+It runs `ops/setup.sh` for you. For the optional parts, run `ops/setup.sh` yourself. To skip the question about your notes, run `ops/setup.sh --brain <folder>`. Run `brain doctor` to see each part of the setup as set, not set or broken, with the fix.
+
+Setup fills an empty folder from `starter/`, writes `~/.config/brain/env` (where Node, the engine and the brain are) and the brain's hidden `.config/` folder, puts `brain` on your PATH, makes the brain folder a git repo, and loads the background jobs. When you run it yourself, it then offers the optional parts below, one question each. Run `ops/setup.sh --help` for options. Run it again after you move the engine, so the jobs find the right paths. It never overwrites a file in your brain folder unless you pass `--force-agent-files` or `--update`.
 
 ### Update
 
