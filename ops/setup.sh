@@ -15,7 +15,7 @@ Use: setup.sh [--update] [--helper] [--brain PATH] [--no-jobs] [--no-install] [-
   --force-agent-files   replace the agent files (AGENTS.md, .claude/) in the brain folder with the starter ones
   --start               what ops/start.sh runs: ask only for the notes folder, keep the home server awake, and
                         leave each job that already runs as it is
-  --dry-run            check and print, but change nothing outside this repo
+  --dry-run             check and print, but change nothing outside this repo
 
 Keys and settings go to the hidden .config/ folder in the brain. ~/.config/brain/env only says where
 Node, the engine and the brain are. When BRAIN_CONFIG is set, everything goes there.
