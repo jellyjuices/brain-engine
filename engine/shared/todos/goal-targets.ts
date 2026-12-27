@@ -23,12 +23,6 @@ export function targetsIn(body: string, path: string): GoalTarget[] {
 
 export const rowWords = (target: string, row: string) => `${target}: ${row}`;
 
-export function leadOf(targets: GoalTarget[]): string | undefined {
-  const target = targets.find((step) => !step.done);
-  const row = target?.rows.find((step) => !step.done);
-  return target && row ? rowWords(target.text, row.text) : target?.text;
-}
-
 function hitsOf(target: GoalTarget): GoalHistoryEntry[] {
   const own: GoalHistoryEntry[] = target.done ? [{ date: target.doneAt ?? "", text: target.text, kind: "target" }] : [];
   const ticked = target.rows.filter((row) => row.done);

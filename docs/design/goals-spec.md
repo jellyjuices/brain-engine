@@ -113,7 +113,7 @@ interface GoalTie {
 
 | Where                   | Fields                                                                                                                                                                                                                                                                      |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A goal in a list        | `state`, `back`, `stopped`, `backToday`, `when`, `next` (an open to-do with its `ref`, never a target), `lead` (the first open target or row in words, such as "Squat: 285 lb × 8"), `order`, `lastTick` (the date of the latest tick)                                      |
+| A goal in a list        | `state`, `back`, `stopped`, `backToday`, `when`, `next` (an open to-do with its `ref`, never a target), `description` (left out when the note has none), `order`, `lastTick` (the date of the latest tick)                                                                  |
 | One goal (`GoalView`)   | The same, plus `targets: GoalTarget[]`, `history: GoalHistoryEntry[]` and `ties: GoalTie[]`. `toward` stays the list of to-dos. A person in `people` has their words in `role`                                                                                              |
 | `GET /api/goals`        | `goals`: active goals in order. `stopped`: paused, done and archived goals, the last stopped first                                                                                                                                                                          |
 | `POST /api/targets`     | `{ path, text, rows: { text, was? }[], was? }`. No `was`: a new target. With `was`: the words it has now. `rows` holds the open rows in order. An open row left out is removed. Ticked rows always stay. `{ path, was, remove: true }` deletes the target with all its rows |
@@ -175,7 +175,7 @@ From the mock G1, which is built and removed. The words are in `app/src/content/
 | Goal ideas `Banner`         | no ideas            | "See" lists the ideas. "Make a goal" opens the add goal sheet with the words of the idea. A save hides the idea               |
 | `EmptyState`                | has active goals    | "No goals yet", "Tap Add goal to start one."                                                                                  |
 | "Next to-do for each goal"  | no goal has `next`  | To-do rows with the goal name and colours. First 4, then ghost button "Show 3 more" shows all                                 |
-| "Your goals" rows           | no active goals     | `AreaSwatch` (goal shape; `general` if no areas), title, `lead`. Right: "Back today" or the date. Tap opens the goal          |
+| "Your goals" rows           | no active goals     | `AreaSwatch` (goal shape; `general` if no areas), title, `description`. Right: "Back today" or the date. Tap opens the goal   |
 | "Reorder" by the title      | fewer than 2 active | Rows go in a `ReorderList` and do not open. Button reads "Done". Sends `POST /api/goal-order` `{ paths }`, toast "Goal moved" |
 | `ListRow` with archive icon | no stopped goals    | "Paused, done and archived", the count, chevron. Opens `/goals/stopped`                                                       |
 
