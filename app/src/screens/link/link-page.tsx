@@ -1,16 +1,16 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
-import type { PairingView } from "./use-pairing-flow.ts";
-import styles from "./pairing-page.module.css";
+import styles from "./link-page.module.css";
 
-export interface PairingPageProps {
-  view: PairingView;
+export interface LinkPageProps {
+  view: string;
   title: string;
+  sub?: string;
   onBack?: () => void;
   children: ReactNode;
 }
 
-export function PairingPage({ view, title, onBack, children }: PairingPageProps) {
+export function LinkPage({ view, title, sub, onBack, children }: LinkPageProps) {
   const page = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -21,7 +21,7 @@ export function PairingPage({ view, title, onBack, children }: PairingPageProps)
   return (
     <main ref={page} tabIndex={-1} className={styles.screen} aria-label={title}>
       <div className={styles.page}>
-        <PageHeader title={title} onBack={onBack} />
+        <PageHeader title={title} sub={sub} onBack={onBack} />
         {children}
       </div>
     </main>

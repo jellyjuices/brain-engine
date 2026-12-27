@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { asCode, WORKING_CODE } from "./pairing-data.ts";
-import { EXPIRED_CODE, type LINK_PROBLEMS, type LinkScene } from "./pairing-words.ts";
+import type { CodeProblem } from "@/flows/link-flow.ts";
+import { asCode, isFullCode } from "@/lib/lock/link-code.ts";
+import { EXPIRED_CODE, type LinkScene } from "./pairing-words.ts";
 
 const ANSWER_MS = 900;
 
-export type CodeProblem = keyof typeof LINK_PROBLEMS;
 export type CodeState = "typing" | "checking" | CodeProblem;
 
 export interface PairingCode {
@@ -55,7 +55,7 @@ export function usePairingCode(
   function type(typed: string) {
     if (isChecking) return;
     const next = asCode(typed);
-    if (next.length === WORKING_CODE.length) return send(next);
+    if (isFullCode(next)) return send(next);
     setCode(next);
     setState("typing");
   }

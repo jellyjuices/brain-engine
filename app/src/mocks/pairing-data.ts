@@ -17,17 +17,6 @@ export const CODE_SECONDS = 10 * 60;
 export const LAST_SECONDS = 60;
 export const WAITING_ADDS = 3;
 
-const GROUP = 4;
-const CODE_LENGTH = 8;
-
-export function asCode(typed: string): string {
-  const letters = typed
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, "")
-    .slice(0, CODE_LENGTH);
-  return letters.length > GROUP ? `${letters.slice(0, GROUP)} ${letters.slice(GROUP)}` : letters;
-}
-
 function timeLeft(seconds: number): string {
   if (seconds > LAST_SECONDS) return `New code in ${Math.ceil(seconds / 60)} minutes`;
   return `New code in ${seconds} ${seconds === 1 ? "second" : "seconds"}`;

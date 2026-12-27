@@ -1,12 +1,10 @@
 import type { CSSProperties, SyntheticEvent } from "react";
 import clsx from "clsx";
-import { WORKING_CODE } from "./pairing-data.ts";
-import { LINK_WORDS } from "./pairing-words.ts";
-import styles from "./pairing-code-field.module.css";
+import { copy } from "@/content/index.ts";
+import { CODE_LETTERS, isFullCode } from "@/lib/lock/link-code.ts";
+import styles from "./link-code-field.module.css";
 
-const LETTERS = 8;
-
-export interface PairingCodeFieldProps {
+export interface LinkCodeFieldProps {
   code: string;
   checking: boolean;
   describedBy: string;
@@ -16,12 +14,12 @@ export interface PairingCodeFieldProps {
 function holdCaret(event: SyntheticEvent<HTMLInputElement>) {
   const input = event.currentTarget;
   const end = input.value.length;
-  const start = end === WORKING_CODE.length ? 0 : end;
+  const start = isFullCode(input.value) ? 0 : end;
   if (input.selectionStart !== start || input.selectionEnd !== end)
     input.setSelectionRange(start, end);
 }
 
-export function PairingCodeField({ code, checking, describedBy, onType }: PairingCodeFieldProps) {
+export function LinkCodeField({ code, checking, describedBy, onType }: LinkCodeFieldProps) {
   const letters = code.replace(" ", "");
   return (
     <div className={clsx(styles.field, checking && styles.isChecking)}>
@@ -35,7 +33,7 @@ export function PairingCodeField({ code, checking, describedBy, onType }: Pairin
         spellCheck={false}
         enterKeyHint="done"
         autoFocus
-        aria-label={LINK_WORDS.codeLabel}
+        aria-label={copy.pairing.codeLabel}
         aria-describedby={describedBy}
         readOnly={checking}
         value={code}
@@ -43,7 +41,7 @@ export function PairingCodeField({ code, checking, describedBy, onType }: Pairin
         onSelect={holdCaret}
       />
       <div className={styles.letters} aria-hidden="true">
-        {Array.from({ length: LETTERS }, (_, i) => (
+        {Array.from({ length: CODE_LETTERS }, (_, i) => (
           <span
             key={i}
             style={{ "--order": i } as CSSProperties}

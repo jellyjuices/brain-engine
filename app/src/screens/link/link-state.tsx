@@ -1,17 +1,17 @@
 import clsx from "clsx";
 import { EmptyState, type EmptyStateProps } from "@/components/empty-state/empty-state.tsx";
 import { OfflineIllustration } from "@/components/illustration/offline-illustration.tsx";
-import { PairingDrawing, type PairingDrawingProps } from "./pairing-drawing.tsx";
-import styles from "./pairing-state.module.css";
+import { LinkDrawing, type LinkDrawingProps } from "./link-drawing.tsx";
+import styles from "./link-state.module.css";
 
-export interface PairingStateProps extends Pick<EmptyStateProps, "body" | "action"> {
-  drawing: PairingDrawingProps;
+export interface LinkStateProps extends Pick<EmptyStateProps, "body" | "action"> {
+  drawing: LinkDrawingProps;
   title: string;
   failed?: boolean;
   offline?: boolean;
 }
 
-export function PairingState({ drawing, failed, offline, ...words }: PairingStateProps) {
+export function LinkState({ drawing, failed, offline, ...words }: LinkStateProps) {
   return (
     <div className={clsx(failed && styles.failed)} aria-live="polite">
       <EmptyState
@@ -22,7 +22,7 @@ export function PairingState({ drawing, failed, offline, ...words }: PairingStat
             <OfflineIllustration />
           ) : (
             <div className={styles.drawing}>
-              <PairingDrawing {...drawing} />
+              <LinkDrawing {...drawing} />
             </div>
           )
         }

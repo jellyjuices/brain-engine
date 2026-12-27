@@ -1,18 +1,20 @@
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { copy } from "@/content/index.ts";
+import type { CodeProblem, LinkFailure } from "@/flows/link-flow.ts";
+import { LinkCodeStep } from "@/screens/link/link-code-step.tsx";
+import { LinkNameForm } from "@/screens/link/link-name-form.tsx";
+import { LinkPage } from "@/screens/link/link-page.tsx";
+import { LinkState, type LinkStateProps } from "@/screens/link/link-state.tsx";
 import type { NewDevice } from "./devices-data.ts";
-import { PairingCodeStep } from "./pairing-code-step.tsx";
 import { WORKING_CODE } from "./pairing-data.ts";
-import { PairingForm } from "./pairing-form.tsx";
 import { PairingOpened } from "./pairing-opened.tsx";
-import { PairingPage } from "./pairing-page.tsx";
 import { PairingScan } from "./pairing-scan.tsx";
-import { PairingState, type PairingStateProps } from "./pairing-state.tsx";
 import { PairingWays } from "./pairing-ways.tsx";
-import { LINK_PROBLEMS, LINK_WORDS, type LinkScene } from "./pairing-words.ts";
-import type { CodeProblem } from "./use-pairing-code.ts";
+import { LINK_WORDS, WRONG_PASSWORD, type LinkScene } from "./pairing-words.ts";
 import { usePairingFlow, type PairingFlowState, type PairingView } from "./use-pairing-flow.ts";
+
+const ANSWER_MS = 900;
 
 const TITLES: Partial<Record<PairingView, string>> = {
   scan: LINK_WORDS.scanTitle,
@@ -21,7 +23,12 @@ const TITLES: Partial<Record<PairingView, string>> = {
   done: LINK_WORDS.brain,
 };
 
-function stateOf(flow: PairingFlowState, deleted: boolean): PairingStateProps {
+function passwordAnswer(password: string): Promise<LinkFailure | null> {
+  const failure = password === WRONG_PASSWORD ? { message: copy.lock.wrong, wrong: true } : null;
+  return new Promise((resolve) => setTimeout(() => resolve(failure), ANSWER_MS));
+}
+
+function stateOf(flow: PairingFlowState, deleted: boolean): LinkStateProps {
   const { view, laptop, link, go, retry } = flow;
   switch (view) {
     case "checking":
@@ -30,14 +37,14 @@ function stateOf(flow: PairingFlowState, deleted: boolean): PairingStateProps {
       return {
         drawing: { pose: "joined", mood: "happy", laptop },
         title: LINK_WORDS.doneTitle(flow.name),
-        action: <Button onClick={() => go("open")}>{LINK_WORDS.open}</Button>,
+        action: <Button onClick={() => go("open")}>{LINK_WORDS.open(LINK_WORDS.brain)}</Button>,
       };
     case "error":
       return {
         drawing: { pose: "apart", mood: "sad", laptop },
         failed: true,
         offline: link.state === "offline",
-        ...LINK_PROBLEMS[link.state as CodeProblem],
+        ...LINK_WORDS.problems[link.state as CodeProblem],
         action: (
           <Button icon={ArrowClockwiseIcon} onClick={retry}>
             {copy.common.tryAgain}
@@ -75,10 +82,19 @@ export function PairingFlow({
     go("start");
   }
 
+  async function answer(typed: string, password: string) {
+    const failure = await passwordAnswer(password);
+    if (!failure) finish(typed);
+    return failure;
+  }
+
   function body() {
-    if (view === "code") return <PairingCodeStep link={link} />;
-    if (view === "name") return <PairingForm suggested={name} onLinked={finish} />;
-    if (view !== "scan") return <PairingState {...stateOf(flow, scene === "deleted")} />;
+    if (view === "code")
+      return (
+        <LinkCodeStep code={link.code} checking={link.state === "checking"} onType={link.type} />
+      );
+    if (view === "name") return <LinkNameForm suggested={name} onLink={answer} />;
+    if (view !== "scan") return <LinkState {...stateOf(flow, scene === "deleted")} />;
     return (
       <PairingScan
         allowed={hasCamera}
@@ -92,12 +108,12 @@ export function PairingFlow({
 
   if (view === "open") return <PairingOpened laptop={laptop} />;
   return (
-    <PairingPage
+    <LinkPage
       view={view}
       title={TITLES[view] ?? LINK_WORDS.link}
       onBack={hasBack ? goStart : undefined}
     >
       {body()}
-    </PairingPage>
+    </LinkPage>
   );
 }
