@@ -47,7 +47,10 @@ export function fakeUpdates(
       return answerOf(now);
     }
     sent.push({ path, ...(init.body ? { body: JSON.parse(String(init.body)) } : {}) });
-    return answerOf(posts[path] ?? { status: 404, error: "No route" });
+    const answer = posts[path] ?? { status: 404, error: "No route" };
+    if (path.startsWith("/api/update") && answer !== "away" && !isRefusal(answer))
+      now = answer as UpdateStatus;
+    return answerOf(answer);
   });
   return {
     sent,
