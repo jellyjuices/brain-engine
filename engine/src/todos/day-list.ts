@@ -45,6 +45,10 @@ export function ref(path: string, text: string): string {
   return `${path}${REF}${text}`;
 }
 
+export function rowRef(row: { kind?: string; path: string; text: string }): string {
+  return row.kind === "event" ? row.path : ref(row.path, row.text);
+}
+
 function eventByPath(root: string, path: string): Item | undefined {
   if (path.includes("..") || path.startsWith("/") || !existsSync(join(root, path))) return undefined;
   const note = readNote(root, path);

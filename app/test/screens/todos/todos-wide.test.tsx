@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { clearToasts } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
 import { todoHref } from "@/flows/todo-address.ts";
+import { longDate } from "@/lib/notes/model.ts";
 import { clearStore, getNote, putNotes } from "@/lib/storage/store.ts";
 import { closeSheets } from "../../close-sheets.ts";
 import { endScreenTest, note, NOW, unlockTestVault } from "../../helpers.ts";
@@ -102,6 +103,26 @@ describe("To-dos in two parts", () => {
     await pressBack();
     expect([location.pathname, location.search]).toEqual(["/todos", ""]);
     expect(await openPart(PLAN)).toBeVisible();
+  });
+
+  it("a pick of an event opens it beside the list, with its day and no Done", async () => {
+    const user = userEvent.setup({ delay: null });
+    const visit = "events/dentist-visit.md";
+    const meta = { type: "Event", date: NOW, status: "upcoming" };
+    await putNotes([
+      note(visit, "# Prep\n\nBring the sample card.\n", {
+        type: "Event",
+        title: "Dentist visit",
+        meta,
+      }),
+    ]);
+    openApp(TWO_PARTS);
+    await user.click(await row("Dentist visit"));
+    const part = within(await openPart("Dentist visit"));
+    expect(part.getByText("Bring the sample card.")).toBeVisible();
+    expect(part.getByText(longDate(NOW))).toBeVisible();
+    expect(part.queryByRole("button", { name: copy.common.done })).toBeNull();
+    expect([opened(), openRow()]).toEqual([visit, await row("Dentist visit")]);
   });
 
   it("Done on the open to-do opens the next row, and Undo does not take the focus", async () => {

@@ -1,12 +1,20 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { newNote } from "../src/capture/actions.ts";
 import { loadAll, readNote } from "../src/core/files.ts";
+import { dump, type Meta } from "../src/core/notes.ts";
 import { allLoops } from "../src/todos/todos.ts";
 import { areaBrief, check, todayReport } from "../src/reports/reports.ts";
+import { withApi } from "./api-helpers.ts";
 import { makeBrain as fixture } from "./fixture.ts";
+
+interface Golden {
+  now: string;
+  notes: { path: string; meta: Meta }[];
+  views: Record<string, string[][]>;
+}
 
 afterEach(() => delete process.env.BRAIN_TODAY);
 
@@ -46,6 +54,19 @@ test("today lists an upcoming event on its date, and drops it once done", () => 
   const events = [...r.overdue, ...r.dueSoon].filter((s) => s.type === "Event").map((s) => s.title);
   assert.deepEqual(events.filter((w) => w === "Old visit"), [], "a done event is not listed");
   assert.deepEqual([...r.overdue, ...r.dueSoon].filter((s) => s.title === "Ask about Old visit"), [], "an old today mark is not due");
+});
+
+test("the to-do views show an open event only on Today and only on its own day, in the shared cases", () => {
+  const golden = JSON.parse(readFileSync(new URL("../shared/todos/events.golden.json", import.meta.url), "utf8")) as Golden;
+  const root = fixture();
+  process.env.BRAIN_TODAY = golden.now;
+  mkdirSync(join(root, ".archive"), { recursive: true });
+  golden.notes.forEach((n) => writeFileSync(join(root, n.path), dump(n.meta, "# Notes")));
+  return withApi(async (a) => {
+    const rows = async (view: string) => (await a.call("GET", `/api/todos?view=${view}`)).data.items.map((i: Record<string, string>) => [i.kind, i.text, i.due, i.ref]);
+    const views = await Promise.all(Object.keys(golden.views).map(async (view) => [view, await rows(view)]));
+    assert.deepEqual(Object.fromEntries(views), golden.views);
+  }, {}, root);
 });
 
 test("loops inside an event count as open loops, with the event's area", () => {

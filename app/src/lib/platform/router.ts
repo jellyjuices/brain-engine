@@ -14,7 +14,6 @@ const SCREEN_NAMES = [
   "todos",
   "goals",
   "goal",
-  "today",
   "find",
   "add",
   "journal",

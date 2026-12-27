@@ -8,7 +8,7 @@ export type TodoView = (typeof TODO_VIEWS)[number];
 
 const SOON_DAYS = 14;
 
-type ViewTodo = Pick<TodoFields, "due" | "outcome"> & { goals?: string[] };
+type ViewTodo = Pick<TodoFields, "due" | "outcome"> & { kind?: string; goals?: string[] };
 
 const MATCH: Record<TodoView, (t: ViewTodo, now: string) => boolean> = {
   today: (t, now) => !!t.due && t.due <= now,
@@ -24,6 +24,7 @@ export function isTodoView(value: string): value is TodoView {
 }
 
 export function inTodoView(view: TodoView, todo: ViewTodo, now: string): boolean {
+  if (todo.kind === "event") return view === "today" && todo.due === now;
   return MATCH[view](todo, now);
 }
 

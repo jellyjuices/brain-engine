@@ -13,7 +13,6 @@ import { AddScreen } from "@/screens/add/add.tsx";
 import { JournalScreen } from "@/screens/journal/journal.tsx";
 import { NoteScreen } from "@/screens/note/note.tsx";
 import { SettingsScreen } from "@/screens/settings/settings.tsx";
-import { TodayScreen } from "@/screens/today/today.tsx";
 import { TodosScreen } from "@/screens/todos/todos.tsx";
 import { BuildScreen } from "@/screens/build/build.tsx";
 import { ResourceScreen } from "@/screens/resource/resource.tsx";
@@ -26,7 +25,6 @@ export const SCREENS: Record<ScreenName, { title: string; Component: ComponentTy
   todos: { title: copy.nav.todos, Component: TodosScreen },
   goals: { title: copy.nav.goals, Component: GoalsScreen },
   goal: { title: copy.goals.kicker, Component: GoalScreen },
-  today: { title: copy.nav.today, Component: TodayScreen },
   find: { title: copy.nav.search, Component: FindScreen },
   add: { title: copy.nav.add, Component: AddScreen },
   journal: { title: copy.nav.journal, Component: JournalScreen },

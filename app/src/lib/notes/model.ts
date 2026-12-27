@@ -1,4 +1,5 @@
 import { addDays, isoDay as isoDate } from "@shared/todos/dates.ts";
+import { eventDayOf } from "@shared/todos/event-day.ts";
 
 export { addDays };
 
@@ -52,9 +53,7 @@ export function toStored(raw: Record<string, unknown>): StoredNote {
 }
 
 export function eventDue(n: StoredNote): string | undefined {
-  if (n.type !== "Event" || ["done", "cancelled"].includes(String(n.meta.status))) return undefined;
-  const d = n.meta.date;
-  return typeof d === "string" && d ? d.slice(0, 10) : undefined;
+  return eventDayOf(n.type, n.meta);
 }
 
 export { extractLinks, resolveLink } from "@shared/links/index.ts";
