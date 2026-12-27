@@ -2946,6 +2946,87 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["docs/design/wide-screen-spec.md", "app/src/flows/todo-address.ts"]
+    },
+    {
+      "id": 253,
+      "date": "2026-12-27",
+      "by": "Claude Fable 5.2, project-cycle lead",
+      "area": "goals",
+      "decision": "The goals list answer gives each goal's description and no longer its lead (the next open target). leadOf is deleted",
+      "why": "The owner wants the description under a goal's name on the Goals page, and nothing else read the lead",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/reports/goals.ts", "engine/shared/todos/goals.ts"]
+    },
+    {
+      "id": 254,
+      "date": "2026-12-27",
+      "by": "Claude Fable 5.2, project-cycle lead",
+      "area": "no-domain",
+      "decision": "GET /api/online and POST /api/online/sign-in return { step, parts: [{ id, state }], problem?, account?, brainUrl?, address? }. The state lives in <brain>/.config/online.json with no password or token. Both routes are for the home server only and are not tools",
+      "why": "The pages of G1 need one state that survives a restart, and W11b and W11c add their steps to it",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["engine/src/online/run.ts", "engine/src/interface/api-types-online.ts"]
+    },
+    {
+      "id": 255,
+      "date": "2026-12-27",
+      "by": "Claude Fable 5.2, project-cycle lead",
+      "area": "no-domain",
+      "decision": "The sign-in starts wrangler login again, at most 3 times, to wait 5 minutes, and reads offline from one HEAD request to the Cloudflare dashboard",
+      "why": "wrangler login stops by itself after 2 minutes, and its error text does not say that the network is away",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/online/sign-in.ts"]
+    },
+    {
+      "id": 256,
+      "date": "2026-12-27",
+      "by": "Claude Fable 5.2, project-cycle lead",
+      "area": "no-domain",
+      "decision": "The linked agent lives in a new folder engine/src/agent/. <brain>/.config/agent.json holds { kind: claude | other }, and a set local model wins over it. GET /api/agent/claude-file answers JSON { name, type, file } with the file in base64",
+      "why": "The engine sends only text, as /api/journal/audio does, and the helper lines already hold a local model",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["engine/src/agent/linked.ts", "engine/src/interface/routes/linked-agent.ts"]
+    },
+    {
+      "id": 257,
+      "date": "2026-12-27",
+      "by": "Claude Fable 5.2, project-cycle lead",
+      "area": "no-domain",
+      "decision": "PUT /api/agent with claude or other drops BRAIN_HELPER_URL. The way back to a local model then needs its server token set again. last_call is set by each good call to /mcp, Hex too",
+      "why": "The spec says the helper goes off and the model name stays, and there is one agent token",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/helper/link-model.ts", "engine/src/interface/mcp/http.ts"]
+    },
+    {
+      "id": 258,
+      "date": "2026-12-27",
+      "by": "Claude Fable 5.2, project-cycle lead",
+      "area": "no-domain",
+      "decision": "The app knows an unlinked device by the Worker's 401 text 'Pair this device first', and asks GET /api/unlock before it sends a code. The id of a device with no name yet lives in the local storage key brain:unnamed-device",
+      "why": "The Worker sends no code for this 401, and a linked device must never use up a code",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/lib/sync/api.ts", "app/src/flows/link-flow.ts"]
+    },
+    {
+      "id": 259,
+      "date": "2026-12-27",
+      "by": "Claude Fable 5.2, project-cycle lead",
+      "area": "screens",
+      "decision": "After a restart the app asks GET /api/update, not GET /api/health. The router has backUp(parent) and each history entry keeps the page it came from. Settings is not rebuilt between its pages",
+      "why": "The Worker answers /api/health itself, back must go up one level from a shared address, and a running restart must stay on screen",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "docs/design/settings-spec.md",
+        "app/src/lib/platform/router.ts",
+        "app/src/shell/screen-host.tsx"
+      ]
     }
   ]
 }

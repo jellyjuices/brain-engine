@@ -41,7 +41,7 @@ The mocks S1, H1 and G1 are the spec for the look and the texts: "Approved/Onboa
 
 ### The pages (step W12c)
 
-- `intake-runner-*.tsx` becomes `app/src/screens/setup/agent/`. The page address is `/setup/agent`. Until U2e is built, a row "Linked agent" under Home server in the Settings of today opens it.
+- `intake-runner-*.tsx` becomes `app/src/screens/setup/agent/`. The page address is `/setup/agent`. A row "Linked agent" on the Home server page of Settings opens it. The file route answers JSON with the file in base64, so the page decodes it to save the file.
 - The search runs again each time the page opens. "Set up a local model" ends with the same search.
 - The Claude page has the row "File for Claude", which downloads `brain.mcpb`, above the two lines. It came into the mock after the owner's yes, because Claude's desktop app does not take a local address.
 - If there is an agent token already, the page cannot show it again. It shows "The token shows only when you make it." and "Make a new token", as the Settings mock C1 does.

@@ -53,7 +53,6 @@ A thing that needs the owner shows above the groups and opens its page. A page w
 
 This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
 
-- The groups, a row that says the home server is reachable (aim 1) and storage use (aim 3). Step U2e.
 - Privacy (aim 4). Steps U2h to U2n. Spec: [settings-spec.md](../design/settings-spec.md).
 - The Look part (aim 7). Step L9.
 - The plugin cards. Steps Y5b and Y5d.
