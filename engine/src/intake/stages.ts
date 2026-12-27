@@ -36,7 +36,7 @@ export const STAGES: Stage[] = [
 ];
 
 export const SELF_STAGES = STAGES.filter((s) => s.track !== "work");
-export const WORK_STAGES = STAGES.filter((s) => s.track === "work");
+const WORK_STAGES = STAGES.filter((s) => s.track === "work");
 
 export const stageLabel = (s: { n: number; key: string }) => (s.key.startsWith("work-") ? `W${s.n}` : String(s.n));
 
@@ -47,4 +47,10 @@ export function findStage(q: string): Stage | undefined {
   const byKey = STAGES.find((s) => s.key === needle);
   if (byKey) return byKey;
   return SELF_STAGES.find((s) => String(s.n) === needle || s.name.toLowerCase() === needle || s.lenses.includes(needle));
+}
+
+export function needStage(q: string): Stage {
+  const stage = findStage(q);
+  if (!stage) throw new Error(`unknown stage ${q}. Use a number 0 to ${SELF_STAGES.at(-1)?.n}, ${stageLabel(WORK_STAGES[0])} to ${stageLabel(WORK_STAGES[WORK_STAGES.length - 1])}, a stage name or a lens.`);
+  return stage;
 }

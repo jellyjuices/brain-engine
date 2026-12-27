@@ -9,10 +9,10 @@ import type { NotesSinceResponse } from "./api-types.ts";
 import { dayList, rowRef } from "../todos/day-list.ts";
 import { nextQuestions } from "../intake/intake-next.ts";
 import { intakeStatus } from "../intake/intake-status.ts";
-import { LENSES, lensPath, lensPrivacy } from "../intake/lenses.ts";
-import { changeFiles } from "../core/log.ts";
-import { saveLensAnswer } from "../intake/lens-answers.ts";
-import { updateThread } from "../intake/threads.ts";
+import { lensPath, lensPrivacy, setTrack, type Stage } from "../intake/lenses.ts";
+import { firstQuestionStage, saveDump, skipQuestion } from "../intake/first-question.ts";
+import { saveLensAnswer, type SaveOptions } from "../intake/lens-answers.ts";
+import { alreadyFiled, phoneMark } from "../capture/pull.ts";
 import { HttpError } from "./server-auth.ts";
 import { afterWrite, asUserError, type Ctx, existingNote, fullNoteJson, noteJson, readableNotePath, text } from "./server-context.ts";
 import { jobForAnswer } from "../helper/queue.ts";
@@ -90,29 +90,68 @@ export function intakeNext(c: Ctx) {
 }
 
 export function intakeSave(c: Ctx) {
-  const lens = text(c.body.lens, "lens")!.trim();
+  const stage = stageOf(c, text(c.body.lens, "lens", false)?.trim());
+  const answer = answerOf(c);
+  const clientId = text(c.body.client_id, "client_id", false);
+  const isRepeat = clientId !== undefined && alreadyFiled(c.root, clientId);
+  const saved = stage?.lenses.length === 0 ? saveToInbox(c, stage, answer, clientId, isRepeat) : saveToLens(c, stage, answer, clientId, isRepeat);
+  return { ...saved, ...(needsCare(answer.line, answer.raw) && { care: true }) };
+}
+
+interface IntakeAnswer {
+  question: string;
+  line: string;
+  by: string;
+  raw?: string;
+}
+
+function answerOf(c: Ctx): IntakeAnswer {
   const question = text(c.body.question, "question")!.trim();
   const line = text(c.body.line, "line")!.trim();
   if (!line) throw new HttpError(400, `Missing "line".`);
   const by = text(c.body.by, "by", false) ?? OWNER_BY;
   if (!intakeWriters().includes(by)) throw new HttpError(400, `"by" must be one of: ${intakeWriters().join(", ")}.`);
-  const raw = text(c.body.raw, "raw", false)?.trim();
-  const keepRaw = asUserError(() => lensPrivacy(c.root, lens) === "full");
-  const note = asUserError(() => afterWrite(c.root, () => saveLensAnswer(c.root, lens, line, { question, raw: keepRaw ? raw : undefined, by })));
-  const care = needsCare(line, raw);
-  const job = c.caller === "agent" ? undefined : jobForAnswer(c.root, lens, care);
-  return { path: note.path, ...(job && { job }), ...(care && { care: true }) };
+  return { question, line, by, raw: text(c.body.raw, "raw", false)?.trim() };
+}
+
+function stageOf(c: Ctx, lens?: string): Stage | undefined {
+  const stage = text(c.body.stage, "stage", false);
+  return stage === undefined ? undefined : asUserError(() => firstQuestionStage(stage, lens));
+}
+
+function saveToInbox(c: Ctx, stage: Stage, { line, raw }: IntakeAnswer, clientId: string | undefined, isRepeat: boolean) {
+  if (isRepeat) return { paths: [], created: false };
+  const paths = asUserError(() => afterWrite(c.root, () => saveDump(c.root, stage, raw || line, clientId && phoneMark(clientId))));
+  return { paths };
+}
+
+function saveToLens(c: Ctx, stage: Stage | undefined, { question, line, by, raw }: IntakeAnswer, clientId: string | undefined, isRepeat: boolean) {
+  const lens = text(c.body.lens, "lens")!.trim();
+  const privacy = asUserError(() => lensPrivacy(c.root, lens));
+  if (isRepeat) return { path: lensPath(lens), created: false };
+  const options: SaveOptions = {
+    question,
+    raw: privacy === "full" ? raw : undefined,
+    by,
+    keepQuestion: stage !== undefined,
+    frame: stage?.track === "work" ? "work" : undefined,
+    logMark: clientId && phoneMark(clientId),
+  };
+  const note = asUserError(() => afterWrite(c.root, () => saveLensAnswer(c.root, lens, line, options)));
+  const job = c.caller === "agent" ? undefined : jobForAnswer(c.root, lens, needsCare(line, raw));
+  return { path: note.path, ...(job && { job }) };
 }
 
 export function intakeSkip(c: Ctx) {
   const question = text(c.body.question, "question")!.trim();
-  try {
-    const lenses = LENSES.map((l) => lensPath(l.slug));
-    afterWrite(c.root, () => changeFiles(c.root, lenses, `intake: later: ${question}`, () => updateThread(c.root, question, { status: "parked" })));
-    return { ok: true };
-  } catch (e) {
-    throw new HttpError(400, (e as Error).message);
-  }
+  const stage = stageOf(c);
+  asUserError(() => afterWrite(c.root, () => skipQuestion(c.root, question, stage)));
+  return { ok: true };
+}
+
+export function intakeTrack(c: Ctx) {
+  const track = text(c.body.track, "track")!.trim();
+  return { track: asUserError(() => setTrack(c.root, track)) };
 }
 
 export function todayRoute(c: Ctx) {

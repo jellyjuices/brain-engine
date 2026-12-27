@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { type Meta, type Note, nowStamp, str, today } from "../core/notes.ts";
 import { readNote, writeNote } from "../core/files.ts";
 import { log } from "../core/log.ts";
-import { findStage, SELF_STAGES, type Stage, stageLabel, WORK_STAGES } from "./stages.ts";
+import { needStage, SELF_STAGES, type Stage } from "./stages.ts";
 import { readSettings, writeSettings } from "./settings.ts";
 export { STAGES, findStage, type Stage } from "./stages.ts";
 export { readSettings } from "./settings.ts";
@@ -115,8 +115,7 @@ export function stagesDone(meta: Meta): Record<string, string> {
 }
 
 export function markStageDone(root: string, q: string, _by = "claude"): Stage {
-  const stage = findStage(q);
-  if (!stage) throw new Error(`unknown stage ${q}. Use a number 0 to ${SELF_STAGES.at(-1)?.n}, ${stageLabel(WORK_STAGES[0])} to ${stageLabel(WORK_STAGES[WORK_STAGES.length - 1])}, a stage name or a lens.`);
+  const stage = needStage(q);
   const meta = readSettings(root);
   writeSettings(root, { ...meta, stages_done: { ...stagesDone(meta), [stage.key]: today() } });
   log(root, `intake stage ${stage.n} (${stage.name}) done`);
