@@ -17,7 +17,7 @@ The mock C1 is the spec for the look and the texts: "Approved/Settings" in Story
 
 - No route gives either one today. Both are for the owner only (`mcp: false`).
 - `GET /api/storage` gives `{ recordings, files, notes }` in bytes. It counts the notes folder without `.git` and `.config`. Keep the answer for one minute, so the page does not read the disk each time.
-- `POST /api/restart` answers first, then stops `brain serve`. launchd starts it again, because `com.brain.serve.plist` has `KeepAlive`. If launchd does not run the server, the route answers 409 and stops nothing. If an update runs, it also answers 409.
+- `POST /api/restart` answers first, then stops `brain serve`. launchd starts it again, because `com.brain.serve.plist` has `KeepAlive`. If launchd does not run the server, the route answers 409 and stops nothing. If the owner's own script runs the server (`BRAIN_JOB_CONTROL`), the 409 says to restart Brain with that script. If an update runs, it also answers 409.
 - The app then asks `GET /api/health` until it answers. After 60 seconds it shows the error.
 - Done when: engine tests cover the three sizes, an empty brain, the answer before the stop, both 409 cases, and 403 for the agent token on both routes.
 

@@ -13,6 +13,7 @@ import { issueAgentToken } from "../src/interface/server-agent.ts";
 import { createServer } from "../src/interface/server.ts";
 import { saveRun } from "../src/update/run-state.ts";
 import { apiBrain, apiFor, TOKEN } from "./api-helpers.ts";
+import { TEST_CONFIG } from "./fixture.ts";
 
 const emptyFolder = () => mkdtempSync(join(tmpdir(), "brain-storage-"));
 
@@ -112,6 +113,27 @@ test("a restart is 409 and stops nothing when launchd does not run the server, o
   ]);
   const health = await Promise.all([child, updating].map((api) => api.call("GET", "/api/health")));
   assert.deepEqual(health.map((r) => r.status), [200, 200]);
+});
+
+test("a restart is 409 and stops nothing when the owner's own script runs the server", async (t) => {
+  const script = join(emptyFolder(), "jobs.sh");
+  writeFileSync(script, "#!/bin/sh\necho serve tunnel\n", { mode: 0o755 });
+  const env = join(TEST_CONFIG, "env");
+  t.after(() => rmSync(env, { force: true }));
+  writeFileSync(env, `BRAIN_JOB_CONTROL=${script}\n`);
+  const api = await apiFor(t, apiBrain(), { startsAgain: () => true });
+  const { status, data } = await api.call("POST", "/api/restart", {});
+  assert.deepEqual([status, data.error], [409, "Your own service script runs Brain, so it cannot restart from here. Restart Brain with that script on your home server."]);
+  assert.equal((await api.call("GET", "/api/health")).status, 200);
+});
+
+test("a restart works as before when BRAIN_JOB_CONTROL is empty", async (t) => {
+  const env = join(TEST_CONFIG, "env");
+  t.after(() => rmSync(env, { force: true }));
+  writeFileSync(env, "BRAIN_JOB_CONTROL=\n");
+  const api = await apiFor(t, apiBrain(), { startsAgain: () => true });
+  const { status, data } = await api.call("POST", "/api/restart", {});
+  assert.deepEqual([status, data], [200, { restarting: true }]);
 });
 
 test("the agent token gets 403 on storage and restart", async (t) => {
