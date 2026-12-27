@@ -1,11 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { type AppKind, saveApp } from "../agent/linked.ts";
 import { configDir, oldConfigDir } from "../core/home.ts";
 import { aiOn } from "../core/privacy.ts";
 import { writePrivate } from "../core/private-file.ts";
 import { savedHelperConfig } from "./config.ts";
 import { checkModel, HelperError } from "./runner.ts";
 
+const ADDRESS_LINE = /^BRAIN_HELPER_URL=/;
 const MODEL_LINES = /^BRAIN_HELPER_(URL|MODEL)=/;
 const SERVER_LINES = /^BRAIN_HELPER_(URL|MODEL|TOKEN|MODEL_[A-Z_]+)=/;
 
@@ -31,6 +33,14 @@ function saveModel(url: string, model: string): void {
   writePrivate(file, `${kept}${lineEnd}BRAIN_HELPER_URL=${shellQuoted(url)}\nBRAIN_HELPER_MODEL=${shellQuoted(model)}\n`);
 }
 
+function turnHelperOff(): void {
+  const file = join(configDir(), "env");
+  const text = textOf(file);
+  const kept = without(text, ADDRESS_LINE);
+  dropFromOldFile(ADDRESS_LINE);
+  if (kept !== text) writePrivate(file, kept);
+}
+
 async function checkAndSave(url: string, model: string): Promise<void> {
   if (!aiOn()) throw new HelperError("aiOff");
   const set = savedHelperConfig();
@@ -40,8 +50,16 @@ async function checkAndSave(url: string, model: string): Promise<void> {
 
 let lastLink: Promise<void> = Promise.resolve();
 
-export function linkModel(url: string, model: string): Promise<void> {
-  const link = lastLink.then(() => checkAndSave(url, model));
+function afterLastLink(change: () => void | Promise<void>): Promise<void> {
+  const link = lastLink.then(change);
   lastLink = link.catch(() => undefined);
   return link;
 }
+
+export const linkModel = (url: string, model: string) => afterLastLink(() => checkAndSave(url, model));
+
+export const linkApp = (kind: AppKind) =>
+  afterLastLink(() => {
+    saveApp(kind);
+    turnHelperOff();
+  });

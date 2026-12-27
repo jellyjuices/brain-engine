@@ -13,7 +13,7 @@ export interface LinkedAgent {
   name: string | null;
 }
 
-const isAppKind = (value: unknown): value is AppKind => typeof value === "string" && Object.hasOwn(APP_NAMES, value);
+export const isAppKind = (value: unknown): value is AppKind => typeof value === "string" && Object.hasOwn(APP_NAMES, value);
 
 const agentPath = () => join(configDir(), "agent.json");
 

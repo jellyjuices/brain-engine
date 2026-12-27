@@ -1,6 +1,7 @@
+import { isAppKind, type LinkedAgent, linkedAgent } from "../../agent/linked.ts";
 import { isModelName, pickedUrl } from "../../helper/config.ts";
 import { findModels, type FoundModel } from "../../helper/find-models.ts";
-import { linkModel } from "../../helper/link-model.ts";
+import { linkApp, linkModel } from "../../helper/link-model.ts";
 import { HelperError } from "../../helper/runner.ts";
 import { HttpError } from "../server-auth.ts";
 import { type Ctx, readBody, text } from "../server-context.ts";
@@ -13,9 +14,14 @@ function failedCheck(err: unknown): unknown {
   return err instanceof HelperError ? new HttpError(err.reason === "aiOff" ? 409 : 400, err.message, { reason: err.reason }) : err;
 }
 
-export async function linkAgentRoute(c: Ctx): Promise<{ kind: "local"; name: string }> {
+export async function linkAgentRoute(c: Ctx): Promise<LinkedAgent> {
   const body = await readBody(c.req!);
-  if (text(body.kind, "kind") !== "local") throw new HttpError(400, `"kind" must be local.`);
+  const kind = text(body.kind, "kind");
+  if (isAppKind(kind)) {
+    await linkApp(kind);
+    return linkedAgent();
+  }
+  if (kind !== "local") throw new HttpError(400, `"kind" must be local, claude or other.`);
   const url = pickedUrl(text(body.url, "url")!);
   if (!url) throw new HttpError(400, "The address must be on your home server, like http://127.0.0.1:8080.");
   const model = text(body.model, "model")!;
