@@ -1,5 +1,8 @@
+import styles from "./brain.module.css";
 import { PlusIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
+import { TimelineIllustration } from "@/components/illustration/timeline-illustration.tsx";
+import { TimelineLink } from "@/components/timeline-link/timeline-link.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
@@ -17,6 +20,7 @@ import { OpenCountChip } from "./open-count-chip.tsx";
 export function FolderView({ folder }: { folder: Folder }) {
   const { notes, state, retry } = useNotesState();
   const rows = notes ? folderRows(notes, folder) : [];
+  const isMe = folder === "me";
   const add = ADD_IN[folder];
   const addLabel = copy.notes.addIn[folder as keyof typeof copy.notes.addIn];
   function holdOf(path: string) {
@@ -39,22 +43,32 @@ export function FolderView({ folder }: { folder: Folder }) {
       {state !== "ready" ? (
         <NotesEmptyState state={state} onRetry={retry} />
       ) : !rows.length ? (
-        <EmptyState title={copy.notes.emptyFolder} />
+        <EmptyState
+          title={copy.notes.emptyFolder}
+          illustration={isMe ? <TimelineIllustration /> : undefined}
+        />
       ) : (
-        <List>
-          {rows.map((n) => (
-            <ListRow
-              key={n.path}
-              {...folderLook(folder)}
-              href={noteHref(n.path)}
-              title={n.title}
-              sub={n.description}
-              end={<OpenCountChip open={n.open} />}
-              onLongPress={holdOf(n.path)}
-              chevron
-            />
-          ))}
-        </List>
+        <>
+          {isMe && (
+            <div className={styles.timeline}>
+              <TimelineLink path={folder} sub={copy.ask.answersAbout} />
+            </div>
+          )}
+          <List>
+            {rows.map((n) => (
+              <ListRow
+                key={n.path}
+                {...folderLook(folder)}
+                href={noteHref(n.path)}
+                title={n.title}
+                sub={n.description}
+                end={<OpenCountChip open={n.open} />}
+                onLongPress={holdOf(n.path)}
+                chevron
+              />
+            ))}
+          </List>
+        </>
       )}
     </>
   );

@@ -5,7 +5,7 @@ import { ListRow } from "@/components/list/list-row.tsx";
 import { noteHref, todayIso, type StoredNote } from "@/lib/notes/model.ts";
 import { rememberSearch } from "@/lib/notes/recent-searches.ts";
 import type { RemoteSearch } from "@/lib/notes/server-search.ts";
-import { buildCard, cardHasContent, matchSubject } from "@/lib/notes/subject-card.ts";
+import { buildCard, cardHasContent, hasTimeline, matchSubject } from "@/lib/notes/subject-card.ts";
 import { typeLook, typeWord } from "@/lib/notes/kinds.ts";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { AnswerRow } from "./answer-row.tsx";
@@ -46,7 +46,9 @@ export function FindResults({ q, notes, remote, generated }: FindResultsProps) {
     return generatedPart ?? <EmptyState size="sm" title={copy.common.nothingFound} />;
   return (
     <>
-      {card && <TimelineLink path={card.subject.path} sub={card.subject.title} />}
+      {card && hasTimeline(card.subject) && (
+        <TimelineLink path={card.subject.path} sub={card.subject.title} />
+      )}
       {generatedPart}
       {card && <SubjectCard card={card} heading bare={!cardHasContent(card) && !others.length} />}
       {!isQuestion && answer && answerNote && (

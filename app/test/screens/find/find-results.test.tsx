@@ -68,6 +68,17 @@ describe("find results for a plain search", () => {
     ]);
   });
 
+  it("a note in Me has no way to a timeline of its own", async () => {
+    const mine = [
+      note("me/values.md", "# Intake log\n\n- Slow work", { title: "Values", type: "Lens" }),
+    ];
+    render(<FindResults q="values" notes={mine} remote={null} />);
+    expect(await screen.findByRole("link", { name: /Values/ })).toHaveAttribute(
+      "href",
+      "/note/me/values.md",
+    );
+  });
+
   it("names an item that waits in Inbox as Inbox, not by its code type", async () => {
     const waiting = [
       note("inbox/2026-11-05-1200-call.md", "Call about the cedar fence", {

@@ -42,6 +42,7 @@ const PAGES = [
   ["a goal", () => at("/goal/goals/sample-goal.md"), "/api/goals/"],
   ["a report", () => at("/report/today"), "/api/reports/today"],
   ["intake", () => at("/intake"), "/api/intake/next"],
+  ["the timeline in Me", () => at("/timeline/me"), "/api/intake/answers"],
   ["a missing note", () => <NoteMissing path="people/alex.md" />, "/api/note"],
   ["the pairing code", () => <PairCode />, "/api/"],
 ] as const;
