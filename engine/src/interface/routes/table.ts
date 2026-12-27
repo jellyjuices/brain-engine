@@ -30,6 +30,7 @@ import { readAudioRoute, saveAudioRoute } from "./journal-audio.ts";
 import { linkAgentRoute, modelsRoute } from "./models.ts";
 import { restartRoute, storageRoute } from "./home-server.ts";
 import { getPrivacy, putPrivacy } from "./privacy.ts";
+import { onlineRoute, signInRoute } from "./online.ts";
 export type Method = "GET" | "POST" | "PUT" | "DELETE";
 export type Handler = (c: Ctx, rest: string) => unknown;
 
@@ -147,6 +148,8 @@ export const ROUTES: Route[] = [
   r("POST", "/api/restart", "restart_server", "Answer, then stop the server. launchd starts it again. Owner only.", "", restartRoute, { owner: true, ...HIDDEN }),
   r("GET", "/api/models", "models", "The local models that run on the home server. Home server only.", "", modelsRoute, { local: true, ...HIDDEN }),
   r("PUT", "/api/agent", "link_agent", "Link a local model after a short test chat. Home server only.", "", linkAgentRoute, { local: true, raw: true, ...HIDDEN }),
+  r("GET", "/api/online", "online", "How far the setup that puts the brain online is. Home server only.", "", onlineRoute, { local: true, ...HIDDEN }),
+  r("POST", "/api/online/sign-in", "online_sign_in", "Start the Cloudflare sign-in in the browser of the home server. Home server only.", "", signInRoute, { local: true, raw: true, ...HIDDEN }),
   r("POST", "/api/helper/warm", "warm_helper", "Load the home helper's model. Owner only.", "", warmHelper, { owner: true }),
 ];
 
