@@ -12,7 +12,9 @@ const RELEASE_NOTES = `- Goals show each target with a box to tick.
 - Find opens faster when you have many notes.
 - A to-do you move keeps its date.`;
 
-interface StoryStart {
+const STORAGE = { recordings: 640_000_000, files: 210_000_000, notes: 38_000_000 };
+
+export interface StoryStart {
   status?: Partial<UpdateStatus>;
   answer?: "ready" | "never" | "offline" | "error";
   check?: "works" | "noAddress" | "fails";
@@ -77,7 +79,7 @@ function storyFetch(start: StoryStart, real: typeof fetch): typeof fetch {
   }
 
   function failOnce(): Response {
-    answer = "ready";
+    window.setTimeout(() => (answer = "ready"), ANSWER_MS);
     return reply(500, { error: "Something went wrong" });
   }
 
@@ -87,8 +89,15 @@ function storyFetch(start: StoryStart, real: typeof fetch): typeof fetch {
     never: () => new Promise(() => undefined),
     offline: () => Promise.reject(new TypeError("offline")),
   };
+  function readOr(body: unknown) {
+    return answer === "ready" ? reply(200, body) : reads[answer]();
+  }
+
   const routes: Record<string, () => Response | Promise<Response>> = {
     "GET /api/update": () => reads[answer](),
+    "GET /api/storage": () => readOr(STORAGE),
+    "GET /api/plugins": () => readOr({ plugins: [] }),
+    "POST /api/restart": () => afterWait(() => reply(200, { restarting: true })),
     "POST /api/update/check": () => afterWait(check),
     "POST /api/update": () => afterWait(() => run(0)),
     "POST /api/update/app": () => afterWait(() => run(UPDATE_STEPS.indexOf("app"))),

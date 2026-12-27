@@ -10,7 +10,10 @@ import { copy } from "@/content/index.ts";
 const PADDED = new Set(["find"]);
 const FLUSH = new Set(["journal", "build", "check", "resource", "ask", "intake"]);
 
+const KEEPS_STATE = new Set(["settings"]);
+
 function screenKey(route: Route): string {
+  if (KEEPS_STATE.has(route.name)) return route.name;
   const params = new URLSearchParams(route.params);
   params.delete("open");
   return `${route.name}/${route.rest}?${params}`;

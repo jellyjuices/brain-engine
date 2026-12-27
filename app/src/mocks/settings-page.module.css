@@ -1,46 +1,17 @@
 .identity {
-  display: flex;
-  align-items: center;
-  gap: var(--space-lg);
-  padding-block: var(--space-xs) var(--space-sm);
+  composes: identity from "../screens/settings/settings.module.css";
 }
 
 .identityText {
-  display: grid;
-  gap: var(--space-2xs);
-  min-width: 0;
+  composes: identityText from "../screens/settings/settings.module.css";
 }
 
 .name {
-  font-family: var(--font-display);
-  font-size: var(--font-size-display-lg);
-  line-height: var(--font-leading-tight);
-  overflow-wrap: anywhere;
+  composes: name from "../screens/settings/settings.module.css";
 }
 
 .line {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  color: var(--text-secondary);
-  font-size: var(--font-size-body-md);
-}
-
-.line[data-off]::before {
-  content: "";
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--status-done);
-}
-
-.line[data-off="true"] {
-  color: var(--text-danger);
-}
-
-.line[data-off="true"]::before {
-  background: currentcolor;
+  composes: status from "../screens/settings/settings.module.css";
 }
 
 .mark {
@@ -62,40 +33,27 @@
 }
 
 .stack {
-  display: grid;
-  gap: var(--space-md);
+  composes: stack from "../screens/settings/settings.module.css";
 }
 
 .total {
-  font-family: var(--font-display);
-  font-size: var(--font-size-display-3xl);
-  line-height: var(--font-leading-tight);
+  composes: total from "../screens/settings/settings.module.css";
 }
 
 .storage {
-  display: flex;
-  gap: var(--space-2xs);
-  height: var(--space-md);
+  composes: storage from "../screens/settings/settings.module.css";
 }
 
 .part {
-  min-width: var(--space-sm);
-  border-radius: var(--radius-sm);
-  background: var(--part-colour);
+  composes: part from "../screens/settings/settings.module.css";
 }
 
 .keyed {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
+  composes: keyed from "../screens/settings/settings.module.css";
 }
 
 .key {
-  flex: none;
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: var(--radius-full);
-  background: var(--part-colour);
+  composes: key from "../screens/settings/settings.module.css";
 }
 
 .swatch {
