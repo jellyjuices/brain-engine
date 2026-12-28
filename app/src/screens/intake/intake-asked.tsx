@@ -24,6 +24,7 @@ function withLinks(text: string, path: string, notes: StoredNote[]) {
 export function IntakeAsked({ path, line }: { path: string; line: string }) {
   const notes = useNotes();
   const [place, setPlace] = useState<"asking" | "closing" | "saved">("asking");
+  const [ending, setEnding] = useState(false);
   const draft = useAnswerDraft(`intake:${path}\n${line}`);
   const { doing, run } = useGuarded<"next">();
   const { answer } = draft;
@@ -93,13 +94,18 @@ export function IntakeAsked({ path, line }: { path: string; line: string }) {
     <IntakeRoom
       light={ASKED_LIGHT}
       top={<p className={styles.top}>{copy.line.openFrom(note.title)}</p>}
-      onDone={() => setPlace("closing")}
+      onDone={() => setEnding(true)}
     >
       <IntakeQuestion
         question={question.text}
         from={path}
         typed={answer}
         doing={doing}
+        ending={ending}
+        onEnded={() => {
+          setEnding(false);
+          setPlace("closing");
+        }}
         onType={draft.type}
         onSkip={leave}
         onNext={() => void run(() => save(answer, notes), { key: "next" })}
