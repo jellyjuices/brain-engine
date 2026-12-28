@@ -3,6 +3,7 @@ import { ListRow } from "@/components/list/list-row.tsx";
 import { copy } from "@/content/index.ts";
 import { goalDay, stopWords } from "@/lib/notes/goal-page.ts";
 import { noteHref } from "@/lib/notes/model.ts";
+import { goalsHref } from "./use-open-goal.ts";
 
 function dateWords(goal: GoalSummary): string | undefined {
   if (goal.state !== "active") return undefined;
@@ -14,9 +15,11 @@ export interface GoalListRowProps {
   goal: GoalSummary;
   ordering?: boolean;
   current?: boolean;
+  linked?: boolean;
 }
 
-export function GoalListRow({ goal, ordering = false, current }: GoalListRowProps) {
+export function GoalListRow({ goal, ordering = false, current, linked }: GoalListRowProps) {
+  const href = linked ? goalsHref(goal.path) : noteHref(goal.path);
   return (
     <ListRow
       size="lg"
@@ -26,7 +29,7 @@ export function GoalListRow({ goal, ordering = false, current }: GoalListRowProp
       title={goal.title}
       sub={stopWords(goal) ?? goal.description}
       end={ordering ? undefined : dateWords(goal)}
-      href={ordering ? undefined : noteHref(goal.path)}
+      href={ordering ? undefined : href}
     />
   );
 }

@@ -8,15 +8,24 @@ import { ActiveGoals } from "./active-goals.tsx";
 import { NextTodos } from "./next-todos.tsx";
 import { useGoalOrder } from "./use-goal-order.ts";
 
-export function GoalsBody({ lists }: { lists: GoalLists }) {
+export interface GoalsBodyProps {
+  lists: GoalLists;
+  open: string;
+  linked: boolean;
+  showsNext: boolean;
+}
+
+export function GoalsBody({ lists, open, linked, showsNext }: GoalsBodyProps) {
   const { goals, order } = useGoalOrder(lists.goals);
   return (
     <>
       {goals.length === 0 && (
         <EmptyState title={copy.goals.noGoalsTitle} body={copy.goals.noGoalsBody} />
       )}
-      <NextTodos goals={goals} />
-      {goals.length > 0 && <ActiveGoals goals={goals} onReorder={order} />}
+      {showsNext && <NextTodos goals={goals} />}
+      {goals.length > 0 && (
+        <ActiveGoals goals={goals} openPath={open} linked={linked} onReorder={order} />
+      )}
       {lists.stopped.length > 0 && (
         <List>
           <ListRow
@@ -24,6 +33,7 @@ export function GoalsBody({ lists }: { lists: GoalLists }) {
             title={copy.goals.stopped}
             end={lists.stopped.length}
             chevron
+            current={open === "stopped"}
             href="/goals/stopped"
           />
         </List>
