@@ -20,6 +20,8 @@ const NO_AGENT: AgentRead = {
   last_call: null,
 };
 
+const CLAUDE_FILE = { name: "brain.mcpb", type: "application/zip", file: btoa("PK file") };
+
 const APP_NAMES: Record<string, string> = { claude: "Claude", other: "Your AI app" };
 
 export function fakeAgentServer(first: Partial<AgentRead> = {}, found: FoundModel[] = []) {
@@ -46,22 +48,18 @@ export function fakeAgentServer(first: Partial<AgentRead> = {}, found: FoundMode
     return reply(200, { token: `sample-token-${server.tokens}` });
   }
 
+  const routes: Record<string, (init?: RequestInit) => Response> = {
+    "GET /api/agent": () => reply(200, server.agent),
+    "GET /api/models": () => reply(200, { models: server.models }),
+    "PUT /api/agent": (init) => link(JSON.parse(String(init?.body))),
+    "POST /api/agent-token": makeToken,
+    "GET /api/agent/claude-file": () => reply(200, CLAUDE_FILE),
+  };
+
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
     if (server.away) throw new TypeError("offline");
-    switch (`${init?.method ?? "GET"} ${path}`) {
-      case "GET /api/agent":
-        return reply(200, server.agent);
-      case "GET /api/models":
-        return reply(200, { models: server.models });
-      case "PUT /api/agent":
-        return link(JSON.parse(String(init?.body)));
-      case "POST /api/agent-token":
-        return makeToken();
-      case "GET /api/agent/claude-file":
-        return reply(200, { name: "brain.mcpb", type: "application/zip", file: btoa("PK file") });
-      default:
-        return reply(404);
-    }
+    const route = routes[`${init?.method ?? "GET"} ${path}`];
+    return route ? route(init) : reply(404);
   });
 
   return server;
