@@ -1,5 +1,6 @@
 import type { Origin } from "@shared/ask/changes.ts";
 import { api } from "./api.ts";
+import { failed, type Loaded } from "./loaded.ts";
 
 export interface ChangeLine {
   date: string;
@@ -27,8 +28,8 @@ function isChanges(data: unknown): data is Changes {
   );
 }
 
-export async function loadChanges(path: string): Promise<Changes | null> {
+export async function loadChanges(path: string): Promise<Loaded<Changes>> {
   const res = await api<Changes>(`/api/changes?path=${encodeURIComponent(path)}`);
-  if (!res.ok) return null;
-  return isChanges(res.data) ? res.data : null;
+  if (!res.ok) return failed(res);
+  return isChanges(res.data) ? { kind: "ready", data: res.data } : { kind: "error" };
 }

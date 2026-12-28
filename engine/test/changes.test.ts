@@ -5,6 +5,7 @@ import { originOf, buildChanges } from "../shared/ask/changes.ts";
 const ORIGINS = [
   { name: "helper for a line ending with · by <model>", lines: ["some text · by qwen", "more text · by gpt"], origin: "helper" },
   { name: "file for a line with a Markdown link into sources/", lines: ["see [link](sources/foo.md)", "text [ref](sources/bar.md) more"], origin: "file" },
+  { name: "file for a link into sources/ from a note in a folder", lines: ["New address · from [Letter](../sources/letter.md)", "See [Invite](../../sources/invite.md)"], origin: "file" },
   { name: "you for all other lines", lines: ["plain text", "no special markers here"], origin: "you" },
 ];
 
@@ -23,6 +24,16 @@ const BUILDS = [
     ],
     since: "2026-12-01",
     after: 1,
+    lines: 2,
+  },
+  {
+    name: "after 0 once the owner adds a line on the day of a helper line",
+    entries: [
+      { date: "2026-12-09", text: "x · by qwen", path: "a.md" },
+      { date: "2026-12-09", text: "mine", path: "a.md" },
+    ],
+    since: "2026-12-09",
+    after: 0,
     lines: 2,
   },
   { name: "empty since and after for an empty list", entries: [], since: "", after: 0, lines: 0 },

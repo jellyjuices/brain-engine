@@ -17,10 +17,10 @@ function isHelperState(value: unknown): value is HelperState {
   return typeof value === "string" && HELPER_STATES.includes(value);
 }
 
-export async function loadHelperState(): Promise<HelperState> {
+export async function loadHelperState(): Promise<HelperState | null> {
   const res = await api<{ helper?: unknown }>("/api/jobs");
-  if (!res.ok || !isHelperState(res.data?.helper)) return "off";
-  return res.data.helper;
+  if (!res.ok) return null;
+  return isHelperState(res.data?.helper) ? res.data.helper : "off";
 }
 
 export async function startAskAnswer(question: string, lines: AskLine[]): Promise<Started> {
@@ -38,6 +38,15 @@ export async function askAndStart(question: string): Promise<Started> {
   const res = await api(`/api/ask?q=${encodeURIComponent(question)}`);
   if (!res.ok) return null;
   return startAskAnswer(question, fromAsk(question, res.data).lines ?? []);
+}
+
+export async function startChangesAnswer(path: string): Promise<Started> {
+  const res = await api<{ id?: unknown }>("/api/changes/answer", {
+    method: "POST",
+    body: { path },
+  });
+  if (!res.ok || typeof res.data?.id !== "string") return null;
+  return { id: res.data.id };
 }
 
 export async function readAskAnswer(id: string): Promise<AnswerState | null> {

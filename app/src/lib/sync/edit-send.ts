@@ -1,8 +1,8 @@
 import { api, type ApiResult } from "./api.ts";
 import { recordConflict } from "./conflict.ts";
 import { enqueue, list, remove } from "./outbox.ts";
-import { toStored } from "@/lib/notes/model.ts";
-import { putNotes } from "@/lib/storage/store.ts";
+import { toStored, type StoredNote } from "@/lib/notes/model.ts";
+import { getNote, putNotes } from "@/lib/storage/store.ts";
 import type { EditPayload } from "./write-payloads.ts";
 
 export function notePath(path: string) {
@@ -60,4 +60,10 @@ export async function queueEdit(
 
 export async function hasPendingEdit(path: string): Promise<boolean> {
   return (await waitingEdits(path)).length > 0;
+}
+
+export async function noteToEdit(path: string): Promise<StoredNote | undefined> {
+  if (await hasPendingEdit(path)) return getNote(path);
+  const res = await api<Record<string, unknown>>(notePath(path));
+  return res.ok ? toStored(res.data) : getNote(path);
 }

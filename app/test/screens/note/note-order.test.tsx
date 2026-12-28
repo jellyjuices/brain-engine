@@ -74,6 +74,26 @@ describe("one order of parts on every page", () => {
   );
 });
 
+describe("the way to the Timeline", () => {
+  it("a subject page has a View timeline row to its own Timeline", async () => {
+    await putNotes(PAGES);
+    render(<NoteRead path="people/alex-sample.md" />);
+    expect(await screen.findByRole("link", { name: /View timeline/ })).toHaveAttribute(
+      "href",
+      "/timeline/people/alex-sample.md",
+    );
+  });
+
+  it("a journal page has no View timeline row", async () => {
+    await putNotes([
+      note("journal/2026-12-10.md", "We walked to the lake.\n", { type: "Journal" }),
+    ]);
+    render(<NoteRead path="journal/2026-12-10.md" />);
+    await screen.findByText("We walked to the lake.");
+    expect(screen.queryByRole("link", { name: /View timeline/ })).toBeNull();
+  });
+});
+
 describe("a spoken journal entry", () => {
   const SPOKEN = note("journal/2026-12-10-1942-walk-with-mika.md", "We walked to the lake.\n", {
     type: "Journal",

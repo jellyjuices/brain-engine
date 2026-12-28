@@ -23,14 +23,16 @@ describe("find results", () => {
     expect(answer).toHaveAttribute("href", expect.stringContaining("garden-shed"));
   });
 
-  it("shows a person's card before the answer line", async () => {
+  it("shows View timeline, then a person's card, then the answer line", async () => {
     const people = [
       note("people/alex.md", "# Notes\n\nSample note text.", { title: "Alex", type: "Person" }),
       note("areas/home.md", "# Notes\n\nAlex called about the sample quote.", { title: "Home" }),
     ];
     render(<FindResults q="alex" notes={people} remote={null} />);
-    const links = await screen.findAllByRole("link");
-    expect(links.map((link) => link.textContent).slice(0, 2)).toEqual([
+    await screen.findByRole("link", { name: /Person/ });
+    const links = screen.getAllByRole("link");
+    expect(links.map((link) => link.textContent).slice(0, 3)).toEqual([
+      "View timelineAlex",
       "AlexPerson",
       "Notes Alex called about the sample quote.Home",
     ]);

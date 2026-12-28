@@ -1,33 +1,17 @@
-import { useState, useEffect } from "react";
-import { useNotes } from "./use-notes.ts";
+import { useRef } from "react";
 import { loadChanges, type Changes } from "@/lib/sync/changes-api.ts";
+import type { Loaded } from "@/lib/sync/loaded.ts";
+import { useLoaded } from "./use-loaded.ts";
 
-export function useChanges(path: string | null): Changes | null | undefined {
-  const notes = useNotes();
-  const [data, setData] = useState<Changes | null | undefined>(undefined);
+export function useChanges(path: string): { loaded: Loaded<Changes>; retry: () => void } {
+  const kept = useRef<{ path: string; value: Loaded<Changes> } | null>(null);
 
-  useEffect(() => {
-    if (path === null) {
-      setData(undefined);
-      return;
-    }
+  async function load(): Promise<Loaded<Changes>> {
+    const value = await loadChanges(path);
+    if (value.kind === "ready") kept.current = { path, value };
+    const lost = value.kind === "offline" || value.kind === "error";
+    return lost && kept.current?.path === path ? kept.current.value : value;
+  }
 
-    let cancelled = false;
-
-    async function load() {
-      if (path === null) return;
-      const result = await loadChanges(path);
-      if (!cancelled) {
-        setData(result);
-      }
-    }
-
-    load();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [path, notes]);
-
-  return data;
+  return useLoaded(load, path);
 }

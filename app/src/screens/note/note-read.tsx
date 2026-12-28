@@ -3,14 +3,13 @@ import { DotsThreeIcon } from "@phosphor-icons/react";
 import { useEffect } from "react";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
-import { SubjectCard } from "@/components/subject-card/subject-card.tsx";
 import { NoteIntro } from "@/components/facts/note-intro.tsx";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { todayIso } from "@/lib/notes/model.ts";
 import { useLoaded } from "@/hooks/use-loaded.ts";
 import { cardWithout } from "@/lib/notes/goals.ts";
 import { fetchNoteGoals } from "@/lib/sync/goals-api.ts";
-import { buildCard, cardHasContent, isSubject } from "@/lib/notes/subject-card.ts";
+import { buildCard, isSubject } from "@/lib/notes/subject-card.ts";
 import { NoteLinkedFrom } from "./note-linked-from.tsx";
 import { NoteOutsideLinks } from "./note-outside-links.tsx";
 import { back } from "@/lib/platform/router.ts";
@@ -20,6 +19,7 @@ import { canRename, renameNote } from "@/flows/note-edit-flow.ts";
 import { openEditor } from "@/flows/edit-flow.ts";
 import { NoteEdit } from "./note-edit.tsx";
 import { NoteBody } from "./note-body.tsx";
+import { NoteSubject } from "./note-subject.tsx";
 import { NoteTags } from "./note-tags.tsx";
 import { RelatedGoals } from "./related-goals.tsx";
 import { FileBody } from "./file-body.tsx";
@@ -53,7 +53,7 @@ export function NoteRead({ path, editing = false }: { path: string; editing?: bo
   const card = isSubject(note)
     ? cardWithout(buildCard(notes, note, todayIso()), goalPaths)
     : undefined;
-  const cardPart = card && cardHasContent(card) && <SubjectCard card={card} />;
+  const cardPart = card && <NoteSubject card={card} editing={editing} />;
   const file = isFileNote(note);
   const intro = (
     <NoteIntro

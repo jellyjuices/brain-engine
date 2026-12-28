@@ -58,8 +58,9 @@ export function useAddPanel() {
 
   useAddRequests((request) => {
     setTarget(request);
+    setAbout(request.note?.about ?? null);
     setClosing(false);
-    setMode("todo");
+    setMode(request.note ? "note" : "todo");
   });
 
   useEscape(mode !== "closed", () => close());
@@ -67,8 +68,10 @@ export function useAddPanel() {
   function write({ text, tags, date, home, priority, recording }: EditorSaved) {
     if (mode === "todo")
       return addTodo({ text, tags, into: target?.into, from: target?.from, home, priority });
-    if (mode === "note" && about) return saveNote(text, about, date ?? todayIso());
-    return saveJournal({ title: "", text, date: date ?? todayIso() }, recording);
+    if (target?.note) return target.note.save(text, date);
+    const day = date ?? todayIso();
+    if (mode === "note" && about) return saveNote(text, about, day);
+    return saveJournal({ title: "", text, date: day }, recording);
   }
 
   async function save() {

@@ -1,7 +1,7 @@
 export type Origin = "you" | "helper" | "file";
 
 const BY_MODEL_RE = /\u00b7 by .+$/;
-const SOURCE_LINK_RE = /\[.+?\]\(sources\//;
+const SOURCE_LINK_RE = /\[.+?\]\((?:\.\.\/)*sources\//;
 
 export function originOf(line: string): Origin {
   if (BY_MODEL_RE.test(line)) {

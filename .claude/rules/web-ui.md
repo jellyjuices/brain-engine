@@ -47,10 +47,10 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - A link to an outside tool (Figma, Slack, Meet, Calendar): find it with `outsideLinks()` from `@shared/outside.ts`, never a second host list. "From <tool>" in a to-do line comes from `outsideFrom()`, the Open and Refresh rows from `outsideItems()`, and a link alone opens `outsideSheet()`, all in `components/outside/`. Tool words: `copy.outside`. Tool icon: `toolIcon()` in `lib/notes/outside.ts`.
 - Change a to-do or sort a capture: `todoSheet()`, `inboxSheet()`. Sort the Inbox row after row in one sheet: `sortRunSheet()` through `sortInbox()` in `flows/sort-run-flow.ts`.
 - Suggest a note while typing `@` or `#`: `MentionSuggestions` with `useMentions()`. A person named in text: `Mention`.
-- Note text: `Markdown`. Subject summary on a note: `SubjectCard`. Fact on a note: `Fact`, `AddFact`.
+- Note text: `Markdown`. Subject summary on a note: `SubjectCard`. The way to a subject's Timeline, on its page and in Find: `TimelineLink`. The way to the Ask page, in a page header: `AskButton`. An answer from the helper: `AskAnswer` with `useAnswer()`. Fact on a note: `Fact`, `AddFact`.
 - Pull down to refresh: `PullToRefresh`. Sync state line: `SyncStatus`. Bottom tabs: `TabBar`. Padded box: `Panel`. Load a text file: `FilePicker`.
 - To-do line: `TodoRow`. For a `TodoRef` from `makeTodo()`: `TodoRefRow`.
-- A filed fact or feeling line on a note page: `FiledLineRow`, with a Delete row action. It calls `deleteFiledLine()` in `flows/line-flow.ts`.
+- A filed fact or feeling line on a note page: `FiledLineRow`, with a Delete row action. It calls `deleteFiledLine()` in `flows/line-flow.ts`. Edit or Delete for any dated line: `lineOptionsSheet()` through `openLineOptions()` in `flows/timeline-flow.ts`.
 - When a to-do is due: `WhenChip`. Build its label with `whenLabel()` from `lib/notes/when-label.ts`.
 - Goals: `GoalStepRow` (a target or step with its tick box), `GoalProgress` (big percent and bar), `SubgoalLink` (a subgoal inside a Goals card), `SubgoalCard` (a small subgoal card on a goal page), `GoalTodos` (pick to-dos for a goal).
 - Goal ideas the helper kept: one `Banner` on Goals, "See" opens `goalIdeasSheet()` (rows, then Make a goal or Decline in the same sheet) through `seeGoalIdeas()` in `flows/goal-ideas-flow.ts`. Make a goal opens `/build/goal?idea=&text=`.

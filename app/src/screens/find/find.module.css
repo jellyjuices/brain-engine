@@ -4,3 +4,8 @@
   gap: var(--space-sm);
   margin-top: var(--space-sm);
 }
+
+.off {
+  margin: 0;
+  color: var(--text-secondary);
+}

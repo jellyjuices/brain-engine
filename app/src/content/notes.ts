@@ -40,7 +40,7 @@ export const notes = {
   with: "With",
   turnsToday: (age: number) => `Turns ${age} today`,
   turned: (age: number, when: string) => `Turned ${age} ${when}`,
-  findPlaceholder: "Find",
+  findPlaceholder: "Find notes and to-dos",
   findHint: "Search names, words or notes",
   recent: "Recent",
   more: "More",

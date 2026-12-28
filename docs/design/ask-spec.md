@@ -13,7 +13,7 @@ Built from the Mocks/Ask stories after the owner's last feedback round (2026-12-
 - A1 plain search: not a question. It reads `GET /api/card?q=` as today. No answer, no button. There is no "Get an answer" button anywhere in Find.
 - Order of the results, always: (1) the "View timeline" row when the results have a subject card, (2) the Generated answer card, (3) the other results. The Generated card is always the second card. With no subject card it is the first.
 - D2: the "View timeline" row: `ListRow` with `ClockCounterClockwiseIcon` on the `person` shape in the default accent background, sub line = subject title, chevron. It opens that subject's Timeline.
-- A2, A6: with the helper on and a question, the answer starts by itself once the ask lines are in (`GET /api/ask?q=`). A busy row shows "Finding the answer in your notes".
+- A2, A6: with the helper on and a question, the answer starts by itself once the ask lines are in (`GET /api/ask?q=`) and the words stay the same for 750 ms, so a question still being typed does not start the model. A busy row shows "Finding the answer in your notes".
 - A3: the answer is a card on `--background-accent-soft`, with a `SparkleIcon` and the label "Generated" in accent text at the top, then the answer in large type. Under it, "From your notes" with a count and one row per cited line: kind icon, note title, "Nov 28 · line text", a link to the note. No raw path shows.
 - A4: with the helper off, one plain line in place of the card: "The helper is off on your home server. Find shows what your notes say." The Ask button in the header is disabled.
 - A5: a failed answer shows `EmptyState` (small) "No answer this time", "The helper on your home server did not answer.", and an outlined "Try again" button. The results stay.
@@ -27,7 +27,7 @@ Built from the Mocks/Ask stories after the owner's last feedback round (2026-12-
 - Ask is a chat. B1: with no question yet, the composer sits in the middle of the screen. The composer: a bordered box on `--background-secondary` with a `TextArea` (2 rows, "Ask your brain a question") and a primary `IconButton` with `ArrowUpIcon` ("Ask"), off while the box is empty or busy. Enter sends, Shift+Enter makes a new line.
 - B2: on the first send the composer moves to the bottom with a view transition (`view-transition-name: ask-composer`) and stays docked there. Each question shows as a right-aligned bubble on `--background-secondary`, with its answer under it. A new question goes under the last one.
 - B3, B4, B5: the same answer part as Find (Generated card, no answer, failed). Any question works, with or without "?".
-- B6: if the helper goes off while Ask is open, the app goes back to Find and shows an error toast "The helper is off". There is no helper-off screen in Ask.
+- B6: if the helper goes off while Ask is open, the app goes back to Find and shows an error toast "The helper is off". There is no helper-off screen in Ask. The app reads the state when Ask opens, when a question starts or ends, and when the owner comes back to the app. One read with no reply keeps the last known state. With no connection when Ask opens, the toast says "You're offline".
 
 ## Timeline (D1, D3, D5, D6, D7)
 
@@ -44,7 +44,9 @@ Built from the Mocks/Ask stories after the owner's last feedback round (2026-12-
 
 - A tap on a Timeline row opens a `Sheet` in the note options pattern: `SheetHead` with the line as title, then `MenuGroups` with two groups: "Edit" (`PencilSimpleIcon`) and "Delete" (`TrashIcon`, danger). No accent divider and no other rows.
 - Edit opens the add sheet in note mode with the line text in the box. Save replaces that line in its note: read the note (`GET /api/notes/<path>`), swap the one line, and save with `PUT /api/notes/<path>` and the hash it was read at. No new route. The toast says "Edited".
-- Delete removes the line with `queueDeleteLine` (`POST /api/delete-line`). If the route refuses a line that is not a filed fact or feeling, Q7 widens it to any dated line. The toast says "Deleted" with Undo.
+- Delete removes the line with `queueDeleteLine` (`POST /api/delete-line`), which takes any dated line. The toast says "Deleted" with Undo.
+- The box shows the words of the line only. A save keeps the marks at its end (`by`, `from`, `with`, `check`) and the `feeling` mark at its start, so the origin stays the same. A day picked in the box moves the line to that day.
+- A row with no line of its own to change does not open a sheet. That is a ticked to-do ("Done: ..."), or a line this device does not have yet.
 
 ## Timeline answer (Q10b)
 

@@ -1,0 +1,19 @@
+.page {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.centre {
+  margin-block: auto;
+}
+
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: auto;
+  padding-block: var(--space-md);
+  background: var(--background-primary);
+}

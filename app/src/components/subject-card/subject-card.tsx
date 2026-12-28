@@ -14,10 +14,9 @@ import { copy } from "@/content/index.ts";
 export interface SubjectCardProps {
   card: Card;
   heading?: boolean;
-  bare?: boolean;
 }
 
-export function SubjectCard({ card, heading, bare }: SubjectCardProps) {
+export function SubjectCard({ card, heading }: SubjectCardProps) {
   const { subject } = card;
   const out = card.relations.filter((r) => r.direction === "out");
   const headings = [...new Set(out.map((r) => r.heading))];
@@ -28,7 +27,6 @@ export function SubjectCard({ card, heading, bare }: SubjectCardProps) {
   ].filter((r) => !seen.has(r.path) && seen.add(r.path));
   const soon = soonOf(card);
 
-  if (bare) return null;
   return (
     <Panel label={copy.notes.subjectLabel(subject.title)}>
       {heading && (

@@ -1,84 +1,43 @@
-import { SubjectCard } from "@/components/subject-card/subject-card.tsx";
-import { SectionHeader } from "@/components/section-header/section-header.tsx";
-import { List } from "@/components/list/list.tsx";
-import { ListRow } from "@/components/list/list-row.tsx";
-import { noteHref, todayIso, type StoredNote } from "@/lib/notes/model.ts";
-import { rememberSearch } from "@/lib/notes/recent-searches.ts";
-import type { RemoteSearch } from "@/lib/notes/server-search.ts";
-import { buildCard, cardHasContent, matchSubject } from "@/lib/notes/subject-card.ts";
-import { typeLook } from "@/lib/notes/kinds.ts";
-import { EmptyState } from "@/components/empty-state/empty-state.tsx";
-import { AnswerRow } from "./answer-row.tsx";
-import { useDeviceFind } from "./use-device-find.ts";
-import { copy } from "@/content/index.ts";
 import type { ReactNode } from "react";
+import { EmptyState } from "@/components/empty-state/empty-state.tsx";
+import { TimelineLink } from "@/components/timeline-link/timeline-link.tsx";
+import { copy } from "@/content/index.ts";
+import { todayIso, type StoredNote } from "@/lib/notes/model.ts";
+import type { RemoteSearch } from "@/lib/notes/server-search.ts";
+import { buildCard, matchSubject } from "@/lib/notes/subject-card.ts";
 import { readQuestion } from "@shared/ask/question.ts";
+import { FoundParts } from "./found-parts.tsx";
+import styles from "./find.module.css";
+import { useDeviceFind } from "./use-device-find.ts";
 
 export interface FindResultsProps {
   q: string;
   notes: StoredNote[];
   remote: RemoteSearch | null;
   generated?: ReactNode;
+  helperOff?: boolean;
 }
-
-type FoundNote = NonNullable<ReturnType<typeof useDeviceFind>>["notes"][number];
 
 function findCard(q: string, notes: StoredNote[], remote: RemoteSearch | null) {
   if (remote?.q === q) return remote.card;
-  const subject = matchSubject(notes, q);
+  const subject = matchSubject(notes, readQuestion(q).terms);
   return subject ? buildCard(notes, subject, todayIso()) : undefined;
 }
 
-export function FindResults({ q, notes, remote, generated }: FindResultsProps) {
+export function FindResults({ q, notes, remote, generated, helperOff }: FindResultsProps) {
   const found = useDeviceFind(q, notes);
   const card = findCard(q, notes, remote);
+  const { isQuestion } = readQuestion(q);
+  const answerPart = isQuestion ? generated : undefined;
+  const nothing = !!found && !card && !found.notes.length;
 
-  const isQuestion = readQuestion(q).isQuestion;
-  const generatedPart = isQuestion ? generated : undefined;
-
-  if (!found) return generatedPart ?? null;
-  const others = found.notes.filter((x) => x.path !== card?.subject.path);
-  const answer = found.answer;
-  const answerNote = answer && found.notes.find((x) => x.path === answer.path);
-
-  if (!card && !others.length)
-    return generatedPart ?? <EmptyState size="sm" title={copy.common.nothingFound} />;
   return (
     <>
-      {generatedPart}
-      {card && <SubjectCard card={card} heading bare={!cardHasContent(card) && !others.length} />}
-      {!isQuestion && answer && answerNote && (
-        <AnswerRow
-          answer={answer}
-          noteTitle={answerNote.title}
-          onPick={() => void rememberSearch(q)}
-        />
-      )}
-      {others.length > 0 && (
-        <FoundNotes q={q} notes={others} title={card ? copy.notes.more : copy.notes.notes} />
-      )}
-    </>
-  );
-}
-
-function FoundNotes({ q, notes, title }: { q: string; notes: FoundNote[]; title: string }) {
-  return (
-    <>
-      <SectionHeader title={title} />
-      <List>
-        {notes.map((x) => (
-          <ListRow
-            key={x.path}
-            {...typeLook(x.type)}
-            href={noteHref(x.path)}
-            title={x.title}
-            clamp
-            end={x.type}
-            sub={x.sub || undefined}
-            onClick={() => void rememberSearch(q)}
-          />
-        ))}
-      </List>
+      {card && <TimelineLink path={card.subject.path} title={card.subject.title} />}
+      {answerPart}
+      {helperOff && <p className={styles.off}>{copy.ask.findOff}</p>}
+      {found && <FoundParts found={found} card={card} isQuestion={isQuestion} />}
+      {nothing && !answerPart && <EmptyState size="sm" title={copy.common.nothingFound} />}
     </>
   );
 }

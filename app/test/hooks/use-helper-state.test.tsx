@@ -64,6 +64,30 @@ describe("useHelperState", () => {
     expect(result.current).toBe("off");
   });
 
+  it("reads again when asked, and keeps the last state when that read fails", async () => {
+    reply.current = { ok: true, status: 200, data: { helper: "on" } };
+    const { result, rerender } = renderHook(({ turn }) => useHelperState(turn), {
+      initialProps: { turn: 0 },
+    });
+    await waitFor(() => expect(result.current).toBe("on"));
+    reply.current = { ok: false, offline: true };
+    rerender({ turn: 1 });
+    await waitFor(() => expect(apiMock).toHaveBeenCalledTimes(2));
+    expect(result.current).toBe("on");
+    reply.current = { ok: true, status: 200, data: { helper: "off" } };
+    rerender({ turn: 2 });
+    await waitFor(() => expect(result.current).toBe("off"));
+  });
+
+  it("reads again when the owner comes back to the app", async () => {
+    reply.current = { ok: true, status: 200, data: { helper: "off" } };
+    const { result } = renderHook(() => useHelperState());
+    await waitFor(() => expect(result.current).toBe("off"));
+    reply.current = { ok: true, status: 200, data: { helper: "on" } };
+    document.dispatchEvent(new Event("visibilitychange"));
+    await waitFor(() => expect(result.current).toBe("on"));
+  });
+
   it("does not set state when unmounted before the read answers", async () => {
     reply.current = new Promise(() => {}) as never;
     const { unmount } = renderHook(() => useHelperState());
