@@ -1,25 +1,13 @@
-import { useEffect, useState } from "react";
 import { Button } from "@/components/button/button.tsx";
 import { copy } from "@/content/index.ts";
+import { useBrainName } from "@/hooks/use-brain-name.ts";
 import { setLinkStep } from "@/lib/lock/link-state.ts";
 import { thisDevice } from "@/lib/platform/this-device.ts";
-import { api } from "@/lib/sync/api.ts";
 import { LinkPage } from "./link-page.tsx";
 import { LinkState } from "./link-state.tsx";
 
-interface LookAnswer {
-  look?: { brand?: { name?: string } } | null;
-}
-
 export function LinkDonePage({ name }: { name: string }) {
-  const [brain, setBrain] = useState<string>(copy.common.appName);
-
-  useEffect(() => {
-    void api<LookAnswer>("/api/look", { quiet401: true }).then((res) => {
-      const known = res.ok && res.data.look?.brand?.name;
-      if (known) setBrain(known);
-    });
-  }, []);
+  const brain = useBrainName();
 
   return (
     <LinkPage view="done" title={brain}>

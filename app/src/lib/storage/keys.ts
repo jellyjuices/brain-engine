@@ -36,5 +36,6 @@ export const LOCAL = {
   updateRun: "brain:update-run",
   unnamedDevice: "brain:unnamed-device",
   deviceLink: "brain:device-link",
+  homeTip: "brain:home-tip",
   legacyRecent: "brain.recent",
 } as const;

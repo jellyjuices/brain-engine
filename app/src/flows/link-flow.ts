@@ -9,6 +9,7 @@ import { linkStep, setLinkStep } from "@/lib/lock/link-state.ts";
 import { clearUnlocked } from "@/lib/lock/session.ts";
 import { unlock } from "@/lib/lock/unlock.ts";
 import { hasVault } from "@/lib/lock/vault.ts";
+import { offerHomeTip } from "@/lib/platform/home-tip.ts";
 import { thisDevice } from "@/lib/platform/this-device.ts";
 import { LOCAL } from "@/lib/storage/keys.ts";
 import { api, type ApiResult } from "@/lib/sync/api.ts";
@@ -105,6 +106,7 @@ export async function finishLink(name: string, password: string): Promise<LinkFa
   if (!result.ok) return result;
   const now = linkStep();
   if (now?.at === "name" && now.sent !== name) await sendName(now.id, name);
+  offerHomeTip();
   setLinkStep({ at: "done", name });
   return null;
 }
