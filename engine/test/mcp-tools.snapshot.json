@@ -834,7 +834,7 @@
   },
   {
     "name": "edit_note",
-    "description": "Save an edited note body or title. Needs the hash it was read at. Read the note first.",
+    "description": "Save an edited note: body, title, first related link or journal date. Needs the hash it was read at. Read the note first.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -863,6 +863,18 @@
         "status": {
           "type": "string",
           "description": "A new status the note type allows, like finished for a Project."
+        },
+        "date": {
+          "type": "string",
+          "description": "A journal entry's day, today or earlier, like 2026-05-04."
+        },
+        "related": {
+          "type": "string",
+          "description": "A note path for the first line under # Related. Empty takes that line away."
+        },
+        "client_id": {
+          "type": "string",
+          "description": "Any unique id. A retry with the same id writes nothing twice."
         }
       },
       "required": [
