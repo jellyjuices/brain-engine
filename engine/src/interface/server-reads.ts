@@ -12,6 +12,8 @@ import { intakeStatus } from "../intake/intake-status.ts";
 import { LENSES, lensPath, lensPrivacy } from "../intake/lenses.ts";
 import { changeFiles } from "../core/log.ts";
 import { saveLensAnswer } from "../intake/lens-answers.ts";
+import type { Answer } from "../intake/lens-lines.ts";
+import { markHardLine, skipLookBack } from "../intake/look-back.ts";
 import { listThreads, updateThread } from "../intake/threads.ts";
 import { HttpError } from "./server-auth.ts";
 import { afterWrite, asUserError, type Ctx, existingNote, fullNoteJson, noteJson, safeNotePath, text } from "./server-context.ts";
@@ -87,6 +89,7 @@ export function intakeStatusRoute(c: Ctx) {
 
 export function intakeNext(c: Ctx) {
   const threads = listThreads(c.root, { status: "open" })
+    .filter((t) => !t.revisits)
     .slice(0, 10)
     .map((t) => ({ question: t.question, lens: t.lens, privacy: lensPrivacy(c.root, t.lens) }))
     .filter((t) => t.privacy !== "skip");
@@ -102,13 +105,23 @@ export function intakeSave(c: Ctx) {
   if (!intakeWriters().includes(by)) throw new HttpError(400, `"by" must be one of: ${intakeWriters().join(", ")}.`);
   const raw = text(c.body.raw, "raw", false)?.trim();
   const keepRaw = asUserError(() => lensPrivacy(c.root, lens) === "full");
-  const note = asUserError(() => afterWrite(c.root, () => saveLensAnswer(c.root, lens, line, { question, raw: keepRaw ? raw : undefined, by, thread: question })));
+  const revisits = text(c.body.revisits, "revisits", false);
+  const look = { revisits, answer: text(c.body.answer, "answer", false) as Answer | undefined, hard: c.body.hard === true };
+  const note = asUserError(() => afterWrite(c.root, () => saveLensAnswer(c.root, lens, line, { question, raw: keepRaw ? raw : undefined, by, thread: revisits ? undefined : question, ...look })));
   const care = needsCare(line, raw);
   const job = c.caller === "agent" ? undefined : jobForAnswer(c.root, lens, care);
   return { path: note.path, ...(job && { job }), ...(care && { care: true }) };
 }
 
+function passOnLine(c: Ctx, id: string) {
+  const mark = c.body.hard === true ? markHardLine : skipLookBack;
+  asUserError(() => afterWrite(c.root, () => mark(c.root, id)));
+  return { ok: true };
+}
+
 export function intakeSkip(c: Ctx) {
+  const revisits = text(c.body.revisits, "revisits", false);
+  if (revisits) return passOnLine(c, revisits);
   const question = text(c.body.question, "question")!.trim();
   try {
     const lenses = LENSES.map((l) => lensPath(l.slug));

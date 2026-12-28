@@ -8,6 +8,10 @@ import { type Note, nowStamp, today } from "../core/notes.ts";
 import { loadAll, readNote, writeAtomic, writeNote } from "../core/files.ts";
 import { changeFiles, log } from "../core/log.ts";
 import { ensureLens, LENSES, lensPath, lensPrivacy, needLens } from "./lenses.ts";
+import { type Answer, ANSWERS, type LensLine, lensLines, needLensLine, revisitsLine } from "./lens-lines.ts";
+import { closeLookBack } from "./look-back.ts";
+import { markHard, stateIn } from "./look-back-state.ts";
+import { recordLookBack, recordSave } from "./session.ts";
 import { updateThread } from "./threads.ts";
 
 export interface SaveOptions {
@@ -20,6 +24,9 @@ export interface SaveOptions {
   facts?: { into: string; text: string }[];
   thread?: string;
   frame?: "work";
+  revisits?: string;
+  answer?: Answer;
+  hard?: boolean;
 }
 
 const QUOTE_MAX = 120;
@@ -39,23 +46,54 @@ function saveRaw(root: string, slug: string, raw: string, opts: { session?: numb
   return rel;
 }
 
-export function saveLensAnswer(root: string, slug: string, text: string, opts: SaveOptions = {}): Note {
+interface Revisit {
+  old: LensLine;
+  answer: Answer;
+}
+
+function revisitOf(root: string, opts: SaveOptions): Revisit | undefined {
+  if (!opts.revisits && !opts.answer) return undefined;
+  if (!opts.revisits || !opts.answer || !ANSWERS.includes(opts.answer)) throw new Error("A look back needs the id of the old line and one answer: held or changed.");
+  return { old: needLensLine(root, opts.revisits), answer: opts.answer };
+}
+
+const isHardLine = (root: string, line: LensLine) => stateIn(readNote(root, lensPath(line.lens)).meta, line.id).hard;
+
+function afterLine(root: string, slug: string, opts: SaveOptions, revisit?: Revisit): void {
+  if (opts.thread) updateThread(root, opts.thread, { status: "talked" });
+  if (opts.hard || (revisit && isHardLine(root, revisit.old))) markHard(root, lensLines(root, slug).at(-1)!);
+  if (revisit) closeLookBack(root, revisit.old, revisit.answer);
+}
+
+function assertMaySave(root: string, slug: string, opts: SaveOptions): void {
   if (opts.frame !== undefined && opts.frame !== "work") throw new Error("frame must be work.");
   needLens(slug);
   const privacy = lensPrivacy(root, slug);
   if (privacy === "skip") throw new Error(`You set the ${slug} lens to skip. Nothing was saved.`);
   if (privacy === "headline" && (opts.raw || opts.quote)) throw new Error(`The ${slug} lens is set to headline: save one short line only, with no quote or raw answer.`);
+}
+
+function quoteOf(opts: SaveOptions): string | undefined {
   const quote = opts.quote?.trim().replace(/^["“]|["”]$/g, "").replace(/\s*\n\s*/g, " ");
   if (quote && quote.length > QUOTE_MAX) throw new Error(`The quote is over ${QUOTE_MAX} characters. Keep only the phrase that matters.`);
+  return quote;
+}
+
+export function saveLensAnswer(root: string, slug: string, text: string, opts: SaveOptions = {}): Note {
+  assertMaySave(root, slug, opts);
+  const quote = quoteOf(opts);
   const rawRel = opts.raw?.trim() ? rawPath(today(), opts.session) : undefined;
-  const lensPaths = opts.thread ? LENSES.map((l) => lensPath(l.slug)) : [lensPath(slug)];
+  const revisit = revisitOf(root, opts);
+  const lensPaths = opts.thread || revisit ? LENSES.map((l) => lensPath(l.slug)) : [lensPath(slug)];
   const paths = [...lensPaths, ...(rawRel ? [rawRel] : [])];
   const msg = `intake: answer saved to ${lensPath(slug)}${rawRel ? ` (raw in ${rawRel})` : ""}`;
   const note = changeFiles(root, paths, msg, () => {
-    const saved = writeLensLine(root, slug, text, quote, opts);
-    if (opts.thread) updateThread(root, opts.thread, { status: "talked" });
-    return saved;
+    writeLensLine(root, slug, text, quote, opts, revisit);
+    afterLine(root, slug, opts, revisit);
+    return readNote(root, lensPath(slug));
   });
+  recordSave(root);
+  if (revisit) recordLookBack(root, revisit.old.id);
   for (const f of opts.facts ?? []) addSubjectFact(root, f.into, f.text);
   return note;
 }
@@ -64,7 +102,12 @@ function markedLine(text: string, raw: string | undefined, by = "claude"): strin
   return withBy(`- ${text}${raw ? ` ([raw](../${raw}))` : ""}`, by);
 }
 
-function writeLensLine(root: string, slug: string, text: string, quote: string | undefined, opts: SaveOptions): Note {
+function detailLines(quote?: string, revisit?: Revisit): string {
+  const lines = [quote && `  - In their words: "${quote}"`, revisit && revisitsLine(revisit.old.id, revisit.answer)];
+  return lines.filter(Boolean).map((l) => `\n${l}`).join("");
+}
+
+function writeLensLine(root: string, slug: string, text: string, quote: string | undefined, opts: SaveOptions, revisit?: Revisit): void {
   const raw = opts.raw?.trim() ? saveRaw(root, slug, opts.raw, { session: opts.session, question: opts.question }) : undefined;
   const rel = ensureLens(root, slug, opts.by);
   const n = readNote(root, rel);
@@ -78,9 +121,9 @@ function writeLensLine(root: string, slug: string, text: string, quote: string |
   if (opts.frame === "work") {
     line = line.replace(/(\s*\u00b7 by .+)$/, ` · work$1`);
   }
-  if (quote) line += `\n  - In their words: "${quote}"`;
+  line += detailLines(quote, revisit);
   body = lastH2 === heading ? `${body}\n${line}` : `${body}\n\n${heading}\n\n${line}`;
-  return writeNote(root, rel, n.meta, body);
+  writeNote(root, rel, n.meta, body);
 }
 
 export interface RedactResult {

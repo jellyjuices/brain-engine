@@ -14,11 +14,20 @@ function parseFacts(raw: string[] = []) {
   });
 }
 
+function answerFlag({ held, changed }: CliContext["flags"]) {
+  if (held && changed) return undefined;
+  if (held) return "held";
+  return changed ? "changed" : undefined;
+}
+
+const oneAnswer = (flags: CliContext["flags"]) => Boolean(flags.revisits) === Boolean(answerFlag(flags)) && !(flags.held && flags.changed);
+
 export function save(c: CliContext): number {
   const { root, args, flags, report } = c;
   const [, lens, ...words] = args;
   const text = words.join(" ").trim() || pipedText();
   if (!lens || !text) return fail('Use: brain intake save <lens> "answer"');
+  if (!oneAnswer(flags)) return fail('Use: brain intake save <lens> "answer" --revisits <line id> --held|--changed');
   const facts = parseFacts(flags.fact);
   if (facts.some((f) => !f.into || !f.text))
     return fail('Use: --fact "<note>::<fact>" for a fact about a subject.');
@@ -30,6 +39,9 @@ export function save(c: CliContext): number {
     question: flags.question,
     facts,
     frame: flags.frame as "work" | undefined,
+    revisits: flags.revisits,
+    answer: answerFlag(flags),
+    hard: flags.hard,
   });
   report(summary(note), `${pc.green("Saved")} to ${note.path}`);
   return 0;

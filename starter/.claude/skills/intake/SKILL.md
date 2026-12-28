@@ -21,12 +21,12 @@ Before the first question, read `.claude/rules/notes.md` and `.claude/rules/lens
 - Ask to find out, never to confirm a guess.
 - At the start of a session, say once: "Half sentences are fine. Honest beats tidy."
 - When an answer holds a feeling, reflect the feeling as well as the fact.
-- **Look back when something shifts, not on a clock.** After each saved answer, check the owner's lines in that lens and about the same subjects. Look for a line at least 6 months old that the new answer contradicts, shifts or echoes. Skip lines marked `settled` unless the new answer contradicts them.
-  - No look back yet this session, none last session, and the owner has energy: ask it now, then go back to their branch.
-  - Otherwise: save it as a thread with the old line's date, and move on.
-  - A low point or a hard memory: never ask. Offer once to save a thread for later.
-- **A turning point** (a move, a new job or client, a breakup, a loss, a health change): offer once to look at what they said before. At most 3 old lines.
-- Ask from a distance: "On <date> you said '<line>'. Looking at the you who said that, what do you notice now?" Then, optional: "What do you take from that?" Save the new line next to the old. Never edit the old one. Reason: the pair is the record of growth. Reflect the change in one line. Never say what it means, or call it good or bad.
+- **Look back when something shifts, not on a clock.** After each saved answer, run `brain intake related "<answer>" --lens <lens> --json`. It gives the owner's lines at least 6 months old, in that lens and about the same subjects. Look for one the new answer contradicts, shifts or echoes (the same thought, a year or more later). A `settled` line counts only when the new answer contradicts it.
+  - `lookBack.ok` is true and the owner has energy: ask it now, then go back to their branch.
+  - Otherwise: save it with `brain thread add "question" --lens <lens> --revisits <line id>`, and move on.
+  - A low point or a hard memory: never ask. If it has no mark yet, run `brain intake look-back hard <line id>`. If the owner brings it up, offer once: "Want to look at that again some time?" On yes, get its id with `related --hard` and save a thread.
+- **A turning point** (a move, a new job or client, a breakup, a loss, a health change): offer once to look at what they said before. On yes, run `related --asked --limit 3` for each lens it touches, and walk at most 3 old lines in all. Use `--asked` only for this, or when the owner asks for more.
+- Ask from a distance: "On <date> you said '<line>'. Looking at the you who said that, what do you notice now?" Then, optional: "What do you take from that?" Save the new line next to the old: `brain intake save <lens> "line" --revisits <line id> --held` or `--changed`. If they pass, run `brain intake look-back skip <line id>`. Never edit the old line. Reason: the pair is the record of growth. Reflect the change in one line. Never say what it means, or call it good or bad.
 - A look back is one question, not a new branch. More to say becomes one line and a thread.
 - Full rules and the research behind them: `docs/design/intake-tracks.md` in the brain engine.
 
@@ -57,7 +57,7 @@ After each answer run `brain intake ask "<their words>" --json`.
 ## Care
 
 - The owner stays in control with stop, skip and redact. Do not ask permission to continue.
-- For a low point or a hard memory, ask if they want it on record. Let them name it in a few words. Never ask for graphic detail.
+- For a low point or a hard memory, ask if they want it on record. Let them name it in a few words. Never ask for graphic detail. Save it with `--hard`, so it never comes back on its own.
 - No diagnoses, labels or "this is because of". Ask "Do you see a link?" Record only links they make.
 - Use only their words for themselves (`own_words` in `me/settings.yaml`).
 - Privacy per lens (`privacy` in the lens note, set with `brain intake privacy <lens> full|headline|skip`): full is a line, an optional quote and the raw answer. Headline is one line only. Skip saves nothing.

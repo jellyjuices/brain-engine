@@ -117,6 +117,17 @@ The clock only says what is old enough for the yearly session. It never puts a l
 
 A reframe in the mindset lens comes back as: "On <date> you wrote '<reframe>'. How much do you believe it now?"
 
+### How the engine keeps it
+
+- **Line id.** A lens line has no id in the note. The engine makes one from the lens, the day and the plain words: `values-3fa9c1d2`. Old lines need no change. A hand edit of the words gives a new id, so the pair is lost.
+- **The pair.** The new line gets a line under it: `  - Revisits values-3fa9c1d2 · changed` (or `held`).
+- **The state** is in the `look_back` field of the old line's lens note: the day last looked at, times held, times skipped, `settled` and `hard`. A lens note with no field reads as never looked at.
+- **A held line** is proof for the old line. Only the old line can come up again. A changed line can come up itself, after its own wait.
+- **Hard lines.** `brain intake save --hard` or `brain intake look-back hard <line id>` marks one. A line that revisits a hard line is hard too. A line with self-harm words counts as hard with no mark. `related` and the yearly look back leave them out. Only `related --hard`, on the owner's yes, shows them.
+- **Skip.** `brain intake look-back skip <line id>` counts as a look. Its thread moves to later.
+- **The session limits** come back as `lookBack.ok` from `related`. The file `.reports/intake-session.json` holds the look backs of this session, and whether the last one had any. A day with no intake does not count as a session. An answer is always saved, also past the limit. Reason: the owner's words are never lost to a rule. `--asked` lifts the limits.
+- Look-back threads do not show in the app's intake questions. Reason: the app cannot show the old line yet (N8).
+
 ### Seeing growth
 
 - **The growth exercises read the past first.** "Recent change" and "Recent growth" (story stage, and W7 in the work track) start from the owner's own then-and-now pairs. They ask only about what the pairs do not cover.

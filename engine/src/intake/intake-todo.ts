@@ -4,7 +4,7 @@ import { titleOf, typeOf } from "../core/notes.ts";
 import { loadAll, readNote } from "../core/files.ts";
 import { findNote } from "../reports/find.ts";
 import { change } from "../todos/undo.ts";
-import { record } from "./subjects.ts";
+import { record } from "./session.ts";
 
 export function fileIntakeTodo(root: string, input: string, o: { when?: string; about?: string } = {}): { into: string; as: string; text: string } {
   const notes = loadAll(root);

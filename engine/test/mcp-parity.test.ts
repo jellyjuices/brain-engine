@@ -48,6 +48,7 @@ const STEPS: Step[] = [
   ["add_relation", () => ({ from: "people/alex-sample.md", to: SHED, role: "helper" })],
   ["intake_save", () => ({ lens: "now", question: "What fills your week?", line: "Building a shed." })],
   ["intake_skip", () => ({ question: "What made-up place calms you?" })],
+  ["intake_related", () => ({ lens: "now", answer: "Still building a shed." })],
   ["jobs", () => ({})],
   ["fix_file_names", () => ({})],
 ];
