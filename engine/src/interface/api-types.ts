@@ -203,6 +203,7 @@ export interface LogResponse {
 export interface PluginSetupView extends SetupField {
   value?: string;
   unavailable?: true;
+  saved?: true;
 }
 
 export interface PluginView extends PluginWords {
