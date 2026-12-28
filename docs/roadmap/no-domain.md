@@ -20,18 +20,18 @@
 - The MCP door works with no domain, or the docs say plainly that it needs one.
 - `docs/phone-setup.md` describes the one path.
 
-| #   | Step                                                                                                                                 | Size   | Needs      |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------ | ------ | ---------- |
-| W1  | Check Workers VPC on the owner's account with a test Worker, not the live one. Answer the spec's open questions                      | Small  | owner go H |
-| W2  | Worker: `proxyToMac` uses the `HOME` VPC binding when it is bound, else `MAC_ORIGIN`. Tests for both                                 | Small  |            |
-| W8  | App: the pairing screen with a typed code, and clear data on "Pair this device first"                                                | Medium | mock       |
-| W4  | `ops/start.sh`: install, the notes folder, keep awake, open the helper. `--online` runs part 3 of the spec. Rewrite `phone-setup.md` | Medium | W1         |
-| W12 | "Who runs your intake?": find a local model server and write the helper config, or show the local MCP address and token for Claude   | Medium | W4, mock   |
-| W11 | "Use it on your phone": local-only `brain serve` routes for part 3, the app step after the first intake, and its Settings entry      | Medium | W4, mock   |
-| W5  | Settings: "Add a device" QR and code, and the list of paired devices with delete                                                     | Medium | mock       |
-| W6  | MCP door with no domain, as W1 found                                                                                                 | Small  | W1         |
-| W9  | Menu bar app spec: popover size, shortcut, what SwiftBar shows today                                                                 | Small  | W8         |
-| W10 | Tauri menu bar app for macOS, built by setup. Split after W9                                                                         | Large  | W9         |
+| #   | Step                                                                                                                                                 | Size   | Needs      |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------- |
+| W1  | Check Workers VPC on the owner's account with a test Worker, not the live one. Answer the spec's open questions                                      | Small  | owner go H |
+| W13 | Worker: the calendar feed (`worker/src/calendar.ts`) uses the `HOME` binding when it is bound, as `proxyToMac` does. Today it uses only `MAC_ORIGIN` | Small  |            |
+| W8  | App: the pairing screen with a typed code, and clear data on "Pair this device first"                                                                | Medium | mock       |
+| W4  | `ops/start.sh`: install, the notes folder, keep awake, open the helper. `--online` runs part 3 of the spec. Rewrite `phone-setup.md`                 | Medium | W1         |
+| W12 | "Who runs your intake?": find a local model server and write the helper config, or show the local MCP address and token for Claude                   | Medium | W4, mock   |
+| W11 | "Use it on your phone": local-only `brain serve` routes for part 3, the app step after the first intake, and its Settings entry                      | Medium | W4, mock   |
+| W5  | Settings: "Add a device" QR and code, and the list of paired devices with delete                                                                     | Medium | mock       |
+| W6  | MCP door with no domain, as W1 found                                                                                                                 | Small  | W1         |
+| W9  | Menu bar app spec: popover size, shortcut, what SwiftBar shows today                                                                                 | Small  | W8         |
+| W10 | Tauri menu bar app for macOS, built by setup. Split after W9                                                                                         | Large  | W9         |
 
 **Now:** `write-config.sh` writes `workers_dev`, the domain route and the `HOME` binding (W3). The Worker pairs devices (W7, `worker/src/devices.ts`): the device key is the cookie `brain_device`, and the 401 check turns on when the first device pairs. Do not pair a device on the live app before W8 is out. W2 must treat `MAC_ORIGIN` as optional. W8 tells "Pair this device first" from "This brain is locked" by the text.
 

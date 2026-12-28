@@ -1634,6 +1634,35 @@
         "engine/src/core/update-state.ts",
         "ops/launchd/com.brain.update.plist"
       ]
+    },
+    {
+      "id": 138,
+      "date": "2026-12-28",
+      "by": "Claude, lead",
+      "area": "E",
+      "decision": "Each parser the app and the engine both need now lives once in engine/shared: links, relations, to-do lists, card parts, When words, escapeRegex. Where the two copies disagreed the app's behaviour won. So the engine now reads typed dates and @names as the app does, which changes Today, the to-do views, the calendar feed and reports on the home server; it reads /people/x.md from the brain folder; and it turns down impossible dates. Sort files a row at once, with Undo, when it has both a date and a reference, and a row's reference beats any other guess.",
+      "why": "The owner asked for one copy of each parser (2026-12-15). Two copies that disagree show the owner two answers.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "engine/shared/links/index.ts",
+        "engine/shared/relations/index.ts",
+        "engine/shared/todos/loops.ts",
+        "engine/shared/card/index.ts",
+        "engine/shared/todos/when.ts",
+        "engine/shared/sort/reference.ts"
+      ]
+    },
+    {
+      "id": 139,
+      "date": "2026-12-28",
+      "by": "Claude, lead",
+      "area": "Q",
+      "decision": "Ask: the File mark also matches links to ../sources/. Find waits 750 ms after the last key before it starts the model. An edited Timeline line keeps its marks. A ticked to-do has no Edit or Delete sheet. T5: a new tag is offered only when no known tag holds the typed word, and it is lower case. W2: the Worker calls the HOME binding at http://home.internal, and answers 503 with its own line when it has no way home.",
+      "why": "The specs left these open.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["docs/design/ask-spec.md", "worker/src/proxy.ts", "engine/shared/tags/read.ts"]
     }
   ]
 }

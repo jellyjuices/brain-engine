@@ -29,10 +29,8 @@
 
 **Index:** no new index. Vectors for new lines come from `brain index` (daily). Until then a new line is found by words only. A stronger embedding model would force a rebuild and break device parity, so it waits ([local-models.md](../design/local-models.md)). The model loads on a tap and Ollama unloads it after 2 minutes, so the idle cost is zero.
 
-| #    | Step                                                                                                                                                                                                                      | Size   | Needs |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----- |
-| Q6   | App: the Timeline (`GET /api/changes`), opened from a subject page and from Find (the View timeline row comes first). Months, You, Helper or File marks, the count after the owner's last line. `q6a` (data) is on `main` | Medium | none  |
-| Q7   | App: the Timeline header plus adds a note to Today and the subject. A row's sheet has Edit and Delete only (spec D4). No new route                                                                                        | Small  | Q6    |
-| Q9   | App: the Generated answer card, only when the helper is on and the query is a question. It starts by itself; no button. Polls every 2 s. A failure leaves the results                                                     | Small  | none  |
-| Q10b | App: the Timeline shows the `POST /api/changes/answer` summary on a tap, only when the helper is on                                                                                                                       | Small  | Q6    |
-| Q12  | App: the Ask chat page, opened from Find and Brain (button off when the helper is off). Composer in the middle, then docked at the bottom                                                                                 | Small  | Q9    |
+| #   | Step                                                                                                                                                                             | Size  | Needs          |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | -------------- |
+| Q13 | Find with no helper: up to 8 dated lines for a question, each linked to its note and line. The approved mocks show the subject card and notes instead, and that is what is built | Small | owner choice R |
+| Q14 | The Ask page keeps the chat when the owner opens a source note and comes back                                                                                                    | Small | owner choice R |
+| Q15 | Deleting a note of several lines from the Timeline removes only its first line (the server route works that way). Remove the whole note, in one Undo                             | Small | none           |
