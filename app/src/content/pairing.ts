@@ -1,6 +1,15 @@
 export const pairing = {
   link: "Link this device",
   getCode: "On a device that is already linked, open Settings, Devices, Add a device.",
+  start: {
+    title: "Get a code first",
+    body: "On a device that is already linked, open Settings, Devices, Add a device.",
+  },
+  scan: "Scan QR code",
+  scanTitle: "Scan the QR code",
+  scanHint: "Point the camera at the QR code on your other device.",
+  cameraOff: "Camera access is off",
+  noCamera: "No camera",
   codeTitle: "Type the code",
   codeLabel: "8-character code",
   checking: "Checking the code…",

@@ -25,15 +25,20 @@ export function useLinkCode(arrived?: string) {
     if (isChecking) return;
     const letters = asCode(next);
     setCode(letters);
+    setTyped(true);
     setState(isFullCode(letters) ? "checking" : "typing");
+  }
+
+  function send(scanned: string) {
+    setCode(scanned);
+    setTyped(false);
+    setState("checking");
   }
 
   function retry() {
     if (state === "offline" || state === "failed") return setState("checking");
-    setCode("");
-    setTyped(true);
-    setState("typing");
+    type("");
   }
 
-  return { code, state, typed, type, retry };
+  return { code, state, typed, type, send, retry };
 }
