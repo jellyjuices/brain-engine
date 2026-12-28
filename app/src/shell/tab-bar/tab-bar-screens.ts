@@ -9,7 +9,6 @@ const TAB_BAR_RULES: Record<ScreenName, TabBarRule> = {
   find: "show",
   brain: "show",
   goal: "hide",
-  today: "hide",
   journal: "hide",
   settings: "hide",
   inbox: "hide",

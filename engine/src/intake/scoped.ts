@@ -10,7 +10,7 @@ import {
   tracksDone,
   writeTracksDone,
 } from "./lenses.ts";
-import { findStage, type Stage } from "./stages.ts";
+import { findStage, needStage, type Stage } from "./stages.ts";
 
 export interface ScopedLine {
   line: string;
@@ -101,9 +101,7 @@ function markSelfIfScoped(root: string): void {
 }
 
 export function markStage(root: string, q: string): Stage {
-  const stage = findStage(q);
-  if (!stage)
-    throw new Error(`unknown stage ${q}. Use a number 0 to 12, W1 to W11, a stage name or a lens.`);
+  const stage = needStage(q);
   if (stage.key === WORK_SCOPED) assertWorkScoped(root);
   const result = markStageDone(root, q);
   if (stage.key === WORK_SCOPED) writeTracksDone(root, "work");

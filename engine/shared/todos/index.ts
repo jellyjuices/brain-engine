@@ -1,5 +1,6 @@
 export { addDays, isDay, isoDay, WEEKDAYS } from "./dates.ts";
 export { decideByOf } from "./decide-by.ts";
+export { eventDayOf } from "./event-day.ts";
 export { type DayGroup, groupOf, loopsIn, type ReadLoop } from "./loops.ts";
 export { GOAL_STATES, goalStateOf, isGoalState, type GoalState } from "./goal-state.ts";
 export { type DecisionRef, type GoalHistoryEntry, type GoalLink, type GoalLinks, type GoalRow, type GoalStep, type GoalSummary, type GoalTarget, type GoalView } from "./goals.ts";

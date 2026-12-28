@@ -4,7 +4,7 @@ Built from the Mocks/Ask stories after the owner's last feedback round (2026-12-
 
 ## Helper on or off
 
-- The app reads `GET /api/jobs`. The helper is on only when `helper` is `"on"`. Both `"off"` and `"not answering"` count as off.
+- The app reads `GET /api/jobs`. The helper is on only when `helper` is `"on"`. `"off"`, `"busy"` and `"not answering"` count as off.
 - The model runs by itself only for a Find query that is a question, or on a send in Ask. A plain word search never calls it.
 
 ## Find (A1 to A6, C1, D2)

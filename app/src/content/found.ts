@@ -32,6 +32,7 @@ export const found = {
   waits: "Waits for a helper",
   ready: "Ready to sort",
   notRunning: "The helper is not running on your home server.",
+  busy: "The helper is busy on your home server.",
   stop: "Stop",
   stopped: "Stopped",
   older: (n: number) => `Search ${n} older ${n === 1 ? "answer" : "answers"} for to-dos and notes`,

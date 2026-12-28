@@ -37,15 +37,16 @@ async function sendJob(action: "retry" | "stop", id: string): Promise<boolean> {
   return res.ok;
 }
 
-async function warnIfNotRunning(): Promise<void> {
+async function warnIfNotReady(): Promise<void> {
   const fresh = await loadGroups();
+  if (fresh?.helper === "busy") toast(copy.found.busy, { tone: "error" });
   if (fresh?.helper === "not answering") toast(copy.found.notRunning, { tone: "error" });
 }
 
 export async function retryFound(group: Group): Promise<void> {
   if (!(await sendJob("retry", group.id))) return;
   markReading(group.id);
-  await warnIfNotRunning();
+  await warnIfNotReady();
 }
 
 export async function readAgain(group: Group): Promise<void> {
@@ -53,7 +54,7 @@ export async function readAgain(group: Group): Promise<void> {
   markReading(group.id);
   await storeCheckDraft(group.id, null);
   back();
-  await warnIfNotRunning();
+  await warnIfNotReady();
 }
 
 export async function stopFound(group: Group): Promise<void> {
@@ -65,7 +66,7 @@ export async function stopFound(group: Group): Promise<void> {
 export async function retryNoteJob(job: NoteJob): Promise<void> {
   if (!(await sendJob("retry", job.id))) return;
   await loadNoteJobs(job.note);
-  await warnIfNotRunning();
+  await warnIfNotReady();
 }
 
 export async function stopNoteJob(job: NoteJob): Promise<void> {

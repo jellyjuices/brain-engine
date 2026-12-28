@@ -6,7 +6,8 @@ import { questionsSchema, questionsSystem } from "../src/helper/questions-ask.ts
 import { shapeRule } from "../src/helper/shape.ts";
 import { SPLIT_SYSTEM } from "../src/helper/split-ask.ts";
 import { SUMMARY_SYSTEM } from "../src/helper/summary-ask.ts";
-import { ask, type Ask, HelperError, type Reason, REASONS, warm } from "../src/helper/runner.ts";
+import { ask, type Ask, HelperError, helperState, type Reason, REASONS, warm } from "../src/helper/runner.ts";
+import { apiFor } from "./api-helpers.ts";
 
 const schema = {
   type: "object",
@@ -151,11 +152,24 @@ for (const c of REFUSALS) {
   });
 }
 
-test("a server that does not answer in time is too slow", async (t) => {
+test("a server that does not answer in time is too slow, and counts as busy", async (t) => {
   await door(t, HOLD);
   const limit = AbortSignal.timeout.bind(AbortSignal);
   t.mock.method(AbortSignal, "timeout", () => limit(30));
-  assert.equal((await failureOf()).message, REASONS.slow);
+  assert.deepEqual([(await failureOf()).message, helperState()], [REASONS.slow, "busy"]);
+});
+
+test("jobs and groups say busy after a full queue, on after an answer, and not answering when the helper is down", async (t) => {
+  const fake = await door(t, refused(429, coded("queue_full", "The queue is full.")), good(answer));
+  const api = await apiFor(t);
+  const states = async () => [(await api.call("GET", "/api/jobs")).data.helper, (await api.call("GET", "/api/groups")).data.helper];
+  await failureOf();
+  const busy = await states();
+  await ask(split);
+  const on = await states();
+  fake.close();
+  await failureOf();
+  assert.deepEqual([busy, on, await states()], [["busy", "busy"], ["on", "on"], ["not answering", "not answering"]]);
 });
 
 test("a server that knows the model again after a fix still gets the answer shape", async (t) => {

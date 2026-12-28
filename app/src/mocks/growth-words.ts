@@ -7,6 +7,4 @@ export const GROWTH_WORDS = {
     { value: "none", label: "No answers" },
   ],
   onlyMe: "This mock opens only the pages in Me",
-  about: "Your own answers about yourself, old and new.",
-  earlier: (date: string) => `Earlier · ${date}`,
 };

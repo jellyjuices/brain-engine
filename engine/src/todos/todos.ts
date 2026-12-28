@@ -35,7 +35,7 @@ export function areasOfNote(n: Note): string[] {
 
 export const inArea = (l: Loop, area: string) => l.area === area || !!l.areas?.includes(area);
 
-function areaFields(n: Note): Pick<Loop, "area" | "areas"> {
+export function areaFields(n: Note): Pick<Loop, "area" | "areas"> {
   const areas = areasOfNote(n);
   return { area: areas[0], ...(areas.length > 1 && { areas }) };
 }

@@ -25,6 +25,11 @@ function DecisionActions({ note }: { note: StoredNote }) {
   );
 }
 
+function dayWords({ kind, due }: ViewTodo): string | undefined {
+  if (!due) return undefined;
+  return kind === "event" ? longDate(due) : copy.todos.decideBy(longDate(due));
+}
+
 export interface OpenDecisionProps {
   todo: ViewTodo;
   onBack?: () => void;
@@ -36,7 +41,7 @@ export function OpenDecision({ todo, onBack }: OpenDecisionProps) {
     <>
       <PageHeader
         title={todo.noteTitle}
-        sub={todo.due && copy.todos.decideBy(longDate(todo.due))}
+        sub={dayWords(todo)}
         onBack={onBack}
         action={note && <DecisionActions note={note} />}
       />

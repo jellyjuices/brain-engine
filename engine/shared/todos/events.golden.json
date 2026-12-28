@@ -1,0 +1,26 @@
+{
+  "now": "2026-11-05",
+  "notes": [
+    { "path": "events/dentist-visit.md", "meta": { "type": "Event", "title": "Dentist visit", "date": "2026-11-05", "status": "upcoming" } },
+    { "path": "events/team-lunch.md", "meta": { "type": "Event", "title": "Team lunch", "date": "2026-11-05T14:30" } },
+    { "path": "events/flu-shot.md", "meta": { "type": "Event", "title": "Flu shot", "date": "2026-11-09", "status": "upcoming" } },
+    { "path": "events/eye-test.md", "meta": { "type": "Event", "title": "Eye test", "date": "2026-11-01", "status": "upcoming" } },
+    { "path": "events/haircut.md", "meta": { "type": "Event", "title": "Haircut", "date": "2026-11-05", "status": "done" } },
+    { "path": "events/book-club.md", "meta": { "type": "Event", "title": "Book club", "date": "2026-11-05", "status": "cancelled" } },
+    { "path": "events/picnic.md", "meta": { "type": "Event", "title": "Picnic", "status": "upcoming" } },
+    { "path": ".archive/old-visit.md", "meta": { "type": "Event", "title": "Old visit", "date": "2026-11-05", "status": "upcoming" } },
+    { "path": "decisions/pick-a-plan.md", "meta": { "type": "Decision", "title": "Pick a plan", "decide_by": "2026-11-01", "status": "open" } }
+  ],
+  "views": {
+    "today": [
+      ["decision", "Decide: Pick a plan", "2026-11-01", "decisions/pick-a-plan.md::Decide: Pick a plan"],
+      ["event", "Dentist visit", "2026-11-05", "events/dentist-visit.md"],
+      ["event", "Team lunch", "2026-11-05", "events/team-lunch.md"]
+    ],
+    "soon": [],
+    "no-date": [],
+    "on-hold": [],
+    "by-goal": [],
+    "all": [["decision", "Decide: Pick a plan", "2026-11-01", "decisions/pick-a-plan.md::Decide: Pick a plan"]]
+  }
+}

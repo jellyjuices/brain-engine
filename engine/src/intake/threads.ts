@@ -4,7 +4,7 @@ import { type Note, type Summary, today } from "../core/notes.ts";
 import { readNote, writeNote } from "../core/files.ts";
 import { log } from "../core/log.ts";
 import { byToken } from "../helper/mark.ts";
-import { ensureLens, LENSES, lensPath, lensPrivacy, needLens, PRIVACY, THREAD_STATUS, THREADS_HEADING } from "./lenses.ts";
+import { ensureLens, LENSES, lensPath, lensPrivacy, needLens, PRIVACY, THREAD_STATUS, THREADS_HEADING, type ThreadStatus } from "./lenses.ts";
 
 const TSEP = " · ";
 
@@ -18,6 +18,7 @@ export interface ThreadInput {
   from?: string;
   privacy?: string;
   revisits?: string;
+  status?: ThreadStatus;
 }
 
 export interface ThreadSummary extends Summary {
@@ -102,7 +103,7 @@ export function addThread(root: string, t: ThreadInput): ThreadSummary {
   const note = readNote(root, rel);
   const existing = threadsInLens(root, t.lens).items.find((x) => x.question.toLowerCase() === question.toLowerCase());
   if (existing) return existing;
-  const line = formatThread({ question, starred: t.star, depth: t.depth ?? 1, created: today(), by: t.by ?? "claude", revisits: t.revisits });
+  const line = formatThread({ question, starred: t.star, depth: t.depth ?? 1, created: today(), by: t.by ?? "claude", revisits: t.revisits, status: t.status });
   const lines = note.body.replace(/\s+$/, "").split("\n");
   let range = threadRange(lines);
   if (!range) {
@@ -145,6 +146,10 @@ export function matchThread(root: string, query: string): FoundThread {
   const hit = all.find((t) => plain(t.question) === needle) ?? all.find((t) => plain(t.question).includes(needle) || t.path.toLowerCase() === needle);
   if (!hit) throw new Error(`No thread matches "${query}".`);
   return hit;
+}
+
+export function isKept(root: string, question: string): boolean {
+  return allThreads(root).some((t) => plain(t.question) === plain(question));
 }
 
 export function waitingThread(root: string, question: string): FoundThread | undefined {

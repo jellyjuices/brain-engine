@@ -1,13 +1,13 @@
-import { longDate, type StoredNote } from "@/lib/notes/model.ts";
-import { timelineMonths } from "@/lib/notes/timeline.ts";
+import type { StoredNote } from "@/lib/notes/model.ts";
+import { groupByMonth } from "@/lib/notes/timeline.ts";
 import type { Folder } from "@/screens/brain/folders.ts";
 
-export interface Answer {
+interface Answer {
   date: string;
   text: string;
 }
 
-export interface AnswerGroup {
+interface AnswerGroup {
   newest: Answer;
   older: Answer[];
 }
@@ -126,22 +126,9 @@ export function noteOf(lens: GrowthLens): StoredNote {
   return lensNote(lens.slug, lens.title, lens.description);
 }
 
-export function answerMonths(lenses: GrowthLens[]) {
+export function lensMonths(lenses: GrowthLens[]) {
   const all = lenses
     .flatMap((lens) => lens.groups.map((group): TimelineGroup => ({ lens, group })))
     .sort((a, b) => b.group.newest.date.localeCompare(a.group.newest.date));
-  const lines = all.map(({ group }, i) => ({
-    ...group.newest,
-    path: String(i),
-    origin: "you" as const,
-  }));
-  return timelineMonths(lines).map(({ month, label, lines: inMonth }) => ({
-    month,
-    label,
-    groups: inMonth.map(({ path }) => all[Number(path)]!),
-  }));
-}
-
-export function dateWithYear(iso: string) {
-  return `${longDate(iso)} ${iso.slice(0, 4)}`;
+  return groupByMonth(all, ({ group }) => group.newest.date);
 }

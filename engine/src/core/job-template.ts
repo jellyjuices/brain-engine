@@ -20,5 +20,6 @@ export function valuesIn(template: string, filled: string): JobValues | undefine
   const wordPattern = (name: string) => (seen.has(name) ? `\\k<${name}>` : (seen.add(name), `(?<${name}>[^<]+?)`));
   const parts = withoutComments(template).split(WORD);
   const pattern = parts.map((part, i) => (i % 2 ? wordPattern(part) : escapeRegex(part))).join("");
-  return withoutComments(filled).match(new RegExp(`^${pattern}$`))?.groups;
+  const match = withoutComments(filled).match(new RegExp(`^${pattern}$`));
+  return match ? (match.groups ?? {}) : undefined;
 }

@@ -13,6 +13,8 @@ Use: setup.sh [--update] [--helper] [--brain PATH] [--no-jobs] [--no-install] [-
   --no-install          skip npm install and the app build
   --no-keys             skip the optional keys (outside tool tokens and the Cloudflare token)
   --force-agent-files   replace the agent files (AGENTS.md, .claude/) in the brain folder with the starter ones
+  --start               what ops/start.sh runs: ask only for the notes folder, keep the home server awake, and
+                        leave each job that already runs as it is
   --dry-run             check and print, but change nothing outside this repo
 
 Keys and settings go to the hidden .config/ folder in the brain. ~/.config/brain/env only says where
@@ -20,7 +22,7 @@ Node, the engine and the brain are. When BRAIN_CONFIG is set, everything goes th
 TXT
 }
 
-DRY=0 JOBS=1 INSTALL=1 KEYS=1 FORCE_AGENT=0 UPDATE=0 HELPER=0 BRAIN_ARG=""
+DRY=0 JOBS=1 INSTALL=1 KEYS=1 FORCE_AGENT=0 UPDATE=0 HELPER=0 START=0 BRAIN_ARG=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --brain) BRAIN_ARG="${2:?--brain needs a path}"; shift 2 ;;
@@ -30,6 +32,7 @@ while [ $# -gt 0 ]; do
     --force-agent-files) FORCE_AGENT=1; shift ;;
     --update) UPDATE=1; FORCE_AGENT=1; shift ;;
     --helper) HELPER=1; shift ;;
+    --start) START=1; shift ;;
     --dry-run) DRY=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) usage; exit 1 ;;
@@ -38,6 +41,7 @@ done
 [ "$UPDATE" = 0 ] || exec </dev/null
 
 ENGINE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+. "$ENGINE/ops/scripts/say.sh"
 . "$ENGINE/ops/scripts/engine-dir.sh"
 . "$ENGINE/ops/scripts/fill-job.sh"
 RELEASE_BASE="$(release_base "$ENGINE" || true)"
@@ -45,11 +49,6 @@ POINTER="${BRAIN_CONFIG:-$HOME/.config/brain}"
 CONFIG=""
 AGENTS_DIR="$HOME/Library/LaunchAgents"
 LOGS="$HOME/Library/Logs/brain"
-
-say()   { printf '\033[36m›\033[0m %s\n' "$1"; }
-ok()    { printf '\033[32m✓\033[0m %s\n' "$1"; }
-stop()  { printf '\033[31m✗\033[0m %s\n' "$1"; exit 1; }
-would() { printf '\033[33m·\033[0m would: %s\n' "$1"; }
 
 config_value() {
   local file value=""
@@ -68,6 +67,7 @@ elif [ -n "${BRAIN_HOME:-}" ] || [ -n "$(config_value BRAIN_HOME)" ]; then
   BRAIN_HOME="$(expand_home "${BRAIN_HOME:-$(config_value BRAIN_HOME)}")"
 elif [ "$DRY" = 1 ] || [ ! -t 0 ]; then
   BRAIN_HOME="$HOME/brain"
+  if [ "$START$DRY" = 11 ]; then would "ask where your notes live [~/brain]"; fi
 else
   answer=""
   read -r -p "Where should your notes live? [~/brain] " answer || answer=""
@@ -98,6 +98,7 @@ check_tools() {
     stop "git is missing. Run: xcode-select --install   Then run this again."
   fi
   ok "git"
+  [ "$START" = 0 ] || return 0
   if ! command -v brew >/dev/null 2>&1; then
     say "Install Homebrew from https://brew.sh to add more tools."
     return 0
@@ -113,6 +114,7 @@ check_tools() {
 
 check_node() {
   local found="${NODE:-$(command -v node || true)}"
+  if [ -z "$found" ] && [ "$START$DRY" = 11 ]; then NODE_BIN=node NODE_DIR=/usr/bin; would "check the new Node"; return 0; fi
   [ -n "$found" ] || stop "Node is not installed. Run: brew install node   Then run this again."
   NODE_BIN="$(cd "$(dirname "$found")" && pwd -P)/$(basename "$found")"
   NODE_BIN="$(readlink -f "$NODE_BIN" 2>/dev/null || printf '%s' "$NODE_BIN")"
@@ -126,6 +128,7 @@ check_node() {
 }
 
 install_packages() {
+  if [ "$START$DRY" = 11 ]; then would "install the packages and build the app"; return 0; fi
   mkdir -p "$HOME/Library/Logs/brain"
   local log="$HOME/Library/Logs/brain/setup.log"
   if [ "$INSTALL" = 1 ]; then
@@ -191,7 +194,7 @@ write_config() {
 write_updates_from() {
   [ -z "$(config_value BRAIN_UPDATES_FROM)" ] || return 0
   local repo
-  repo="$(engine_repo "$ENGINE" "$NODE_BIN" || true)"
+  repo="$(engine_repo "$ENGINE" "$NODE_BIN" 2>/dev/null || true)"
   [ -n "$repo" ] || return 0
   if [ "$DRY" = 1 ]; then would "save where releases come from in $CONFIG/env"; return; fi
   [ ! -s "$CONFIG/env" ] || [ -z "$(tail -c 1 "$CONFIG/env")" ] || printf '\n' >> "$CONFIG/env"
@@ -284,6 +287,9 @@ script_runs() {
 
 restart_with_script() {
   local label="$1" name="${1##*.}"
+  if [ "$START" = 1 ]; then
+    case "$("$JOB_SCRIPT" state "$name" 2>/dev/null || true)" in running|waiting) ok "Job $name already runs with your own script"; return ;; esac
+  fi
   if [ "$DRY" = 1 ]; then would "restart $name with $JOB_SCRIPT"; return; fi
   if command -v launchctl >/dev/null 2>&1; then
     launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
@@ -294,15 +300,24 @@ restart_with_script() {
   ok "Job $name started with your own script"
 }
 
+job_text() {
+  local cf="${CLOUDFLARED:-/usr/bin/true}"
+  fill_job "$NODE_BIN" "$ENGINE" "$1" \
+    "NODE=$NODE_BIN" "NODE_DIR=$NODE_DIR" "GIT_DIR=$(dirname "$(command -v git)")" "ENGINE=$ENGINE" "BRAIN_HOME=$BRAIN_HOME" \
+    "LOGS=$LOGS" "HOME=$HOME" "CONFIG=$CONFIG" "CLOUDFLARED=$cf" "CLOUDFLARED_DIR=$(dirname "$cf")"
+}
+
+job_is_current() {
+  [ -f "$AGENTS_DIR/$1.plist" ] && launchctl print "gui/$(id -u)/$1" >/dev/null 2>&1 \
+    && [ "$(job_text "$1" 2>/dev/null)" = "$(cat "$AGENTS_DIR/$1.plist")" ]
+}
+
 load_job() {
   local label="$1" plist="$AGENTS_DIR/$1.plist" i
   if script_runs "${label##*.}"; then restart_with_script "$label"; return; fi
+  if [ "$START" = 1 ] && job_is_current "$label"; then ok "Job $label is already loaded"; return; fi
   if [ "$DRY" = 1 ]; then would "write $plist and load it"; return; fi
-  local cf="${CLOUDFLARED:-/usr/bin/true}"
-  fill_job "$NODE_BIN" "$ENGINE" "$label" \
-      "NODE=$NODE_BIN" "NODE_DIR=$NODE_DIR" "GIT_DIR=$(dirname "$(command -v git)")" "ENGINE=$ENGINE" "BRAIN_HOME=$BRAIN_HOME" \
-      "LOGS=$LOGS" "HOME=$HOME" "CONFIG=$CONFIG" "CLOUDFLARED=$cf" "CLOUDFLARED_DIR=$(dirname "$cf")" > "$plist" \
-    || stop "$plist could not be written."
+  job_text "$label" > "$plist" || stop "$plist could not be written."
   plutil -lint "$plist" >/dev/null || stop "$plist is not a valid plist."
   launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
   for i in 1 2 3 4 5 6 7 8 9 10; do
@@ -325,6 +340,7 @@ install_jobs() {
   [ "$DRY" = 1 ] || mkdir -p "$LOGS" "$AGENTS_DIR"
   load_job com.brain.daily
   load_job com.brain.serve
+  [ "$START" = 0 ] || load_job com.brain.awake
   [ -z "$RELEASE_BASE" ] || load_job com.brain.update
   if [ -f "$CONFIG/relay.env" ]; then load_job com.brain.pull
   else say "No $CONFIG/relay.env, so the phone pull is not set. See docs/phone-setup.md."; fi
@@ -358,6 +374,13 @@ install_packages
 copy_starter
 write_config
 write_updates_from
+if [ "$START" = 1 ]; then
+  link_command
+  init_git
+  install_jobs
+  first_run
+  exit 0
+fi
 ask_helper
 . "$ENGINE/ops/scripts/setup-voice.sh"
 ask_voice

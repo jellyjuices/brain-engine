@@ -1,5 +1,5 @@
 import { helperConfig } from "../../helper/config.ts";
-import { helperAnswering, REASONS, warm, whyOff } from "../../helper/runner.ts";
+import { helperState, REASONS, warm, whyOff } from "../../helper/runner.ts";
 import { ASK_KIND, askOf, findJob, listJobs, noteAsks, queueJob } from "../../helper/store.ts";
 import { kickJobs, retryJob, stopJob } from "../../helper/worker.ts";
 import type { Job, JobKind, JobResponse, JobsResponse, WarmResponse } from "../api-types-jobs.ts";
@@ -26,7 +26,7 @@ export function jobsRoute(c: Ctx): JobsResponse {
     .filter((j) => !note || j.note === note)
     .sort((a, b) => b.made.localeCompare(a.made))
     .map((j) => ({ ...j, items: undefined, goal_ideas: undefined }));
-  return { helper: helperAnswering() ? "on" : "not answering", jobs };
+  return { helper: helperState(), jobs };
 }
 
 export function startJob(c: Ctx): JobResponse {

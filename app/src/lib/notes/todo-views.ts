@@ -9,7 +9,7 @@ import {
 import { isActiveGoal } from "./active-goals.ts";
 import type { TodoRef } from "@/lib/sync/local-edit.ts";
 import { allLoops, makeTodo, todoRef } from "./todos.ts";
-import { isLive, longDate, type StoredNote } from "./model.ts";
+import { eventDue, isLive, longDate, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
 
 export const TODO_VIEW_TABS: { id: TodoView; label: string }[] = [
@@ -22,7 +22,7 @@ export const TODO_VIEW_TABS: { id: TodoView; label: string }[] = [
 ];
 
 export interface ViewTodo extends ReadLoop {
-  kind?: "decision";
+  kind?: "decision" | "event";
   goals?: string[];
   ref: string;
 }
@@ -49,11 +49,25 @@ function decisionTodos(notes: StoredNote[]): Omit<ViewTodo, "ref">[] {
   });
 }
 
+function eventRows(notes: StoredNote[]): Omit<ViewTodo, "ref">[] {
+  return notes.filter(isLive).flatMap((n) => {
+    const { path, title } = n;
+    const due = eventDue(n);
+    return due
+      ? { kind: "event" as const, text: title, due, done: false, path, noteTitle: title }
+      : [];
+  });
+}
+
 export function localView(notes: StoredNote[], view: TodoView, now: string): ViewTodo[] {
-  const todos = [...allLoops(notes, { done: false }), ...decisionTodos(notes)];
+  const todos: Omit<ViewTodo, "ref">[] = [
+    ...allLoops(notes, { done: false }),
+    ...decisionTodos(notes),
+    ...eventRows(notes),
+  ];
   return todosInView(view, todos, goalNotes(notes), now).map((l) => ({
     ...l,
-    ref: todoRef(l.path, l.text),
+    ref: l.kind === "event" ? l.path : todoRef(l.path, l.text),
   }));
 }
 

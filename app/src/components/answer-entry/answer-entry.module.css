@@ -1,4 +1,4 @@
-.group:has(.earlier) {
+.answerEntry:has(.earlier) {
   padding-bottom: var(--space-md);
 }
 
