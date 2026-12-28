@@ -44,7 +44,9 @@ Built from the Mocks/Ask stories after the owner's last feedback round (2026-12-
 
 - A tap on a Timeline row opens a `Sheet` in the note options pattern: `SheetHead` with the line as title, then `MenuGroups` with two groups: "Edit" (`PencilSimpleIcon`) and "Delete" (`TrashIcon`, danger). No accent divider and no other rows.
 - Edit opens the add sheet in note mode with the line text in the box. Save replaces that line in its note: read the note (`GET /api/notes/<path>`), swap the one line, and save with `PUT /api/notes/<path>` and the hash it was read at. No new route. The toast says "Edited".
-- Delete removes the line with `queueDeleteLine` (`POST /api/delete-line`). If the route refuses a line that is not a filed fact or feeling, Q7 widens it to any dated line. The toast says "Deleted" with Undo.
+- Delete removes the line with `queueDeleteLine` (`POST /api/delete-line`), which takes any dated line. The toast says "Deleted" with Undo.
+- The box shows the words of the line only. A save keeps the marks at its end (`by`, `from`, `with`, `check`) and the `feeling` mark at its start, so the origin stays the same. A day picked in the box moves the line to that day.
+- A row with no line of its own to change does not open a sheet. That is a ticked to-do ("Done: ..."), or a line this device does not have yet.
 
 ## Timeline answer (Q10b)
 

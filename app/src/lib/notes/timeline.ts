@@ -41,7 +41,7 @@ interface LineParts {
   marks: string[];
 }
 
-function lineParts(text: string): LineParts {
+export function lineParts(text: string): LineParts {
   const parts = text.split(SEP);
   const start = parts.length > 1 && HEAD.test(parts[0]!) ? 1 : 0;
   let end = parts.length;
@@ -55,4 +55,39 @@ function lineParts(text: string): LineParts {
 
 export function lineTitle(text: string): string {
   return plainLine(lineParts(text).words);
+}
+
+type DatedLine = Pick<ChangeLine, "date" | "text">;
+
+export function rawLine(body: string, { date, text }: DatedLine): string | undefined {
+  const start = `- ${date}${SEP}`;
+  return body
+    .split("\n")
+    .find((line) => line.startsWith(start) && line.slice(start.length).trim() === text);
+}
+
+function swapLine(body: string, line: DatedLine, next: string[]): string | undefined {
+  const raw = rawLine(body, line);
+  if (raw === undefined) return undefined;
+  const lines = body.split("\n");
+  lines.splice(lines.indexOf(raw), 1, ...next);
+  return lines.join("\n");
+}
+
+export function withoutLine(body: string, line: DatedLine): string | undefined {
+  return swapLine(body, line, []);
+}
+
+export function withLineWords(
+  body: string,
+  line: DatedLine,
+  words: string,
+  date: string,
+): string | undefined {
+  const { head, marks } = lineParts(line.text);
+  const [first = "", ...rest] = words.trim().split("\n");
+  return swapLine(body, line, [
+    `- ${date}${SEP}${[...head, first.trim(), ...marks].join(SEP)}`,
+    ...rest.map((more) => (more.trim() ? `  ${more.trimEnd()}` : "")),
+  ]);
 }

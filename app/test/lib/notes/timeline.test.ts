@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ChangeLine } from "@/lib/sync/changes-api.ts";
-import { lineTitle, timelineMonths } from "@/lib/notes/timeline.ts";
+import { lineTitle, timelineMonths, withLineWords } from "@/lib/notes/timeline.ts";
 import { timelineHref } from "@/lib/notes/model.ts";
 
 const SAM = "people/sam-okafor.md";
@@ -49,6 +49,40 @@ describe("timelineMonths", () => {
   ])("marks as new %s", (_name, after, marks) => {
     const lines = timelineMonths(LINES, after).flatMap((m) => m.lines);
     expect(lines.map((l) => l.isNew)).toEqual(marks);
+  });
+});
+
+describe("withLineWords", () => {
+  const fact = { date: "2026-11-28", text: "feeling · Rested at last · by sample-model:7b" };
+  const body = `# Log\n\n- 2026-11-28 · ${fact.text}\n- 2026-11-14 · Likes the Raptors.\n`;
+
+  it.each([
+    [
+      "keeps the feeling mark and who wrote it",
+      "Slept well",
+      "2026-11-28",
+      "- 2026-11-28 · feeling · Slept well · by sample-model:7b",
+    ],
+    [
+      "moves the line to the day picked",
+      "Rested at last",
+      "2026-11-27",
+      "- 2026-11-27 · feeling · Rested at last · by sample-model:7b",
+    ],
+    [
+      "keeps a second line under the first",
+      "Slept well\nNo alarm",
+      "2026-11-28",
+      "- 2026-11-28 · feeling · Slept well · by sample-model:7b\n  No alarm",
+    ],
+  ])("%s", (_name, words, date, line) => {
+    expect(withLineWords(body, fact, words, date)).toBe(
+      `# Log\n\n${line}\n- 2026-11-14 · Likes the Raptors.\n`,
+    );
+  });
+
+  it("gives nothing when the line is not in the note", () => {
+    expect(withLineWords("# Log\n", fact, "Slept well", "2026-11-28")).toBeUndefined();
   });
 });
 

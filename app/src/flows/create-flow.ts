@@ -75,9 +75,11 @@ export function pickSubject(): Promise<StoredNote | null> {
   return pickNote(copy.add.noteTitle, isSubject);
 }
 
-export function saveNote(text: string, about: StoredNote, date: string): Promise<boolean> {
-  return saveFlow(
-    () => queueNoteEntry({ path: about.path, text, date }),
-    copy.sort.addedTo(about.title),
-  );
+export function saveNote(
+  text: string,
+  about: StoredNote,
+  date: string,
+  place = about.title,
+): Promise<boolean> {
+  return saveFlow(() => queueNoteEntry({ path: about.path, text, date }), copy.sort.addedTo(place));
 }

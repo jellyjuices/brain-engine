@@ -26,6 +26,16 @@ const BUILDS = [
     after: 1,
     lines: 2,
   },
+  {
+    name: "after 0 once the owner adds a line on the day of a helper line",
+    entries: [
+      { date: "2026-12-09", text: "x · by qwen", path: "a.md" },
+      { date: "2026-12-09", text: "mine", path: "a.md" },
+    ],
+    since: "2026-12-09",
+    after: 0,
+    lines: 2,
+  },
   { name: "empty since and after for an empty list", entries: [], since: "", after: 0, lines: 0 },
   {
     name: "empty since and after when there is no you line",

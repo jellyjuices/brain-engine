@@ -1,7 +1,15 @@
+import type { StoredNote } from "@/lib/notes/model.ts";
+
+export interface NoteRequest {
+  about: StoredNote;
+  save: (text: string, date: string | null) => Promise<boolean>;
+}
+
 export interface AddRequest {
   into?: string;
   text?: string;
   from?: string;
+  note?: NoteRequest;
 }
 
 const EVENT = "brain:add-request";

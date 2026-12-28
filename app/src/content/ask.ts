@@ -21,6 +21,8 @@ export const ask = {
   noneNew: "Nothing new since you last wrote",
   newMark: "New since you last wrote",
   empty: (name: string) => `No notes or to-dos name ${name} yet.`,
+  addTo: (name: string) => `Add to Today and ${name}`,
+  todayAnd: (name: string) => `Today and ${name}`,
   theTimeline: "the timeline",
   timelineOffline: "The timeline comes from your home server. Connect to see it.",
   timelineFailed: "The home server did not answer. Try again soon.",
