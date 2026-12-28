@@ -15,10 +15,8 @@
 
 **Limits:** design tokens only. Shared parts from `app/src/components/`. Owner words only.
 
-**Now:** every "Done when" line is true in code except the owner's small-screen check. Writes go through `saveFlow` (toast names the place, Undo, offline queue).
+**Now:** every "Done when" line is true in code. The small-screen check is closed (owner said it works, 2026-12-28). Writes go through `saveFlow` (toast names the place, Undo, offline queue).
 
-| #   | Step                                                                                                                                                                                                                                                                                                                      | Size       | Needs          |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------- |
-| P5  | Visual sweep: the owner lists what looks off on a small screen, and agents fix it with `build-ui`                                                                                                                                                                                                                         | Small each | owner task E   |
-| P23 | **Smooth drag on touch.** Built on `origin/claude/project-thread-f3hpc5`, review said no. Bring the `reorder-list` files onto `staging` without its version and decision changes. Add a clean-up for a list that goes away mid-drag (cancel the frame, clear the session), and tests for that, Escape and the edge scroll | Medium     | none           |
-| P22 | Move a note: a "Move" row in the note options menu (after Add note). No route moves a whole note today, so it needs an engine route and a mock of where a note can go                                                                                                                                                     | Medium     | owner choice D |
+| #   | Step                                                                                                                                                                  | Size   | Needs          |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------- |
+| P22 | Move a note: a "Move" row in the note options menu (after Add note). No route moves a whole note today, so it needs an engine route and a mock of where a note can go | Medium | owner choice D |

@@ -34,6 +34,7 @@ export function parseCli(rest: string[]) {
       limit: { type: "string" },
       full: { type: "boolean" },
       auto: { type: "boolean" },
+      check: { type: "boolean" },
       foreground: { type: "boolean" },
       "dry-run": { type: "boolean" },
       write: { type: "boolean" },

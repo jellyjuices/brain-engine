@@ -197,5 +197,12 @@ export interface LogResponse {
   entries: LogRow[];
 }
 
+export interface UpdateResponse {
+  current: string;
+  latest: string | null;
+  notes: string;
+  checked: string | null;
+}
+
 export * from "./api-types-flows.ts";
 export * from "./api-types-sorted.ts";

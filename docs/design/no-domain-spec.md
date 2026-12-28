@@ -57,7 +57,7 @@ The app first asks who runs the intake ([me-and-intake.md](../intent/me-and-inta
 
 Until W11 is built, `ops/start.sh --online` runs part 3 in Terminal with the same steps. `phone.sh` and `go-live.sh` fold into it.
 
-`write-config.sh` writes `workers_dev = true` always, the custom domain route only when `APP_HOST` is set, and the `[[vpc_services]]` binding when `VPC_SERVICE_ID` is set. Each step is safe to run again.
+`write-config.sh` writes `workers_dev = true` always, the custom domain route only when `APP_HOST` is set, and the `[[vpc_services]]` binding when `VPC_SERVICE_ID` is set. It needs `MAC_HOST` only when `VPC_SERVICE_ID` is not set. Each step is safe to run again.
 
 ## Pair a device
 
@@ -110,7 +110,7 @@ The owner's own AI app adds to the brain and runs intake through `/mcp` in `brai
 ## Moving an existing owner
 
 1. Run the new setup. It adds the VPC service and the binding, and keeps `APP_HOST`.
-2. Deploy. The Worker now uses `HOME` and asks each device to pair.
+2. Deploy. The Worker now uses `HOME`. It asks each device to pair from the moment the first device pairs, and not before, so a deploy alone locks no one out. Pair the first device only once the pairing screen (W8) is out.
 3. Pair each device with the code from setup. Check the app and voice from outside the house.
 4. Delete the `MAC_HOST` DNS record and its tunnel ingress line. The home server has no public name after this.
 

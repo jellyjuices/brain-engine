@@ -14,6 +14,7 @@ ${pc.bold("Upkeep")}
   brain migrate <name>          show what a one-time change to the notes would do   [--write to apply]
   brain swiftbar                print the menu bar icon and inbox count (used by the SwiftBar plugin)
   brain doctor                  list each part of the setup as set, not set or broken, with the fix
+  brain update --check          look for a new release, once. The daily job runs it   [--json]
 
 ${pc.bold("Intake")}
   brain intake status           progress per stage, threads and open to-dos; --json also gives the current stage, open threads and the last question

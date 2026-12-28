@@ -11,13 +11,13 @@
 - An engine that is a git checkout is never updated. Settings says to use git.
 - `ops/start.sh` installs from a release, so a zip and a clone work the same.
 
-| #   | Step                                                                                                                            | Size   | Needs     |
-| --- | ------------------------------------------------------------------------------------------------------------------------------- | ------ | --------- |
-| UP1 | `ops/release.sh`: gates, build, tarball, `SHA256SUMS`, `release.json`, `gh release create`. The owner runs it                   | Small  |           |
-| UP2 | `brain update --check` in `daily.sh`: conditional request with the saved `ETag`, writes `.brain/update.json`. `GET /api/update` | Small  |           |
-| UP3 | `<engine>/releases/<version>/` and `<engine>/current`. `setup.sh` and the plists use `current`                                  | Medium |           |
-| UP4 | `brain update`: download, checksum, install, switch, migrate, restart, health check, roll back. Split before brief              | Large  | UP2, UP3  |
-| UP5 | Settings: "Update ready", notes, Check now, Update with each step's state. Redeploys the Worker after UP4                       | Medium | mock, UP4 |
-| UP6 | `ops/start.sh` installs from the latest release                                                                                 | Small  | UP3, W4   |
+| #    | Step                                                                                                                                                                                                                   | Size   | Needs     |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | --------- |
+| UP3b | `setup.sh` writes `BRAIN_UPDATES_FROM` to `<brain>/.config/env`, from the git remote or from `release.json`. Until then the daily check does nothing                                                                   | Small  |           |
+| UP4  | `brain update`: download, checksum, install, switch, migrate, restart, health check, roll back. After a roll back, delete the failed version. The tarball has one top folder and no `node_modules`. Split before brief | Large  |           |
+| UP5  | Settings: "Update ready", notes, Check now, Update with each step's state. Redeploys the Worker after UP4                                                                                                              | Medium | mock, UP4 |
+| UP6  | `ops/start.sh` installs from the latest release                                                                                                                                                                        | Small  | W4        |
+
+**Now:** `ops/release.sh` makes a release (the owner runs it; it has never run). `brain update --check` runs in the daily job and `GET /api/update` reads its file. `engine/src/core/engine-layout.ts` tells a checkout, a release install and a plain copy apart, and moves `current`. UP5 needs words for a plain copy.
 
 Links: first run is [W](no-domain.md). The menu bar app rebuild joins UP4 after W10.

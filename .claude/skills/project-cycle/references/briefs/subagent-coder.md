@@ -26,7 +26,7 @@ Edge cases: <each case, or "none">.
 
 Owner decisions (final, do not reopen): <list, or "none">.
 
-Checks: <the test files to run, plus typecheck and lint>.
+Checks: <the test files to run, plus typecheck and lint, and the repo's audit of changed files, such as `npm run audit`, so a function that grew too complex fails before the merge>.
 
 Edit files with the Edit and Write tools only. Never with Python, sed, awk or heredocs. If the Edit tool is denied for a file, stop and report it.
 

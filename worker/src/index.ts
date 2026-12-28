@@ -1,6 +1,15 @@
 import { hasValidSession, requireRelayToken, type Env } from "./auth.ts";
 import { json, jsonError, withHeaders } from "./headers.ts";
 import { calendarFeed } from "./calendar.ts";
+import {
+  DEVICES_PATH,
+  deleteDevice,
+  listDevices,
+  mintCode,
+  mintFromDevice,
+  pair,
+  withDevice,
+} from "./devices.ts";
 import { proxyToMac } from "./proxy.ts";
 import { ack, addToInbox, pending } from "./relay.ts";
 import { lock, unlock, unlockStatus } from "./unlock.ts";
@@ -15,7 +24,10 @@ type Methods = Record<string, Handler>;
 const RELAY: Record<string, Methods> = {
   "/relay/pending": { GET: (_request, env) => pending(env) },
   "/relay/ack": { POST: (request, env) => ack(env, request) },
+  "/relay/pair-code": { POST: (_request, env) => mintCode(env) },
 };
+
+const PAIR: Methods = { POST: (request, env) => pair(env, request) };
 
 const OPEN_API: Record<string, Methods> = {
   "/api/unlock": {
@@ -29,7 +41,15 @@ const MAC_ONLY = "/api/agent-token";
 const LOCKED_API: Record<string, Methods> = {
   "/api/lock": { POST: () => lock() },
   "/api/inbox": { POST: (request, env) => addToInbox(env, request) },
+  "/api/pair-code": { POST: (request, env) => mintFromDevice(env, request) },
+  "/api/devices": { GET: (request, env) => listDevices(env, request) },
 };
+
+const ONE_DEVICE: Methods = { DELETE: (request, env) => deleteDevice(env, request) };
+
+function lockedMethods(pathname: string): Methods | undefined {
+  return pathname.startsWith(DEVICES_PATH) ? ONE_DEVICE : LOCKED_API[pathname];
+}
 
 function byMethod(methods: Methods, request: Request, env: Env): Response | Promise<Response> {
   const handler = Object.hasOwn(methods, request.method) ? methods[request.method] : undefined;
@@ -45,12 +65,17 @@ async function relay(request: Request, env: Env, pathname: string): Promise<Resp
 
 async function api(request: Request, env: Env, pathname: string): Promise<Response> {
   if (pathname === "/api/health") return json({ ok: true });
+  if (pathname === "/api/pair") return byMethod(PAIR, request, env);
+  return withDevice(env, request, () => deviceApi(request, env, pathname));
+}
+
+async function deviceApi(request: Request, env: Env, pathname: string): Promise<Response> {
   if (pathname.toLowerCase().startsWith(MAC_ONLY))
     return jsonError("Do this on your home server", 403);
   const open = OPEN_API[pathname];
   if (open) return byMethod(open, request, env);
   if (!(await hasValidSession(env, request))) return jsonError("This brain is locked", 401);
-  const locked = LOCKED_API[pathname];
+  const locked = lockedMethods(pathname);
   return locked ? byMethod(locked, request, env) : proxyToMac(request, env);
 }
 

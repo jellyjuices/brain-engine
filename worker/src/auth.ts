@@ -24,13 +24,13 @@ const MAX_FAILURES = 5;
 
 const encoder = new TextEncoder();
 
-function toBase64Url(buffer: ArrayBuffer): string {
+export function toBase64Url(buffer: ArrayBuffer): string {
   let binary = "";
   for (const byte of new Uint8Array(buffer)) binary += String.fromCharCode(byte);
   return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 
-async function sha256(text: string): Promise<string> {
+export async function sha256(text: string): Promise<string> {
   return toBase64Url(await crypto.subtle.digest("SHA-256", encoder.encode(text)));
 }
 
@@ -74,7 +74,7 @@ export function clearSessionCookie(): string {
   return `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
 }
 
-function readCookie(request: Request, name: string): string | undefined {
+export function readCookie(request: Request, name: string): string | undefined {
   for (const part of (request.headers.get("Cookie") ?? "").split(";")) {
     const [k, ...rest] = part.trim().split("=");
     if (k === name) return rest.join("=");
@@ -123,18 +123,20 @@ async function takeTry(env: Env, key: string, limit: number, nowSeconds: number)
   return Math.max(1, row.first_at + WINDOW_SECONDS - nowSeconds);
 }
 
+/** `scope` keeps the tries of one route apart, so wrong pairing codes never block an unlock. */
 export async function waitBeforeTry(
   env: Env,
   key: string,
+  scope = "",
   nowSeconds = Math.floor(Date.now() / 1000),
 ): Promise<number> {
-  const client = await takeTry(env, key, MAX_FAILURES, nowSeconds);
-  return client || takeTry(env, ALL_CLIENTS, MAX_ALL_CLIENTS, nowSeconds);
+  const client = await takeTry(env, scope + key, MAX_FAILURES, nowSeconds);
+  return client || takeTry(env, scope + ALL_CLIENTS, MAX_ALL_CLIENTS, nowSeconds);
 }
 
-export async function clearTries(env: Env, key: string): Promise<void> {
+export async function clearTries(env: Env, key: string, scope = ""): Promise<void> {
   await env.DB.prepare("DELETE FROM login_attempts WHERE ip = ? OR ip = ?")
-    .bind(key, ALL_CLIENTS)
+    .bind(scope + key, scope + ALL_CLIENTS)
     .run();
 }
 
