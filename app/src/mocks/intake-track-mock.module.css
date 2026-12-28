@@ -1,0 +1,29 @@
+.note {
+  font-size: var(--font-size-body-md);
+  color: var(--text-secondary);
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2xl);
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.bottom {
+  margin-top: auto;
+  padding-top: var(--space-lg);
+}
