@@ -1,0 +1,8 @@
+.value {
+  display: block;
+  margin-top: var(--space-2xs);
+  color: var(--text-secondary);
+  font-family: var(--font-number);
+  font-size: var(--font-size-number-md);
+  overflow-wrap: anywhere;
+}

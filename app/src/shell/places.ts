@@ -51,7 +51,7 @@ export const SETTINGS: Place = {
   label: copy.nav.settings,
   icon: GearIcon,
   href: "/settings",
-  screens: ["settings"],
+  screens: ["settings", "setup"],
 };
 
 export const MAIN_PLACES = [TODOS, GOALS, FIND, BRAIN] as const;

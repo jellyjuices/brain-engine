@@ -4,6 +4,7 @@ import { ListRow } from "@/components/list/list-row.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { copy } from "@/content/index.ts";
 import { storageTotal } from "@/lib/sync/storage-size.ts";
+import { AgentRow } from "./agent-row.tsx";
 import { AwayServer } from "./away-server.tsx";
 import { HomeServer } from "./home-server.tsx";
 import { OpenRow } from "./open-row.tsx";
@@ -22,6 +23,7 @@ export function ServerPage({ settings }: { settings: SettingsState }) {
         </List>
       )}
       <List>
+        <AgentRow />
         <OpenRow
           page="server/storage"
           icon={ChartPieIcon}
