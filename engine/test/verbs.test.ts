@@ -33,6 +33,23 @@ test("the day list shows overdue, today, then waiting, numbered", () => {
   ]);
 });
 
+test("a date typed in the words of a to-do puts it in the day list, and a due date still wins", () => {
+  const root = brainWithTodos();
+  writeFileSync(join(root, "projects/visit.md"), `---\ntype: Project\ntitle: Visit\ndescription: A visit.\n---\n\n# To-dos\n\n- [ ] ${now} Call @Robin\n- [ ] Pay rent ${yesterday}\n- [ ] ${yesterday} Buy milk · due ${addDays(now, 3)}\n- [ ] Sand the door\n`);
+  assert.deepEqual(dayList(root).map((x) => [x.group, x.text, x.due]), [
+    ["overdue", `Pay rent ${yesterday}`, yesterday],
+    ["today", `${now} Call @Robin`, now],
+  ]);
+});
+
+test("move takes a to-do off the day it was typed with", () => {
+  const root = brainWithTodos();
+  writeFileSync(join(root, "projects/visit.md"), `---\ntype: Project\ntitle: Visit\ndescription: A visit.\n---\n\n# To-dos\n\n- [ ] Pay rent ${yesterday}\n`);
+  move(root, "Pay rent", "2026-11-20");
+  assert.match(file(root), new RegExp(`- \\[ \\] Pay rent ${yesterday} · due 2026-11-20\n`));
+  assert.deepEqual(dayList(root), []);
+});
+
 test("done by words ticks the line, keeps its parts, and undo puts it back", () => {
   const root = brainWithTodos();
   const before = file(root);

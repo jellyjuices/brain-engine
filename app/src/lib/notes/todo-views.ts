@@ -1,5 +1,5 @@
-import { inTodoView, todoOrder, type TodoView } from "@shared/todos/index.ts";
-import { allLoops, todoRef, type Loop } from "./todos.ts";
+import { inTodoView, todoOrder, type Loop, type TodoView } from "@shared/todos/index.ts";
+import { allLoops, todoRef } from "./todos.ts";
 import { longDate, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
 

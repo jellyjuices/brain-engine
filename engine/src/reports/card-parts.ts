@@ -1,6 +1,6 @@
 import { DIRS, eventDue, folderOf, summary, titleOf, today, typeOf, type Note, type Summary } from "../core/notes.ts";
 import { extractLinks } from "../../shared/links/index.ts";
-import { loopsIn, type Loop } from "../todos/todos.ts";
+import { loopsOf, type Loop } from "../todos/todos.ts";
 import { relationsOf, todosNaming } from "../core/index-links.ts";
 import type { CardLine, CardRelation, CardTodo } from "./card.ts";
 import { shownKinWord } from "../../shared/kin/index.ts";
@@ -22,7 +22,7 @@ function todoOf(l: Loop): CardTodo {
 
 function namingTodo(holder: Note | undefined, text: string, path: string): CardTodo[] {
   if (!holder || !notArchived(holder)) return [];
-  const found = loopsIn(holder).find((l) => l.text === text);
+  const found = loopsOf(holder).find((l) => l.text === text);
   return [{ text, path, noteTitle: titleOf(holder), due: found?.due, ...(found?.priority && { priority: found.priority }) }];
 }
 
@@ -37,7 +37,7 @@ function unique(todos: CardTodo[]): CardTodo[] {
 }
 
 export function cardTodos({ root, n, byPath, close }: CardScope): CardTodo[] {
-  const own = [n, ...close].flatMap((note) => loopsIn(note).filter((l) => !l.done).map(todoOf));
+  const own = [n, ...close].flatMap((note) => loopsOf(note).filter((l) => !l.done).map(todoOf));
   const naming = todosNaming(root, n.path, { done: false }).flatMap((t) => namingTodo(byPath.get(t.path), t.text, t.path));
   return unique([...own, ...naming]);
 }
@@ -60,7 +60,7 @@ function datedLines(note: Note, about: (line: string) => boolean): CardLine[] {
 
 function doneLines(note: Note, whole: boolean, subject: string): CardLine[] {
   const counts = (l: Loop) => l.done && l.doneAt && (whole || l.subjects?.includes(subject));
-  return loopsIn(note).filter(counts).map((l) => ({ date: l.doneAt!, text: `Done: ${l.text}`, path: note.path }));
+  return loopsOf(note).filter(counts).map((l) => ({ date: l.doneAt!, text: `Done: ${l.text}`, path: note.path }));
 }
 
 function noteHistory(note: Note, n: Note): CardLine[] {

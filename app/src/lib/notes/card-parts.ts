@@ -1,5 +1,6 @@
 import type { CardLine, CardRelation, CardSummary, CardTodo } from "./card-types.ts";
-import { loopsIn, todoRef, type Loop } from "./todos.ts";
+import { todoRef } from "./todos.ts";
+import { loopsIn, type Loop } from "@shared/todos/index.ts";
 import { relationsIn, type Relation } from "@shared/relations/index.ts";
 import { shownKinWord } from "@shared/kin/index.ts";
 import { extractLinks } from "@shared/links/index.ts";

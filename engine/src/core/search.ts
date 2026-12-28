@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { chunkNote } from "../../shared/search/index.ts";
 import { tagUses } from "../../shared/tags/index.ts";
-import { loopsIn } from "../todos/todos.ts";
+import { loopsOf } from "../todos/todos.ts";
 import { relationsIn } from "../../shared/relations/index.ts";
 import { areasOf, descOf, type Note, summary, type Summary, tagsOf, titleOf, typeOf } from "./notes.ts";
 import { loadAll, notePaths, readNote, statMtime } from "./files.ts";
@@ -44,7 +44,7 @@ function put(db: DatabaseSync, root: string, n: Note): EntryChanges {
   for (const rel of relationsIn(n)) {
     db.prepare('INSERT INTO relations ("from", "to", role, heading, time) VALUES (?,?,?,?,?)').run(rel.from, rel.to, rel.role ?? null, rel.heading, rel.time ?? null);
   }
-  for (const todo of loopsIn(n)) {
+  for (const todo of loopsOf(n)) {
     for (const subject of todo.subjects ?? []) db.prepare("INSERT INTO todo_subjects (path, text, done, subject) VALUES (?,?,?,?)").run(n.path, todo.text, todo.done ? 1 : 0, subject);
   }
   for (const use of tagUses(n.body, tagsOf(n))) db.prepare("INSERT INTO tags (path, slug, word, line) VALUES (?,?,?,?)").run(n.path, use.slug, use.word, use.line);
