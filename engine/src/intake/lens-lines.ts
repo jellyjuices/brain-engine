@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { SEP } from "../../shared/line/index.ts";
 import { readNote } from "../core/files.ts";
-import { extractLinks } from "../core/notes.ts";
+import { extractLinks } from "../../shared/links/index.ts";
 import { LENSES, lensPath, needLens } from "./lenses.ts";
 
 export const ANSWERS = ["held", "changed"] as const;
