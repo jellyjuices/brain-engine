@@ -83,7 +83,7 @@ What happens next:
 
 **2. A turning point.** The owner names a big change: a move, a new job or client, a breakup, a loss, a health change, a birth. The helper offers once: "That is a big change. Want to look at what you said before about <the lenses it touches>?" On no, nothing is saved. On yes, it walks at most 3 old lines from those lenses.
 
-**3. The yearly look back.** This is a session the owner starts. `brain intake status` shows "A yearly look back is ready" once a lens has lines a year old or more. It never asks. The session walks the look-back threads first, then lines that nothing has touched, lens by lens. It stops on the stop word as usual.
+**3. The yearly look back.** This is a session the owner starts. `brain intake status` shows "A yearly look back is ready" once a line is old enough in the table below. It never asks. `brain intake look-back` lists the session. The session walks the look-back threads first, then lines that nothing has touched, lens by lens. It stops on the stop word as usual.
 
 ### What can come up in the yearly look back
 
@@ -116,6 +116,17 @@ The clock only says what is old enough for the yearly session. It never puts a l
 5. Reflect the change in one line: "So then it was X, and now it is Y." Never say what the change means. Record only the meaning the owner gives.
 
 A reframe in the mindset lens comes back as: "On <date> you wrote '<reframe>'. How much do you believe it now?"
+
+### How the engine keeps it
+
+- **Line id.** A lens line has no id in the note. The engine makes one from the lens, the day and the plain words: `values-3fa9c1d2`. Old lines need no change. A hand edit of the words gives a new id, so the pair is lost.
+- **The pair.** The new line gets a line under it: `  - Revisits values-3fa9c1d2 · changed` (or `held`).
+- **The state** is in the `look_back` field of the old line's lens note: the day last looked at, times held, times skipped, `settled` and `hard`. A lens note with no field reads as never looked at.
+- **A held line** is proof for the old line. Only the old line can come up again. A changed line can come up itself, after its own wait.
+- **Hard lines.** `brain intake save --hard` or `brain intake look-back hard <line id>` marks one. A line that revisits a hard line is hard too. A line with self-harm words counts as hard with no mark. `related` and the yearly look back leave them out. Only `related --hard`, on the owner's yes, shows them.
+- **Skip.** `brain intake look-back skip <line id>` counts as a look. Its thread moves to later.
+- **The session limits** come back as `lookBack.ok` from `related`. The file `.reports/intake-session.json` holds the look backs of this session, and whether the last one had any. A day with no intake does not count as a session. An answer is always saved, also past the limit. Reason: the owner's words are never lost to a rule. `--asked` lifts the limits.
+- Look-back threads do not show in the app's intake questions. Reason: the app cannot show the old line yet (N8).
 
 ### Seeing growth
 

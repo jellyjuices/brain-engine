@@ -1,7 +1,8 @@
 import { namesOf, subjectsNamed } from "../capture/file.ts";
 import { typedMentions } from "../capture/typed.ts";
 import { type Note, typeOf } from "../core/notes.ts";
-import { fresh, LINKABLE, readSession, rel, writeSession } from "./subjects.ts";
+import { nextSession, readSession, writeSession } from "./session.ts";
+import { LINKABLE, rel } from "./subjects.ts";
 
 const LINK = /\[[^\]]*\]\([^)]*\)/g;
 
@@ -53,6 +54,6 @@ export function endSummary(root: string, opts: { keep?: boolean } = {}): EndSumm
   if (todos) text.push(`${todos} to-do${todos === 1 ? "" : "s"} filed in subject notes. None in the inbox.`);
   if (text.length) text.push("To fix one, edit its note or tell me. To put back the last change, use undo. To remove a new note, move it to .archive/.");
   else text.push("No new subjects, facts or to-dos this session.");
-  if (!opts.keep) writeSession(root, fresh());
+  if (!opts.keep) writeSession(root, nextSession(session));
   return { new: news, lines, todos, text };
 }

@@ -6,7 +6,8 @@ import { type Note, nowStamp, titleOf, typeOf } from "../core/notes.ts";
 import { loadAll, readNote, writeNote } from "../core/files.ts";
 import { findNote } from "../reports/find.ts";
 import { change } from "../todos/undo.ts";
-import { HEADING_OF, label, record, rel, SUBJECT_KINDS } from "./subjects.ts";
+import { record } from "./session.ts";
+import { HEADING_OF, label, rel, SUBJECT_KINDS } from "./subjects.ts";
 
 export interface SubjectInput {
   name: string;

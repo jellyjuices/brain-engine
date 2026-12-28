@@ -57,8 +57,8 @@ The owner, when they have the energy to reflect. Never at a set time.
 This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
 
 - The work track and the handoff between tracks (aim 8). Steps N3 to N6b. The track value and `brain intake track work|self` are built.
-- Look back and the growth view (aim 9). Steps N7, N7b and N8.
-- Open questions on a subject page, and the intake that asks one back. Steps N10 and N11. The check screen shows open questions today.
+- The growth view (aim 9). Step N8. The look back in a session and the yearly look back are built.
+- "Answer in intake" on an open question in the app. The intake with a helper asks one back today (N11).
 - Picking who runs the intake. Step W12. The local model intake in the app is R4.
 
 ## Open questions

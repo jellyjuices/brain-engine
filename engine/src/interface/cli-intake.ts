@@ -11,7 +11,8 @@ import { saveSubject } from "../intake/subject-save.ts";
 import { fileIntakeTodo } from "../intake/intake-todo.ts";
 import { endSummary } from "../intake/intake-end.ts";
 import { stageText, validStages } from "../intake/intake-resume.ts";
-import { ask, save } from "./cli-intake-answers.ts";
+import { answer, ask, save } from "./cli-intake-answers.ts";
+import { lookBack, related } from "./cli-intake-look-back.ts";
 import { type CliContext, fail, out, plural, restText } from "./cli-shared.ts";
 
 type Handler = (c: CliContext) => number;
@@ -147,7 +148,7 @@ function stage(c: CliContext): number {
 function dump(c: CliContext): number {
   if (c.args[0] || process.stdin.isTTY)
     return fail(
-      "Use: brain intake <status|stage|save|ask|subject|fact|role|todo|end|redact|privacy|done|track>, or pipe text in: one line is one note.",
+      "Use: brain intake <status|stage|save|related|look-back|ask|answer|subject|fact|role|todo|end|redact|privacy|done|track>, or pipe text in: one line is one note.",
     );
   const notes = brainDump(c.root, readFileSync(0, "utf8"), {
     single: c.flags.single,
@@ -161,7 +162,10 @@ const INTAKE: Record<string, Handler> = {
   status,
   stage,
   save,
+  related,
+  "look-back": lookBack,
   ask,
+  answer,
   subject,
   fact,
   role,

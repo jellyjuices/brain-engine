@@ -46,8 +46,11 @@ const STEPS: Step[] = [
   ["log", () => ({ n: 5 })],
   ["make_note", () => ({ type: "Goal", title: "Run a made-up 10k" })],
   ["add_relation", () => ({ from: "people/alex-sample.md", to: SHED, role: "helper" })],
-  ["intake_save", () => ({ lens: "now", question: "What fills your week?", line: "Building a shed." })],
+  ["intake_save", () => ({ lens: "now", question: "What fills your week?", line: "Shed upkeep." })],
   ["intake_skip", () => ({ question: "What made-up place calms you?" })],
+  ["intake_related", () => ({ lens: "now", answer: "Still building a shed." })],
+  ["intake_look_back", () => ({ lens: "now" })],
+  ["intake_answer", (s) => ({ path: s.intake_save.open_question.path, question: s.intake_save.open_question.question, answer: "Yes, a small one." })],
   ["jobs", () => ({})],
   ["fix_file_names", () => ({})],
 ];
@@ -74,7 +77,7 @@ async function viaTool(name: string, args: Record<string, unknown>, root: string
 function seedGoals(root: string) {
   mkdirSync(join(root, "goals"), { recursive: true });
   mkdirSync(join(root, "decisions"), { recursive: true });
-  writeFileSync(join(root, "projects/shed-upkeep.md"), `---\ntype: Project\ntitle: Shed upkeep\ndescription: Keep the shed in shape.\n---\n\n# To-dos\n\n- [ ] Oil the shed hinges · due ${now} · every month\n\n# Notes\n`);
+  writeFileSync(join(root, "projects/shed-upkeep.md"), `---\ntype: Project\ntitle: Shed upkeep\ndescription: Keep the shed in shape.\n---\n\n# To-dos\n\n- [ ] Oil the shed hinges · due ${now} · every month\n\n# Notes\n\n- 2026-10-10 · open · Should the shed hold a workbench?\n`);
   writeFileSync(join(root, "goals/run-far.md"), "---\ntype: Goal\ntitle: Run far\nstatus: active\nareas: [health]\n---\n\n# Why\n\n# Targets\n\n- [x] Run 5 km · done 2026-03-05\n- [ ] Run 10 km\n\n# Wins\n\n# Notes\n");
   writeFileSync(join(root, "decisions/pick-shoes.md"), `---\ntype: Decision\ntitle: Pick shoes?\nstatus: open\ndecide_by: ${now}\nareas: [health]\n---\n\n# Rants\n\n# Buckets\n\n# Options\n\n# Decided\n\n# Goals\n\n- [Run far](../goals/run-far.md)\n`);
 }

@@ -23,4 +23,5 @@ Lenses (`me/`) are about who the owner is and how they feel. Areas (`areas/`) ar
 | profile | A short summary that links out | Nothing |
 
 - Write to lens notes only through `brain intake save` and `brain thread add`. Reason: they apply the privacy level in `me/settings.yaml`.
+- Never edit an old line, its `Revisits` line or the `look_back` field of a lens note. Reason: they hold the then-and-now pairs, and an edited line loses its pair.
 - Never diagnose, label or explain the owner to themselves in a lens note. Record only links they make.

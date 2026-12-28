@@ -1,4 +1,5 @@
 import { type AddRelationRequest, type AddRequest, type DeleteTodoRequest, type DoneRequest, DRAFT_KINDS, type MakeNoteRequest, type MoveLineRequest, type MoveRequest, type SaveDraftRequest, type SortBitRequest, type SortRequest, type TagsRequest, type DraftKind } from "../api-types.ts";
+import { type Answer, ANSWERS } from "../../intake/lens-lines.ts";
 import { TODO_VIEWS, type TodoView } from "../../../shared/todos/index.ts";
 import { type Input, bool, int, NONE, obj, oneOf, req, shape, str, strs } from "./schema.ts";
 
@@ -13,12 +14,16 @@ interface Subject { type: string; name: string }
 interface TextFile { title: string; text: string }
 interface Birthday { path: string; birthday: string }
 interface TodoWords { ref: string; text?: string; priority?: "high" | "normal" | "low" }
-interface IntakeSave { lens: string; question: string; line: string; by?: string; raw?: string }
+interface IntakeSave { lens: string; question: string; line: string; by?: string; raw?: string; revisits?: string; answer?: Answer; hard?: boolean }
+interface IntakeSkip { question?: string; revisits?: string; hard?: boolean }
+interface IntakeRelated { lens: string; answer: string; asked?: boolean; hard?: boolean; limit?: number }
 
 const REF = "A to-do ref from todos or today.";
 const WHEN = "today, tomorrow, someday, waiting, note, or a date like 2026-05-04.";
 const PATH = "A note path, like people/alex-sample.md.";
 const PATHS = "Note paths.";
+const LINE_ID = "An old line's id from intake_related.";
+const HARD = "True for a low point or a hard memory. It never comes back on its own.";
 const BY = "Your name. It goes on the generated label.";
 
 const add = obj<AddRequest>({
@@ -127,7 +132,10 @@ export const INPUTS: Record<string, Input> = {
   set_birthday: obj<Birthday>({ path: req(str(PATH)), birthday: req(str("Like 1990-05-04.")) }),
   intake_next: NONE,
   intake_status: NONE,
-  intake_save: obj<IntakeSave>({ lens: req(str()), question: req(str()), line: req(str()), by: str(), raw: str() }),
-  intake_skip: obj<{ question: string }>({ question: req(str()) }),
+  intake_save: obj<IntakeSave>({ lens: req(str()), question: req(str()), line: req(str()), by: str(), raw: str(), revisits: str(LINE_ID), answer: oneOf(ANSWERS, "With revisits: whether the old line still holds."), hard: bool(HARD) }),
+  intake_skip: obj<IntakeSkip>({ question: str("A question from intake_next."), revisits: str(LINE_ID), hard: bool("With revisits: true marks a hard line. It never comes back on its own.") }),
+  intake_related: obj<IntakeRelated>({ lens: req(str()), answer: req(str("The owner's new answer.")), asked: bool("True when the owner asked, or named a big change. It lifts the limits."), hard: bool("True adds hard lines. Only after the owner's yes."), limit: int() }),
+  intake_look_back: obj<{ lens?: string; limit?: number }>({ lens: str("One lens only."), limit: int("How many. A line that was looked at leaves the list, so call again for more.") }),
+  intake_answer: obj<{ path: string; question: string; answer?: string }>({ path: req(str(PATH)), question: req(str("Words from the open question.")), answer: str("The owner's words. Leave it out when it needs no answer.") }),
   jobs: obj<{ note?: string }>({ note: str("A note path. Leave it out for every job.") }),
 };

@@ -1,61 +1,24 @@
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname, join, posix } from "node:path";
+import { posix } from "node:path";
 import { addNoteLine } from "../todos/todos.ts";
-import { type Note, titleOf, today } from "../core/notes.ts";
-import { loadAll, writeAtomic, writeNote } from "../core/files.ts";
+import { type Note, titleOf } from "../core/notes.ts";
+import { loadAll, writeNote } from "../core/files.ts";
 import { findNote } from "../reports/find.ts";
 import { guessKind, knownNames, namesIn, secondMentions } from "../reports/mentions.ts";
 import { lowerWords } from "../reports/names.ts";
 import { change } from "../todos/undo.ts";
+import { askOpenQuestion, type OpenQuestion } from "./open-questions.ts";
+import { readSession, record, writeSession } from "./session.ts";
 
-const SESSION_FILE = ".reports/intake-session.json";
 export const SUBJECT_KINDS = ["Person", "Group", "Place", "Thing", "Topic"] as const;
 export const LINKABLE = ["Person", "Group", "Place", "Thing", "Topic", "Project", "Event"];
 export const HEADING_OF: Record<string, string> = { Person: "# People", Group: "# Groups", Project: "# Projects", Place: "# Places", Thing: "# Things", Topic: "# Topics" };
-
-export interface SessionChange {
-  kind: "new" | "relation" | "fact" | "todo";
-  subject: string;
-  type?: string;
-  text: string;
-  path: string;
-}
-
-export interface SessionState {
-  date: string;
-  asked: string[];
-  offered: string[];
-  changes: SessionChange[];
-}
-
-export const fresh = (): SessionState => ({ date: today(), asked: [], offered: [], changes: [] });
-
-export function readSession(root: string): SessionState {
-  const full = join(root, SESSION_FILE);
-  if (!existsSync(full)) return fresh();
-  try {
-    const session = JSON.parse(readFileSync(full, "utf8")) as SessionState;
-    return session.date === today() ? { ...fresh(), ...session } : fresh();
-  } catch {
-    return fresh();
-  }
-}
-
-export function writeSession(root: string, s: SessionState): void {
-  mkdirSync(dirname(join(root, SESSION_FILE)), { recursive: true });
-  writeAtomic(join(root, SESSION_FILE), JSON.stringify(s, null, 2) + "\n");
-}
-
-export function record(root: string, c: SessionChange): void {
-  const session = readSession(root);
-  writeSession(root, { ...session, changes: [...session.changes, c] });
-}
 
 const key = (name: string) => name.trim().toLowerCase();
 
 export interface Prompts {
   ask?: { name: string; question: string; kind: string };
   offers: { name: string; prompt: string; kind?: string }[];
+  open?: OpenQuestion;
 }
 
 function questionFor(name: string, text: string): string {
@@ -63,7 +26,7 @@ function questionFor(name: string, text: string): string {
   return guessKind(name) === "Person" ? `Who is ${name} to you?` : `What is ${name}?`;
 }
 
-export function intakePrompts(root: string, text: string, notes = loadAll(root)): Prompts {
+export function intakePrompts(root: string, text: string, notes = loadAll(root), lens?: string): Prompts {
   const session = readSession(root);
   const known = knownNames(notes);
   const again = secondMentions(root, text, notes);
@@ -73,7 +36,8 @@ export function intakePrompts(root: string, text: string, notes = loadAll(root))
   const unknown = [...new Set(namesIn(text, lower))].filter((n) => !known.has(key(n)) && !againKeys.has(key(n)) && !session.asked.includes(key(n)));
   const ask = unknown[0] ? { name: unknown[0], question: questionFor(unknown[0], text), kind: guessKind(unknown[0]) ?? "" } : undefined;
   writeSession(root, { ...session, asked: ask ? [...session.asked, key(ask.name)] : session.asked, offered: [...session.offered, ...offers.map((o) => key(o.name))] });
-  return { ask, offers };
+  const open = ask ? undefined : askOpenQuestion(root, text, lens, notes);
+  return { ask, offers, ...(open && { open }) };
 }
 
 export const rel = (from: string, to: string) => posix.relative(posix.dirname(from), to);

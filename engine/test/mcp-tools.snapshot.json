@@ -1020,6 +1020,22 @@
         },
         "raw": {
           "type": "string"
+        },
+        "revisits": {
+          "type": "string",
+          "description": "An old line's id from intake_related."
+        },
+        "answer": {
+          "type": "string",
+          "enum": [
+            "held",
+            "changed"
+          ],
+          "description": "With revisits: whether the old line still holds."
+        },
+        "hard": {
+          "type": "boolean",
+          "description": "True for a low point or a hard memory. It never comes back on its own."
         }
       },
       "required": [
@@ -1037,15 +1053,114 @@
   },
   {
     "name": "intake_skip",
-    "description": "Park an intake question. Use when the owner passes.",
+    "description": "Keep an intake question for later, or pass on a look back. Use when the owner passes.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "question": {
+          "type": "string",
+          "description": "A question from intake_next."
+        },
+        "revisits": {
+          "type": "string",
+          "description": "An old line's id from intake_related."
+        },
+        "hard": {
+          "type": "boolean",
+          "description": "With revisits: true marks a hard line. It never comes back on its own."
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "intake_related",
+    "description": "Old lens lines near a new answer, 6 months old or more, and whether to look back now. Use after a save, to spot a shift.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "lens": {
           "type": "string"
+        },
+        "answer": {
+          "type": "string",
+          "description": "The owner's new answer."
+        },
+        "asked": {
+          "type": "boolean",
+          "description": "True when the owner asked, or named a big change. It lifts the limits."
+        },
+        "hard": {
+          "type": "boolean",
+          "description": "True adds hard lines. Only after the owner's yes."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "required": [
+        "lens",
+        "answer"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "intake_look_back",
+    "description": "The yearly look back: look-back threads first, then old lines, lens by lens. Use only when the owner starts one.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "lens": {
+          "type": "string",
+          "description": "One lens only."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many. A line that was looked at leaves the list, so call again for more."
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "intake_answer",
+    "description": "Answer an open question in its subject, and mark it done. Use when the owner answers the open_question a save gave back.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "A note path, like people/alex-sample.md."
+        },
+        "question": {
+          "type": "string",
+          "description": "Words from the open question."
+        },
+        "answer": {
+          "type": "string",
+          "description": "The owner's words. Leave it out when it needs no answer."
+        }
+      },
+      "required": [
+        "path",
         "question"
       ],
       "additionalProperties": false
