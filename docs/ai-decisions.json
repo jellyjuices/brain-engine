@@ -1525,7 +1525,7 @@
       "decision": "The Worker's device key check (every /api route but pair and health answers 401 with no key) turns on when the first device pairs, not at deploy, and stays on after that. With no devices table in D1 it stays off. The key is the cookie brain_device, not a header. D1 gets the tables devices and pair_codes, holding hashes only; a delete sets revoked_at.",
       "why": "A deploy before the pairing screen (W8) exists must not lock the owner out. The cookie follows the spec.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["worker/src/devices.ts", "worker/schema.sql", "docs/design/no-domain-spec.md"]
     },
     {
