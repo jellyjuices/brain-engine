@@ -39,7 +39,7 @@ function isKept(relation: Relation, kind: TieChoice): boolean {
   return kind === "blockedBy" && saysBlocked(relation);
 }
 
-function withoutLines(body: string, gone: ReadonlySet<number>): string {
+export function withoutLines(body: string, gone: ReadonlySet<number>): string {
   const lines = body.split("\n");
   const isBlank = (i: number) => lines[i]?.trim() === "";
   return lines.filter((_, i) => !gone.has(i) && !(gone.has(i - 1) && isBlank(i) && isBlank(i - 2))).join("\n");

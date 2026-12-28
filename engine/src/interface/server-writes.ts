@@ -7,12 +7,12 @@ import { withGoalStatus } from "../core/goal-state.ts";
 import { statusChoices } from "../core/schema-kinds.ts";
 import { move } from "../todos/verbs.ts";
 import { change } from "../todos/undo.ts";
-import { dropDone, editTodoText, reopen } from "../todos/reopen.ts";
+import { dropDone, reopen } from "../todos/reopen.ts";
 import { skip, stopRepeat } from "../todos/repeat.ts";
 import { inboxPath } from "./routes/capture.ts";
-import { goalPath } from "./routes/goals.ts";
-import { towardGoal } from "../todos/goal-targets.ts";
-import { priorityTodo } from "../todos/priority.ts";
+import { alreadyFiled, phoneMark } from "../capture/pull.ts";
+import { editDate, editRelated, withDate } from "./routes/note-fields.ts";
+import { withRelated } from "../todos/related.ts";
 import { jobsForAsks } from "../helper/worker.ts";
 import { doneWith, dropWith } from "../todos/wrapup.ts";
 import { HttpError, MAX_FILE } from "./server-auth.ts";
@@ -103,18 +103,6 @@ export const skipRoute = (c: Ctx) => afterWrite(c.root, () => asUserError(() => 
 
 export const stopRepeatRoute = (c: Ctx) => afterWrite(c.root, () => asUserError(() => stopRepeat(c.root, text(c.body.ref, "ref")!)));
 
-export function editTodoRoute(c: Ctx) {
-  const ref = text(c.body.ref, "ref")!;
-  if (c.body.priority !== undefined) {
-    const level = text(c.body.priority, "priority")!;
-    if (level !== "high" && level !== "normal" && level !== "low") throw new HttpError(400, `"priority" must be high, normal or low.`);
-    return afterWrite(c.root, () => asUserError(() => priorityTodo(c.root, ref, level)));
-  }
-  if (c.body.toward === undefined) return afterWrite(c.root, () => asUserError(() => editTodoText(c.root, ref, text(c.body.text, "text")!)));
-  const goal = goalPath(c.root, c.body.toward, "toward");
-  return afterWrite(c.root, () => asUserError(() => towardGoal(c.root, ref, goal)));
-}
-
 export const undoRoute = (c: Ctx) => afterWrite(c.root, () => asUserError(() => undoLast(c.root, text(c.body.id, "id", false))));
 
 function putsBack(root: string, path: string, body: unknown, tags: string[]): boolean {
@@ -164,13 +152,19 @@ export function editNote(c: Ctx, rawPath: string) {
   const base = text(c.body.base, "base")!;
   const tags = editTags(c.root, path, c.body);
   const current = existingNote(c.root, path);
-  const body = text(c.body.body, "body", false) ?? current.body;
+  const clientId = text(c.body.client_id, "client_id", false);
+  if (clientId && alreadyFiled(c.root, clientId)) return fullNoteJson(c.root, loadAll(c.root), current);
+  const typed = text(c.body.body, "body", false) ?? current.body;
   const title = editTitle(c.body.title, current);
   const status = editStatus(c.root, c.body.status, current);
+  const date = editDate(c.body.date, current);
+  const related = editRelated(c.root, c.body.related, current);
+  const body = related === undefined ? typed : withRelated(path, typed, related);
   if (hash(fileText(c.root, path)) !== base) throw new HttpError(409, "This note changed since you read it.", { current: fullNoteJson(c.root, loadAll(c.root), current) });
-  const meta = withStatus({ ...withTags(current.meta as Meta, tags), ...(title && { title }) }, status);
+  const meta = withStatus({ ...withDate(withTags(current.meta as Meta, tags), date), ...(title && { title }) }, status);
+  const msg = `edit: ${path}${clientId ? ` ${phoneMark(clientId)}` : ""}`;
   const check = parse(dump(meta, body));
   if (check.error) throw new HttpError(400, check.error);
-  if (dump(meta, body) !== dump(current.meta as Meta, current.body)) afterWrite(c.root, () => change(c.root, path, `edit: ${path}`, () => void writeNote(c.root, path, meta, body)));
+  if (dump(meta, body) !== dump(current.meta as Meta, current.body)) afterWrite(c.root, () => change(c.root, path, msg, () => void writeNote(c.root, path, meta, body)));
   return fullNoteJson(c.root, loadAll(c.root), readNote(c.root, path));
 }

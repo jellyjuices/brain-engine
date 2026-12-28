@@ -56,7 +56,8 @@ export function editGoalRoute(c: Ctx) {
   const areas = textList(c.body.areas, "areas");
   if (areas) fields.areas = areas;
   if (hash(fileText(c.root, path)) !== base) throw new HttpError(409, "This goal changed since you read it.");
-  return afterWrite(c.root, () => asUserError(() => editGoal(c.root, path, fields)));
+  const edited = afterWrite(c.root, () => asUserError(() => editGoal(c.root, path, fields)));
+  return { ...edited, hash: hash(fileText(c.root, path)) };
 }
 
 export function goalTiesRoute(c: Ctx) {

@@ -1,19 +1,20 @@
 import { type AddRelationRequest, type AddRequest, type DeleteTodoRequest, type DoneRequest, DRAFT_KINDS, type MakeNoteRequest, type MoveLineRequest, type MoveRequest, type SaveDraftRequest, type SortBitRequest, type SortRequest, type TagsRequest, type DraftKind } from "../api-types.ts";
 import { TODO_VIEWS, type TodoView } from "../../../shared/todos/index.ts";
 import type { RowInput } from "../../todos/goal-target-rows.ts";
+import type { TodoEdit } from "../../todos/save-todo.ts";
 import { type Input, bool, int, NONE, obj, oneOf, req, shape, str, strs } from "./schema.ts";
 
 interface Words { q: string; limit?: number }
 interface Filters { type?: string; tag?: string; area?: string; status?: string; limit?: number }
 interface NotePath { path: string }
 interface DraftId { id: string }
-interface EditNote { path: string; body?: string; base: string; tags?: string[]; title?: string; status?: string }
+interface EditNote { path: string; body?: string; base: string; tags?: string[]; title?: string; status?: string; date?: string; related?: string; client_id?: string }
 interface Person { name: string; birthday?: string; description?: string }
 interface Journal { date: string; text: string; about?: string; title?: string; created_at?: string; client_id?: string }
 interface Subject { type: string; name: string }
 interface TextFile { title: string; text: string }
 interface Birthday { path: string; birthday: string }
-interface TodoWords { ref: string; text?: string; priority?: "high" | "normal" | "low" }
+interface TodoWords extends TodoEdit { ref: string; client_id?: string }
 interface CrossOff { path: string; text: string; row?: string }
 interface SaveTarget { path: string; text?: string; was?: string; rows?: RowInput[]; remove?: boolean }
 interface IntakeSave { lens?: string; question: string; line: string; by?: string; raw?: string; stage?: string; client_id?: string }
@@ -67,6 +68,10 @@ export const INPUTS: Record<string, Input> = {
     ref: req(str(REF)),
     text: str("The new words, with no date or tags."),
     priority: oneOf(["high", "normal", "low"], "The priority. normal removes it."),
+    toward: str("A goal path this to-do is toward."),
+    when: str("today, tomorrow, someday, waiting, or a date like 2026-05-04."),
+    into: str("The path of the note to move it to."),
+    client_id: str("Any unique id. A retry with the same id writes nothing twice."),
   }),
   reopen: obj<{ ref: string }>({ ref: req(str(REF)) }),
   fix_file_names: obj<{ write?: boolean }>({ write: bool("true changes the files. Without it, only the plan comes back.") }),
@@ -117,7 +122,7 @@ export const INPUTS: Record<string, Input> = {
     todos: { type: "array", description: "To-dos under # To-dos. Text, or an object.", items: { oneOf: [{ type: "string" }, shape<{ text: string; when?: string; toward?: string }>({ text: req(str()), when: str(WHEN), toward: str("A goal path this to-do is toward.") })] } },
   }),
   delete_note: notePath(true),
-  edit_note: obj<EditNote>({ path: req(str(PATH)), body: str("The whole new body. Leave it out to keep the body."), base: req(str("The hash from read_note.")), tags: strs(), title: str("A new title. Not for an Inbox add. The path stays."), status: str("A new status the note type allows, like finished for a Project.") }, "path"),
+  edit_note: obj<EditNote>({ path: req(str(PATH)), body: str("The whole new body. Leave it out to keep the body."), base: req(str("The hash from read_note.")), tags: strs(), title: str("A new title. Not for an Inbox add. The path stays."), status: str("A new status the note type allows, like finished for a Project."), date: str("A journal entry's day, today or earlier, like 2026-05-04."), related: str("A note path for the first line under # Related. Empty takes that line away."), client_id: str("Any unique id. A retry with the same id writes nothing twice.") }, "path"),
   relations: notePath(false),
   add_relation: obj<AddRelationRequest>({ from: req(str(PATH)), to: req(str(PATH)), role: str(), time: str() }),
   log: obj<{ n?: number }>({ n: int("How many, up to 200.") }),

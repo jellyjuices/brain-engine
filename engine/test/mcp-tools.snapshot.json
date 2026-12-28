@@ -194,7 +194,7 @@
   },
   {
     "name": "edit_todo",
-    "description": "Change a to-do's words or priority. Its date, tags and links stay. Use to fix how a to-do reads or set its priority.",
+    "description": "Change a to-do's words, priority, date, goal or home note in one write. What you leave out stays. Use to change a to-do.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -214,6 +214,22 @@
             "low"
           ],
           "description": "The priority. normal removes it."
+        },
+        "toward": {
+          "type": "string",
+          "description": "A goal path this to-do is toward."
+        },
+        "when": {
+          "type": "string",
+          "description": "today, tomorrow, someday, waiting, or a date like 2026-05-04."
+        },
+        "into": {
+          "type": "string",
+          "description": "The path of the note to move it to."
+        },
+        "client_id": {
+          "type": "string",
+          "description": "Any unique id. A retry with the same id writes nothing twice."
         }
       },
       "required": [
@@ -834,7 +850,7 @@
   },
   {
     "name": "edit_note",
-    "description": "Save an edited note body or title. Needs the hash it was read at. Read the note first.",
+    "description": "Save an edited note: body, title, first related link or journal date. Needs the hash it was read at. Read the note first.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -863,6 +879,18 @@
         "status": {
           "type": "string",
           "description": "A new status the note type allows, like finished for a Project."
+        },
+        "date": {
+          "type": "string",
+          "description": "A journal entry's day, today or earlier, like 2026-05-04."
+        },
+        "related": {
+          "type": "string",
+          "description": "A note path for the first line under # Related. Empty takes that line away."
+        },
+        "client_id": {
+          "type": "string",
+          "description": "Any unique id. A retry with the same id writes nothing twice."
         }
       },
       "required": [
