@@ -91,6 +91,39 @@ test("proxy is offline when MAC_ORIGIN is not set, and never reached when locked
   assert.equal(seen.length, 0);
 });
 
+function homeBinding(): { binding: Fetcher; seen: Seen[] } {
+  const seen: Seen[] = [];
+  async function fetchHome(url: string, init: Seen["init"]) {
+    seen.push({ url, init });
+    return Response.json({ from: "binding" });
+  }
+  return { binding: { fetch: fetchHome } as unknown as Fetcher, seen };
+}
+
+for (const origin of [undefined, "https://mac.example.com"]) {
+  test(`proxy uses the HOME binding with the server token when MAC_ORIGIN is ${origin}`, async () => {
+    const { binding, seen } = homeBinding();
+    const { env } = makeEnv({ HOME: binding, MAC_ORIGIN: origin, SERVER_TOKEN: "srv-token" });
+    const cookie = await login(env);
+    const overInternet = stub(() => Response.json({}));
+    const res = await call(env, "/api/search?q=doctor", { headers: { Cookie: cookie } });
+    assert.deepEqual(await res.json(), { from: "binding" });
+    assert.equal(overInternet.length, 0);
+    assert.equal(seen[0].url, "http://home.internal/api/search?q=doctor");
+    assert.equal(seen[0].init.headers.get("Authorization"), "Bearer srv-token");
+  });
+}
+
+test("proxy says there is no way to the home server when HOME and MAC_ORIGIN are both missing", async () => {
+  const { env } = makeEnv({ MAC_ORIGIN: undefined });
+  const res = await call(env, "/api/today", { headers: { Cookie: await login(env) } });
+  assert.equal(res.status, 503);
+  assert.deepEqual(await res.json(), {
+    error: "This app has no way to reach your home server",
+    offline: true,
+  });
+});
+
 const agentTokenCalls = [
   ["POST", "/api/agent-token"],
   ["DELETE", "/api/agent-token"],
