@@ -2,6 +2,7 @@ import { DevicesIcon, HardDrivesIcon, SlidersHorizontalIcon } from "@phosphor-ic
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { copy } from "@/content/index.ts";
+import { onHomeServer } from "@/lib/platform/this-device.ts";
 import { storageTotal } from "@/lib/sync/storage-size.ts";
 import { BrainStatus } from "./brain-status.tsx";
 import type { DevicesState } from "./devices/use-devices.ts";
@@ -27,8 +28,10 @@ function devicesLine({ list }: DevicesState): string | undefined {
 }
 
 export function SettingsRoot({ settings }: { settings: SettingsState }) {
-  const { away, update, waiting, faults, lock, devices } = settings;
-  const needs = needsOf({ away, loaded: update.loaded, waiting, faults });
+  const { away, update, waiting, faults, lock, devices, agent } = settings;
+  const { loaded } = agent;
+  const noAgent = onHomeServer() && loaded.kind === "ready" && loaded.data.kind === "none";
+  const needs = needsOf({ away, loaded: update.loaded, waiting, faults, noAgent });
   return (
     <>
       <BrainStatus away={away} />

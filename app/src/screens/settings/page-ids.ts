@@ -4,6 +4,8 @@ import { useShellLayout } from "@/shell/use-shell-layout.ts";
 const ROOT = "/settings";
 const PAGE_IDS = [
   "server",
+  "server/agent",
+  "server/agent/token",
   "server/storage",
   "devices",
   "devices/add",

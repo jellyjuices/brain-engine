@@ -3,8 +3,9 @@ import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { copy } from "@/content/index.ts";
+import { isSameModel } from "@/lib/sync/agent-api.ts";
 import { SetupStep, type SetupStepProps } from "../setup-step.tsx";
-import { isSameModel, type ModelSearch } from "./use-model-search.ts";
+import type { ModelSearch } from "./use-model-search.ts";
 
 const words = copy.setup.agent;
 

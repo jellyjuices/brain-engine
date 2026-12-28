@@ -23,7 +23,7 @@ export function ServerPage({ settings }: { settings: SettingsState }) {
         </List>
       )}
       <List>
-        <AgentRow />
+        <AgentRow loaded={settings.agent.loaded} />
         <OpenRow
           page="server/storage"
           icon={ChartPieIcon}

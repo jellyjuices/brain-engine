@@ -9,6 +9,33 @@ export const setup = {
   onlyHereBody: "Open Brain on the computer that holds your brain, then open this page again.",
   noServerBody: "Check that Brain runs on this computer, then try again.",
 
+  rail: "Setup",
+  brain: "Brain",
+  parts: { agent: "Linked agent", intake: "Intake", devices: "Link a device" },
+  theSetup: "your setup",
+  notSaved: "Your home server did not save this step. You can go on.",
+
+  welcome: "This is your home server",
+  welcomeText: (name: string) => `This computer keeps ${name} and all your notes.`,
+
+  intake: "Do your first intake",
+  intakeText: (name: string) =>
+    `${name} asks one question at a time, and you can stop at any time.`,
+  intakeLater: "To do this later, open +, Other, Intake.",
+
+  devices: "Link a device",
+  devicesText: "Read and add from your phone, tablet or laptop.",
+  devicesLater: "This step comes with a later update of Brain, so skip it for now.",
+
+  end: (name: string) => `${name} is ready`,
+  endSome: "You can finish the other steps at any time.",
+  endRows: "Your setup",
+  open: (name: string) => `Open ${name}`,
+  saved: (count: number) => `${count === 1 ? "1 answer" : `${count} answers`} saved`,
+  notStarted: "Not started",
+  notSetUp: "Not set up",
+  waitsForOnline: "Waits until your brain is online",
+
   agent: {
     title: "Linked agent",
     notSetUp: "Not set up",
@@ -101,5 +128,28 @@ export const setup = {
     waitsOnline: "Link a device puts your brain online",
     waitsToken: "You then get the address and token for your AI app",
     change: `To change the agent, open ${AGENT_PLACE}.`,
+
+    needHint: "It runs your intake and reads your journal.",
+    hint: "The model or AI app that runs your intake and reads your journal.",
+    appPlace: "AI app",
+    localPrivacy: (from: string) => `${from} · Your notes stay on your home server`,
+    appPrivacy: "The notes it reads go to Anthropic",
+    noAnswerNow: "It does not answer now",
+    nowLinked: (name: string) => `${name} is now your linked agent`,
+    claudeAsk: "Link Claude?",
+    claudeAskBody:
+      "Claude reads the notes it needs, and those notes go to Anthropic. A model on your home server keeps all notes there.",
+    keep: "Keep this agent",
+    claudeStops: (model: string) => `${model} stops when Claude links`,
+    otherAsk: "Link another AI app?",
+    otherAskBody: (model: string) =>
+      `${model} stops now. No agent reads your notes until your AI app links.`,
+    otherAskYes: "Link another app",
+    details: "Address and token",
+    detailsRow: "Your AI app needs these to reach your brain",
+    detailsHint: "Paste these into your AI app to link it to your brain.",
+    tokenOnce: "Copy the token now, because it shows only this time.",
+    aiOff: "AI is off",
+    aiOffHint: "Your linked agent reads nothing. Turn AI on in Privacy.",
   },
 };

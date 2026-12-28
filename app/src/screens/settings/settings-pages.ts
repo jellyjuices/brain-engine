@@ -1,5 +1,7 @@
 import type { ComponentType } from "react";
 import { copy } from "@/content/index.ts";
+import { AgentPage } from "./agent-page.tsx";
+import { AgentTokenPage } from "./agent-token-page.tsx";
 import { AppPage } from "./app-page.tsx";
 import { AddDevicePage } from "./devices/add-device-page.tsx";
 import { DevicePage } from "./devices/device-page.tsx";
@@ -24,6 +26,12 @@ export interface SettingsPage {
 
 export const SETTINGS_PAGES: Record<PageId, SettingsPage> = {
   server: { title: copy.settings.homeServer, sub: copy.settings.serverHint, Body: ServerPage },
+  "server/agent": { title: copy.setup.agent.title, sub: copy.setup.agent.hint, Body: AgentPage },
+  "server/agent/token": {
+    title: copy.setup.agent.details,
+    sub: copy.setup.agent.detailsHint,
+    Body: AgentTokenPage,
+  },
   "server/storage": {
     title: copy.settings.storage,
     sub: copy.settings.storageHint,

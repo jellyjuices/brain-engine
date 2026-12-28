@@ -9,6 +9,7 @@ import { lockAfter } from "@/lib/lock/lock-after.ts";
 import { fetchPluginFaults, fetchStorage } from "@/lib/sync/home-server-api.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
 import { useDevices } from "./devices/use-devices.ts";
+import { useAgent } from "./use-agent.ts";
 import { usePrivacy } from "./use-privacy.ts";
 import { useRestart } from "./use-restart.ts";
 import { useUpdate } from "./use-update.ts";
@@ -34,6 +35,7 @@ export function useSettings() {
   const storage = useLoaded(fetchStorage, connection);
   const plugins = useLoaded(fetchPluginFaults, connection);
   const privacy = usePrivacy(connection);
+  const agent = useAgent(connection);
 
   async function checkAgain() {
     const answer = await update.ask();
@@ -50,6 +52,7 @@ export function useSettings() {
     waiting,
     storage,
     privacy,
+    agent,
     faults: plugins.loaded.kind === "ready" ? plugins.loaded.data : [],
     lock,
     checkAgain,
