@@ -1516,6 +1516,54 @@
         "docs/roadmap/remote.md",
         "docs/roadmap/door.md"
       ]
+    },
+    {
+      "id": 129,
+      "date": "2026-12-28",
+      "by": "Claude-lead",
+      "area": "W",
+      "decision": "The Worker's device key check (every /api route but pair and health answers 401 with no key) turns on when the first device pairs, not at deploy, and stays on after that. With no devices table in D1 it stays off. The key is the cookie brain_device, not a header. D1 gets the tables devices and pair_codes, holding hashes only; a delete sets revoked_at.",
+      "why": "A deploy before the pairing screen (W8) exists must not lock the owner out. The cookie follows the spec.",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["worker/src/devices.ts", "worker/schema.sql", "docs/design/no-domain-spec.md"]
+    },
+    {
+      "id": 130,
+      "date": "2026-12-28",
+      "by": "Claude-lead",
+      "area": "W",
+      "decision": "write-config.sh writes workers_dev = true always, as the spec says, so an owner with a domain also gets the workers.dev address on the next deploy. MAC_HOST is needed only when VPC_SERVICE_ID is not set.",
+      "why": "The spec wins over the brief. A VPC path needs no public home server name.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["worker/write-config.sh", "worker/wrangler.example.toml", "docs/phone-setup.md"]
+    },
+    {
+      "id": 131,
+      "date": "2026-12-28",
+      "by": "Claude-lead",
+      "area": "UP",
+      "decision": "ops/release.sh takes --notes <file> and --dry-run, runs only on a clean main, and packs one top folder brain-engine-<version>/ with the built app and release.json, with no node_modules. The update check asks api.github.com/repos/<repo>/releases/latest. GET /api/update answers current, latest, notes and checked, and is not an MCP tool. New command: brain update --check.",
+      "why": "The update spec left these shapes open. UP4 and UP6 build on them.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "ops/release.sh",
+        "engine/src/core/update.ts",
+        "engine/src/interface/routes/update.ts"
+      ]
+    },
+    {
+      "id": 132,
+      "date": "2026-12-28",
+      "by": "Claude-lead",
+      "area": "UP",
+      "decision": "engine/src/core/engine-layout.ts names three installs: a git checkout, a release install (releases/<x.y.z>/ and a relative current link) and a plain copy. setup.sh sets current only when it is missing or broken, and a release install skips npm link. The same test lives in shell in setup.sh, because setup runs before Node is checked.",
+      "why": "The launchd jobs must keep one path across updates, and a checkout must stay as today.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/core/engine-layout.ts", "ops/setup.sh"]
     }
   ]
 }
