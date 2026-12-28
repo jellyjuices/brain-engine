@@ -2,20 +2,17 @@ import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
-import { noteItemsOf } from "@/components/picker-sheet/picker-sheet.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
-import { SortRunBody, type SortRunActions } from "@/components/sort-sheet/sort-run.tsx";
 import { copy } from "@/content/index.ts";
-import { deleteCapture, sortedInto, sortedIntoPick } from "@/flows/inbox-flow.ts";
 import { useInbox } from "@/hooks/use-inbox.ts";
-import { useNotes } from "@/hooks/use-notes.ts";
 import { useRoute } from "@/hooks/use-route.ts";
 import { inboxText } from "@/lib/notes/capture.ts";
 import { byAddedDay } from "@/lib/notes/inbox-days.ts";
-import { noteHref, todayIso, type StoredNote } from "@/lib/notes/model.ts";
-import { SUBJECT_TYPES } from "@/lib/notes/types.ts";
+import { todayIso, type StoredNote } from "@/lib/notes/model.ts";
 import { back, go, HOME } from "@/lib/platform/router.ts";
 import { InboxPendingList } from "@/screens/inbox/inbox-pending-list.tsx";
+import { SortItem } from "@/screens/inbox/sort-item.tsx";
+import { inboxHref } from "@/screens/inbox/use-open-capture.ts";
 import { useDesktopLayout } from "@/shell/split/desktop-layout.ts";
 import { DesktopSplit } from "@/shell/split/desktop-split.tsx";
 import { useOpenItem } from "@/shell/split/use-open-item.ts";
@@ -25,43 +22,7 @@ function pathOf(note: StoredNote): string {
   return note.path;
 }
 
-function inboxHref(path: string): string {
-  return `/inbox?${new URLSearchParams({ open: path })}`;
-}
-
-function actionsFor(note: StoredNote, notes: StoredNote[]): SortRunActions {
-  return {
-    sortToGuess: (_row, guess, when) => void sortedInto(note, guess, when),
-    pick: (_row, pick, when) => void sortedIntoPick(note, notes, pick, when),
-    remove: () => void deleteCapture(note),
-    details: () => go(noteHref(note.path)),
-  };
-}
-
-interface SortItemProps {
-  note: StoredNote;
-  all: StoredNote[];
-  onNext: () => void;
-}
-
-function SortItem({ note, all, onNext }: SortItemProps) {
-  const { split } = useDesktopLayout();
-  const notes = useNotes() ?? [];
-  const start = all.indexOf(note);
-  return (
-    <>
-      {!split && <PageHeader onBack={() => back("/inbox")} />}
-      <SortRunBody
-        key={`${start} ${note.path}`}
-        rows={all.map((one) => ({ path: one.path, text: inboxText(one) }))}
-        notes={notes}
-        subjects={noteItemsOf(notes, (one) => SUBJECT_TYPES.includes(one.type ?? ""))}
-        actions={actionsFor(note, notes)}
-        page={{ start, onNext }}
-      />
-    </>
-  );
-}
+const NO_GUESSES: ReadonlyMap<string, string> = new Map();
 
 export function DesktopInbox() {
   const { params } = useRoute();
@@ -110,7 +71,7 @@ export function DesktopInbox() {
       title={copy.nav.inbox}
       list={list}
       empty={isEmpty && <EmptyState title={DESKTOP_WORDS.inboxEmpty} />}
-      item={open && <SortItem note={open} all={all} onNext={openNext} />}
+      item={open && <SortItem note={open} captures={all} guesses={NO_GUESSES} onNext={openNext} />}
       itemKey={open?.path ?? ""}
       itemLabel={copy.inbox.sortTitle}
       picked={picked}
