@@ -32,7 +32,7 @@ export function jobsRoute(c: Ctx): JobsResponse {
 
 function shownJob(job: Job): Job[] {
   const view = aiView();
-  if (!view?.hidden.size) return [job];
+  if (!view?.hasCuts) return [job];
   return view.hidden.has(job.note) ? [] : [JSON.parse(view.hide(job.note, JSON.stringify(job))) as Job];
 }
 

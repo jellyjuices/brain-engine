@@ -101,6 +101,66 @@ test("a to-do edit that an agent sends again answers with the cut words", async 
   assert.equal((await tool("undo", {})).isError, false);
 });
 
+const GONE: [string, (api: Api) => Promise<unknown>][] = [
+  ["the owner deletes it", (api) => api.call("DELETE", `/api/notes/${LOCKED}`)],
+  ["its file goes with no log line", async (api) => rmSync(join(api.root, LOCKED))],
+];
+
+for (const [name, go] of GONE) {
+  test(`a link to a locked note stays cut for an agent when ${name}, and an agent save keeps it whole`, async (t) => {
+    const { api, tool } = await doors(t);
+    await api.call("POST", "/api/tags", { path: LOCKED, add: ["wood"] });
+    await go(api);
+    const seen = JSON.parse((await tool("read_note", { path: SHED })).text);
+    assert.match(seen.body, /^The wood list is in \[Locked note\]\(locked:[0-9a-f]{16}\)\.$/m);
+    assert.deepEqual(hitPaths(await tool("find", { q: "syrup plan" })), []);
+    const saved = await tool("edit_note", { path: SHED, body: seen.body.replace("wood", "oak"), base: seen.hash });
+    assert.deepEqual([saved.isError, readFileSync(join(api.root, SHED), "utf8").includes(`The oak list is in ${LINK}.`)], [false, true]);
+    assert.equal((await api.call("GET", `/api/notes/${SHED}`)).data.body.includes(LINK), true);
+  });
+}
+
+test("a link to a path that has an open note again is whole for an agent", async (t) => {
+  const { api, tool } = await doors(t);
+  await api.call("DELETE", `/api/notes/${LOCKED}`);
+  writeFileSync(join(api.root, LOCKED), LOCKED_TEXT.replace("maple", "birch"));
+  assert.ok(JSON.parse((await tool("read_note", { path: SHED })).text).body.includes(LINK));
+});
+
+const ARCHIVED = ".archive/syrup-plan.md";
+const ON_ARCHIVED: [string, object][] = [
+  ["read_note", { path: ARCHIVED }],
+  ["read_note", { path: ".archive/Syrup-Plan.md" }],
+  ["changes", { path: ARCHIVED }],
+  ["relations", { path: ARCHIVED }],
+  ["find_references", { path: ARCHIVED }],
+  ["goal", { path: ARCHIVED }],
+  ["decision", { path: ARCHIVED }],
+  ["edit_note", { path: ARCHIVED, body: "Mine now.", base: "x" }],
+  ["tag", { path: ARCHIVED, add: ["wood"] }],
+  ["add_relation", { from: SHED, to: ARCHIVED }],
+  ["add", { client_id: "a2", text: "Mine now", kind: "fact", into: ARCHIVED }],
+  ["make_note", { type: "Thing", title: "Tap", relations: [{ to: ARCHIVED }] }],
+  ["edit_todo", { ref: `${ARCHIVED}::Tap the maple in March.`, text: "Mine" }],
+  ["find", { q: "tap in March" }],
+];
+
+test("each call on a locked note in the archive gets the same answer as on a missing note", async (t) => {
+  const locked = await doors(t);
+  const missing = await doors(t);
+  await locked.api.call("DELETE", `/api/notes/${LOCKED}`);
+  rmSync(join(missing.api.root, LOCKED));
+  const answersOf = async ({ tool }: Doors) => {
+    const answers: [string, string][] = [];
+    for (const [name, args] of ON_ARCHIVED) answers.push([name, (await tool(name, args)).text]);
+    return answers;
+  };
+  const answers = await answersOf(locked);
+  assert.deepEqual(answers, await answersOf(missing));
+  assert.deepEqual(answers.filter(([, text]) => /maple|March/.test(text)), []);
+  assert.equal((await locked.api.call("GET", `/api/notes/${ARCHIVED}`)).data.title, "Syrup plan");
+});
+
 test("find gives an agent no open note for the words of a link to a locked note", async (t) => {
   const { api, tool } = await doors(t);
   const owner = (await api.call("GET", "/api/find?q=syrup%20plan")).data.hits.map((hit: { path: string }) => hit.path);

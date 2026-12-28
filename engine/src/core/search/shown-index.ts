@@ -28,7 +28,7 @@ function cutIndex(db: DatabaseSync, view: AiView): void {
 
 export function inShownIndex<T>(db: DatabaseSync, read: () => T): T {
   const view = aiView();
-  if (!view?.hidden.size) return read();
+  if (!view?.hasCuts) return read();
   db.exec("BEGIN");
   try {
     cutIndex(db, view);

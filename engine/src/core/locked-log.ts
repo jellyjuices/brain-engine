@@ -29,7 +29,7 @@ function hidesEntry(view: AiView, e: LogEntry): boolean {
   return isMarked || steps.some((step) => view.hidden.has(step.path)) || view.names(e.msg) || isUnnamedThread(view, e) || view.holdsWord([e.msg, ...steps.map(linesOf)].join("\n"));
 }
 
-function lockedThen(view: AiView, e: LogEntry): string[] {
+export function lockedThen(view: Pick<AiView, "hasWords" | "holdsWord">, e: LogEntry): string[] {
   if (!view.hasWords) return [];
   const steps = stepsOf(e).filter((step) => view.holdsWord(linesOf(step)));
   return [...(e.locked ?? []), ...steps.map((step) => step.path)];
