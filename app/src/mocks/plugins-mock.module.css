@@ -1,0 +1,15 @@
+.note {
+  font-size: var(--font-size-body-md);
+  color: var(--text-secondary);
+}
+
+.fix {
+  font-size: var(--font-size-body-md);
+  color: var(--text-primary);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
