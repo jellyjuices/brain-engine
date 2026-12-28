@@ -8,6 +8,7 @@ import { autoFlush } from "@/lib/sync/outbox.ts";
 import { onRefusal, wasTold } from "@/lib/sync/refusal-words.ts";
 import { startSync, syncNow } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
+import { HomeTip } from "./home-tip/home-tip.tsx";
 import { ScreenHost } from "./screen-host.tsx";
 import { ShellFrame } from "./shell-frame/shell-frame.tsx";
 import { hasBottomBar } from "./tab-bar/tab-bar-screens.ts";
@@ -43,6 +44,7 @@ function App() {
       <ShellFrame>
         <ScreenHost />
       </ShellFrame>
+      <HomeTip />
       <Toasts low={low} />
     </>
   );

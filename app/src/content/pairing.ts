@@ -33,6 +33,9 @@ export const pairing = {
   nameNotSaved: "Could not save the name. Try again.",
   doneTitle: (name: string) => `${name} is linked`,
   open: (brain: string) => `Open ${brain}`,
+  saveTitle: (brain: string) => `Add ${brain} to your Home Screen`,
+  saveShare: "Tap Share in your browser.",
+  saveAdd: "Tap Add to Home Screen.",
   deviceNames: {
     iPhone: "iPhone",
     iPad: "iPad",
