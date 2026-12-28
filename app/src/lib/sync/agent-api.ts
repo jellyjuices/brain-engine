@@ -37,12 +37,6 @@ export async function fetchAgent(): Promise<Loaded<AgentRead>> {
   return res.ok ? { kind: "ready", data: res.data } : failed(res);
 }
 
-export async function fetchAgentView(): Promise<Loaded<AgentView>> {
-  const [agent, privacy] = await Promise.all([fetchAgent(), api<{ ai?: boolean }>("/api/privacy")]);
-  if (agent.kind !== "ready") return agent;
-  return { kind: "ready", data: { ...agent.data, aiOff: privacy.ok && privacy.data.ai === false } };
-}
-
 export async function fetchModels(): Promise<Loaded<FoundModel[]>> {
   const res = await api<{ models?: FoundModel[] }>("/api/models");
   return res.ok ? { kind: "ready", data: res.data.models ?? [] } : failed(res);

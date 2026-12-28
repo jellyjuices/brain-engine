@@ -5,6 +5,7 @@ import { Switch } from "@/components/switch/switch.tsx";
 import { copy } from "@/content/index.ts";
 import { onHomeServer } from "@/lib/platform/this-device.ts";
 import type { PrivacyView } from "@/lib/sync/privacy-api.ts";
+import { pagePath } from "./page-ids.ts";
 import { aiLine } from "./settings-text.ts";
 import { turnOffAiSheet } from "./turn-off-ai-sheet.tsx";
 
@@ -25,7 +26,7 @@ export function AiRow({ view, onSet }: { view: PrivacyView; onSet: (ai: boolean)
         {...row}
         title={copy.privacy.ai.title}
         chevron={opens}
-        href={opens ? "/setup/agent" : undefined}
+        href={opens ? pagePath("server/agent") : undefined}
       />
     );
   }

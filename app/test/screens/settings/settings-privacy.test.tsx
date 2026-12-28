@@ -114,7 +114,7 @@ describe("the Privacy page", () => {
     open("/settings/privacy", { agent: NO_AGENT });
     expect(await screen.findByRole("link", { name: /No AI reads/ })).toHaveAttribute(
       "href",
-      "/setup/agent",
+      "/settings/server/agent",
     );
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   });
