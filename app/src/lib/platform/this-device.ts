@@ -6,6 +6,10 @@ export interface ThisDevice {
   name: string;
 }
 
+export function onHomeServer(): boolean {
+  return document.querySelector('meta[name="brain-local"]') !== null;
+}
+
 export function thisDevice({ userAgent, maxTouchPoints } = navigator): ThisDevice {
   const names = copy.pairing.deviceNames;
   if (userAgent.includes("iPhone")) return { type: "phone", name: names.iPhone };

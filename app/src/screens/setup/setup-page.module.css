@@ -1,0 +1,96 @@
+.stage {
+  container: setup / size;
+  position: absolute;
+  inset: 0;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden auto;
+  background: var(--background-primary);
+}
+
+.hero {
+  position: relative;
+  flex: none;
+  height: clamp(9rem, 38cqb, 22rem);
+  overflow: hidden;
+}
+
+.ground {
+  position: absolute;
+  inset: 0 -12%;
+  background: var(--drawing-ground);
+  border-radius: 0 0 54% 46% / 0 0 30% 30%;
+}
+
+.drawing {
+  position: absolute;
+  inset: 5% 0 12%;
+  width: min(92%, 27rem);
+  margin-inline: auto;
+}
+
+.isWorking .hero {
+  display: none;
+}
+
+.column {
+  --screen-pad-x: var(--layout-gutter);
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  padding: var(--space-lg) var(--screen-pad-x) 0;
+}
+
+.isWorking .column {
+  padding-top: calc(var(--space-lg) + env(safe-area-inset-top));
+}
+
+.content {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+@container setup (min-width: 48rem) {
+  .page {
+    flex-direction: row;
+    overflow: hidden;
+  }
+
+  .hero,
+  .isWorking .hero {
+    display: block;
+    flex: 0 0 50%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .ground {
+    inset: -14% 0;
+    border-radius: 0 42% 42% 0 / 0 54% 46% 0;
+  }
+
+  .drawing {
+    inset: 12% 11% 12% 5%;
+    width: auto;
+  }
+
+  .column,
+  .isWorking .column {
+    --screen-pad-x: var(--space-2xl);
+    flex: 1;
+    min-width: 0;
+    padding-top: var(--space-2xl);
+    overflow-y: auto;
+  }
+
+  .content {
+    width: 100%;
+    max-width: var(--layout-max-width);
+    margin-inline: auto;
+  }
+}

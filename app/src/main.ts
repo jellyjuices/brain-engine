@@ -18,6 +18,7 @@ import {
 import { lockVault, unlockOnMac } from "./lib/lock/vault.ts";
 import { takeNotice } from "./lib/lock/notice.ts";
 import { toast } from "./components/toast/toast-store.ts";
+import { onHomeServer } from "./lib/platform/this-device.ts";
 import { trackViewport } from "./lib/platform/viewport.ts";
 import { copy } from "@/content/index.ts";
 import { requestAdd } from "@/components/add-panel/add-request.ts";
@@ -66,7 +67,7 @@ trackViewport();
 subscribeSession(gate);
 subscribeLink(gate);
 
-const ON_MAC = document.querySelector('meta[name="brain-local"]') !== null;
+const ON_MAC = onHomeServer();
 
 const NO_LOCK = import.meta.env.DEV && import.meta.env.SHOW_LOCK !== "true";
 

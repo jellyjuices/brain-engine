@@ -23,6 +23,7 @@ const TAB_BAR_RULES: Record<ScreenName, TabBarRule> = {
   check: "hide",
   timeline: "hide",
   ask: "hide",
+  setup: "hide",
 };
 
 const PINNED_BOTTOM: ReadonlySet<ScreenName> = new Set([
@@ -32,6 +33,7 @@ const PINNED_BOTTOM: ReadonlySet<ScreenName> = new Set([
   "check",
   "intake",
   "resource",
+  "setup",
 ]);
 
 function isInnerPage({ name, rest }: Route): boolean {

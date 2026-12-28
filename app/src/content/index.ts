@@ -16,6 +16,7 @@ import { priority } from "./priority.ts";
 import { report } from "./report.ts";
 import { toast } from "./toast.ts";
 import { settings } from "./settings.ts";
+import { setup } from "./setup.ts";
 import { sync } from "./sync.ts";
 import { states } from "./states.ts";
 import { today } from "./today.ts";
@@ -46,6 +47,7 @@ export const copy = {
   report,
   toast,
   settings,
+  setup,
   sync,
   states,
   today,

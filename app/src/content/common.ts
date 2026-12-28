@@ -43,4 +43,8 @@ export const common = {
   noteCount: (count: number) => `${count} notes`,
   oneNote: "1 note",
   noServer: "Cannot reach your home server",
+  copy: "Copy",
+  copied: "Copied",
+  copyItem: (name: string) => `Copy ${name}`,
+  copyFailed: "Could not copy. Select the text and copy it.",
 };
