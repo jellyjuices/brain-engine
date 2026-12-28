@@ -97,7 +97,8 @@ function whenOfItem(item: PendingItem): { w: When; text: string } {
   if (item.kind === "fact" || item.kind === "feeling") return { w: { kind: "note" }, text: item.text.trim() };
   if (explicit) return { w: explicit, text: item.text.trim() };
   const { when, text } = splitPrefix(item.text);
-  return { w: when ?? (item.kind === "todo" ? { kind: "date" } : { kind: "note" }), text };
+  const dated = item.kind === "todo" || !!inlineParts(text).due;
+  return { w: when ?? { kind: dated ? "date" : "note" }, text };
 }
 
 function fileOnNote(root: string, notes: Note[], target: Note, item: PendingItem, picked: { with: string[]; re: string[] }, check: boolean): void {
