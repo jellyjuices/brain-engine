@@ -1141,6 +1141,37 @@
     }
   },
   {
+    "name": "intake_answer",
+    "description": "Answer an open question in its subject, and mark it done. Use when the owner answers the open_question a save gave back.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "A note path, like people/alex-sample.md."
+        },
+        "question": {
+          "type": "string",
+          "description": "Words from the open question."
+        },
+        "answer": {
+          "type": "string",
+          "description": "The owner's words. Leave it out when it needs no answer."
+        }
+      },
+      "required": [
+        "path",
+        "question"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
     "name": "jobs",
     "description": "Whether the home helper is on, and its jobs on file asks, newest first. Read before a file ask, so you skip one a job is doing.",
     "inputSchema": {

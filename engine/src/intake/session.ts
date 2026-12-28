@@ -17,6 +17,7 @@ export interface SessionState {
   date: string;
   asked: string[];
   offered: string[];
+  openAsked: string[];
   changes: SessionChange[];
   saved: number;
   lookBacks: string[];
@@ -28,9 +29,9 @@ export interface LookBackTurn {
   why?: string;
 }
 
-const fresh = (date: string): SessionState => ({ date, asked: [], offered: [], changes: [], saved: 0, lookBacks: [], lookedBackLast: false });
+const fresh = (date: string): SessionState => ({ date, asked: [], offered: [], openAsked: [], changes: [], saved: 0, lookBacks: [], lookedBackLast: false });
 
-const wasUsed = (s: SessionState) => s.saved + s.asked.length + s.offered.length + s.changes.length + s.lookBacks.length > 0;
+const wasUsed = (s: SessionState) => s.saved + s.asked.length + s.offered.length + s.openAsked.length + s.changes.length + s.lookBacks.length > 0;
 
 export function nextSession(last: SessionState, date = today()): SessionState {
   return { ...fresh(date), lookedBackLast: wasUsed(last) ? last.lookBacks.length > 0 : last.lookedBackLast };

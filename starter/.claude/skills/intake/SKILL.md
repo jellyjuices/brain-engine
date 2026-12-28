@@ -46,10 +46,11 @@ Keep going from branch to branch and stage to stage without asking. Mark a finis
 
 ## Subjects and to-dos
 
-After each answer run `brain intake ask "<their words>" --json`.
+After each answer run `brain intake ask "<their words>" --lens <lens> --json`.
 
 - **Unknown name:** it returns one question ("Who is Sam to you?", "What is X?", "What is your part in X?"). Ask it. Then `brain intake subject "Sam" --type person --role "co-founder" --about <note> --fact "…"`, with only their words. If they skip, run it with no role and no fact. Never guess a role.
 - **Second mention:** it offers "Sam came up again. Make a note?" On yes, ask the kind (who, where, have, know) and one line, then `brain intake subject "Name" --type <kind> --description "…"`.
+- **Open question:** `open` holds a question the owner left open about a subject they just named. Ask it back once, in its own words: "On <date> you were not sure: <question> Do you know now?" On an answer, run `brain intake answer <path> "answer" --question "<question>"`. It saves the answer in that subject and marks the question done. If it needs no answer, run it with no answer. A feeling about themselves goes in the lens, then close the question with no answer. If they pass, move on. Skip it when you ask a look back in the same turn.
 - **Known name:** `brain intake save` links it. A fact about a subject goes to its note (`--fact "<note>::<fact>"` or `brain intake fact <note> "fact"`), not the lens.
 - **Fix a role:** `brain intake role <subject> --about <note> --role "…"`.
 - **To-dos:** ask About what? and When?, then `brain intake todo "text" --when today|tomorrow|<date>|someday|waiting|note --about <note>`. Never `inbox/`.

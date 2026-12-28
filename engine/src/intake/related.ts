@@ -1,5 +1,4 @@
 import { subjectsNamed } from "../capture/file.ts";
-import { typedMentions } from "../capture/typed.ts";
 import { needsCare } from "../../shared/care/index.ts";
 import { sortWords } from "../../shared/sort/index.ts";
 import { loadAll, readNote } from "../core/files.ts";
@@ -7,7 +6,8 @@ import { type Note, titleOf, today, typeOf } from "../core/notes.ts";
 import { type LensLine, lensLines } from "./lens-lines.ts";
 import { LENSES, lensPath, lensPrivacy, needLens } from "./lenses.ts";
 import { addMonths, lookedThisYear, type LookBackState, stateIn } from "./look-back-state.ts";
-import { lookBackTurn, type LookBackTurn } from "./session.ts";
+import { subjectsIn } from "./named-subjects.ts";
+import { lookBackTurn,type LookBackTurn } from "./session.ts";
 import { LINKABLE } from "./subjects.ts";
 
 const MIN_AGE = 6;
@@ -62,11 +62,6 @@ export function oldLine(l: KnownLine): OldLine {
   return { id, lens, date, text, ...(quote && { quote }), ...(state.looked && { looked: state.looked }), ...(state.held && { held: state.held }), ...(state.settled && { settled: true }) };
 }
 
-export function subjectsIn(notes: Note[], text: string): Note[] {
-  const named = [...typedMentions(notes, text).map((m) => m.note), ...subjectsNamed(notes, text)];
-  return [...new Set(named)].filter((n) => LINKABLE.includes(typeOf(n) ?? ""));
-}
-
 function sharedSubjects(subjects: Note[], line: LensLine): string[] {
   const named = new Set(subjectsNamed(subjects, line.text).map((n) => n.path));
   return subjects.filter((n) => named.has(n.path) || line.links.includes(n.path)).map((n) => titleOf(n));
@@ -83,7 +78,7 @@ export function relatedLines(root: string, slug: string, answer: string, opts: R
   needLens(slug);
   if (!answer.trim()) throw new Error("Give the owner's new answer.");
   const now = opts.now ?? today();
-  const subjects = subjectsIn(loadAll(root), answer);
+  const subjects = subjectsIn(loadAll(root), answer).filter((n) => LINKABLE.includes(typeOf(n) ?? ""));
   const words = new Set(sortWords(answer));
   const found = knownLines(root, opts)
     .filter((l) => l.date <= addMonths(now, -MIN_AGE) && (opts.asked || !lookedThisYear(l.state, now)))

@@ -24,7 +24,8 @@ ${pc.bold("Intake")}
   brain intake related "new answer" --lens <lens>   old lines to check for a shift, 6 months old or more   [--asked --hard --limit N --json]
   brain intake look-back        the yearly look back: look-back threads, then old lines, lens by lens   [--lens --limit N --json]
   brain intake look-back skip|hard <line id>   pass on a look back, or keep a hard line from coming back
-  brain intake ask "what the owner said"  the one question for an unknown subject, and offers to make a note   [--json]
+  brain intake ask "what the owner said"  the one question for an unknown subject, offers to make a note, or an open question to ask back   [--lens <lens> --json]
+  brain intake answer <note> "…" --question "…"   answer an open question and mark it done. With no answer, only mark it done
   brain intake subject "Name"   make a subject note from his answer   [--type person|group|place|thing|topic --role "…" --about <note> --fact "…"]
   brain intake fact <note> "…"  add a fact to a subject note
   brain intake role <subject> --about <note> --role "…"   fix a role on a relation line

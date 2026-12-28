@@ -6,6 +6,7 @@ import { findNote } from "../reports/find.ts";
 import { guessKind, knownNames, namesIn, secondMentions } from "../reports/mentions.ts";
 import { lowerWords } from "../reports/names.ts";
 import { change } from "../todos/undo.ts";
+import { askOpenQuestion, type OpenQuestion } from "./open-questions.ts";
 import { readSession, record, writeSession } from "./session.ts";
 
 export const SUBJECT_KINDS = ["Person", "Group", "Place", "Thing", "Topic"] as const;
@@ -17,6 +18,7 @@ const key = (name: string) => name.trim().toLowerCase();
 export interface Prompts {
   ask?: { name: string; question: string; kind: string };
   offers: { name: string; prompt: string; kind?: string }[];
+  open?: OpenQuestion;
 }
 
 function questionFor(name: string, text: string): string {
@@ -24,7 +26,7 @@ function questionFor(name: string, text: string): string {
   return guessKind(name) === "Person" ? `Who is ${name} to you?` : `What is ${name}?`;
 }
 
-export function intakePrompts(root: string, text: string, notes = loadAll(root)): Prompts {
+export function intakePrompts(root: string, text: string, notes = loadAll(root), lens?: string): Prompts {
   const session = readSession(root);
   const known = knownNames(notes);
   const again = secondMentions(root, text, notes);
@@ -34,7 +36,8 @@ export function intakePrompts(root: string, text: string, notes = loadAll(root))
   const unknown = [...new Set(namesIn(text, lower))].filter((n) => !known.has(key(n)) && !againKeys.has(key(n)) && !session.asked.includes(key(n)));
   const ask = unknown[0] ? { name: unknown[0], question: questionFor(unknown[0], text), kind: guessKind(unknown[0]) ?? "" } : undefined;
   writeSession(root, { ...session, asked: ask ? [...session.asked, key(ask.name)] : session.asked, offered: [...session.offered, ...offers.map((o) => key(o.name))] });
-  return { ask, offers };
+  const open = ask ? undefined : askOpenQuestion(root, text, lens, notes);
+  return { ask, offers, ...(open && { open }) };
 }
 
 export const rel = (from: string, to: string) => posix.relative(posix.dirname(from), to);

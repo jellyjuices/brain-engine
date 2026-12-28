@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import pc from "picocolors";
 import { summary } from "../core/notes.ts";
 import { saveLensAnswer } from "../intake/lens-answers.ts";
+import { answerOpenQuestion } from "../intake/open-questions.ts";
 import { intakePrompts } from "../intake/subjects.ts";
 import { type CliContext, fail, out, restText } from "./cli-shared.ts";
 
@@ -50,13 +51,23 @@ export function save(c: CliContext): number {
 function printPrompts(result: ReturnType<typeof intakePrompts>) {
   if (result.ask) out(result.ask.question);
   for (const x of result.offers) out(x.prompt);
-  if (!result.ask && !result.offers.length) out("Nothing new to ask.");
+  if (result.open) out(`Still open in ${result.open.subject}, from ${result.open.date}: ${result.open.question}`);
+  if (!result.ask && !result.offers.length && !result.open) out("Nothing new to ask.");
+}
+
+export function answer(c: CliContext): number {
+  const [, note, ...words] = c.args;
+  const { question } = c.flags;
+  if (!note || !question) return fail('Use: brain intake answer <note> "answer" --question "the open question"');
+  const closed = answerOpenQuestion(c.root, { note, question, answer: words.join(" ") });
+  c.report(closed, `${pc.green("Done:")} ${closed.question}`);
+  return 0;
 }
 
 export function ask(c: CliContext): number {
   const text = restText(c.args) || pipedText();
   if (!text) return fail('Use: brain intake ask "what the owner just said"');
-  const result = intakePrompts(c.root, text);
+  const result = intakePrompts(c.root, text, undefined, c.flags.lens);
   if (c.flags.json) c.json(result);
   else printPrompts(result);
   return 0;
