@@ -42,6 +42,5 @@ The owner, when they need one fact fast, often on a small screen and away from h
 
 This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
 
-- The Ask page (aim 4). Step Q12.
 - Suggestions for likely subjects and likely kinds (aim 8). Find shows recent searches today. No roadmap step.
 - The dated lines under the subject card when there is no model (aim 9). Step Q4.

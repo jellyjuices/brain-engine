@@ -27,7 +27,7 @@ Built from the Mocks/Ask stories after the owner's last feedback round (2026-12-
 - Ask is a chat. B1: with no question yet, the composer sits in the middle of the screen. The composer: a bordered box on `--background-secondary` with a `TextArea` (2 rows, "Ask your brain a question") and a primary `IconButton` with `ArrowUpIcon` ("Ask"), off while the box is empty or busy. Enter sends, Shift+Enter makes a new line.
 - B2: on the first send the composer moves to the bottom with a view transition (`view-transition-name: ask-composer`) and stays docked there. Each question shows as a right-aligned bubble on `--background-secondary`, with its answer under it. A new question goes under the last one.
 - B3, B4, B5: the same answer part as Find (Generated card, no answer, failed). Any question works, with or without "?".
-- B6: if the helper goes off while Ask is open, the app goes back to Find and shows an error toast "The helper is off". There is no helper-off screen in Ask.
+- B6: if the helper goes off while Ask is open, the app goes back to Find and shows an error toast "The helper is off". There is no helper-off screen in Ask. The app reads the state when Ask opens, when a question starts or ends, and when the owner comes back to the app. One read with no reply keeps the last known state. With no connection when Ask opens, the toast says "You're offline".
 
 ## Timeline (D1, D3, D5, D6, D7)
 

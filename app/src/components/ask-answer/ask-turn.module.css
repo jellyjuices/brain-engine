@@ -11,4 +11,6 @@
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-lg);
   background: var(--background-secondary);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }

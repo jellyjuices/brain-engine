@@ -70,10 +70,10 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("ask api", () => {
-  it.each<[Reply, string]>([
+  it.each<[Reply, string | null]>([
     [{ ok: true, data: { helper: "not answering", jobs: [] } }, "not answering"],
     [{ ok: true, data: { jobs: [] } }, "off"],
-    [{ ok: false, offline: true }, "off"],
+    [{ ok: false, offline: true }, null],
   ])("reads the helper state from the jobs reply %#", async (jobs, state) => {
     route.jobs = jobs;
     expect(await loadHelperState()).toBe(state);

@@ -1,14 +1,13 @@
 import { useEffect, useRef } from "react";
 import { useAnswer, type AnswerView } from "@/components/ask-answer/use-answer.ts";
-import { useHelperState } from "@/hooks/use-helper-state.ts";
 import { startAskAnswer } from "@/lib/sync/ask-api.ts";
+import type { HelperState } from "@shared/groups/index.ts";
 import { readQuestion } from "@shared/ask/question.ts";
 import type { AskedLines } from "./use-remote-search.ts";
 
 const SETTLE_MS = 750;
 
-export function useFindAnswer(q: string, asked: AskedLines | null) {
-  const helper = useHelperState();
+export function useFindAnswer(q: string, asked: AskedLines | null, helper: HelperState | null) {
   const { view, run, retry, reset } = useAnswer();
   const startedFor = useRef("");
   const isQuestion = readQuestion(q).isQuestion;

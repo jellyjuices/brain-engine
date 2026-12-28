@@ -7,7 +7,7 @@ import { SCREENS } from "./screens.ts";
 import { copy } from "@/content/index.ts";
 
 const PADDED = new Set(["today", "find", "areas", "note"]);
-const FLUSH = new Set(["journal"]);
+const FLUSH = new Set(["journal", "ask"]);
 
 function screenKey(route: Route): string {
   return `${route.name}/${route.rest}?${route.params}`;

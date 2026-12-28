@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { ScreenName } from "@/lib/platform/router.ts";
+import { AskScreen } from "@/screens/ask/ask.tsx";
 import { CareScreen } from "@/screens/care/care.tsx";
 import { CheckScreen } from "@/screens/check/check.tsx";
 import { BrainScreen } from "@/screens/brain/brain.tsx";
@@ -43,4 +44,5 @@ export const SCREENS: Record<ScreenName, { title: string; Component: ComponentTy
   care: { title: copy.care.title, Component: CareScreen },
   check: { title: copy.inbox.sortTitle, Component: CheckScreen },
   timeline: { title: copy.ask.timeline, Component: TimelineScreen },
+  ask: { title: copy.ask.title, Component: AskScreen },
 };

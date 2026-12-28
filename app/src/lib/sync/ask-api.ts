@@ -17,10 +17,10 @@ function isHelperState(value: unknown): value is HelperState {
   return typeof value === "string" && HELPER_STATES.includes(value);
 }
 
-export async function loadHelperState(): Promise<HelperState> {
+export async function loadHelperState(): Promise<HelperState | null> {
   const res = await api<{ helper?: unknown }>("/api/jobs");
-  if (!res.ok || !isHelperState(res.data?.helper)) return "off";
-  return res.data.helper;
+  if (!res.ok) return null;
+  return isHelperState(res.data?.helper) ? res.data.helper : "off";
 }
 
 export async function startAskAnswer(question: string, lines: AskLine[]): Promise<Started> {

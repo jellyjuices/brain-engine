@@ -8,6 +8,7 @@ export const TAB_BAR_RULES: Record<ScreenName, TabBarRule> = {
   goal: "show",
   today: "show",
   find: "show",
+  ask: "show",
   journal: "show",
   brain: "show",
   settings: "show",

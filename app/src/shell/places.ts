@@ -36,7 +36,7 @@ export const FIND: Place = {
   label: copy.nav.find,
   icon: MagnifyingGlassIcon,
   href: "/find",
-  screens: ["find"],
+  screens: ["find", "ask"],
   currentWeight: "bold",
 };
 

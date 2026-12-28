@@ -30,6 +30,7 @@ const SCREEN_NAMES = [
   "care",
   "check",
   "timeline",
+  "ask",
 ] as const;
 export type ScreenName = (typeof SCREEN_NAMES)[number];
 

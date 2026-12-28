@@ -1,9 +1,11 @@
 import styles from "./find.module.css";
 import { useEffect, useRef, useState } from "react";
 import { AskAnswer } from "@/components/ask-answer/ask-answer.tsx";
+import { AskButton } from "@/components/ask-button/ask-button.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { SearchInput } from "@/components/field/search-input.tsx";
 import { SyncStatus } from "@/components/sync-status/sync-status.tsx";
+import { useHelperState } from "@/hooks/use-helper-state.ts";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
 import { useRoute } from "@/hooks/use-route.ts";
 import { useSyncState } from "@/hooks/use-sync-state.ts";
@@ -22,7 +24,8 @@ export function FindScreen() {
   const [value, setValue] = useState(params.get("q") ?? "");
   const q = value.trim();
   const { remote, asked } = useRemoteSearch(q, notes);
-  const answer = useFindAnswer(q, asked);
+  const helper = useHelperState(offline);
+  const answer = useFindAnswer(q, asked, helper);
 
   useEffect(() => {
     requestAnimationFrame(() => input.current?.focus());
@@ -30,7 +33,7 @@ export function FindScreen() {
 
   return (
     <>
-      <PageHeader title={copy.nav.find} />
+      <PageHeader title={copy.nav.find} action={<AskButton helper={helper} />} />
       <SearchInput
         inputRef={input}
         placeholder={copy.notes.findPlaceholder}
