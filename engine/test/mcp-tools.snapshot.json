@@ -194,7 +194,7 @@
   },
   {
     "name": "edit_todo",
-    "description": "Change a to-do's words or priority. Its date, tags and links stay. Use to fix how a to-do reads or set its priority.",
+    "description": "Change a to-do's words, priority, date, goal or home note in one write. What you leave out stays. Use to change a to-do.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -214,6 +214,22 @@
             "low"
           ],
           "description": "The priority. normal removes it."
+        },
+        "toward": {
+          "type": "string",
+          "description": "A goal path this to-do is toward."
+        },
+        "when": {
+          "type": "string",
+          "description": "today, tomorrow, someday, waiting, or a date like 2026-05-04."
+        },
+        "into": {
+          "type": "string",
+          "description": "The path of the note to move it to."
+        },
+        "client_id": {
+          "type": "string",
+          "description": "Any unique id. A retry with the same id writes nothing twice."
         }
       },
       "required": [

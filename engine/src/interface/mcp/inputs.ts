@@ -1,6 +1,7 @@
 import { type AddRelationRequest, type AddRequest, type DeleteTodoRequest, type DoneRequest, DRAFT_KINDS, type MakeNoteRequest, type MoveLineRequest, type MoveRequest, type SaveDraftRequest, type SortBitRequest, type SortRequest, type TagsRequest, type DraftKind } from "../api-types.ts";
 import { TODO_VIEWS, type TodoView } from "../../../shared/todos/index.ts";
 import type { RowInput } from "../../todos/goal-target-rows.ts";
+import type { TodoEdit } from "../../todos/save-todo.ts";
 import { type Input, bool, int, NONE, obj, oneOf, req, shape, str, strs } from "./schema.ts";
 
 interface Words { q: string; limit?: number }
@@ -13,7 +14,7 @@ interface Journal { date: string; text: string; about?: string; title?: string; 
 interface Subject { type: string; name: string }
 interface TextFile { title: string; text: string }
 interface Birthday { path: string; birthday: string }
-interface TodoWords { ref: string; text?: string; priority?: "high" | "normal" | "low" }
+interface TodoWords extends TodoEdit { ref: string; client_id?: string }
 interface CrossOff { path: string; text: string; row?: string }
 interface SaveTarget { path: string; text?: string; was?: string; rows?: RowInput[]; remove?: boolean }
 interface IntakeSave { lens?: string; question: string; line: string; by?: string; raw?: string; stage?: string; client_id?: string }
@@ -67,6 +68,10 @@ export const INPUTS: Record<string, Input> = {
     ref: req(str(REF)),
     text: str("The new words, with no date or tags."),
     priority: oneOf(["high", "normal", "low"], "The priority. normal removes it."),
+    toward: str("A goal path this to-do is toward."),
+    when: str("today, tomorrow, someday, waiting, or a date like 2026-05-04."),
+    into: str("The path of the note to move it to."),
+    client_id: str("Any unique id. A retry with the same id writes nothing twice."),
   }),
   reopen: obj<{ ref: string }>({ ref: req(str(REF)) }),
   fix_file_names: obj<{ write?: boolean }>({ write: bool("true changes the files. Without it, only the plan comes back.") }),

@@ -125,21 +125,29 @@ function removeLine(note: Note, line: string, range?: [number, number]): string 
   return lines.join("\n");
 }
 
+interface LineMove {
+  edited?: string;
+  range?: [number, number];
+  tag?: string;
+}
+
 export function moveLine(
   root: string,
   from: string,
   line: string,
   into: string,
+  { edited = line, range, tag }: LineMove = {},
 ): { line: string; into: string } {
   if (from === into) throw new Error("That line is in that subject already.");
-  const info = describeLine(line);
+  const info = describeLine(edited);
   if (!info) throw new Error("That is not a to-do or a note line.");
   const source = readNote(root, from);
   const target = readNote(root, into);
-  const body = removeLine(source, line);
-  const moved = rebased(checked(line), from, into);
+  const body = removeLine(source, line, range);
+  const moved = rebased(checked(edited), from, into);
   const heading = info.kind === "to-do" ? LOOPS_HEADING : NOTES_HEADING;
-  changeFiles(root, [from, into, LEARNED_FILE], `moved to ${into}: ${info.text}`, () => {
+  const msg = `moved to ${into}: ${info.text}${tag ? ` ${tag}` : ""}`;
+  changeFiles(root, [from, into, LEARNED_FILE], msg, () => {
     writeNote(root, from, source.meta, body);
     writeNote(root, into, target.meta, appendToSection(target.body, heading, moved));
     learnMove(root, info.text, into);

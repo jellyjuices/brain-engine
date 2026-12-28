@@ -7,15 +7,12 @@ import { withGoalStatus } from "../core/goal-state.ts";
 import { statusChoices } from "../core/schema-kinds.ts";
 import { move } from "../todos/verbs.ts";
 import { change } from "../todos/undo.ts";
-import { dropDone, editTodoText, reopen } from "../todos/reopen.ts";
+import { dropDone, reopen } from "../todos/reopen.ts";
 import { skip, stopRepeat } from "../todos/repeat.ts";
 import { inboxPath } from "./routes/capture.ts";
-import { goalPath } from "./routes/goals.ts";
 import { alreadyFiled, phoneMark } from "../capture/pull.ts";
 import { editDate, editRelated, withDate } from "./routes/note-fields.ts";
 import { withRelated } from "../todos/related.ts";
-import { towardGoal } from "../todos/goal-targets.ts";
-import { priorityTodo } from "../todos/priority.ts";
 import { jobsForAsks } from "../helper/worker.ts";
 import { doneWith, dropWith } from "../todos/wrapup.ts";
 import { HttpError, MAX_FILE } from "./server-auth.ts";
@@ -105,18 +102,6 @@ export const reopenRoute = (c: Ctx) => afterWrite(c.root, () => asUserError(() =
 export const skipRoute = (c: Ctx) => afterWrite(c.root, () => asUserError(() => skip(c.root, text(c.body.ref, "ref")!)));
 
 export const stopRepeatRoute = (c: Ctx) => afterWrite(c.root, () => asUserError(() => stopRepeat(c.root, text(c.body.ref, "ref")!)));
-
-export function editTodoRoute(c: Ctx) {
-  const ref = text(c.body.ref, "ref")!;
-  if (c.body.priority !== undefined) {
-    const level = text(c.body.priority, "priority")!;
-    if (level !== "high" && level !== "normal" && level !== "low") throw new HttpError(400, `"priority" must be high, normal or low.`);
-    return afterWrite(c.root, () => asUserError(() => priorityTodo(c.root, ref, level)));
-  }
-  if (c.body.toward === undefined) return afterWrite(c.root, () => asUserError(() => editTodoText(c.root, ref, text(c.body.text, "text")!)));
-  const goal = goalPath(c.root, c.body.toward, "toward");
-  return afterWrite(c.root, () => asUserError(() => towardGoal(c.root, ref, goal)));
-}
 
 export const undoRoute = (c: Ctx) => afterWrite(c.root, () => asUserError(() => undoLast(c.root, text(c.body.id, "id", false))));
 
