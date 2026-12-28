@@ -1,3 +1,4 @@
+import { learnIfLinked } from "./device-link.ts";
 import { forgetLocal } from "./fingerprint.ts";
 import { renewSession, writeUnlocked } from "./session.ts";
 import { hasVault, resetVault, unlockWithPassword } from "./vault.ts";
@@ -41,6 +42,7 @@ export async function unlock(password: string): Promise<UnlockResult> {
     }
     writeUnlocked();
     renewSession();
+    void learnIfLinked();
     return { ok: true };
   }
   if (res.offline) return unlockOffline(password);

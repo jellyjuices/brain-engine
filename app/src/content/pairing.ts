@@ -5,6 +5,10 @@ export const pairing = {
     title: "Get a code first",
     body: "On a device that is already linked, open Settings, Devices, Add a device.",
   },
+  gone: {
+    title: "This device is no longer linked",
+    body: "To link it again, open Settings, Devices, Add a device on another device.",
+  },
   scan: "Scan QR code",
   scanTitle: "Scan the QR code",
   scanHint: "Point the camera at the QR code on your other device.",

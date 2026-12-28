@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { copy } from "@/content/index.ts";
+import { isDeletedDevice } from "@/lib/lock/device-link.ts";
 import { canScan } from "@/lib/platform/qr-camera.ts";
 import { thisDevice } from "@/lib/platform/this-device.ts";
 import { LinkCodeStep } from "./link-code-step.tsx";
@@ -16,7 +17,9 @@ type Way = "start" | "scan" | "code";
 export function LinkCodePage({ arrived }: { arrived?: string }) {
   const { code, state, typed, type, send, retry } = useLinkCode(arrived);
   const [scans] = useState(canScan);
-  const [way, setWay] = useState<Way>(arrived || !scans ? "code" : "start");
+  const [gone] = useState(isDeletedDevice);
+  const starts = scans || gone;
+  const [way, setWay] = useState<Way>(arrived || !starts ? "code" : "start");
   const laptop = thisDevice().type === "laptop";
   const checking = state === "checking";
 
@@ -29,9 +32,9 @@ export function LinkCodePage({ arrived }: { arrived?: string }) {
     return (
       <LinkPage view="start" title={copy.pairing.link}>
         <LinkState
-          {...copy.pairing.start}
-          drawing={{ pose: "apart", mood: "hope", laptop }}
-          action={<LinkWays onPick={go} />}
+          {...(gone ? copy.pairing.gone : copy.pairing.start)}
+          drawing={{ pose: "apart", mood: gone ? "sad" : "hope", laptop }}
+          action={<LinkWays scans={scans} onPick={go} />}
         />
       </LinkPage>
     );
@@ -43,7 +46,7 @@ export function LinkCodePage({ arrived }: { arrived?: string }) {
         view="code"
         title={copy.pairing.codeTitle}
         sub={scans ? undefined : copy.pairing.getCode}
-        onBack={scans && !checking ? () => go("start") : undefined}
+        onBack={starts && !checking ? () => go("start") : undefined}
       >
         <LinkCodeStep code={code} checking={checking} onType={type} />
       </LinkPage>
