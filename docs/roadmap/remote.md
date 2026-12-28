@@ -12,7 +12,7 @@
 - With the add-on on, a journal entry shows in Inbox with a loading state while it is split. A tap on the done row opens a check screen. Only the bits the owner keeps are filed, each marked `· by <model>`. Nothing from a split files itself.
 - The app shows each job's state. A failed job says why and offers to try again.
 - A job never runs twice at once, and it survives a restart of `brain serve`.
-- The tunnel check passes: the token works from outside, the rate limit answers 429, a revoked token stops at once.
+- The tunnel works from outside (owner said it works, 2026-12-28).
 - With no job running, `brain serve` stays near today's idle cost (0% CPU, about 115 MB).
 
 **Limits:** no paid AI. No background Claude runs. Privacy rules enforced in the server. A helper never speaks first.
@@ -21,7 +21,6 @@
 
 | #   | Step                                                                                                                                   | Size   | Needs          |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------- |
-| R1  | Tunnel check from outside, the MCP door too ([M](door.md)): 401 with no token, 403 with no Access login, a revoked token stops at once | Small  | owner go G     |
 | R3c | A model per job: a small model kept loaded for quick jobs, the large one loaded on demand for split and enrich. Config lines, not code | Small  | owner task A   |
 | R4  | Intake in the app, on server steps. Steps 7 and 8 of [jobs-spec.md](../design/jobs-spec.md).                                           | Large  | owner task A   |
 | R5  | Remove `brain intake` and `brain thread`. Update `AGENTS.md`, `brain-cli.md`, CLI help; run `brain migrate`                            | Small  | R4             |

@@ -1499,6 +1499,23 @@
       "rank": "low",
       "told_owner": false,
       "links": ["engine/src/interface/server-reads.ts", "engine/src/interface/routes/table.ts"]
+    },
+    {
+      "id": 128,
+      "date": "2026-12-28",
+      "by": "Owner, written down by Claude, lead",
+      "area": "roadmap",
+      "decision": "The owner approved: the checks that only confirm a built part works are closed, because they work. Owner rows E (small-screen look), F (hit-rate check) and G (tunnel check from outside) are gone, with steps P5, S5 and R1. Row B is gone: staging is on main.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": [
+        "docs/roadmap.md",
+        "docs/roadmap/polish.md",
+        "docs/roadmap/sorting.md",
+        "docs/roadmap/remote.md",
+        "docs/roadmap/door.md"
+      ]
     }
   ]
 }
