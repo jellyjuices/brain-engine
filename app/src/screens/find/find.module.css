@@ -6,10 +6,7 @@
 }
 
 .center {
-  display: grid;
-  flex: 1 0 auto;
-  grid-template-columns: minmax(0, 28rem);
-  place-content: center;
+  composes: center from "../../shell/split/desktop-split.module.css";
 }
 
 .off {
