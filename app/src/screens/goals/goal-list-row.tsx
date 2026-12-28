@@ -3,7 +3,7 @@ import { ListRow } from "@/components/list/list-row.tsx";
 import { copy } from "@/content/index.ts";
 import { goalDay, stopWords } from "@/lib/notes/goal-page.ts";
 import { noteHref } from "@/lib/notes/model.ts";
-import { goalsHref } from "./use-open-goal.ts";
+import { goalsHref } from "./goals-href.ts";
 
 function dateWords(goal: GoalSummary): string | undefined {
   if (goal.state !== "active") return undefined;

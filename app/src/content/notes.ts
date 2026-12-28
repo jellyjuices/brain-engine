@@ -1,5 +1,11 @@
 export const notes = {
   editNote: "Edit note",
+  findResult: "Result",
+  findFirst: "The first result opens here",
+  findEmpty: {
+    title: "No notes to search",
+    body: "Add a note or a to-do, then search for it here.",
+  },
   saveState: {
     open: "Edit",
     saving: "Syncing…",

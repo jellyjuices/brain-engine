@@ -13,9 +13,11 @@ import { HashIcon } from "@phosphor-icons/react";
 export interface TagResultsProps {
   q: string;
   notes: StoredNote[];
+  hrefOf?: (path: string) => string;
+  openPath?: string;
 }
 
-export function TagResults({ q, notes }: TagResultsProps) {
+export function TagResults({ q, notes, hrefOf = noteHref, openPath }: TagResultsProps) {
   const { notes: foundNotes, lines } = useMemo(() => tagFind(notes, q), [notes, q]);
   const hasNotes = foundNotes.length > 0;
   const hasLines = lines.length > 0;
@@ -34,7 +36,8 @@ export function TagResults({ q, notes }: TagResultsProps) {
               <ListRow
                 key={x.path}
                 {...typeLook(x.type)}
-                href={noteHref(x.path)}
+                href={hrefOf(x.path)}
+                current={x.path === openPath}
                 title={x.title}
                 clamp
                 end={typeWord(x.type)}
@@ -52,7 +55,8 @@ export function TagResults({ q, notes }: TagResultsProps) {
               <ListRow
                 key={`${l.path}:${l.at}`}
                 icon={HashIcon}
-                href={noteHref(l.path)}
+                href={hrefOf(l.path)}
+                current={l.path === openPath}
                 title={l.text}
                 sub={l.title}
                 clamp

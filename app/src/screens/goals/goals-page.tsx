@@ -7,6 +7,7 @@ import { copy } from "@/content/index.ts";
 import { addGoal } from "@/flows/add-goal-flow.ts";
 import { seeGoalIdeas } from "@/flows/goal-ideas-flow.ts";
 import { useGoals } from "@/hooks/use-goals.ts";
+import { useKeptPath } from "@/hooks/use-kept-path.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { useRoute } from "@/hooks/use-route.ts";
 import { nextSteps } from "@/lib/notes/goal-next.ts";
@@ -19,7 +20,6 @@ import { GoalsState } from "./loaded-goals.tsx";
 import { NextTodos } from "./next-todos.tsx";
 import { StoppedGoals } from "./stopped-goals.tsx";
 import { useGoalIdeas } from "./use-goal-ideas.ts";
-import { useOpenGoal } from "./use-open-goal.ts";
 import styles from "./goals.module.css";
 
 const STOPPED = "stopped";
@@ -45,7 +45,7 @@ export function GoalsPage() {
   const { split } = useDesktopLayout();
   const notes = useNotes();
   const lists = loaded.goals.kind === "ready" ? loaded.goals.data : undefined;
-  const open = useOpenGoal(lists?.goals, rest);
+  const open = useKeptPath(lists?.goals, rest, "goals");
   const isEmpty = split && rest === "" && lists?.goals.length === 0;
   const hasItem = open !== "" || nextSteps(lists?.goals ?? [], notes).length > 0;
   const areas = lists && [...lists.goals, ...lists.stopped].find((g) => g.path === open)?.areas;
