@@ -1,10 +1,11 @@
 import { captureText } from "@shared/line/index.ts";
 import { fold } from "@shared/search/index.ts";
 import type { SubjectPick } from "@/components/picker-sheet/subject-picker-sheet.tsx";
-import { clip, inboxText } from "@/lib/notes/capture.ts";
+import { clip, inboxText, knownDay } from "@/lib/notes/capture.ts";
+import { referenceHome } from "@/lib/notes/home-guess.ts";
 import { inboxSheet, type InboxStep } from "@/components/inbox-sheet/inbox-sheet.tsx";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
-import { getNote, putNotes } from "@/lib/storage/store.ts";
+import { allNotes, getNote, putNotes } from "@/lib/storage/store.ts";
 import { go } from "@/lib/platform/router.ts";
 import { queueSortNew } from "@/lib/sync/sort-writes.ts";
 import { queueInboxDrop, queueSort } from "@/lib/sync/writes.ts";
@@ -22,7 +23,8 @@ function deletedText(item: StoredNote): string {
 }
 
 export async function openInboxItem(item: StoredNote, start?: InboxStep): Promise<void> {
-  const r = await inboxSheet(item, start);
+  const into = referenceHome(await allNotes(), inboxText(item))?.path;
+  const r = await inboxSheet(item, start, { into, when: knownDay(item) });
   if (!r) return;
   if (r.kind === "open") {
     go(noteHref(item.path));

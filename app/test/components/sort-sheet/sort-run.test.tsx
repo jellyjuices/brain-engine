@@ -2,7 +2,11 @@ import "fake-indexeddb/auto";
 import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { sortRunSheet, type SortRunActions } from "@/components/sort-sheet/sort-run.tsx";
+import {
+  sortRunSheet,
+  type SortRunActions,
+  type SortRunRow,
+} from "@/components/sort-sheet/sort-run.tsx";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { clearStore, putNotes } from "@/lib/storage/store.ts";
 import { copy } from "@/content/index.ts";
@@ -41,12 +45,12 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-async function openRun(known: StoredNote[] = [cycling, garage]) {
+async function openRun(known: StoredNote[] = [cycling, garage], shown: SortRunRow[] = rows) {
   await putNotes(known);
   const user = userEvent.setup({ delay: null });
   let closed = false;
   await act(async () => {
-    void sortRunSheet(rows, known, subjects, actions).then(() => {
+    void sortRunSheet(shown, known, subjects, actions).then(() => {
       closed = true;
     });
   });
@@ -136,6 +140,32 @@ describe("sort run sheet", () => {
 
     expect(actions.pick).toHaveBeenCalledWith(rows[0], { note: garage }, expect.any(String));
     expect(screen.getByText("Hang the shelf")).toBeInTheDocument();
+  });
+
+  it("skips the date step for a row with a date, after its guess or a picked subject", async () => {
+    const dated = rows.map((row) => ({ ...row, day: "2026-12-20" }));
+    const { user } = await openRun([cycling, garage], dated);
+
+    await tap(user, copy.sort.sortTo("Cycling"));
+    expect(actions.sortToGuess).toHaveBeenCalledWith(
+      dated[0],
+      expect.objectContaining({ path: cycling.path }),
+      "2026-12-20",
+    );
+    await tap(user, copy.sort.somewhereElse);
+    await tap(user, /Garage/);
+
+    expect(actions.pick).toHaveBeenCalledWith(dated[1], { note: garage }, "2026-12-20");
+    expect(screen.getByText("Polish the rim")).toBeInTheDocument();
+  });
+
+  it("skips the subject step for a row with a reference and no guess", async () => {
+    const linked = [{ path: rows[2]!.path, text: "Polish the rim [x](../topics/garage.md)" }];
+    const { user } = await openRun([cycling, garage], linked);
+
+    await tap(user, copy.sort.sortTo("Garage"));
+
+    expect(screen.getByText(copy.sort.pickDate)).toBeInTheDocument();
   });
 
   it("guesses a subject made by an earlier sort on a later row", async () => {

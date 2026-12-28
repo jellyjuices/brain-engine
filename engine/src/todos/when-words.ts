@@ -1,5 +1,6 @@
 import { addDays, type Note, titleOf, today, typeOf } from "../core/notes.ts";
 import type { Outcome } from "../../shared/line/index.ts";
+import { personCalled } from "../../shared/sort/index.ts";
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -32,18 +33,7 @@ export function parseWhen(when: string, now = today()): { due?: string; outcome?
 }
 
 export function personNamed(notes: Note[], name: string): Note | undefined {
-  const want = name.trim().toLowerCase();
-  if (!want) return undefined;
-  const people = notes.filter((n) => typeOf(n) === "Person");
-  const by = (fn: (n: Note) => boolean) => {
-    const hits = people.filter(fn);
-    return hits.length === 1 ? hits[0] : undefined;
-  };
-  return (
-    by((n) => titleOf(n).toLowerCase() === want) ??
-    by((n) => titleOf(n).toLowerCase().split(/\s+/)[0] === want) ??
-    by((n) => n.path.replace(/^.*\/|\.md$/g, "") === want.replace(/\s+/g, "-"))
-  );
+  return personCalled(notes.map((note) => ({ note, path: note.path, type: typeOf(note) ?? "", title: titleOf(note), aliases: [] })), name)?.note;
 }
 
 export function subjectTitled(notes: Note[], title: string): Note | undefined {

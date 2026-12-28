@@ -1,6 +1,6 @@
 import { noteItems } from "@/components/picker-sheet/picker-sheet.tsx";
 import { sortRunSheet, type SortRunRow } from "@/components/sort-sheet/sort-run.tsx";
-import { inboxItems, inboxText } from "@/lib/notes/capture.ts";
+import { inboxItems, inboxText, knownDay } from "@/lib/notes/capture.ts";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { sortQueue } from "@/lib/notes/sort-queue.ts";
 import { SUBJECT_TYPES } from "@/lib/notes/types.ts";
@@ -18,6 +18,7 @@ export async function sortInbox(
   const rows: SortRunRow[] = captures.map((n) => ({
     path: n.path,
     text: inboxText(n),
+    day: knownDay(n),
     serverInto: serverGuesses.get(n.path),
   }));
   const subjects = await noteItems((n) => SUBJECT_TYPES.includes(n.type ?? ""));

@@ -2,7 +2,14 @@
 import { describe, expect, it } from "vitest";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { note } from "../../helpers.ts";
-import { clip, inboxDay, inboxText, setWhenWord, tagsInUse } from "@/lib/notes/capture.ts";
+import {
+  clip,
+  inboxDay,
+  inboxText,
+  knownDay,
+  setWhenWord,
+  tagsInUse,
+} from "@/lib/notes/capture.ts";
 import { previewWhen } from "@/lib/notes/when.ts";
 
 describe("clip", () => {
@@ -46,6 +53,17 @@ describe("inboxDay", () => {
     const old = note("inbox/b.md", "2026-12-12:Call the roofer");
     expect(inboxDay(kept)).toEqual({ text: "Call the roofer", day: "2026-12-12" });
     expect(inboxDay(old)).toEqual({ text: "Call the roofer", day: "2026-12-12" });
+  });
+});
+
+describe("knownDay", () => {
+  it.each([
+    ["a kept day", "Call the roofer", { day: "2026-12-12" }, "2026-12-12"],
+    ["a day prefix", "2026-12-12: Call the roofer", {}, "2026-12-12"],
+    ["a typed date", "2026-12-12 Call the roofer", {}, "2026-12-12"],
+    ["no date", "Call the roofer on friday", {}, undefined],
+  ])("reads %s", (_, body, meta, day) => {
+    expect(knownDay(note("inbox/a.md", body, { meta }))).toBe(day);
   });
 });
 

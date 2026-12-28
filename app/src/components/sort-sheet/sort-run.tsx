@@ -15,6 +15,7 @@ import { SortRunDateStep } from "./sort-run-date-step.tsx";
 export interface SortRunRow {
   path: string;
   text: string;
+  day?: string;
   serverInto?: string;
 }
 
@@ -63,19 +64,24 @@ function SortRunBody({ rows, notes, subjects, actions, finish }: BodyProps) {
     advance();
   }
 
+  function send(to: SortTarget, when: string) {
+    then((r) =>
+      "guess" in to ? actions.sortToGuess(r, to.guess, when) : actions.pick(r, to.pick, when),
+    );
+  }
+
+  function aim(to: SortTarget) {
+    if (row?.day) send(to, row.day);
+    else setTarget(to);
+  }
+
   if (!row) return null;
   if (target)
     return (
       <SortRunDateStep
         now={todayIso()}
         onBack={() => setTarget(null)}
-        onPick={(when) =>
-          then((r) =>
-            "guess" in target
-              ? actions.sortToGuess(r, target.guess, when)
-              : actions.pick(r, target.pick, when),
-          )
-        }
+        onPick={(when) => send(target, when)}
       />
     );
   if (step === "pick")
@@ -84,7 +90,7 @@ function SortRunBody({ rows, notes, subjects, actions, finish }: BodyProps) {
         title={copy.sort.pickSubject}
         items={subjects}
         onBack={() => setStep("menu")}
-        onPick={(pick) => setTarget({ pick })}
+        onPick={(pick) => aim({ pick })}
       />
     );
   return (
@@ -93,7 +99,7 @@ function SortRunBody({ rows, notes, subjects, actions, finish }: BodyProps) {
       guess={guess}
       position={index + 1}
       total={rows.length}
-      onGuess={() => guess && setTarget({ guess })}
+      onGuess={() => guess && aim({ guess })}
       onElse={() => setStep("pick")}
       onSkip={skip}
       onDetails={() => {
