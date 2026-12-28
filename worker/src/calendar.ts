@@ -22,6 +22,7 @@ export async function calendarFeed(request: Request, env: Env): Promise<Response
       headers: { Accept: "text/calendar", Authorization: `Bearer ${env.SERVER_TOKEN}` },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
+    if (res.status === 404) return notFound();
     if (!res.ok) return jsonError("Your home server is offline", 503);
     return new Response(request.method === "HEAD" ? null : await res.text(), {
       headers: {

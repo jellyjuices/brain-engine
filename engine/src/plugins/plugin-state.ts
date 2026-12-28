@@ -78,10 +78,5 @@ export function pluginParts(): Part[] {
 }
 
 export function pluginOn(name: string): boolean {
-  const manifests = loadPlugins();
-  const manifest = manifests.find((m) => m.name === name);
-  if (!manifest) return false;
-  const saved = savedPlugins()[name];
-  const status = pluginState(manifest, saved);
-  return status.state === "on";
+  return savedPlugins()[name]?.on === true;
 }

@@ -104,6 +104,8 @@ Its manifest is the one at the top.
 
 The engine serves the feed at `GET /api/cal.ics`. The Worker proxies it at `/cal/<token>.ics` with the `CAL_TOKEN`. The `feed_url` is the Worker address plus the token, for the owner to copy.
 
+When the calendar is off, `GET /api/cal.ics` answers 404, and so does the Worker. The route is wrapped in `whenOn` in `routes/table.ts`. An owner with `CAL_TOKEN` and no `APP_HOST` keeps the feed: the switch is on, and the state is `not set up` because there is no link to copy.
+
 ## Hex
 
 Its manifest:
@@ -124,6 +126,8 @@ Its manifest:
 ```
 
 The `brain_url` is the address to send to, like `http://127.0.0.1:8787`. In a release install, `engine` is the `current` link, so the line still works after an update.
+
+When Hex is off, the script sends nothing and a dictation that starts with "brain" pastes like any other. The script reads `plugins.json` on the device it runs on, so the switch on the home server does not reach a Hex on another device. To stop that one, take the line out of Hex.
 
 ## Open questions
 

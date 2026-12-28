@@ -7,8 +7,10 @@ import {
   type PluginManifest,
   type PluginSaved,
 } from "../../plugins/plugins.ts";
-import { pluginState } from "../../plugins/plugin-state.ts";
+import { pluginOn, pluginState } from "../../plugins/plugin-state.ts";
 import { pluginValues, savedPlugins } from "../../plugins/plugin-values.ts";
+
+type Handler = (c: Ctx, rest: string) => unknown;
 
 interface SetupEntry {
   key: string;
@@ -64,6 +66,13 @@ export function getPlugins(c: Ctx): { plugins: PluginEntry[] } {
   const saved = savedPlugins();
   const plugins = manifests.map((m) => buildEntry(m, saved[m.name], c.caller));
   return { plugins };
+}
+
+export function whenOn(plugin: string, handler: Handler): Handler {
+  return (c, rest) => {
+    if (!pluginOn(plugin)) throw new HttpError(404, "This plugin is off. Turn it on in Settings.");
+    return handler(c, rest);
+  };
 }
 
 function manifestFor(name: unknown): PluginManifest {

@@ -6,7 +6,8 @@ import type { AddressInfo } from "node:net";
 import { once } from "node:events";
 import { calendarEntries, calendarFeed, foldLine, icsText } from "../src/todos/calendar.ts";
 import { createServer } from "../src/interface/server.ts";
-import { makeBrain } from "./fixture.ts";
+import { writePluginSaved } from "../src/plugins/plugins.ts";
+import { makeBrain, TEST_CONFIG } from "./fixture.ts";
 
 function brain(): string {
   const root = makeBrain();
@@ -51,7 +52,28 @@ test("brain serve refuses the feed with no token", async (t) => {
   assert.equal((await fetch(await serveFeed(t))).status, 401);
 });
 
+const signedIn = { headers: { Authorization: "Bearer test-token" } };
+
+test("the feed answers 404 when the calendar is off, and 200 after the switch", async (t) => {
+  t.after(() => writePluginSaved({}));
+  const url = await serveFeed(t);
+  assert.equal((await fetch(url, signedIn)).status, 404);
+  writePluginSaved({ calendar: { on: true, setup: {} } });
+  assert.equal((await fetch(url, signedIn)).status, 200);
+  writePluginSaved({ calendar: { on: false, setup: {} } });
+  assert.equal((await fetch(url, signedIn)).status, 404);
+});
+
+test("an owner with CAL_TOKEN and no APP_HOST keeps the feed", async (t) => {
+  const file = join(TEST_CONFIG, "web.env");
+  t.after(() => writeFileSync(file, ""));
+  writeFileSync(file, `CAL_TOKEN=${"c".repeat(40)}\n`);
+  assert.equal((await fetch(await serveFeed(t), signedIn)).status, 200);
+});
+
 test("brain serve sends the feed at /api/cal.ics with the token", async (t) => {
+  t.after(() => writePluginSaved({}));
+  writePluginSaved({ calendar: { on: true, setup: {} } });
   const res = await fetch(await serveFeed(t), { headers: { Authorization: "Bearer test-token" } });
   assert.equal(res.status, 200);
   assert.match(res.headers.get("content-type")!, /^text\/calendar/);
