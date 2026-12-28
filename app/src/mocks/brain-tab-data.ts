@@ -1,19 +1,15 @@
-import { TrophyIcon } from "@phosphor-icons/react";
 import { copy } from "@/content/index.ts";
-import { folderLook, kindLook, type KindLook } from "@/lib/notes/kinds.ts";
+import { folderLook, type KindLook } from "@/lib/notes/kinds.ts";
+import type { Win } from "@/lib/notes/wins.ts";
 import type { BrainItemRow } from "@/screens/brain/brain-items.tsx";
 import type { Folder } from "@/screens/brain/folders.ts";
 
 export { FIRST_FOLDERS, OTHER_FOLDERS } from "@/screens/brain/folders.ts";
+export type { Win };
 
 export type BrainItem = BrainItemRow;
 export type BrainFolder = Folder;
 export type BrainView = BrainFolder | "wins" | "archive";
-
-export interface Win {
-  text: string;
-  date: string;
-}
 
 export interface BrainSample {
   folders: Record<BrainFolder, BrainItem[]>;
@@ -35,16 +31,14 @@ export const BRAIN_WORDS = {
   decisions: copy.notes.folders.decisions,
   openDecisions: copy.notes.openDecisions,
   decided: copy.notes.decided,
-  wins: "Wins",
-  winCount: (count: number) => (count === 1 ? "1 win" : `${count} wins`),
-  addWin: "Add a win",
-  winSheet: { title: "Add a win", label: "What went well?", button: "Add win" },
-  winAdded: "Added to Wins",
-  noWins: "No wins yet",
+  wins: copy.notes.wins.title,
+  winCount: copy.notes.wins.count,
+  addWin: copy.notes.wins.add,
+  winSheet: copy.notes.wins.sheet,
+  winAdded: copy.notes.wins.added,
+  noWins: copy.notes.wins.none,
   opens: (title: string) => `Opens ${title}`,
 };
-
-export const WINS_LOOK: KindLook = { ...kindLook("other"), icon: TrophyIcon };
 
 export const brainLook: (folder: BrainFolder) => KindLook = folderLook;
 

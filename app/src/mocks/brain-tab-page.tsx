@@ -1,20 +1,15 @@
 import { useState } from "react";
-import { PlusIcon } from "@phosphor-icons/react";
-import { Button } from "@/components/button/button.tsx";
-import { EmptyState } from "@/components/empty-state/empty-state.tsx";
-import { List } from "@/components/list/list.tsx";
-import { ListRow } from "@/components/list/list-row.tsx";
 import { oneFieldSheet } from "@/components/one-field-sheet/one-field-sheet.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
-import { longDate, todayIso } from "@/lib/notes/model.ts";
+import { todayIso } from "@/lib/notes/model.ts";
 import { BrainItems, DecisionItems } from "@/screens/brain/brain-items.tsx";
+import { AddWinButton, WinList } from "@/screens/wins/win-list.tsx";
 import {
   BRAIN_WORDS,
   brainLook,
   brainTitle,
-  WINS_LOOK,
   type BrainFolder,
   type BrainItem,
   type BrainSample,
@@ -75,26 +70,9 @@ export function WinsPage({
       <PageHeader
         title={BRAIN_WORDS.wins}
         onBack={onBack}
-        action={
-          <Button variant="secondary" icon={PlusIcon} onClick={() => void add()}>
-            {BRAIN_WORDS.addWin}
-          </Button>
-        }
+        action={<AddWinButton onAdd={() => void add()} />}
       />
-      {!wins.length ? (
-        <EmptyState title={BRAIN_WORDS.noWins} />
-      ) : (
-        <List>
-          {wins.map((win) => (
-            <ListRow
-              key={`${win.date}:${win.text}`}
-              {...WINS_LOOK}
-              title={win.text}
-              sub={longDate(win.date)}
-            />
-          ))}
-        </List>
-      )}
+      <WinList wins={wins} />
     </>
   );
 }

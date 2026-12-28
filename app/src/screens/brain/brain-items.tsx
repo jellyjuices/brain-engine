@@ -13,7 +13,7 @@ export interface BrainItemRow {
   path?: string;
 }
 
-export interface ItemTarget {
+interface ItemTarget {
   href?: string;
   onClick?: () => void;
   onLongPress?: () => void;

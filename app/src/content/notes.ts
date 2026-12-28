@@ -71,6 +71,14 @@ export const notes = {
   },
   openDecisions: (count: number) => `${count} open`,
   decided: "Decided",
+  wins: {
+    title: "Wins",
+    count: (count: number) => (count === 1 ? "1 win" : `${count} wins`),
+    add: "Add a win",
+    sheet: { title: "Add a win", label: "What went well?", button: "Add win" },
+    added: "Added to Wins",
+    none: "No wins yet",
+  },
   addIn: {
     people: "Add a person",
     places: "Add a place",

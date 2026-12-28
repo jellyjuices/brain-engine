@@ -1,6 +1,8 @@
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { AskButton } from "@/components/ask-button/ask-button.tsx";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
+import { useOutboxItems } from "@/hooks/use-outbox-items.ts";
+import { winsIn } from "@/lib/notes/wins.ts";
 import { NotesEmptyState } from "@/components/empty-state/notes-empty-state.tsx";
 import { decisionsIn } from "@/lib/notes/decisions.ts";
 import { folderSummaries } from "@/lib/notes/folders.ts";
@@ -14,6 +16,7 @@ function linkTo(target: HomeTarget) {
 
 export function FolderList() {
   const { notes, state, retry } = useNotesState();
+  const waiting = useOutboxItems();
   const header = <PageHeader title={copy.nav.brain} action={<AskButton />} />;
   if (state === "offline" || state === "error")
     return (
@@ -31,6 +34,7 @@ export function FolderList() {
         <FolderLists
           summaries={folderSummaries(notes ?? [], FOLDERS)}
           openDecisions={decisionsIn(notes ?? []).open.length}
+          wins={winsIn(notes ?? [], waiting).length}
           linkTo={linkTo}
         />
       )}

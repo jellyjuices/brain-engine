@@ -60,8 +60,8 @@ describe("Brain tab lists", () => {
       folders.people,
       folders.events,
       folders.decisions,
+      copy.notes.wins.title,
       folders.groups,
-      folders.places,
     ]);
     expect(screen.getByText(copy.notes.openDecisions(2))).toBeInTheDocument();
   });
