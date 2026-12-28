@@ -101,5 +101,28 @@ export const setup = {
     waitsOnline: "Link a device puts your brain online",
     waitsToken: "You then get the address and token for your AI app",
     change: `To change the agent, open ${AGENT_PLACE}.`,
+
+    needHint: "It runs your intake and reads your journal.",
+    hint: "The model or AI app that runs your intake and reads your journal.",
+    appPlace: "AI app",
+    localPrivacy: (from: string) => `${from} · Your notes stay on your home server`,
+    appPrivacy: "The notes it reads go to Anthropic",
+    noAnswerNow: "It does not answer now",
+    nowLinked: (name: string) => `${name} is now your linked agent`,
+    claudeAsk: "Link Claude?",
+    claudeAskBody:
+      "Claude reads the notes it needs, and those notes go to Anthropic. A model on your home server keeps all notes there.",
+    keep: "Keep this agent",
+    claudeStops: (model: string) => `${model} stops when Claude links`,
+    otherAsk: "Link another AI app?",
+    otherAskBody: (model: string) =>
+      `${model} stops now. No agent reads your notes until your AI app links.`,
+    otherAskYes: "Link another app",
+    details: "Address and token",
+    detailsRow: "Your AI app needs these to reach your brain",
+    detailsHint: "Paste these into your AI app to link it to your brain.",
+    tokenOnce: "Copy the token now, because it shows only this time.",
+    aiOff: "AI is off",
+    aiOffHint: "Your linked agent reads nothing. Turn AI on in Privacy.",
   },
 };

@@ -2,7 +2,15 @@ import { useRoute } from "@/hooks/use-route.ts";
 import { useShellLayout } from "@/shell/use-shell-layout.ts";
 
 const ROOT = "/settings";
-const PAGE_IDS = ["server", "server/storage", "app", "app/lock", "app/unsent"] as const;
+const PAGE_IDS = [
+  "server",
+  "server/agent",
+  "server/agent/token",
+  "server/storage",
+  "app",
+  "app/lock",
+  "app/unsent",
+] as const;
 export type PageId = (typeof PAGE_IDS)[number];
 
 export function pagePath(page: PageId): string {

@@ -3,6 +3,7 @@ import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { copy } from "@/content/index.ts";
 import { useLoaded } from "@/hooks/use-loaded.ts";
+import { useRoute } from "@/hooks/use-route.ts";
 import { backUp } from "@/lib/platform/router.ts";
 import { onHomeServer } from "@/lib/platform/this-device.ts";
 import { fetchAgent, type AgentRead } from "@/lib/sync/agent-api.ts";
@@ -18,8 +19,13 @@ function close() {
 function LinkAgentHere() {
   const { loaded, retry } = useLoaded(fetchAgent, "agent");
   const [first, setFirst] = useState<AgentRead>();
+  const opensClaude = useRoute().params.get("app") === "claude";
   if (!first && loaded.kind === "ready") setFirst(loaded.data);
-  if (first) return <AgentChapter agent={first.kind === "none" ? null : first} onClose={close} />;
+  if (first) {
+    const agent = first.kind === "none" ? null : first;
+    const start = agent ? "pick" : "intro";
+    return <AgentChapter agent={agent} start={opensClaude ? "claude" : start} onClose={close} />;
+  }
   const kind = loaded.kind === "ready" ? "loading" : loaded.kind;
   return (
     <>

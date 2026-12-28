@@ -83,13 +83,6 @@ export const AGENT_WORDS = {
   details: "Address and token",
   detailsRow: "Your AI app needs these to reach your brain",
   detailsHint: "Paste these into your AI app to link it to your brain.",
-  address: "Address",
-  token: "Token",
-  tokenKept: "The token shows only when you make it.",
-  newToken: "Make a new token",
-  tokenAsk: "Make a new token?",
-  tokenAskBody: "The old token stops at once. Each AI app that uses it needs the new one.",
-  tokenOnce: "Copy the token now, because it shows only this time.",
 };
 
 export const DEVICE_WORDS = {

@@ -30,6 +30,7 @@ export function fakeAgentServer(first: Partial<AgentRead> = {}, found: FoundMode
     models: found,
     refusal: undefined as { status: number; body: object } | undefined,
     away: false,
+    ai: true,
     tokens: 0,
     links: [] as unknown[],
   };
@@ -50,6 +51,7 @@ export function fakeAgentServer(first: Partial<AgentRead> = {}, found: FoundMode
 
   const routes: Record<string, (init?: RequestInit) => Response> = {
     "GET /api/agent": () => reply(200, server.agent),
+    "GET /api/privacy": () => reply(200, { ai: server.ai, words: [] }),
     "GET /api/models": () => reply(200, { models: server.models }),
     "PUT /api/agent": (init) => link(JSON.parse(String(init?.body))),
     "POST /api/agent-token": makeToken,

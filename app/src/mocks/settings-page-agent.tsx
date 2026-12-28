@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { CheckIcon, KeyIcon, ShieldCheckIcon } from "@phosphor-icons/react";
-import { Button } from "@/components/button/button.tsx";
+import { AgentTokenList } from "@/components/agent-token/agent-token-list.tsx";
+import { NewTokenButton } from "@/components/agent-token/new-token-button.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { confirmSheet } from "@/components/sheet/confirm-sheet.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
-import { PairingCopyRow } from "./pairing-copy-row.tsx";
 import { BRAIN } from "./pairing-data.ts";
 import { AGENT_WORDS, CLAUDE_AGENT, LOCAL_AGENTS, type Agent } from "./settings-page-data.ts";
 import { OpenRow } from "./settings-page-nest.tsx";
@@ -85,32 +85,22 @@ export function AgentPage({ sample }: { sample: SettingsSample }) {
 }
 
 export function AgentTokenPage() {
-  const [made, setMade] = useState(false);
+  const [token, setToken] = useState<string>();
 
   async function make() {
-    const answer = await confirmSheet(AGENT_WORDS.tokenAsk, AGENT_WORDS.tokenAskBody, [
-      { id: "make", label: AGENT_WORDS.newToken },
-      { id: "keep", label: copy.settings.notNow, variant: "outlined" },
-    ]);
-    if (answer === "make") setMade(true);
+    setToken(BRAIN.token);
+    return { ok: true as const, status: 200, data: { token: BRAIN.token } };
   }
 
   return (
     <>
-      <List>
-        <PairingCopyRow title={AGENT_WORDS.address} value={BRAIN.localDoor} />
-        {made ? (
-          <PairingCopyRow title={AGENT_WORDS.token} value={BRAIN.token} />
-        ) : (
-          <ListRow title={AGENT_WORDS.token} sub={AGENT_WORDS.tokenKept} />
-        )}
-        {made && <ListRow title={AGENT_WORDS.tokenOnce} />}
-      </List>
-      {!made && (
-        <Button variant="outlined" block onClick={() => void make()}>
-          {AGENT_WORDS.newToken}
-        </Button>
-      )}
+      <AgentTokenList
+        label={AGENT_WORDS.details}
+        address={BRAIN.localDoor}
+        token={token}
+        once={copy.setup.agent.tokenOnce}
+      />
+      {!token && <NewTokenButton onMake={make} />}
     </>
   );
 }

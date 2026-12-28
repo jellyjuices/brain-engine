@@ -1,7 +1,6 @@
-import { KeyIcon } from "@phosphor-icons/react";
-import { CopyRow } from "@/components/copy-row/copy-row.tsx";
-import { List } from "@/components/list/list.tsx";
-import { ListRow } from "@/components/list/list-row.tsx";
+import { HouseLineIcon, KeyIcon } from "@phosphor-icons/react";
+import { AgentTokenList } from "@/components/agent-token/agent-token-list.tsx";
+import { NewTokenButton } from "@/components/agent-token/new-token-button.tsx";
 import { copy } from "@/content/index.ts";
 import type { LinkedAgent } from "@/lib/sync/agent-api.ts";
 import { SetupLoadState } from "../setup-load-state.tsx";
@@ -9,7 +8,6 @@ import { SetupPoints } from "../setup-points.tsx";
 import { SetupProblem } from "../setup-problem.tsx";
 import { SetupStep } from "../setup-step.tsx";
 import { ClaudeFileRow } from "./claude-file-row.tsx";
-import { NewTokenButton } from "./new-token-button.tsx";
 import { useClaudeCheck } from "./use-claude-check.ts";
 import type { ClaudeDoorState } from "./use-claude-door.ts";
 
@@ -17,12 +15,12 @@ const words = copy.setup.agent;
 
 export interface AgentClaudeProps {
   claude: ClaudeDoorState;
-  isLinked: boolean;
+  agent: LinkedAgent | null;
   onBack: () => void;
   onLinked: (agent: LinkedAgent) => void;
 }
 
-export function AgentClaude({ claude, isLinked, onBack, onLinked }: AgentClaudeProps) {
+export function AgentClaude({ claude, agent, onBack, onLinked }: AgentClaudeProps) {
   const { door, open, makeNew } = claude;
   const { status, start } = useClaudeCheck(onLinked);
   const silent = status === "silent";
@@ -48,19 +46,22 @@ export function AgentClaude({ claude, isLinked, onBack, onLinked }: AgentClaudeP
       {silent && (
         <SetupProblem
           what={words.claudeSilentWhat}
-          safe={isLinked ? words.safeLinked : words.safe}
+          safe={agent ? words.safeLinked : words.safe}
           next={words.claudeSilentNext}
         />
       )}
-      <List label={words.claudeQuestion}>
-        <ClaudeFileRow />
-        <CopyRow title={words.address} value={`${location.origin}/mcp`} />
-        {token ? (
-          <CopyRow title={words.token} value={token} />
-        ) : (
-          <ListRow title={words.token} sub={words.tokenKept} />
-        )}
-      </List>
+      {agent?.kind === "local" && (
+        <SetupPoints
+          size="sm"
+          points={[{ icon: HouseLineIcon, title: words.claudeStops(agent.name) }]}
+        />
+      )}
+      <AgentTokenList
+        label={words.claudeQuestion}
+        file={<ClaudeFileRow />}
+        address={`${location.origin}/mcp`}
+        token={token}
+      />
       {token ? (
         <SetupPoints size="sm" points={[{ icon: KeyIcon, title: words.tokenHint }]} />
       ) : (

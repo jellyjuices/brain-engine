@@ -2,6 +2,7 @@ import {
   ArrowCircleUpIcon,
   ArrowsClockwiseIcon,
   CloudSlashIcon,
+  SparkleIcon,
   WarningIcon,
   type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
@@ -14,6 +15,8 @@ import type { PageId } from "./page-ids.ts";
 
 export interface Need {
   page?: PageId;
+  href?: string;
+  chevron?: boolean;
   icon: PhosphorIcon;
   title: string;
   sub?: string;
@@ -25,6 +28,7 @@ export interface NeedsInput {
   loaded: Loaded<UpdateRead>;
   waiting: number;
   faults: PluginFault[];
+  noAgent?: boolean;
 }
 
 const AWAY: Need = {
@@ -75,11 +79,21 @@ function faultNeed({ title, fix }: PluginFault): Need {
   };
 }
 
-export function needsOf({ away, loaded, waiting, faults }: NeedsInput): Need[] {
+const LINK_AGENT: Need = {
+  href: "/setup/agent",
+  chevron: true,
+  icon: SparkleIcon,
+  title: copy.setup.agent.intro,
+  sub: copy.setup.agent.needHint,
+  variant: "primary",
+};
+
+export function needsOf({ away, loaded, waiting, faults, noAgent }: NeedsInput): Need[] {
   return [
     ...(away ? [AWAY] : []),
     ...updateNeeds(loaded),
     ...(waiting > 0 ? [unsentNeed(waiting, away)] : []),
     ...faults.map(faultNeed),
+    ...(noAgent ? [LINK_AGENT] : []),
   ];
 }

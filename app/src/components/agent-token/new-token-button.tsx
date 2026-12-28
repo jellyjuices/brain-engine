@@ -4,13 +4,13 @@ import { confirmSheet } from "@/components/sheet/confirm-sheet.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
 import { failureText } from "@/lib/sync/agent-api.ts";
-import type { ClaudeDoorState } from "./use-claude-door.ts";
+import type { ApiResult } from "@/lib/sync/api.ts";
 
 const words = copy.setup.agent;
 
 export interface NewTokenButtonProps {
-  disabled: boolean;
-  onMake: ClaudeDoorState["makeNew"];
+  disabled?: boolean;
+  onMake: () => Promise<ApiResult<{ token: string }>>;
 }
 
 export function NewTokenButton({ disabled, onMake }: NewTokenButtonProps) {

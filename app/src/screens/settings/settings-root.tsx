@@ -2,6 +2,7 @@ import { HardDrivesIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { copy } from "@/content/index.ts";
+import { onHomeServer } from "@/lib/platform/this-device.ts";
 import { storageTotal } from "@/lib/sync/storage-size.ts";
 import { BrainStatus } from "./brain-status.tsx";
 import { needsOf } from "./needs.ts";
@@ -20,8 +21,10 @@ function serverLine({ away, lastSync, update, storage }: SettingsState): string 
 }
 
 export function SettingsRoot({ settings }: { settings: SettingsState }) {
-  const { away, update, waiting, faults, lock } = settings;
-  const needs = needsOf({ away, loaded: update.loaded, waiting, faults });
+  const { away, update, waiting, faults, lock, agent } = settings;
+  const { loaded } = agent;
+  const noAgent = onHomeServer() && loaded.kind === "ready" && loaded.data.kind === "none";
+  const needs = needsOf({ away, loaded: update.loaded, waiting, faults, noAgent });
   return (
     <>
       <BrainStatus away={away} />

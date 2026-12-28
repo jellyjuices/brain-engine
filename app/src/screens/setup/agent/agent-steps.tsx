@@ -11,7 +11,7 @@ export interface AgentStepsProps {
   beat: AgentBeat;
   search: ModelSearch;
   claude: ClaudeDoorState;
-  isLinked: boolean;
+  agent: LinkedAgent | null;
   onBeat: (beat: AgentBeat) => void;
   onLinked: (agent: LinkedAgent) => void;
   onSkip?: () => void;
@@ -19,7 +19,7 @@ export interface AgentStepsProps {
 }
 
 export function AgentSteps(props: AgentStepsProps) {
-  const { beat, search, claude, isLinked, onBeat, onLinked, onSkip, onClose } = props;
+  const { beat, search, claude, agent, onBeat, onLinked, onSkip, onClose } = props;
 
   function openClaude() {
     claude.open();
@@ -30,6 +30,7 @@ export function AgentSteps(props: AgentStepsProps) {
     case "apps":
       return (
         <AgentApps
+          agent={agent}
           onBack={() => onBeat("pick")}
           onSkip={onSkip}
           onClaude={openClaude}
@@ -40,7 +41,7 @@ export function AgentSteps(props: AgentStepsProps) {
       return (
         <AgentClaude
           claude={claude}
-          isLinked={isLinked}
+          agent={agent}
           onBack={() => onBeat("apps")}
           onLinked={onLinked}
         />
@@ -58,7 +59,7 @@ export function AgentSteps(props: AgentStepsProps) {
       return (
         <AgentPick
           search={search}
-          isLinked={isLinked}
+          isLinked={!!agent}
           ways={{ onClose, onSkip }}
           onApps={() => onBeat("apps")}
           onSetUp={() => onBeat("setUp")}

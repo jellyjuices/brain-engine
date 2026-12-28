@@ -21,14 +21,15 @@ const WHAT_IT_DOES: SetupPoint[] = [
 
 export interface AgentChapterProps {
   agent: LinkedAgent | null;
+  start: AgentBeat;
   onClose: () => void;
 }
 
-export function AgentChapter({ agent: before, onClose }: AgentChapterProps) {
+export function AgentChapter({ agent: before, start, onClose }: AgentChapterProps) {
   const [agent, setAgent] = useState(before);
-  const [beat, setBeat] = useState<AgentBeat>(before ? "pick" : "intro");
+  const [beat, setBeat] = useState(start);
   const search = useModelSearch(before?.name, link);
-  const claude = useClaudeDoor();
+  const claude = useClaudeDoor(start === "claude");
   const { status } = search;
   const isSetUp = beat === "setUp" && (status === "none" || status === "looking");
   const shown = beat === "setUp" && !isSetUp ? "pick" : beat;
@@ -57,11 +58,11 @@ export function AgentChapter({ agent: before, onClose }: AgentChapterProps) {
         beat={shown}
         search={search}
         claude={claude}
-        isLinked={!!agent}
+        agent={agent}
         onBeat={setBeat}
         onLinked={link}
         onSkip={before ? undefined : onClose}
-        onClose={before ? onClose : () => setBeat("intro")}
+        onClose={start === "intro" ? () => setBeat("intro") : onClose}
       />
     );
   }

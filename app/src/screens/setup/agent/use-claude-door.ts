@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { fetchAgent, makeAgentToken } from "@/lib/sync/agent-api.ts";
 import { failed, type Loaded } from "@/lib/sync/loaded.ts";
 
@@ -16,9 +16,14 @@ async function openDoor(): Promise<Loaded<ClaudeDoor>> {
   return made.ok ? { kind: "ready", data: { token: made.data.token, lastCall } } : failed(made);
 }
 
-export function useClaudeDoor() {
+export function useClaudeDoor(opensNow: boolean) {
   const [door, setDoor] = useState<Loaded<ClaudeDoor>>({ kind: "loading" });
   const opening = useRef(false);
+  const openFirst = useEffectEvent(() => {
+    if (opensNow) void open();
+  });
+
+  useEffect(() => openFirst(), []);
 
   async function open() {
     if (opening.current || (door.kind === "ready" && door.data.token)) return;
