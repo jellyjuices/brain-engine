@@ -1,10 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useLiveWords } from "@/components/add-panel/use-live-words.ts";
-import { liveText } from "@/flows/voice-flow.ts";
+import { liveText } from "@/lib/flows/add/voice-flow.ts";
 import type { Recording } from "@/lib/platform/recorder.ts";
 
-vi.mock("@/flows/voice-flow.ts", () => ({ liveText: vi.fn() }));
+vi.mock("@/lib/flows/add/voice-flow.ts", () => ({ liveText: vi.fn() }));
 
 const taken = { current: {} as Recording };
 const ask = vi.mocked(liveText);

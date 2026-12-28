@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import type { GoalTarget, GoalView } from "@shared/todos/index.ts";
 import { Checkbox } from "@/components/checkbox/checkbox.tsx";
-import { editTarget, tickTarget } from "@/flows/target-flow.ts";
+import { editTarget, tickTarget } from "@/lib/flows/goals/target-flow.ts";
 import { plainText } from "@/lib/notes/search.ts";
 import { openRows } from "@/lib/notes/target-draft.ts";
 import styles from "./target-row.module.css";

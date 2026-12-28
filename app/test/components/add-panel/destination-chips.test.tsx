@@ -14,7 +14,7 @@ const queueInbox = vi.fn(async (..._args: unknown[]) => ({
 }));
 const sent: { done: unknown }[] = [];
 vi.mock("@/lib/platform/router.ts", () => ({ go: vi.fn() }));
-vi.mock("@/flows/save-flow.ts", () => ({
+vi.mock("@/lib/flows/save/save-flow.ts", () => ({
   saveFlow: async (write: () => Promise<OutboxItem>, done: unknown) => {
     const item = await write();
     sent.push({ done: typeof done === "function" ? await done(item) : done });

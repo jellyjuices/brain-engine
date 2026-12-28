@@ -3,7 +3,7 @@ import { Button } from "@/components/button/button.tsx";
 import shaking from "@/components/field/shake.module.css";
 import { TextField } from "@/components/field/text-field.tsx";
 import { copy } from "@/content/index.ts";
-import type { LinkFailure } from "@/flows/link-flow.ts";
+import type { LinkFailure } from "@/lib/flows/link/link-flow.ts";
 import page from "./link-page.module.css";
 
 export interface LinkNameFormProps {

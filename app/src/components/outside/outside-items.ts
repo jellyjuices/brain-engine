@@ -1,7 +1,7 @@
 import { ArrowClockwiseIcon, ArrowSquareOutIcon } from "@phosphor-icons/react";
 import type { OutsideLink } from "@shared/outside.ts";
 import type { MenuItem } from "@/components/list/menu-groups.tsx";
-import { openOutside, refreshOutside } from "@/flows/outside-flow.ts";
+import { openOutside, refreshOutside } from "@/lib/flows/add/outside-flow.ts";
 import { linkState } from "@/lib/notes/outside.ts";
 import { niceDate } from "@/lib/notes/model.ts";
 import type { PullJob } from "@/lib/sync/pull-jobs.ts";

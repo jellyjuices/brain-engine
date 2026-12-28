@@ -3,7 +3,7 @@ import "./styles/goose-theme.css";
 import "./styles/global.css";
 
 import { LOCKED_EVENT, UNLINKED_EVENT } from "./lib/sync/api.ts";
-import { openLink, showLinkPages } from "./flows/link-flow.ts";
+import { openLink, showLinkPages } from "./lib/flows/link/link-flow.ts";
 import { takeLinkCode } from "./lib/lock/link-code.ts";
 import { linkStep, subscribeLink } from "./lib/lock/link-state.ts";
 import { mountLink } from "./screens/link/mount-link.tsx";

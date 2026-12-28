@@ -8,7 +8,7 @@ import { unlockTestVault } from "../../helpers.ts";
 const go = vi.fn();
 const saveFlow = vi.fn(async () => true);
 vi.mock("@/lib/platform/router.ts", () => ({ go: (p: string) => go(p) }));
-vi.mock("@/flows/save-flow.ts", () => ({ saveFlow: () => saveFlow() }));
+vi.mock("@/lib/flows/save/save-flow.ts", () => ({ saveFlow: () => saveFlow() }));
 vi.mock("@/lib/sync/writes.ts", () => ({
   queueInbox: vi.fn(async () => ({
     id: "c0ffee04",

@@ -9,7 +9,7 @@ import {
   openProposals,
   pickFoundSubject,
   readAgain,
-} from "@/flows/found-flow.ts";
+} from "@/lib/flows/inbox/found-flow.ts";
 import { useGuarded } from "@/hooks/use-guarded.ts";
 import { activeGoals } from "@/lib/notes/active-goals.ts";
 import {

@@ -53,7 +53,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Pick many tags for a line, with ticks and an "Add <words> as a tag" row: `TagPicker`. Each picker has its own search words in `content/line.ts`.
 - Pick a day: `DateField` in a form, `Calendar` alone. Say when: `WhenPicker`. Ask for a birthday: `birthdaySheet()`.
 - A link to an outside tool (Figma, Slack, Meet, Calendar): find it with `outsideLinks()` from `@shared/outside.ts`, never a second host list. "From <tool>" in a to-do line comes from `outsideFrom()`, the Open and Refresh rows from `outsideItems()`, and a link alone opens `outsideSheet()`, all in `components/outside/`. Tool words: `copy.outside`. Tool icon: `toolIcon()` in `lib/notes/outside.ts`.
-- Change a to-do or sort a capture: `todoSheet()`, `inboxSheet()`. Sort the Inbox row after row in one sheet: `sortRunSheet()` through `sortInbox()` in `flows/sort-run-flow.ts`.
+- Change a to-do or sort a capture: `todoSheet()`, `inboxSheet()`. Sort the Inbox row after row in one sheet: `sortRunSheet()` through `sortInbox()` in `lib/flows/inbox/sort-run-flow.ts`.
 - Suggest a note while typing `@` or `#`: `MentionSuggestions` with `useMentions()`. A person named in text: `Mention`.
 - Note text: `Markdown`. Subject summary on a note: `SubjectCard`. Fact on a note: `Fact`, `AddFact`.
 - Pull down to refresh: `PullToRefresh`. Sync state line: `SyncStatus`. Bottom tabs: `TabBar`. Padded box: `Panel`. Load a text file: `FilePicker`.
@@ -61,15 +61,15 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - A list and the open thing side by side from 70rem, one at a time below: `DesktopSplit` in `shell/split/`, with `useOpenItem()` for which row is open and `useDesktopLayout()` for the width. The open row is `open` in the address, which `screenKey` leaves out.
 - An intake answer with its older answers under it: `AnswerEntry`.
 - Properties of a to-do or a note (date, "Linked to", priority): `PropertyList`, with the rows from `lib/notes/properties.ts`.
-- A filed fact or feeling line on a note page: `FiledLineRow`, with a Delete row action. It calls `deleteFiledLine()` in `flows/line-flow.ts`.
+- A filed fact or feeling line on a note page: `FiledLineRow`, with a Delete row action. It calls `deleteFiledLine()` in `lib/flows/todos/line-flow.ts`.
 - When a to-do is due: `WhenChip`. Build its label with `whenLabel()` from `lib/notes/when-label.ts`.
-- Add or change a target of a goal, with its rows: `targetSheet()` through `editTarget()` in `flows/target-flow.ts`.
+- Add or change a target of a goal, with its rows: `targetSheet()` through `editTarget()` in `lib/flows/goals/target-flow.ts`.
 - Ask for one line of text in a sheet (a new to-do, a new goal): `oneFieldSheet()`. For a key: `secret: true` in its words. A line that answers as the owner types, and can refuse the words: `help`. Ask before typed words are lost: `leaveUnsaved()`.
-- Goal ideas the helper kept: one `Banner` on Goals, "See" opens `goalIdeasSheet()` (rows, then Make a goal or Decline in the same sheet) through `seeGoalIdeas()` in `flows/goal-ideas-flow.ts`. Make a goal calls `addGoal(idea)`, which opens the "Add a goal" sheet with the words of the idea.
+- Goal ideas the helper kept: one `Banner` on Goals, "See" opens `goalIdeasSheet()` (rows, then Make a goal or Decline in the same sheet) through `seeGoalIdeas()` in `lib/flows/goals/goal-ideas-flow.ts`. Make a goal calls `addGoal(idea)`, which opens the "Add a goal" sheet with the words of the idea.
 - Nothing to show: `EmptyState`. A drawing on top: `illustration`, with a part from `components/illustration/`. What to do, in order: `steps`.
 - Rows that still load, when the page shape is known: `SkeletonList` with one kind per row. Give `label` to the first list on the page only. The header and section titles stay real.
 - A plugin: `PluginCard` in a `List variant="gallery"`, one tap target that opens its page. Never a switch. Its state (`available`, `connected`, `broken`, `planned`) shows in the fill of its rounded icon tile, and in words from `PluginStatus`. On its page: `PluginIcon size="lg"`. No icon given: the puzzle piece. While the cards load: `SkeletonCards`.
-- 9-8-8: `CareScreen` at `/care`. An intake or journal save goes there through `saveWithCare` in `flows/care-flow.ts`. Never draw a second care screen. Its call and text buttons are `CarePanel`, which the check screen also shows for a care answer. Settings turns it off per device: check `careOn()` from `lib/platform/care.ts` before any 9-8-8 line.
+- 9-8-8: `CareScreen` at `/care`. An intake or journal save goes there through `saveWithCare` in `lib/flows/save/care-flow.ts`. Never draw a second care screen. Its call and text buttons are `CarePanel`, which the check screen also shows for a care answer. Settings turns it off per device: check `careOn()` from `lib/platform/care.ts` before any 9-8-8 line.
 
 ## Variants
 
@@ -113,7 +113,7 @@ The code is the source of truth for every value. This file names where values li
 - Pick many from a list: `ListRow checked`. It draws a checkbox on the left, green when checked, and sets `aria-pressed`. Pick one: a `CheckIcon` in `end`.
 - Picking subjects looks like the `@` drawer: rows with the kind's `KindIcon` and icon (spread `typeLook()`), the type as secondary text, a tick when picked. Multi-select. A "Suggested" group comes first, then the rest.
 - Pick notes to add to a subject: an Add pill in the row's end (`Chip`), "Added" with `CheckIcon` once picked. This is the one place a chip sits in a row's end.
-- Wizard steps fill the screen. The buttons sit at the bottom. A new person, place or thing is a three-step builder at `/build/<kind>` (name, what it goes with, notes to add). A new goal is one sheet, `addGoal()` in `flows/add-goal-flow.ts`. `WizardStep` draws the same `PageHeader` as intake (back arrow top left, step count at the end). A button that saves says the action ("Add person", "Add <name> to <area>"). Every step after the first saves nothing until tapped and has Skip.
+- Wizard steps fill the screen. The buttons sit at the bottom. A new person, place or thing is a three-step builder at `/build/<kind>` (name, what it goes with, notes to add). A new goal is one sheet, `addGoal()` in `lib/flows/goals/add-goal-flow.ts`. `WizardStep` draws the same `PageHeader` as intake (back arrow top left, step count at the end). A button that saves says the action ("Add person", "Add <name> to <area>"). Every step after the first saves nothing until tapped and has Skip.
 - A resource's page is the note page: `FileBody` and `FileResults` take the place of the body. A section still waiting on an ask shows a busy `ListRow`. Its words say it waits for a helper; never say it is working when nothing runs.
 - A picked or done state is green (`accent`) and past tense: "Added", with `CheckIcon`.
 - A helper answer shows as plain sentences in large type on an accent-soft card, labelled "Helper" with `SparkleIcon`. The notes it came from follow as rows (title, date, the line). Never show a raw path or a `path:line` cite. A helper action uses `SparkleIcon`.

@@ -4,7 +4,7 @@ import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
-import { todoHref } from "@/flows/todo-address.ts";
+import { todoHref } from "@/lib/flows/todos/todo-address.ts";
 import { longDate } from "@/lib/notes/model.ts";
 import { clearStore, getNote, putNotes } from "@/lib/storage/store.ts";
 import { closeSheets } from "../../close-sheets.ts";

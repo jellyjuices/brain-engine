@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { SyncStatus } from "@/components/sync-status/sync-status.tsx";
 import { ToolbarButton } from "@/components/toolbar/toolbar-button.tsx";
 import { Toolbar } from "@/components/toolbar/toolbar.tsx";
-import { pickAbout, readTextFile, saveJournal } from "@/flows/create-flow.ts";
+import { pickAbout, readTextFile, saveJournal } from "@/lib/flows/add/create-flow.ts";
 import { useDraft } from "@/hooks/use-draft.ts";
 import { todayIso } from "@/lib/notes/model.ts";
 import { readDraft } from "@/lib/storage/drafts.ts";

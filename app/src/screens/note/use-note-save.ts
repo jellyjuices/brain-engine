@@ -7,7 +7,7 @@ import {
   sendNoteEdit,
   type EditContent,
   type EditSession,
-} from "@/flows/note-edit-flow.ts";
+} from "@/lib/flows/notes/note-edit-flow.ts";
 
 export interface EditDraft extends EditContent {
   base: string;

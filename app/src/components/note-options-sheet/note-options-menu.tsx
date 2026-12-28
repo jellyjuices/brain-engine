@@ -3,7 +3,7 @@ import { MenuGroups } from "@/components/list/menu-groups.tsx";
 import type { Finish } from "@/components/sheet/open-sheet.tsx";
 import { SheetHead } from "@/components/sheet/sheet-head.tsx";
 import { copy } from "@/content/index.ts";
-import { canDeleteNote } from "@/flows/delete-note-flow.ts";
+import { canDeleteNote } from "@/lib/flows/notes/delete-note-flow.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import type { NoteOptionsResult } from "./note-options-sheet.tsx";
 

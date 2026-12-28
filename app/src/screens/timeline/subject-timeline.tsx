@@ -9,7 +9,7 @@ import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { copy } from "@/content/index.ts";
-import { openTimelineLine } from "@/flows/timeline-flow.ts";
+import { openTimelineLine } from "@/lib/flows/notes/timeline-flow.ts";
 import { useChanges } from "@/hooks/use-changes.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { longDate, slugOf } from "@/lib/notes/model.ts";

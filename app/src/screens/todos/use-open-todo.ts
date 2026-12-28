@@ -1,5 +1,5 @@
 import type { TodoView } from "@shared/todos/index.ts";
-import { todoHref } from "@/flows/todo-address.ts";
+import { todoHref } from "@/lib/flows/todos/todo-address.ts";
 import { groupView, type ViewTodo } from "@/lib/notes/todo-views.ts";
 import { go } from "@/lib/platform/router.ts";
 import { useDesktopLayout } from "@/shell/split/desktop-layout.ts";

@@ -1,15 +1,15 @@
 import type { GoalView } from "@shared/todos/index.ts";
 import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
-import { deleteNote } from "@/flows/delete-note-flow.ts";
+import { deleteNote } from "@/lib/flows/notes/delete-note-flow.ts";
 import {
   dateGoal,
   pauseGoal,
   saveGoalField,
   stopGoal,
   tieGoals,
-} from "@/flows/goal-fields-flow.ts";
-import { editTarget } from "@/flows/target-flow.ts";
+} from "@/lib/flows/goals/goal-fields-flow.ts";
+import { editTarget } from "@/lib/flows/goals/target-flow.ts";
 import { changesAreas } from "@/lib/notes/goal-options.ts";
 import { go } from "@/lib/platform/router.ts";
 import { getNote } from "@/lib/storage/store.ts";

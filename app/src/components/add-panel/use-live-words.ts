@@ -1,5 +1,5 @@
 import { useEffect, useState, type RefObject } from "react";
-import { liveText } from "@/flows/voice-flow.ts";
+import { liveText } from "@/lib/flows/add/voice-flow.ts";
 import type { Recording } from "@/lib/platform/recorder.ts";
 
 const PIECE_MS = 4000;

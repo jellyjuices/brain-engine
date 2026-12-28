@@ -21,7 +21,7 @@ const queueInbox = vi.hoisted(() =>
   })),
 );
 vi.mock("@/lib/platform/router.ts", () => ({ go: vi.fn() }));
-vi.mock("@/flows/save-flow.ts", () => ({
+vi.mock("@/lib/flows/save/save-flow.ts", () => ({
   saveFlow: async (write: () => unknown) => {
     write();
     return true;

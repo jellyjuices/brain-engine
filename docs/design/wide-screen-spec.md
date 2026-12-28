@@ -27,7 +27,7 @@ On a wide screen, a list and the thing that is open show side by side. The mock 
 ## To-dos (step P28d)
 
 - This step makes the shared split part and uses it on To-dos.
-- The open to-do shows the card of its home note. Done, date, priority, tags, move and delete go through `tickTodo` and `openTodo(ref, step)` in `flows/todo-flow.ts`, with Undo and the offline queue as today.
+- The open to-do shows the card of its home note. Done, date, priority, tags, move and delete go through `tickTodo` and `openTodo(ref, step)` in `lib/flows/todos/todo-flow.ts`, with Undo and the offline queue as today.
 - The date, "Linked to" and priority of the to-do use `PropertyList` (`components/property-list/`), the properties part of E1 and E2. U7d uses it too.
 - One more tap opens the note of the to-do. An open decision shows its note, because it has no line to change. An event does the same when P29 is built.
 - The ref is `path::text`, so an edit of the text changes it. Put the new ref in the address after the edit.
@@ -37,7 +37,7 @@ On a wide screen, a list and the thing that is open show side by side. The mock 
 
 - The open row shows the sort steps of today in the page (`SortRunBody` with `page`). With `page` set, a sure guess never files itself. The owner always taps.
 - The mock shows only the owner's own adds. The rows that the helper found (`FoundRow`) stay in the list and open as today.
-- `useInbox` gives the rows, and `flows/inbox-flow.ts` files, moves and deletes them.
+- `useInbox` gives the rows, and `lib/flows/inbox/inbox-flow.ts` files, moves and deletes them.
 - Done when: a test opens a row with a sure guess, waits, and finds it still in Inbox. Tests cover a row that is filed, the next row that opens, the last row, and a found row.
 
 ## Goals (step P28f)

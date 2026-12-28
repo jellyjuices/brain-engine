@@ -1,5 +1,5 @@
 import { ListRow } from "@/components/list/list-row.tsx";
-import { findOlder } from "@/flows/found-flow.ts";
+import { findOlder } from "@/lib/flows/inbox/found-flow.ts";
 import { useGuarded } from "@/hooks/use-guarded.ts";
 import { kindLook } from "@/lib/notes/kinds.ts";
 import { copy } from "@/content/index.ts";

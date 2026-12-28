@@ -11,7 +11,7 @@ import {
   parseTodoLine,
   sectionRange,
 } from "@shared/line/index.ts";
-import { deleteFiledLine } from "@/flows/line-flow.ts";
+import { deleteFiledLine } from "@/lib/flows/todos/line-flow.ts";
 import { filedLinesIn } from "@/lib/notes/filed-line.ts";
 import { withoutGoalSection } from "@/lib/notes/goals.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
