@@ -1,0 +1,23 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding: var(--space-sm) var(--layout-gutter);
+}
+
+.label {
+  font-size: var(--font-size-body-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.pick {
+  font-size: var(--font-size-body-sm);
+  color: var(--text-secondary);
+}
