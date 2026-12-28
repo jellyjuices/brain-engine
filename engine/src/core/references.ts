@@ -1,7 +1,8 @@
 import { sectionRange } from "../../shared/line/index.ts";
 import { relationsOf } from "./index-links.ts";
-import { extractLinks, type Note } from "./notes.ts";
-import { parseRelationLine } from "./relations.ts";
+import { extractLinks } from "../../shared/links/index.ts";
+import { parseRelationLine } from "../../shared/relations/index.ts";
+import type { Note } from "./notes.ts";
 
 export type ReferenceKind = "relation" | "link" | "inline";
 

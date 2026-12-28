@@ -25,6 +25,16 @@ describe("linkCount", () => {
     expect(linkCount([ali, sam], "people/ali.md")).toBe(2);
   });
 
+  it("counts a link from the brain folder, and leaves a bad escape and a web link out", () => {
+    const ali = note("people/ali.md", "No links here.", { title: "Ali" });
+    const sam = note(
+      "projects/sam.md",
+      "[Ali](/people/ali.md)\n[Plan](100%.md)\n[Site](https://example.com/people/ali.md)",
+      { title: "Sam" },
+    );
+    expect(linkCount([ali, sam], "people/ali.md")).toBe(1);
+  });
+
   it("does not count the note itself", () => {
     const ali = note("people/ali.md", "See [Ali](ali.md).", { title: "Ali" });
     const notes = [ali];

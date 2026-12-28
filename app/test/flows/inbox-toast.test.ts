@@ -60,6 +60,18 @@ describe("inbox sheet toasts", () => {
     expect(toastSnapshot()[0]?.message).toBe("Added to Chantal");
   });
 
+  it("tells the sheet the date and the subject the row already holds", async () => {
+    inboxSheet.mockResolvedValue(null);
+
+    await openInboxItem(note("inbox/a.md", "2026-12-20 Ask @Chantal about the dates"), "about");
+    await openInboxItem(capture, "about");
+
+    expect(inboxSheet.mock.calls.slice(-2).map((call) => call[2])).toEqual([
+      { into: chantal.path, when: "2026-12-20" },
+      { into: undefined, when: undefined },
+    ]);
+  });
+
   it("Undo on the sort toast asks the home server to undo it", async () => {
     answering({ undo_id: "5c1e" });
     inboxSheet.mockResolvedValue({ kind: "sort", into: chantal.path, when: "someday" });

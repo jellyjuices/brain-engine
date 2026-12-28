@@ -33,6 +33,23 @@ test("the day list shows overdue, today, then waiting, numbered", () => {
   ]);
 });
 
+test("a date typed in the words of a to-do puts it in the day list, and a due date still wins", () => {
+  const root = brainWithTodos();
+  writeFileSync(join(root, "projects/visit.md"), `---\ntype: Project\ntitle: Visit\ndescription: A visit.\n---\n\n# To-dos\n\n- [ ] ${now} Call @Robin\n- [ ] Pay rent ${yesterday}\n- [ ] ${yesterday} Buy milk · due ${addDays(now, 3)}\n- [ ] Sand the door\n`);
+  assert.deepEqual(dayList(root).map((x) => [x.group, x.text, x.due]), [
+    ["overdue", `Pay rent ${yesterday}`, yesterday],
+    ["today", `${now} Call @Robin`, now],
+  ]);
+});
+
+test("move takes a to-do off the day it was typed with", () => {
+  const root = brainWithTodos();
+  writeFileSync(join(root, "projects/visit.md"), `---\ntype: Project\ntitle: Visit\ndescription: A visit.\n---\n\n# To-dos\n\n- [ ] Pay rent ${yesterday}\n`);
+  move(root, "Pay rent", "2026-11-20");
+  assert.match(file(root), new RegExp(`- \\[ \\] Pay rent ${yesterday} · due 2026-11-20\n`));
+  assert.deepEqual(dayList(root), []);
+});
+
 test("done by words ticks the line, keeps its parts, and undo puts it back", () => {
   const root = brainWithTodos();
   const before = file(root);
@@ -86,6 +103,26 @@ test("when words map to dates and tokens", () => {
   assert.equal(parseWhen("thu", "2026-11-05").due, "2026-11-12");
   assert.deepEqual(parseWhen("someday"), { outcome: "someday", label: "someday" });
   assert.throws(() => parseWhen("soon"));
+});
+
+const NOT_DAYS = [
+  { name: "an impossible date", word: "2026-02-31" },
+  { name: "a day its month does not have", word: "nov 31" },
+  { name: "a long word that starts like a weekday", word: "sunglasses" },
+  { name: "note, which is not a day", word: "note" },
+];
+
+for (const c of NOT_DAYS) {
+  test(`when words turn down ${c.name}`, () => {
+    assert.throws(() => parseWhen(c.word, "2026-11-05"), /^Error: Say when: .* Not "/);
+  });
+}
+
+test("a month and a day already past is next year, and a weekday is never today", () => {
+  assert.deepEqual(parseWhen("Nov 4", "2026-11-05"), { due: "2027-11-04", label: "2027-11-04" });
+  assert.equal(parseWhen("november 5", "2026-11-05").due, "2026-11-05");
+  assert.equal(parseWhen("Thursday", "2026-11-05").due, "2026-11-12");
+  assert.equal(parseWhen("tomorrow", "2026-12-31").due, "2027-01-01");
 });
 
 const help = (...args: string[]) => spawnSync(process.execPath, ["--disable-warning=ExperimentalWarning", BIN, "help", ...args], { encoding: "utf8", env: { ...process.env, BRAIN_HOME: makeBrain(), NO_COLOR: "1" } });

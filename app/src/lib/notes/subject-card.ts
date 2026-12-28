@@ -1,14 +1,9 @@
 import type { Card, CardSummary } from "./card-types.ts";
-import {
-  cardHistory,
-  cardRelated,
-  cardRelations,
-  cardSummary,
-  cardTodos,
-  nextDated,
-  type CardScope,
-} from "./card-parts.ts";
-import { extractLinks, isArchived, slugOf, type StoredNote } from "./model.ts";
+import { cardNote, cardRelated, cardRelations, cardSummary, type CardScope } from "./card-parts.ts";
+import { cardHistory, cardTodos, nextDated } from "@shared/card/index.ts";
+import { extractLinks } from "@shared/links/index.ts";
+import { isArchived, isLive, slugOf, type StoredNote } from "./model.ts";
+import { todoRef } from "./todos.ts";
 
 const SUBJECT_TYPES = [
   "Area",
@@ -65,16 +60,17 @@ export function buildCard(notes: StoredNote[], n: StoredNote, now: string): Card
   );
   const close = linking.filter((x) => !NOT_LINKED.includes(x.type ?? ""));
   const scope: CardScope = { n, byPath, live, linking, close };
-  const todo = cardTodos(scope);
-  const next = nextDated(scope, todo, now);
+  const read = { subject: cardNote(n), close: close.map(cardNote) };
+  const todo = cardTodos(read, live.filter(isLive).map(cardNote));
+  const next = nextDated(read, todo, now);
   const relations = cardRelations(scope);
   const lenses = linking.filter((x) => x.type === "Lens").map((x) => x.path);
   const skip = new Set([n.path, ...relations.map((r) => r.path), ...lenses]);
   return {
     subject: cardSummary(n),
-    todo,
+    todo: todo.map((t) => ({ ...t, ref: todoRef(t.path, t.text) })),
     ...(next && { next }),
-    history: cardHistory(scope).slice(0, 3),
+    history: cardHistory(read).slice(0, 3),
     relations,
     related: cardRelated(scope, skip),
   };

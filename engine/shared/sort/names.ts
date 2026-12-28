@@ -1,3 +1,4 @@
+import { escapeRegex } from "../escape-regex.ts";
 import type { SortSubject } from "./types.ts";
 
 const TYPE_RANK = ["Event", "Person", "Group", "Place", "Thing", "Topic", "Project", "Area"];
@@ -11,10 +12,8 @@ export function namesOf(subject: SortSubject): string[] {
   return [...new Set(clean)];
 }
 
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 function says(text: string, name: string): boolean {
-  return new RegExp(`(^|[^\\p{L}\\p{N}])${escape(name)}($|[^\\p{L}\\p{N}])`, "iu").test(text);
+  return new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegex(name)}($|[^\\p{L}\\p{N}])`, "iu").test(text);
 }
 
 const rankOf = (subject: SortSubject) => TYPE_RANK.indexOf(subject.type);

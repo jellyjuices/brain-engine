@@ -6,6 +6,8 @@ import { isPriority, type Priority } from "../../../shared/line/index.ts";
 import { guessItem, hasTagAndWhen, hasWhenAndRef, type PendingItem, saveItem } from "../../capture/pull.ts";
 import { routeEmbedder } from "../../core/search.ts";
 import { loadAll } from "../../core/files.ts";
+import { subjectReferenced } from "../../../shared/sort/index.ts";
+import { sortSubjects } from "../../sort/guess.ts";
 import { cachedGuess } from "../../sort/guess-cache.ts";
 import { helperConfig } from "../../helper/config.ts";
 import { withGroups } from "../../helper/groups.ts";
@@ -154,6 +156,8 @@ export function sortRoute(c: Ctx): SortResponse {
 async function guessed(c: Ctx, notes: Note[], embedder: Embedder | null, note: Note): Promise<UnsortedItem> {
   const item: UnsortedItem = { path: note.path, created: str(note.meta.created), text: captureText(note), kind: "capture" };
   if (c.caller === "agent") return item;
+  const reference = subjectReferenced(sortSubjects(notes), item.text);
+  if (reference) return { ...item, guess: { into: reference.path, how: "named", sure: true } };
   try {
     const guess = await cachedGuess(c.root, notes, note, item.text, embedder);
     if (!guess.into) return item;

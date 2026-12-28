@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import { join, posix } from "node:path";
 import { loadAll, moveNote, slugify, writeNote } from "./files.ts";
 import { changeFiles } from "./log.ts";
-import { extractLinks, typeOf, type Meta, type Note } from "./notes.ts";
+import { resolveLink } from "../../shared/links/index.ts";
+import { typeOf, type Meta, type Note } from "./notes.ts";
 import { parentSlug } from "./schema-kinds.ts";
 
 const KEEP_TYPE = new Set(["Capture", "Journal", "Area", "Resource"]);
@@ -49,7 +50,7 @@ export function planFileNames(root: string, notes = loadAll(root)): NamePlan {
 
 function relink(notePath: string, body: string, moved: Map<string, string>): string {
   return body.replace(MD_LINK, (all, open: string, target: string, close: string) => {
-    const to = moved.get(extractLinks(notePath, `[](${target})`)[0] ?? "");
+    const to = moved.get(resolveLink(notePath, target) ?? "");
     if (!to) return all;
     const anchor = target.includes("#") ? target.slice(target.indexOf("#")) : "";
     return `${open}${posix.relative(posix.dirname(notePath), to)}${anchor}${close}`;

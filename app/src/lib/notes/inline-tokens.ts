@@ -1,4 +1,5 @@
-import { noteHref, resolveLink } from "./model.ts";
+import { resolveLink } from "@shared/links/index.ts";
+import { noteHref } from "./model.ts";
 
 export type InlineToken =
   | { t: "text"; text: string }

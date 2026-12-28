@@ -1,4 +1,5 @@
-import { extractLinks, type StoredNote } from "./model.ts";
+import { extractLinks } from "@shared/links/index.ts";
+import type { StoredNote } from "./model.ts";
 
 export function linkCount(notes: StoredNote[], path: string): number {
   return notes

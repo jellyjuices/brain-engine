@@ -2,8 +2,15 @@
 import { describe, expect, it } from "vitest";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { note } from "../../helpers.ts";
-import { clip, inboxDay, inboxText, setWhenWord, tagsInUse } from "@/lib/notes/capture.ts";
-import { previewWhen } from "@/lib/notes/when.ts";
+import {
+  clip,
+  inboxDay,
+  inboxText,
+  knownDay,
+  setWhenWord,
+  tagsInUse,
+} from "@/lib/notes/capture.ts";
+import { splitWhen } from "@shared/todos/index.ts";
 
 describe("clip", () => {
   it("cuts a long line to 40 letters ending in an ellipsis", () => {
@@ -33,7 +40,7 @@ describe("setWhenWord", () => {
   });
   it("swaps and reads a When word with no space after the colon", () => {
     expect(setWhenWord("tomorrow:call Alex", "2026-11-20")).toBe("2026-11-20: call Alex");
-    expect(previewWhen("tomorrow:call Alex", "2026-11-05")).toMatchObject({ kind: "date" });
+    expect(splitWhen("tomorrow:call Alex", "2026-11-05").when).toMatchObject({ kind: "date" });
   });
   it("leaves a colon that is not a When word", () => {
     expect(setWhenWord("Idea: a shed", "someday")).toBe("someday: Idea: a shed");
@@ -46,6 +53,17 @@ describe("inboxDay", () => {
     const old = note("inbox/b.md", "2026-12-12:Call the roofer");
     expect(inboxDay(kept)).toEqual({ text: "Call the roofer", day: "2026-12-12" });
     expect(inboxDay(old)).toEqual({ text: "Call the roofer", day: "2026-12-12" });
+  });
+});
+
+describe("knownDay", () => {
+  it.each([
+    ["a kept day", "Call the roofer", { day: "2026-12-12" }, "2026-12-12"],
+    ["a day prefix", "2026-12-12: Call the roofer", {}, "2026-12-12"],
+    ["a typed date", "2026-12-12 Call the roofer", {}, "2026-12-12"],
+    ["no date", "Call the roofer on friday", {}, undefined],
+  ])("reads %s", (_, body, meta, day) => {
+    expect(knownDay(note("inbox/a.md", body, { meta }))).toBe(day);
   });
 });
 

@@ -1,7 +1,8 @@
 import { posix } from "node:path";
 import { readNote, writeNote } from "../core/files.ts";
 import { changeFiles } from "../core/log.ts";
-import { extractLinks, titleOf, today, typeOf, type Note } from "../core/notes.ts";
+import { titleOf, today, typeOf, type Note } from "../core/notes.ts";
+import { extractLinks } from "../../shared/links/index.ts";
 import { appendToSection, fieldsOf, formatTodoLine, newTodoLine, parseTodoLine, sectionRange, tickTodo, tidyText, updateTodo } from "../../shared/line/index.ts";
 import { TARGETS_HEADING } from "../../shared/todos/index.ts";
 import { splitRef } from "./reopen.ts";

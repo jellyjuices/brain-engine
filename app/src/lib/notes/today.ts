@@ -1,17 +1,17 @@
 import { isPriority, type Priority } from "@shared/line/index.ts";
+import { groupOf, type DayGroup } from "@shared/todos/index.ts";
 import { allLoops, todoRef } from "./todos.ts";
 import { eventDue, isArchived, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
 
-export type Group = "overdue" | "today" | "waiting";
-export const GROUPS: { id: Group; label: string }[] = [
+export const GROUPS: { id: DayGroup; label: string }[] = [
   { id: "overdue", label: copy.today.overdue },
   { id: "today", label: copy.common.today },
   { id: "waiting", label: copy.common.waitingOnSomeone },
 ];
 
 export interface TodayItem {
-  group: Group;
+  group: DayGroup;
   kind: "todo" | "event";
   text: string;
   path: string;
@@ -26,17 +26,6 @@ export interface TodayData {
   date: string;
   items: TodayItem[];
   doneToday: number;
-}
-
-function groupOf(
-  due: string | undefined,
-  outcome: string | undefined,
-  now: string,
-): Group | undefined {
-  if (due && due < now) return "overdue";
-  if (due === now) return "today";
-  if (outcome === "waiting") return "waiting";
-  return undefined;
 }
 
 function sortItems(items: TodayItem[]): TodayItem[] {
@@ -92,7 +81,7 @@ export function fromServer(data: unknown): { date: string; items: TodayItem[] } 
   const d = data as { date?: unknown; items?: unknown };
   if (typeof d?.date !== "string" || !Array.isArray(d.items)) return null;
   const items = (d.items as Record<string, unknown>[]).map((x) => ({
-    group: x.group as Group,
+    group: x.group as DayGroup,
     kind: x.kind as "todo" | "event",
     text: String(x.text),
     path: String(x.path),

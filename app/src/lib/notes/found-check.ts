@@ -1,11 +1,11 @@
 import type { Group, GroupItem, NewSubject } from "@shared/groups/index.ts";
+import { splitWhen } from "@shared/todos/index.ts";
 import type { KeepPayload } from "@/lib/sync/group-writes.ts";
 import { copy } from "@/content/index.ts";
 import { hasAreaColour } from "@/lib/design/area-mix.ts";
 import { areasOf } from "./goals.ts";
 import { kindLook, typeLook, type KindLook } from "./kinds.ts";
 import { longDate, slugOf, type StoredNote } from "./model.ts";
-import { splitWhen } from "./when.ts";
 import { whenLabel, type WhenLabel } from "./when-label.ts";
 
 export type Move = { path: string; title: string } | NewSubject;
@@ -135,6 +135,6 @@ function dayOf(stamp: string): string {
 export function whenOfWord(word: string | undefined, now: string): WhenLabel | undefined {
   const when = word ? splitWhen(`${word}: x`, now).when : undefined;
   if (!when || when.kind === "note") return undefined;
-  if (when.outcome === "waiting") return whenLabel({ waiting: true }, now);
-  return whenLabel({ due: when.outcome === "someday" ? "someday" : when.due }, now);
+  if (when.kind === "waiting") return whenLabel({ waiting: true }, now);
+  return whenLabel({ due: when.kind === "someday" ? "someday" : when.due }, now);
 }

@@ -43,6 +43,20 @@ describe("kin words", () => {
     expect(findPartner(ash, [ash, sam])).toMatchObject({ role: "partner" });
   });
 
+  it("names a partner who has no note of their own", () => {
+    const ash = person("ash", "she/her", "# People\n\n- Sam Sample · wife · since 2020\n");
+    expect(findPartner(ash, [ash])).toEqual({ name: "Sam Sample", role: "partner" });
+  });
+
+  it("does not take a friend or a line with no role for a partner", () => {
+    const ash = person(
+      "ash",
+      "she/her",
+      "# People\n\n- [Theo](theo.md)\n- [Pat](pat.md) · friend\n",
+    );
+    expect(findPartner(ash, [ash])).toBeNull();
+  });
+
   it("flips parent and child on the card", () => {
     const kid = person("kid", "he/him", "# People\n\n- [Pat](pat.md) · mom\n");
     const pat = person("pat", "she/her", "");

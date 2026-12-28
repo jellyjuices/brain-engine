@@ -10,10 +10,10 @@ import { addLoop, addNoteLine } from "../todos/todos.ts";
 import { isPriority, splitPriorityToken, type Priority, SEP } from "../../shared/line/index.ts";
 import { captureText, suggestTarget } from "../todos/absorb.ts";
 import { change } from "../todos/undo.ts";
-import { parseWhen } from "../todos/when-words.ts";
+import { splitWhen, type When, whenFrom as whenOn } from "../../shared/todos/index.ts";
 import { typedDue, typedPeople } from "./typed.ts";
 
-export type When = { kind: "today" | "date" | "someday" | "waiting" | "note"; due?: string };
+export type { When };
 
 export const namesOf = (n: Note): string[] => sharedNamesOf(toSortSubject(n));
 
@@ -34,20 +34,11 @@ export function bestHome(notes: Note[], text: string, area?: string): { into?: s
 }
 
 export function whenFrom(word: string, now = today()): When | undefined {
-  const w = word.trim().toLowerCase();
-  if (w === "note") return { kind: "note" };
-  try {
-    const when = parseWhen(w, now);
-    return { kind: (when.outcome ?? (w === "today" ? "today" : "date")) as When["kind"], due: when.due };
-  } catch {
-    return undefined;
-  }
+  return whenOn(word, now);
 }
 
 export function splitPrefix(input: string, now = today()): { when?: When; text: string } {
-  const match = input.match(/^\s*([\p{L}\d-]+):\s*(.+)$/su);
-  const when = match ? whenFrom(match[1], now) : undefined;
-  return when ? { when, text: match![2].trim() } : { text: input.trim() };
+  return splitWhen(input, now);
 }
 
 export function noteLink(into: string, source: Note): string { return `[${titleOf(source)}](${posix.relative(posix.dirname(into), source.path)})`; }

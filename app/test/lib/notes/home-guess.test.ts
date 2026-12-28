@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { bestHome, homeGuesses } from "@/lib/notes/home-guess.ts";
+import { bestHome, homeGuesses, referenceHome } from "@/lib/notes/home-guess.ts";
 import { note } from "../../helpers.ts";
 
 const depot = note("places/depot.md", "", { title: "Depot", type: "Place" });
@@ -63,5 +63,21 @@ describe("homeGuesses with no name in the text", () => {
 describe("bestHome", () => {
   it("picks the first subject the text names", () => {
     expect(bestHome(notes, "pay the Depot fee")?.path).toBe("places/depot.md");
+  });
+
+  it("picks the subject the text references before any guess", () => {
+    const text = "ask @Riley about the Depot fee";
+    expect(bestHome(notes, text, "places/depot.md")?.path).toBe("people/riley-chen.md");
+  });
+});
+
+describe("referenceHome", () => {
+  it.each([
+    ["a link", "pay [the fee](../places/depot.md)", "places/depot.md"],
+    ["an @name", "ask @riley first", "people/riley-chen.md"],
+    ["a name with no @", "ask Riley first", undefined],
+    ["a link to a note that is not a subject", "read [Terms](../resources/terms.md)", undefined],
+  ])("reads %s", (_, text, path) => {
+    expect(referenceHome(notes, text)?.path).toBe(path);
   });
 });

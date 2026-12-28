@@ -1,3 +1,5 @@
+import { escapeRegex } from "../escape-regex.ts";
+
 const CARE_WORDS = [
   "kill myself",
   "killing myself",
@@ -31,10 +33,8 @@ const CALM_AFTER = [
 
 const plain = (text: string) => text.toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, " ");
 
-const escaped = (word: string) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 const CARE_PATTERN = new RegExp(
-  `(?<![\\p{L}\\p{N}])(?:${CARE_WORDS.map(escaped).join("|")})(?![\\p{L}\\p{N}])`,
+  `(?<![\\p{L}\\p{N}])(?:${CARE_WORDS.map(escapeRegex).join("|")})(?![\\p{L}\\p{N}])`,
   "u",
 );
 

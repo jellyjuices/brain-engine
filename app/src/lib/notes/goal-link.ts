@@ -1,5 +1,6 @@
+import { extractLinks } from "@shared/links/index.ts";
 import { allLoops } from "./todos.ts";
-import { extractLinks, type StoredNote } from "./model.ts";
+import type { StoredNote } from "./model.ts";
 
 export interface TodoPick {
   key: string;

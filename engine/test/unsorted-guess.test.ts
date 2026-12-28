@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { utimesSync, writeFileSync } from "node:fs";
+import { readFileSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { startApi, type Api } from "./api-helpers.ts";
 import { makeBrain } from "./fixture.ts";
@@ -51,6 +51,30 @@ test("S4: Unsorted gives a capture the subject the owner taught with a move", as
   const api = await withBrain(t, root);
   await addCapture(api, "g1", WORDS);
   assert.deepEqual((await captureRows(api))[0]?.guess, { into: "topics/garage.md", how: "learned", sure: true });
+});
+
+const REFERENCES = [
+  { by: "a link", text: `${WORDS} with [Cycling](../topics/cycling.md)`, into: "topics/cycling.md" },
+  { by: "an @name", text: `${WORDS} with @Cycling`, into: "topics/cycling.md" },
+  { by: "past a link to a note that is not there,", text: `[Gone](../topics/gone.md) and @Cycling`, into: "topics/cycling.md" },
+];
+
+for (const c of REFERENCES) {
+  test(`S7: Unsorted reads ${c.by} before it guesses`, async (t) => {
+    const root = brain();
+    moveLine(root, "topics/cycling.md", LINE, "topics/garage.md");
+    const api = await withBrain(t, root);
+    await addCapture(api, "g1", c.text);
+    assert.equal((await captureRows(api))[0]?.guess?.into, c.into);
+  });
+}
+
+test("S7: the Sort run files a row on its own date with no When picked", async (t) => {
+  const root = brain();
+  const api = await withBrain(t, root);
+  const held = await addCapture(api, "g1", "2026-12-20 Wax the old frame");
+  await api.call("POST", "/api/sort", { path: held.data.path, into: "topics/garage.md", when: "2026-12-20" });
+  assert.match(readFileSync(join(root, "topics/garage.md"), "utf8"), /^- \[ \] .*Wax the old frame · due 2026-12-20$/m);
 });
 
 test("S4: Unsorted gives a capture no guess when no move taught it and no subject fits", async (t) => {

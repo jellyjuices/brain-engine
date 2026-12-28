@@ -1,8 +1,8 @@
 import { tagsInLine } from "@shared/tags/index.ts";
+import { splitWhen } from "@shared/todos/index.ts";
 import type { LiveState } from "@/lib/sync/live-state.ts";
 import type { OutboxItem } from "@/lib/sync/outbox.ts";
 import { inboxRows, type Found, type InboxRow } from "./found-rows.ts";
-import { splitWhen } from "./when.ts";
 
 export type PendingState = "waiting" | "sending" | "saving";
 

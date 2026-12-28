@@ -6,7 +6,6 @@ import { useOutsideLink } from "@/components/outside/use-outside-link.ts";
 import { doNow, openTodo, tickTodo } from "@/flows/todo-flow.ts";
 import { todayIso } from "@/lib/notes/model.ts";
 import { plainText } from "@/lib/notes/search.ts";
-import { todoTitle } from "@/lib/notes/todo-title.ts";
 import { inlineParts } from "@shared/line/index.ts";
 import { whenLabel } from "@/lib/notes/when-label.ts";
 import type { TodoRef } from "@/lib/sync/local-edit.ts";
@@ -48,7 +47,7 @@ export function TodoRefRow(props: TodoRefRowProps) {
     );
   const tickAtOnce = tickNow || todo.every !== undefined;
   const typed = inlineParts(todo.text);
-  const shown = todoTitle(todo.text);
+  const shown = plainText(typed.text);
   function tick() {
     if (onTick) return onTick();
     void (tickAtOnce ? tickTodo(todo, goal) : openTodo(todo, "done"));

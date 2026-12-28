@@ -1,4 +1,4 @@
-import type { Relation } from "./relations.ts";
+import type { Relation } from "../../shared/relations/index.ts";
 import { openIndex, updateIndex } from "./search.ts";
 
 export function relationsOf(root: string, path: string): { out: Relation[]; in: Relation[] } {

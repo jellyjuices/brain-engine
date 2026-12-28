@@ -1,13 +1,6 @@
-import { addDays, longDate } from "./model.ts";
+import { addDays, nextWeekday, WEEKDAYS } from "@shared/todos/dates.ts";
+import { longDate } from "./model.ts";
 import { copy } from "@/content/index.ts";
-
-function quickDays(now: string): { fri: string; nextWeek: string } {
-  const dow = new Date(`${now}T12:00:00`).getDay();
-  return {
-    fri: addDays(now, (5 - dow + 7) % 7 || 7),
-    nextWeek: addDays(now, (1 - dow + 7) % 7 || 7),
-  };
-}
 
 export type QuickId =
   "today" | "tomorrow" | "friday" | "nextWeek" | "inAMonth" | "someday" | "waiting";
@@ -20,12 +13,11 @@ export interface QuickChoice {
 }
 
 export function quickChoices(now: string, ids: QuickId[]): QuickChoice[] {
-  const { fri, nextWeek } = quickDays(now);
   const dated: Record<string, [string, string]> = {
     today: [copy.common.today, "today"],
     tomorrow: [copy.common.tomorrow, addDays(now, 1)],
-    friday: [copy.common.thisFriday, fri],
-    nextWeek: [copy.common.nextWeek, nextWeek],
+    friday: [copy.common.thisFriday, nextWeekday(now, WEEKDAYS.indexOf("fri"))],
+    nextWeek: [copy.common.nextWeek, nextWeekday(now, WEEKDAYS.indexOf("mon"))],
     inAMonth: [copy.common.inAMonth, addDays(now, 30)],
   };
   return ids.map((id) => {

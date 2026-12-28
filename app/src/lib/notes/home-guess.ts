@@ -1,4 +1,4 @@
-import { subjectsNamed as namedIn } from "@shared/sort/index.ts";
+import { subjectReferenced, subjectsNamed as namedIn } from "@shared/sort/index.ts";
 import { deviceSubjects, sortOnDevice } from "@/lib/search/sort-on-device.ts";
 import { tagsInUse } from "./capture.ts";
 import { isLive, type StoredNote } from "./model.ts";
@@ -49,11 +49,18 @@ export function homeGuesses(notes: StoredNote[], text: string): Suggestion[] {
   return [...subjects, ...tags].slice(0, LIMIT);
 }
 
+export function referenceHome(notes: StoredNote[], text: string): StoredNote | undefined {
+  const subject = subjectReferenced(deviceSubjects(notes), text);
+  return subject && byPaths(notes, [subject.path])[0];
+}
+
 export function bestHome(
   notes: StoredNote[],
   text: string,
   serverInto?: string,
 ): StoredNote | undefined {
+  const reference = referenceHome(notes, text);
+  if (reference) return reference;
   const named = serverInto ? byPaths(notes, [serverInto]).find(isLive) : undefined;
   if (named) return named;
   const into = sortOnDevice(text, notes).into;

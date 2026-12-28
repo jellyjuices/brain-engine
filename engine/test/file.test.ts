@@ -25,7 +25,7 @@ test("prefixes give a When; other text has none", () => {
   assert.deepEqual(splitPrefix("today: x", now).when, { kind: "today", due: now });
   assert.deepEqual(splitPrefix("fri: x", now).when, { kind: "date", due: "2026-11-06" });
   assert.deepEqual(splitPrefix("2026-12-01: x", now).when, { kind: "date", due: "2026-12-01" });
-  assert.deepEqual(splitPrefix("someday: x", now).when, { kind: "someday", due: undefined });
+  assert.deepEqual(splitPrefix("someday: x", now).when, { kind: "someday" });
   assert.deepEqual(splitPrefix("note: x", now).when, { kind: "note" });
   assert.deepEqual(splitPrefix("Re: the thing", now), { text: "Re: the thing" });
 });

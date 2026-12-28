@@ -1,6 +1,7 @@
 import { isCapture } from "@shared/inbox/index.ts";
+import { inlineParts } from "@shared/line/index.ts";
+import { splitWhen } from "@shared/todos/index.ts";
 import { isLive, type StoredNote } from "./model.ts";
-import { splitWhen } from "./when.ts";
 
 export function shareToText(params: URLSearchParams): string {
   const parts = ["title", "text", "url"].map((k) => params.get(k)?.trim() ?? "").filter(Boolean);
@@ -55,6 +56,11 @@ export function inboxDay(n: StoredNote): { text: string; day?: string } {
   const prefixed = splitWhen(text);
   const day = /^\d{4}-\d{2}-\d{2}:/.test(text) ? prefixed.when?.due : undefined;
   return day ? { text: prefixed.text, day } : { text };
+}
+
+export function knownDay(n: StoredNote): string | undefined {
+  const { text, day } = inboxDay(n);
+  return day ?? inlineParts(text).due;
 }
 
 export function mentionName(n: { title: string; type?: string }): string {

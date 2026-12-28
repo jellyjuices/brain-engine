@@ -1,3 +1,5 @@
+import { escapeRegex } from "@shared/escape-regex.ts";
+
 export type Mark = "mark" | "bold" | "italic" | "mention" | "bullet" | "heading" | "todo" | "done";
 
 export type Blocks = "none" | "lists" | "note";
@@ -28,14 +30,10 @@ export const BULLET = /^(\s*)([-*] )/;
 export const TODO_LINE = /^(\s*)([-*] \[([ xX])\] )/;
 export const HEADING = /^(#{1,6} )(?=\S)/;
 
-function escaped(text: string) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 export function picker(picked: Picked): RegExp | null {
   const words = [
-    ...picked.names.filter(Boolean).map((n) => `@${escaped(n)}`),
-    ...picked.tags.filter(Boolean).map((t) => `#${escaped(t)}`),
+    ...picked.names.filter(Boolean).map((n) => `@${escapeRegex(n)}`),
+    ...picked.tags.filter(Boolean).map((t) => `#${escapeRegex(t)}`),
   ].sort((a, b) => b.length - a.length);
   return words.length ? new RegExp(`(?:${words.join("|")})(?![\\p{L}\\p{N}_-])`, "u") : null;
 }

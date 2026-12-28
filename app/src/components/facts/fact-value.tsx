@@ -1,5 +1,6 @@
 import styles from "./facts.module.css";
-import { noteHref, resolveLink } from "@/lib/notes/model.ts";
+import { resolveLink } from "@shared/links/index.ts";
+import { noteHref } from "@/lib/notes/model.ts";
 
 export function FactValue({ from, value }: { from: string; value: string }) {
   const m = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(value);

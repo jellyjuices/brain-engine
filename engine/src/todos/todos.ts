@@ -1,9 +1,9 @@
-import { areasOf, DIRS, extractLinks, folderOf, type Note, str, type Summary, titleOf, today } from "../core/notes.ts";
+import { areasOf, DIRS, folderOf, type Note, str, type Summary, titleOf, today } from "../core/notes.ts";
+import { loopsIn, type Loop as NoteLoop } from "../../shared/todos/index.ts";
 import { loadAll, readNote, writeNote } from "../core/files.ts";
 import { log } from "../core/log.ts";
 import {
   appendToSection,
-  fieldsOf,
   formatTodoLine,
   LOOPS_HEADING,
   newTodoLine,
@@ -13,8 +13,6 @@ import {
   rollTodoIn,
   SEP,
   tickTodo,
-  todoSectionRange,
-  type TodoFields,
   type TodoPatch,
   updateTodo,
 } from "../../shared/line/index.ts";
@@ -24,10 +22,7 @@ export function whenWord(outcome: string | undefined): string | undefined {
   return outcome === "waiting" ? "waiting on someone" : outcome;
 }
 
-export interface Loop extends TodoFields {
-  path: string;
-  subjects?: string[];
-  noteTitle: string;
+export interface Loop extends NoteLoop {
   area?: string;
   areas?: string[];
 }
@@ -44,25 +39,15 @@ function areaFields(n: Note): Pick<Loop, "area" | "areas"> {
   return { area: areas[0], ...(areas.length > 1 && { areas }) };
 }
 
-export function loopsIn(n: Note): Loop[] {
-  const lines = n.body.split("\n");
-  const range = todoSectionRange(lines);
-  if (!range) return [];
-  const out: Loop[] = [];
-  for (let i = range[0]; i < range[1]; i++) {
-    const line = parseTodoLine(lines[i]);
-    if (!line) continue;
-    const todo = fieldsOf(line);
-    const subjects = [...(todo.with ?? []), ...(todo.re ?? [])].flatMap((x) => extractLinks(n.path, x));
-    out.push({ ...todo, ...(subjects.length && { subjects }), path: n.path, noteTitle: titleOf(n), ...areaFields(n) });
-  }
-  return out;
+export function loopsOf(n: Note): Loop[] {
+  const areas = areaFields(n);
+  return loopsIn({ path: n.path, title: titleOf(n), body: n.body }).map((loop) => ({ ...loop, ...areas }));
 }
 
 export const live = (n: Note) => folderOf(n) !== DIRS.archive && str(n.meta.status) !== "deprecated";
 
 export function allLoops(notes: Note[], opts: { done?: boolean } = {}): Loop[] {
-  return notes.filter(live).flatMap(loopsIn).filter((l) => opts.done === undefined || l.done === opts.done);
+  return notes.filter(live).flatMap(loopsOf).filter((l) => opts.done === undefined || l.done === opts.done);
 }
 
 export function loopSummary(l: Loop): Summary {

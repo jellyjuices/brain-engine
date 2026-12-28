@@ -1,11 +1,6 @@
-import type { TodoFields } from "@shared/line/index.ts";
-import type { CardLine, CardRelation } from "@shared/card/index.ts";
+import type { CardLine, CardRelation, CardTodoLine } from "@shared/card/index.ts";
 
-export type { CardLine, CardRelation };
-
-export interface CardTodo extends Pick<TodoFields, "text" | "due" | "every" | "priority"> {
-  path: string;
-  noteTitle: string;
+export interface CardTodo extends CardTodoLine {
   ref?: string;
 }
 export interface CardSummary {

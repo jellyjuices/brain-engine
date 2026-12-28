@@ -1,5 +1,6 @@
-import { inTodoView, todoOrder, type TodoView } from "@shared/todos/index.ts";
-import { allLoops, todoRef, type Loop } from "./todos.ts";
+import { inTodoView, todoOrder, type Loop, type TodoView } from "@shared/todos/index.ts";
+import { linkWords } from "@shared/links/index.ts";
+import { allLoops, todoRef } from "./todos.ts";
 import { longDate, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
 
@@ -46,18 +47,14 @@ export function fromTodosResponse(data: unknown): { date: string; items: ViewTod
   return { date: d.date, items: d.items.filter(isViewTodo) };
 }
 
-function linkLabel(token: string): string {
-  return /\[([^\]]+)\]/.exec(token)?.[1] ?? token;
-}
-
 export function goalOf(todo: Loop): string | undefined {
   const first = todo.toward?.[0];
-  return first ? linkLabel(first) : undefined;
+  return first ? linkWords(first) : undefined;
 }
 
 function heldBy(todo: Loop): string {
   const who = todo.with?.[0];
-  return who ? linkLabel(who) : todo.noteTitle;
+  return who ? linkWords(who) : todo.noteTitle;
 }
 
 function keyFor(view: TodoView, todo: ViewTodo, now: string): [string, string, boolean] {

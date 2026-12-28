@@ -4,7 +4,7 @@ import { appendToSection, LOOPS_HEADING, newTodoLine, type TodoPatch } from "../
 import { type Meta, type Note, SLUG, slugOf, titleOf, today, typeOf } from "../core/notes.ts";
 import { nextAreaColor } from "../core/area-colors.ts";
 import { readNote } from "../core/files.ts";
-import { headingForType } from "../core/relations.ts";
+import { headingForType } from "../../shared/relations/index.ts";
 import { loadSchema } from "../core/schema.ts";
 import { parentSlug, statusesFor } from "../core/schema-kinds.ts";
 import { type Alongside, draftNote, writeDraft } from "./actions.ts";

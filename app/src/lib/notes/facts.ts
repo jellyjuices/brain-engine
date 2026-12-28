@@ -1,6 +1,8 @@
-import { resolveLink, todayIso, type StoredNote } from "./model.ts";
+import { todayIso, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
 import { kinRole, kinWord } from "@shared/kin/index.ts";
+import { resolveLink } from "@shared/links/index.ts";
+import { relationParts, type RelationParts } from "@shared/relations/index.ts";
 
 const MONTHS = [
   "January",
@@ -103,18 +105,24 @@ function peopleLines(body: string): string[] {
   return out;
 }
 
+const NAME_WITH_NO_LINK = /^-\s+([^·]+?)\s*·\s*([^·]+)/;
+
+function namedOnly(line: string): Partial<RelationParts> {
+  const [, name, role] = NAME_WITH_NO_LINK.exec(line.trim()) ?? [];
+  return { name, role };
+}
+
 function partnerFromLine(note: StoredNote, line: string, notes: StoredNote[]): Partner | null {
-  const m = /^-\s+(?:\[([^\]]+)\]\(([^)\s]+)\)|([^·]+?))\s*·\s*(.+)$/.exec(line.trim());
-  const role = m ? m[4]!.split("·")[0]!.trim() : "";
-  if (!m || !isPartner(role)) return null;
-  const path = m[2] ? (resolveLink(note.path, m[2]) ?? undefined) : undefined;
-  return { name: (m[1] ?? m[3])!.trim(), ...(path && { path }), role: partnerWord(notes, path) };
+  const { name, link, role } = relationParts(line) ?? namedOnly(line);
+  if (!name || !role || !isPartner(role)) return null;
+  const path = (link && resolveLink(note.path, link)) || undefined;
+  return { name, ...(path && { path }), role: partnerWord(notes, path) };
 }
 
 function namesAsPartner(other: StoredNote, target: string): boolean {
   return other.body.split("\n").some((line) => {
-    const m = /^-\s+\[[^\]]+\]\(([^)\s]+)\)\s*·\s*([^·]+)/.exec(line.trim());
-    return Boolean(m && resolveLink(other.path, m[1]!) === target && isPartner(m[2]!));
+    const parts = relationParts(line);
+    return isPartner(parts?.role ?? "") && resolveLink(other.path, parts!.link) === target;
   });
 }
 
