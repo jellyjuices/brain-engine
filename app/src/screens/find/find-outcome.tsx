@@ -14,11 +14,12 @@ export interface FindOutcomeProps {
   remote: RemoteSearch | null;
   onRetry: () => void;
   generated?: ReactNode;
+  helperOff?: boolean;
 }
 
-export function FindOutcome({ q, notes, state, remote, onRetry, generated }: FindOutcomeProps) {
+export function FindOutcome({ notes, state, onRetry, ...results }: FindOutcomeProps) {
   if (!notes) return <NotesEmptyState state="loading" onRetry={onRetry} />;
   if (state !== "ready") return <NotesEmptyState state={state} onRetry={onRetry} />;
-  if (isTagSearch(q)) return <TagResults q={q} notes={notes} />;
-  return <FindResults q={q} notes={notes} remote={remote} generated={generated} />;
+  if (isTagSearch(results.q)) return <TagResults q={results.q} notes={notes} />;
+  return <FindResults notes={notes} {...results} />;
 }

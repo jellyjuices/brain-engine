@@ -11,7 +11,7 @@
 
 1. Find is a quick search first. A word search shows matching notes and to-dos in under a second. The results do not move when an answer comes.
 2. Search also finds entries that mean the same thing in other words. Words and meaning work together in one list.
-3. A plain question ("when is Sam's party?") gets a short answer in large type, right under the results, then the notes it came from. A query that ends in "?" starts the answer by itself.
+3. A plain question ("when is Sam's party?") gets a short answer in large type, then the notes it came from, above the other results. A query that ends in "?" or starts with a question word starts the answer by itself.
    When the search names a subject, such as a person, that subject's card comes first.
 4. An Ask page, reached from Find and Brain, takes any question and gives the same answer.
 5. A subject's timeline lists every dated line about it, newest first. It opens from a person's page and from Find.
@@ -36,13 +36,12 @@ The owner, when they need one fact fast, often on a small screen and away from h
 - The device loads the model on its first search. Until it loads, word search still works.
 - The app installs to the home screen of a device. It asks the browser for lasting storage, so the browser does not clear it.
 - No AI service is needed for search.
-- A plain question always gets the lines it matched, each linked to its note and line. The local model add-on, when on, adds one short answer when the owner taps "Get an answer", asks on the Ask page, or types a query that ends in "?". Each claim links to a line it used. A plain word search never calls the model. With it off, a Claude chat the owner starts can answer the same question.
+- A plain question always gets the lines it matched, each linked to its note and line. The local model add-on, when on, adds one short answer when the owner types a question in Find, asks on the Ask page, or taps "Get an answer" on a Timeline. Each claim links to a line it used. A plain word search never calls the model. With it off, a Claude chat the owner starts can answer the same question.
 
 ## Not built yet
 
 This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
 
-- The short answer in large type, and the answer that starts on "?" (aim 3). Steps Q4 and Q9.
 - The Ask page (aim 4). Step Q12.
 - Suggestions for likely subjects and likely kinds (aim 8). Find shows recent searches today. No roadmap step.
 - The dated lines under the subject card when there is no model (aim 9). Step Q4.

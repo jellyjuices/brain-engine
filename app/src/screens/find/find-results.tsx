@@ -7,6 +7,7 @@ import type { RemoteSearch } from "@/lib/notes/server-search.ts";
 import { buildCard, matchSubject } from "@/lib/notes/subject-card.ts";
 import { readQuestion } from "@shared/ask/question.ts";
 import { FoundParts } from "./found-parts.tsx";
+import styles from "./find.module.css";
 import { useDeviceFind } from "./use-device-find.ts";
 
 export interface FindResultsProps {
@@ -14,6 +15,7 @@ export interface FindResultsProps {
   notes: StoredNote[];
   remote: RemoteSearch | null;
   generated?: ReactNode;
+  helperOff?: boolean;
 }
 
 function findCard(q: string, notes: StoredNote[], remote: RemoteSearch | null) {
@@ -22,7 +24,7 @@ function findCard(q: string, notes: StoredNote[], remote: RemoteSearch | null) {
   return subject ? buildCard(notes, subject, todayIso()) : undefined;
 }
 
-export function FindResults({ q, notes, remote, generated }: FindResultsProps) {
+export function FindResults({ q, notes, remote, generated, helperOff }: FindResultsProps) {
   const found = useDeviceFind(q, notes);
   const card = findCard(q, notes, remote);
   const { isQuestion } = readQuestion(q);
@@ -33,6 +35,7 @@ export function FindResults({ q, notes, remote, generated }: FindResultsProps) {
     <>
       {card && <TimelineLink path={card.subject.path} title={card.subject.title} />}
       {answerPart}
+      {helperOff && <p className={styles.off}>{copy.ask.findOff}</p>}
       {found && <FoundParts found={found} card={card} isQuestion={isQuestion} />}
       {nothing && !answerPart && <EmptyState size="sm" title={copy.common.nothingFound} />}
     </>

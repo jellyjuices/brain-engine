@@ -1,3 +1,4 @@
+import clsx from "clsx";
 import { type AnswerView } from "./use-answer.ts";
 import { copy } from "@/content/index.ts";
 import { Icon } from "@/components/icon/icon.tsx";
@@ -40,7 +41,7 @@ export function AskAnswer({ view, onRetry }: { view: AnswerView; onRetry: () => 
   }
 
   if (view.state === "none") {
-    return <p className={styles.none}>{copy.ask.noAnswer}</p>;
+    return <p className={clsx(styles.big, styles.none)}>{copy.ask.noAnswer}</p>;
   }
 
   return (
