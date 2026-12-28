@@ -1,41 +1,46 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { shareToText } from "@/lib/notes/capture.ts";
-import { previewWhen } from "@/lib/notes/when.ts";
+import { quickChoices } from "@/lib/notes/due.ts";
+import { splitWhen } from "@shared/todos/index.ts";
 
 const NOW = "2026-11-05";
 
-describe("When chip", () => {
-  it("has no chip for empty text", () => {
-    expect(previewWhen("   ", NOW)).toBeNull();
+describe("the When word before a colon", () => {
+  it.each([
+    ["today: call Alex", { kind: "today", due: NOW }],
+    ["tomorrow: call Alex", { kind: "date", due: "2026-11-06" }],
+    ["someday: learn piano", { kind: "someday" }],
+    ["waiting: reply from Em", { kind: "waiting" }],
+    ["note: GP retires", { kind: "note" }],
+    ["mon: plan week", { kind: "date", due: "2026-11-09" }],
+    ["thu: again", { kind: "date", due: "2026-11-12" }],
+    ["2026-12-01: pay rent", { kind: "date", due: "2026-12-01" }],
+    ["tomorrow:call", { kind: "date", due: "2026-11-06" }],
+  ])("reads %s", (text, when) => {
+    expect(splitWhen(text, NOW).when).toEqual(when);
   });
-  it("plain text goes to the inbox", () => {
-    expect(previewWhen("buy milk", NOW)).toEqual({ kind: "inbox", label: "Inbox" });
+
+  it.each([
+    "buy milk",
+    "2026-02-31: nope",
+    "tomorrow:",
+    "re: lunch",
+    "sunglasses: find them",
+    "   ",
+  ])("reads %s as plain text", (text) => {
+    expect(splitWhen(text, NOW)).toEqual({ text: text.trim() });
   });
-  it("reads today, tomorrow, someday, waiting and note", () => {
-    expect(previewWhen("today: call Alex", NOW)).toEqual({ kind: "today", label: "Today" });
-    expect(previewWhen("tomorrow: call Alex", NOW)).toMatchObject({
-      kind: "date",
-      label: "Tomorrow, Fri, Nov 6",
-    });
-    expect(previewWhen("someday: learn piano", NOW)?.kind).toBe("someday");
-    expect(previewWhen("waiting: reply from Em", NOW)?.kind).toBe("waiting");
-    expect(previewWhen("note: GP retires", NOW)).toEqual({ kind: "note", label: "Note" });
-  });
-  it("reads weekdays as the next one, never today", () => {
-    expect(previewWhen("mon: plan week", NOW)?.label).toBe("Mon, Nov 9");
-    expect(previewWhen("thu: again", NOW)?.label).toBe("Thu, Nov 12");
-  });
-  it("reads an ISO date and rejects an impossible one", () => {
-    expect(previewWhen("2026-12-01: pay rent", NOW)?.label).toBe("Tue, Dec 1");
-    expect(previewWhen("2026-02-31: nope", NOW)?.kind).toBe("inbox");
-  });
-  it("needs text after the prefix, with or without a space", () => {
-    expect(previewWhen("tomorrow:", NOW)?.kind).toBe("inbox");
-    expect(previewWhen("tomorrow:call", NOW)?.kind).toBe("date");
-  });
-  it("an unknown word is just text", () => {
-    expect(previewWhen("re: lunch", NOW)?.kind).toBe("inbox");
+});
+
+describe("quick choices", () => {
+  it.each([
+    ["a Thursday", NOW, "2026-11-06", "2026-11-09"],
+    ["a Friday", "2026-11-06", "2026-11-13", "2026-11-09"],
+    ["a Monday", "2026-11-09", "2026-11-13", "2026-11-16"],
+  ])("on %s, This Friday and Next week are never today", (_, now, friday, monday) => {
+    const values = quickChoices(now, ["friday", "nextWeek"]).map((c) => c.value);
+    expect(values).toEqual([friday, monday]);
   });
 });
 

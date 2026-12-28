@@ -63,6 +63,18 @@ describe("reopen and edit on the local copy", () => {
     expect(out.body).toBe(`# To-dos\n\n${lines}# Notes\n`);
   });
 
+  it.each([
+    ["tomorrow: print it", "- [ ] print it · due 2026-11-06\n"],
+    ["someday: print it", "- [ ] print it · someday\n"],
+    ["waiting: print it", "- [ ] print it · waiting\n"],
+    ["print it", "- [ ] print it · due 2026-11-05\n"],
+    ["note: it is green", "- 2026-11-05 · it is green\n"],
+  ])("done with the follow-up %s adds its line", (follow_up, line) => {
+    const done = { kind: "done" as const, follow_up };
+    const out = applyDecision(shed, todo("Call the roofer"), done, "2026-11-05")!;
+    expect(out.body).toContain(line);
+  });
+
   it("reopen on an event changes nothing", () => {
     const event = { ...todo("A sample event"), kind: "event" as const, ref: "events/checkup.md" };
     expect(applyDecision(shed, event, { kind: "reopen" }, "2026-11-05")).toBeNull();

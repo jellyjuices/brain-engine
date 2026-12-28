@@ -1,4 +1,5 @@
-const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+import { WEEKDAYS } from "../todos/dates.ts";
+
 const COUNTED = /^every (?:(\d+) )?(day|week|month|year)s?(?: on the (\d{1,2})(?:st|nd|rd|th))?$/;
 const WEEKDAY = /^every (sun|mon|tue|wed|thu|fri|sat)[a-z]*$/;
 const WHEN_DONE = " when done";
@@ -23,7 +24,7 @@ function baseRule(words: string): BaseRule | null {
   const counted = countedRule(words);
   if (counted) return counted;
   const day = words.match(WEEKDAY)?.[1];
-  return day ? { weekday: DAYS.indexOf(day) } : null;
+  return day ? { weekday: WEEKDAYS.indexOf(day) } : null;
 }
 
 export function parseEvery(words: string): EveryRule | null {

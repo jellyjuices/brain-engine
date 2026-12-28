@@ -1,3 +1,5 @@
+import { isRealDay } from "../todos/dates.ts";
+
 export interface InlineParts {
   due?: string;
   names: string[];
@@ -9,16 +11,10 @@ const TRAILING = /(?<![\d-])(\d{4}-\d{2}-\d{2})\s*$/;
 const MENTION = /(?<![\p{L}\p{N}_.])@(\p{L}[\p{L}\p{N}'’_-]*)/gu;
 const NAME_END = /[-_'’]+$/;
 
-function realDate(value: string | undefined): string | undefined {
-  if (!value) return undefined;
-  const d = new Date(`${value}T12:00:00Z`);
-  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== value ? undefined : value;
-}
-
 function withoutDate(text: string): { due?: string; rest: string } {
   for (const place of [LEADING, TRAILING]) {
-    const due = realDate(place.exec(text)?.[1]);
-    if (due) return { due, rest: text.replace(place, "") };
+    const due = place.exec(text)?.[1];
+    if (due && isRealDay(due)) return { due, rest: text.replace(place, "") };
   }
   return { rest: text };
 }

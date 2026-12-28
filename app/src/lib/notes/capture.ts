@@ -1,7 +1,7 @@
 import { isCapture } from "@shared/inbox/index.ts";
 import { inlineParts } from "@shared/line/index.ts";
+import { splitWhen } from "@shared/todos/index.ts";
 import { isLive, type StoredNote } from "./model.ts";
-import { splitWhen } from "./when.ts";
 
 export function shareToText(params: URLSearchParams): string {
   const parts = ["title", "text", "url"].map((k) => params.get(k)?.trim() ?? "").filter(Boolean);

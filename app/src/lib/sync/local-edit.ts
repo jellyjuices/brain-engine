@@ -22,7 +22,7 @@ import {
 } from "@shared/line/index.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { hasPriorityMark, type PriorityPick } from "@/lib/notes/priority.ts";
-import { splitWhen } from "@/lib/notes/when.ts";
+import { splitWhen } from "@shared/todos/index.ts";
 
 export type Decision =
   | { kind: "done"; happened?: string; follow_up?: string }
@@ -75,7 +75,7 @@ function dueFor(when: string, now: string): { due?: string; outcome?: Outcome } 
 function addFollowUp(body: string, text: string, now: string): string {
   const { when, text: t } = splitWhen(text, now);
   if (when?.kind === "note") return appendToSection(body, NOTES_HEADING, `- ${now} · ${t}`);
-  const w: { due?: string; outcome?: Outcome } = when ?? { due: now };
+  const w = dueFor(when?.due ?? when?.kind ?? now, now);
   return appendToSection(
     body,
     LOOPS_HEADING,

@@ -105,6 +105,26 @@ test("when words map to dates and tokens", () => {
   assert.throws(() => parseWhen("soon"));
 });
 
+const NOT_DAYS = [
+  { name: "an impossible date", word: "2026-02-31" },
+  { name: "a day its month does not have", word: "nov 31" },
+  { name: "a long word that starts like a weekday", word: "sunglasses" },
+  { name: "note, which is not a day", word: "note" },
+];
+
+for (const c of NOT_DAYS) {
+  test(`when words turn down ${c.name}`, () => {
+    assert.throws(() => parseWhen(c.word, "2026-11-05"), /^Error: Say when: .* Not "/);
+  });
+}
+
+test("a month and a day already past is next year, and a weekday is never today", () => {
+  assert.deepEqual(parseWhen("Nov 4", "2026-11-05"), { due: "2027-11-04", label: "2027-11-04" });
+  assert.equal(parseWhen("november 5", "2026-11-05").due, "2026-11-05");
+  assert.equal(parseWhen("Thursday", "2026-11-05").due, "2026-11-12");
+  assert.equal(parseWhen("tomorrow", "2026-12-31").due, "2027-01-01");
+});
+
 const help = (...args: string[]) => spawnSync(process.execPath, ["--disable-warning=ExperimentalWarning", BIN, "help", ...args], { encoding: "utf8", env: { ...process.env, BRAIN_HOME: makeBrain(), NO_COLOR: "1" } });
 
 test("brain help names the commands that are left, and an old command fails with the help", () => {
