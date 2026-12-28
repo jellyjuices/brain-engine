@@ -1,3 +1,9 @@
+import { readFileSync } from "node:fs";
+import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+
+const SCHEMA = readFileSync(new URL("../schema.sql", import.meta.url), "utf8");
+const DEVICE_SQL = / (devices|pair_codes) /;
+
 interface Attempt {
   count: number;
   first_at: number;
@@ -16,6 +22,12 @@ export class FakeD1 {
   attempts = new Map<string, Attempt>();
   inbox = new Map<string, InboxRow>();
   hasFromPath = true;
+  /** The device queries run as real SQL on the real schema. */
+  devices = new DatabaseSync(":memory:");
+
+  constructor() {
+    this.devices.exec(SCHEMA);
+  }
 
   prepare(sql: string) {
     return new FakeStatement(this, sql.replace(/\s+/g, " ").trim(), []);
@@ -53,7 +65,15 @@ class FakeStatement {
     return next;
   }
 
+  deviceRows<T>(): T[] | null {
+    if (!DEVICE_SQL.test(this.sql)) return null;
+    const statement = this.db.devices.prepare(this.sql);
+    return statement.all(...(this.args as SQLInputValue[])) as T[];
+  }
+
   async first<T>(): Promise<T | null> {
+    const rows = this.deviceRows<T>();
+    if (rows) return rows[0] ?? null;
     const [a] = this.args as [string];
     if (this.sql.startsWith("INSERT INTO login_attempts")) return this.takeTry() as T;
     if (this.sql.startsWith("SELECT client_id, received_at FROM inbox"))
@@ -62,6 +82,8 @@ class FakeStatement {
   }
 
   async all<T>(): Promise<{ results: T[] }> {
+    const rows = this.deviceRows<T>();
+    if (rows) return { results: rows };
     this.needColumns();
     if (
       this.sql.startsWith(
@@ -75,6 +97,7 @@ class FakeStatement {
   }
 
   async run(): Promise<{ success: true }> {
+    if (this.deviceRows()) return { success: true };
     const [a, b, c, d, e, f, g] = this.args as [
       string,
       string,
