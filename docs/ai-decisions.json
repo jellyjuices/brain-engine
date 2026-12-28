@@ -1602,6 +1602,22 @@
         "ops/scripts/plugin.mjs",
         "ops/scripts/setup-plugins.sh"
       ]
+    },
+    {
+      "id": 136,
+      "date": "2026-12-28",
+      "by": "Claude, lead",
+      "area": "N",
+      "decision": "Look back data format: a lens line's id is made from the lens, the day, its plain words and a copy number (like values-3fa9c1d2), and nothing is written on old lines. A new line that looks back gets a sub-line 'Revisits <id> · changed' or held. The look-back state (last looked at, times held, settled, hard) sits in a look_back field of the lens note. The session caps advise and never refuse a save. New MCP tools intake_related, intake_look_back and intake_answer. The yearly look back follows the yearly table, so the spec sentence on 'a year old or more' changed.",
+      "why": "The old line must never change, and an answer must never be lost to a cap.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "docs/design/intake-tracks.md",
+        "docs/design/open-questions-spec.md",
+        "engine/src/intake/look-back.ts",
+        "engine/src/intake/look-back-state.ts"
+      ]
     }
   ]
 }
