@@ -7,7 +7,8 @@ import { SheetActions } from "@/components/sheet/sheet-actions.tsx";
 import { copy } from "@/content/index.ts";
 import { IntakeQuestionBody } from "@/screens/intake/intake-question-body.tsx";
 import styles from "@/screens/intake/intake.module.css";
-import { RecordingLine, SpeakButton, useSampleVoice } from "./intake-track-voice.tsx";
+import { IntakeRecording } from "@/screens/intake/intake-recording.tsx";
+import { SpeakButton, useSampleVoice } from "./intake-track-voice.tsx";
 import { TRACK_WORDS } from "./intake-track-words.ts";
 import { useMockBox } from "./use-mock-box.ts";
 
@@ -43,7 +44,7 @@ export function IntakeQuestion({
           pressed={pressed}
           drawer={
             voice.recording ? (
-              <RecordingLine seconds={voice.seconds} wave={voice.wave} />
+              <IntakeRecording seconds={voice.seconds} wave={voice.wave} working={false} />
             ) : (
               <MentionDrawer mentions={words.mentions} />
             )

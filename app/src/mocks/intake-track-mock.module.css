@@ -19,17 +19,6 @@
   gap: var(--space-md);
 }
 
-.recording {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  margin-inline: calc(-1 * var(--screen-pad-x));
-  padding: var(--space-md) var(--screen-pad-x);
-  background: var(--background-secondary);
-  color: var(--text-accent);
-  font-variant-numeric: tabular-nums;
-}
-
 .label {
   font-size: var(--font-size-body-sm);
   font-weight: 600;
