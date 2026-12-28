@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AskedLine } from "../../helper/answer.ts";
 import { MAX_LINES } from "../../helper/ask-lines.ts";
+import { isShut } from "../../helper/subjects.ts";
 import { buildChanges } from "../../../shared/ask/changes.ts";
 import { cardScope, fullHistory } from "../../reports/card.ts";
 import { loadAll } from "../../core/files.ts";
@@ -24,8 +25,8 @@ export function startChangesAnswer(c: Ctx): { id: string } {
       lines.push({ path: change.path, line: lineNum });
     }
   }
-  lines.length = Math.min(lines.length, MAX_LINES);
   if (!lines.length) throw new HttpError(400, "This subject has no dated lines yet.");
+  const readable = lines.filter((line) => !isShut(c.root, line.path));
   const question = "How did this subject change over time? Answer from the oldest line to the newest.";
-  return beginAnswer(c.root, question, lines);
+  return beginAnswer(c.root, question, readable.slice(0, MAX_LINES));
 }

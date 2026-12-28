@@ -10,7 +10,7 @@ import { logMark } from "../core/log.ts";
 import { AI_OFF, aiOn } from "../core/privacy.ts";
 import type { Caller } from "./api-types.ts";
 import { matchRoute, type Route } from "./routes/table.ts";
-import { runAs } from "../core/agent-writes.ts";
+import { asCaller } from "./as-caller.ts";
 import { handleMcp, isMcp } from "./mcp/http.ts";
 import { startJobs } from "../helper/worker.ts";
 
@@ -65,7 +65,7 @@ async function handle(serving: Serving, url: URL, req: IncomingMessage, stopAfte
   refuseCaller(route, caller, isLocalApp(req, token));
   if (route.raw) return route.handler({ root, url, body: {}, caller, agentFile, req }, rest);
   const body = hasBody(method) ? await readBody(req) : {};
-  return runAs(caller, root, () => withWriteCheck(root, method, () => route.handler({ root, url, body, caller, agentFile, stopAfterAnswer }, rest)));
+  return asCaller(caller, root,() => withWriteCheck(root, method, () => route.handler({ root, url, body, caller, agentFile, stopAfterAnswer }, rest)));
 }
 
 async function withWriteCheck(root: string, method: string, run: () => unknown): Promise<unknown> {

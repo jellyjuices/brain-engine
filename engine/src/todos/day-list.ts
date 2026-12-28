@@ -1,7 +1,5 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { DIRS, eventDue, titleOf, today } from "../core/notes.ts";
-import { loadAll, readNote } from "../core/files.ts";
+import { hasNote, loadAll, readNote } from "../core/files.ts";
 import { decideByLoops } from "./decide-by.ts";
 import { allLoops } from "./todos.ts";
 import { type DayGroup, dayOrder, groupOf } from "../../shared/todos/index.ts";
@@ -50,7 +48,7 @@ export function rowRef(row: { kind?: string; path: string; text: string }): stri
 }
 
 function eventByPath(root: string, path: string): Item | undefined {
-  if (path.includes("..") || path.startsWith("/") || !existsSync(join(root, path))) return undefined;
+  if (path.includes("..") || path.startsWith("/") || !hasNote(root, path)) return undefined;
   const note = readNote(root, path);
   const due = eventDue(note);
   return due ? { n: 0, group: "today", kind: "event", text: titleOf(note), path, subject: titleOf(note), due } : undefined;

@@ -1,4 +1,5 @@
 import type { Relation } from "../../shared/relations/index.ts";
+import { isHiddenPath } from "./ai-view.ts";
 import { openIndex, updateIndex } from "./search.ts";
 
 export function relationsOf(root: string, path: string): { out: Relation[]; in: Relation[] } {
@@ -10,7 +11,7 @@ export function relationsOf(root: string, path: string): { out: Relation[]; in: 
       if (r.role) rel.role = r.role;
       if (r.time) rel.time = r.time;
       return rel;
-    });
+    }).filter((rel) => !isHiddenPath(rel.from) && !isHiddenPath(rel.to));
     return {
       out: rows('SELECT * FROM relations WHERE "from" = ? ORDER BY rowid'),
       in: rows('SELECT * FROM relations WHERE "to" = ? ORDER BY "from", rowid'),

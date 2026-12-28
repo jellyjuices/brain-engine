@@ -1,7 +1,8 @@
 import { engineVersion } from "../core/engine.ts";
 import { buildCard, cardScope, fullHistory, matchSubject } from "../reports/card.ts";
 import { buildChanges } from "../../shared/ask/changes.ts";
-import { SLUG, summary } from "../core/notes.ts";
+import { lockedCheck } from "../core/locked.ts";
+import { type Note, SLUG, summary } from "../core/notes.ts";
 import { loadAll, notePaths } from "../core/files.ts";
 import { areaBrief, areaMarkdown, todayMarkdown, todayReport, weeklyMarkdown, weeklyReport } from "../reports/reports.ts";
 import { changedVectors, feedModel, list, search } from "../core/search.ts";
@@ -31,7 +32,9 @@ export function notesSince(c: Ctx): NotesSinceResponse {
   const now = new Date().toISOString();
   const notes = loadAll(c.root).filter((n) => n.mtime >= since);
   const model = feedModel();
-  return { now, notes: notes.map((n) => noteJson(c.root, n)), model, vectors: changedVectors(c.root, since, model) };
+  const isLocked = lockedCheck();
+  const withLock = (n: Note) => ({ ...noteJson(c.root, n), ...(isLocked(n) && { locked: true as const }) });
+  return { now, notes: notes.map(withLock), model, vectors: changedVectors(c.root, since, model) };
 }
 
 export function oneNote(c: Ctx, rawPath: string) {

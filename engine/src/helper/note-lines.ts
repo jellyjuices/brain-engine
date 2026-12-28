@@ -1,6 +1,5 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { plainLine } from "../../shared/search/index.ts";
+import { noteText } from "../core/files.ts";
 import { titleOf, type Note, str } from "../core/notes.ts";
 
 export interface NoteLine {
@@ -57,7 +56,7 @@ function bodyStart(lines: readonly string[]): number {
 }
 
 export function noteLines(root: string, path: string, noteDate: string | null = null): NoteLine[] {
-  const lines = readFileSync(join(root, path), "utf8").split(/\r?\n/);
+  const lines = noteText(root, path).split(/\r?\n/);
   const start = bodyStart(lines);
   let heading = "";
   let fenced = false;

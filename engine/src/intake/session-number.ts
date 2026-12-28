@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { today } from "../core/notes.ts";
-import { readNote } from "../core/files.ts";
+import { hasNote, readNote } from "../core/files.ts";
 import { LENSES, lensPath } from "./lenses.ts";
 import { intakeBlocks } from "./lens-answers.ts";
 
@@ -22,7 +22,7 @@ function rawSessions(root: string): Session[] {
 
 function lensSessions(root: string): Session[] {
   return LENSES.map((l) => lensPath(l.slug))
-    .filter((rel) => existsSync(join(root, rel)))
+    .filter((rel) => hasNote(root, rel))
     .flatMap((rel) => intakeBlocks(readNote(root, rel)).flatMap((b) => toSession(b.match(BLOCK))));
 }
 

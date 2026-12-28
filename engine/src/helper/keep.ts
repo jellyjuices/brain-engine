@@ -9,7 +9,7 @@ import { countOf } from "./group.ts";
 import { fileDone, filedItems } from "./group-file.ts";
 import { type Plan, writePlan } from "./plan.ts";
 import { asksAt, findJob, groupAsk, isClosed, saveJob, undoneIds } from "./store.ts";
-import { isPrivate, subjectPaths } from "./subjects.ts";
+import { isPrivate, isShut, subjectPaths } from "./subjects.ts";
 
 export interface Kept {
   kept: number;
@@ -55,7 +55,7 @@ function planFor(root: string, job: Job, found: readonly GroupItem[], drafts: re
   checkInto(notes, items, job.note);
   checkStill(root, job, items);
   const source = sourceOf(root, job);
-  const files = filedItems(notes, items, job.by ?? "helper", source);
+  const files = filedItems(notes, items, job.by ?? "helper", isShut(root, job.note) ? undefined : source);
   const done = groupAsk(job.kind) && source ? fileDone(job.kind, source) : undefined;
   const all = done ? [...files, done] : files;
   return all.length ? { msg: `${job.kind} ${job.id}: kept ${items.length} from ${job.note}`, files: all, counts: countsOf(items) } : undefined;

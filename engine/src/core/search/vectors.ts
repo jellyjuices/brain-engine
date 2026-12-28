@@ -5,6 +5,7 @@ const MIN_COSINE = 0.3;
 
 export interface Pending {
   id: string;
+  path: string;
   hash: string;
   embed: string;
 }
@@ -35,11 +36,16 @@ function cosine(query: ArrayLike<number>, stored: Int8Array): number {
 
 export function pendingEntries(db: DatabaseSync, model: string): Pending[] {
   return db
-    .prepare("SELECT e.id, e.hash, e.embed FROM entries e LEFT JOIN vectors v ON v.id = e.id AND v.model = ? AND v.hash = e.hash WHERE v.id IS NULL AND e.embed != '' ORDER BY e.path, e.line")
+    .prepare("SELECT e.id, e.path, e.hash, e.embed FROM entries e LEFT JOIN vectors v ON v.id = e.id AND v.model = ? AND v.hash = e.hash WHERE v.id IS NULL AND e.embed != '' ORDER BY e.path, e.line")
     .all(model) as unknown as Pending[];
 }
 
-export function storeVectors(db: DatabaseSync, model: string, items: Pending[], vectors: ArrayLike<number>[]) {
+export function dropVectors(db: DatabaseSync, paths: Iterable<string>): void {
+  const drop = db.prepare("DELETE FROM vectors WHERE id IN (SELECT id FROM entries WHERE path = ?)");
+  for (const path of paths) drop.run(path);
+}
+
+export function storeVectors(db: DatabaseSync, model: string, items: Pending[], vectors: (ArrayLike<number> | undefined)[]) {
   const put = db.prepare("INSERT OR REPLACE INTO vectors (id, hash, model, vec, at) VALUES (?,?,?,?,?)");
   const at = Date.now();
   items.forEach((item, i) => {

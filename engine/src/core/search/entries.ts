@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import type { Entry } from "../../../shared/search/index.ts";
+import { chunkNote, type Entry } from "../../../shared/search/index.ts";
+import { aiView } from "../ai-view.ts";
 
 export interface EntryRow {
   id: string;
@@ -76,11 +79,30 @@ export function entriesById(db: DatabaseSync, ids: readonly string[]): EntryRow[
     const part = ids.slice(start, start + 500);
     rows.push(...(db.prepare(`SELECT * FROM entries WHERE id IN (${part.map(() => "?").join(",")})`).all(...part) as unknown as EntryRow[]));
   }
-  return rows;
+  return shownRows(rows);
 }
 
 export function cardRows(db: DatabaseSync): EntryRow[] {
-  return db.prepare("SELECT * FROM entries WHERE kind = 'card'").all() as unknown as EntryRow[];
+  return shownRows(db.prepare("SELECT * FROM entries WHERE kind = 'card'").all() as unknown as EntryRow[]);
+}
+
+function shownRows(rows: EntryRow[]): EntryRow[] {
+  const view = aiView();
+  if (!view?.hidden.size) return rows;
+  const cut = new Map<string, Entry[] | undefined>();
+  const cutEntries = (path: string): Entry[] | undefined => {
+    const text = readFileSync(join(view.root, path), "utf8");
+    const shown = view.hide(path, text);
+    return shown === text ? undefined : chunkNote(path, shown);
+  };
+  return rows.flatMap((row) => {
+    if (view.hidden.has(row.path)) return [];
+    if (!cut.has(row.path)) cut.set(row.path, cutEntries(row.path));
+    const entries = cut.get(row.path);
+    if (!entries) return row;
+    const entry = entries.find((e) => e.kind === row.kind && e.line === row.line);
+    return entry ? { ...row, title: entry.title, names: entry.names.join(NAME_SEP), text: entry.text, embed: entry.embedText } : [];
+  });
 }
 
 export function toEntry(row: EntryRow): Entry {

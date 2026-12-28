@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { type Meta, type Note, nowStamp, str, today } from "../core/notes.ts";
-import { readNote, writeNote } from "../core/files.ts";
+import { hasNote, readNote, writeNote } from "../core/files.ts";
 import { log } from "../core/log.ts";
 import { needStage, SELF_STAGES, type Stage } from "./stages.ts";
 import { readSettings, writeSettings } from "./settings.ts";
@@ -38,7 +38,7 @@ export const LENSES: Lens[] = [
 export const lensPath = (slug: string) => `me/${slug}.md`;
 const lensBySlug = (slug: string) => LENSES.find((l) => l.slug === slug);
 
-export function needLens(slug: string): Lens {
+function needLens(slug: string): Lens {
   const lens = lensBySlug(slug);
   if (!lens) throw new Error(`unknown lens ${slug}. Use one of: ${LENSES.map((x) => x.slug).join(", ")}`);
   return lens;
@@ -70,10 +70,16 @@ export function ensureLens(root: string, slug: string, by = "claude"): string {
   return rel;
 }
 
+export function needOpenLens(root: string, slug: string): void {
+  const rel = lensPath(needLens(slug).slug);
+  if (existsSync(join(root, rel))) readNote(root, rel);
+}
+
 export function lensPrivacy(root: string, slug: string): Privacy {
   const lens = needLens(slug);
   const rel = lensPath(slug);
   if (!existsSync(join(root, rel))) return lens.privacy;
+  if (!hasNote(root, rel)) return "skip";
   const privacy = str(readNote(root, rel).meta.privacy);
   return (PRIVACY as readonly string[]).includes(privacy ?? "") ? (privacy as Privacy) : lens.privacy;
 }

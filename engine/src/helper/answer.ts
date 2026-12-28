@@ -1,11 +1,12 @@
 import { readNote } from "../core/files.ts";
 import { titleOf, today } from "../core/notes.ts";
+import { withoutLocked } from "../core/without-locked.ts";
 import { canAsk, MAX_LINES } from "./ask-lines.ts";
 import type { Schema } from "./guard.ts";
 import { noteLines } from "./note-lines.ts";
 import { ask, HelperError } from "./runner.ts";
 import { shapeRule } from "./shape.ts";
-import { fenced } from "./subjects.ts";
+import { fenced, isShut } from "./subjects.ts";
 
 export interface AskedLine {
   path: string;
@@ -73,8 +74,10 @@ function answerUser(root: string, question: string, lines: readonly AskedLine[])
 
 export const answerFailure = (e: unknown) => (e instanceof HelperError || e instanceof MiscitedError ? e.message : "Something went wrong.");
 
-export async function answerQuestion(root: string, question: string, asked: readonly AskedLine[]): Promise<Answer> {
-  const lines = asked.filter((l) => canAsk(l.path));
+export const answerQuestion = (root: string, question: string, asked: readonly AskedLine[]): Promise<Answer> => withoutLocked(root, () => answerFrom(root, question, asked));
+
+async function answerFrom(root: string, question: string, asked: readonly AskedLine[]): Promise<Answer> {
+  const lines = asked.filter((l) => canAsk(l.path) && !isShut(root, l.path));
   if (!lines.length) return { answer: "", cites: [] };
   const user = answerUser(root, question, lines);
   const reply = (await ask({ kind: "ask_answer", system: ANSWER_SYSTEM, user, schema: ANSWER_SCHEMA, maxTokens: 400, temperature: 0.2 })) as Answer;

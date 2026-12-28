@@ -3,7 +3,7 @@ import { join, posix } from "node:path";
 import { appendToSection, LOOPS_HEADING, newTodoLine, type TodoPatch } from "../../shared/line/index.ts";
 import { type Meta, type Note, SLUG, titleOf, today, typeOf } from "../core/notes.ts";
 import { nextAreaColor } from "../core/area-colors.ts";
-import { readNote } from "../core/files.ts";
+import { hasNote, readNote } from "../core/files.ts";
 import { headingForType } from "../core/relations.ts";
 import { loadSchema } from "../core/schema.ts";
 import { withGoalStatus } from "../core/goal-state.ts";
@@ -67,7 +67,7 @@ function areaMeta(root: string, type: string, areas: string[] | undefined): Meta
 }
 
 function target(root: string, path: string): Note {
-  if (!existsSync(join(root, path))) throw new Error(`No note at ${path}.`);
+  if (!hasNote(root, path)) throw new Error(`No note at ${path}.`);
   return readNote(root, path);
 }
 

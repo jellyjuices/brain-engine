@@ -6,6 +6,7 @@ import { isPriority, type Priority } from "../../../shared/line/index.ts";
 import { guessItem, hasTagAndWhen, hasWhenAndRef, type PendingItem, saveItem } from "../../capture/pull.ts";
 import { routeEmbedder } from "../../core/search.ts";
 import { loadAll } from "../../core/files.ts";
+import { holdsPrivateWord, lockedCheck } from "../../core/locked.ts";
 import { cachedGuess } from "../../sort/guess-cache.ts";
 import { helperConfig } from "../../helper/config.ts";
 import { withGroups } from "../../helper/groups.ts";
@@ -55,6 +56,8 @@ function fromNote(c: Ctx): string | undefined {
 
 const waits = (c: Ctx, item: PendingItem) => !hasTagAndWhen(item) && !hasWhenAndRef(loadAll(c.root), item);
 
+const embedderFor = async (root: string, said: string): Promise<Embedder | null> => (holdsPrivateWord(said) ? null : routeEmbedder(root));
+
 async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
   const t =text(c.body.text, "text")!.trim();
   if (!t) throw new HttpError(400, `Missing "text".`);
@@ -92,7 +95,7 @@ async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
     toward: text(c.body.toward, "toward", false),
   };
   const holdIt = hold && !kind && waits(c, item);
-  const guess = holdIt ? undefined : await guessItem(c.root, item, await routeEmbedder(c.root));
+  const guess = holdIt ? undefined : await guessItem(c.root, item, await embedderFor(c.root, t));
   const { saved, path } = afterWrite(c.root, () => saveItem(c.root, item, guess, holdIt));
   jobsForLinks(c.root, path, t);
   clearDraft(c.root, c.body.draft_id);
@@ -166,8 +169,9 @@ async function guessed(c: Ctx, notes: Note[], embedder: Embedder | null, note: N
 
 async function captureRows(c: Ctx, notes: Note[]): Promise<UnsortedItem[]> {
   const embedder = c.caller === "agent" ? null : await routeEmbedder(c.root).catch(() => null);
+  const isLocked = lockedCheck();
   const rows: UnsortedItem[] = [];
-  for (const note of notes.filter((n) => folderOf(n) === "inbox")) rows.push(await guessed(c, notes, embedder, note));
+  for (const note of notes.filter((n) => folderOf(n) === "inbox")) rows.push(await guessed(c, notes, isLocked(note) ? null : embedder, note));
   return rows;
 }
 

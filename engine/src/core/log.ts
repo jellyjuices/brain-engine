@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { LOG_FILE, nowStamp, parse } from "./notes.ts";
 import { writeAtomic } from "./files.ts";
 import { refuseAgentWrite } from "./agent-writes.ts";
+import { type AiView, aiView } from "./ai-view.ts";
 
 export function diffLines(path: string, before: string, after: string): UndoStep {
   const beforeLines = before.split("\n");
@@ -32,7 +33,7 @@ export interface LogEntry {
 }
 
 export function log(root: string, message: string, extra: Omit<LogEntry, "at" | "msg"> = {}): void {
-  appendFileSync(join(root, LOG_FILE), JSON.stringify({ at: nowStamp(), msg: message, ...extra } satisfies LogEntry) + "\n", "utf8");
+  appendFileSync(join(root, LOG_FILE), JSON.stringify({ at: nowStamp(), msg: aiView()?.restore(LOG_FILE, message) ?? message, ...extra } satisfies LogEntry) + "\n", "utf8");
 }
 
 export function readLog(root: string, n = Infinity): LogEntry[] {
@@ -45,6 +46,23 @@ export function readLog(root: string, n = Infinity): LogEntry[] {
     } catch {}
   }
   return out.slice(-n).reverse();
+}
+
+const isUnnamedThread = (view: AiView, e: LogEntry) => e.msg.startsWith('thread "') && [...view.hidden].some((path) => path.startsWith("me/"));
+
+function hidesEntry(view: AiView, e: LogEntry): boolean {
+  const steps = e.undo ?? [];
+  const texts = [e.msg, ...steps.flatMap((step) => [step.path, ...step.removed, ...step.added])];
+  return steps.some((step) => view.hidden.has(step.path)) || view.names(e.msg) || isUnnamedThread(view, e) || view.holdsWord(texts.join("\n"));
+}
+
+export function shownLog(root: string, n = Infinity): LogEntry[] {
+  const view = aiView();
+  if (!view) return readLog(root, n);
+  return readLog(root)
+    .filter((e) => !hidesEntry(view, e))
+    .slice(0, n)
+    .map((e) => ({ ...e, msg: view.hide(LOG_FILE, e.msg) }));
 }
 
 const readOrNull = (root: string, path: string) => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : null);
@@ -150,8 +168,8 @@ function pickEntry(entries: LogEntry[], undone: Set<string>, id?: string): LogEn
 }
 
 export function undoLast(root: string, id?: string): { msg: string; line: string } {
-  const entries = readLog(root);
-  const undone = undoneIds(entries);
+  const entries = shownLog(root);
+  const undone = undoneIds(readLog(root));
   const last = pickEntry(entries, undone, id);
   const pending = new Map<string, string | null>();
   const plans = last.undo!.map((step) => planStep(root, step, pending));

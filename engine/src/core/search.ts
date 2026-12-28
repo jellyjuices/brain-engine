@@ -9,12 +9,15 @@ import { relationsIn } from "../../shared/relations/index.ts";
 import { areasOf, descOf, hasTag, type Note, summary, type Summary, tagsOf, tagWords, titleOf, typeOf } from "./notes.ts";
 import { loadAll, notePaths, readNote, statMtime } from "./files.ts";
 import { type Embedder, MODEL, queryVector } from "./embed.ts";
+import { isHiddenPath, seeingAll } from "./ai-view.ts";
+import { lockedNotes } from "./locked.ts";
 import { aiOn } from "./privacy.ts";
 import { dropEntries, syncEntries, type EntryChanges } from "./search/entries.ts";
 import { feedVectors, type FeedVector, markVectorsNew } from "./search/feed.ts";
 import { recentNotes, type Filters, type StatusFilters } from "./search/filters.ts";
 import { findIn, type FindOptions, type FindResult, type NoteHit } from "./search/fused.ts";
 import { openIndex, prepareIndex } from "./search/schema.ts";
+import { dropVectors } from "./search/vectors.ts";
 
 export { openIndex } from "./search/schema.ts";
 export { ftsQuery } from "./search/lists.ts";
@@ -62,7 +65,9 @@ function addChanges(total: EntryChanges, more: EntryChanges) {
   total.removed += more.removed;
 }
 
-export function updateIndex(root: string, full = false): IndexResult {
+export const updateIndex = (root: string, full = false): IndexResult => seeingAll(() => indexAll(root, full));
+
+function indexAll(root: string, full: boolean): IndexResult {
   const db = openIndex(root);
   try {
     prepareIndex(db, full);
@@ -86,6 +91,7 @@ export function updateIndex(root: string, full = false): IndexResult {
       entries.removed += dropEntries(db, gone);
       removed++;
     }
+    dropVectors(db, lockedNotes(root).keys());
     db.exec("COMMIT");
     return { added, updated, removed, total: paths.length, entries };
   } finally {
@@ -96,7 +102,7 @@ export function updateIndex(root: string, full = false): IndexResult {
 function goalsWithStatus(db: DatabaseSync, root: string, status: string | undefined): string[] {
   if (!status) return [];
   const goals = db.prepare("SELECT path FROM notes WHERE type = 'Goal'").all() as { path: string }[];
-  return goals.map((row) => row.path).filter((path) => hasStatus(readNote(root, path), status));
+  return goals.map((row) => row.path).filter((path) => !isHiddenPath(path) && hasStatus(readNote(root, path), status));
 }
 
 export function findEntries(root: string, q: string, filters: Filters = {}, opts: Partial<FindOptions> = {}): FindResult {

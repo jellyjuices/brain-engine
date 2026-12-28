@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { aiView, isHiddenPath } from "../core/ai-view.ts";
 import { STAGE_FILES, stageLines } from "./stage-files.ts";
 import { SELF_STAGES } from "./stages.ts";
 
@@ -29,11 +30,15 @@ export function lastQuestion(root: string): LastQuestion | undefined {
   return undefined;
 }
 
+const lensIn = (block: string) => block.split("\n")[0].split("·")[1]?.trim();
+
+const isHiddenBlock = (block: string) => isHiddenPath(`me/${lensIn(block)}.md`) || !!aiView()?.holdsWord(block);
+
 function lastIn(text: string): LastQuestion | undefined {
   const blocks = text.split(/^## /m).slice(1).reverse();
   for (const block of blocks) {
     const q = block.match(/^\*\*Q:\*\* (.+)$/m)?.[1].trim();
-    if (q) return { text: q, lens: block.split("\n")[0].split("·")[1]?.trim() };
+    if (q && !isHiddenBlock(block)) return { text: q, lens: lensIn(block) };
   }
   return undefined;
 }
