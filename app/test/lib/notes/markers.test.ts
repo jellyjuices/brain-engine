@@ -52,4 +52,12 @@ describe("pullTags", () => {
       tags: ["money"],
     });
   });
+
+  it.each([
+    ["takes a tag typed in capitals", "Cook #Beans then", "Cook then", ["beans"]],
+    ["leaves a tag inside code", "Say `#beans` once", "Say `#beans` once", []],
+    ["leaves a tag inside a link", "See [x](#beans)", "See [x](#beans)", []],
+  ])("%s", (_, text, rest, tags) => {
+    expect(pullTags(text, ["beans"])).toEqual({ text: rest, tags });
+  });
 });

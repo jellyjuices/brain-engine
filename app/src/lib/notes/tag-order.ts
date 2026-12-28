@@ -1,4 +1,4 @@
-import { tagUses } from "@shared/tags/index.ts";
+import { isTagWord, tagSlug, tagUses } from "@shared/tags/index.ts";
 
 export interface TagRow {
   tag: string;
@@ -10,7 +10,7 @@ export function tagRows(
   picked: ReadonlySet<string>,
   query: string,
 ): TagRow[] {
-  const q = query.trim().toLowerCase();
+  const q = tagSlug(query);
   const rows = all
     .filter((tag) => !q || tag.toLowerCase().includes(q))
     .map((tag) => ({ tag, picked: picked.has(tag) }));
@@ -19,8 +19,8 @@ export function tagRows(
 }
 
 export function canAddTag(all: readonly string[], query: string): boolean {
-  const q = query.trim().toLowerCase();
-  return !!q && !all.some((tag) => tag.toLowerCase() === q);
+  const q = tagSlug(query);
+  return isTagWord(query) && !all.some((tag) => tag.toLowerCase() === q);
 }
 
 export function tagChange(

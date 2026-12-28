@@ -1,3 +1,4 @@
+import { isTagQuery, isTagWord, tagSlug } from "@shared/tags/index.ts";
 import { quickChoices } from "./due.ts";
 import { referenceText } from "./insert.ts";
 import { isLive, type StoredNote } from "./model.ts";
@@ -22,7 +23,6 @@ export interface Suggestion {
 
 const REACH = 40;
 const LIMIT = 6;
-const TAG_QUERY = /^[\w-]*$/;
 const MENTION_QUERY = /^(?! )(?!.* {2})[^\n@#]*$/;
 
 function inChain(value: string, at: number): boolean {
@@ -40,8 +40,8 @@ export function findTrigger(value: string, caret: number): Trigger | null {
     if (prev !== undefined && !/\s/.test(prev) && !inChain(value, i)) return null;
     const query = value.slice(i + 1, caret);
     const kind: TriggerKind = ch === "@" ? "mention" : "tag";
-    const fits = kind === "tag" ? TAG_QUERY : MENTION_QUERY;
-    return fits.test(query) ? { kind, start: i, query } : null;
+    const fits = kind === "tag" ? isTagQuery(query) : MENTION_QUERY.test(query);
+    return fits ? { kind, start: i, query } : null;
   }
   return null;
 }
@@ -98,9 +98,12 @@ export function dateSuggestions(now: string, query = ""): Suggestion[] {
 }
 
 export function tagSuggestions(known: string[], taken: string[], query: string): Suggestion[] {
-  return known
+  const found = known
     .filter((t) => !taken.includes(t) && matches(t, query))
-    .sort(startsFirst(query))
+    .sort(startsFirst(query));
+  const slug = tagSlug(query);
+  const fresh = !found.length && isTagWord(query) && !taken.some((t) => tagSlug(t) === slug);
+  return (fresh ? [slug] : found)
     .slice(0, LIMIT)
     .map((t) => ({ key: `tag:${t}`, kind: "tag", title: `#${t}`, value: t }));
 }

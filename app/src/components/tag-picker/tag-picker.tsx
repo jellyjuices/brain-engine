@@ -1,4 +1,5 @@
 import { HashIcon, PlusIcon } from "@phosphor-icons/react";
+import { tagSlug } from "@shared/tags/index.ts";
 import { useState } from "react";
 import { Button } from "@/components/button/button.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
@@ -25,7 +26,7 @@ export function TagPicker({ title, tags, picked: start, onBack, onSave }: TagPic
   const [picked, setPicked] = useState(start);
   const all = [...tags, ...added];
   const rows = tagRows(all, new Set(picked), query);
-  const words = query.trim();
+  const words = tagSlug(query);
   const showAdd = canAddTag(all, query);
   const changed = picked.length !== start.length || picked.some((t) => !start.includes(t));
 
