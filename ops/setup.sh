@@ -220,7 +220,13 @@ send_hex_test() {
 ask_hex() {
   if [ "$DRY" = 1 ]; then would "ask about the Hex plugin, which sends voice notes from Hex to the brain"; return; fi
   [ -t 0 ] || return 0
-  if doctor_text | plugin_on hex; then
+  local state
+  state="$(doctor_text)"
+  if printf '%s\n' "$state" | plugin_line_changed hex; then
+    say "The Hex line changed. Copy the new line from Settings and paste it into Hex."
+    return 0
+  fi
+  if printf '%s\n' "$state" | plugin_on hex; then
     ok "The Hex plugin is on"
     url="$(config_value BRAIN_URL)"
     say "Paste this into Hex, in the command that runs after a dictation:"
