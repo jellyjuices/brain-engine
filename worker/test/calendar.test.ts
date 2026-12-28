@@ -45,6 +45,13 @@ test("a wrong, short or missing token is not found and never reaches the Mac", a
   assert.equal(seen.length, 0);
 });
 
+test("the feed is not found when the home server has the calendar off", async () => {
+  stub(() => new Response('{"error":"This plugin is off."}', { status: 404 }));
+  const res = await call(env(), `/cal/${TOKEN}.ics`);
+  assert.equal(res.status, 404);
+  assert.deepEqual(await res.json(), { error: "Not found" });
+});
+
 test("the feed is read only and says offline when the Mac is down", async () => {
   stub(() => new Response("down", { status: 530 }));
   assert.equal((await call(env(), `/cal/${TOKEN}.ics`, { method: "POST" })).status, 405);

@@ -5,10 +5,19 @@ BRAIN_URL="${BRAIN_URL:-http://127.0.0.1:8787}"
 . "$(dirname "$0")/config-dir.sh"
 TOKEN_FILE="${BRAIN_AGENT_TOKEN_FILE:-$(brain_config_dir)/agent-token}"
 QUEUE_FILE="${BRAIN_HEX_QUEUE:-$(brain_config_dir)/hex-queue.jsonl}"
+PLUGINS_FILE="$(brain_config_dir)/plugins.json"
 TOKEN=""
 text="$(cat)"
 
-if ! printf '%s' "$text" | grep -qiE '^brain[,:]?[[:space:]]'; then
+turned_off() {
+  [ -f "$PLUGINS_FILE" ] || return 1
+  node -e '
+    const saved = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"));
+    process.exit(saved.hex?.on === false ? 0 : 1);
+  ' "$PLUGINS_FILE" 2>/dev/null
+}
+
+if turned_off || ! printf '%s' "$text" | grep -qiE '^brain[,:]?[[:space:]]'; then
   printf '%s' "$text"
   exit 0
 fi

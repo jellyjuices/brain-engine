@@ -1,14 +1,10 @@
 import { HttpError } from "../server-auth.ts";
 import type { Ctx } from "../server-context.ts";
-import {
-  loadPlugins,
-  readPluginSaved,
-  writePluginSaved,
-  type PluginManifest,
-  type PluginSaved,
-} from "../../plugins/plugins.ts";
-import { pluginState } from "../../plugins/plugin-state.ts";
-import { copyValue, savedPlugins } from "../../plugins/plugin-values.ts";
+import { loadPlugins, type PluginManifest, type PluginSaved } from "../../plugins/plugins.ts";
+import { pluginOn, pluginState } from "../../plugins/plugin-state.ts";
+import { pluginValues, savedPlugins, savePlugin } from "../../plugins/plugin-values.ts";
+
+type Handler = (c: Ctx, rest: string) => unknown;
 
 interface SetupEntry {
   key: string;
@@ -28,17 +24,6 @@ interface PluginEntry {
   setup: SetupEntry[];
 }
 
-function fieldValue(
-  plugin: string,
-  field: PluginManifest["setup"][number],
-  saved: PluginSaved | undefined,
-  caller: string | undefined,
-) {
-  if (field.kind === "secret") return undefined;
-  if (field.kind !== "copy") return saved?.setup?.[field.key];
-  return caller === "agent" ? undefined : copyValue(plugin, field.key, saved);
-}
-
 function buildEntry(
   manifest: PluginManifest,
   saved: PluginSaved | undefined,
@@ -46,6 +31,7 @@ function buildEntry(
 ): PluginEntry {
   const status = pluginState(manifest, saved);
   const on = saved?.on ?? false;
+  const values = caller === "agent" ? {} : pluginValues(manifest, saved);
   const setup: SetupEntry[] = [];
   for (const field of manifest.setup) {
     const entry: SetupEntry = {
@@ -54,8 +40,8 @@ function buildEntry(
       kind: field.kind,
       help: field.help,
     };
-    const value = fieldValue(manifest.name, field, saved, caller);
-    if (value) entry.value = value;
+    const value = values[field.key];
+    if (value && field.kind !== "secret") entry.value = value;
     setup.push(entry);
   }
   return {
@@ -76,6 +62,13 @@ export function getPlugins(c: Ctx): { plugins: PluginEntry[] } {
   return { plugins };
 }
 
+export function whenOn(plugin: string, handler: Handler): Handler {
+  return (c, rest) => {
+    if (!pluginOn(plugin)) throw new HttpError(404, "This plugin is off. Turn it on in Settings.");
+    return handler(c, rest);
+  };
+}
+
 function manifestFor(name: unknown): PluginManifest {
   if (typeof name !== "string" || !name) throw new HttpError(400, "Missing plugin name.");
   const manifest = loadPlugins().find((m) => m.name === name);
@@ -88,6 +81,8 @@ function setupValue(manifest: PluginManifest, key: string, value: unknown): stri
   if (!field) throw new HttpError(400, `${manifest.name} has no setup field ${key}.`);
   if (field.kind === "secret")
     throw new HttpError(400, `${key} is a secret. Put it in the config folder, not here.`);
+  if (field.kind === "copy")
+    throw new HttpError(400, `${key} is made by the engine. You cannot set it.`);
   if (typeof value !== "string")
     throw new HttpError(400, `Setup value for ${key} must be a string.`);
   return value;
@@ -98,13 +93,10 @@ export function putPlugin(c: Ctx): { plugins: PluginEntry[] } {
   const { on, setup } = c.body;
   if (on !== undefined && typeof on !== "boolean")
     throw new HttpError(400, `"on" must be a boolean.`);
-  const saved = savedPlugins();
-  const entry: PluginSaved = saved[manifest.name] ?? { on: false, setup: {} };
-  if (typeof on === "boolean") entry.on = on;
-  for (const [key, value] of Object.entries((setup ?? {}) as Record<string, unknown>)) {
-    entry.setup[key] = setupValue(manifest, key, value);
-  }
-  const all = { ...readPluginSaved(), [manifest.name]: entry };
-  writePluginSaved(all);
+  const values = Object.entries((setup ?? {}) as Record<string, unknown>).map(([key, value]) => [
+    key,
+    setupValue(manifest, key, value),
+  ]);
+  const entry = savePlugin(manifest.name, { on, setup: Object.fromEntries(values) });
   return { plugins: [buildEntry(manifest, entry, c.caller)] };
 }

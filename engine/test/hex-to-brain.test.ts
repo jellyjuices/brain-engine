@@ -22,6 +22,7 @@ function setup() {
 function envFor(port: number): NodeJS.ProcessEnv {
   return {
     ...process.env,
+    BRAIN_CONFIG: tmpDir,
     BRAIN_URL: `http://127.0.0.1:${port}`,
     BRAIN_AGENT_TOKEN_FILE: tokenFile,
     BRAIN_HEX_QUEUE: queueFile,
@@ -98,6 +99,23 @@ test("brain line sends journal entry and prints nothing", async (t) => {
   assert.equal(result.status, 0, "script exited with " + result.status + ": " + result.stderr);
   assert.equal(result.stdout, "", "should print nothing for brain lines");
   assert.equal(result.stderr, "", "no stderr expected");
+});
+
+test("with the Hex plugin off, a brain line passes through and nothing waits to send", async () => {
+  setup();
+  writeFileSync(join(tmpDir, "plugins.json"), JSON.stringify({ hex: { on: false, setup: {} } }));
+  const result = await runScript("Brain, call the dentist", 1);
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, "Brain, call the dentist");
+  assert.equal(existsSync(queueFile), false);
+});
+
+test("with the Hex plugin on, a brain line still sends", async (t) => {
+  setup();
+  writeFileSync(join(tmpDir, "plugins.json"), JSON.stringify({ hex: { on: true, setup: {} } }));
+  const result = await runScript("Brain, call the dentist", await serve(t));
+  assert.equal(result.stdout, "");
+  assert.equal(existsSync(queueFile), false);
 });
 
 test("non-brain line passes through unchanged", async (t) => {

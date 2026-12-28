@@ -219,46 +219,6 @@ ask_helper() {
   ok "Home helper is on. Start your model server before you use it."
 }
 
-send_hex_test() {
-  local url="$1" queue="${BRAIN_HEX_QUEUE:-$CONFIG/hex-queue.jsonl}" tmp
-  if ! printf 'brain setup test entry' | BRAIN_URL="$url" PATH="$NODE_DIR:$PATH" bash "$ENGINE/ops/scripts/hex-to-brain.sh" >/dev/null 2>&1; then
-    say "The test entry did not send. The agent token may be missing. Run setup again to retry."
-    return 0
-  fi
-  if [ -f "$queue" ] && grep -q 'setup test entry' "$queue"; then
-    tmp="$(mktemp)"
-    grep -v 'setup test entry' "$queue" > "$tmp" || true
-    mv "$tmp" "$queue"
-    say "The test entry did not send. Nothing answered at $url. Start the home server, then run setup again to retry."
-    return 0
-  fi
-  ok "The test entry reached the brain"
-}
-
-ask_hex() {
-  if [ "$DRY" = 1 ]; then would "ask about the Hex plugin, which sends voice notes from Hex to the brain"; return; fi
-  [ -t 0 ] || return 0
-  local answer url
-  read -r -p "Turn on the Hex plugin? It sends voice notes from Hex to the brain. [y/N] " answer || return 0
-  case "$answer" in y|Y|yes|YES) ;; *) return 0 ;; esac
-  PATH="$NODE_DIR:$PATH" bash "$ENGINE/ops/scripts/door-token.sh" || { say "The agent token was not made. Run later: ops/scripts/door-token.sh"; return 0; }
-  url="$(config_value BRAIN_URL)"
-  if [ -n "$url" ]; then
-    ok "Hex plugin address is already set: $url"
-  else
-    say "On a device that is not the home server, use the door address."
-    read -r -p "Address of the brain [http://127.0.0.1:8787]: " url || url=""
-    url="${url:-http://127.0.0.1:8787}"
-    local kept
-    kept="$(grep -v -E '^BRAIN_URL=' "$CONFIG/env" || true)"
-    { [ -z "$kept" ] || printf '%s\n' "$kept"; printf 'BRAIN_URL=%q\n' "$url"; } > "$CONFIG/env"
-    ok "Hex plugin address saved in $CONFIG/env"
-  fi
-  say "Paste this into Hex, in the command that runs after a dictation:"
-  printf '  BRAIN_URL=%s bash %q\n' "$url" "$ENGINE_PATH/ops/scripts/hex-to-brain.sh"
-  send_hex_test "$url"
-}
-
 link_command() {
   if [ "$DRY" = 1 ]; then
     if [ -n "$RELEASE" ]; then would "link brain to ~/.local/bin/brain"; else would "link brain to ~/.local/bin/brain and the global npm bin"; fi
@@ -352,7 +312,9 @@ link_command
 init_git
 if [ "$JOBS" = 1 ]; then install_jobs; link_swiftbar; else say "Skipped jobs and SwiftBar (--no-jobs)"; fi
 first_run
-ask_hex
+. "$ENGINE/ops/scripts/setup-plugins.sh"
+if [ "$DRY" = 1 ]; then would "ask about the Hex plugin, which sends voice notes from Hex to the brain"
+elif [ -t 0 ]; then ask_hex; fi
 . "$ENGINE/ops/scripts/setup-keys.sh"
 if [ "$KEYS" = 0 ]; then say "Skipped the optional keys (--no-keys)"
 elif [ "$DRY" = 1 ]; then would "ask for the optional keys"
@@ -370,6 +332,8 @@ if [ "$DRY" != 1 ] && [ -t 0 ]; then
       ;;
   esac
 fi
+if [ "$DRY" = 1 ]; then would "ask about the calendar plugin"
+elif [ -t 0 ]; then ask_calendar; fi
 echo
 if [ "$DRY" = 1 ]; then
   ok "Dry run finished."

@@ -10,6 +10,17 @@ export interface SetupField {
   label: string;
   kind: SetupKind;
   help: string;
+  value?: string;
+  shell?: boolean;
+}
+
+export type ConfigFile = "env" | "web.env";
+
+interface ConfigItem {
+  key: string;
+  file: ConfigFile;
+  min?: number;
+  starts?: boolean;
 }
 
 export interface PluginManifest {
@@ -17,11 +28,13 @@ export interface PluginManifest {
   title: string;
   does: string;
   setup: SetupField[];
+  config?: ConfigItem[];
   state: string;
   version: number;
 }
 
 const VALID_KINDS = new Set(["text", "secret", "copy", "choice"]);
+const CONFIG_FILES = new Set<unknown>(["env", "web.env"]);
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 function isObject(v: unknown): v is Record<string, unknown> {
@@ -41,6 +54,19 @@ function checkSetupField(field: unknown): void {
   if (!VALID_KINDS.has(kind)) {
     throw new Error(`plugin.json "setup" kind must be text, secret, copy or choice.`);
   }
+  if (field.value !== undefined && typeof field.value !== "string") {
+    throw new Error('plugin.json "setup" value must be a string.');
+  }
+}
+
+function checkConfig(config: unknown): ConfigItem[] {
+  if (config === undefined) return [];
+  const good = (item: unknown) =>
+    isObject(item) && typeof item.key === "string" && CONFIG_FILES.has(item.file);
+  if (!Array.isArray(config) || !config.every(good)) {
+    throw new Error('plugin.json "config" items need "key", and "file" as env or web.env.');
+  }
+  return config as ConfigItem[];
 }
 
 export function checkManifest(raw: unknown): PluginManifest {
@@ -72,6 +98,7 @@ export function checkManifest(raw: unknown): PluginManifest {
     title: obj.title as string,
     does: obj.does as string,
     setup: obj.setup as SetupField[],
+    config: checkConfig(obj.config),
     state: obj.state as string,
     version: obj.version as number,
   };
