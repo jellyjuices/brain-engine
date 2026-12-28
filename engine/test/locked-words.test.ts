@@ -32,6 +32,7 @@ const CASES: [string, string[], boolean][] = [
   ["a phrase over two lines", ["may. ask"], true],
   ["the words of a phrase apart", ["blue syrup"], false],
   ["a straight quote for a curly one", ["mum's"], true],
+  ["a letter apostrophe for a curly one", ["mumʼs"], true],
   ["an empty list", [], false],
   ["a blank word", [" "], false],
 ];

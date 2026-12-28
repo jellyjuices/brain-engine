@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { HttpError } from "../interface/server-auth.ts";
 import { refuseAgentWrite } from "./agent-writes.ts";
 import { aiView, isHiddenPath } from "./ai-view.ts";
-import { brainHome, dump, extractLinks, type Meta, type Note, NOTE_DIRS, parse } from "./notes.ts";
+import { brainHome, dump, extractLinks, type Meta, type Note, NOTE_DIRS, parse, today } from "./notes.ts";
 
 export function statMtime(root: string, rel: string): number {
   return statSync(join(root, rel)).mtimeMs;
@@ -12,7 +12,7 @@ export function statMtime(root: string, rel: string): number {
 
 function noteFrom(rel: string, text: string, mtime: number): Note {
   const { meta, body, error } = parse(text);
-  return { path: rel, meta, body, mtime, links: extractLinks(rel, body), error };
+  return { path: rel, meta, body, mtime, links: extractLinks(rel, body), error, ...(error && { raw: text }) };
 }
 
 interface Seen {
@@ -106,6 +106,9 @@ export function slugify(text: string, max = 60): string {
 
 export function uniquePath(root: string, folder: string, slug: string): string {
   let rel = `${folder}/${slug}.md`;
-  for (let suffix = 2; existsSync(join(root, rel)); suffix++) rel = `${folder}/${slug}-${suffix}.md`;
+  for (let suffix = 2; existsSync(join(root, rel)); suffix++) {
+    if (!hasNote(root, rel)) return uniquePath(root, folder, `${slug}-${today()}`);
+    rel = `${folder}/${slug}-${suffix}.md`;
+  }
   return rel;
 }

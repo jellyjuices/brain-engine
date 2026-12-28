@@ -47,6 +47,7 @@ The mock C1 is the spec for the look and the texts: "Approved/Settings" in Story
 ## Which notes are locked (step U2i, engine and shared code)
 
 - One function in `engine/shared/` says if a note holds a word. It looks at the title, the text, the description, the tags and the aliases, for the whole word, in any case and in any alphabet. `holdsAny` in `settings-page-privacy-data.ts` is the start.
+- A Korean word with an attached particle does not match the word alone. The owner adds that form as its own word.
 - "Locked" is computed on each read. It is never written in the note, so nothing in the file shows it. `GET /api/notes` gives it with each note.
 - `PUT /api/privacy` takes the full word list. A word has 2 to 60 letters. A word that is there already changes nothing.
 - The app counts the notes for a new word in its own copy, with the same function. So no word goes in an address, and the count shows while the owner types.

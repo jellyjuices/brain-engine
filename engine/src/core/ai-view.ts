@@ -4,6 +4,7 @@ import type { Note } from "./notes.ts";
 export interface AiView {
   readonly root: string;
   readonly hidden: ReadonlySet<string>;
+  readonly hasWords: boolean;
   hides(note: Note): boolean;
   holdsWord(text: string): boolean;
   hide(path: string, text: string): string;

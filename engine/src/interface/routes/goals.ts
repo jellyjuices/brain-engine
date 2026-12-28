@@ -8,7 +8,7 @@ import { setGoalTie, TIE_KINDS } from "../../todos/goal-ties.ts";
 import { goalsOfNote } from "../../reports/note-goals.ts";
 import type { DecisionResponse, GoalResponse, GoalsResponse, NoteGoalsResponse } from "../api-types.ts";
 import { HttpError } from "../server-auth.ts";
-import { afterWrite, asUserError, existingNote, fileText, hash, safeNotePath, text, textList, type Ctx } from "../server-context.ts";
+import { afterWrite, asUserError, existingNote, noteHash, safeNotePath, text, textList, type Ctx } from "../server-context.ts";
 
 function pathOf(rest: string, dir: string): string {
   let raw: string;
@@ -28,7 +28,7 @@ export function goalsRoute(c: Ctx): GoalsResponse {
 export function goalRoute(c: Ctx, rest: string): GoalResponse {
   const view = goalView(loadAll(c.root), pathOf(rest, "goals"));
   if (!view) throw new HttpError(404, `No goal at ${rest}.`);
-  return { ...view, hash: hash(fileText(c.root, view.path)), statuses: [...GOAL_STATES] };
+  return { ...view, hash: noteHash(c.root, view.path), statuses: [...GOAL_STATES] };
 }
 
 export function noteGoalsRoute(c: Ctx): NoteGoalsResponse {
@@ -55,9 +55,9 @@ export function editGoalRoute(c: Ctx) {
   }
   const areas = textList(c.body.areas, "areas");
   if (areas) fields.areas = areas;
-  if (hash(fileText(c.root, path)) !== base) throw new HttpError(409, "This goal changed since you read it.");
+  if (noteHash(c.root, path) !== base) throw new HttpError(409, "This goal changed since you read it.");
   const edited = afterWrite(c.root, () => asUserError(() => editGoal(c.root, path, fields)));
-  return { ...edited, hash: hash(fileText(c.root, path)) };
+  return { ...edited, hash: noteHash(c.root, path) };
 }
 
 export function goalTiesRoute(c: Ctx) {

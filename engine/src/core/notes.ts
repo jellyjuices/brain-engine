@@ -22,6 +22,7 @@ export interface Note {
   mtime: number;
   links: string[];
   error?: string;
+  raw?: string;
 }
 
 export { brainHome } from "./home.ts";

@@ -18,9 +18,11 @@ interface Known {
 
 const known = new Map<string, Known>();
 
+const wholeFile = (raw: string): string => `${raw}\n${raw.replace(/[-_]+/g, " ")}`;
+
 export function lockedCheck(words = readPrivacy().words): (note: Note) => boolean {
   const isLocked = lockCheck(words);
-  return (note) => isLocked({ title: titleOf(note), body: note.body, meta: note.meta });
+  return (note) => isLocked({ title: titleOf(note), body: note.raw === undefined ? note.body : wholeFile(note.raw), meta: note.meta });
 }
 
 export const holdsPrivateWord = (text: string): boolean => wordCheck(readPrivacy().words)(text);

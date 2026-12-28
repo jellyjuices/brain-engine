@@ -4,7 +4,9 @@ import { join } from "node:path";
 import { LOG_FILE, nowStamp, parse } from "./notes.ts";
 import { writeAtomic } from "./files.ts";
 import { refuseAgentWrite } from "./agent-writes.ts";
-import { type AiView, aiView } from "./ai-view.ts";
+import { aiView } from "./ai-view.ts";
+import { lockedMark, maskLog } from "./locked-log.ts";
+import type { LogEntry, UndoStep } from "./log-entry.ts";
 
 export function diffLines(path: string, before: string, after: string): UndoStep {
   const beforeLines = before.split("\n");
@@ -16,24 +18,9 @@ export function diffLines(path: string, before: string, after: string): UndoStep
   return { path, line: start, removed: beforeLines.slice(start, endA), added: afterLines.slice(start, endB) };
 }
 
-export interface UndoStep {
-  path: string;
-  line: number;
-  removed: string[];
-  added: string[];
-  file?: "made" | "gone";
-}
-
-export interface LogEntry {
-  at: string;
-  msg: string;
-  id?: string;
-  undo?: UndoStep[];
-  undoes?: string;
-}
-
-export function log(root: string, message: string, extra: Omit<LogEntry, "at" | "msg"> = {}): void {
-  appendFileSync(join(root, LOG_FILE), JSON.stringify({ at: nowStamp(), msg: aiView()?.restore(LOG_FILE, message) ?? message, ...extra } satisfies LogEntry) + "\n", "utf8");
+export function log(root: string, message: string, extra: Omit<LogEntry, "at" | "msg" | "locked"> = {}): void {
+  const entry: LogEntry = { at: nowStamp(), msg: aiView()?.restore(LOG_FILE, message) ?? message, ...extra };
+  appendFileSync(join(root, LOG_FILE), JSON.stringify({ ...entry, ...lockedMark(root, entry) } satisfies LogEntry) + "\n", "utf8");
 }
 
 export function readLog(root: string, n = Infinity): LogEntry[] {
@@ -48,21 +35,14 @@ export function readLog(root: string, n = Infinity): LogEntry[] {
   return out.slice(-n).reverse();
 }
 
-const isUnnamedThread = (view: AiView, e: LogEntry) => e.msg.startsWith('thread "') && [...view.hidden].some((path) => path.startsWith("me/"));
-
-function hidesEntry(view: AiView, e: LogEntry): boolean {
-  const steps = e.undo ?? [];
-  const texts = [e.msg, ...steps.flatMap((step) => [step.path, ...step.removed, ...step.added])];
-  return steps.some((step) => view.hidden.has(step.path)) || view.names(e.msg) || isUnnamedThread(view, e) || view.holdsWord(texts.join("\n"));
+function masked(entries: LogEntry[]): (LogEntry | undefined)[] {
+  const view = aiView();
+  return view ? maskLog(view, entries) : entries;
 }
 
 export function shownLog(root: string, n = Infinity): LogEntry[] {
-  const view = aiView();
-  if (!view) return readLog(root, n);
-  return readLog(root)
-    .filter((e) => !hidesEntry(view, e))
-    .slice(0, n)
-    .map((e) => ({ ...e, msg: view.hide(LOG_FILE, e.msg) }));
+  if (!aiView()) return readLog(root, n);
+  return masked(readLog(root)).filter((e) => e !== undefined).slice(0, n);
 }
 
 const readOrNull = (root: string, path: string) => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : null);
@@ -154,22 +134,23 @@ export function pastTexts(root: string, path: string): string[] {
 }
 
 function pickEntry(entries: LogEntry[], undone: Set<string>, id?: string): LogEntry {
+  const shown = masked(entries);
   if (id) {
-    const hit = entries.find((e) => e.id === id);
+    const hit = shown.find((e) => e?.id === id);
     if (!hit) throw new Error(`No change with id ${id}. Nothing changed.`);
     if (undone.has(id)) throw new Error(`${hit.msg} is undone already. Nothing changed.`);
     if (!isUndoable(hit, undone)) throw new Error(`${hit.msg} cannot be undone. Nothing changed.`);
     return hit;
   }
-  const last = entries.find((e) => !e.undoes && !(e.id && undone.has(e.id)));
+  const last = shown[entries.findIndex((e) => !e.undoes && !(e.id && undone.has(e.id)))];
   if (!last) throw new Error("Nothing to undo.");
   if (!isUndoable(last, undone)) throw new Error(`The last change cannot be undone: ${last.msg}. Nothing changed.`);
   return last;
 }
 
 export function undoLast(root: string, id?: string): { msg: string; line: string } {
-  const entries = shownLog(root);
-  const undone = undoneIds(readLog(root));
+  const entries = readLog(root);
+  const undone = undoneIds(entries);
   const last = pickEntry(entries, undone, id);
   const pending = new Map<string, string | null>();
   const plans = last.undo!.map((step) => planStep(root, step, pending));

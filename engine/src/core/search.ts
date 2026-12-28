@@ -17,6 +17,7 @@ import { feedVectors, type FeedVector, markVectorsNew } from "./search/feed.ts";
 import { recentNotes, type Filters, type StatusFilters } from "./search/filters.ts";
 import { findIn, type FindOptions, type FindResult, type NoteHit } from "./search/fused.ts";
 import { openIndex, prepareIndex } from "./search/schema.ts";
+import { inShownIndex } from "./search/shown-index.ts";
 import { dropVectors } from "./search/vectors.ts";
 
 export { openIndex } from "./search/schema.ts";
@@ -114,7 +115,7 @@ export function findEntries(root: string, q: string, filters: Filters = {}, opts
       const notes = recentNotes(db, f, f.limit ?? 20).map((r) => ({ ...(JSON.parse(r.summary) as Summary), snippet: "", score: 0 }));
       return { hits: [], answer: null, notes, meaning: "off" };
     }
-    return findIn(db, q, f, { model: opts.model ?? MODEL, queryVector: opts.queryVector ?? null });
+    return inShownIndex(db, () => findIn(db, q, f, { model: opts.model ?? MODEL, queryVector: opts.queryVector ?? null }));
   } finally {
     db.close();
   }

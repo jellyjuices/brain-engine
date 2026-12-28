@@ -31,7 +31,7 @@ function viewOf(root: string): AiView {
     return full;
   }
 
-  return { root, hidden, hides, holdsWord: wordCheck(words), toWrite, ...links };
+  return { root, hidden, hasWords: words.length > 0, hides,holdsWord: wordCheck(words), toWrite, ...links };
 }
 
 export const withoutLocked = <T>(root: string, fn: () => T): T => inAiView(viewOf(root), fn);

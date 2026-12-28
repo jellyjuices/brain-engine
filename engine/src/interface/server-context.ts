@@ -5,14 +5,15 @@ import type { IncomingMessage } from "node:http";
 import { join, sep } from "node:path";
 import { buildCard, isSubject } from "../reports/card.ts";
 import { DIRS, type Note, NOTE_DIRS, summary } from "../core/notes.ts";
-import { readNote } from "../core/files.ts";
+import { aiView } from "../core/ai-view.ts";
+import { noteText, readNote } from "../core/files.ts";
 import { runsInBackground } from "../core/job-control.ts";
 import { backlinks } from "../reports/find.ts";
 import { updateIndex } from "../core/search.ts";
 import { HttpError, MAX_BODY, MAX_FILE } from "./server-auth.ts";
 import type { Caller } from "./api-types.ts";
 
-export const hash = (text: string) => createHash("sha256").update(text).digest("hex");
+const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 export const fileText = (root: string, path: string) => readFileSync(join(root, path), "utf8");
 
 const TALKS = "sources/intake";
@@ -53,8 +54,10 @@ export function existingNote(root: string, path: string): Note {
   return readNote(root, path);
 }
 
+export const noteHash = (root: string, path: string): string => hash(aiView() ? noteText(root, path) : fileText(root, path));
+
 export function noteJson(root: string, n: Note) {
-  return { ...summary(n), meta: n.meta, body: n.body, hash: hash(fileText(root, n.path)) };
+  return { ...summary(n), meta: n.meta, body: n.body, hash: noteHash(root, n.path) };
 }
 
 export function fullNoteJson(root: string, notes: Note[], n: Note) {
