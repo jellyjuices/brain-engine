@@ -32,18 +32,21 @@ import { OpenQuestions } from "./open-questions.tsx";
 import { AudioPlayer } from "@/components/audio-player/audio-player.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { NoteAbout } from "./note-about.tsx";
+import { useLensAnswers } from "./use-lens-answers.ts";
 
 export function NoteRead({ path, editing = false }: { path: string; editing?: boolean }) {
   const notes = useNotes();
   const status = useNoteStatus(path);
   const { loaded: goalsLoaded } = useLoaded(() => fetchNoteGoals(path), path);
 
+  const note = notes?.find((n) => n.path === path);
+  const answers = useLensAnswers(path, note);
+
   useEffect(() => {
     void syncNow();
   }, [path]);
 
   if (!notes || !status.loaded) return <NoteLoading />;
-  const note = notes.find((n) => n.path === path);
   if (!note) return <NoteAbsent path={path} />;
   if (status.conflict) return <NoteConflict note={note} conflict={status.conflict} />;
 
@@ -92,7 +95,7 @@ export function NoteRead({ path, editing = false }: { path: string; editing?: bo
               <SectionHeader title={copy.voice.transcript} />
             </AudioPlayer>
           )}
-          <NoteBody note={note} onEdit={() => openEditor(path)} />
+          <NoteBody note={note} answers={answers} onEdit={() => openEditor(path)} />
           <NoteOutsideLinks note={note} />
           <NoteLinkedFrom notes={notes} path={path} skip={goalPaths} />
         </>

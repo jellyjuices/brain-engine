@@ -22,6 +22,8 @@ export const ask = {
   timelineFailed: "Cannot reach your home server. Try again.",
   answersAbout: "Your own answers about yourself, old and new.",
   earlierAnswer: (date: string) => `Earlier · ${date}`,
+  inTheirWords: (quote: string) => `In their words: "${quote}"`,
+  raw: "raw",
   answersWhat: "your answers",
   answersOffline: "Your answers come from your home server. Try again.",
   noAnswers: "No answers yet",
