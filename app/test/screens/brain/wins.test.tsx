@@ -31,7 +31,7 @@ async function answer(url: string, init?: RequestInit) {
   if (!home.isUp) throw new TypeError("offline");
   if (init?.method === "POST") {
     posted.push(`${url} ${String(init.body)}`);
-    return reply(200, { created: true });
+    return reply(200, { created: true, undo_id: "u1" });
   }
   return reply(500, { error: "No pull in this test" });
 }
@@ -112,6 +112,23 @@ describe("Wins", () => {
     expect(posted).toEqual([expect.stringContaining('/api/wins {"text":"Called Sam"')]);
     expect((await getNote("areas/general.md"))?.body).toContain(`- ${todayIso()} · Called Sam`);
     await waitFor(() => expect(screen.getAllByText("Called Sam")).toHaveLength(1));
+  });
+
+  it("offers Undo for a sent win, which takes the line out of the copy too", async () => {
+    await putNotes(NOTES);
+    home.isUp = true;
+    const user = open("/brain/wins");
+    await user.click(await screen.findByRole("button", { name: copy.notes.wins.add }));
+    await user.type(await screen.findByLabelText(copy.notes.wins.sheet.label), "Called Sam");
+    await user.click(screen.getByRole("button", { name: copy.notes.wins.sheet.button }));
+    await screen.findByText(copy.notes.wins.added);
+
+    await user.click(screen.getByRole("button", { name: /^Undo/u }));
+
+    await waitFor(() => expect(screen.queryByText("Called Sam")).toBeNull());
+    expect((await getNote("areas/general.md"))?.body).not.toContain("Called Sam");
+    expect((await getNote("areas/general.md"))?.body).toContain("Cooked dinner");
+    await waitFor(() => expect(posted).toContain('/api/undo {"id":"u1"}'));
   });
 
   it("says there are no wins, and an add of spaces sends nothing", async () => {
