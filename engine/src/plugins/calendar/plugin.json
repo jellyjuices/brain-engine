@@ -3,7 +3,11 @@
   "title": "Calendar feed",
   "does": "Send dated items as an iCalendar feed.",
   "setup": [
-    { "key": "feed_url", "label": "Feed URL", "kind": "copy", "help": "Paste this link into your calendar app." }
+    { "key": "feed_url", "label": "Feed URL", "kind": "copy", "help": "Paste this link into your calendar app.", "value": "https://{APP_HOST}/cal/{CAL_TOKEN}.ics" }
+  ],
+  "config": [
+    { "key": "APP_HOST", "file": "web.env" },
+    { "key": "CAL_TOKEN", "file": "web.env", "min": 32, "starts": true }
   ],
   "state": "check",
   "version": 1

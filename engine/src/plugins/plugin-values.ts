@@ -1,48 +1,77 @@
 import { join } from "node:path";
+import { engineLayout } from "../core/engine-layout.ts";
 import { configDir, configValue, envFileValue } from "../core/home.ts";
-import { loadPlugins, type PluginSaved, readPluginSaved } from "./plugins.ts";
+import {
+  type ConfigFile,
+  loadPlugins,
+  type PluginManifest,
+  type PluginSaved,
+  readPluginSaved,
+} from "./plugins.ts";
 
-const ENGINE_ROOT = join(import.meta.dirname, "..", "..", "..");
+type Values = Record<string, string | undefined>;
 
-function startSaved(): Record<string, PluginSaved> {
-  const result: Record<string, PluginSaved> = {};
-  const webEnv = join(configDir(), "web.env");
-  const appHost = envFileValue(webEnv, "APP_HOST");
-  const calToken = envFileValue(webEnv, "CAL_TOKEN");
-  if (appHost && calToken && calToken.length >= 32) {
-    result.calendar = { on: true, setup: {} };
+const WORD = /\{(\w+)\}/g;
+const PLAIN_SHELL = /^[\w@%+=:,./-]+$/;
+
+const READERS: Record<ConfigFile, (key: string) => string | undefined> = {
+  env: configValue,
+  "web.env": (key) =>
+    envFileValue(process.env.BRAIN_WEB_ENV || join(configDir(), "web.env"), key),
+};
+
+function configValues(manifest: PluginManifest): Values {
+  const values: Values = {};
+  for (const { key, file, min = 1 } of manifest.config ?? []) {
+    const value = READERS[file](key);
+    if (value && value.length >= min) values[key] = value;
   }
-  const brainUrl = configValue("BRAIN_URL");
-  if (brainUrl) {
-    result.hex = { on: true, setup: { brain_url: brainUrl } };
+  return values;
+}
+
+function engineFolder(): string {
+  const { kind, root } = engineLayout();
+  return kind === "release" ? join(root, "current") : root;
+}
+
+const shellWord = (value: string) =>
+  PLAIN_SHELL.test(value) ? value : `'${value.replaceAll("'", `'\\''`)}'`;
+
+function fill(template: string, values: Values, shell = false): string | undefined {
+  const words = [...template.matchAll(WORD)].map((match) => match[1]);
+  if (words.some((word) => !values[word])) return undefined;
+  return template.replace(WORD, (_, word: string) => {
+    const value = values[word]!;
+    return shell ? shellWord(value) : value;
+  });
+}
+
+function startOf(manifest: PluginManifest): PluginSaved | undefined {
+  const starters = (manifest.config ?? []).filter((item) => item.starts);
+  const values = configValues(manifest);
+  if (!starters.length || starters.some((item) => !values[item.key])) return undefined;
+  const setup: Record<string, string> = {};
+  for (const field of manifest.setup) {
+    const value = field.kind === "text" && field.value && fill(field.value, values);
+    if (value) setup[field.key] = value;
   }
-  return result;
+  return { on: true, setup };
 }
 
 export function savedPlugins(): Record<string, PluginSaved> {
-  return { ...startSaved(), ...readPluginSaved() };
+  const result: Record<string, PluginSaved> = {};
+  for (const manifest of loadPlugins()) {
+    const start = startOf(manifest);
+    if (start) result[manifest.name] = start;
+  }
+  return { ...result, ...readPluginSaved() };
 }
 
-export function copyValue(
-  name: string,
-  key: string,
-  saved: PluginSaved | undefined,
-): string | undefined {
-  if (name === "calendar" && key === "feed_url") {
-    const webEnv = join(configDir(), "web.env");
-    const appHost = envFileValue(webEnv, "APP_HOST");
-    const calToken = envFileValue(webEnv, "CAL_TOKEN");
-    if (appHost && calToken && calToken.length >= 32) {
-      return `https://${appHost}/cal/${calToken}.ics`;
-    }
-    return undefined;
+export function pluginValues(manifest: PluginManifest, saved: PluginSaved | undefined): Values {
+  const values: Values = { ...configValues(manifest), ...saved?.setup, engine: engineFolder() };
+  for (const field of manifest.setup) {
+    if (field.kind === "copy")
+      values[field.key] = field.value && fill(field.value, values, field.shell);
   }
-  if (name === "hex" && key === "script_line") {
-    const brainUrl = saved?.setup?.brain_url;
-    if (brainUrl) {
-      return `BRAIN_URL=${brainUrl} bash ${ENGINE_ROOT}/ops/scripts/hex-to-brain.sh`;
-    }
-    return undefined;
-  }
-  return undefined;
+  return values;
 }

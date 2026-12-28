@@ -3,9 +3,10 @@
   "title": "Hex voice input",
   "does": "Send voice notes from Hex to the brain.",
   "setup": [
-    { "key": "script_line", "label": "Script line", "kind": "copy", "help": "Paste this into Hex as the output step." },
-    { "key": "brain_url", "label": "Brain address", "kind": "text", "help": "The address of your home server." }
+    { "key": "script_line", "label": "Script line", "kind": "copy", "help": "Paste this into Hex as the output step.", "value": "BRAIN_URL={brain_url} bash {engine}/ops/scripts/hex-to-brain.sh", "shell": true },
+    { "key": "brain_url", "label": "Brain address", "kind": "text", "help": "The address of your home server.", "value": "{BRAIN_URL}" }
   ],
+  "config": [{ "key": "BRAIN_URL", "file": "env", "starts": true }],
   "state": "check",
   "version": 1
 }
