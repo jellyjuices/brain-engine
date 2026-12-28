@@ -36,8 +36,8 @@ async function askWorker(method: string, path: string, body?: Answer): Promise<A
 
 export const devicesRoute = (): Promise<Answer> => askWorker("GET", DEVICES);
 
-export const renameDeviceRoute = async (c: Ctx, id: string): Promise<Answer> => askWorker("PATCH", `${DEVICES}/${id}`, await readBody(c.req!));
+export const renameDeviceRoute = async (c: Ctx, id: string): Promise<Answer> => askWorker("PATCH", `${DEVICES}/${encodeURIComponent(id)}`, await readBody(c.req!));
 
-export const deleteDeviceRoute = (_: Ctx, id: string): Promise<Answer> => askWorker("DELETE", `${DEVICES}/${id}`);
+export const deleteDeviceRoute = (_: Ctx, id: string): Promise<Answer> => askWorker("DELETE", `${DEVICES}/${encodeURIComponent(id)}`);
 
 export const pairCodeRoute = (): Promise<Answer> => askWorker("POST", "/api/pair/code");
