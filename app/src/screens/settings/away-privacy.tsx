@@ -1,0 +1,35 @@
+import { CloudSlashIcon, SparkleIcon } from "@phosphor-icons/react";
+import { List } from "@/components/list/list.tsx";
+import { ListRow } from "@/components/list/list-row.tsx";
+import { copy } from "@/content/index.ts";
+import { lastAiChoice } from "@/lib/platform/ai-choice.ts";
+import { CheckAgainButton } from "./check-again-button.tsx";
+import styles from "./settings.module.css";
+
+export function AwayPrivacy({ onCheck }: { onCheck: () => Promise<void> }) {
+  const ai = lastAiChoice();
+  const words = copy.privacy.ai;
+  return (
+    <>
+      <div className={styles.stack}>
+        <List>
+          <ListRow
+            variant="danger"
+            icon={CloudSlashIcon}
+            title={copy.settings.awayTitle}
+            sub={copy.privacy.awaySafe}
+          />
+        </List>
+        <CheckAgainButton onCheck={onCheck} />
+      </div>
+      <List>
+        <ListRow
+          icon={SparkleIcon}
+          title={words.title}
+          sub={ai === false ? words.readsNone : copy.settings.needsServer}
+          end={ai === undefined ? undefined : ai ? words.on : words.off}
+        />
+      </List>
+    </>
+  );
+}

@@ -8,6 +8,7 @@ import { isEnrolled } from "@/lib/lock/fingerprint.ts";
 import { lockAfter } from "@/lib/lock/lock-after.ts";
 import { fetchPluginFaults, fetchStorage } from "@/lib/sync/home-server-api.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
+import { usePrivacy } from "./use-privacy.ts";
 import { useRestart } from "./use-restart.ts";
 import { useUpdate } from "./use-update.ts";
 
@@ -30,6 +31,7 @@ export function useSettings() {
   const connection = `${away} ${restart.busy}`;
   const storage = useLoaded(fetchStorage, connection);
   const plugins = useLoaded(fetchPluginFaults, connection);
+  const privacy = usePrivacy(connection);
 
   async function checkAgain() {
     const answer = await update.ask();
@@ -44,6 +46,7 @@ export function useSettings() {
     lastSync,
     waiting,
     storage,
+    privacy,
     faults: plugins.loaded.kind === "ready" ? plugins.loaded.data : [],
     lock,
     checkAgain,

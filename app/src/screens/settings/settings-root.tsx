@@ -6,6 +6,7 @@ import { storageTotal } from "@/lib/sync/storage-size.ts";
 import { BrainStatus } from "./brain-status.tsx";
 import { needsOf } from "./needs.ts";
 import { OpenRow } from "./open-row.tsx";
+import { PrivacyRow } from "./privacy-row.tsx";
 import { lastReachedText, lockText } from "./settings-text.ts";
 import type { SettingsState } from "./use-settings.ts";
 
@@ -49,6 +50,9 @@ export function SettingsRoot({ settings }: { settings: SettingsState }) {
           title={copy.settings.appSettings}
           sub={lockText(lock.after)}
         />
+      </List>
+      <List>
+        <PrivacyRow settings={settings} />
       </List>
     </>
   );

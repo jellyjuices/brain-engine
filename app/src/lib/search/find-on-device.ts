@@ -1,5 +1,6 @@
 import { onLock } from "@/lib/lock/vault.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
+import { lastAiChoice } from "@/lib/platform/ai-choice.ts";
 import { loadVectors } from "@/lib/storage/vectors.ts";
 import { findIn, type DeviceFind } from "./device-find.ts";
 import { embedQuery } from "./embed-query.ts";
@@ -21,11 +22,13 @@ export function syncDeviceIndex(notes: readonly StoredNote[]): WordIndex {
   return index;
 }
 
+async function meaningOf(q: string): Promise<[VectorMap, Int8Array | null]> {
+  if (lastAiChoice() === false) return [NO_VECTORS, null];
+  return Promise.all([loadVectors().catch(() => NO_VECTORS), embedQuery(q).catch(() => null)]);
+}
+
 export async function findOnDevice(q: string, notes: readonly StoredNote[]): Promise<DeviceFind> {
   const current = syncDeviceIndex(notes);
-  const [vectors, queryVector] = await Promise.all([
-    loadVectors().catch(() => NO_VECTORS),
-    embedQuery(q).catch(() => null),
-  ]);
+  const [vectors, queryVector] = await meaningOf(q);
   return findIn(current, q, vectors, queryVector);
 }

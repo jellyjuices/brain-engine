@@ -1,0 +1,41 @@
+export const privacy = {
+  title: "Privacy",
+  hint: "What AI reads, which notes lock, and how much intake saves.",
+  aiOn: "AI on",
+  aiOff: "AI off",
+  noAgent: "No agent linked",
+  awaySafe: "Locked notes stay locked. Change these when this device reaches it.",
+  thePage: "the privacy choices",
+  ai: {
+    title: "AI",
+    on: "On",
+    off: "Off",
+    readsClaude: (name: string) => `${name} reads the notes it needs, and they go to Anthropic`,
+    readsLocal: (name: string) =>
+      `${name} reads your notes on your home server, and they stay there`,
+    readsApp: (name: string) =>
+      `${name} reads the notes it needs, and they go to the company that runs it`,
+    readsNone: "No AI reads your notes",
+    noAgent: "No AI reads your notes, because no agent is linked",
+    offAsk: "Turn off AI?",
+    offBody: "No AI reads any of your notes after this.",
+    stops: "Stops",
+    stopped: [
+      "To-dos and notes from your journal and intake",
+      "Answers in Search",
+      "Matches by meaning in adds and Search",
+      "The link to your AI app",
+    ],
+    stays: "Still works",
+    staying: [
+      "Adds find their place by name and word",
+      "Search finds your notes by their words",
+      "Voice turns into text on your home server",
+    ],
+    turnOff: "Turn off AI",
+    keepOn: "Keep AI on",
+    nowOff: "AI is off",
+    nowOn: "AI is on",
+    notChanged: "Your home server did not answer. AI did not change.",
+  },
+};
