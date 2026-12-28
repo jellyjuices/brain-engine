@@ -6,12 +6,10 @@ import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { oneFieldSheet } from "@/components/one-field-sheet/one-field-sheet.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
-import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
-import type { KindLook } from "@/lib/notes/kinds.ts";
 import { longDate, todayIso } from "@/lib/notes/model.ts";
-import { OpenCountChip } from "@/screens/brain/open-count-chip.tsx";
+import { BrainItems, DecisionItems } from "@/screens/brain/brain-items.tsx";
 import {
   BRAIN_WORDS,
   brainLook,
@@ -25,23 +23,8 @@ import {
 } from "./brain-tab-data.ts";
 import { BrainHome } from "./brain-tab-home.tsx";
 
-function ItemList({ items, look }: { items: BrainItem[]; look: KindLook }) {
-  if (!items.length) return <EmptyState title={copy.notes.emptyFolder} />;
-  return (
-    <List>
-      {items.map((item) => (
-        <ListRow
-          key={item.title}
-          {...look}
-          title={item.title}
-          sub={item.sub}
-          end={<OpenCountChip open={item.open ?? 0} />}
-          chevron
-          onClick={() => toast(BRAIN_WORDS.opens(item.title))}
-        />
-      ))}
-    </List>
-  );
+function target(item: BrainItem) {
+  return { onClick: () => toast(BRAIN_WORDS.opens(item.title)) };
 }
 
 function FolderPage({
@@ -57,12 +40,15 @@ function FolderPage({
   return (
     <>
       <PageHeader title={brainTitle(folder)} onBack={onBack} />
-      <ItemList items={sample.folders[folder]} look={look} />
-      {folder === "decisions" && sample.decided.length > 0 && (
-        <>
-          <SectionHeader title={BRAIN_WORDS.decided} count={sample.decided.length} />
-          <ItemList items={sample.decided} look={look} />
-        </>
+      {folder === "decisions" ? (
+        <DecisionItems
+          items={sample.folders.decisions}
+          decided={sample.decided}
+          look={look}
+          target={target}
+        />
+      ) : (
+        <BrainItems items={sample.folders[folder]} look={look} target={target} />
       )}
     </>
   );
@@ -134,7 +120,7 @@ export function BrainPages({ start, offline }: { start: BrainSample; offline?: b
       return (
         <>
           <PageHeader title={copy.notes.archive} onBack={goHome} />
-          <ItemList items={sample.archive} look={brainLook("projects")} />
+          <BrainItems items={sample.archive} look={brainLook("projects")} target={target} />
         </>
       );
     default:

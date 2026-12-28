@@ -33,16 +33,19 @@ function decisions(): StoredNote[] {
   return [
     sampleNote("decisions/move-the-sink.md", "Decision", "Do we move the sink under the window?", {
       area: "home",
+      status: "open",
       meta: { status: "open", decide_by: inDays(6) },
       body: "The plumber needs an answer before the counters arrive.",
     }),
     sampleNote("decisions/four-day-contract.md", "Decision", "Do I take the four-day contract?", {
       area: "career",
+      status: "open",
       meta: { status: "open" },
       body: "Less money, one free day each week.",
     }),
     sampleNote("decisions/keep-the-van.md", "Decision", "Do we keep the old van?", {
       area: "home",
+      status: "decided",
       meta: { status: "decided", decided: inDays(-27) },
       body: "We keep it for one more year.",
     }),

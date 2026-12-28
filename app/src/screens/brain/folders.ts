@@ -5,6 +5,12 @@ export type Folder = keyof typeof copy.notes.folders;
 
 export const FOLDERS = Object.keys(copy.notes.folders) as Folder[];
 
+export const FIRST_FOLDERS: Folder[] = ["areas", "projects", "people", "events"];
+
+export const OTHER_FOLDERS = FOLDERS.filter(
+  (folder) => folder !== "decisions" && !FIRST_FOLDERS.includes(folder),
+);
+
 export const ADD_IN: Partial<Record<Folder, () => Promise<void>>> = {
   people: async () => go("/build/person"),
   places: async () => go("/build/place"),

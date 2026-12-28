@@ -4,6 +4,7 @@ title: "{{title}}"
 description: ""
 status: open
 decide_by: ""
+decided: ""
 subjects: []
 areas: [general]
 tags: []
