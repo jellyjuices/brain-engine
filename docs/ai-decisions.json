@@ -3150,7 +3150,7 @@
       "decision": "A plugin key that the owner saves from the app goes into its own file <brain>/.config/plugin-<name>-<key>, mode 600. plugins.json gets a new field copied with a sha256 of each copied line. A changed line reads as broken in the state check, but the plugin stays on.",
       "why": "A secret never goes into plugins.json, an answer or the log. The hash shows an old line with no copy of the line.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["engine/src/plugins/plugin-values.ts", "engine/src/interface/routes/plugins.ts"]
     },
     {
