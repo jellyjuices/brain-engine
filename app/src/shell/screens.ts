@@ -14,6 +14,7 @@ import { AddScreen } from "@/screens/add/add.tsx";
 import { JournalScreen } from "@/screens/journal/journal.tsx";
 import { NoteScreen } from "@/screens/note/note.tsx";
 import { SettingsScreen } from "@/screens/settings/settings.tsx";
+import { TimelineScreen } from "@/screens/timeline/timeline.tsx";
 import { TodayScreen } from "@/screens/today/today.tsx";
 import { TodosScreen } from "@/screens/todos/todos.tsx";
 import { BuildScreen } from "@/screens/build/build.tsx";
@@ -41,4 +42,5 @@ export const SCREENS: Record<ScreenName, { title: string; Component: ComponentTy
   unsynced: { title: copy.sync.unableTitle, Component: UnsyncedScreen },
   care: { title: copy.care.title, Component: CareScreen },
   check: { title: copy.inbox.sortTitle, Component: CheckScreen },
+  timeline: { title: copy.ask.timeline, Component: TimelineScreen },
 };

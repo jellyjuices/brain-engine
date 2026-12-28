@@ -15,6 +15,7 @@ export const TAB_BAR_RULES: Record<ScreenName, TabBarRule> = {
   report: "show",
   unsynced: "show",
   care: "show",
+  timeline: "show",
   note: "hide-when-editing",
   add: "hide",
   "goal-todos": "hide",

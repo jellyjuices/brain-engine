@@ -5,6 +5,7 @@ import { originOf, buildChanges } from "../shared/ask/changes.ts";
 const ORIGINS = [
   { name: "helper for a line ending with · by <model>", lines: ["some text · by qwen", "more text · by gpt"], origin: "helper" },
   { name: "file for a line with a Markdown link into sources/", lines: ["see [link](sources/foo.md)", "text [ref](sources/bar.md) more"], origin: "file" },
+  { name: "file for a link into sources/ from a note in a folder", lines: ["New address · from [Letter](../sources/letter.md)", "See [Invite](../../sources/invite.md)"], origin: "file" },
   { name: "you for all other lines", lines: ["plain text", "no special markers here"], origin: "you" },
 ];
 

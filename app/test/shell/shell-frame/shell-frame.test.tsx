@@ -134,6 +134,7 @@ describe("ShellFrame bottom nav on edit and create screens", () => {
         "journal",
         "report",
         "settings",
+        "timeline",
         "today",
         "todos",
         "unsynced",

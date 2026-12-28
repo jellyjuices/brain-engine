@@ -16,7 +16,10 @@ const notes = [
     title: "Garden shed",
     type: "Project",
   }),
-  note("people/alex.md", "# Notes\n\nSample note text.", { title: "Alex", type: "Person" }),
+  note("people/alex.md", "# Notes\n\n- 2026-11-02 · Moved to a new flat.\n", {
+    title: "Alex",
+    type: "Person",
+  }),
 ];
 const generated = <p>Answer</p>;
 
@@ -29,11 +32,21 @@ beforeEach(() => apiMock.mockClear());
 afterEach(cleanup);
 
 describe("find results for a question", () => {
-  it("shows the generated answer before the subject card", async () => {
+  it("shows View timeline, then the generated answer, then the subject card", async () => {
     render(<FindResults q="who is Alex?" notes={notes} remote={null} generated={generated} />);
-    const [card] = await screen.findAllByRole("link", { name: /Alex/ });
+    const card = await screen.findByRole("link", { name: /Alex.*Person/ });
+    const timeline = screen.getByRole("link", { name: /View timeline/ });
     const answer = screen.getByText("Answer");
-    expect(answer.compareDocumentPosition(card!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(timeline).toHaveAttribute("href", "/timeline/people/alex.md");
+    expect(answer.compareDocumentPosition(timeline)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+    expect(answer.compareDocumentPosition(card)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("lists the note of a subject with an empty card when nothing else is found", async () => {
+    const sam = note("people/sam.md", "Friend.", { title: "Sam", type: "Person" });
+    render(<FindResults q="who is Sam?" notes={[sam]} remote={null} />);
+    const row = await screen.findByRole("link", { name: /Sam.*Person/ });
+    expect(row).toHaveAttribute("href", "/note/people/sam.md");
   });
 
   it("shows the note and no answer line", async () => {

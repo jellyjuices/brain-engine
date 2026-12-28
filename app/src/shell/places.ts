@@ -44,7 +44,7 @@ export const BRAIN: Place = {
   label: copy.nav.brain,
   icon: FilesIcon,
   href: "/brain",
-  screens: ["brain", "note"],
+  screens: ["brain", "note", "timeline"],
 };
 
 export const SETTINGS: Place = {

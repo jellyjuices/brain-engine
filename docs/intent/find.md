@@ -44,6 +44,5 @@ This file is the intent. The app does not do these parts yet. The step IDs are i
 
 - The short answer in large type, and the answer that starts on "?" (aim 3). Steps Q4 and Q9.
 - The Ask page (aim 4). Step Q12.
-- The subject timeline (aim 5). Step Q6.
 - Suggestions for likely subjects and likely kinds (aim 8). Find shows recent searches today. No roadmap step.
 - The dated lines under the subject card when there is no model (aim 9). Step Q4.

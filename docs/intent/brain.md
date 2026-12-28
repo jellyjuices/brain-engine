@@ -52,6 +52,6 @@ The owner, before they meet someone, when they weigh a client, when they want th
 This file is the intent. The app does not do these parts yet. The step IDs are in [roadmap.md](../roadmap.md).
 
 - Feelings grouped by what they are about, the row of faces, gift ideas and the Filter button (aims 1 to 6). Step U1. The page shows the card, facts, Soon, Lately and Related today.
-- The timeline and what changed, with "Not what I think now" (aims 2, 3 and 12). Steps Q6 and Q7.
+- The timeline's Filter button and "Not what I think now" (aims 3 and 12). No roadmap step. The Timeline itself is built.
 - Decisions and Wins in the Brain tab (aim 8). Step U1. The folders today are Areas, Projects, People, Groups, Places, Things, Topics, Events, Journal, Resources and Me.
 - Connections (aim 11). Step U1.

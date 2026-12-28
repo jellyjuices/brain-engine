@@ -21,6 +21,8 @@ export const ask = {
   noneNew: "Nothing new since you last wrote",
   newMark: "New since you last wrote",
   empty: (name: string) => `No notes or to-dos name ${name} yet.`,
+  theTimeline: "the timeline",
+  timelineOffline: "The timeline comes from your home server. Connect to see it.",
   timelineFailed: "The home server did not answer. Try again soon.",
   origin: { you: "You", helper: "Helper", file: "File" },
   notNow: "Not what I think now",
