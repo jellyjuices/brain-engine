@@ -5,6 +5,7 @@ import { MODEL, queryVector, type Embedder } from "../core/embed.ts";
 import { updateIndex } from "../core/search.ts";
 import { entriesById, toEntry } from "../core/search/entries.ts";
 import { openIndex } from "../core/search/schema.ts";
+import { inShownIndex } from "../core/search/shown-index.ts";
 import { meaningList } from "../core/search/vectors.ts";
 
 const LIST_SIZE = 100;
@@ -23,10 +24,12 @@ export async function sortHits(root: string, text: string, embedder: Embedder | 
   updateIndex(root);
   const db = openIndex(root);
   try {
-    const wordIds = anyWordList(db, words);
-    const meant = vector ? meaningList(db, embedder?.model ?? MODEL, vector) : null;
-    const entries = entriesById(db, [...new Set([...wordIds, ...(meant ?? [])])]).map(toEntry);
-    return rank(text, entries, [wordIds, meant]);
+    return inShownIndex(db, () => {
+      const wordIds = anyWordList(db, words);
+      const meant = vector ? meaningList(db, embedder?.model ?? MODEL, vector) : null;
+      const entries = entriesById(db, [...new Set([...wordIds, ...(meant ?? [])])]).map(toEntry);
+      return rank(text, entries, [wordIds, meant]);
+    });
   } finally {
     db.close();
   }

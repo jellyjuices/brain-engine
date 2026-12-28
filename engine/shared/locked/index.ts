@@ -6,7 +6,7 @@ const MIN_LETTERS = 2;
 const MAX_LETTERS = 60;
 const PART_OF_WORD = "[\\p{L}\\p{N}\\p{M}]";
 const SPACE = /\s+/g;
-const CURLY = /[‘’]/g;
+const CURLY = /[‘’ʼ]/g;
 const HAS_LETTER = /[\p{L}\p{N}]/u;
 const NO_SPACES =
   /[\p{Script=Han}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\p{scx=Hiragana}\p{scx=Katakana}]/u;
