@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { SubjectCard } from "@/components/subject-card/subject-card.tsx";
 import { TimelineLink } from "@/components/timeline-link/timeline-link.tsx";
 import { copy } from "@/content/index.ts";
-import { openEditor } from "@/flows/edit-flow.ts";
+import { openEditor } from "@/lib/flows/notes/edit-flow.ts";
 import { useLoaded } from "@/hooks/use-loaded.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { birthdayFact, findPartner, str } from "@/lib/notes/facts.ts";

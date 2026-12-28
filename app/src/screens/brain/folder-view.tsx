@@ -14,7 +14,7 @@ import { copy } from "@/content/index.ts";
 import { folderLook } from "@/lib/notes/kinds.ts";
 import { ADD_IN, type Folder } from "./folders.ts";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
-import { canDeleteNote, holdNote } from "@/flows/delete-note-flow.ts";
+import { canDeleteNote, holdNote } from "@/lib/flows/notes/delete-note-flow.ts";
 import { OpenCountChip } from "./open-count-chip.tsx";
 
 export function FolderView({ folder }: { folder: Folder }) {

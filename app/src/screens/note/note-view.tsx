@@ -6,7 +6,7 @@ import { todayIso, type StoredNote } from "@/lib/notes/model.ts";
 import { cardWithout, type GoalChip } from "@/lib/notes/goals.ts";
 import { buildCard, cardHasContent, isSubject } from "@/lib/notes/subject-card.ts";
 import { back } from "@/lib/platform/router.ts";
-import { canRename, renameNote } from "@/flows/note-edit-flow.ts";
+import { canRename, renameNote } from "@/lib/flows/notes/note-edit-flow.ts";
 import { NoteEdit } from "./note-edit.tsx";
 import { NoteActions } from "./note-actions.tsx";
 import { NoteContent } from "./note-content.tsx";

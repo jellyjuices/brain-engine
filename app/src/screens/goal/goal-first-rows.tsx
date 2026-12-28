@@ -3,8 +3,8 @@ import type { GoalView } from "@shared/todos/index.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { copy } from "@/content/index.ts";
-import { addGoalTodo } from "@/flows/goal-link-flow.ts";
-import { editTarget } from "@/flows/target-flow.ts";
+import { addGoalTodo } from "@/lib/flows/goals/goal-link-flow.ts";
+import { editTarget } from "@/lib/flows/goals/target-flow.ts";
 import { kindLook } from "@/lib/notes/kinds.ts";
 import { editGoalField } from "./edit-goal-field.ts";
 

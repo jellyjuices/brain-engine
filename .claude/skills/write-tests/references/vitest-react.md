@@ -4,7 +4,7 @@ Run: `npm run test:app -- test/<path>` from the repo root for the files you chan
 
 ## Shape and place
 
-- `app/test/<area>/<name>/<name>.test.tsx`, mirroring `src` (`components`, `screens`, `lib`, `flows`, `hooks`, `shell`, `tokens`).
+- `app/test/<area>/<name>/<name>.test.tsx`, mirroring `src` (`components`, `screens`, `lib`, `hooks`, `shell`, `tokens`).
 - Import `describe, expect, it, vi` from `vitest`. Use `@/` for app source and `@shared/` for `engine/shared/`.
 - Pure logic: `.test.ts`. Anything that renders: `.test.tsx`.
 

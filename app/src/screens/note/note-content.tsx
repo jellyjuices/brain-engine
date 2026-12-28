@@ -1,6 +1,6 @@
 import { AudioPlayer } from "@/components/audio-player/audio-player.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
-import { openEditor } from "@/flows/edit-flow.ts";
+import { openEditor } from "@/lib/flows/notes/edit-flow.ts";
 import { isFileNote } from "@/lib/notes/file-results.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import type { Answer } from "@/lib/sync/answers-api.ts";

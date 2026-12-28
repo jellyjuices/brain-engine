@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { noteItemsOf } from "@/components/picker-sheet/picker-sheet.tsx";
 import { SortRunBody, type SortRunActions } from "@/components/sort-sheet/sort-run.tsx";
-import { deleteCapture, sortedInto, sortedIntoPick } from "@/flows/inbox-flow.ts";
+import { deleteCapture, sortedInto, sortedIntoPick } from "@/lib/flows/inbox/inbox-flow.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { inboxText } from "@/lib/notes/capture.ts";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";

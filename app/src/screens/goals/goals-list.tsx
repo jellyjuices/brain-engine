@@ -1,7 +1,7 @@
 import type { GoalIdea } from "@shared/groups/index.ts";
 import { Banner } from "@/components/banner/banner.tsx";
 import { copy } from "@/content/index.ts";
-import { seeGoalIdeas } from "@/flows/goal-ideas-flow.ts";
+import { seeGoalIdeas } from "@/lib/flows/goals/goal-ideas-flow.ts";
 import { useDesktopLayout } from "@/shell/split/desktop-layout.ts";
 import { GoalsBody } from "./goals-body.tsx";
 import { GoalsState, type GoalsStateProps } from "./loaded-goals.tsx";

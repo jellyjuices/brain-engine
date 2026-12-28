@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { GoalSummary } from "@shared/todos/index.ts";
-import { orderGoals } from "@/flows/goal-fields-flow.ts";
+import { orderGoals } from "@/lib/flows/goals/goal-fields-flow.ts";
 import { inOrder } from "@/lib/notes/goal-order.ts";
 
 export function useGoalOrder(saved: GoalSummary[]) {

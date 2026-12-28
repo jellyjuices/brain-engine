@@ -1,5 +1,5 @@
 import { ListRow } from "@/components/list/list-row.tsx";
-import { retryFound } from "@/flows/found-flow.ts";
+import { retryFound } from "@/lib/flows/inbox/found-flow.ts";
 import { useGuarded } from "@/hooks/use-guarded.ts";
 import { checkHref, sectionCounts, type Found } from "@/lib/notes/found-rows.ts";
 import { kindLook } from "@/lib/notes/kinds.ts";

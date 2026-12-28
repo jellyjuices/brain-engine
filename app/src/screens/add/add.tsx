@@ -1,7 +1,7 @@
 import { go, HOME } from "@/lib/platform/router.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
-import { addGoal } from "@/flows/add-goal-flow.ts";
+import { addGoal } from "@/lib/flows/goals/add-goal-flow.ts";
 import { kindLook, type KindName } from "@/lib/notes/kinds.ts";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { copy } from "@/content/index.ts";

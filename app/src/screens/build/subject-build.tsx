@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
-import { findSubject, linkKnown, linkNotes, saveSubject } from "@/flows/build-flow.ts";
+import { findSubject, linkKnown, linkNotes, saveSubject } from "@/lib/flows/add/build-flow.ts";
 import { useGuarded } from "@/hooks/use-guarded.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import type { BuildKind } from "@/lib/notes/build-kinds.ts";

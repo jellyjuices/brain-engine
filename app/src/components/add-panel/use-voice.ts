@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { startVoice, voiceText } from "@/flows/voice-flow.ts";
+import { startVoice, voiceText } from "@/lib/flows/add/voice-flow.ts";
 import { type Recording } from "@/lib/platform/recorder.ts";
 import { useLevels, type Heard } from "@/components/voice-recorder/levels.ts";
 import { useMounted, useRecordingExtras, useSeconds, useVoiceReady } from "./use-voice-parts.ts";

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { copy } from "@/content/index.ts";
-import { finishLink } from "@/flows/link-flow.ts";
+import { finishLink } from "@/lib/flows/link/link-flow.ts";
 import { linkStep, subscribeLink } from "@/lib/lock/link-state.ts";
 import { thisDevice } from "@/lib/platform/this-device.ts";
 import { LinkCodePage } from "./link-code-page.tsx";

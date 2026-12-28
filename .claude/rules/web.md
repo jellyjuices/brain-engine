@@ -26,10 +26,10 @@ Run `npm run gates:quick` from the repo root before you finish. The lean gate ru
 | Folder | Holds |
 | --- | --- |
 | `lib/` | Logic with no React: `notes/`, `storage/`, `sync/`, `lock/`, `platform/`, `design/`, `search/` |
+| `lib/flows/<subject>/` | Glue between parts and logic: `save/`, `add/`, `todos/`, `goals/`, `notes/`, `inbox/`, `intake/`, `link/`. The one place in `lib/` that opens sheets and toasts from `components/` |
 | `hooks/` | Hooks that read the stores, and general hooks |
 | `components/<part>/` | Shared parts, each with its `.tsx` files and one `<part>.module.css` |
 | `screens/<screen>/` | One folder per screen, with its own parts and CSS Modules |
-| `flows/` | Glue between parts and logic |
 | `shell/` | App frame, screen list, screen host |
 | `styles/` | `global.css`, the one global stylesheet |
 
@@ -46,8 +46,8 @@ Run `npm run gates:quick` from the repo root before you finish. The lean gate ru
 - `main.ts` shows the lock screen first. Once unlocked, `shell/app.tsx` draws the tab bar and one screen.
 - `shell/screens.ts` lists screens and routes. Read the route with `useRoute()`. Move with `go()`, `navigate()`, `back()` from `lib/platform/router.ts`.
 - A tap that asks a question opens a sheet: `openSheet<T>()` resolves with the answer, or `null` on close. Multi-step sheets keep a `step` state and draw one step part per file.
-- A flow in `flows/` opens the sheet, then calls `lib/` to write. The component only calls the flow.
-- Save with `saveFlow(write, doneWords)` from `flows/save-flow.ts`. `write` queues one item with `lib/sync/writes.ts`. `saveFlow` sends it, syncs, and shows the toast. Do not call `flush()` and `toast()` by hand.
+- A flow in `lib/flows/<subject>/` opens the sheet, then calls the rest of `lib/` to write. The component only calls the flow.
+- Save with `saveFlow(write, doneWords)` from `lib/flows/save/save-flow.ts`. `write` queues one item with `lib/sync/writes.ts`. `saveFlow` sends it, syncs, and shows the toast. Do not call `flush()` and `toast()` by hand.
 
 ## React
 

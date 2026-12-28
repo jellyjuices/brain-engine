@@ -3,7 +3,7 @@ import { deleteAction, doNowAction } from "./todo-row-actions.tsx";
 import { Checkbox } from "@/components/checkbox/checkbox.tsx";
 import { outsideFrom } from "@/components/outside/outside-items.ts";
 import { useOutsideLink } from "@/components/outside/use-outside-link.ts";
-import { doNow, openTodo, tickTodo } from "@/flows/todo-flow.ts";
+import { doNow, openTodo, tickTodo } from "@/lib/flows/todos/todo-flow.ts";
 import { todayIso } from "@/lib/notes/model.ts";
 import { plainText } from "@/lib/notes/search.ts";
 import { todoTitle } from "@/lib/notes/todo-title.ts";

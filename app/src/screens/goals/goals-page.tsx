@@ -3,7 +3,7 @@ import type { GoalLists } from "@shared/todos/index.ts";
 import { Button } from "@/components/button/button.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { copy } from "@/content/index.ts";
-import { addGoal } from "@/flows/add-goal-flow.ts";
+import { addGoal } from "@/lib/flows/goals/add-goal-flow.ts";
 import { useGoals } from "@/hooks/use-goals.ts";
 import { back } from "@/lib/platform/router.ts";
 import { useDesktopLayout } from "@/shell/split/desktop-layout.ts";

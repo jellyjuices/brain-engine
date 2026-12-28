@@ -3,7 +3,7 @@ import styles from "./note.module.css";
 import { Button } from "@/components/button/button.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
-import { retryFound, retryNoteJob, stopFound, stopNoteJob } from "@/flows/found-flow.ts";
+import { retryFound, retryNoteJob, stopFound, stopNoteJob } from "@/lib/flows/inbox/found-flow.ts";
 import { useGuarded } from "@/hooks/use-guarded.ts";
 import type { AskRow } from "@/lib/notes/ask-state.ts";
 import { checkHref, sectionCounts } from "@/lib/notes/found-rows.ts";

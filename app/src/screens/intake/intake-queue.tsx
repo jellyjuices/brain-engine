@@ -1,7 +1,11 @@
 import { useState } from "react";
 import type { EmptyStateProps } from "@/components/empty-state/empty-state.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
-import { laterIntakeQuestion, saveIntakeAnswer, shortenAnswer } from "@/flows/intake-flow.ts";
+import {
+  laterIntakeQuestion,
+  saveIntakeAnswer,
+  shortenAnswer,
+} from "@/lib/flows/intake/intake-flow.ts";
 import { useGuarded } from "@/hooks/use-guarded.ts";
 import { useIntakeQuestions } from "@/hooks/use-intake-questions.ts";
 import { back } from "@/lib/platform/router.ts";

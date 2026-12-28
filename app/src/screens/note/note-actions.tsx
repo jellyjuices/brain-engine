@@ -2,7 +2,7 @@ import { DotsThreeIcon, PlusIcon } from "@phosphor-icons/react";
 import { requestAdd } from "@/components/add-panel/add-request.ts";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { copy } from "@/content/index.ts";
-import { openNoteOptions } from "@/flows/note-tags-flow.ts";
+import { openNoteOptions } from "@/lib/flows/notes/note-tags-flow.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { isSubject } from "@/lib/notes/subject-card.ts";
 

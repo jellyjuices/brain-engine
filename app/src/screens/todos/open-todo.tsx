@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { PropertyList } from "@/components/property-list/property-list.tsx";
 import { SubjectCard } from "@/components/subject-card/subject-card.tsx";
 import { copy } from "@/content/index.ts";
-import { openTodo, tickTodo } from "@/flows/todo-flow.ts";
+import { openTodo, tickTodo } from "@/lib/flows/todos/todo-flow.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { todoProperties } from "@/lib/notes/properties.ts";
 import { cardBesideTodo } from "@/lib/notes/todo-card.ts";
