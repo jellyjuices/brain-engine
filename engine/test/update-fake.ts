@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { currentVersion, pointCurrent } from "../src/core/engine-layout.ts";
 import type { RunOptions, UpdateSystem } from "../src/core/update-system.ts";
 
 export const REPO_NAME = "example-owner/example-repo";
@@ -65,6 +66,20 @@ export function fakeSystem(get: typeof fetch, answers: Record<string, Answer | (
     if (answer) return typeof answer === "function" ? answer() : answer;
     return cmd === "tar" ? { ok: spawnSync(cmd, args).status === 0, out: "" } : FINE;
   };
-  const system: UpdateSystem = { node: "/opt/node/bin/node", fetch: get, run };
+  const system: UpdateSystem = { node: "/opt/node/bin/node", fetch: get, run, servedVersion: async () => undefined, sleep: async () => {} };
   return { calls, system };
+}
+
+export function releaseInstall(from = "0.1.0", migrations: string[] = []): string {
+  const engine = tempFolder("my engine");
+  installVersion(engine, from, migrations);
+  pointCurrent(engine, from);
+  return engine;
+}
+
+export function servedByCurrent(engine: string, broken: string[] = []): UpdateSystem["servedVersion"] {
+  return async () => {
+    const version = currentVersion(engine);
+    return version && broken.includes(version) ? undefined : version;
+  };
 }

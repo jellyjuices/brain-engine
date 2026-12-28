@@ -340,6 +340,7 @@ install_jobs() {
   [ "$DRY" = 1 ] || mkdir -p "$LOGS" "$AGENTS_DIR"
   load_job com.brain.daily
   load_job com.brain.serve
+  if [ -n "$RELEASE" ]; then load_job com.brain.update; fi
   if [ -f "$CONFIG/relay.env" ]; then load_job com.brain.pull
   else say "No $CONFIG/relay.env, so the phone pull is not set. See docs/phone-setup.md."; fi
   if CLOUDFLARED="$(command -v cloudflared)" && [ -f "$CONFIG/cloudflared.yml" ]; then load_job com.brain.tunnel

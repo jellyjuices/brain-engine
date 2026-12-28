@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { dirname } from "node:path";
+import { DEFAULT_PORT } from "../interface/server-auth.ts";
 import { configValue } from "./home.ts";
 
 export interface RunOptions {
@@ -12,6 +13,8 @@ export interface UpdateSystem {
   node: string;
   fetch: typeof fetch;
   run(cmd: string, args: string[], options?: RunOptions): { ok: boolean; out: string };
+  servedVersion(): Promise<string | undefined>;
+  sleep(ms: number): Promise<void>;
 }
 
 export class UpdateError extends Error {}
@@ -33,4 +36,15 @@ const run: UpdateSystem["run"] = (cmd, args, { cwd, env = process.env, minutes =
 
 const nodePath = () => configValue("NODE") || process.execPath;
 
-export const realSystem = (): UpdateSystem => ({ node: nodePath(), fetch, run });
+async function servedVersion(): Promise<string | undefined> {
+  try {
+    const res = await fetch(`http://127.0.0.1:${DEFAULT_PORT}/api/health`, { signal: AbortSignal.timeout(2000) });
+    return res.ok ? ((await res.json()) as { version?: string }).version : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+export const realSystem = (): UpdateSystem => ({ node: nodePath(), fetch, run, servedVersion, sleep });

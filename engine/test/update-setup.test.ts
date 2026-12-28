@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync,writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -86,6 +86,37 @@ test("setup adds the address below other keys, also with no last line break", ()
   writeFileSync(envFile(s), "OTHER_KEY=keep");
   setup(s);
   assert.equal(envText(s), `OTHER_KEY=keep\n${KEY}example-owner/from-release\n`);
+});
+
+function withJobs(s: Sandbox): { out: string; jobs: string } {
+  const bin = join(s.engine, "..", "fake bin");
+  mkdirSync(bin);
+  const fakes = { plutil: "exit 0", open: "exit 0", defaults: "exit 1", launchctl: '[ "$1" != print ]', npm: "exit 0" };
+  Object.entries(fakes).forEach(([name, body]) => writeFileSync(join(bin, name), `#!/bin/sh\n${body}\n`, { mode: 0o755 }));
+  const env = { ...s.env, PATH: `${bin}:${s.env.PATH}` };
+  const run = spawnSync("bash", [join(s.engine, "ops", "setup.sh"), "--brain", s.brain, "--no-install"], { env, input: "", encoding: "utf8" });
+  assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
+  return { out: run.stdout, jobs: join(s.env.HOME!, "Library", "LaunchAgents") };
+}
+
+test("a release install gets the update job, which runs through current and never on its own", () => {
+  const s = releaseCopy();
+  const folder = join(s.engine, "releases", "0.1.0");
+  mkdirSync(folder, { recursive: true });
+  [...PARTS, "node_modules", "release.json"].forEach((part) => renameSync(join(s.engine, part), join(folder, part)));
+
+  const { jobs } = withJobs({ ...s, engine: folder });
+
+  const plist = readFileSync(join(jobs, "com.brain.update.plist"), "utf8");
+  assert.ok(plist.includes(`<string>${s.engine}/current/engine/bin/brain.ts</string>\n    <string>update</string>`));
+  assert.ok(plist.includes(`<key>BRAIN_HOME</key><string>${s.brain}</string>`));
+  assert.doesNotMatch(plist, /RunAtLoad|KeepAlive|StartInterval|StartCalendarInterval|<string>[^<]*__/);
+});
+
+test("a git checkout gets its other jobs and no update job", () => {
+  const { jobs } = withJobs(checkout(REMOTES["an https remote"]));
+
+  assert.deepEqual(readdirSync(jobs).sort(), ["com.brain.daily.plist", "com.brain.serve.plist"]);
 });
 
 test("setup writes no address for another git host or in a dry run", () => {

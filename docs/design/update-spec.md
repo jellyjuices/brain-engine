@@ -34,8 +34,8 @@ Settings shows "Update ready: 0.141.0", the notes, and **Update**. Any paired, u
 1. Download the tarball and check it against `SHA256SUMS`. A mismatch stops here.
 2. Unpack in the hidden folder `<engine>/releases/.next-<version>/` and run `npm ci` there, with the Node that setup stored. Then move it to `<engine>/releases/<version>/`. So a folder with a version name is always complete. The next update deletes a hidden folder that a stopped run left.
 3. Point `<engine>/current` at the new folder. The launchd jobs call `<engine>/current/...`, so their paths never change.
-4. Run `brain migrate`, then restart `brain serve`.
-5. Check `/api/health` on the new server. On a failure, point `current` back, restart, and show why in owner words.
+4. Run `brain migrate <name> --write` for each file in `engine/migrations/` that the new version has and the old one does not. Then restart `brain serve`. With no new file, nothing touches the brain folder.
+5. Check `/api/health` until it answers with the new version, for one minute or a little more. On a failure, point `current` back, restart, delete the new version, and show why in owner words. A migration that ran is not undone. So each migration must leave notes that the version before it can read, and must be safe to run twice.
 6. Redeploy the Worker and the app (and rebuild the menu bar app). The tap is the owner's go for this deploy.
 7. Keep the last two versions. Delete older ones.
 
@@ -50,4 +50,7 @@ The app shows each step and its state, like a job ([jobs-spec.md](jobs-spec.md))
 ## Open questions
 
 1. Can `npm ci` run with no build tools on a new Mac? If not, the tarball ships `node_modules`.
-2. Does the restart of `brain serve` from inside a request need a helper job (`launchctl kickstart` from the daily job's side)? Pick: a one-shot launchd job that the route starts.
+
+## Answered
+
+- The update runs outside `brain serve`, because it restarts `brain serve`. The route starts the launchd job `com.brain.update` once. The job has no timer. `setup.sh` installs it only for an install from a release.

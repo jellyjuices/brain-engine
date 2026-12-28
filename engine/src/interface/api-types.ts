@@ -197,6 +197,10 @@ export interface LogResponse {
   entries: LogRow[];
 }
 
+export type UpdateStepId = "download" | "install" | "switch" | "migrate" | "restart" | "health" | "tidy";
+
+export type UpdateStepState = "waiting" | "working" | "done" | "failed" | "skipped";
+
 export interface UpdateResponse {
   current: string;
   latest: string | null;
