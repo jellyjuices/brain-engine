@@ -26,7 +26,7 @@ Run `npm run gates:quick` from the repo root before you finish. The lean gate ru
 | Folder | Holds |
 | --- | --- |
 | `lib/` | Logic with no React: `notes/`, `storage/`, `sync/`, `lock/`, `platform/`, `design/`, `search/` |
-| `lib/flows/<subject>/` | Glue between parts and logic: `save/`, `add/`, `todos/`, `goals/`, `notes/`, `inbox/`, `intake/`, `link/`. The one place in `lib/` that opens sheets and toasts from `components/` |
+| `lib/flows/<subject>/` | Glue between parts and logic: `save/`, `add/`, `todos/`, `goals/`, `notes/`, `inbox/`, `intake/`, `link/`, `setup/`. The one place in `lib/` that opens sheets and toasts from `components/` |
 | `hooks/` | Hooks that read the stores, and general hooks |
 | `components/<part>/` | Shared parts, each with its `.tsx` files and one `<part>.module.css` |
 | `screens/<screen>/` | One folder per screen, with its own parts and CSS Modules |

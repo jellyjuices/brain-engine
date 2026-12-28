@@ -9,6 +9,33 @@ export const setup = {
   onlyHereBody: "Open Brain on the computer that holds your brain, then open this page again.",
   noServerBody: "Check that Brain runs on this computer, then try again.",
 
+  rail: "Setup",
+  brain: "Brain",
+  parts: { agent: "Linked agent", intake: "Intake", devices: "Link a device" },
+  theSetup: "your setup",
+  notSaved: "Your home server did not save this step. You can go on.",
+
+  welcome: "This is your home server",
+  welcomeText: (name: string) => `This computer keeps ${name} and all your notes.`,
+
+  intake: "Do your first intake",
+  intakeText: (name: string) =>
+    `${name} asks one question at a time, and you can stop at any time.`,
+  intakeLater: "To do this later, open +, Other, Intake.",
+
+  devices: "Link a device",
+  devicesText: "Read and add from your phone, tablet or laptop.",
+  devicesLater: "This step comes with a later update of Brain, so skip it for now.",
+
+  end: (name: string) => `${name} is ready`,
+  endSome: "You can finish the other steps at any time.",
+  endRows: "Your setup",
+  open: (name: string) => `Open ${name}`,
+  saved: (count: number) => `${count === 1 ? "1 answer" : `${count} answers`} saved`,
+  notStarted: "Not started",
+  notSetUp: "Not set up",
+  waitsForOnline: "Waits until your brain is online",
+
   agent: {
     title: "Linked agent",
     notSetUp: "Not set up",

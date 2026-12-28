@@ -22,17 +22,9 @@
 
 .stage {
   container: setup / size;
+  position: relative;
   flex: 1;
   min-height: 0;
-}
-
-.isNight .ground {
-  background: var(--drawing-ground-night);
-  animation: dusk 1.4s var(--motion-easing);
-}
-
-.column {
-  gap: var(--space-lg);
 }
 
 .room {
@@ -71,25 +63,7 @@
 }
 
 @container setup (min-width: 48rem) {
-  .column > * {
-    width: 100%;
-    max-width: var(--layout-max-width);
-    margin-inline: auto;
-  }
-
   .room {
     --screen-pad-x: 7rem;
-  }
-}
-
-@keyframes dusk {
-  from {
-    background: var(--drawing-ground);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .isNight .ground {
-    animation: none;
   }
 }
