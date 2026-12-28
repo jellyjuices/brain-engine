@@ -10,6 +10,7 @@ import { useNotes } from "@/hooks/use-notes.ts";
 import { useRoute } from "@/hooks/use-route.ts";
 import { noteHref, slugOf } from "@/lib/notes/model.ts";
 import { isSubject } from "@/lib/notes/subject-card.ts";
+import { TimelineAnswer } from "./timeline-answer.tsx";
 import { TimelineBody } from "./timeline-body.tsx";
 
 function NewCount({ after }: { after: number }) {
@@ -46,6 +47,7 @@ export function TimelineScreen() {
         {changes && <NewCount after={changes.after} />}
       </PageHeader>
       {subject && <SyncStatus writes />}
+      {changes && <TimelineAnswer key={path} path={path} />}
       <TimelineBody loaded={loaded} notes={notes ?? []} name={name} onRetry={retry} />
     </>
   );

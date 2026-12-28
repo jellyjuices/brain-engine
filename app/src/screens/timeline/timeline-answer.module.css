@@ -1,0 +1,4 @@
+.start {
+  display: flex;
+  padding: var(--space-sm) var(--space-lg) 0;
+}

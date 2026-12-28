@@ -40,6 +40,15 @@ export async function askAndStart(question: string): Promise<Started> {
   return startAskAnswer(question, fromAsk(question, res.data).lines ?? []);
 }
 
+export async function startChangesAnswer(path: string): Promise<Started> {
+  const res = await api<{ id?: unknown }>("/api/changes/answer", {
+    method: "POST",
+    body: { path },
+  });
+  if (!res.ok || typeof res.data?.id !== "string") return null;
+  return { id: res.data.id };
+}
+
 export async function readAskAnswer(id: string): Promise<AnswerState | null> {
   const res = await api<AnswerState>(`/api/ask/answer?id=${encodeURIComponent(id)}`);
   if (!res.ok) return null;
