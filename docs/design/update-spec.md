@@ -32,7 +32,7 @@
 Settings shows "Update ready: 0.141.0", the notes, and **Update**. Any paired, unlocked device can tap it. It is not an MCP tool (`mcp: false`).
 
 1. Download the tarball and check it against `SHA256SUMS`. A mismatch stops here.
-2. Unpack to `<engine>/releases/<version>/` and run `npm ci` there.
+2. Unpack in the hidden folder `<engine>/releases/.next-<version>/` and run `npm ci` there, with the Node that setup stored. Then move it to `<engine>/releases/<version>/`. So a folder with a version name is always complete. The next update deletes a hidden folder that a stopped run left.
 3. Point `<engine>/current` at the new folder. The launchd jobs call `<engine>/current/...`, so their paths never change.
 4. Run `brain migrate`, then restart `brain serve`.
 5. Check `/api/health` on the new server. On a failure, point `current` back, restart, and show why in owner words.
