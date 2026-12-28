@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { currentVersion, pointCurrent } from "../src/core/engine-layout.ts";
 import type { RunOptions, UpdateSystem } from "../src/core/update-system.ts";
+import "./fixture.ts";
 
 export const REPO_NAME = "example-owner/example-repo";
 

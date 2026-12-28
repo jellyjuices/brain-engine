@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -104,16 +104,12 @@ test("with no BRAIN_UPDATES_FROM there is no request", async () => {
   assert.equal(existsSync(file(root)), false);
 });
 
-test("brain update with no --check says it is not built yet, and --check with no setting exits 0", () => {
+test("brain update --check with no setting exits 0", () => {
   configure("");
   const env = { ...process.env, BRAIN_HOME: makeBrain() };
-  const brain = (...args: string[]) => spawnSync(process.execPath, ["--disable-warning=ExperimentalWarning", BIN, ...args], { env, encoding: "utf8" });
 
-  const plain = brain("update");
-  const check = brain("update", "--check");
+  const check = spawnSync(process.execPath, ["--disable-warning=ExperimentalWarning", BIN, "update", "--check"], { env, encoding: "utf8" });
 
-  assert.equal(plain.status, 1);
-  assert.match(plain.stderr, /not built yet/);
   assert.equal(check.status, 0);
 });
 
@@ -122,8 +118,9 @@ test("GET /api/update with no file gives the current version and no latest", asy
 
   const r = await api.call("GET", "/api/update");
 
+  const { blocked: _, ...rest } = r.data;
   assert.equal(r.status, 200);
-  assert.deepEqual(r.data, { current: engineVersion(), latest: null, notes: "", checked: null });
+  assert.deepEqual(rest, { current: engineVersion(), latest: null, notes: "", checked: null, run: null });
 });
 
 test("GET /api/update reads the saved file and gives the running version", async (t) => {
@@ -133,5 +130,63 @@ test("GET /api/update reads the saved file and gives the running version", async
 
   const r = await api.call("GET", "/api/update");
 
-  assert.deepEqual(r.data, { current: engineVersion(), latest: "0.2.0", notes: "Old notes.", checked: SAVED.checked });
+  const { blocked: _, ...rest } = r.data;
+  assert.deepEqual(rest, { current: engineVersion(), latest: "0.2.0", notes: "Old notes.", checked: SAVED.checked, run: null });
+});
+
+function githubAnswers(t: TestContext, answer: () => Response): string[] {
+  const urls: string[] = [];
+  const real = globalThis.fetch;
+  const github = async (url: string) => {
+    urls.push(url);
+    return answer();
+  };
+  t.mock.method(globalThis, "fetch", (url: string, init?: RequestInit) => (String(url).startsWith("http://127.0.0.1") ? real(url, init) : github(url)));
+  return urls;
+}
+
+test("POST /api/update/check asks once and answers with the new release", async (t) => {
+  configure();
+  const urls = githubAnswers(t, release);
+  const api = await apiFor(t);
+
+  const r = await api.call("POST", "/api/update/check");
+
+  assert.equal(r.status, 200);
+  assert.deepEqual([r.data.latest, r.data.notes], ["9.8.0", "New things."]);
+  assert.deepEqual(urls, ["https://api.github.com/repos/example-owner/example-repo/releases/latest"]);
+});
+
+test("POST /api/update/check with no network says so and keeps the saved file", async (t) => {
+  configure();
+  githubAnswers(t, offline);
+  const api = await apiFor(t, brainWithSaved());
+
+  const r = await api.call("POST", "/api/update/check");
+
+  assert.equal(r.status, 502);
+  assert.match(r.data.error, /could not check for a new version/);
+  assert.deepEqual(readUpdate(api.root), SAVED);
+});
+
+test("POST /api/update/check with no update address makes no request", async (t) => {
+  configure("");
+  const urls = githubAnswers(t, release);
+  const api = await apiFor(t);
+
+  const r = await api.call("POST", "/api/update/check");
+
+  assert.equal(r.status, 409);
+  assert.deepEqual(urls, []);
+});
+
+["/api/update", "/api/update/check"].forEach((path) => {
+  test(`an agent cannot call POST ${path}`, async (t) => {
+    const api = await apiFor(t);
+    writeFileSync(api.agentFile, "agent-test-token\n");
+
+    const r = await api.call("POST", path, {}, "agent-test-token");
+
+    assert.equal(r.status, 403);
+  });
 });

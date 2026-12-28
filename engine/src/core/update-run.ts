@@ -1,7 +1,8 @@
-import { existsSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import type { UpdateStepId, UpdateStepState } from "../interface/api-types.ts";
 import { currentVersion, pointCurrent, versionsToDelete } from "./engine-layout.ts";
+import { configDir } from "./home.ts";
 import { downloadRelease, installRelease, type Release, releaseFolder } from "./update-install.ts";
 import { UpdateError, updateError, type UpdateSystem } from "./update-system.ts";
 
@@ -13,6 +14,7 @@ export interface UpdateJob extends Release {
 type Step = (system: UpdateSystem, job: UpdateJob) => void | "skipped" | Promise<void>;
 type Report = (step: UpdateStepId, state: UpdateStepState) => void;
 
+const DEPLOY_MINUTES = 40;
 const HEALTH_TRIES = 60;
 const MIGRATION = /^\d{4}-\d{2}-\d{2}-(.+)\.ts$/;
 
@@ -52,6 +54,18 @@ async function checkHealth(system: UpdateSystem, job: UpdateJob): Promise<void> 
   if (!(await waitForVersion(system, job.version))) throw new UpdateError("The new version did not answer after the restart.");
 }
 
+function workerIsSet(): boolean {
+  const file = process.env.BRAIN_WEB_ENV || join(configDir(), "web.env");
+  return existsSync(file) && /^\s*(export\s+)?D1_ID=['"]?\w/m.test(readFileSync(file, "utf8"));
+}
+
+function redeploy(system: UpdateSystem, job: UpdateJob): void | "skipped" {
+  if (!workerIsSet()) return "skipped";
+  const { BRAIN_HOME: _home, BRAIN_ENGINE: _engine, ...env } = process.env;
+  const result = system.run("npm", ["run", "deploy"], { cwd: releaseFolder(job.root, job.version), env, minutes: DEPLOY_MINUTES });
+  if (!result.ok) throw updateError(result.out, "The app for your devices could not be put online.");
+}
+
 function deleteVersion(root: string, version: string): void {
   try {
     rmSync(releaseFolder(root, version), { recursive: true, force: true });
@@ -69,10 +83,13 @@ const STEPS: [UpdateStepId, Step][] = [
   ["migrate", migrate],
   ["restart", restart],
   ["health", checkHealth],
+  ["redeploy", redeploy],
   ["tidy", tidy],
 ];
 
 const BEFORE_SWITCH = 3;
+
+export const waitingSteps = () => STEPS.map(([id]) => ({ id, state: "waiting" as UpdateStepState }));
 
 async function goBack(system: UpdateSystem, job: UpdateJob): Promise<string> {
   try {

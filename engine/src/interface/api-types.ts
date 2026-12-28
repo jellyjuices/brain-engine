@@ -197,15 +197,27 @@ export interface LogResponse {
   entries: LogRow[];
 }
 
-export type UpdateStepId = "download" | "install" | "switch" | "migrate" | "restart" | "health" | "tidy";
+export type UpdateStepId = "download" | "install" | "switch" | "migrate" | "restart" | "health" | "redeploy" | "tidy";
 
 export type UpdateStepState = "waiting" | "working" | "done" | "failed" | "skipped";
+
+export interface UpdateRun {
+  version: string;
+  from: string;
+  state: "waiting" | "working" | "done" | "failed";
+  made: string;
+  finished?: string;
+  reason?: string;
+  steps: { id: UpdateStepId; state: UpdateStepState }[];
+}
 
 export interface UpdateResponse {
   current: string;
   latest: string | null;
   notes: string;
   checked: string | null;
+  blocked: string | null;
+  run: UpdateRun | null;
 }
 
 export * from "./api-types-flows.ts";

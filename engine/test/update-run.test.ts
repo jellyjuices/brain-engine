@@ -33,7 +33,7 @@ test("an update switches to the new version, restarts the server and keeps the l
   assert.equal(currentVersion(s.root), VERSION);
   assert.deepEqual(installedVersions(s.root), [VERSION, FROM]);
   assert.equal(restarts(s.calls), 1);
-  assert.deepEqual(s.states, { download: "done", install: "done", switch: "done", migrate: "skipped", restart: "done", health: "done", tidy: "done" });
+  assert.deepEqual(s.states, { download: "done", install: "done", switch: "done", migrate: "skipped", restart: "done", health: "done", redeploy: "skipped", tidy: "done" });
 });
 
 test("an update runs only the migrations the old version did not have, with the new version's code", async () => {

@@ -14,6 +14,7 @@ ${pc.bold("Upkeep")}
   brain migrate <name>          show what a one-time change to the notes would do   [--write to apply]
   brain swiftbar                print the menu bar icon and inbox count (used by the SwiftBar plugin)
   brain doctor                  list each part of the setup as set, not set or broken, with the fix
+  brain update                  install the newest release, restart the server and put the new app online. A failure puts the old version back   [--json]
   brain update --check          look for a new release, once. The daily job runs it   [--json]
 
 ${pc.bold("Intake")}
