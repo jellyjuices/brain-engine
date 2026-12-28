@@ -1,3 +1,4 @@
+import { AskButton } from "@/components/ask-button/ask-button.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { copy } from "@/content/index.ts";
 import { backUp, HOME } from "@/lib/platform/router.ts";
@@ -27,13 +28,15 @@ interface PageViewProps {
 }
 
 function PageView({ page, settings, wide }: PageViewProps) {
-  const { title, sub, awaySub, Body } = SETTINGS_PAGES[page];
+  const { title, sub, awaySub, ownHeader, offlineSign, Body } = SETTINGS_PAGES[page];
   const hasBack = !wide || isDeep(page);
+  if (ownHeader) return <Body settings={settings} />;
   return (
     <>
       <PageHeader
         title={title}
         sub={settings.away && awaySub ? awaySub : sub}
+        action={offlineSign?.(settings) && <AskButton offlineLabel={copy.states.offlineSign} />}
         glow={!wide}
         onBack={hasBack ? () => backUp(parentPath(page)) : undefined}
       />

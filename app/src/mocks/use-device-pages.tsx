@@ -2,7 +2,7 @@ import { AskButton } from "@/components/ask-button/ask-button.tsx";
 import { DeviceAddPage, type OpenNewDevice } from "./device-add-page.tsx";
 import { DevicePage } from "./device-page.tsx";
 import { codeStart } from "./devices-data.ts";
-import { ADD_PAGE, devicePage, DevicesList } from "./devices-list.tsx";
+import { ADD_PAGE, devicePage, SampleDevices } from "./devices-list.tsx";
 import { DEVICES_WORDS } from "./devices-words.ts";
 import { DEVICE_WORDS } from "./settings-page-data.ts";
 import type { NestedPage, PageTree } from "./settings-page-nest.tsx";
@@ -25,7 +25,7 @@ export function useDevicePages(props: DevicePagesOptions): DevicePages {
       title: DEVICES_WORDS.title,
       sub: DEVICES_WORDS.hint,
       summary: DEVICE_WORDS.count(sample.devices.length),
-      body: <DevicesList sample={sample} />,
+      body: <SampleDevices sample={sample} />,
       action: options.scene === "offline" && <AskButton offlineLabel={DEVICES_WORDS.offline} />,
     },
   };

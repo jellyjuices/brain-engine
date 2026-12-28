@@ -1,29 +1,19 @@
-import { useState } from "react";
 import { Button } from "@/components/button/button.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
-import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { useOutboxItems } from "@/hooks/use-outbox-items.ts";
-import { flush } from "@/lib/sync/outbox.ts";
 import { pendingText } from "@/lib/sync/pending-text.ts";
 import styles from "./settings.module.css";
+import { useSendNow } from "./use-send-now.ts";
 import type { SettingsState } from "./use-settings.ts";
 
 export function UnsentPage({ settings }: { settings: SettingsState }) {
   const items = useOutboxItems();
   const notes = useNotes() ?? [];
-  const [sending, setSending] = useState(false);
-
-  async function send() {
-    setSending(true);
-    const { sent, dropped, left } = await flush();
-    setSending(false);
-    if (left === 0) toast(copy.sync.allSynced);
-    else if (!sent.length && !dropped.length) toast(copy.settings.stillAway, { tone: "error" });
-  }
+  const { sending, send } = useSendNow();
 
   if (!items.length) return <EmptyState title={copy.sync.allSynced} />;
   return (
