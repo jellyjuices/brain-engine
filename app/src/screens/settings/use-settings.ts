@@ -8,6 +8,7 @@ import { isEnrolled } from "@/lib/lock/fingerprint.ts";
 import { lockAfter } from "@/lib/lock/lock-after.ts";
 import { fetchPluginFaults, fetchStorage } from "@/lib/sync/home-server-api.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
+import { useDevices } from "./devices/use-devices.ts";
 import { usePrivacy } from "./use-privacy.ts";
 import { useRestart } from "./use-restart.ts";
 import { useUpdate } from "./use-update.ts";
@@ -19,6 +20,7 @@ function readLock() {
 export function useSettings() {
   const update = useUpdate();
   const restart = useRestart(update);
+  const devices = useDevices();
   const { offline, lastSync } = useSyncState();
   const waiting = useOutboxCount();
   const [lock, setLock] = useState(readLock);
@@ -42,6 +44,7 @@ export function useSettings() {
   return {
     update,
     restart,
+    devices,
     away,
     lastSync,
     waiting,

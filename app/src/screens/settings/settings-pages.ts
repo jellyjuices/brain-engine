@@ -1,6 +1,9 @@
 import type { ComponentType } from "react";
 import { copy } from "@/content/index.ts";
 import { AppPage } from "./app-page.tsx";
+import { AddDevicePage } from "./devices/add-device-page.tsx";
+import { DevicePage } from "./devices/device-page.tsx";
+import { DevicesPage } from "./devices/devices-page.tsx";
 import { IntakePrivacyPage } from "./intake-privacy-page.tsx";
 import { LockPage } from "./lock-page.tsx";
 import type { PageId } from "./page-ids.ts";
@@ -12,8 +15,10 @@ import type { SettingsState } from "./use-settings.ts";
 
 export interface SettingsPage {
   title: string;
-  sub: string;
+  sub?: string;
   awaySub?: string;
+  ownHeader?: boolean;
+  offlineSign?: (settings: SettingsState) => boolean;
   Body: ComponentType<{ settings: SettingsState }>;
 }
 
@@ -30,6 +35,14 @@ export const SETTINGS_PAGES: Record<PageId, SettingsPage> = {
     sub: copy.privacy.intake.hint,
     Body: IntakePrivacyPage,
   },
+  devices: {
+    title: copy.devices.title,
+    sub: copy.devices.hint,
+    offlineSign: ({ devices }) => devices.kind === "offline",
+    Body: DevicesPage,
+  },
+  "devices/add": { title: copy.devices.add, Body: AddDevicePage },
+  "devices/device": { title: copy.devices.title, ownHeader: true, Body: DevicePage },
   app: { title: copy.settings.appSettings, sub: copy.settings.appSettingsHint, Body: AppPage },
   "app/lock": { title: copy.settings.lock, sub: copy.settings.lockHint, Body: LockPage },
   "app/unsent": {

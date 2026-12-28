@@ -1,9 +1,10 @@
-import { HardDrivesIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
+import { DevicesIcon, HardDrivesIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { copy } from "@/content/index.ts";
 import { storageTotal } from "@/lib/sync/storage-size.ts";
 import { BrainStatus } from "./brain-status.tsx";
+import type { DevicesState } from "./devices/use-devices.ts";
 import { needsOf } from "./needs.ts";
 import { OpenRow } from "./open-row.tsx";
 import { PrivacyRow } from "./privacy-row.tsx";
@@ -20,8 +21,13 @@ function serverLine({ away, lastSync, update, storage }: SettingsState): string 
   return facts.filter(Boolean).join(" · ") || copy.settings.serverHint;
 }
 
+function devicesLine({ list }: DevicesState): string | undefined {
+  if (!list) return undefined;
+  return list.length ? copy.devices.count(list.length) : copy.devices.none;
+}
+
 export function SettingsRoot({ settings }: { settings: SettingsState }) {
-  const { away, update, waiting, faults, lock } = settings;
+  const { away, update, waiting, faults, lock, devices } = settings;
   const needs = needsOf({ away, loaded: update.loaded, waiting, faults });
   return (
     <>
@@ -44,6 +50,14 @@ export function SettingsRoot({ settings }: { settings: SettingsState }) {
           title={copy.settings.homeServer}
           sub={serverLine(settings)}
         />
+        {devices.kind !== "missing" && (
+          <OpenRow
+            page="devices"
+            icon={DevicesIcon}
+            title={copy.devices.title}
+            sub={devicesLine(devices)}
+          />
+        )}
         <OpenRow
           page="app"
           icon={SlidersHorizontalIcon}

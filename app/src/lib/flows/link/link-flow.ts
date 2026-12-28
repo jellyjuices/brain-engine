@@ -82,7 +82,7 @@ function sendName(id: string, name: string) {
   return api(`/api/devices/${id}`, { method: "PATCH", body: { name }, quiet401: true });
 }
 
-function nameProblem(res: ApiResult & { ok: false }): string {
+export function nameProblem(res: ApiResult & { ok: false }): string {
   if (res.offline) return copy.pairing.nameOffline;
   return res.status === 400 ? copy.pairing.nameTooLong : copy.pairing.nameNotSaved;
 }
