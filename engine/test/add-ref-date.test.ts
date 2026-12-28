@@ -17,6 +17,24 @@ test("/api/inbox files an add with a date and an @name into that person at once"
     assert.ok(holds(a.root, ALEX, "about the visit"));
   }));
 
+test("/api/inbox files an add with an inline date and no kind as a dated to-do", () =>
+  withApi(async (a) => {
+    await a.call("POST", "/api/inbox", { client_id: "s1", text: FULL });
+    assert.match(readFileSync(join(a.root, ALEX), "utf8"), /^- \[ \] .*about the visit.*due 2026-12-20/m);
+  }));
+
+test("/api/inbox keeps an add with a date and the fact kind as a note line", () =>
+  withApi(async (a) => {
+    await a.call("POST", "/api/inbox", { client_id: "s2", text: FULL, kind: "fact" });
+    assert.doesNotMatch(readFileSync(join(a.root, ALEX), "utf8"), /^- \[ \] .*about the visit/m);
+  }));
+
+test("/api/inbox files an add with a date and the to-do kind as a dated to-do", () =>
+  withApi(async (a) => {
+    await a.call("POST", "/api/inbox", { client_id: "s3", text: FULL, kind: "todo" });
+    assert.match(readFileSync(join(a.root, ALEX), "utf8"), /^- \[ \] .*about the visit.*due 2026-12-20/m);
+  }));
+
 test("/api/inbox files an add with a date and a subject link into that subject at once", () =>
   withApi(async (a) => {
     const r = await a.call("POST", "/api/inbox", { client_id: "r2", text: "Pay the deposit [Garden shed](../projects/garden-shed.md) 2026-12-20" });

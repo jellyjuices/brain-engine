@@ -75,6 +75,24 @@ describe("tagSuggestions", () => {
     const got = tagSuggestions(["home", "money", "health"], ["home"], "h");
     expect(got.map((s) => s.value)).toEqual(["health"]);
   });
+
+  it.each([
+    ["offers a new tag first when none matches", "Garden", ["garden"]],
+    ["offers no new tag when a tag matches part of the word", "Bean", ["Beans"]],
+    ["offers no new tag when one matches in another case", "BEANS", ["Beans"]],
+    ["offers no new tag for a number", "12", []],
+    ["offers no new tag for a colour", "a1b2c3", []],
+  ])("%s", (_, query, values) => {
+    expect(tagSuggestions(["Beans"], [], query).map((s) => s.value)).toEqual(values);
+  });
+
+  it("offers no new tag the note already has", () => {
+    expect(tagSuggestions([], ["beans"], "Beans")).toEqual([]);
+  });
+
+  it("reads a tag query in any alphabet", () => {
+    expect(findTrigger("#café", 5)).toEqual({ kind: "tag", start: 0, query: "café" });
+  });
 });
 
 describe("replaceTrigger", () => {

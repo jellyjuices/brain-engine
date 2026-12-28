@@ -1,12 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { migrateMindset } from "../migrations/2026-12-10-mindset.ts";
-import { makeBrain, REPO, STARTER } from "./fixture.ts";
+import { isShippedText, migrateMindset } from "../migrations/2026-12-10-mindset.ts";
+import { makeBrain, STARTER } from "./fixture.ts";
 
-const OLD = "7b66c95a";
+const OLD_STAGES = readFileSync(new URL("./fixtures/mindset-old-stages.txt", import.meta.url), "utf8");
 
 function put(root: string, rel: string, text: string) {
   mkdirSync(dirname(join(root, rel)), { recursive: true });
@@ -14,14 +13,13 @@ function put(root: string, rel: string, text: string) {
 }
 
 const read = (root: string, rel: string) => readFileSync(join(root, rel), "utf8");
-const oldStarter = (rel: string) => execFileSync("git", ["-C", join(REPO, ".."), "show", `${OLD}:starter/${rel}`], { encoding: "utf8" });
 
 function oldBrain(): string {
   const root = makeBrain();
   const types = read(root, ".schema/types.yaml").replace(/^lenses: .*$/m, "lenses: [now, day, people, values, wellbeing, story, identity, future, profile, dreams]");
   put(root, ".schema/types.yaml", `# my own line\n${types}`);
   put(root, ".claude/rules/lenses.md", read(STARTER, ".claude/rules/lenses.md").replace(/^\| mindset \|.*\n/m, ""));
-  put(root, ".claude/skills/intake/stages.md", oldStarter(".claude/skills/intake/stages.md"));
+  put(root, ".claude/skills/intake/stages.md", OLD_STAGES);
   put(root, ".claude/skills/intake/SKILL.md", "my own intake skill\n");
   return root;
 }
@@ -54,6 +52,12 @@ test("a second run changes nothing", () => {
   const again = migrateMindset(root);
   assert.deepEqual(again.changes, []);
 });
+
+for (const rel of [".claude/skills/intake/stages.md", ".claude/skills/intake/SKILL.md"]) {
+  test(`today's starter ${rel} is in the shipped list, so a later change still reaches brains that hold it`, () => {
+    assert.equal(isShippedText(rel, read(STARTER, rel)), true);
+  });
+}
 
 test("a brain from today's starter needs no change", () => {
   const root = makeBrain();

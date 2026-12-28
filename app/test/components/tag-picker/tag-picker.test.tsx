@@ -63,6 +63,14 @@ describe("the tag picker", () => {
     expect(onSave).toHaveBeenCalledWith(["Ask", "garden"]);
   });
 
+  it("makes a typed #Beans the tag beans", async () => {
+    const { user, onSave } = show([]);
+    await user.type(screen.getByRole("searchbox"), "#Beans");
+    await user.click(screen.getByText("Add beans as a tag"));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSave).toHaveBeenCalledWith(["beans"]);
+  });
+
   it("saves with no tags when every tag is unticked", async () => {
     const { user, onSave } = show(["Fix"]);
     await user.click(screen.getByRole("button", { name: /Fix/ }));

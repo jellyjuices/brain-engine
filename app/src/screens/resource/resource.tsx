@@ -53,7 +53,15 @@ export function ResourceScreen() {
 
   return (
     <div className={styles.page}>
-      <PageHeader title={resourceName(title, words.text)} fallback="/add" />
+      <PageHeader
+        title={resourceName(title, words.text)}
+        fallback="/add"
+        action={
+          <Button size="sm" busy={busy} onClick={add}>
+            {copy.common.done}
+          </Button>
+        }
+      />
       <input
         className={styles.title}
         aria-label={copy.add.resourceTitle}
@@ -82,11 +90,6 @@ export function ResourceScreen() {
         }
       />
       <FilePicker inputRef={picker} onFile={onFile} />
-      <footer className={styles.foot}>
-        <Button size="lg" block busy={busy} onClick={add}>
-          {copy.common.done}
-        </Button>
-      </footer>
     </div>
   );
 }

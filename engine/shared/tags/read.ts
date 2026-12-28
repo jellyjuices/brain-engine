@@ -14,25 +14,35 @@ export interface TaggedLine {
   tags: Tag[];
 }
 
-const SKIP = /`[^`]*`|\[\[[^\]]*\]\]|!?\[[^\]]*\]\([^)]*\)|<[^>\s]+>|\b[a-z][a-z0-9+.-]*:\/\/\S+|\bwww\.\S+/gi;
+const SKIP =
+  /`[^`]*`|\[\[[^\]]*\]\]|!?\[[^\]]*\]\([^)]*\)|<[^>\s]+>|\b[a-z][a-z0-9+.-]*:\/\/\S+|\bwww\.\S+/gi;
 const TAG = /(^|[^\p{L}\p{N}_&/#])#(?=[\p{N}_-]*\p{L})([\p{L}\p{N}][\p{L}\p{N}_-]*)/gu;
 const WORD = /^(?=[\p{N}_-]*\p{L})[\p{L}\p{N}][\p{L}\p{N}_-]*$/u;
 const HEADING = /^\s{0,3}#{1,6}(\s|$)/;
 const FENCE = /^\s{0,3}(```|~~~)/;
+
+export const isTagQuery = (typed: string) => /^[\p{L}\p{N}_-]*$/u.test(typed);
 
 const isHeading = (line: string) => HEADING.test(line);
 
 export const isListItem = (line: string) => /^\s*([-*+]|\d+[.)])\s/.test(line);
 
 export function tagWord(typed: string): string {
-  return typed.trim().replace(/^#+/, "").trim().replace(/\s+/g, "-").replace(/[-_]+$/, "");
+  return typed
+    .trim()
+    .replace(/^#+/, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/[-_]+$/, "");
 }
 
 export const tagSlug = (typed: string) => tagWord(typed).toLowerCase();
 
-const isHexColour = (word: string) => [3, 4, 6, 8].includes(word.length) && /^[0-9a-f]+$/i.test(word) && /\d/.test(word);
+const isHexColour = (word: string) =>
+  [3, 4, 6, 8].includes(word.length) && /^[0-9a-f]+$/i.test(word) && /\d/.test(word);
 
-export const isTagWord = (typed: string) => WORD.test(tagWord(typed)) && !isHexColour(tagWord(typed));
+export const isTagWord = (typed: string) =>
+  WORD.test(tagWord(typed)) && !isHexColour(tagWord(typed));
 
 const blank = (line: string) => line.replace(SKIP, (m) => " ".repeat(m.length));
 
@@ -66,4 +76,5 @@ export function taggableLines(body: string): TaggedLine[] {
   return out;
 }
 
-export const tagsInBody = (body: string): Tag[] => onceEach(taggableLines(body).flatMap((l) => l.tags));
+export const tagsInBody = (body: string): Tag[] =>
+  onceEach(taggableLines(body).flatMap((l) => l.tags));

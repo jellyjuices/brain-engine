@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearStore } from "@/lib/storage/store.ts";
@@ -43,6 +43,13 @@ describe("resource page", () => {
         copy.common.done,
       ]),
     );
+  });
+
+  it("shows Done in the page header", () => {
+    render(<ResourceScreen />);
+    expect(
+      within(screen.getByRole("banner")).getByRole("button", { name: copy.common.done }),
+    ).toBeTruthy();
   });
 
   it("shows Untitled as a plain grey field under the page title", () => {
