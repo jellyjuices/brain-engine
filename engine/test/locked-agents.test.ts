@@ -14,7 +14,7 @@ const PRIVACY = join(TEST_CONFIG, "privacy.json");
 const SHED = "projects/garden-shed.md";
 const LOCKED = "resources/n1.md";
 const LINK = `[Syrup plan](../${LOCKED})`;
-const SECRET = /syrup|maple|buckets|sugarshed|\bn[1-6]\b/i;
+const SECRET = /syrup|maple|buckets|sugarshed|\bn[1-8]\b/i;
 
 const LOCKED_NOTES: Record<string, string> = {
   [LOCKED]: `---\ntype: Note\ntitle: Syrup plan\ndescription: A sugarshed file.\ntags: [sugarshed]\n---\n\nTap the maple in March.\n\n# To-dos\n\n- [ ] Buy forty buckets · due ${now}\n\n# Related\n\n- [Garden shed](../${SHED})\n`,
@@ -23,7 +23,9 @@ const LOCKED_NOTES: Record<string, string> = {
   "journal/n4.md": "---\ntype: Journal\ntitle: Syrup day\ndescription: A day.\ndate: 2026-11-04T09:00\nsorted: false\n---\n\nI tapped the maple.\n",
   "inbox/n5.md": "---\ntype: Capture\ncreated: 2026-11-04T09:00\nclient_id: old-add\n---\n\nAsk about maple buckets\n",
   "events/n6.md": `---\ntype: Event\ntitle: Syrup fair\ndate: ${now}\n---\n\nMaple fair.\n`,
-  "me/now.md": "---\ntype: Lens\ntitle: Now\nprivacy: full\n---\n\n# Open threads\n\n- [ ] Why the syrup?\n\n# Intake log\n\n## 2026-11-01\n\n- The maple fills my week\n",
+  "resources/n7.md": "---\ntype: Note\ntitle: Syrup list\ndescription: For the maple.\n---\n\nForty buckets of cedar.\n",
+  "topics/n8.md": "---\ntype: Topic\ntitle: Syrup words\ndescription: A topic.\naliases: [Maple]\ntags: [sugarshed]\n---\n\nForty buckets of cedar.\n",
+  "me/now.md":"---\ntype: Lens\ntitle: Now\nprivacy: full\n---\n\n# Open threads\n\n- [ ] Why the syrup?\n\n# Intake log\n\n## 2026-11-01\n\n- The maple fills my week\n",
 };
 
 const SHED_TEXT = `---\ntype: Project\ntitle: Garden shed\ndescription: Build a small shed.\n---\n\nThe wood list is in ${LINK} and ${LOCKED}.\n\n# To-dos\n\n- [ ] Stack the logs · due ${now} · re ${LINK}\n- [ ] Buy cedar boards · due ${now}\n\n# Related\n\n- ${LINK} · source\n\n# Notes\n\n- 2026-11-01 · Cedar is in, as ${LINK} says\n`;
@@ -98,6 +100,8 @@ const ON_LOCKED: [string, object][] = [
   ["goal", { path: "goals/n2.md" }],
   ["decision", { path: "decisions/n3.md" }],
   ["edit_note", { path: LOCKED, body: "Mine now.", base: "x" }],
+  ["edit_note", { path: SHED, related: LOCKED, base: "x" }],
+  ["make_note", { type: "Thing", title: "Tap", relations: [{ to: LOCKED }] }],
   ["tag", { path: LOCKED, add: ["wood"] }],
   ["add_relation", { from: LOCKED, to: SHED }],
   ["add_relation", { from: SHED, to: LOCKED }],
@@ -111,6 +115,9 @@ const ON_LOCKED: [string, object][] = [
   ["move", { ref: "forty", when: "tomorrow" }],
   ["skip", { ref: "forty" }],
   ["edit_todo", { ref: `${LOCKED}::Buy forty buckets`, text: "Mine" }],
+  ["edit_todo", { ref: `${LOCKED}::Buy forty buckets`, text: "Mine", when: "today" }],
+  ["skip", { ref: `${LOCKED}::Buy forty buckets` }],
+  ["delete_todo", { ref: `${LOCKED}::Buy forty buckets` }],
   ["delete_todo", { ref: "events/n6.md" }],
 ];
 
@@ -135,6 +142,19 @@ test("a call on a locked note fails as if it is not there, and changes no file",
   assert.deepEqual([failed.filter(([, isError]) => !isError), files()], [[], before]);
   const write = await tool("edit_note", { path: LOCKED, body: "Mine now.", base: "x" });
   assert.deepEqual(JSON.parse(write.text), { error: `No note at ${LOCKED}.`, status: 404 });
+});
+
+test("a call on a locked note gets the same answer as a call on a missing note", async (t) => {
+  const locked = await doors(t);
+  const missing = await doors(t);
+  for (const path of Object.keys(LOCKED_NOTES)) rmSync(join(missing.api.root, path));
+  const calls = ON_LOCKED.filter(([name]) => name !== "intake_save");
+  const answersOf = async ({ tool }: Doors) => {
+    const answers: [string, string][] = [];
+    for (const [name, args] of calls) answers.push([name, (await tool(name, args)).text]);
+    return answers;
+  };
+  assert.deepEqual(await answersOf(locked), await answersOf(missing));
 });
 
 test("an agent edits an open note, and its link to a locked note stays whole", async (t) => {

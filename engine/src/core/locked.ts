@@ -20,7 +20,7 @@ const known = new Map<string, Known>();
 
 export function lockedCheck(words = readPrivacy().words): (note: Note) => boolean {
   const isLocked = lockCheck(words);
-  return (note) => isLocked({ title: titleOf(note), body: note.body });
+  return (note) => isLocked({ title: titleOf(note), body: note.body, meta: note.meta });
 }
 
 export const holdsPrivateWord = (text: string): boolean => wordCheck(readPrivacy().words)(text);

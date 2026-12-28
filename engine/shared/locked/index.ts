@@ -1,5 +1,6 @@
 import { escapeRegex } from "../regex/index.ts";
 import { fold } from "../search/fold.ts";
+import { noteTags } from "../tags/index.ts";
 
 const MIN_LETTERS = 2;
 const MAX_LETTERS = 60;
@@ -13,6 +14,7 @@ const NO_SPACES =
 export interface WordedNote {
   title: string;
   body: string;
+  meta: Record<string, unknown>;
 }
 
 const plain = (text: string): string => fold(text).replace(CURLY, "'");
@@ -45,7 +47,15 @@ export function wordCheck(words: readonly string[]): (text: string) => boolean {
   return (text) => pattern.test(plain(text));
 }
 
+const listOf = (value: unknown): string[] => (Array.isArray(value) ? value : [value ?? ""]).map(String);
+
+function checkedTexts({ title, body, meta }: WordedNote): string[] {
+  const tags = noteTags(body, listOf(meta.tags)).map(({ word }) => word);
+  const spacedTags = tags.map((tag) => tag.replace(/[-_]+/g, " "));
+  return [title, body, ...listOf(meta.description), ...listOf(meta.aliases), ...tags, ...spacedTags];
+}
+
 export function lockCheck(words: readonly string[]): (note: WordedNote) => boolean {
   const holdsWord = wordCheck(words);
-  return ({ title, body }) => holdsWord(`${title}\n${body}`);
+  return (note) => checkedTexts(note).some(holdsWord);
 }

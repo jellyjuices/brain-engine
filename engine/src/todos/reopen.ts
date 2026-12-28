@@ -1,4 +1,4 @@
-import { readNote, writeNote } from "../core/files.ts";
+import { hasNote, readNote, writeNote } from "../core/files.ts";
 import { dropDoneTodoIn, reopenTodoIn, retextTodoIn, tidyText } from "../../shared/line/index.ts";
 import { change } from "./undo.ts";
 import { resolve } from "./day-list.ts";
@@ -10,6 +10,7 @@ export function splitRef(root: string, ref: string): { path: string; text: strin
   const at = needle.indexOf(REF);
   const path = needle.slice(0, Math.max(at, 0));
   if (path.includes("..") || path.startsWith("/")) throw new Error("That to-do ref points outside the brain.");
+  if (at > 0 && path.endsWith(".md") && !hasNote(root, path)) throw new Error(`No note at ${path}.`);
   if (at > 0 && path.endsWith(".md")) return { path, text: needle.slice(at + REF.length).trim() };
   const item = resolve(root, needle);
   if (item.kind !== "todo") throw new Error("That is an event, not a to-do.");

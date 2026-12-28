@@ -6,11 +6,22 @@ import { lockCheck } from "../shared/locked/index.ts";
 import { apiBrain, apiFor } from "./api-helpers.ts";
 import { TEST_CONFIG } from "./fixture.ts";
 
-const NOTE = { title: "Blue door", body: "Paint it in May.\nAsk the café about MAPLE syrup, and mum’s bowl." };
+const NOTE = {
+  title: "Blue door",
+  body: "Paint it in May.\nAsk the café about MAPLE syrup, and mum’s bowl. #red-shed",
+  meta: { description: "Work on the porch.", tags: ["green-gate", "hinge"], aliases: ["Front entry", "Portal"], status: "stable" },
+};
 
 const CASES: [string, string[], boolean][] = [
   ["a word in the title", ["door"], true],
   ["a word in the text", ["syrup"], true],
+  ["a word in the description", ["porch"], true],
+  ["a word in a tag", ["hinge"], true],
+  ["a phrase in a tag with a dash", ["green gate"], true],
+  ["a phrase in a tag in the text", ["red shed"], true],
+  ["a word in an alias", ["portal"], true],
+  ["a word in another field", ["stable"], false],
+  ["a phrase that starts in the title and ends in the text", ["door paint"], false],
   ["part of a longer word", ["map"], false],
   ["the end of a longer word", ["yrup"], false],
   ["capitals", ["maple"], true],
@@ -36,7 +47,7 @@ const ALPHABETS: [string, string, string, boolean][] = [
 ];
 
 for (const [name, word, body, want] of ALPHABETS) {
-  test(`${name} ${want ? "locks" : "does not lock"} a note`, () => assert.equal(lockCheck([word])({ title: "Note", body }), want));
+  test(`${name} ${want ? "locks" : "does not lock"} a note`, () => assert.equal(lockCheck([word])({ title: "Note", body, meta: {} }), want));
 }
 
 test("the notes feed marks a locked note, and it opens when its word goes", async (t) => {

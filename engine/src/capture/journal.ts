@@ -1,5 +1,4 @@
-import { existsSync } from "node:fs";
-import { join, posix } from "node:path";
+import { posix } from "node:path";
 import { localStamp, type Meta, type Note, nowStamp, str, titleOf, today, typeOf } from "../core/notes.ts";
 import { hasNote, readNote, slugify, uniquePath, writeNote } from "../core/files.ts";
 import { changeFiles, readLog } from "../core/log.ts";
@@ -53,7 +52,7 @@ export function journalFor(root: string, mark: string): { path: string; title: s
 }
 
 export function sortJournal(root: string, notes: Note[], path: string, bits: SortBit[], more = false): { into: string[]; kept: string } {
-  if (!existsSync(join(root, path))) throw new Error(`No note at ${path}.`);
+  if (!hasNote(root, path)) throw new Error(`No note at ${path}.`);
   const note = readNote(root, path);
   if (!isJournal(note)) throw new Error(`${path} is not a journal note.`);
   if (!more && !isWaiting(note)) throw new Error(`${path} is sorted already.`);
