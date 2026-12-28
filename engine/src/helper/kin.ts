@@ -1,26 +1,29 @@
 import { kinRole, kinWord, type KinRole } from "../../shared/kin/index.ts";
 import { resolveLink } from "../../shared/links/index.ts";
+import { relationParts } from "../../shared/relations/index.ts";
 import type { SortSubject } from "../../shared/sort/index.ts";
 import { type Note, str, typeOf } from "../core/notes.ts";
 
 const MY_LINK = /\bmy\s+\[([^\]]+)\]\(([^)\s]+)\)/gi;
-const RELATION = /^\s*-\s*\[[^\]]*\]\(([^)\s]+)\)\s*·\s*([^·\n]+)/gm;
 const DESCRIBED = /^(?:my|the owner's)\s+([a-z]+)\b/i;
 const CASUAL: Partial<Record<KinRole, { he: string; she: string }>> = { parent: { he: "dad", she: "mom" } };
 
+interface NamedLink {
+  word: string;
+  link: string;
+}
+
 function ownerLinks(note: Note): [string, KinRole][] {
-  const out: [string, KinRole][] = [];
-  for (const [, word, link] of note.body.matchAll(MY_LINK)) {
-    const role = kinRole(word!);
-    const path = resolveLink(note.path, link!);
-    if (role && path) out.push([path, role]);
-  }
-  for (const [, link, word] of note.body.matchAll(RELATION)) {
-    const role = kinRole(word!);
-    const path = resolveLink(note.path, link!);
-    if (role && path) out.push([path, role]);
-  }
-  return out;
+  const said: NamedLink[] = [...note.body.matchAll(MY_LINK)].map(([, word, link]) => ({ word: word!, link: link! }));
+  const listed: NamedLink[] = note.body.split("\n").flatMap((line) => {
+    const parts = relationParts(line);
+    return parts?.role ? [{ word: parts.role, link: parts.link }] : [];
+  });
+  return [...said, ...listed].flatMap(({ word, link }): [string, KinRole][] => {
+    const role = kinRole(word);
+    const path = resolveLink(note.path, link);
+    return role && path ? [[path, role]] : [];
+  });
 }
 
 function describedRole(n: Note): KinRole | undefined {

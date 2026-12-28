@@ -1,6 +1,6 @@
 import type { AnswerCard, FeedVector, FindHit, Meaning } from "../core/search.ts";
 import type { Issue } from "../core/schema.ts";
-import type { Relation } from "../core/relations.ts";
+import type { Relation } from "../../shared/relations/index.ts";
 import type { Card } from "../reports/card.ts";
 import type { DecisionView } from "../reports/decisions.ts";
 import type { GoalChip } from "../reports/note-goals.ts";

@@ -6,7 +6,7 @@ import { loadAll, moveNote, readNote, slugify, uniquePath, writeNote } from "../
 import { changeFiles } from "../../core/log.ts";
 import { DIRS, type Meta, nowStamp, titleOf, typeOf } from "../../core/notes.ts";
 import { referencesTo, unlinkLine, type ReferenceKind } from "../../core/references.ts";
-import { headingForType, relationsIn } from "../../core/relations.ts";
+import { headingForType, relationsIn } from "../../../shared/relations/index.ts";
 import { change } from "../../todos/undo.ts";
 import type { AddRelationResponse, DeleteNoteResponse, MadeResponse, RelationsResponse } from "../api-types.ts";
 import { HttpError } from "../server-auth.ts";

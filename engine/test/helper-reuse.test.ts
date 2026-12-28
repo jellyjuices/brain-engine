@@ -56,6 +56,14 @@ test("search finds a person by the name in their file name, so no new subject is
   );
 });
 
+test("a family member listed as a relation in the owner's own notes gets the kin words", async (t) => {
+  const { api } = await helperApi(t);
+  family(api.root);
+  writeFileSync(join(api.root, "me/family.md"), "---\ntype: Lens\ntitle: Family\n---\n\n# People\n\n- [Francisco](../people/kiko-sample.md) · brother · since 1990\n");
+  const kiko = subjectsFor(loadAll(api.root), "My brother called.").find((s) => s.path === KIKO);
+  assert.deepEqual(["brother", "sibling"].filter((word) => !kiko?.aliases.includes(word)), []);
+});
+
 test("the model sees the owner's family when the answer says mother or dad", async (t) => {
   const { api } = await helperApi(t);
   family(api.root);

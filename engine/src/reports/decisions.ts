@@ -1,5 +1,5 @@
 import { descOf, DIRS, folderOf, str, titleOf, typeOf, type Note } from "../core/notes.ts";
-import { relationsIn } from "../core/relations.ts";
+import { relationsIn } from "../../shared/relations/index.ts";
 import { sectionRange } from "../../shared/line/index.ts";
 import type { DecisionRef } from "../../shared/todos/index.ts";
 import { ref } from "../todos/day-list.ts";

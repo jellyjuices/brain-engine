@@ -1,6 +1,6 @@
 import type { CardLine, CardRelation, CardSummary, CardTodo } from "./card-types.ts";
 import { loopsIn, todoRef, type Loop } from "./todos.ts";
-import { relationsIn } from "./relations.ts";
+import { relationsIn, type Relation } from "@shared/relations/index.ts";
 import { shownKinWord } from "@shared/kin/index.ts";
 import { extractLinks } from "@shared/links/index.ts";
 import { eventDue, folderOf, isArchived, isLive, slugOf, type StoredNote } from "./model.ts";
@@ -89,12 +89,16 @@ export function cardHistory({ n, close }: CardScope): CardLine[] {
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
-type Rel = ReturnType<typeof relationsIn>[number];
+const SHOWN_AS_RELATED = ["Goals", "Decisions"];
+
+function headedRelations(x: StoredNote): Relation[] {
+  return relationsIn(x).filter((r) => !SHOWN_AS_RELATED.includes(r.heading));
+}
 
 function relation(
   direction: "out" | "in",
   path: string,
-  r: Rel,
+  r: Relation,
   byPath: Map<string, StoredNote>,
 ): CardRelation {
   return {
@@ -110,9 +114,9 @@ function relation(
 export function cardRelations({ n, byPath, live }: CardScope): CardRelation[] {
   const inn = live
     .filter((x) => x.path !== n.path)
-    .flatMap((x) => relationsIn(x).filter((r) => r.to === n.path));
+    .flatMap((x) => headedRelations(x).filter((r) => r.to === n.path));
   return [
-    ...relationsIn(n).map((r) => relation("out", r.to, r, byPath)),
+    ...headedRelations(n).map((r) => relation("out", r.to, r, byPath)),
     ...inn.map((r) => relation("in", r.from, r, byPath)),
   ];
 }
