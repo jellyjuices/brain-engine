@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { globSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { loadEnv, type Plugin } from "vite";
@@ -92,8 +92,10 @@ const isolatedTests = globSync(allTests, { cwd: new URL(".", import.meta.url) })
     needsOwnModules.test(readFileSync(new URL(file, import.meta.url), "utf8")),
 );
 
+const checkoutName = basename(fileURLToPath(new URL("..", import.meta.url)));
+
 export default defineConfig({
-  cacheDir: fileURLToPath(new URL("../node_modules/.vite", import.meta.url)),
+  cacheDir: fileURLToPath(new URL(`../node_modules/.vite/${checkoutName}`, import.meta.url)),
   envPrefix: ["VITE_", "SHOW_LOCK"],
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   resolve: {
