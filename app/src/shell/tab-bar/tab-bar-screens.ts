@@ -37,7 +37,7 @@ const PINNED_BOTTOM: ReadonlySet<ScreenName> = new Set([
 ]);
 
 function isInnerPage({ name, rest }: Route): boolean {
-  if (name === "goals") return rest === "stopped";
+  if (name === "goals") return rest !== "";
   return name === "brain" && (rest === "archive" || isFolder(rest));
 }
 
