@@ -92,7 +92,7 @@ function planStep(root: string, step: UndoStep, pending: Map<string, string | nu
   }
   const text = now === null ? null : textBefore(step, now);
   if (text === null) throw new Error(changedSince(step));
-  if (parse(text).error) throw new Error(`Undo would break ${step.path}. Nothing changed.`);
+  if (parse(text).error && !parse(now!).error) throw new Error(`Undo would break ${step.path}. Nothing changed.`);
   pending.set(step.path, text);
   return () => writeAtomic(full, text);
 }
