@@ -19,7 +19,7 @@ function useRecordingWave(paused: boolean) {
   return { wave, listen };
 }
 
-export function useVoice(on: boolean, onText: (text: string) => void) {
+export function useVoice(on: boolean, onText: (text: string) => void, showsWords = true) {
   const ready = useVoiceReady(on);
   const [state, setState] = useState<VoiceState>("rest");
   const time = useSeconds(state === "recording");
@@ -27,7 +27,7 @@ export function useVoice(on: boolean, onText: (text: string) => void) {
   const [audioSeconds, setAudioSeconds] = useState<number | null>(null);
   const { wave, listen } = useRecordingWave(state === "paused");
   const recording = useRef<Recording | null>(null);
-  const extras = useRecordingExtras(recording, state);
+  const extras = useRecordingExtras(recording, state, showsWords);
   const mounted = useMounted(recording);
   const latest = useRef(onText);
   useEffect(() => {

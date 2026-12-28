@@ -35,6 +35,7 @@ export function IntakeQueue() {
   const { result, current, moves, total, pass } = session;
   const draft = useAnswerDraft(current && draftOf(current.question));
   const [closing, setClosing] = useState(false);
+  const [ending, setEnding] = useState(false);
   const { doing, run } = useGuarded<"skip" | "next">();
   const { answer } = draft;
 
@@ -76,7 +77,7 @@ export function IntakeQueue() {
     <IntakeRoom
       light={total ? moves / total : 0}
       turn={moves}
-      onDone={current || moves ? () => setClosing(true) : close}
+      onDone={current ? () => setEnding(true) : moves ? () => setClosing(true) : close}
     >
       {!current && <IntakeEmpty {...emptyState(result, session.retry)} />}
       {current && answer !== null && (
@@ -87,6 +88,11 @@ export function IntakeQueue() {
           typed={answer}
           doing={doing}
           busyLabel={copy.intake.shortening}
+          ending={ending}
+          onEnded={() => {
+            setEnding(false);
+            setClosing(true);
+          }}
           onType={draft.type}
           onSkip={() => void run(() => skip(current.question, answer), { key: "skip" })}
           onNext={() => void run(() => save(current, answer), { key: "next" })}

@@ -9,6 +9,7 @@ import {
   NOTES_HEADING,
   parseOpenLine,
   parseTodoLine,
+  sectionRange,
 } from "@shared/line/index.ts";
 import { deleteFiledLine } from "@/flows/line-flow.ts";
 import { filedLinesIn } from "@/lib/notes/filed-line.ts";
@@ -16,7 +17,9 @@ import { withoutGoalSection } from "@/lib/notes/goals.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
 import type { ListItem } from "@/lib/notes/markdown.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
+import type { Answer } from "@/lib/sync/answers-api.ts";
 import { copy } from "@/content/index.ts";
+import { NoteAnswers } from "./note-answers.tsx";
 
 function isDropped(line: string) {
   const todo = parseTodoLine(line);
@@ -35,7 +38,24 @@ function tapToEdit(e: MouseEvent<HTMLDivElement>, onEdit: () => void) {
   onEdit();
 }
 
-export function NoteBody({ note, onEdit }: { note: StoredNote; onEdit: () => void }) {
+const LOG_HEADING = "# Intake log";
+
+function aroundLog(body: string): [string, string] {
+  const lines = body.split("\n");
+  const range = sectionRange(lines, LOG_HEADING);
+  if (!range) return [body, ""];
+  return [lines.slice(0, range[0] - 1).join("\n"), lines.slice(range[1]).join("\n")];
+}
+
+export function NoteBody({
+  note,
+  answers,
+  onEdit,
+}: {
+  note: StoredNote;
+  answers?: Answer[];
+  onEdit: () => void;
+}) {
   const filed = filedLinesIn(note.body);
   function filedOf(item: ListItem) {
     const plain = item.checked === undefined && item.level === 0 && !item.ordered;
@@ -78,18 +98,29 @@ export function NoteBody({ note, onEdit }: { note: StoredNote; onEdit: () => voi
     .split("\n")
     .filter((line) => !isDropped(line) && !isOpen(line))
     .join("\n");
+  function text(src: string) {
+    return (
+      <div className={styles.bodyTap} onClick={(e) => tapToEdit(e, onEdit)}>
+        {src.trim() ? (
+          <Markdown
+            src={src}
+            path={note.path}
+            renderTodo={renderTodo}
+            isRow={(item) => filedOf(item) !== undefined}
+          />
+        ) : (
+          <p className={styles.bodyEmpty}>{copy.notes.tapToType}</p>
+        )}
+      </div>
+    );
+  }
+  if (!answers) return text(shown);
+  const [before, after] = aroundLog(shown);
   return (
-    <div className={styles.bodyTap} onClick={(e) => tapToEdit(e, onEdit)}>
-      {shown.trim() ? (
-        <Markdown
-          src={shown}
-          path={note.path}
-          renderTodo={renderTodo}
-          isRow={(item) => filedOf(item) !== undefined}
-        />
-      ) : (
-        <p className={styles.bodyEmpty}>{copy.notes.tapToType}</p>
-      )}
-    </div>
+    <>
+      {before.trim() && text(before)}
+      <NoteAnswers path={note.path} answers={answers} />
+      {after.trim() && text(after)}
+    </>
   );
 }

@@ -29,10 +29,14 @@ export function useSeconds(running: boolean) {
   return { seconds, restart: () => setSeconds(0) };
 }
 
-export function useRecordingExtras(recording: RefObject<Recording | null>, state: string) {
+export function useRecordingExtras(
+  recording: RefObject<Recording | null>,
+  state: string,
+  showsWords: boolean,
+) {
   const [canPlay, setCanPlay] = useState(false);
   const playback = usePlayback(() => recording.current?.sofar?.());
-  const words = useLiveWords(recording, state === "recording");
+  const words = useLiveWords(recording, showsWords && state === "recording");
   return {
     words,
     canPlay,

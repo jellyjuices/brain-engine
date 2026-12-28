@@ -73,6 +73,17 @@
   animation: arrive 500ms var(--motion-easing) 120ms both;
 }
 
+.recording {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-inline: calc(-1 * var(--screen-pad-x));
+  padding: var(--space-md) var(--screen-pad-x);
+  background: var(--background-secondary);
+  color: var(--text-accent);
+  font-variant-numeric: tabular-nums;
+}
+
 .line {
   max-width: 34ch;
   margin: 0;
