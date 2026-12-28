@@ -127,7 +127,7 @@ export interface FindResponse {
 
 export interface NotesSinceResponse {
   now: string;
-  notes: ReturnType<typeof noteJson>[];
+  notes: (ReturnType<typeof noteJson> & { locked?: true })[];
   model: string;
   vectors: FeedVector[];
 }

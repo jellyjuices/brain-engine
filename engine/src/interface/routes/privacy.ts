@@ -1,3 +1,4 @@
+import { isPrivateWord, uniqueWords } from "../../../shared/locked/index.ts";
 import { isWordList, type Privacy, type PrivacyChange, readPrivacy, savePrivacy } from "../../core/privacy.ts";
 import { sendVectorsAgain } from "../../core/search.ts";
 import { pauseJobs, resumeJobs } from "../../helper/worker.ts";
@@ -13,7 +14,12 @@ function changeOf(body: Record<string, unknown>): PrivacyChange {
   if (!names.length || names.some((name) => !FIELDS.includes(name))) throw new HttpError(400, `Send "ai", "words" or both, and nothing else.`);
   if ("ai" in body && typeof body.ai !== "boolean") throw new HttpError(400, `"ai" must be true or false.`);
   if ("words" in body && !isWordList(body.words)) throw new HttpError(400, `"words" must be a list of text.`);
-  return body;
+  return "words" in body ? { ...body, words: checkedWords(body.words as string[]) } : body;
+}
+
+function checkedWords(words: string[]): string[] {
+  if (!words.every(isPrivateWord)) throw new HttpError(400, "A word has 2 to 60 letters.");
+  return uniqueWords(words);
 }
 
 function changed(before: Privacy, change: PrivacyChange): Privacy {
