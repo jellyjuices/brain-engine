@@ -19,26 +19,21 @@
 - The MCP door works with no domain, or the docs say plainly that it needs one.
 - `docs/phone-setup.md` describes the one path.
 
-| #    | Step                                                                                                                                                      | Size   | Needs            |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------- |
-| W1   | Check Workers VPC on the owner's account with a test Worker, not the live one. Answer the spec's open questions, first what one `wrangler` sign-in may do | Small  | owner go H       |
-| W12c | **Link an agent** (H1). All its pages, opened from the Home server page of Settings                                                                       | Medium | none             |
-| W12d | **Linked agent in Settings** (C1), with "Address and token"                                                                                               | Small  | W12c             |
-| W13a | **The first setup** (S1). Welcome, the row of steps, Skip, go on, all set. It holds "Link an agent" first                                                 | Medium | W12c             |
-| W13b | **The first intake in the first setup** (S1)                                                                                                              | Medium | W13a, N6b5       |
-| W11b | **Set up the connection.** The four parts of G1. Engine only                                                                                              | Medium | W1               |
-| W11c | **Brain URL, password, online.** The four parts of G1. Engine and Worker                                                                                  | Medium | W11b             |
-| W11d | **Link a device** (G1). The pages from the sign-in to online, with each problem and "Finish later"                                                        | Medium | W11c             |
-| W11e | **Devices on the home server.** It gets the list and the codes from the Worker. Engine and Worker                                                         | Medium | none             |
-| W11f | **The first device** (G1), the row in Settings (C1), and this part of the first setup (S1). `PairCode` then takes the Brain URL, not the page address     | Small  | W11d, W11e, W13a |
-| W4b  | **The same in Terminal.** `ops/start.sh --online`, a new `phone-setup.md`, and no more `phone.sh`                                                         | Medium | W11c             |
-| W8b  | **Scan in the page** (D1). The camera reads the QR                                                                                                        | Small  | none             |
-| W8c  | **A deleted device** (D1). It clears its notes and keeps the changes that still sync                                                                      | Small  | none             |
-| W8d  | **The Home Screen tip** (D1)                                                                                                                              | Small  | none             |
-| W5c  | **Devices pages in Settings.** The list, "Add a device" with `PairCode`, and a page for each device, as in F1. `ops/phone.sh` runs before `PAIRING` is on | Medium | W8c              |
-| W6   | MCP door with no domain, as W1 found                                                                                                                      | Small  | W1               |
-| W9   | Menu bar app spec: popover size, shortcut, what SwiftBar shows today                                                                                      | Small  | none             |
-| W10  | Tauri menu bar app for macOS, built by setup. Split after W9                                                                                              | Large  | W9               |
+| #    | Step                                                                                                                                                                                                                                              | Size   | Needs      |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------- |
+| W1   | Check Workers VPC on the owner's account with a test Worker, not the live one. Answer the spec's open questions, first what one `wrangler` sign-in may do                                                                                         | Small  | owner go H |
+| W12d | **Linked agent in Settings** (C1), with "Address and token"                                                                                                                                                                                       | Small  | none       |
+| W13a | **The first setup** (S1). Welcome, the row of steps, Skip, go on, all set. It holds "Link an agent" first                                                                                                                                         | Medium | none       |
+| W13b | **The first intake in the first setup** (S1)                                                                                                                                                                                                      | Medium | W13a, N6b5 |
+| W11b | **Set up the connection.** The four parts of G1. Engine only                                                                                                                                                                                      | Medium | W1         |
+| W11c | **Brain URL, password, online.** The four parts of G1. Engine and Worker                                                                                                                                                                          | Medium | W11b       |
+| W11d | **Link a device** (G1). The pages from the sign-in to online, with each problem and "Finish later"                                                                                                                                                | Medium | W11c       |
+| W11f | **The first device** (G1), the row in Settings (C1), and this part of the first setup (S1). `PairCode` then takes the Brain URL, not the page address                                                                                             | Small  | W11d, W13a |
+| W4b  | **The same in Terminal.** `ops/start.sh --online`, a new `phone-setup.md`, and no more `phone.sh`                                                                                                                                                 | Medium | W11c       |
+| W5c  | **Devices pages in Settings.** The list, "Add a device" with `PairCode`, and a page for each device, as in F1. `ops/phone.sh` runs before `PAIRING` is on. The row "Devices" hides when `GET /api/devices` answers 409 (the brain is not online). | Medium | none       |
+| W6   | MCP door with no domain, as W1 found                                                                                                                                                                                                              | Small  | W1         |
+| W9   | Menu bar app spec: popover size, shortcut, what SwiftBar shows today                                                                                                                                                                              | Small  | none       |
+| W10  | Tauri menu bar app for macOS, built by setup. Split after W9                                                                                                                                                                                      | Large  | W9         |
 
 **The mocks** are the spec for the look and the texts. The rest is in [no-domain-spec.md](../design/no-domain-spec.md).
 
@@ -47,8 +42,8 @@
 - S1 with G1 and H1, the first setup: "Approved/Onboarding", `app/src/mocks/onboarding.stories.tsx`. The owner approved it on 2026-12-26, with one change: the field is "Brain URL". Spec: [onboarding-spec.md](../design/onboarding-spec.md).
 - C1, for W12d and the row of W11f: "Approved/Settings", `app/src/mocks/settings-page.stories.tsx`.
 
-**Built:** the engine parts W11a (the sign-in) and W12b (the linked agent), `ops/start.sh` (W4a) and link with a code (W8a). G1 has no text for the problem `accounts` (more than one Cloudflare account): W11d needs one.
+**Built:** the engine parts W11a (the sign-in), W12b (the linked agent) and W11e (the home server gets the devices and the codes from the Worker: `GET /api/devices`, `PATCH` and `DELETE /api/devices/<id>`, `POST /api/pair/code`), `ops/start.sh` (W4a), all the first pages of a new device (W8a to W8d) and the Link an agent pages at `/setup/agent` (W12c). The new Worker relay routes work after the next deploy. Any `/setup` address shows Link an agent until W13a. G1 has no text for the problem `accounts` (more than one Cloudflare account): W11d needs one. W12c added words that the mock does not hold, in `app/src/content/setup.ts`: the owner sees them in the app.
 
-**Can start now,** with no Cloudflare check: W12c, W11e, W8b to W8d, W9. Then W12d, W13a, W13b and W5c. Only W11b, W6 and what comes after them wait for W1.
+**Can start now,** with no Cloudflare check: W12d, W13a, W5c and W9. Then W13b. Only W11b, W6 and what comes after them wait for W1.
 
 Links: the door and the page for another AI app (M5) are in [M](door.md). Moving the owner's own setup is owner task O. The local model intake itself is R4; the Claude intake is [intake-mcp-spec.md](../design/intake-mcp-spec.md). The order of the first run (look, intake, then online) is in the spec.

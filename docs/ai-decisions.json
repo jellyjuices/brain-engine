@@ -3115,6 +3115,76 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/roadmap/engine.md", ".claude/rules/web.md"]
+    },
+    {
+      "id": 267,
+      "date": "2026-12-28",
+      "by": "Opus builder, W11e",
+      "area": "no-domain",
+      "decision": "The home server has four routes for devices: GET /api/devices, PATCH and DELETE /api/devices/<id>, POST /api/pair/code. Each asks the Worker on new relay routes under /relay/devices with the relay token. All are home server only and hidden from agents. A Worker 401 becomes 502, and no answer becomes 503 with offline.",
+      "why": "The app shows the lock page on any 401, so a refused relay token must not read as a locked brain.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/interface/routes/devices.ts", "worker/src/index.ts"]
+    },
+    {
+      "id": 268,
+      "date": "2026-12-28",
+      "by": "Opus builder, U7c and U7e",
+      "area": "screens",
+      "decision": "PUT /api/notes/<path> also takes date, related and client_id. A new route POST /api/edit-todo changes text, priority, toward, when and into in one write with one Undo. A save with into reuses moveLine, so it is logged as a move and teaches the sorter. Agents can send these fields too.",
+      "why": "The editor needs one save with one Undo, and a move must act the same from every door.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/src/interface/routes/edit-todo.ts",
+        "engine/src/todos/save-todo.ts",
+        "engine/src/interface/routes/note-fields.ts"
+      ]
+    },
+    {
+      "id": 269,
+      "date": "2026-12-28",
+      "by": "Sonnet builder, Y5b",
+      "area": "plugins",
+      "decision": "A plugin key that the owner saves from the app goes into its own file <brain>/.config/plugin-<name>-<key>, mode 600. plugins.json gets a new field copied with a sha256 of each copied line. A changed line reads as broken in the state check, but the plugin stays on.",
+      "why": "A secret never goes into plugins.json, an answer or the log. The hash shows an old line with no copy of the line.",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["engine/src/plugins/plugin-values.ts", "engine/src/interface/routes/plugins.ts"]
+    },
+    {
+      "id": 270,
+      "date": "2026-12-28",
+      "by": "Sonnet builder, W8c and W8d",
+      "area": "no-domain",
+      "decision": "The app keeps two new storage keys: brain:device-link (linked or deleted) and brain:home-tip (due or seen). After an unlock the app asks GET /api/devices once to learn if it has a device key. Only a device that was linked is cleared on a delete. A delete keeps the fingerprint record.",
+      "why": "A device that was never linked must keep its notes when pairing goes on.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/lib/lock/device-link.ts", "app/src/lib/platform/home-tip.ts"]
+    },
+    {
+      "id": 271,
+      "date": "2026-12-28",
+      "by": "Opus builder, W12c",
+      "area": "no-domain",
+      "decision": "The Link an agent pages call the engine directly, not through the offline queue. With no agent token, the Claude page makes one when it opens. With a token, a new one needs a yes.",
+      "why": "A link needs a live answer. The approved mock shows the token at once.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/screens/setup", "app/src/lib/sync/agent-api.ts"]
+    },
+    {
+      "id": 272,
+      "date": "2026-12-28",
+      "by": "Claude lead, project-cycle",
+      "area": "engine",
+      "decision": "Each checkout has its own Vite cache folder under node_modules/.vite/<checkout name>. A builder never deletes a mock file until the owner allows it: the mock imports the built part, so the audit finds no copy.",
+      "why": "All worktrees shared one cache, and two test runs at once broke each other. The owner's rules block rm.",
+      "rank": "low",
+      "told_owner": false,
+      "links": ["app/vite.config.ts"]
     }
   ]
 }
