@@ -9,13 +9,15 @@ export interface SetupMomentProps {
   text?: string;
   children?: ReactNode;
   later?: string;
+  skipLabel?: string;
   onSkip?: () => void;
   nextLabel?: string;
-  onNext: () => void;
+  onNext?: () => void;
 }
 
 export function SetupMoment(props: SetupMomentProps) {
-  const { title, text, children, later, onSkip, nextLabel = copy.setup.next, onNext } = props;
+  const { title, text, children, later, onSkip, onNext } = props;
+  const { skipLabel = copy.setup.skip, nextLabel = copy.setup.next } = props;
   return (
     <div className={styles.moment}>
       <div className={styles.words}>
@@ -31,12 +33,14 @@ export function SetupMoment(props: SetupMomentProps) {
         <SheetActions inline>
           {onSkip && (
             <Button size="lg" variant="outlined" onClick={onSkip}>
-              {copy.setup.skip}
+              {skipLabel}
             </Button>
           )}
-          <Button size="lg" onClick={onNext}>
-            {nextLabel}
-          </Button>
+          {onNext && (
+            <Button size="lg" onClick={onNext}>
+              {nextLabel}
+            </Button>
+          )}
         </SheetActions>
         {later && <p className={styles.later}>{later}</p>}
       </footer>
