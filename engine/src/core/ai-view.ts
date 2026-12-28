@@ -23,4 +23,6 @@ export const seeingAll = <T>(fn: () => T): T => views.run(undefined, fn);
 
 export const isHiddenPath = (path: string): boolean => aiView()?.hidden.has(path) ?? false;
 
-export const hiddenJson = (): string => JSON.stringify([...(aiView()?.hidden ?? [])]);
+export const shownText = (path: string, text: string): string => aiView()?.hide(path, text) ?? text;
+
+export const hiddenJson =(): string => JSON.stringify([...(aiView()?.hidden ?? [])]);

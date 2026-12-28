@@ -78,6 +78,29 @@ test("an agent undo with no id stops at a change it may not see, and the owner c
   assert.deepEqual([owner.status, readFileSync(join(api.root, ALEX), "utf8").includes("maple")], [200, false]);
 });
 
+test("an undo that no longer fits quotes the cut lines to an agent and the whole lines to the owner", async (t) => {
+  const { api, tool } = await doors(t);
+  const seen = JSON.parse((await tool("read_note", { path: SHED })).text);
+  const { undo_id: id } = JSON.parse((await tool("edit_note", { path: SHED, body: seen.body.replace("wood", "oak"), base: seen.hash })).text);
+  writeFileSync(join(api.root, SHED), SHED_TEXT.replace("wood", "elm"));
+  const agent = JSON.parse((await tool("undo", { id })).text).error;
+  const owner = (await api.call("POST", "/api/undo", { id })).data.error;
+  assert.match(agent, /now: The oak list is in \[Locked note\]\(locked:[0-9a-f]{16}\)\.\n +was: The wood list is in \[Locked note\]\(locked:[0-9a-f]{16}\)\.$/);
+  assert.equal(owner, `${SHED} changed since. Undo it by hand:\n  now: The oak list is in ${LINK}.\n  was: The wood list is in ${LINK}.`);
+});
+
+test("a to-do edit that an agent sends again answers with the cut words", async (t) => {
+  const { tool } = await doors(t, { [SHED]: SHED_TEXT.replace("Stack the logs", `Stack the logs by ${LINK}`) });
+  const { items } = JSON.parse((await tool("todos", { view: "all" })).text);
+  const { ref, text } = items.find((item: { path: string }) => item.path === SHED);
+  const send = async () => JSON.parse((await tool("edit_todo", { ref, text: text.replace("logs", "boards"), client_id: "e1" })).text);
+  const first = await send();
+  const again = await send();
+  assert.match(first.text, /^Stack the boards by \[Locked note\]\(locked:[0-9a-f]{16}\)$/);
+  assert.deepEqual([again.text, again.line, again.ref], [first.text, first.line, first.ref]);
+  assert.equal((await tool("undo", {})).isError, false);
+});
+
 test("find gives an agent no open note for the words of a link to a locked note", async (t) => {
   const { api, tool } = await doors(t);
   const owner = (await api.call("GET", "/api/find?q=syrup%20plan")).data.hits.map((hit: { path: string }) => hit.path);

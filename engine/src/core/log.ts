@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { LOG_FILE, nowStamp, parse } from "./notes.ts";
 import { writeAtomic } from "./files.ts";
 import { refuseAgentWrite } from "./agent-writes.ts";
-import { aiView } from "./ai-view.ts";
+import { aiView, shownText } from "./ai-view.ts";
 import { lockedMark, maskLog } from "./locked-log.ts";
 import type { LogEntry, UndoStep } from "./log-entry.ts";
 
@@ -65,7 +65,8 @@ export function changeFiles<T>(root: string, paths: string[], msg: string, fn: (
 }
 
 function changedSince(step: UndoStep): string {
-  return `${step.path} changed since. Undo it by hand:\n  now: ${step.added.join("\n       ")}\n  was: ${step.removed.join("\n       ")}`;
+  const quote = (lines: string[]) => shownText(step.path, lines.join("\n")).replaceAll("\n", "\n       ");
+  return `${step.path} changed since. Undo it by hand:\n  now: ${quote(step.added)}\n  was: ${quote(step.removed)}`;
 }
 
 function textBefore(step: UndoStep, now: string): string | null {

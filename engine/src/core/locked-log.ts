@@ -5,6 +5,7 @@ import type { LogEntry, UndoStep } from "./log-entry.ts";
 import { LOG_FILE } from "./notes.ts";
 
 const MOVE = /(\S+\.md) → (\S+\.md)/g;
+const LINK_TARGET = /\]\([^)]*\)/g;
 
 type Named = Pick<LogEntry, "msg" | "undo">;
 
@@ -13,7 +14,8 @@ const namesPath = (e: Named, path: string): boolean => e.msg.includes(path) || s
 const linesOf = (step: UndoStep): string => [step.path, ...step.removed, ...step.added].join("\n");
 
 export function lockedMark(root: string, entry: Named): Pick<LogEntry, "locked"> {
-  const named = [...lockedNotes(root).keys()].filter((path) => namesPath(entry, path));
+  const withoutLinks = { ...entry, msg: entry.msg.replace(LINK_TARGET, "]") };
+  const named = [...lockedNotes(root).keys()].filter((path) => namesPath(withoutLinks, path));
   const moved = [...entry.msg.matchAll(MOVE)].map(([, from, to]) => [from!, to!]).filter((ends) => ends.some((path) => named.includes(path)));
   const locked = [...new Set([...named, ...moved.flat()])];
   return locked.length ? { locked } : {};
