@@ -19,6 +19,7 @@ export class FakeWorker {
   linked = false;
   unlocked = false;
   offline = false;
+  password = PASSWORD;
   nameFault: Fault | null = null;
   device = { type: "", name: "" };
   calls: string[] = [];
@@ -32,6 +33,11 @@ export class FakeWorker {
     return new Response(JSON.stringify(sent), { status });
   };
 
+  deleteDevice() {
+    this.linked = false;
+    this.unlocked = false;
+  }
+
   private answer(call: string, body: Record<string, string>): Answer {
     if (call === "POST /api/pair") return this.pair(body);
     if (this.pairing && !this.linked) return NOT_LINKED;
@@ -39,6 +45,8 @@ export class FakeWorker {
     if (call === "POST /api/unlock") return this.unlock(body);
     if (call === `PATCH /api/devices/${DEVICE_ID}`) return this.rename(body.name!);
     if (!this.unlocked) return LOCKED;
+    if (call === "GET /api/devices")
+      return { status: 200, body: { devices: [{ id: DEVICE_ID, current: this.linked }] } };
     return { status: 200, body: { look: { brand: { name: "Ottilie" } } } };
   }
 
@@ -53,7 +61,7 @@ export class FakeWorker {
   }
 
   private unlock({ password }: Record<string, string>): Answer {
-    if (password !== PASSWORD)
+    if (password !== this.password)
       return { status: 401, body: { error: "That password is not right" } };
     this.unlocked = true;
     return { status: 200, body: { unlocked: true } };
