@@ -1,0 +1,24 @@
+.note {
+  font-size: var(--font-size-body-md);
+  color: var(--text-secondary);
+}
+
+.pair {
+  display: grid;
+}
+
+.later {
+  margin-left: var(--space-lg);
+  border-left: 0.125rem solid var(--border-strong);
+}
+
+@media (min-width: 48rem) {
+  .pair {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .pair .later {
+    margin-left: 0;
+  }
+}
