@@ -1564,6 +1564,17 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["engine/src/core/engine-layout.ts", "ops/setup.sh"]
+    },
+    {
+      "id": 133,
+      "date": "2026-12-28",
+      "by": "Owner, written down by Claude, lead",
+      "area": "roadmap",
+      "decision": "The owner approved: the batch of 2026-12-28 (UP1 to UP3, W3, W7, P23) merges into main with one version bump.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md"]
     }
   ]
 }
