@@ -98,7 +98,31 @@ class FakeStatement {
 
   async run(): Promise<{ success: true }> {
     if (this.deviceRows()) return { success: true };
-    const [a, b, c, d, e, f, g] = this.args as [
+    const [a, b] = this.args as [string, string];
+    this.needColumns();
+    if (this.sql === "ALTER TABLE inbox ADD COLUMN from_path TEXT") {
+      this.addFromPath();
+    } else if (this.sql.startsWith("DELETE FROM login_attempts")) {
+      this.db.attempts.delete(a);
+      this.db.attempts.delete(b);
+    } else if (this.sql.startsWith("INSERT OR IGNORE INTO inbox")) {
+      this.addToInbox();
+    } else if (this.sql.startsWith("DELETE FROM inbox")) {
+      this.db.inbox.delete(a);
+    } else {
+      throw new Error(`FakeD1 run: unknown SQL ${this.sql}`);
+    }
+    return { success: true };
+  }
+
+  addFromPath(): void {
+    if (this.db.hasFromPath)
+      throw new Error("D1_ERROR: duplicate column name: from_path: SQLITE_ERROR");
+    this.db.hasFromPath = true;
+  }
+
+  addToInbox(): void {
+    const [id, createdAt, text, tags, receivedAt, intoPath, fromPath] = this.args as [
       string,
       string,
       string,
@@ -107,30 +131,15 @@ class FakeStatement {
       string | null,
       string | null,
     ];
-    this.needColumns();
-    if (this.sql === "ALTER TABLE inbox ADD COLUMN from_path TEXT") {
-      if (this.db.hasFromPath)
-        throw new Error("D1_ERROR: duplicate column name: from_path: SQLITE_ERROR");
-      this.db.hasFromPath = true;
-    } else if (this.sql.startsWith("DELETE FROM login_attempts")) {
-      this.db.attempts.delete(a);
-      this.db.attempts.delete(b);
-    } else if (this.sql.startsWith("INSERT OR IGNORE INTO inbox")) {
-      if (!this.db.inbox.has(a))
-        this.db.inbox.set(a, {
-          client_id: a,
-          created_at: b,
-          text: c,
-          tags: d,
-          received_at: e,
-          into_path: f ?? null,
-          from_path: g ?? null,
-        });
-    } else if (this.sql.startsWith("DELETE FROM inbox")) {
-      this.db.inbox.delete(a);
-    } else {
-      throw new Error(`FakeD1 run: unknown SQL ${this.sql}`);
-    }
-    return { success: true };
+    if (this.db.inbox.has(id)) return;
+    this.db.inbox.set(id, {
+      client_id: id,
+      created_at: createdAt,
+      text,
+      tags,
+      received_at: receivedAt,
+      into_path: intoPath ?? null,
+      from_path: fromPath ?? null,
+    });
   }
 }
