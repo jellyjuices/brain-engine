@@ -65,8 +65,12 @@ export function readRelayConfig(path = relayEnvPath()): RelayConfig | null {
   return { url: vars.RELAY_URL.replace(/\/+$/, ""), token: vars.RELAY_TOKEN };
 }
 
+export async function askRelay(cfg: RelayConfig, path: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(cfg.url + path, { ...init, headers: { "X-Relay-Token": cfg.token, "Content-Type": "application/json" } });
+}
+
 async function relay(cfg: RelayConfig, path: string, init: RequestInit = {}): Promise<Response> {
-  const res = await fetch(cfg.url + path, { ...init, headers: { "X-Relay-Token": cfg.token, "Content-Type": "application/json" } });
+  const res = await askRelay(cfg, path, init);
   if (!res.ok) throw new Error(`The relay answered ${res.status} for ${path}`);
   return res;
 }

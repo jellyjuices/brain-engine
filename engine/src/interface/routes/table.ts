@@ -32,7 +32,8 @@ import { claudeFileRoute, linkedAgentRoute } from "./linked-agent.ts";
 import { restartRoute, storageRoute } from "./home-server.ts";
 import { getPrivacy, putPrivacy } from "./privacy.ts";
 import { onlineRoute, signInRoute } from "./online.ts";
-export type Method = "GET" | "POST" | "PUT" | "DELETE";
+import { deleteDeviceRoute, devicesRoute, pairCodeRoute, renameDeviceRoute } from "./devices.ts";
+export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 export type Handler = (c: Ctx, rest: string) => unknown;
 
 export interface Route {
@@ -152,6 +153,10 @@ export const ROUTES: Route[] = [
   r("PUT", "/api/agent", "link_agent", "Link a local model after a short test chat. Home server only.", "", linkAgentRoute, { local: true, raw: true, ...HIDDEN }),
   r("GET", "/api/online", "online", "How far the setup that puts the brain online is. Home server only.", "", onlineRoute, { local: true, ...HIDDEN }),
   r("POST", "/api/online/sign-in", "online_sign_in", "Start the Cloudflare sign-in in the browser of the home server. Home server only.", "", signInRoute, { local: true, raw: true, ...HIDDEN }),
+  r("GET", "/api/devices", "devices", "The paired devices, from the Worker. Home server only.", "", devicesRoute, { local: true, ...HIDDEN }),
+  r("PATCH", "/api/devices/", "rename_device", "Rename a paired device. Home server only.", "", renameDeviceRoute, { prefix: true, local: true, raw: true, ...HIDDEN }),
+  r("DELETE", "/api/devices/", "delete_device", "Delete a paired device. Its key stops at once. Home server only.", "", deleteDeviceRoute, { prefix: true, local: true, raw: true, ...HIDDEN }),
+  r("POST", "/api/pair/code", "pair_code", "A new code that pairs one device, from the Worker. Home server only.", "", pairCodeRoute, { local: true, raw: true, ...HIDDEN }),
   r("GET", "/api/agent", "linked_agent", "Which agent is linked, whether there is an agent token, and the time of its last call.", "", linkedAgentRoute, HIDDEN),
   r("GET", "/api/agent/claude-file", "claude_file", "The file that links Claude's desktop app. It holds no token. Home server only.", "", claudeFileRoute, { local: true, ...HIDDEN }),
   r("POST", "/api/helper/warm", "warm_helper", "Load the home helper's model. Owner only.", "", warmHelper, { owner: true }),
