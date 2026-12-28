@@ -1,6 +1,6 @@
 import { isPrivateWord, uniqueWords } from "../../../shared/locked/index.ts";
 import { isWordList, type Privacy, type PrivacyChange, readPrivacy, savePrivacy } from "../../core/privacy.ts";
-import { sendVectorsAgain } from "../../core/search.ts";
+import { sendVectorsAgain, updateIndex } from "../../core/search.ts";
 import { pauseJobs, resumeJobs } from "../../helper/worker.ts";
 import { HttpError } from "../server-auth.ts";
 import type { Ctx } from "../server-context.ts";
@@ -34,7 +34,9 @@ export function putPrivacy(c: Ctx): Privacy {
   const turnsOn = after.ai && !before.ai;
   if (turnsOn) sendVectorsAgain(c.root);
   const saved = savePrivacy(after);
-  if (turnsOn) resumeJobs(c.root);
-  if (!after.ai) pauseJobs(c.root);
+  const hasNewWords = JSON.stringify(after.words) !== JSON.stringify(before.words);
+  if (hasNewWords) updateIndex(c.root);
+  if (!after.ai || hasNewWords) pauseJobs(c.root);
+  if (turnsOn || hasNewWords) resumeJobs(c.root);
   return saved;
 }

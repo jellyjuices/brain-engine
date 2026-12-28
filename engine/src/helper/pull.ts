@@ -2,7 +2,9 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { NOT_READ, type OutsideLink, outsideLinks } from "../../shared/outside.ts";
 import { draftNote } from "../capture/actions.ts";
+import { seeingAll } from "../core/ai-view.ts";
 import { loadAll, readNote } from "../core/files.ts";
+import { isLockedPath } from "../core/locked.ts";
 import { dump, type Note, nowStamp } from "../core/notes.ts";
 import type { Job } from "../interface/api-types-jobs.ts";
 import { linkBack } from "./group-file.ts";
@@ -13,7 +15,7 @@ import { PullError, readLink } from "./pull-mcp.ts";
 import { type Reach, reachFor } from "./pull-tools.ts";
 import { ask } from "./runner.ts";
 import { shapeRule } from "./shape.ts";
-import { fenced, isPrivate } from "./subjects.ts";
+import { fenced, isShut } from "./subjects.ts";
 
 const MAX_LINES = 5;
 const MAX_LINE = 200;
@@ -62,7 +64,7 @@ function titleOf(link: OutsideLink, said: Said, reach: Reach): string {
 }
 
 function fromLine(root: string, job: Job, into: string): string | undefined {
-  if (isPrivate(job.note) || !existsSync(join(root, job.note))) return undefined;
+  if (isShut(root, job.note) || !existsSync(join(root, job.note))) return undefined;
   return `From ${linkBack(into, readNote(root, job.note))}: ${oneLine(job.line ?? "")}`;
 }
 
@@ -87,8 +89,9 @@ export async function runPull(root: string, job: Job, signal: AbortSignal): Prom
   const link = pullLink(job);
   const reach = link && reachFor(link.tool, link.url);
   if (!link || !reach) throw new PullError(NOT_READ);
-  const had = loadAll(root).find((n) => n.meta.link === link.url);
+  const had = seeingAll(() => loadAll(root)).find((n) => n.meta.link === link.url);
   if (had && !job.refresh) return { msg: `pull ${job.id}: already read`, files: [], counts: {} };
+  if (had && isLockedPath(root, had.path)) throw new PullError("The note of this link is locked.");
   const said = await summarise(link, await readLink(reach, signal), signal);
   if (had) return { msg: `pull ${job.id}: read ${link.tool} link again into ${had.path}`, files: [refreshedFile(job, had, said)], counts: { refreshed: 1 } };
   const file = resourceFile(root, job, link, reach, said);

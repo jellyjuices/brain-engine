@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join, posix } from "node:path";
 import { localStamp, type Meta, type Note, nowStamp, str, titleOf, today, typeOf } from "../core/notes.ts";
-import { readNote, slugify, uniquePath, writeNote } from "../core/files.ts";
+import { hasNote, readNote, slugify, uniquePath, writeNote } from "../core/files.ts";
 import { changeFiles, readLog } from "../core/log.ts";
 import { isOwnerWriter } from "../core/owner.ts";
 import { waitsForSort } from "../../shared/groups/index.ts";
@@ -49,7 +49,7 @@ export function addJournalNote(root: string, notes: Note[], input: JournalInput)
 export function journalFor(root: string, mark: string): { path: string; title: string } | undefined {
   const hit = readLog(root).find((e) => e.msg.startsWith("journal ") && e.msg.endsWith(mark));
   const path = hit?.msg.split(" ")[1];
-  return path && existsSync(join(root, path)) ? { path, title: titleOf(readNote(root, path)) } : undefined;
+  return path && hasNote(root, path) ? { path, title: titleOf(readNote(root, path)) } : undefined;
 }
 
 export function sortJournal(root: string, notes: Note[], path: string, bits: SortBit[], more = false): { into: string[]; kept: string } {

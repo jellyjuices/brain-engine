@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SEP } from "../../shared/line/index.ts";
-import { readNote } from "../core/files.ts";
+import { hasNote, readNote } from "../core/files.ts";
 import { LENSES, lensPath, lensPrivacy } from "../intake/lenses.ts";
 
 export interface Answer {
@@ -49,7 +49,7 @@ function parseLine(day: string, line: string): LensLine {
 
 function lensLines(root: string, slug: string): LensLine[] {
   const rel = lensPath(slug);
-  if (!existsSync(join(root, rel))) return [];
+  if (!hasNote(root, rel)) return [];
   const log = readNote(root, rel).body.split(/^# Intake log[ \t]*$/m)[1] ?? "";
   const out: LensLine[] = [];
   let day = "";

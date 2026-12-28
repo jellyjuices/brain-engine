@@ -1,8 +1,11 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { seeingAll } from "../core/ai-view.ts";
 import { loadAll } from "../core/files.ts";
+import { isLockedPath } from "../core/locked.ts";
 import { nowStamp } from "../core/notes.ts";
 import { aiOn } from "../core/privacy.ts";
+import { withoutLocked } from "../core/without-locked.ts";
 import type { Job, JobKind } from "../interface/api-types-jobs.ts";
 import { helperConfig } from "./config.ts";
 import { isGroupJob } from "./groups.ts";
@@ -82,17 +85,23 @@ async function runKind(root: string, job: Job, signal: AbortSignal): Promise<Pla
   return out;
 }
 
+async function runAndWrite(root: string, waiting: Job, job: Job, signal: AbortSignal): Promise<void> {
+  const out = await runKind(root, job, signal);
+  if (signal.aborted) return;
+  if (isLockedPath(root, job.note)) return void saveJob(root, waiting);
+  if (!stillAsked(root, job)) return;
+  const done = "items" in out ? held(root, job, out) : writePlan(root, out);
+  finish(root, job, { state: "done", ...done });
+  splitMade(root, job, done.result);
+}
+
 async function runOne(root: string, w: Worker, waiting: Job, model: string): Promise<"ran" | "skipped" | "down"> {
   if (!stillAsked(root, waiting)) return "skipped";
   const job = saveJob(root, { ...waiting, state: "working", tries: waiting.tries + 1, started: nowStamp(), by: model });
   const ctl = new AbortController();
   w.current = { waiting, ctl };
   try {
-    const out = await runKind(root, job, ctl.signal);
-    if (ctl.signal.aborted || !stillAsked(root, job)) return "ran";
-    const done = "items" in out ? held(root, job, out) : writePlan(root, out);
-    finish(root, job, { state: "done", ...done });
-    splitMade(root, job, done.result);
+    await withoutLocked(root, () => runAndWrite(root, waiting, job, ctl.signal));
     return "ran";
   } catch (e) {
     if (ctl.signal.aborted) return "ran";
@@ -134,7 +143,7 @@ export function kickJobs(root: string): void {
     w.again = true;
     return;
   }
-  w.running = drain(root, w)
+  w.running = seeingAll(() => drain(root, w))
     .catch(() => undefined)
     .finally(() => {
       w.running = undefined;

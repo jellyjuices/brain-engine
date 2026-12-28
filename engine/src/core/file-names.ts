@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { join, posix } from "node:path";
+import { isHiddenPath, seeingAll } from "./ai-view.ts";
 import { loadAll, moveNote, slugify, writeNote } from "./files.ts";
 import { changeFiles } from "./log.ts";
 import { extractLinks, typeOf, type Note } from "./notes.ts";
@@ -34,7 +35,7 @@ export function planFileNames(root: string, notes = loadAll(root)): NamePlan {
   const taken = new Set(notes.map((n) => n.path));
   for (const n of [...notes].sort((a, b) => a.path.localeCompare(b.path))) {
     const to = wantedPath(n);
-    if (!to) continue;
+    if (!to || isHiddenPath(to)) continue;
     if (taken.has(to) || existsSync(join(root, to))) plan.skipped.push({ from: n.path, to, why: `${to} is taken` });
     else {
       plan.moves.push({ from: n.path, to });
@@ -54,12 +55,16 @@ function relink(notePath: string, body: string, moved: Map<string, string>): str
 }
 
 export function fixFileNames(root: string, write: boolean): NamePlan & { wrote: boolean; line: string } {
-  const notes = loadAll(root);
-  const plan = planFileNames(root, notes);
+  const plan = planFileNames(root);
   const line = `${plan.moves.length} file names to change, ${plan.skipped.length} skipped`;
   if (!write || !plan.moves.length) return { ...plan, wrote: false, line };
+  seeingAll(() => renameAll(root, plan));
+  return { ...plan, wrote: true, line: `Changed ${plan.moves.length} file names · undo` };
+}
+
+function renameAll(root: string, plan: NamePlan): void {
   const moved = new Map(plan.moves.map((m) => [m.from, m.to]));
-  const edits = notes.flatMap((n) => {
+  const edits = loadAll(root).flatMap((n) => {
     const body = relink(n.path, n.body, moved);
     const to = moved.get(n.path) ?? n.path;
     return to !== n.path || body !== n.body ? [{ n, to, body }] : [];
@@ -71,5 +76,4 @@ export function fixFileNames(root: string, write: boolean): NamePlan & { wrote: 
       else moveNote(root, e.n.path, e.to, e.n.meta, e.body);
     }
   });
-  return { ...plan, wrote: true, line: `Changed ${plan.moves.length} file names · undo` };
 }

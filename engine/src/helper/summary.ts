@@ -1,4 +1,5 @@
 import { loadAll } from "../core/files.ts";
+import { holdsPrivateWord } from "../core/locked.ts";
 import { lensPrivacy } from "../intake/lenses.ts";
 import type { Job } from "../interface/api-types-jobs.ts";
 import { type Answer, answersOf } from "./answers.ts";
@@ -19,7 +20,7 @@ function answerFor(root: string, job: Job): Answer {
   if (lensPrivacy(root, lens) === "skip") throw new HelperError("skipped");
   const answer = answersOf(root, lens).find((a) => a.id === job.answer);
   if (!answer) throw new HelperError("gone");
-  return answer;
+  return holdsPrivateWord(`${answer.question ?? ""}\n${answer.raw ?? ""}`) ? { id: answer.id, lens: answer.lens, line: answer.line } : answer;
 }
 
 type Filed = ItemDraft & { into: string; new_name?: string; new_type?: string };
