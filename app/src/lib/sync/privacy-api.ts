@@ -1,0 +1,62 @@
+import type { copy } from "@/content/index.ts";
+import { keepAiChoice } from "@/lib/platform/ai-choice.ts";
+import { fetchAgent, type LinkedAgent } from "./agent-api.ts";
+import { api, type ApiResult } from "./api.ts";
+import { failed, type Loaded } from "./loaded.ts";
+
+export interface Privacy {
+  ai: boolean;
+  words: string[];
+}
+
+export interface PrivacyView {
+  ai: boolean;
+  agent: LinkedAgent | null;
+}
+
+export type WriteLevel = keyof typeof copy.privacy.intake.levels;
+
+export interface IntakeLevel {
+  part: keyof typeof copy.privacy.intake.parts;
+  level: WriteLevel;
+}
+
+interface IntakeRead {
+  parts?: IntakeLevel[];
+}
+
+export async function fetchIntakeLevels(): Promise<Loaded<IntakeLevel[]>> {
+  const res = await api<IntakeRead>("/api/intake/privacy");
+  if (!res.ok) return failed(res);
+  return res.data.parts ? { kind: "ready", data: res.data.parts } : { kind: "error" };
+}
+
+export function saveIntakeLevel({ part, level }: IntakeLevel): Promise<ApiResult<IntakeRead>> {
+  return api("/api/intake/privacy", { method: "PUT", body: { part, level } });
+}
+
+function keep(data: Partial<Privacy>): boolean {
+  if (typeof data.ai !== "boolean") return false;
+  keepAiChoice(data.ai);
+  return true;
+}
+
+export async function fetchPrivacy(): Promise<Loaded<Privacy>> {
+  const res = await api<Privacy>("/api/privacy");
+  if (!res.ok) return failed(res);
+  return keep(res.data) ? { kind: "ready", data: res.data } : { kind: "error" };
+}
+
+export async function fetchPrivacyView(): Promise<Loaded<PrivacyView>> {
+  const [privacy, agent] = await Promise.all([fetchPrivacy(), fetchAgent()]);
+  if (privacy.kind !== "ready") return privacy;
+  if (agent.kind !== "ready") return agent;
+  const linked = agent.data.kind === "none" ? null : agent.data;
+  return { kind: "ready", data: { ai: privacy.data.ai, agent: linked } };
+}
+
+export async function saveAi(ai: boolean): Promise<ApiResult<Privacy>> {
+  const res = await api<Privacy>("/api/privacy", { method: "PUT", body: { ai } });
+  if (res.ok) keep(res.data);
+  return res;
+}

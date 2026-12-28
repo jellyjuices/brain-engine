@@ -1,8 +1,10 @@
 import type { ComponentType } from "react";
 import { copy } from "@/content/index.ts";
 import { AppPage } from "./app-page.tsx";
+import { IntakePrivacyPage } from "./intake-privacy-page.tsx";
 import { LockPage } from "./lock-page.tsx";
 import type { PageId } from "./page-ids.ts";
+import { PrivacyPage } from "./privacy-page.tsx";
 import { ServerPage } from "./server-page.tsx";
 import { StoragePage } from "./storage-page.tsx";
 import { UnsentPage } from "./unsent-page.tsx";
@@ -21,6 +23,12 @@ export const SETTINGS_PAGES: Record<PageId, SettingsPage> = {
     title: copy.settings.storage,
     sub: copy.settings.storageHint,
     Body: StoragePage,
+  },
+  privacy: { title: copy.privacy.title, sub: copy.privacy.hint, Body: PrivacyPage },
+  "privacy/intake": {
+    title: copy.privacy.intake.title,
+    sub: copy.privacy.intake.hint,
+    Body: IntakePrivacyPage,
   },
   app: { title: copy.settings.appSettings, sub: copy.settings.appSettingsHint, Body: AppPage },
   "app/lock": { title: copy.settings.lock, sub: copy.settings.lockHint, Body: LockPage },

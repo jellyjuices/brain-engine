@@ -1,3 +1,4 @@
+import { copy } from "@/content/index.ts";
 import type { Agent } from "./settings-page-data.ts";
 
 function countOf(count: number, one: string, many: string): string {
@@ -8,44 +9,12 @@ function notesLocked(count: number): string {
   return count === 0 ? "No notes locked" : `${countOf(count, "note", "notes")} locked`;
 }
 
-export const PRIVACY_WORDS = {
-  title: "Privacy",
-  hint: "What AI reads, which notes lock, and how much intake saves.",
-  aiOn: "AI on",
-  aiOff: "AI off",
-  noAgent: "No agent linked",
-  awaySafe: "Locked notes stay locked. Change these when this device reaches it.",
-};
+export const PRIVACY_WORDS = copy.privacy;
 
 export const AI_WORDS = {
-  title: "AI",
-  on: "On",
-  off: "Off",
+  ...copy.privacy.ai,
   reads: ({ id, name }: Agent) =>
-    id === "claude"
-      ? `${name} reads the notes it needs, and they go to Anthropic`
-      : `${name} reads your notes on your home server, and they stay there`,
-  readsNone: "No AI reads your notes",
-  noAgent: "No AI reads your notes, because no agent is linked",
-  offAsk: "Turn off AI?",
-  offBody: "No AI reads any of your notes after this.",
-  stops: "Stops",
-  stopped: [
-    "To-dos and notes from your journal and intake",
-    "Answers in Search",
-    "Matches by meaning in adds and Search",
-    "The link to your AI app",
-  ],
-  stays: "Still works",
-  staying: [
-    "Adds find their place by name and word",
-    "Search finds your notes by their words",
-    "Voice turns into text on your home server",
-  ],
-  turnOff: "Turn off AI",
-  keepOn: "Keep AI on",
-  nowOff: "AI is off",
-  nowOn: "AI is on",
+    id === "claude" ? copy.privacy.ai.readsClaude(name) : copy.privacy.ai.readsLocal(name),
   agentOff: "Your linked agent reads nothing. Turn AI on in Privacy.",
 };
 
@@ -103,7 +72,4 @@ export const LOCKED_WORDS = {
   relocks: "This note locks again when you leave it.",
 };
 
-export const WRITES_WORDS = {
-  title: "Intake summarization",
-  hint: "Pick how much of each answer goes in your notes. This changes new answers only.",
-};
+export const WRITES_WORDS = copy.privacy.intake;

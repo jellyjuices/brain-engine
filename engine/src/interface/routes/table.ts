@@ -33,6 +33,7 @@ import { linkAgentRoute, modelsRoute } from "./models.ts";
 import { claudeFileRoute, linkedAgentRoute } from "./linked-agent.ts";
 import { restartRoute, storageRoute } from "./home-server.ts";
 import { getPrivacy, putPrivacy } from "./privacy.ts";
+import { getIntakePrivacy, putIntakePrivacy } from "./intake-privacy.ts";
 import { onlineRoute, signInRoute } from "./online.ts";
 import { deleteDeviceRoute, devicesRoute, pairCodeRoute, renameDeviceRoute } from "./devices.ts";
 export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -150,6 +151,8 @@ export const ROUTES: Route[] = [
   r("POST", "/api/update/app", "start_app_update", "Put the new app on your devices again. Owner only.", "", startAppRoute, { owner: true, ...HIDDEN }),
   r("GET", "/api/privacy", "get_privacy", "Whether AI is on, and the private word list. Owner only.", "", getPrivacy, { owner: true, ...HIDDEN }),
   r("PUT", "/api/privacy", "set_privacy", "Turn AI on or off, or save the private word list. Owner only.", "", putPrivacy, { owner: true, ...HIDDEN }),
+  r("GET", "/api/intake/privacy", "get_intake_privacy", "How much of each intake part goes in the notes. Owner only.", "", getIntakePrivacy, { owner: true, ...HIDDEN }),
+  r("PUT", "/api/intake/privacy", "set_intake_privacy", "Save how much of one intake part goes in the notes. Owner only.", "", putIntakePrivacy, { owner: true, ...HIDDEN }),
   r("GET", "/api/storage", "storage", "The space the notes folder uses, in bytes: recordings, files and notes.", "", storageRoute, HIDDEN),
   r("POST", "/api/restart", "restart_server", "Answer, then stop the server. launchd starts it again. Owner only.", "", restartRoute, { owner: true, ...HIDDEN }),
   r("GET", "/api/models", "models", "The local models that run on the home server. Home server only.", "", modelsRoute, { local: true, ...HIDDEN }),
