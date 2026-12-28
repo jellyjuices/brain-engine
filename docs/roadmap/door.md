@@ -8,7 +8,6 @@
 - A Cloudflare Access app guards that host. Its one rule lets in only `outside.email`. Managed OAuth is on, so an MCP app that supports OAuth signs in once in a browser. An Access service token works for an agent that cannot.
 - `brain serve` still checks the agent token and the rate limit on every `/mcp` call.
 - One setup script (from `ops/go-live.sh`) makes the tunnel, both DNS records, the Access app, the service token, `cloudflared.yml` and a new agent token. Each part is safe to run again. The owner runs the deploy part.
-- The tunnel check (R1) covers the door: no token gives 401, no Access login gives 403, a revoked token stops at once.
 - With no domain, the door works as W1 found ([W](no-domain.md)).
 
 **Settled (2026-12-06):** one tunnel for the app and the door. The Worker relay keeps `SERVER_TOKEN` for now. Access Managed OAuth is the sign-in for MCP apps, with the service token as the fallback, because some apps still fail the OAuth step.
@@ -20,4 +19,4 @@
 
 M5 builds from the mocks G1 and H1: "Approved/Onboarding" in Storybook, `app/src/mocks/onboarding.stories.tsx`. Spec: "Another AI app" in [onboarding-spec.md](../design/onboarding-spec.md).
 
-Links: setup is `ops/setup.sh`, the tunnel check is R1 in [R](remote.md), "Link a device" is W11a to W11f in [W](no-domain.md).
+Links: setup is `ops/setup.sh`, "Link a device" is W11a to W11f in [W](no-domain.md).

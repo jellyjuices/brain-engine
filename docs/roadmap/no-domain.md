@@ -34,7 +34,7 @@
 | W4b  | **The same in Terminal.** `ops/start.sh --online`, a new `phone-setup.md`, and no more `phone.sh`                                                         | Medium | W11c             |
 | W8b  | **Scan in the page** (D1). The camera reads the QR                                                                                                        | Small  | none             |
 | W8c  | **A deleted device** (D1). It clears its notes and keeps the changes that still sync                                                                      | Small  | none             |
-| W8d  | **The Home Screen tip** (D1), and the check on a real iPhone                                                                                              | Small  | none             |
+| W8d  | **The Home Screen tip** (D1)                                                                                                                              | Small  | none             |
 | W5c  | **Devices pages in Settings.** The list, "Add a device" with `PairCode`, and a page for each device, as in F1. `ops/phone.sh` runs before `PAIRING` is on | Medium | W8c              |
 | W6   | MCP door with no domain, as W1 found                                                                                                                      | Small  | W1               |
 | W9   | Menu bar app spec: popover size, shortcut, what SwiftBar shows today                                                                                      | Small  | none             |
@@ -47,7 +47,7 @@
 - S1 with G1 and H1, the first setup: "Approved/Onboarding", `app/src/mocks/onboarding.stories.tsx`. The owner approved it on 2026-12-26, with one change: the field is "Brain URL". Spec: [onboarding-spec.md](../design/onboarding-spec.md).
 - C1, for W12d and the row of W11f: "Approved/Settings", `app/src/mocks/settings-page.stories.tsx`.
 
-**Built:** the engine parts W11a (the sign-in) and W12b (the linked agent), `ops/start.sh` (W4a) and link with a code (W8a). The owner runs `ops/start.sh` once on a computer with no brain, opens `brain.mcpb` in Claude's desktop app once, and tries one real Cloudflare sign-in. G1 has no text for the problem `accounts` (more than one Cloudflare account): W11d needs one.
+**Built:** the engine parts W11a (the sign-in) and W12b (the linked agent), `ops/start.sh` (W4a) and link with a code (W8a). G1 has no text for the problem `accounts` (more than one Cloudflare account): W11d needs one.
 
 **Can start now,** with no Cloudflare check: W12c, W11e, W8b to W8d, W9. Then W12d, W13a, W13b and W5c. Only W11b, W6 and what comes after them wait for W1.
 

@@ -3086,6 +3086,24 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["app/src/components/answer-entry", "app/src/screens/timeline/me-timeline.tsx"]
+    },
+    {
+      "id": 265,
+      "date": "2026-12-28",
+      "by": "Owner, written down by Claude lead, project-cycle",
+      "area": "roadmap",
+      "decision": "The owner said on 2026-12-28 that the built parts work. Each row that only asked the owner to test is gone: B (helper live test), F (hit-rate check, step S5), G (tunnel check, step R1), and the test notes in the W, P and GO tracks. R4 is now ready.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": [
+        "docs/roadmap.md",
+        "docs/roadmap/remote.md",
+        "docs/roadmap/sorting.md",
+        "docs/roadmap/door.md",
+        "docs/roadmap/no-domain.md",
+        "docs/roadmap/polish.md"
+      ]
     }
   ]
 }
