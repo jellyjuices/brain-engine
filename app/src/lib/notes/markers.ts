@@ -1,3 +1,5 @@
+import { escapeRegex } from "@shared/escape-regex.ts";
+
 export interface Edit {
   value: string;
   start: number;
@@ -46,15 +48,11 @@ export function insertTrigger(value: string, start: number, end: number, char: s
   return { value: before + pad + char + query + value.slice(end), start: at, end: at };
 }
 
-function escaped(text: string) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 export function pullTags(text: string, tags: string[]): { text: string; tags: string[] } {
   let rest = text;
   const found: string[] = [];
   for (const tag of new Set(tags)) {
-    const pattern = new RegExp(`(^|\\s)#${escaped(tag)}(?=\\s|$)`, "g");
+    const pattern = new RegExp(`(^|\\s)#${escapeRegex(tag)}(?=\\s|$)`, "g");
     if (!pattern.test(rest)) continue;
     found.push(tag);
     rest = rest.replace(pattern, (_: string, lead: string) => (GAP.test(lead) ? "" : lead));

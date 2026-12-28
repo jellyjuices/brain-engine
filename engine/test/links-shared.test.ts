@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { extractLinks, resolveLink } from "../shared/links/index.ts";
+import { escapeRegex } from "../shared/escape-regex.ts";
+import { extractLinks, linkWords, resolveLink } from "../shared/links/index.ts";
 import { readNote } from "../src/core/files.ts";
 import { makeBrain } from "./fixture.ts";
 
@@ -31,6 +32,16 @@ for (const c of TARGETS) {
 test("every note link in a body comes out in order, and web links stay out", () => {
   const body = "Ask [Robin](../people/robin-lee.md) about [prices](https://example.com) for the [fence](fence.md).";
   assert.deepEqual(extractLinks(FROM, body), ["people/robin-lee.md", "projects/fence.md"]);
+});
+
+test("a link becomes its words and the marks around it stay", () => {
+  const text = "**Ask** [Robin Lee](../people/robin-lee.md) about the [plan b](../things/plan b.md) - [ ] later";
+  assert.equal(linkWords(text), "**Ask** Robin Lee about the plan b - [ ] later");
+});
+
+test("the signs in a name match as typed in a pattern", () => {
+  const name = "C++ (club) [a|b] $5.00? ^x* \\ {2}";
+  assert.match(`Ask ${name} now`, new RegExp(`^Ask ${escapeRegex(name)} now$`));
 });
 
 test("a note with a bad escape in a link still loads", () => {

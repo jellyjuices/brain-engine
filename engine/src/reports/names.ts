@@ -1,3 +1,4 @@
+import { escapeRegex } from "../../shared/escape-regex.ts";
 import { COMMON, FIRST_NAMES, PLACE_WORDS, STOP } from "./name-words.ts";
 
 export function plainText(body: string): string {
@@ -16,7 +17,6 @@ export function lowerWords(bodies: string[]): Set<string> {
   return out;
 }
 
-const reEsc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const isStop = (word: string) => STOP.has(word.toLowerCase());
 const POSSESSIVE = /['’]s$/;
 
@@ -59,7 +59,7 @@ const CUE_BEFORE = "with|call|called|calling|met|meet|ask|asked|tell|told|email|
 const CUE_AFTER = "said|says|told|asked|called|replied|thinks|wants|emailed|texted|mentioned";
 
 function cued(name: string, text: string): boolean {
-  const n = reEsc(name);
+  const n = escapeRegex(name);
   return new RegExp(`\\b(?:${CUE_BEFORE}) ${n}\\b|\\b${n} (?:${CUE_AFTER})\\b`, "i").test(text);
 }
 

@@ -1,4 +1,5 @@
 const LINK = /\[[^\]]*\]\(([^)\s]+)\)/g;
+const WORDS = /\[([^\]]*)\]\([^)]*\)/g;
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
 function normalizePath(path: string): string {
@@ -28,6 +29,10 @@ export function resolveLink(from: string, target: string): string | null {
   const path = decoded(target.split("#")[0]!);
   if (!path) return null;
   return normalizePath(path.startsWith("/") ? path.slice(1) : `${dirname(from)}/${path}`);
+}
+
+export function linkWords(text: string): string {
+  return text.replace(WORDS, "$1");
 }
 
 export function extractLinks(path: string, body: string): string[] {

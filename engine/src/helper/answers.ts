@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SEP } from "../../shared/line/index.ts";
+import { linkWords } from "../../shared/links/index.ts";
 import { readNote } from "../core/files.ts";
 import { LENSES, lensPath, lensPrivacy } from "../intake/lenses.ts";
 
@@ -26,7 +27,6 @@ interface RawBlock {
 }
 
 const RAW_LINK = / \(\[raw\]\(\.\.\/(sources\/intake\/[\w.-]+\.md)\)\)/;
-const LINK = /\[([^\]]+)\]\([^)]*\)/g;
 const REDACTED = "[redacted";
 const shortHash = (text: string) => createHash("sha256").update(text).digest("hex").slice(0, 12);
 const live = (text: string | undefined) => (text && !text.startsWith(REDACTED) ? text : undefined);
@@ -44,7 +44,7 @@ function parseLine(day: string, line: string): LensLine {
   const by = parts.findLastIndex((p, i) => i > 0 && p.startsWith("by "));
   const head = (by > 0 ? parts.slice(0, by) : parts).join(SEP);
   const file = RAW_LINK.exec(head)?.[1];
-  return { day, text: head.replace(RAW_LINK, "").replace(LINK, "$1").trim(), ...(file && { file }) };
+  return { day, text: linkWords(head.replace(RAW_LINK, "")).trim(), ...(file && { file }) };
 }
 
 function lensLines(root: string, slug: string): LensLine[] {

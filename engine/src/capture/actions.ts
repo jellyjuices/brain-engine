@@ -5,6 +5,7 @@ import { loadAll, moveNote, readNote, slugify, uniquePath, writeAtomic, writeNot
 import { changeFiles, log } from "../core/log.ts";
 import { loadSchema, type Schema } from "../core/schema.ts";
 import { isOwnerWriter } from "../core/owner.ts";
+import { escapeRegex } from "../../shared/escape-regex.ts";
 import { splitPriorityToken, type Priority } from "../../shared/line/index.ts";
 import { splitPrefix } from "./file.ts";
 
@@ -88,7 +89,7 @@ export function ruleTags(text: string, schema: Schema): string[] {
   const found = new Set<string>();
   const lower = text.toLowerCase();
   for (const rule of schema.rules) {
-    const hit = rule.match.some((word) => new RegExp(`(^|[^\\p{L}\\p{N}])${word.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "u").test(lower));
+    const hit = rule.match.some((word) => new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegex(word.toLowerCase())}($|[^\\p{L}\\p{N}])`, "u").test(lower));
     if (hit) for (const tag of rule.tags) if (schema.tags.has(tag)) found.add(tag);
   }
   return [...found];
