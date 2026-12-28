@@ -3104,6 +3104,17 @@
         "docs/roadmap/no-domain.md",
         "docs/roadmap/polish.md"
       ]
+    },
+    {
+      "id": 266,
+      "date": "2026-12-28",
+      "by": "Owner, written down by Claude lead, project-cycle",
+      "area": "engine",
+      "decision": "The owner asked on 2026-12-28 to move app/src/flows/ into app/src/lib/, grouped into folders by subject. A flat flows folder beside lib reads as odd. Step E30.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap/engine.md", ".claude/rules/web.md"]
     }
   ]
 }
