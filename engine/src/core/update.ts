@@ -41,10 +41,15 @@ async function nextState(res: Response, saved: UpdateState | null): Promise<Upda
   return latest ? { ...seen, latest, notes: release.body ?? "", etag: res.headers.get("etag") ?? "" } : null;
 }
 
+export function updateRepo(): string | undefined {
+  const repo = configValue("BRAIN_UPDATES_FROM")?.trim();
+  return repo && REPO_NAME.test(repo) ? repo : undefined;
+}
+
 export async function checkForUpdate(root: string, get: typeof fetch = fetch): Promise<UpdateState | null> {
   try {
-    const repo = configValue("BRAIN_UPDATES_FROM")?.trim();
-    if (!repo || !REPO_NAME.test(repo)) return null;
+    const repo = updateRepo();
+    if (!repo) return null;
     const saved = readUpdate(root);
     const headers = { Accept: "application/vnd.github+json", "User-Agent": "brain-engine", ...(saved?.etag && { "If-None-Match": saved.etag }) };
     const res = await get(`https://api.github.com/repos/${repo}/releases/latest`, { headers, signal: AbortSignal.timeout(WAIT_MS) });
