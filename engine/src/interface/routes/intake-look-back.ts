@@ -1,4 +1,5 @@
 import { relatedLines } from "../../intake/related.ts";
+import { yearlyLookBack } from "../../intake/yearly.ts";
 import { HttpError } from "../server-auth.ts";
 import { asUserError, type Ctx, text } from "../server-context.ts";
 
@@ -9,6 +10,12 @@ function limitOf(v: unknown): number {
   const n = Number(v);
   if (!Number.isInteger(n) || n < 1) throw new HttpError(400, `"limit" must be a whole number, 1 or more.`);
   return n;
+}
+
+export function lookBackRoute(c: Ctx) {
+  const params = c.url.searchParams;
+  const limit = limitOf(params.get("limit"));
+  return asUserError(() => yearlyLookBack(c.root, { lens: params.get("lens") ?? undefined, limit }));
 }
 
 export function relatedRoute(c: Ctx) {

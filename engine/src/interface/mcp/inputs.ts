@@ -135,5 +135,6 @@ export const INPUTS: Record<string, Input> = {
   intake_save: obj<IntakeSave>({ lens: req(str()), question: req(str()), line: req(str()), by: str(), raw: str(), revisits: str(LINE_ID), answer: oneOf(ANSWERS, "With revisits: whether the old line still holds."), hard: bool(HARD) }),
   intake_skip: obj<IntakeSkip>({ question: str("A question from intake_next."), revisits: str(LINE_ID), hard: bool("With revisits: true marks a hard line. It never comes back on its own.") }),
   intake_related: obj<IntakeRelated>({ lens: req(str()), answer: req(str("The owner's new answer.")), asked: bool("True when the owner asked, or named a big change. It lifts the limits."), hard: bool("True adds hard lines. Only after the owner's yes."), limit: int() }),
+  intake_look_back: obj<{ lens?: string; limit?: number }>({ lens: str("One lens only."), limit: int("How many. A line that was looked at leaves the list, so call again for more.") }),
   jobs: obj<{ note?: string }>({ note: str("A note path. Leave it out for every job.") }),
 };

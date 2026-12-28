@@ -1117,6 +1117,30 @@
     }
   },
   {
+    "name": "intake_look_back",
+    "description": "The yearly look back: look-back threads first, then old lines, lens by lens. Use only when the owner starts one.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "lens": {
+          "type": "string",
+          "description": "One lens only."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many. A line that was looked at leaves the list, so call again for more."
+        }
+      },
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
     "name": "jobs",
     "description": "Whether the home helper is on, and its jobs on file asks, newest first. Read before a file ask, so you skip one a job is doing.",
     "inputSchema": {

@@ -49,6 +49,7 @@ const STEPS: Step[] = [
   ["intake_save", () => ({ lens: "now", question: "What fills your week?", line: "Building a shed." })],
   ["intake_skip", () => ({ question: "What made-up place calms you?" })],
   ["intake_related", () => ({ lens: "now", answer: "Still building a shed." })],
+  ["intake_look_back", () => ({ lens: "now" })],
   ["jobs", () => ({})],
   ["fix_file_names", () => ({})],
 ];

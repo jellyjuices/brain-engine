@@ -80,7 +80,7 @@ export function lensLines(root: string, slug: string): LensLine[] {
   return parseLines(slug, path, log);
 }
 
-export function lensLineAt(root: string, id: string): LensLine | undefined {
+function lensLineAt(root: string, id: string): LensLine | undefined {
   const lens = ID.exec(id)?.[1];
   if (!LENSES.some((l) => l.slug === lens)) return undefined;
   return lensLines(root, needLens(lens!).slug).find((l) => l.id === id);

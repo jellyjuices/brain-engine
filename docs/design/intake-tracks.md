@@ -83,7 +83,7 @@ What happens next:
 
 **2. A turning point.** The owner names a big change: a move, a new job or client, a breakup, a loss, a health change, a birth. The helper offers once: "That is a big change. Want to look at what you said before about <the lenses it touches>?" On no, nothing is saved. On yes, it walks at most 3 old lines from those lenses.
 
-**3. The yearly look back.** This is a session the owner starts. `brain intake status` shows "A yearly look back is ready" once a lens has lines a year old or more. It never asks. The session walks the look-back threads first, then lines that nothing has touched, lens by lens. It stops on the stop word as usual.
+**3. The yearly look back.** This is a session the owner starts. `brain intake status` shows "A yearly look back is ready" once a line is old enough in the table below. It never asks. `brain intake look-back` lists the session. The session walks the look-back threads first, then lines that nothing has touched, lens by lens. It stops on the stop word as usual.
 
 ### What can come up in the yearly look back
 

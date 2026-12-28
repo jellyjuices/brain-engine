@@ -28,7 +28,7 @@ import { getPlugins, putPlugin } from "./plugins.ts";
 import { voiceRoute, voiceStatusRoute } from "./voice.ts";
 import { readAudioRoute, saveAudioRoute } from "./journal-audio.ts";
 import { updateRoute } from "./update.ts";
-import { relatedRoute } from "./intake-look-back.ts";
+import { lookBackRoute, relatedRoute } from "./intake-look-back.ts";
 export type Method = "GET" | "POST" | "PUT" | "DELETE";
 export type Handler = (c: Ctx, rest: string) => unknown;
 
@@ -121,6 +121,7 @@ export const ROUTES: Route[] = [
   r("POST", "/api/intake/save", "intake_save", "Save an intake answer.", "Use after the owner answers.", intakeSave),
   r("POST", "/api/intake/skip", "intake_skip", "Keep an intake question for later, or pass on a look back.", "Use when the owner passes.", intakeSkip),
   r("POST", "/api/intake/related", "intake_related", "Old lens lines near a new answer, 6 months old or more, and whether to look back now.", "Use after a save, to spot a shift.", relatedRoute),
+  r("GET", "/api/intake/look-back", "intake_look_back", "The yearly look back: look-back threads first, then old lines, lens by lens.", "Use only when the owner starts one.", lookBackRoute),
   r("GET", "/api/jobs", "jobs", "Whether the home helper is on, and its jobs on file asks, newest first.", "Read before a file ask, so you skip one a job is doing.", jobsRoute),
   r("POST", "/api/jobs", "start_job", "Start a home helper job on a file ask. Owner only.", "", startJob, { owner: true }),
   r("POST", "/api/jobs/retry", "retry_job", "Try a failed job again. Owner only.", "", retryJobRoute, { owner: true }),
