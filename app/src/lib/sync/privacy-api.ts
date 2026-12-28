@@ -1,3 +1,4 @@
+import type { copy } from "@/content/index.ts";
 import { keepAiChoice } from "@/lib/platform/ai-choice.ts";
 import { fetchAgent, type LinkedAgent } from "./agent-api.ts";
 import { api, type ApiResult } from "./api.ts";
@@ -11,6 +12,27 @@ export interface Privacy {
 export interface PrivacyView {
   ai: boolean;
   agent: LinkedAgent | null;
+}
+
+export type WriteLevel = keyof typeof copy.privacy.intake.levels;
+
+export interface IntakeLevel {
+  part: keyof typeof copy.privacy.intake.parts;
+  level: WriteLevel;
+}
+
+interface IntakeRead {
+  parts?: IntakeLevel[];
+}
+
+export async function fetchIntakeLevels(): Promise<Loaded<IntakeLevel[]>> {
+  const res = await api<IntakeRead>("/api/intake/privacy");
+  if (!res.ok) return failed(res);
+  return res.data.parts ? { kind: "ready", data: res.data.parts } : { kind: "error" };
+}
+
+export function saveIntakeLevel({ part, level }: IntakeLevel): Promise<ApiResult<IntakeRead>> {
+  return api("/api/intake/privacy", { method: "PUT", body: { part, level } });
 }
 
 function keep(data: Partial<Privacy>): boolean {

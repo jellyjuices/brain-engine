@@ -72,7 +72,4 @@ export const LOCKED_WORDS = {
   relocks: "This note locks again when you leave it.",
 };
 
-export const WRITES_WORDS = {
-  title: "Intake summarization",
-  hint: "Pick how much of each answer goes in your notes. This changes new answers only.",
-};
+export const WRITES_WORDS = copy.privacy.intake;

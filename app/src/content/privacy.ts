@@ -38,4 +38,27 @@ export const privacy = {
     nowOn: "AI is on",
     notChanged: "Your home server did not answer. AI did not change.",
   },
+  intake: {
+    title: "Intake summarization",
+    hint: "Pick how much of each answer goes in your notes. This changes new answers only.",
+    thePage: "the intake choices",
+    saved: (part: string, level: string) => `${part}: ${level} for new answers`,
+    notSaved: "Your home server did not answer. Nothing changed.",
+    levels: {
+      full: { title: "Full", sub: "Saves each answer in your own words" },
+      headline: { title: "Summary", sub: "Saves one short line for each answer" },
+      skip: { title: "Ignore", sub: "Saves nothing about this part" },
+    },
+    parts: {
+      now: { title: "Now", about: "What takes up room in your head" },
+      day: { title: "A real day", about: "Where you are, and with whom" },
+      people: { title: "People", about: "Who gives and who takes energy" },
+      values: { title: "Values and strengths", about: "What matters most to you" },
+      wellbeing: { title: "Wellbeing", about: "Sleep, energy, stress and moods" },
+      story: { title: "Story", about: "The chapters of your life" },
+      identity: { title: "Identity", about: "The parts of who you are" },
+      mindset: { title: "Mindset", about: "The thoughts that come up most" },
+      future: { title: "Future", about: "Your life in 1 and 5 years" },
+    },
+  },
 };

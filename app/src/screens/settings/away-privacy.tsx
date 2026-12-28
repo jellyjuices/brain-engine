@@ -1,4 +1,5 @@
 import { CloudSlashIcon, SparkleIcon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { copy } from "@/content/index.ts";
@@ -6,7 +7,12 @@ import { lastAiChoice } from "@/lib/platform/ai-choice.ts";
 import { CheckAgainButton } from "./check-again-button.tsx";
 import styles from "./settings.module.css";
 
-export function AwayPrivacy({ onCheck }: { onCheck: () => Promise<void> }) {
+interface AwayPrivacyProps {
+  onCheck: () => Promise<void>;
+  children: ReactNode;
+}
+
+export function AwayPrivacy({ onCheck, children }: AwayPrivacyProps) {
   const ai = lastAiChoice();
   const words = copy.privacy.ai;
   return (
@@ -30,6 +36,7 @@ export function AwayPrivacy({ onCheck }: { onCheck: () => Promise<void> }) {
           end={ai === undefined ? undefined : ai ? words.on : words.off}
         />
       </List>
+      {children}
     </>
   );
 }

@@ -4,6 +4,7 @@ import { copy } from "@/content/index.ts";
 import { useLoaded } from "@/hooks/use-loaded.ts";
 import type { Loaded } from "@/lib/sync/loaded.ts";
 import { fetchPrivacyView, saveAi, type PrivacyView } from "@/lib/sync/privacy-api.ts";
+import { useIntakeLevels } from "./use-intake-levels.ts";
 
 interface Saved {
   over: Loaded<PrivacyView>;
@@ -13,6 +14,7 @@ interface Saved {
 export function usePrivacy(connection: string) {
   const { loaded, retry } = useLoaded(fetchPrivacyView, connection);
   const [saved, setSaved] = useState<Saved>();
+  const intake = useIntakeLevels(connection);
   const shown = saved?.over === loaded ? saved.value : loaded;
 
   async function setAi(view: PrivacyView, ai: boolean) {
@@ -23,5 +25,5 @@ export function usePrivacy(connection: string) {
     toast(ai ? words.nowOn : words.nowOff);
   }
 
-  return { loaded: shown, retry, setAi };
+  return { loaded: shown, retry, setAi, intake };
 }
