@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { isHomeTipDue, noteHomeTipSeen } from "@/lib/platform/home-tip.ts";
-import { HomeTipCard } from "./home-tip-card.tsx";
+import { BrainHomeTip } from "./brain-home-tip.tsx";
 
 export function HomeTip() {
   const [open, setOpen] = useState(isHomeTipDue);
@@ -9,5 +9,5 @@ export function HomeTip() {
     if (open) noteHomeTipSeen();
   }, [open]);
 
-  return open ? <HomeTipCard onClose={() => setOpen(false)} /> : null;
+  return open ? <BrainHomeTip onClose={() => setOpen(false)} /> : null;
 }
