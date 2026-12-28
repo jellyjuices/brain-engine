@@ -1,75 +1,18 @@
-import { Button } from "@/components/button/button.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
-import { ProgressBar } from "@/components/progress-bar/progress-bar.tsx";
 import { copy } from "@/content/index.ts";
 import { kindLook } from "@/lib/notes/kinds.ts";
+import { IntakeClosing } from "@/screens/intake/intake-closing.tsx";
+import { IntakeCovered } from "@/screens/intake/intake-covered.tsx";
 import { IntakeEmpty } from "@/screens/intake/intake-empty.tsx";
-import { IntakeMoment } from "@/screens/intake/intake-moment.tsx";
+import { IntakeProgress } from "@/screens/intake/intake-progress.tsx";
 import { IntakeRoom } from "@/screens/intake/intake-room.tsx";
-import room from "@/screens/intake/intake.module.css";
 import type { MockStart } from "./intake-track-data.ts";
 import { IntakeQuestion } from "./intake-track-question.tsx";
-import { TRACK_WORDS } from "./intake-track-words.ts";
 import { useIntakeTrack } from "./use-intake-track.ts";
-import styles from "./intake-track-mock.module.css";
 
 type Session = ReturnType<typeof useIntakeTrack>;
-
-function PhaseProgress({ session }: { session: Session }) {
-  const { phase, phaseAt, phases } = session;
-  const total = phases.length;
-  const label = phase
-    ? TRACK_WORDS.phase(phase.name, phaseAt + 1, total)
-    : TRACK_WORDS.allPhases(total);
-  return (
-    <div className={styles.progress}>
-      <ProgressBar label={label} done={phaseAt} total={total} />
-      {phase && (
-        <p key={phase.name} className={room.top}>
-          {phase.name}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function closingTitle({ saved, typed }: Session) {
-  if (saved > 0) return TRACK_WORDS.saved(saved);
-  return typed.trim() ? TRACK_WORDS.onlyKept : TRACK_WORDS.noneSaved;
-}
-
-function Closing({ session }: { session: Session }) {
-  const { phase, question, typed } = session;
-  return (
-    <IntakeMoment
-      title={closingTitle(session)}
-      line={typed.trim() ? TRACK_WORDS.kept : undefined}
-      again={
-        phase && question ? { label: TRACK_WORDS.startsHere(phase.name), question } : undefined
-      }
-    >
-      {question && (
-        <Button variant="outlined" onClick={session.keepGoing}>
-          {TRACK_WORDS.keepGoing}
-        </Button>
-      )}
-      <Button onClick={session.close}>{TRACK_WORDS.close}</Button>
-    </IntakeMoment>
-  );
-}
-
-function Covered({ session }: { session: Session }) {
-  const { track, hasOther } = session;
-  if (!hasOther)
-    return <IntakeMoment title={TRACK_WORDS.coveredBoth} line={TRACK_WORDS.answersSaved} />;
-  return (
-    <IntakeMoment title={TRACK_WORDS.covered[track]} line={TRACK_WORDS.otherTrack[track]}>
-      <Button onClick={session.startOther}>{TRACK_WORDS.startOther[track]}</Button>
-    </IntakeMoment>
-  );
-}
 
 function AddPage({ session }: { session: Session }) {
   const { phase } = session;
@@ -80,7 +23,7 @@ function AddPage({ session }: { session: Session }) {
         <ListRow
           {...kindLook("intake")}
           title={copy.nav.intake}
-          sub={phase ? TRACK_WORDS.startsAt(phase.name) : TRACK_WORDS.coveredBoth}
+          sub={phase ? copy.intake.startsAt(phase.name) : copy.intake.coveredBoth}
           chevron
           onClick={session.open}
         />
@@ -91,7 +34,7 @@ function AddPage({ session }: { session: Session }) {
 
 export function IntakeTrackScreen({ start, empty }: { start: MockStart; empty: boolean }) {
   const session = useIntakeTrack(start);
-  const { place, question, typed, moves, phaseAt, phases } = session;
+  const { place, question, typed, moves, phase, phaseAt, phases } = session;
   if (place === "away") return <AddPage session={session} />;
   if (empty)
     return (
@@ -100,17 +43,27 @@ export function IntakeTrackScreen({ start, empty }: { start: MockStart; empty: b
       </IntakeRoom>
     );
 
-  const asking = place === "asking";
+  if (place === "closing")
+    return (
+      <IntakeRoom turn={moves}>
+        <IntakeClosing
+          saved={session.saved}
+          wordsKept={!!typed.trim()}
+          startsAt={phase && question ? { phase: phase.name, question } : undefined}
+          onKeepGoing={question ? session.keepGoing : undefined}
+          onClose={session.close}
+        />
+      </IntakeRoom>
+    );
+
   return (
     <IntakeRoom
-      light={asking ? phaseAt / phases.length : 0}
+      light={phaseAt / phases.length}
       turn={moves}
-      top={asking && <PhaseProgress session={session} />}
-      onDone={asking ? session.done : undefined}
+      top={<IntakeProgress phase={phase?.name} at={phaseAt} total={phases.length} />}
+      onDone={session.done}
     >
-      {!asking && <Closing session={session} />}
-      {asking && !question && <Covered session={session} />}
-      {asking && question && (
+      {question ? (
         <IntakeQuestion
           key={question}
           question={question}
@@ -118,6 +71,12 @@ export function IntakeTrackScreen({ start, empty }: { start: MockStart; empty: b
           onType={session.type}
           onSkip={session.skip}
           onNext={session.answer}
+        />
+      ) : (
+        <IntakeCovered
+          track={session.track}
+          hasOther={session.hasOther}
+          onStartOther={session.startOther}
         />
       )}
     </IntakeRoom>

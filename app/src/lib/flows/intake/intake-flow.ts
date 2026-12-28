@@ -1,9 +1,15 @@
-import { saveFlow, saveOutcome, type SaveOutcome } from "@/lib/flows/save/save-flow.ts";
+import {
+  quietSave,
+  saveFlow,
+  saveOutcome,
+  type QuietSave,
+  type SaveOutcome,
+} from "@/lib/flows/save/save-flow.ts";
 import { withCare } from "@/lib/flows/save/care-flow.ts";
 import { lensLabel } from "@/lib/notes/lens-label.ts";
 import { summarize } from "@/lib/platform/summarizer.ts";
-import { queueIntakeSave, queueIntakeSkip } from "@/lib/sync/writes.ts";
-import type { IntakeQuestion } from "@/lib/sync/intake.ts";
+import { queueIntakeSave, queueIntakeSkip, queueIntakeTrack } from "@/lib/sync/writes.ts";
+import type { IntakeQuestion, IntakeTrack } from "@/lib/sync/intake.ts";
 import { copy } from "@/content/index.ts";
 
 export interface IntakeDraft {
@@ -17,6 +23,10 @@ export async function shortenAnswer(answer: string): Promise<IntakeDraft> {
   return { answer, line: summary ?? answer.trim(), summary };
 }
 
+export async function draftAnswer(q: IntakeQuestion, answer: string): Promise<IntakeDraft> {
+  return q.lens ? shortenAnswer(answer) : { answer, line: answer, summary: null };
+}
+
 export function saveIntakeAnswer(
   q: IntakeQuestion,
   draft: IntakeDraft,
@@ -27,7 +37,8 @@ export function saveIntakeAnswer(
     withCare(
       () =>
         queueIntakeSave({
-          lens: q.lens,
+          ...(q.lens && { lens: q.lens }),
+          ...(q.stage && { stage: q.stage }),
           question: q.question,
           line,
           raw: draft.answer.trim(),
@@ -36,12 +47,16 @@ export function saveIntakeAnswer(
       line,
       draft.answer,
     ),
-    copy.toast.savedTo(lensLabel(q.lens)),
+    q.lens ? copy.toast.savedTo(lensLabel(q.lens)) : copy.sort.addedTo(copy.nav.inbox),
     false,
     onUndone,
   );
 }
 
-export function laterIntakeQuestion(question: string): Promise<boolean> {
-  return saveFlow(() => queueIntakeSkip(question), copy.intake.skipped);
+export function laterIntakeQuestion({ question, stage }: IntakeQuestion): Promise<boolean> {
+  return saveFlow(() => queueIntakeSkip(question, stage), copy.intake.skipped);
+}
+
+export function startIntakeTrack(track: IntakeTrack): Promise<QuietSave> {
+  return quietSave(() => queueIntakeTrack(track));
 }
