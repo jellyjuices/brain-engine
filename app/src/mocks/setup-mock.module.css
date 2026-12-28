@@ -1,0 +1,49 @@
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  max-width: 40rem;
+  padding: var(--space-lg) var(--layout-gutter);
+}
+
+.label {
+  font-size: var(--font-size-body-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.note {
+  font-size: var(--font-size-body-md);
+  color: var(--text-secondary);
+}
+
+.stage {
+  display: flex;
+  height: 100dvh;
+  border-top: 0.0625rem solid var(--border-primary);
+}
+
+.rail {
+  display: flex;
+}
+
+.pairScreen {
+  display: grid;
+  flex: 1;
+  place-items: center;
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-size: var(--font-size-display-xl);
+  font-weight: 400;
+  line-height: var(--font-leading-tight);
+}
+
+.code {
+  font-family: var(--font-number);
+  font-size: var(--font-size-number-2xl);
+  font-weight: 700;
+  line-height: var(--font-leading-tight);
+  text-align: center;
+}
