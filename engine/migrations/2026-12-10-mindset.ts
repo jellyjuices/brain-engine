@@ -22,6 +22,7 @@ const SHIPPED_HASHES: Record<string, string[]> = {
     "c8be3098630d1c021941ec94695d41e1969d6aa278fe786a13d2d7c41cd428be",
   ],
   ".claude/skills/intake/SKILL.md": [
+    "d5083b4ef159d7fa981bc087ed8e1749693fb64b125f9127fc00ef255c19535a",
     "31df5e6d7a433e306e3a3846d0accddbbc5ea7d6fea767a551a3c01fec92a620",
     "d042f392a5d303ac3e92c41c717fba56bb5c33d292b3753fd951da089ed2a55d",
     "935218f708b4bf9268804e29018e80affe2d8e79f075dc8695814c3e3af2c075",
