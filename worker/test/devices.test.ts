@@ -8,7 +8,7 @@ const MINUTE = 60 * 1000;
 const RELAY = { "X-Relay-Token": "relay-tok" };
 const PAIR_FIRST = { error: "Pair this device first" };
 const WRONG_CODE = { error: "That code is not right" };
-const OFFLINE = { error: "Your home server is offline", offline: true };
+const OFFLINE = { error: "This app has no way to reach your home server", offline: true };
 
 function clockAt(t: TestContext, now: number) {
   t.mock.timers.enable({ apis: ["Date"], now });
