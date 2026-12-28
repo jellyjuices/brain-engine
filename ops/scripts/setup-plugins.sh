@@ -14,3 +14,10 @@ plugin_on() {
   fi
   return 1
 }
+
+plugin_line_changed() {
+  local name="$1"
+  local text
+  text="$(cat)"
+  printf '%s\n' "$text" | grep -A1 -E "^broken +plugin ${name}( |$)" | grep -qE 'Fix: .* changed\. Copy it again\.$'
+}
