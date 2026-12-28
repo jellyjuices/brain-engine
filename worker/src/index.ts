@@ -25,7 +25,17 @@ type Methods = Record<string, Handler>;
 const RELAY: Record<string, Methods> = {
   "/relay/pending": { GET: (_request, env) => pending(env) },
   "/relay/ack": { POST: (request, env) => ack(env, request) },
+  "/relay/devices": { GET: (request, env) => listDevices(env, request) },
 };
+
+const RELAY_DEVICE_PREFIX = "/relay/devices/";
+
+function relayDevice(id: string): Methods {
+  return {
+    PATCH: (request, env) => renameDevice(env, request, id, true),
+    DELETE: (request, env) => deleteDevice(env, request, id),
+  };
+}
 
 const OPEN_API: Record<string, Methods> = {
   "/api/unlock": {
@@ -44,8 +54,8 @@ const LOCKED_API: Record<string, Methods> = {
 
 const DEVICE_PREFIX = "/api/devices/";
 
-function deviceIdIn(pathname: string): string {
-  const id = pathname.startsWith(DEVICE_PREFIX) ? pathname.slice(DEVICE_PREFIX.length) : "";
+function deviceIdIn(pathname: string, prefix = DEVICE_PREFIX): string {
+  const id = pathname.startsWith(prefix) ? pathname.slice(prefix.length) : "";
   return id.includes("/") ? "" : id;
 }
 
@@ -57,7 +67,8 @@ function byMethod(methods: Methods, request: Request, env: Env): Response | Prom
 async function relay(request: Request, env: Env, pathname: string): Promise<Response> {
   const denied = await requireRelayToken(env, request);
   if (denied) return denied;
-  const methods = RELAY[pathname];
+  const deviceId = deviceIdIn(pathname, RELAY_DEVICE_PREFIX);
+  const methods = deviceId ? relayDevice(deviceId) : RELAY[pathname];
   return methods ? byMethod(methods, request, env) : jsonError("Not found", 404);
 }
 

@@ -15,10 +15,15 @@ function cleanName(raw: unknown): string | null {
   return letters >= 1 && letters <= MAX_NAME_LETTERS ? name : null;
 }
 
-export async function renameDevice(env: Env, request: Request, id: string): Promise<Response> {
+export async function renameDevice(
+  env: Env,
+  request: Request,
+  id: string,
+  fromHomeServer = false,
+): Promise<Response> {
   const noDb = missingDatabase(env);
   if (noDb) return noDb;
-  const unlocked = await hasValidSession(env, request);
+  const unlocked = fromHomeServer || (await hasValidSession(env, request));
   if (!unlocked && (await findDevice(env, request))?.id !== id) return brainLocked();
   const body = (await request.json().catch(() => null)) as { name?: unknown } | null;
   const name = cleanName(body?.name);
