@@ -31,6 +31,14 @@ export async function migrateCommand(c: CliContext): Promise<number> {
   return (await load())(root, !!flags.write, out);
 }
 
+export async function updateCommand(c: CliContext, get: typeof fetch = fetch): Promise<number> {
+  if (!c.flags.check) return fail("Update is not built yet. To look for a new release, run: brain update --check");
+  const { checkForUpdate } = await import("../core/update.ts");
+  const state = await checkForUpdate(c.root, get);
+  if (state) c.report(state, `Latest release: ${state.latest}. This engine: ${state.current}.`);
+  return 0;
+}
+
 export async function killCommand(c: CliContext): Promise<number> {
   const { flags, json } = c;
   const { stopService } = await import("./service.ts");
