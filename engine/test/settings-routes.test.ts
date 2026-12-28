@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
-import { mkdirSync, mkdtempSync, writeFileSync, existsSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync, existsSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { apiFor } from "./api-helpers.ts";
@@ -121,9 +121,10 @@ test("PUT on hex with setup returns on, and GET shows the same", async (t) => {
   assert.equal(hex.on, true);
 });
 
-test("PUT refuses a secret value and keeps it out of plugins.json", async (t) => {
+test("a key is saved, changed and cleared, and is never in an answer, plugins.json or the log", async (t) => {
+  config(t, {});
   const api = await apiFor(t);
-  const dir = join(TEST_CONFIG, "plugins", "vault");
+  const dir = join(process.env.BRAIN_CONFIG!, "plugins", "vault");
   mkdirSync(dir, { recursive: true });
   const field = { key: "api_key", label: "Key", kind: "secret", help: "The key." };
   const manifest = {
@@ -136,11 +137,41 @@ test("PUT refuses a secret value and keeps it out of plugins.json", async (t) =>
   };
   writeFileSync(join(dir, "plugin.json"), JSON.stringify(manifest));
 
-  const r = await api.call("PUT", "/api/plugins", { name: "vault", setup: { api_key: "s3cret" } });
+  const file = join(process.env.BRAIN_CONFIG!, "plugin-vault-api_key");
+  const answers: unknown[] = [];
+  const send = async (key: string) => {
+    const r = await api.call("PUT", "/api/plugins", { name: "vault", on: true, setup: { api_key: key } });
+    const read = await api.call("GET", "/api/plugins");
+    answers.push(r.data, read.data);
+    const vault = read.data.plugins.find((p: { name: string }) => p.name === "vault");
+    return [r.status, vault.state, vault.setup[0].saved ?? false];
+  };
 
-  assert.equal(r.status, 400);
-  const file = join(TEST_CONFIG, "plugins.json");
-  assert.ok(!existsSync(file) || !readFileSync(file, "utf8").includes("s3cret"));
+  assert.deepEqual(await send("first-key"), [200, "on", true]);
+  assert.deepEqual([readFileSync(file, "utf8"), statSync(file).mode & 0o777], ["first-key", 0o600]);
+  assert.deepEqual(await send("second-key"), [200, "on", true]);
+  assert.equal(readFileSync(file, "utf8"), "second-key");
+  const stored = [join(process.env.BRAIN_CONFIG!, "plugins.json"), join(api.root, ".log.jsonl")]
+    .map((path) => (existsSync(path) ? readFileSync(path, "utf8") : ""));
+  assert.doesNotMatch(JSON.stringify([answers, stored]), /first-key|second-key/);
+  assert.deepEqual(await send(""), [200, "not set up", false]);
+  assert.equal(existsSync(file), false);
+});
+
+test("a changed address makes the copied line old until it is copied again, and the plugin still counts as on", async (t) => {
+  config(t, {});
+  const api = await apiFor(t);
+  const put = async (body: object) => {
+    const r = await api.call("PUT", "/api/plugins", { name: "hex", ...body });
+    return [r.data.plugins[0].state, r.data.plugins[0].fix];
+  };
+
+  assert.deepEqual(await put({ on: true, setup: { brain_url: "http://one.example" } }), ["on", undefined]);
+  assert.deepEqual(await put({ setup: { brain_url: "http://two.example" } }), ["on", undefined]);
+  await put({ copied: "script_line" });
+  assert.deepEqual(await put({ setup: { brain_url: "http://three.example" } }), ["broken", "Line for Hex changed. Copy it again."]);
+  assert.equal(pluginOn("hex"), true);
+  assert.deepEqual(await put({ copied: "script_line" }), ["on", undefined]);
 });
 
 test("PUT refuses an unknown plugin, an unknown setup key and an on that is not a boolean", async (t) => {

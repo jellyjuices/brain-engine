@@ -144,6 +144,7 @@ export function loadPlugins(dirs = pluginDirs()): PluginManifest[] {
 export interface PluginSaved {
   on: boolean;
   setup: Record<string, string>;
+  copied?: Record<string, string>;
 }
 
 export function readPluginSaved(): Record<string, PluginSaved> {
