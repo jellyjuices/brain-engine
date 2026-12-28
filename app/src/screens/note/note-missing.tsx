@@ -19,9 +19,11 @@ function keep(data: Data) {
 export function NoteMissing({
   path,
   onFound = keep,
+  onBack = () => back(),
 }: {
   path: string;
   onFound?: (data: Data) => void;
+  onBack?: () => void;
 }) {
   const [outcome, setOutcome] = useState<Outcome>(onFound === keep ? "missing" : "loading");
   const load = useCallback(
@@ -45,7 +47,7 @@ export function NoteMissing({
   }
   return (
     <>
-      <PageHeader title={copy.nav.note} onBack={() => back()} />
+      <PageHeader title={copy.nav.note} onBack={onBack} />
       {outcome === "loading" && <EmptyState kind="loading" what={copy.states.thisNote} />}
       {outcome === "offline" && <EmptyState kind="offline" onRetry={retry} />}
       {outcome === "error" && (

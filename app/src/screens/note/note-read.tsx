@@ -1,40 +1,24 @@
-import styles from "./note.module.css";
 import { useEffect } from "react";
-import { PageHeader } from "@/components/page-header/page-header.tsx";
-import { SubjectCard } from "@/components/subject-card/subject-card.tsx";
-import { NoteIntro } from "@/components/facts/note-intro.tsx";
 import { useNotes } from "@/hooks/use-notes.ts";
-import { todayIso } from "@/lib/notes/model.ts";
 import { useLoaded } from "@/hooks/use-loaded.ts";
-import { cardWithout } from "@/lib/notes/goals.ts";
 import { fetchNoteGoals } from "@/lib/sync/goals-api.ts";
-import { buildCard, cardHasContent, isSubject } from "@/lib/notes/subject-card.ts";
-import { NoteLinkedFrom } from "./note-linked-from.tsx";
-import { NoteOutsideLinks } from "./note-outside-links.tsx";
-import { back } from "@/lib/platform/router.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
-import { canRename, renameNote } from "@/flows/note-edit-flow.ts";
-import { openEditor } from "@/flows/edit-flow.ts";
-import { NoteEdit } from "./note-edit.tsx";
-import { NoteActions } from "./note-actions.tsx";
-import { NoteBody } from "./note-body.tsx";
-import { NoteTags } from "./note-tags.tsx";
-import { RelatedGoals } from "./related-goals.tsx";
-import { FileBody } from "./file-body.tsx";
-import { FileResults } from "./file-results.tsx";
-import { isFileNote } from "@/lib/notes/file-results.ts";
 import { NoteConflict } from "./note-conflict.tsx";
 import { NoteAbsent } from "./note-absent.tsx";
 import { NoteLoading } from "./note-loading.tsx";
+import { NoteView } from "./note-view.tsx";
 import { useNoteStatus } from "./use-note-status.ts";
-import { copy } from "@/content/index.ts";
-import { OpenQuestions } from "./open-questions.tsx";
-import { AudioPlayer } from "@/components/audio-player/audio-player.tsx";
-import { SectionHeader } from "@/components/section-header/section-header.tsx";
-import { NoteAbout } from "./note-about.tsx";
 import { useLensAnswers } from "./use-lens-answers.ts";
 
-export function NoteRead({ path, editing = false }: { path: string; editing?: boolean }) {
+export function NoteRead({
+  path,
+  editing = false,
+  onBack,
+}: {
+  path: string;
+  editing?: boolean;
+  onBack?: () => void;
+}) {
   const notes = useNotes();
   const status = useNoteStatus(path);
   const { loaded: goalsLoaded } = useLoaded(() => fetchNoteGoals(path), path);
@@ -46,60 +30,20 @@ export function NoteRead({ path, editing = false }: { path: string; editing?: bo
     void syncNow();
   }, [path]);
 
-  if (!notes || !status.loaded) return <NoteLoading />;
-  if (!note) return <NoteAbsent path={path} />;
-  if (status.conflict) return <NoteConflict note={note} conflict={status.conflict} />;
-
-  const goals = goalsLoaded.kind === "ready" ? goalsLoaded.data : [];
-  const goalPaths = new Set(goals.map((g) => g.path));
-  const card = isSubject(note)
-    ? cardWithout(buildCard(notes, note, todayIso()), goalPaths)
-    : undefined;
-  const cardPart = card && cardHasContent(card) && <SubjectCard card={card} />;
-  const file = isFileNote(note);
-  const intro = (
-    <NoteIntro
-      note={note}
-      notes={notes}
-      onRename={canRename(note) ? (title) => void renameNote(note, title) : undefined}
-    />
-  );
-
-  if (editing && !file)
-    return (
-      <NoteEdit key={path} note={note}>
-        {intro}
-        <RelatedGoals goals={goals} />
-        {cardPart}
-      </NoteEdit>
-    );
+  if (!notes || !status.loaded) return <NoteLoading onBack={onBack} />;
+  if (!note) return <NoteAbsent path={path} onBack={onBack} />;
+  if (status.conflict)
+    return <NoteConflict note={note} conflict={status.conflict} onBack={onBack} />;
 
   return (
-    <>
-      <PageHeader onBack={() => back()} action={<NoteActions note={note} />} />
-      {intro}
-      <NoteTags note={note} />
-      <RelatedGoals goals={goals} />
-      {status.waiting && <p className={styles.pending}>{copy.common.syncing}</p>}
-      <NoteAbout note={note}>{cardPart}</NoteAbout>
-      {file ? (
-        <>
-          <FileBody note={note} />
-          <FileResults note={note} notes={notes} />
-        </>
-      ) : (
-        <>
-          <OpenQuestions note={note} />
-          {typeof note.meta.audio === "string" && (
-            <AudioPlayer path={path}>
-              <SectionHeader title={copy.voice.transcript} />
-            </AudioPlayer>
-          )}
-          <NoteBody note={note} answers={answers} onEdit={() => openEditor(path)} />
-          <NoteOutsideLinks note={note} />
-          <NoteLinkedFrom notes={notes} path={path} skip={goalPaths} />
-        </>
-      )}
-    </>
+    <NoteView
+      note={note}
+      notes={notes}
+      goals={goalsLoaded.kind === "ready" ? goalsLoaded.data : []}
+      answers={answers}
+      waiting={status.waiting}
+      editing={editing}
+      onBack={onBack}
+    />
   );
 }
