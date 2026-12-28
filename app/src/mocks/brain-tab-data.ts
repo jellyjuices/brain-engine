@@ -1,20 +1,15 @@
-import { TrophyIcon } from "@phosphor-icons/react";
 import { copy } from "@/content/index.ts";
-import { folderLook, kindLook, type KindLook } from "@/lib/notes/kinds.ts";
+import { folderLook, type KindLook } from "@/lib/notes/kinds.ts";
+import type { Win } from "@/lib/notes/wins.ts";
+import type { BrainItemRow } from "@/screens/brain/brain-items.tsx";
+import type { Folder } from "@/screens/brain/folders.ts";
 
-export interface BrainItem {
-  title: string;
-  sub: string;
-  open?: number;
-}
+export { FIRST_FOLDERS, OTHER_FOLDERS } from "@/screens/brain/folders.ts";
+export type { Win };
 
-export type BrainFolder = keyof typeof copy.notes.folders | "decisions";
+export type BrainItem = BrainItemRow;
+export type BrainFolder = Folder;
 export type BrainView = BrainFolder | "wins" | "archive";
-
-export interface Win {
-  text: string;
-  date: string;
-}
 
 export interface BrainSample {
   folders: Record<BrainFolder, BrainItem[]>;
@@ -33,37 +28,22 @@ export const BRAIN_WORDS = {
     { value: "offlineEmpty", label: "Offline, no notes" },
     { value: "error", label: "Error" },
   ],
-  decisions: "Decisions",
-  openDecisions: (count: number) => (count === 1 ? "1 open" : `${count} open`),
-  decided: "Decided",
-  wins: "Wins",
-  winCount: (count: number) => (count === 1 ? "1 win" : `${count} wins`),
-  addWin: "Add a win",
-  winSheet: { title: "Add a win", label: "What went well?", button: "Add win" },
-  winAdded: "Added to Wins",
-  noWins: "No wins yet",
+  decisions: copy.notes.folders.decisions,
+  openDecisions: copy.notes.openDecisions,
+  decided: copy.notes.decided,
+  wins: copy.notes.wins.title,
+  winCount: copy.notes.wins.count,
+  addWin: copy.notes.wins.add,
+  winSheet: copy.notes.wins.sheet,
+  winAdded: copy.notes.wins.added,
+  noWins: copy.notes.wins.none,
   opens: (title: string) => `Opens ${title}`,
 };
 
-export const FIRST_FOLDERS: BrainFolder[] = ["areas", "projects", "people", "events"];
-export const OTHER_FOLDERS: BrainFolder[] = [
-  "groups",
-  "places",
-  "things",
-  "topics",
-  "journal",
-  "resources",
-  "me",
-];
-
-export const WINS_LOOK: KindLook = { ...kindLook("other"), icon: TrophyIcon };
-
-export function brainLook(folder: BrainFolder): KindLook {
-  return folder === "decisions" ? kindLook("decision") : folderLook(folder);
-}
+export const brainLook: (folder: BrainFolder) => KindLook = folderLook;
 
 export function brainTitle(folder: BrainFolder): string {
-  return folder === "decisions" ? BRAIN_WORDS.decisions : copy.notes.folders[folder];
+  return copy.notes.folders[folder];
 }
 
 function item(title: string, sub: string, open = 0): BrainItem {

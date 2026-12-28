@@ -28,6 +28,7 @@ test("a Goal and a Decision with good fields pass check, and areas on other type
   const root = makeBrain();
   goal(root, "run-far");
   write(root, "decisions/move-city.md", "type: Decision\ntitle: Move to a new city?\ndescription: A sample choice.\nstatus: open\ndecide_by: 2027-01-31\nsubjects: []\nareas: [home, money]", DECISION_BODY);
+  write(root, "decisions/keep-van.md", "type: Decision\ntitle: Keep the van?\ndescription: A sample choice.\nstatus: decided\ndecided: 2026-11-28\nareas: [home]", DECISION_BODY);
   write(root, "topics/plain.md", "type: Topic\ntitle: Plain\ndescription: No areas.", "# Notes\n");
   write(root, "topics/wide.md", "type: Topic\ntitle: Wide\ndescription: Many areas.\nareas: [home, money, health, career]", "# Notes\n");
   assert.deepEqual(check(root), []);
@@ -36,11 +37,12 @@ test("a Goal and a Decision with good fields pass check, and areas on other type
 test("Goal and Decision status, dates and sections are checked", () => {
   const root = makeBrain();
   goal(root, "run-far", "areas: [fitness]", "stable");
-  write(root, "decisions/pick.md", "type: Decision\ntitle: Pick one?\ndescription: A sample choice.\nstatus: active\ndecide_by: soon\nareas: [home]", "# Rants\n");
+  write(root, "decisions/pick.md", "type: Decision\ntitle: Pick one?\ndescription: A sample choice.\nstatus: active\ndecide_by: soon\ndecided: later\nareas: [home]", "# Rants\n");
   assert.match(messages(root, "goals/run-far.md"), /unknown status `stable`/);
   const decision = messages(root, "decisions/pick.md");
   assert.match(decision, /unknown status `active`/);
   assert.match(decision, /`decide_by` is not a date/);
+  assert.match(decision, /`decided` is not a date/);
   assert.match(decision, /missing section `# Options`/);
 });
 

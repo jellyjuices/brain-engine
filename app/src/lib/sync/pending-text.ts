@@ -11,7 +11,7 @@ const CHANGE_WORD = {
   edit: copy.toast.changeEdited,
 };
 
-const ADD_KINDS: ReadonlySet<string> = new Set(["inbox", "goal-todo"]);
+const ADD_KINDS: ReadonlySet<string> = new Set(["inbox", "goal-todo", "win"]);
 
 interface Fields {
   text?: string;
