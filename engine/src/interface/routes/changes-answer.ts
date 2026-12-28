@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { MAX_LINES, type AskedLine } from "../../helper/answer.ts";
 import { buildChanges } from "../../../shared/ask/changes.ts";
 import { cardScope } from "../../reports/card.ts";
-import { cardHistory } from "../../reports/card-parts.ts";
+import { cardHistory } from "../../../shared/card/index.ts";
 import { loadAll } from "../../core/files.ts";
 import { HttpError } from "../server-auth.ts";
 import { type Ctx, text } from "../server-context.ts";
@@ -15,7 +15,7 @@ export function startChangesAnswer(c: Ctx): { id: string } {
   const notes = loadAll(c.root);
   const n = notes.find((x) => x.path === path);
   if (!n) throw new HttpError(404, `No note at ${path}.`);
-  const changes = buildChanges(cardHistory(cardScope(c.root, notes, n)));
+  const changes = buildChanges(cardHistory(cardScope(c.root, notes, n).read));
   const lines: AskedLine[] = [];
   for (const change of changes.lines) {
     const content = readFileSync(join(c.root, change.path), "utf8").split("\n");

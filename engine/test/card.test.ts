@@ -53,6 +53,17 @@ test("the card names partners and parents by role and the other person's pronoun
   ]);
 });
 
+test("a to-do in another note that names the subject shows its date and repeat, and an old note's to-do stays off", () => {
+  const root = makeBrain();
+  const re = "re [Sleep](../topics/sleep.md)";
+  note(root, "topics/sleep.md", "type: Topic\ntitle: Sleep\ndescription: Sleep.", "");
+  note(root, "areas/health.md", "type: Area\ntitle: Health\ndescription: Health.", `# To-dos\n\n- [ ] Wash the pillow · ${re} · due 2026-12-01 · every month\n`);
+  note(root, "areas/work.md", "type: Area\ntitle: Work\ndescription: Work.\nstatus: deprecated", `# To-dos\n\n- [ ] Old idea · ${re}\n`);
+  const notes = loadAll(root);
+  const card = buildCard(root, notes, notes.find((x) => x.path === "topics/sleep.md")!);
+  assert.deepEqual(card.todo, [{ text: "Wash the pillow", path: "areas/health.md", noteTitle: "Health", due: "2026-12-01", every: "month" }]);
+});
+
 test("a card to-do carries its priority to the app", () => {
   const root = makeBrain();
   note(root, "topics/sleep.md", "type: Topic\ntitle: Sleep\ndescription: Sleep.", "# To-dos\n\n- [ ] Book the sleep test · priority high\n- [ ] Buy a pillow\n");
