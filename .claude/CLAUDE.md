@@ -33,7 +33,8 @@ The npm scripts already run at low priority (`nice -n 10`) with few workers: eng
 
 ## Builds and reviews
 
-- Qwen builds through `jelly task` (`local-qwen` skill). The queue is shared with other repos. Never run `jelly unload` while a run is in the queue.
+- The builder for this repo is Claude: Opus for Medium and Large steps, Sonnet for Small ones (owner, 2026-12-28). Send whole tracks, large work first. Never hold a step back for a Qwen queue. Qwen builds only when the owner asks for it in the chat.
+- When Qwen is asked for, it builds through `jelly task` (`local-qwen` skill). The queue is shared with other repos. Never run `jelly unload` while a run is in the queue.
 - Briefs live in `~/.jelly/briefs/brain-engine/`, never in this repo.
 - A run passes when its checks pass. jelly ignores `scope` and `max_diff_lines`, so the brief's checks must catch every miss.
 - Each brief names the format and gate commands to run before the agent stops, adds a check that old behaviour still works, and names the function to reuse. Quote checks that hold `: ` or start with `!`.

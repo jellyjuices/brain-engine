@@ -1575,6 +1575,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/roadmap.md"]
+    },
+    {
+      "id": 134,
+      "date": "2026-12-28",
+      "by": "Owner, written down by Claude, lead",
+      "area": "process",
+      "decision": "The owner approved: there is no Qwen queue. Claude builders build every step, Opus for Medium and Large and Sonnet for Small, whole tracks at a time, large work first. The steps listed as queued on 2026-12-19 went to eight Claude builders on 2026-12-28.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", ".claude/CLAUDE.md"]
     }
   ]
 }
