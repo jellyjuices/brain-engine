@@ -27,6 +27,7 @@ import { getLook, putLook } from "./look.ts";
 import { getPlugins, putPlugin } from "./plugins.ts";
 import { voiceRoute, voiceStatusRoute } from "./voice.ts";
 import { readAudioRoute, saveAudioRoute } from "./journal-audio.ts";
+import { updateRoute } from "./update.ts";
 export type Method = "GET" | "POST" | "PUT" | "DELETE";
 export type Handler = (c: Ctx, rest: string) => unknown;
 
@@ -132,6 +133,7 @@ export const ROUTES: Route[] = [
   r("POST", "/api/journal/audio", "journal_audio", "Keep the recording of a spoken journal entry.", "", saveAudioRoute, { raw: true, ...HIDDEN }),
   r("GET", "/api/journal/audio", "journal_audio_read", "The recording of a spoken journal entry.", "", readAudioRoute, HIDDEN),
   r("POST", "/api/helper/warm", "warm_helper", "Load the home helper's model. Owner only.", "", warmHelper, { owner: true }),
+  r("GET", "/api/update", "update_status", "This version, and the latest release the daily check found.", "", updateRoute, HIDDEN),
 ];
 
 export function matchRoute(method: string, pathname: string): { route: Route; rest: string } {
