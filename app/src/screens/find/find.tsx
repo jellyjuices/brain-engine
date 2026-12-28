@@ -1,61 +1,38 @@
 import styles from "./find.module.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { AskButton } from "@/components/ask-button/ask-button.tsx";
+import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { SearchInput } from "@/components/field/search-input.tsx";
 import { SyncStatus } from "@/components/sync-status/sync-status.tsx";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
-import { useRoute } from "@/hooks/use-route.ts";
 import { rememberSearch } from "@/lib/notes/recent-searches.ts";
-import { fromAsk, fromServerSearch, type RemoteSearch } from "@/lib/notes/server-search.ts";
-import { api } from "@/lib/sync/api.ts";
-import { FindOutcome } from "./find-outcome.tsx";
-import { FindAnswer } from "./find-answer.tsx";
-import { RecentChips } from "./recent-chips.tsx";
+import { useDesktopLayout } from "@/shell/split/desktop-layout.ts";
+import { DesktopSplit } from "@/shell/split/desktop-split.tsx";
+import { FindBody } from "./find-body.tsx";
+import { findItem } from "./find-item.tsx";
+import { useFindResults } from "./use-find-results.ts";
 import { copy } from "@/content/index.ts";
-import { isTagSearch } from "@/lib/notes/tag-find.ts";
-import { readQuestion } from "@shared/ask/question.ts";
-
-const ASK_DELAY = 250;
 
 export function FindScreen() {
   const { notes, state, retry } = useNotesState();
+  const { split } = useDesktopLayout();
   const input = useRef<HTMLInputElement>(null);
-  const { params } = useRoute();
-  const [value, setValue] = useState(params.get("q") ?? "");
-  const [remote, setRemote] = useState<RemoteSearch | null>(null);
-  const q = value.trim();
+  const results = useFindResults(notes);
+  const { value, type, q, open } = results;
+  const isReady = !!notes && state === "ready";
+  const isEmpty = split && isReady && notes.length === 0;
 
   useEffect(() => {
     requestAnimationFrame(() => input.current?.focus());
   }, []);
 
-  useEffect(() => {
-    setRemote(null);
-  }, [notes]);
-
-  useEffect(() => {
-    if (q.length < 2 || isTagSearch(q)) return;
-    let alive = true;
-    const timer = setTimeout(() => {
-      const asks = readQuestion(q).isQuestion;
-      const read = asks ? fromAsk : fromServerSearch;
-      void api(`/api/${asks ? "ask" : "card"}?q=${encodeURIComponent(q)}`).then((res) => {
-        if (alive && res.ok) setRemote(read(q, res.data));
-      });
-    }, ASK_DELAY);
-    return () => {
-      alive = false;
-      clearTimeout(timer);
-    };
-  }, [q]);
-
   function search(next: string) {
-    setRemote(null);
-    setValue(next);
+    type(next);
+    input.current?.focus();
   }
 
-  return (
+  const list = (
     <>
       <PageHeader title={copy.nav.search} action={<AskButton />} />
       <SearchInput
@@ -63,37 +40,37 @@ export function FindScreen() {
         placeholder={copy.notes.searchPlaceholder}
         autoFocus={false}
         value={value}
-        onChange={(next) => {
-          search(next);
-          if (!next) input.current?.focus();
-        }}
+        onChange={(next) => (next ? type(next) : search(next))}
         onEnter={() => {
           void rememberSearch(value);
           input.current?.blur();
         }}
       />
       <SyncStatus />
-      <div className={styles.results} aria-live="polite">
-        {!q ? (
-          <RecentChips
-            onPick={(r) => {
-              search(r);
-              input.current?.focus();
-            }}
-          />
-        ) : (
-          <FindOutcome
-            q={q}
+      {!isEmpty && (
+        <div className={styles.results} aria-live="polite">
+          <FindBody
+            results={results}
             notes={notes}
             state={state}
-            remote={remote}
             onRetry={retry}
-            generated={
-              readQuestion(q).isQuestion ? <FindAnswer q={q} remote={remote} /> : undefined
-            }
+            onRecent={search}
           />
-        )}
-      </div>
+        </div>
+      )}
     </>
+  );
+
+  return (
+    <DesktopSplit
+      title={copy.nav.search}
+      list={list}
+      item={isReady ? findItem(results, split) : undefined}
+      empty={isEmpty && <EmptyState {...copy.notes.findEmpty} />}
+      keepColumns
+      itemKey={open ?? q}
+      itemLabel={copy.notes.findResult}
+      picked={results.picked}
+    />
   );
 }

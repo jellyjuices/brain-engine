@@ -24,7 +24,7 @@ export interface FindResultsProps {
 
 type FoundNote = NonNullable<ReturnType<typeof useDeviceFind>>["notes"][number];
 
-function findCard(q: string, notes: StoredNote[], remote: RemoteSearch | null) {
+export function findCard(q: string, notes: StoredNote[], remote: RemoteSearch | null) {
   if (remote?.q === q) return remote.card;
   const subject = matchSubject(notes, q);
   return subject ? buildCard(notes, subject, todayIso()) : undefined;

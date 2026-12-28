@@ -1,18 +1,45 @@
 import { PlusIcon } from "@phosphor-icons/react";
-import { Banner } from "@/components/banner/banner.tsx";
+import type { GoalLists } from "@shared/todos/index.ts";
 import { Button } from "@/components/button/button.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { copy } from "@/content/index.ts";
 import { addGoal } from "@/flows/add-goal-flow.ts";
-import { seeGoalIdeas } from "@/flows/goal-ideas-flow.ts";
-import { GoalsBody } from "./goals-body.tsx";
-import { LoadedGoals } from "./loaded-goals.tsx";
+import { useGoals } from "@/hooks/use-goals.ts";
+import { back } from "@/lib/platform/router.ts";
+import { useDesktopLayout } from "@/shell/split/desktop-layout.ts";
+import { DesktopSplit } from "@/shell/split/desktop-split.tsx";
+import { GoalItem } from "./goal-item.tsx";
+import { GoalsList } from "./goals-list.tsx";
+import { NextTodos } from "./next-todos.tsx";
+import { StoppedGoals } from "./stopped-goals.tsx";
 import { useGoalIdeas } from "./use-goal-ideas.ts";
-import styles from "./goals.module.css";
+import { useOpenGoal } from "./use-open-goal.ts";
+
+const STOPPED = "stopped";
+
+function OpenGoal({ open, lists }: { open: string; lists?: GoalLists }) {
+  const { split } = useDesktopLayout();
+  if (open === STOPPED) return <StoppedGoals />;
+  if (open)
+    return <GoalItem key={open} path={open} onBack={split ? undefined : () => back("/goals")} />;
+  return (
+    <>
+      <PageHeader title={copy.goals.nextForEach} />
+      <NextTodos goals={lists?.goals ?? []} ownPage />
+    </>
+  );
+}
 
 export function GoalsPage() {
+  const loaded = useGoals();
   const ideas = useGoalIdeas();
-  return (
+  const { split } = useDesktopLayout();
+  const lists = loaded.goals.kind === "ready" ? loaded.goals.data : undefined;
+  const { rest, open, hasItem, areas } = useOpenGoal(lists);
+  const isEmpty = split && rest === "" && lists?.goals.length === 0;
+  const body = <GoalsList {...loaded} ideas={ideas} open={open} />;
+
+  const list = (
     <>
       <PageHeader
         title={copy.goals.title}
@@ -22,16 +49,20 @@ export function GoalsPage() {
           </Button>
         }
       />
-      <div className={styles.page}>
-        {ideas.length > 0 && (
-          <Banner
-            message={copy.goals.ideas.banner(ideas.length)}
-            actionLabel={copy.common.getDetails}
-            onAction={() => void seeGoalIdeas(ideas)}
-          />
-        )}
-        <LoadedGoals>{(lists) => <GoalsBody lists={lists} />}</LoadedGoals>
-      </div>
+      {!isEmpty && body}
     </>
+  );
+
+  return (
+    <DesktopSplit
+      title={copy.goals.title}
+      list={list}
+      empty={isEmpty && body}
+      item={hasItem ? <OpenGoal open={open} lists={lists} /> : undefined}
+      itemKey={open}
+      itemLabel={open ? copy.goals.kicker : copy.goals.nextForEach}
+      picked={rest !== ""}
+      areas={areas}
+    />
   );
 }

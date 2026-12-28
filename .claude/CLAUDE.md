@@ -15,8 +15,9 @@ Three gate scripts. Each runs every step, then fails at the end if any failed.
 When to run each, how steps commit and merge, and what waits for the owner: `.claude/playbook/workflow.md`. Who runs which gate:
 
 - A builder or agent on its own branch runs `npm run gates:quick`, once, before it commits. Never `npm run gates` or `gates:full`. It also runs `npm run audit` once and fixes each finding it introduced, CRAP and unused exports too: the quick gate does not run the audit, and the lean gate on `staging` fails on it.
-- The lead runs `npm run gates` once on `staging`, after a branch joins it.
+- The lead runs `npm run gates` once on `staging`, after the last branch of a batch joins it. When the batch goes into `main` now, skip it: the full gate contains it.
 - The lead runs `npm run gates:full` once, right before the merge into `main`. The pre-push hook runs it again on push.
+- When a gate fails, fix it and run only the step that failed. Never run a test in a loop to look for a flake.
 - Run `npm run health:save` only after a cleanup lowers the count.
 - Builder worktrees share `node_modules` by a symlink, so they share the Vite cache. When an app test file fails to load a module from `.vite` (for example `@phosphor-icons_react.js`), another run was writing the cache. Run that file again alone before you call it a fail.
 

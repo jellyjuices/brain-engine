@@ -1,8 +1,15 @@
 import { copy } from "@/content/index.ts";
+import {
+  clearIfDeleted,
+  forgetDeleted,
+  isDeletedDevice,
+  noteLinked,
+} from "@/lib/lock/device-link.ts";
 import { linkStep, setLinkStep } from "@/lib/lock/link-state.ts";
 import { clearUnlocked } from "@/lib/lock/session.ts";
 import { unlock } from "@/lib/lock/unlock.ts";
 import { hasVault } from "@/lib/lock/vault.ts";
+import { offerHomeTip } from "@/lib/platform/home-tip.ts";
 import { thisDevice } from "@/lib/platform/this-device.ts";
 import { LOCAL } from "@/lib/storage/keys.ts";
 import { api, type ApiResult } from "@/lib/sync/api.ts";
@@ -18,8 +25,10 @@ export interface LinkFailure {
 
 export function showLinkPages() {
   localStorage.removeItem(LOCAL.unnamedDevice);
+  const cleared = clearIfDeleted();
   setLinkStep({ at: "code" });
   clearUnlocked();
+  return cleared;
 }
 
 function askLinked() {
@@ -33,6 +42,7 @@ function resumeLink() {
 
 export async function openLink(code: string | null) {
   if (code) return setLinkStep({ at: "code", code });
+  if (isDeletedDevice()) return showLinkPages();
   resumeLink();
   if (linkStep()) return;
   setLinkStep({ at: "asking" });
@@ -52,6 +62,7 @@ function codeProblem(res: ApiResult & { ok: false }): CodeProblem {
 export async function sendLinkCode(code: string): Promise<CodeProblem | null> {
   const asked = await askLinked();
   if (asked.ok) {
+    forgetDeleted();
     resumeLink();
     return null;
   }
@@ -61,6 +72,7 @@ export async function sendLinkCode(code: string): Promise<CodeProblem | null> {
     quiet401: true,
   });
   if (!res.ok) return codeProblem(res);
+  noteLinked();
   localStorage.setItem(LOCAL.unnamedDevice, res.data.id);
   resumeLink();
   return null;
@@ -94,6 +106,7 @@ export async function finishLink(name: string, password: string): Promise<LinkFa
   if (!result.ok) return result;
   const now = linkStep();
   if (now?.at === "name" && now.sent !== name) await sendName(now.id, name);
+  offerHomeTip();
   setLinkStep({ at: "done", name });
   return null;
 }

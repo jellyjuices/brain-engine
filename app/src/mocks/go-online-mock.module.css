@@ -71,13 +71,6 @@
   animation-delay: 1.2s;
 }
 
-.problem {
-  display: grid;
-  gap: var(--space-md);
-  padding-top: var(--space-2xs);
-  color: var(--text-primary);
-}
-
 .steps {
   padding-top: var(--space-md);
 }

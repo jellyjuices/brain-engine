@@ -11,10 +11,11 @@ import styles from "./goals.module.css";
 export interface ActiveGoalsProps {
   goals: GoalSummary[];
   openPath?: string;
+  linked?: boolean;
   onReorder: (paths: string[]) => void;
 }
 
-export function ActiveGoals({ goals, openPath, onReorder }: ActiveGoalsProps) {
+export function ActiveGoals({ goals, openPath, linked, onReorder }: ActiveGoalsProps) {
   const [changing, setChanging] = useState(false);
   const canOrder = goals.length > 1;
   const ordering = changing && canOrder;
@@ -43,7 +44,12 @@ export function ActiveGoals({ goals, openPath, onReorder }: ActiveGoalsProps) {
       ) : (
         <List variant="plain">
           {goals.map((goal) => (
-            <GoalListRow key={goal.path} goal={goal} current={goal.path === openPath} />
+            <GoalListRow
+              key={goal.path}
+              goal={goal}
+              current={goal.path === openPath}
+              linked={linked}
+            />
           ))}
         </List>
       )}

@@ -39,19 +39,25 @@ export function fakeUpdates(
   let now = first;
   const sent: { path: string; body?: unknown }[] = [];
   let reads = 0;
-  vi.stubGlobal("fetch", (path: string, init?: RequestInit) => {
-    if (init?.method !== "POST") {
-      if (now !== "away" && gets[path]) return answerOf(gets[path]);
-      if (path !== "/api/update") return Promise.resolve(reply(404));
-      reads += 1;
-      return answerOf(now);
-    }
-    sent.push({ path, ...(init.body ? { body: JSON.parse(String(init.body)) } : {}) });
+  function read(path: string): Promise<Response> {
+    if (now !== "away" && gets[path]) return answerOf(gets[path]);
+    if (path !== "/api/update") return Promise.resolve(reply(404));
+    reads += 1;
+    return answerOf(now);
+  }
+  function keep(path: string, answer: Answer | object): void {
+    const good = answer !== "away" && !isRefusal(answer);
+    if (good && path.startsWith("/api/update")) now = answer as UpdateStatus;
+  }
+  function post(path: string, body: BodyInit | null | undefined): Promise<Response> {
+    sent.push({ path, ...(body ? { body: JSON.parse(String(body)) } : {}) });
     const answer = posts[path] ?? { status: 404, error: "No route" };
-    if (path.startsWith("/api/update") && answer !== "away" && !isRefusal(answer))
-      now = answer as UpdateStatus;
+    keep(path, answer);
     return answerOf(answer);
-  });
+  }
+  vi.stubGlobal("fetch", (path: string, init?: RequestInit) =>
+    init?.method === "POST" ? post(path, init.body) : read(path),
+  );
   return {
     sent,
     reads: () => reads,

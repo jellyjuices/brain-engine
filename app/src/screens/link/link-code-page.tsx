@@ -1,45 +1,37 @@
-import { ArrowClockwiseIcon } from "@phosphor-icons/react";
-import { Button } from "@/components/button/button.tsx";
 import { copy } from "@/content/index.ts";
-import { thisDevice } from "@/lib/platform/this-device.ts";
+import { LinkCheckingPage } from "./link-checking-page.tsx";
 import { LinkCodeStep } from "./link-code-step.tsx";
 import { LinkPage } from "./link-page.tsx";
-import { LinkState } from "./link-state.tsx";
+import { LinkProblemPage } from "./link-problem-page.tsx";
+import { LinkScan } from "./link-scan.tsx";
+import { LinkStartPage } from "./link-start-page.tsx";
 import { useLinkCode } from "./use-link-code.ts";
+import { useLinkWay, type LinkWay } from "./use-link-way.ts";
 
 export function LinkCodePage({ arrived }: { arrived?: string }) {
-  const { code, state, typed, type, retry } = useLinkCode(arrived);
-  const laptop = thisDevice().type === "laptop";
-  const checking = state === "checking";
+  const { code, state, typed, type, send, retry } = useLinkCode(arrived);
+  const { way, setWay, scans, gone, starts } = useLinkWay(!!arrived);
 
-  if (state === "typing" || (checking && typed))
-    return (
-      <LinkPage view="code" title={copy.pairing.codeTitle} sub={copy.pairing.getCode}>
-        <LinkCodeStep code={code} checking={checking} onType={type} />
-      </LinkPage>
-    );
-  if (checking)
-    return (
-      <LinkPage view="checking" title={copy.pairing.link}>
-        <LinkState
-          drawing={{ pose: "close", mood: "hope", laptop }}
-          title={copy.pairing.checking}
-        />
-      </LinkPage>
-    );
+  function go(next: LinkWay) {
+    type("");
+    setWay(next);
+  }
+
+  if (state !== "typing" && state !== "checking")
+    return <LinkProblemPage problem={state} onRetry={retry} />;
+  if (state === "checking" && !typed) return <LinkCheckingPage />;
+  if (state === "typing" && way === "start")
+    return <LinkStartPage gone={gone} scans={scans} onPick={go} />;
+  if (state === "typing" && way === "scan")
+    return <LinkScan onScan={send} onType={() => go("code")} onCancel={() => go("start")} />;
   return (
-    <LinkPage view="problem" title={copy.pairing.link}>
-      <LinkState
-        {...copy.pairing.problems[state]}
-        drawing={{ pose: "apart", mood: "sad", laptop }}
-        failed
-        offline={state === "offline"}
-        action={
-          <Button icon={ArrowClockwiseIcon} onClick={retry}>
-            {copy.common.tryAgain}
-          </Button>
-        }
-      />
+    <LinkPage
+      view="code"
+      title={copy.pairing.codeTitle}
+      sub={scans ? undefined : copy.pairing.getCode}
+      onBack={starts && state === "typing" ? () => go("start") : undefined}
+    >
+      <LinkCodeStep code={code} checking={state === "checking"} onType={type} />
     </LinkPage>
   );
 }

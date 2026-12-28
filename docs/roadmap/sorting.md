@@ -10,7 +10,6 @@
 - The owner can clear all of Inbox in one go, row after row, with no trip back to the list between rows.
 - A filed line can be moved to another subject from the app. The move is logged and can be undone.
 - After the owner moves a line, the next add with the same words goes to the new subject.
-- A hand-run check on the real brain gives a hit rate, and the number is written here.
 
 **Limits:** no AI needed to sort. A sort writes one log entry. An unsure filing carries `· check`.
 
@@ -18,4 +17,4 @@
 
 | #   | Step                                                                                                                                                                                        | Size   | Needs        |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------ |
-| S5  | Hit-rate check on the real brain                                                                                                                                                            | Small  | owner task F |
+| none | Every step is built. The owner said on 2026-12-28 that sorting works, so the hit-rate check (S5) is gone                                                                                   |        |              |

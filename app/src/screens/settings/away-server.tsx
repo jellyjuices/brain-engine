@@ -1,4 +1,4 @@
-import { ChartPieIcon, CloudSlashIcon } from "@phosphor-icons/react";
+import { ChartPieIcon, CloudSlashIcon, SparkleIcon } from "@phosphor-icons/react";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { copy } from "@/content/index.ts";
@@ -25,6 +25,11 @@ export function AwayServer({ settings }: { settings: SettingsState }) {
         <ListRow
           icon={ChartPieIcon}
           title={copy.settings.storage}
+          sub={copy.settings.needsServer}
+        />
+        <ListRow
+          icon={SparkleIcon}
+          title={copy.setup.agent.title}
           sub={copy.settings.needsServer}
         />
       </List>

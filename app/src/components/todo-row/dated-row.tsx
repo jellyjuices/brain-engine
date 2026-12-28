@@ -6,7 +6,7 @@ import { plainText } from "@/lib/notes/search.ts";
 import { whenLabel } from "@/lib/notes/when-label.ts";
 import { go } from "@/lib/platform/router.ts";
 
-export interface DecisionRowProps {
+export interface DatedRowProps {
   text: string;
   path: string;
   due?: string;
@@ -17,7 +17,7 @@ export interface DecisionRowProps {
   onOpen?: () => void;
 }
 
-export function DecisionRow(props: DecisionRowProps) {
+export function DatedRow(props: DatedRowProps) {
   const { text, path, due, look, now, current, href, onOpen } = props;
   return (
     <TodoRow

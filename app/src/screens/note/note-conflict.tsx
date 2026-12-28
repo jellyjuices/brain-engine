@@ -13,7 +13,15 @@ import { queueEdit } from "@/lib/sync/edit-send.ts";
 import { VersionCopy } from "./version-copy.tsx";
 import { copy } from "@/content/index.ts";
 
-export function NoteConflict({ note, conflict }: { note: StoredNote; conflict: Conflict }) {
+export function NoteConflict({
+  note,
+  conflict,
+  onBack = () => back(),
+}: {
+  note: StoredNote;
+  conflict: Conflict;
+  onBack?: () => void;
+}) {
   async function keep(mine: boolean) {
     if (mine) {
       const send = await keepMine(note.path);
@@ -33,11 +41,7 @@ export function NoteConflict({ note, conflict }: { note: StoredNote; conflict: C
   const modified = conflict.current.modified;
   return (
     <>
-      <PageHeader
-        title={copy.notes.conflictTitle}
-        kicker={typeWord(note.type)}
-        onBack={() => back()}
-      />
+      <PageHeader title={copy.notes.conflictTitle} kicker={typeWord(note.type)} onBack={onBack} />
       <p className={styles.lede}>{copy.notes.editConflict}</p>
       <VersionCopy
         label={copy.notes.serverVersion}

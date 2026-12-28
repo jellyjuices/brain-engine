@@ -28,10 +28,6 @@ export const LINK_WORDS = {
   noCamera: "Camera access is off",
 
   brain: BRAIN.name,
-  saveTitle: `Add ${BRAIN.name} to your Home Screen`,
-  saveShare: "Tap Share in your browser.",
-  saveAdd: "Tap Add to Home Screen.",
-
   gone: {
     title: "This device is no longer linked",
     body: "To link it again, open Settings, Devices, Add a device on another device.",

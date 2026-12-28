@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { newNote } from "../src/capture/actions.ts";
 import { loadAll, readNote } from "../src/core/files.ts";
 import { dump, type Meta } from "../src/core/notes.ts";
+import { dayList } from "../src/todos/day-list.ts";
 import { allLoops } from "../src/todos/todos.ts";
 import { areaBrief, check, todayReport } from "../src/reports/reports.ts";
 import { withApi } from "./api-helpers.ts";
@@ -41,16 +42,18 @@ test("check flags an Event with no date, a bad date or a bad status", () => {
   assert.match(msgs("events/c.md"), /unknown status `stable`/);
 });
 
-test("today lists an upcoming event on its date, and drops it once done", () => {
+test("today lists an upcoming event on its date, never as overdue, and keeps a late to-do", () => {
   const root = fixture();
   process.env.BRAIN_TODAY = "2026-11-05";
   writeFileSync(join(root, "events/soon.md"), event("Family doctor", "date: 2026-11-06\nstatus: upcoming\n"));
-  writeFileSync(join(root, "events/past.md"), event("Missed", "date: 2026-11-01\nstatus: upcoming\n"));
+  writeFileSync(join(root, "events/past.md"), `${event("Missed", "date: 2026-11-01\nstatus: upcoming\n")}- [ ] Send the form · due 2026-11-03\n`);
   writeFileSync(join(root, "events/done.md"), event("Old visit", "date: 2026-11-02\nstatus: done\n"));
   const r = todayReport(root);
+  const day = dayList(root);
   delete process.env.BRAIN_TODAY;
   assert.deepEqual(r.dueSoon.filter((s) => s.type === "Event").map((s) => s.title), ["Family doctor"]);
-  assert.deepEqual(r.overdue.filter((s) => s.type === "Event").map((s) => s.title), ["Missed"]);
+  assert.deepEqual(r.overdue.filter((s) => s.path === "events/past.md").map((s) => s.title), ["Send the form"]);
+  assert.deepEqual(day.filter((i) => i.path === "events/past.md" && i.group === "overdue").map((i) => i.text), ["Send the form"]);
   const events = [...r.overdue, ...r.dueSoon].filter((s) => s.type === "Event").map((s) => s.title);
   assert.deepEqual(events.filter((w) => w === "Old visit"), [], "a done event is not listed");
   assert.deepEqual([...r.overdue, ...r.dueSoon].filter((s) => s.title === "Ask about Old visit"), [], "an old today mark is not due");

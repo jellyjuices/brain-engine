@@ -1,6 +1,19 @@
 export const pairing = {
   link: "Link this device",
   getCode: "On a device that is already linked, open Settings, Devices, Add a device.",
+  start: {
+    title: "Get a code first",
+    body: "On a device that is already linked, open Settings, Devices, Add a device.",
+  },
+  gone: {
+    title: "This device is no longer linked",
+    body: "To link it again, open Settings, Devices, Add a device on another device.",
+  },
+  scan: "Scan QR code",
+  scanTitle: "Scan the QR code",
+  scanHint: "Point the camera at the QR code on your other device.",
+  cameraOff: "Camera access is off",
+  noCamera: "No camera",
   codeTitle: "Type the code",
   codeLabel: "8-character code",
   checking: "Checking the code…",
@@ -20,6 +33,9 @@ export const pairing = {
   nameNotSaved: "Could not save the name. Try again.",
   doneTitle: (name: string) => `${name} is linked`,
   open: (brain: string) => `Open ${brain}`,
+  saveTitle: (brain: string) => `Add ${brain} to your Home Screen`,
+  saveShare: "Tap Share in your browser.",
+  saveAdd: "Tap Add to Home Screen.",
   deviceNames: {
     iPhone: "iPhone",
     iPad: "iPad",

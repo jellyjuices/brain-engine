@@ -41,7 +41,7 @@ A mock is interactive. the owner clicks it to see the states. Never make a separ
 - Use real-looking content: real names, dates and amounts. Never "foo" or "lorem ipsum".
 - Fake data and no-op handlers are fine. Navigation inside the mock must work.
 - Where it lives: the repo rules name the place. Default with Storybook: one story file per topic in the repo's mocks folder. Default without Storybook: one HTML file per topic in `mocks/` that opens in a browser with no server.
-- Run the repo's lean gate. Fix what fails.
+- Run the repo's quick gate once. Fix what fails.
 - Never start Storybook or a dev server. the owner opens the mock.
 
 ## Hand-off

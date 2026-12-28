@@ -6,3 +6,12 @@
   margin-inline: var(--space-lg);
   border-inline-start: 0.125rem solid var(--border-strong);
 }
+
+.quote {
+  margin: 0;
+  padding: 0 var(--space-lg) var(--space-sm);
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-md);
+  line-height: var(--font-leading-normal);
+  overflow-wrap: anywhere;
+}

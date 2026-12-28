@@ -23,6 +23,7 @@ const TAB_BAR_RULES: Record<ScreenName, TabBarRule> = {
   check: "hide",
   timeline: "hide",
   ask: "hide",
+  setup: "hide",
 };
 
 const PINNED_BOTTOM: ReadonlySet<ScreenName> = new Set([
@@ -32,10 +33,11 @@ const PINNED_BOTTOM: ReadonlySet<ScreenName> = new Set([
   "check",
   "intake",
   "resource",
+  "setup",
 ]);
 
 function isInnerPage({ name, rest }: Route): boolean {
-  if (name === "goals") return rest === "stopped";
+  if (name === "goals") return rest !== "";
   return name === "brain" && (rest === "archive" || isFolder(rest));
 }
 

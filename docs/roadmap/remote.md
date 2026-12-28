@@ -12,16 +12,14 @@
 - With the add-on on, a journal entry shows in Inbox with a loading state while it is split. A tap on the done row opens a check screen. Only the bits the owner keeps are filed, each marked `· by <model>`. Nothing from a split files itself.
 - The app shows each job's state. A failed job says why and offers to try again.
 - A job never runs twice at once, and it survives a restart of `brain serve`.
-- The tunnel check passes: the token works from outside, the rate limit answers 429, a revoked token stops at once.
 - With no job running, `brain serve` stays near today's idle cost (0% CPU, about 115 MB).
 
 **Limits:** no paid AI. No background Claude runs. Privacy rules enforced in the server. A helper never speaks first.
 
-**Now:** spec steps 1 and 2 are in `engine/src/helper/` (config off unless `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL`, runner, job store, one worker, the `split` kind). Found bits wait on the check screen (`/check/<id>`). Intake still runs as `brain intake` in a Claude chat. The owner's local setup is jelly (owner, 2026-12-24): `jelly serve` answers the OpenAI chat format on this home server and needs a device token. A model per job (`BRAIN_HELPER_MODEL_<KIND>`) and `ops/setup.sh --helper` are built. The new code has no live test through jelly's login yet (owner task B).
+**Now:** spec steps 1 and 2 are in `engine/src/helper/` (config off unless `BRAIN_HELPER_URL` and `BRAIN_HELPER_MODEL`, runner, job store, one worker, the `split` kind). Found bits wait on the check screen (`/check/<id>`). Intake still runs as `brain intake` in a Claude chat. The owner's local setup is jelly (owner, 2026-12-24): `jelly serve` answers the OpenAI chat format on this home server and needs a device token. A model per job (`BRAIN_HELPER_MODEL_<KIND>`) and `ops/setup.sh --helper` are built. The owner said on 2026-12-28 that the helper and the tunnel work.
 
 | #   | Step                                                                                                                                   | Size   | Needs          |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------- |
-| R1  | Tunnel check from outside, the MCP door too ([M](door.md)): 401 with no token, 403 with no Access login, a revoked token stops at once | Small  | owner go G     |
-| R4  | Intake in the app, on server steps. Steps 7 and 8 of [jobs-spec.md](../design/jobs-spec.md).                                           | Large  | owner task B   |
+| R4  | Intake in the app, on server steps. Steps 7 and 8 of [jobs-spec.md](../design/jobs-spec.md). Split it before a brief                   | Large  | none           |
 | R5  | Remove `brain intake` and `brain thread`. Update `AGENTS.md`, `brain-cli.md`, CLI help; run `brain migrate`                            | Small  | R4             |
 | R6  | Start the server on demand (optional)                                                                                                  | Medium | owner wants it |

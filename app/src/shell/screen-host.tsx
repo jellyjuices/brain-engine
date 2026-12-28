@@ -10,7 +10,7 @@ import { copy } from "@/content/index.ts";
 const PADDED = new Set(["find"]);
 const FLUSH = new Set(["journal", "build", "check", "resource", "ask", "intake"]);
 
-const KEEPS_STATE = new Set(["settings"]);
+const KEEPS_STATE = new Set(["find", "goals", "settings"]);
 
 function screenKey(route: Route): string {
   if (KEEPS_STATE.has(route.name)) return route.name;

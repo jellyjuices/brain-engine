@@ -1,4 +1,4 @@
-import { DecisionRow } from "@/components/todo-row/decision-row.tsx";
+import { DatedRow } from "@/components/todo-row/dated-row.tsx";
 import { TodoRefRow } from "@/components/todo-row/todo-ref-row.tsx";
 import { todoHref } from "@/flows/todo-address.ts";
 import { kindLook } from "@/lib/notes/kinds.ts";
@@ -21,7 +21,7 @@ export function TodoListRow(props: TodoListRowProps) {
   const href = linked ? todoHref(todo.ref) : undefined;
   if (todo.kind)
     return (
-      <DecisionRow
+      <DatedRow
         text={todo.text}
         path={todo.path}
         due={todo.due}

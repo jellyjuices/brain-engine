@@ -13,6 +13,7 @@ import { AddScreen } from "@/screens/add/add.tsx";
 import { JournalScreen } from "@/screens/journal/journal.tsx";
 import { NoteScreen } from "@/screens/note/note.tsx";
 import { SettingsScreen } from "@/screens/settings/settings.tsx";
+import { SetupScreen } from "@/screens/setup/setup.tsx";
 import { TodosScreen } from "@/screens/todos/todos.tsx";
 import { BuildScreen } from "@/screens/build/build.tsx";
 import { ResourceScreen } from "@/screens/resource/resource.tsx";
@@ -41,4 +42,5 @@ export const SCREENS: Record<ScreenName, { title: string; Component: ComponentTy
   check: { title: copy.inbox.sortTitle, Component: CheckScreen },
   timeline: { title: copy.ask.timeline, Component: TimelineScreen },
   ask: { title: copy.ask.title, Component: AskScreen },
+  setup: { title: copy.setup.title, Component: SetupScreen },
 };

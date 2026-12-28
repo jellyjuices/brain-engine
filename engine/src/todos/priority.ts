@@ -3,6 +3,8 @@ import { changeFiles } from "../core/log.ts";
 import { formatTodoLine, parseTodoLine, updateTodo } from "../../shared/line/index.ts";
 import { splitRef } from "./reopen.ts";
 
+export type PriorityLevel = "high" | "normal" | "low";
+
 interface Written {
   path: string;
   line: string;
@@ -27,11 +29,11 @@ export function openTodoAt(root: string, ref: string) {
 export function priorityTodo(
   root: string,
   ref: string,
-  level: "high" | "normal" | "low",
+  level: PriorityLevel,
 ): Written & { text: string } {
   const { path, text, note, lines, at, todo } = openTodoAt(root, ref);
   const patch =
-    level === "normal" ? { priority: undefined } : { priority: level as "high" | "low" };
+    level === "normal" ? { priority: undefined } : { priority: level };
   lines[at] = formatTodoLine(updateTodo(todo, patch));
   const msg = `priority: ${text} \u2192 ${level} (${path})`;
   changeFiles(root, [path], msg, () => void writeNote(root, path, note.meta, lines.join("\n")));

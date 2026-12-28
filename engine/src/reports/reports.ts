@@ -30,7 +30,7 @@ export function todayReport(root: string, notes = loadAll(root)): TodayReport {
   const now = today();
   const soon = addDays(now, 7);
   const open = notes.filter(live);
-  const whole = open.filter((n) => str(n.meta.outcome) !== "drop").map(summary);
+  const whole = open.filter((n) => str(n.meta.outcome) !== "drop").map(summary).filter((s) => !(s.type === "Event" && s.due && s.due < now));
   const events = new Map(whole.filter((s) => s.type === "Event" && s.due).map((s) => [s.path, s]));
   const loose: Summary[] = [];
   for (const todo of allLoops(notes, { done: false })) {

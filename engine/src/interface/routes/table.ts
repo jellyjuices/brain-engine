@@ -1,14 +1,16 @@
 import { HttpError } from "../server-auth.ts";
 import type { Ctx } from "../server-context.ts";
-import { addFile, addPerson, addSubject, doneRoute, dropRoute, editNote, editTodoRoute, inboxDrop, moveRoute, reopenRoute, setBirthday, skipRoute, stopRepeatRoute, undoRoute } from "../server-writes.ts";
+import { addFile, addPerson, addSubject, doneRoute, dropRoute, editNote, inboxDrop, moveRoute, reopenRoute, setBirthday, skipRoute, stopRepeatRoute, undoRoute } from "../server-writes.ts";
 import { cardRoute, changesRoute, intakeNext, intakeSave, intakeSkip, intakeStatusRoute, intakeTrack, listRoute, notesSince, oneNote, report, todayRoute } from "../server-reads.ts";
 import { newAgentToken, revokeAgent } from "./agent.ts";
 import { addRoute, appAddRoute, sortRoute, unsortedRoute } from "./capture.ts";
+import { editTodoRoute } from "./edit-todo.ts";
 import { decisionRoute, editGoalRoute, goalOrderRoute, goalRoute, goalsRoute, goalTiesRoute, noteGoalsRoute } from "./goals.ts";
 import { crossOffRoute, targetsRoute } from "./goal-targets.ts";
 import { fileNamesRoute } from "./file-names.ts";
 import { addJournal } from "./journal.ts";
 import { addNoteEntryRoute } from "./note-entry.ts";
+import { addWinRoute } from "./wins.ts";
 import { dropDraft, listDrafts, oneDraft, saveDraft } from "./drafts.ts";
 import { addRelation, deleteNote, makeNote, relationsRoute } from "./notes.ts";
 import { closeQuestionRoute, deleteLineRoute, moveLineRoute, sortedRoute } from "./sorted.ts";
@@ -32,7 +34,8 @@ import { claudeFileRoute, linkedAgentRoute } from "./linked-agent.ts";
 import { restartRoute, storageRoute } from "./home-server.ts";
 import { getPrivacy, putPrivacy } from "./privacy.ts";
 import { onlineRoute, signInRoute } from "./online.ts";
-export type Method = "GET" | "POST" | "PUT" | "DELETE";
+import { deleteDeviceRoute, devicesRoute, pairCodeRoute, renameDeviceRoute } from "./devices.ts";
+export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 export type Handler = (c: Ctx, rest: string) => unknown;
 
 export interface Route {
@@ -58,7 +61,7 @@ export const ROUTES: Route[] = [
   r("POST", "/api/done", "done", "Tick a to-do, with an optional note and follow-up. A repeating one moves to its next date.", "Use when a to-do is finished.", doneRoute),
   r("POST", "/api/move", "move", "Give a to-do a new When.", "Use to put a to-do off, or on hold.", moveRoute),
   r("POST", "/api/drop", "delete_todo", "Delete a to-do. It stays on the timeline as dropped.", "Use when a to-do no longer matters.", dropRoute),
-  r("POST", "/api/edit-todo", "edit_todo", "Change a to-do's words or priority. Its date, tags and links stay.", "Use to fix how a to-do reads or set its priority.", editTodoRoute),
+  r("POST", "/api/edit-todo", "edit_todo", "Change a to-do's words, priority, date, goal or home note in one write. What you leave out stays.", "Use to change a to-do.", editTodoRoute),
   r("POST", "/api/skip", "skip", "Move a repeating to-do to its next date without marking it done.", "Use when the owner skips one time.", skipRoute),
   r("POST", "/api/stop-repeat", "stop_repeat", "Make a repeating to-do a one-off. Its date stays.", "Use when the owner stops a repeat.", stopRepeatRoute, HIDDEN),
   r("POST", "/api/reopen","reopen", "Mark a done to-do not done. It goes back on the list.", "Use when a to-do was ticked by mistake.", reopenRoute, HIDDEN),
@@ -96,7 +99,7 @@ export const ROUTES: Route[] = [
   r("GET", "/api/tags", "tags", "Every tag in use, with how many things name it.", "Read before you tag, to reuse a tag.", tagListRoute),
   r("POST", "/api/notes", "make_note", "Make a note from a type and a title.", "Use for a new goal, decision or project.", makeNote),
   r("DELETE", "/api/notes/", "delete_note", "Delete a note. It moves to the archive.", "Use only when asked.", deleteNote, { prefix: true, ...HIDDEN }),
-  r("PUT", "/api/notes/", "edit_note", "Save an edited note body or title. Needs the hash it was read at.", "Read the note first.", editNote, { prefix: true }),
+  r("PUT", "/api/notes/", "edit_note", "Save an edited note: body, title, first related link or journal date. Needs the hash it was read at.", "Read the note first.", editNote, { prefix: true }),
   r("POST", "/api/force-push", "force_push", "Write a device's version of a note in. It replaces the note, or adds it again if it is gone.", "Use for a change the server refused.", forcePushRoute, HIDDEN),
   r("GET", "/api/relations", "relations", "The relations of one note, both ways.", "Use to see who or what a note links to.", relationsRoute),
   r("POST", "/api/relations", "add_relation", "Link two notes, with an optional role and time.", "Use when the owner names a tie between two notes.", addRelation),
@@ -117,6 +120,7 @@ export const ROUTES: Route[] = [
   r("POST", "/api/people", "add_person", "Make a Person note.", "Use when someone new comes up.", addPerson, HIDDEN),
   r("POST", "/api/journal", "add_journal", "Add a journal entry, whole, as its own note. It waits to be sorted.", "Use for a dated journal entry.", addJournal, HIDDEN),
   r("POST", "/api/note-entry", "add_note_entry", "Add a dated entry under the # Notes heading of one note.", "Use to add a note to a person or subject.", addNoteEntryRoute, HIDDEN),
+  r("POST", "/api/wins", "add_win", "Add a win with no goal under # Wins in General.", "Use for a win the owner names.", addWinRoute, HIDDEN),
   r("POST", "/api/subjects", "add_subject", "Make a Place or Thing note.", "Use for a new place or thing.", addSubject, HIDDEN),
   r("POST", "/api/inbox-drop", "drop_capture", "Take a capture out of the inbox into the archive.", "Use for a capture not worth keeping.", inboxDrop, HIDDEN),
   r("POST", "/api/files", "add_file", "A text file becomes a note.", "Use to keep pasted text whole.", addFile, HIDDEN),
@@ -152,6 +156,10 @@ export const ROUTES: Route[] = [
   r("PUT", "/api/agent", "link_agent", "Link a local model after a short test chat. Home server only.", "", linkAgentRoute, { local: true, raw: true, ...HIDDEN }),
   r("GET", "/api/online", "online", "How far the setup that puts the brain online is. Home server only.", "", onlineRoute, { local: true, ...HIDDEN }),
   r("POST", "/api/online/sign-in", "online_sign_in", "Start the Cloudflare sign-in in the browser of the home server. Home server only.", "", signInRoute, { local: true, raw: true, ...HIDDEN }),
+  r("GET", "/api/devices", "devices", "The paired devices, from the Worker. Home server only.", "", devicesRoute, { local: true, ...HIDDEN }),
+  r("PATCH", "/api/devices/", "rename_device", "Rename a paired device. Home server only.", "", renameDeviceRoute, { prefix: true, local: true, raw: true, ...HIDDEN }),
+  r("DELETE", "/api/devices/", "delete_device", "Delete a paired device. Its key stops at once. Home server only.", "", deleteDeviceRoute, { prefix: true, local: true, raw: true, ...HIDDEN }),
+  r("POST", "/api/pair/code", "pair_code", "A new code that pairs one device, from the Worker. Home server only.", "", pairCodeRoute, { local: true, raw: true, ...HIDDEN }),
   r("GET", "/api/agent", "linked_agent", "Which agent is linked, whether there is an agent token, and the time of its last call.", "", linkedAgentRoute, HIDDEN),
   r("GET", "/api/agent/claude-file", "claude_file", "The file that links Claude's desktop app. It holds no token. Home server only.", "", claudeFileRoute, { local: true, ...HIDDEN }),
   r("POST", "/api/helper/warm", "warm_helper", "Load the home helper's model. Owner only.", "", warmHelper, { owner: true }),

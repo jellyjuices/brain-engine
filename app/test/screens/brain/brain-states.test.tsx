@@ -159,8 +159,9 @@ describe("Brain tab with no notes", () => {
     await user.click(tryAgain());
     await user.click(await screen.findByRole("button", { name: copy.common.syncing }));
 
-    const notesAsks = () =>
-      asked.mock.calls.filter(([url]) => String(url).startsWith("/api/notes"));
+    function notesAsks() {
+      return asked.mock.calls.filter(([url]) => String(url).startsWith("/api/notes"));
+    }
     await waitFor(() => expect(notesAsks()).toHaveLength(1));
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(notesAsks()).toHaveLength(1);
