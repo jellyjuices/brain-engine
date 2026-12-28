@@ -42,6 +42,34 @@ ok()    { printf '\033[32m✓\033[0m %s\n' "$1"; }
 stop()  { printf '\033[31m✗\033[0m %s\n' "$1"; exit 1; }
 would() { printf '\033[33m·\033[0m would: %s\n' "$1"; }
 
+ENGINE_ROOT="$ENGINE"
+ENGINE_PATH="$ENGINE"
+RELEASE=""
+find_layout() {
+  local root version
+  root="$(dirname "$(dirname "$ENGINE")")"
+  version="$(basename "$ENGINE")"
+  [ "$(basename "$(dirname "$ENGINE")")" = releases ] && [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 0
+  if [ -e "$ENGINE/.git" ] || [ -e "$root/.git" ]; then return 0; fi
+  ENGINE_ROOT="$root"
+  ENGINE_PATH="$root/current"
+  RELEASE="$version"
+  if [ -e "$ENGINE_PATH" ] && [ ! -L "$ENGINE_PATH" ]; then stop "$ENGINE_PATH must be a link to a version. Move it away, then run this again."; fi
+  if [ -f "$ENGINE_PATH/engine/bin/brain.ts" ]; then
+    ENGINE="$(cd "$ENGINE_PATH" && pwd -P)"
+    RELEASE="$(basename "$ENGINE")"
+  fi
+}
+find_layout
+
+point_current() {
+  [ -n "$RELEASE" ] || return 0
+  if [ -f "$ENGINE_PATH/engine/bin/brain.ts" ]; then ok "Version in use: $RELEASE"; return; fi
+  if [ "$DRY" = 1 ]; then would "point $ENGINE_PATH at $RELEASE"; return; fi
+  ln -sfn "releases/$RELEASE" "$ENGINE_PATH"
+  ok "Version in use: $RELEASE"
+}
+
 config_value() {
   local file value=""
   for file in "${CONFIG:-$POINTER}/env" "$POINTER/env"; do
@@ -65,7 +93,7 @@ else
   if [ -z "$answer" ]; then answer="$HOME/brain"; fi
   BRAIN_HOME="$(expand_home "$answer")"
 fi
-case "$BRAIN_HOME" in "$ENGINE"|"$ENGINE"/*) stop "The brain folder cannot be inside the engine." ;; esac
+case "$BRAIN_HOME" in "$ENGINE_ROOT"|"$ENGINE_ROOT"/*) stop "The brain folder cannot be inside the engine." ;; esac
 if [ -n "${BRAIN_CONFIG:-}" ]; then
   CONFIG="$BRAIN_CONFIG"
 elif [ ! -d "$BRAIN_HOME/.config" ] && [ -n "$(ls -A "$POINTER" 2>/dev/null | grep -v -x env || true)" ]; then
@@ -165,7 +193,7 @@ write_config() {
   fi
   local kept=""
   [ -f "$POINTER/env" ] && kept="$(grep -v -E '^(NODE|BRAIN_HOME|BRAIN_ENGINE)=' "$POINTER/env" || true)"
-  { printf 'NODE=%q\nBRAIN_HOME=%q\nBRAIN_ENGINE=%q\n' "$NODE_BIN" "$BRAIN_HOME" "$ENGINE"; [ -z "$kept" ] || printf '%s\n' "$kept"; } > "$POINTER/env"
+  { printf 'NODE=%q\nBRAIN_HOME=%q\nBRAIN_ENGINE=%q\n' "$NODE_BIN" "$BRAIN_HOME" "$ENGINE_PATH"; [ -z "$kept" ] || printf '%s\n' "$kept"; } > "$POINTER/env"
   ok "Paths in $POINTER/env, keys in $CONFIG"
 }
 
@@ -227,15 +255,18 @@ ask_hex() {
     ok "Hex plugin address saved in $CONFIG/env"
   fi
   say "Paste this into Hex, in the command that runs after a dictation:"
-  printf '  BRAIN_URL=%s bash %s\n' "$url" "$ENGINE/ops/scripts/hex-to-brain.sh"
+  printf '  BRAIN_URL=%s bash %q\n' "$url" "$ENGINE_PATH/ops/scripts/hex-to-brain.sh"
   send_hex_test "$url"
 }
 
 link_command() {
-  if [ "$DRY" = 1 ]; then would "link brain to ~/.local/bin/brain and the global npm bin"; return; fi
+  if [ "$DRY" = 1 ]; then
+    if [ -n "$RELEASE" ]; then would "link brain to ~/.local/bin/brain"; else would "link brain to ~/.local/bin/brain and the global npm bin"; fi
+    return
+  fi
   mkdir -p "$HOME/.local/bin"
-  ln -sfn "$ENGINE/engine/bin/brain.ts" "$HOME/.local/bin/brain"
-  (cd "$ENGINE/engine" && PATH="$NODE_DIR:$PATH" npm link --silent >/dev/null 2>&1) || true
+  ln -sfn "$ENGINE_PATH/engine/bin/brain.ts" "$HOME/.local/bin/brain"
+  [ -n "$RELEASE" ] || (cd "$ENGINE/engine" && PATH="$NODE_DIR:$PATH" npm link --silent >/dev/null 2>&1) || true
   case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *)
     grep -q '.local/bin' "$HOME/.zshrc" 2>/dev/null || echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshrc"
     say "Open a new terminal tab to use brain" ;;
@@ -262,7 +293,7 @@ load_job() {
   if [ "$DRY" = 1 ]; then would "write $plist and load it"; return; fi
   local cf="${CLOUDFLARED:-/usr/bin/true}"
   sed -e "s|__NODE__|$NODE_BIN|g" -e "s|__NODE_DIR__|$NODE_DIR|g" -e "s|__GIT_DIR__|$(dirname "$(command -v git)")|g" \
-      -e "s|__ENGINE__|$ENGINE|g" -e "s|__BRAIN_HOME__|$BRAIN_HOME|g" -e "s|__LOGS__|$LOGS|g" -e "s|__HOME__|$HOME|g" -e "s|__CONFIG__|$CONFIG|g" \
+      -e "s|__ENGINE__|$ENGINE_PATH|g" -e "s|__BRAIN_HOME__|$BRAIN_HOME|g" -e "s|__LOGS__|$LOGS|g" -e "s|__HOME__|$HOME|g" -e "s|__CONFIG__|$CONFIG|g" \
       -e "s|__CLOUDFLARED__|$cf|g" -e "s|__CLOUDFLARED_DIR__|$(dirname "$cf")|g" \
       "$ENGINE/ops/launchd/$label.plist" > "$plist"
   plutil -lint "$plist" >/dev/null || stop "$plist is not a valid plist."
@@ -298,7 +329,7 @@ link_swiftbar() {
   dir="$(expand_home "$dir")"
   if [ -z "$dir" ] || [ ! -d "$dir" ]; then say "SwiftBar not found. It is optional and shows your to-dos in the menu bar. Get it with: brew install --cask swiftbar   Then run setup again."; return; fi
   if [ "$DRY" = 1 ]; then would "link the SwiftBar plugin into $dir"; return; fi
-  ln -sfn "$ENGINE/ops/swiftbar/brain.5m.sh" "$dir/brain.5m.sh"
+  ln -sfn "$ENGINE_PATH/ops/swiftbar/brain.5m.sh" "$dir/brain.5m.sh"
   open -g "swiftbar://refreshallplugins" 2>/dev/null || true
   ok "SwiftBar plugin linked into $dir"
 }
@@ -310,6 +341,7 @@ first_run() {
 }
 check_tools
 check_node
+point_current
 install_packages
 copy_starter
 write_config

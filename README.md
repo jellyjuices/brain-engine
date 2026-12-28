@@ -14,7 +14,7 @@ ops/setup.sh
 
 Setup asks where your notes live (the default is `~/brain`). To skip that question, run `ops/setup.sh --brain <folder>`. Run `brain doctor` to see each part of the setup as set, not set or broken, with the fix.
 
-Setup fills an empty folder from `starter/`, writes `~/.config/brain/env` (where Node, the engine and the brain are) and the brain's hidden `.config/` folder, puts `brain` on your PATH, makes the brain folder a git repo, and loads the background jobs. It then offers the optional parts below, one question each. Run `ops/setup.sh --help` for options. Run it again after you move or update the engine, so the jobs find the right paths. It never overwrites a file in your brain folder unless you pass `--force-agent-files`.
+Setup fills an empty folder from `starter/`, writes `~/.config/brain/env` (where Node, the engine and the brain are) and the brain's hidden `.config/` folder, puts `brain` on your PATH, makes the brain folder a git repo, and loads the background jobs. It then offers the optional parts below, one question each. Run `ops/setup.sh --help` for options. Run it again after you move or update the engine, so the jobs find the right paths. An install from a release keeps each version in `<engine>/releases/<version>/`, and its jobs call `<engine>/current`, a link to the version in use, so an update changes no path. It never overwrites a file in your brain folder unless you pass `--force-agent-files`.
 
 ### Tools
 
