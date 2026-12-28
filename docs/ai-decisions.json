@@ -1618,6 +1618,22 @@
         "engine/src/intake/look-back.ts",
         "engine/src/intake/look-back-state.ts"
       ]
+    },
+    {
+      "id": 137,
+      "date": "2026-12-28",
+      "by": "Claude, lead",
+      "area": "UP",
+      "decision": "The update: its state lives in .brain/update-run.json and its lock is a SQLite lock on .brain/update-lock.db, not the helper job store. A new launchd job com.brain.update restarts brain serve, installed only for a release install. Unpack and npm ci happen in a hidden releases/.next-<version>/ that is renamed when complete. Health passes only when the server reports the new version. A failed redeploy also rolls back. An update runs only the migrations the new version has and the old one lacks, and a roll back does not undo a migration. GET /api/update adds blocked and run; POST /api/update and POST /api/update/check are owner only and not MCP tools. brain update refuses under an agent.",
+      "why": "The job store ties a job to a note and restarts a working job after a restart, which an update must not do. The engine and the Worker must stay on one version.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "docs/design/update-spec.md",
+        "engine/src/core/update-run.ts",
+        "engine/src/core/update-state.ts",
+        "ops/launchd/com.brain.update.plist"
+      ]
     }
   ]
 }
