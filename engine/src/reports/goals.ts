@@ -1,4 +1,5 @@
-import { addDays, areasOf, descOf, extractLinks, folderOf, slugOf, str, titleOf, today, typeOf, DIRS, type Note } from "../core/notes.ts";
+import { addDays, areasOf, descOf, folderOf, slugOf, str, titleOf, today, typeOf, DIRS, type Note } from "../core/notes.ts";
+import { extractLinks } from "../../shared/links/index.ts";
 import { parentSlug } from "../core/schema-kinds.ts";
 import { decisionsUnder } from "./decisions.ts";
 import { goalLinks, sectionText } from "./goal-links.ts";

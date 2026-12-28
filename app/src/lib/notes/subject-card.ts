@@ -8,7 +8,8 @@ import {
   nextDated,
   type CardScope,
 } from "./card-parts.ts";
-import { extractLinks, isArchived, slugOf, type StoredNote } from "./model.ts";
+import { extractLinks } from "@shared/links/index.ts";
+import { isArchived, slugOf, type StoredNote } from "./model.ts";
 
 const SUBJECT_TYPES = [
   "Area",

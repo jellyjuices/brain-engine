@@ -2,15 +2,8 @@ import type { CardLine, CardRelation, CardSummary, CardTodo } from "./card-types
 import { loopsIn, todoRef, type Loop } from "./todos.ts";
 import { relationsIn } from "./relations.ts";
 import { shownKinWord } from "@shared/kin/index.ts";
-import {
-  eventDue,
-  extractLinks,
-  folderOf,
-  isArchived,
-  isLive,
-  slugOf,
-  type StoredNote,
-} from "./model.ts";
+import { extractLinks } from "@shared/links/index.ts";
+import { eventDue, folderOf, isArchived, isLive, slugOf, type StoredNote } from "./model.ts";
 
 export type CardScope = {
   n: StoredNote;

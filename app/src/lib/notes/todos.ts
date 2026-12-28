@@ -6,8 +6,9 @@ import {
   type Priority,
   type TodoFields,
 } from "@shared/line/index.ts";
+import { extractLinks } from "@shared/links/index.ts";
 import type { TodoRef } from "@/lib/sync/local-edit.ts";
-import { extractLinks, isArchived, type StoredNote } from "./model.ts";
+import { isArchived, type StoredNote } from "./model.ts";
 
 export interface Loop extends TodoFields {
   path: string;

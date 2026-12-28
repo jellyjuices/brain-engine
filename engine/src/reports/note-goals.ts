@@ -1,4 +1,5 @@
-import { areasOf, extractLinks, titleOf, typeOf, type Note } from "../core/notes.ts";
+import { areasOf, titleOf, typeOf, type Note } from "../core/notes.ts";
+import { extractLinks } from "../../shared/links/index.ts";
 
 export interface GoalChip {
   path: string;

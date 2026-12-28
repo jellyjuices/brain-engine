@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { randomBytes } from "node:crypto";
-import { brainHome, dump, extractLinks, type Meta, type Note, NOTE_DIRS, parse } from "./notes.ts";
+import { extractLinks } from "../../shared/links/index.ts";
+import { brainHome, dump, type Meta, type Note, NOTE_DIRS, parse } from "./notes.ts";
 
 export function statMtime(root: string, rel: string): number {
   return statSync(join(root, rel)).mtimeMs;

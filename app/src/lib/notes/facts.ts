@@ -1,6 +1,7 @@
-import { resolveLink, todayIso, type StoredNote } from "./model.ts";
+import { todayIso, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
 import { kinRole, kinWord } from "@shared/kin/index.ts";
+import { resolveLink } from "@shared/links/index.ts";
 
 const MONTHS = [
   "January",

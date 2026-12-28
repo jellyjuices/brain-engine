@@ -1,4 +1,5 @@
-import { DIRS, eventDue, extractLinks, folderOf, summary, titleOf, today, typeOf, type Note, type Summary } from "../core/notes.ts";
+import { DIRS, eventDue, folderOf, summary, titleOf, today, typeOf, type Note, type Summary } from "../core/notes.ts";
+import { extractLinks } from "../../shared/links/index.ts";
 import { loopsIn, type Loop } from "../todos/todos.ts";
 import { relationsOf, todosNaming } from "../core/index-links.ts";
 import type { CardLine, CardRelation, CardTodo } from "./card.ts";

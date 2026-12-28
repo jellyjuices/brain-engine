@@ -1,4 +1,5 @@
-import { extractLinks, type Note } from "./notes.ts";
+import type { Note } from "./notes.ts";
+import { extractLinks } from "../../shared/links/index.ts";
 import { sectionRange } from "../../shared/line/index.ts";
 
 const RELATION_HEADINGS = ["# People", "# Groups", "# Projects", "# Places", "# Things", "# Topics", "# Goals", "# Decisions", "# Related"];

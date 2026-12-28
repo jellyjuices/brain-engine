@@ -1,4 +1,5 @@
-import { areasOf, DIRS, extractLinks, folderOf, type Note, str, type Summary, titleOf, today } from "../core/notes.ts";
+import { areasOf, DIRS, folderOf, type Note, str, type Summary, titleOf, today } from "../core/notes.ts";
+import { extractLinks } from "../../shared/links/index.ts";
 import { loadAll, readNote, writeNote } from "../core/files.ts";
 import { log } from "../core/log.ts";
 import {
