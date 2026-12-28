@@ -60,6 +60,26 @@ describe("a to-do of a goal with a change that waits", () => {
     expect(step.priority).toBe(after);
   });
 
+  it("one save changes the words, the day and the priority, and a move to a subject takes it off", () => {
+    const save = { ref: BELT, text: "Buy a leather belt", when: "2026-11-12", priority: "high" };
+    const moved = { ref: BELT, into: "places/gym.md" };
+    expect([
+      shown(belt(), queued("edit-todo", save)),
+      shown(belt(), queued("edit-todo", moved)),
+    ]).toEqual([
+      [
+        {
+          text: "Buy a leather belt",
+          ref: `${GOAL}::Buy a leather belt`,
+          done: false,
+          due: "2026-11-12",
+          priority: "high",
+        },
+      ],
+      [],
+    ]);
+  });
+
   it("a skip moves a repeating to-do to its next day, still open", () => {
     const daily = belt({ every: "week", due: "2026-11-05" });
     expect(shown(daily, queued("skip", { ref: BELT }))).toEqual([

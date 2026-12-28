@@ -1,46 +1,44 @@
-import { useState } from "react";
-import { Button } from "@/components/button/button.tsx";
-import { TextField } from "@/components/field/text-field.tsx";
-import { SheetActions } from "@/components/sheet/sheet-actions.tsx";
-import type { TodoStepProps } from "./todo-menu.tsx";
-import { TodoSheetHeader } from "./todo-sheet-header.tsx";
+import { isDay } from "@shared/todos/index.ts";
+import type { EditValues } from "@/lib/notes/edit-draft.ts";
+import { todayIso } from "@/lib/notes/model.ts";
+import { hasPriorityMark } from "@/lib/notes/priority.ts";
+import { makeTodo } from "@/lib/notes/todos.ts";
 import { copy } from "@/content/index.ts";
+import { TodoDateStep } from "./todo-date-step.tsx";
+import { TodoPriorityStep } from "./todo-priority-step.tsx";
+import type { SheetResult } from "./todo-sheet.tsx";
 
-export function TodoEditStep({
-  todo,
-  now,
-  finish,
-  show,
-  back,
-}: TodoStepProps & { back: "menu" | "doneMenu" }) {
-  const [words, setWords] = useState(todo.text);
-  const ready = words.trim() !== "" && words.trim() !== todo.text;
+export interface TodoEditStepProps {
+  id: "when" | "priority";
+  title: string;
+  path: string;
+  values: EditValues;
+  onPick: (change: EditValues) => void;
+  onBack: () => void;
+}
 
-  function save() {
-    if (ready) finish({ kind: "edit", text: words.trim() });
+export function TodoEditStep({ id, title, path, values, onPick, onBack }: TodoEditStepProps) {
+  const { when, link, priority } = values;
+
+  function finish(result: SheetResult | null) {
+    if (result?.kind === "move") onPick({ when: result.when });
+    else if (result?.kind === "priority") onPick({ priority: result.level });
+    else onBack();
   }
 
+  const Step = id === "priority" ? TodoPriorityStep : TodoDateStep;
   return (
-    <>
-      <TodoSheetHeader
-        todo={todo}
-        now={now}
-        title={copy.todo.editTitle}
-        onBack={() => show(back)}
-      />
-      <TextField
-        label={copy.todo.words}
-        autoFocus
-        enterKeyHint="done"
-        value={words}
-        onChange={setWords}
-        onEnter={save}
-      />
-      <SheetActions>
-        <Button variant="primary" disabled={!ready} onClick={save}>
-          {copy.common.save}
-        </Button>
-      </SheetActions>
-    </>
+    <Step
+      todo={makeTodo({
+        text: title,
+        path,
+        subject: link?.title ?? copy.common.note,
+        due: isDay(when) || when === "someday" ? when : undefined,
+        ...(hasPriorityMark(priority) && { priority }),
+      })}
+      now={todayIso()}
+      finish={finish}
+      show={onBack}
+    />
   );
 }

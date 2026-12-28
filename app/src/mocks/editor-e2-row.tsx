@@ -4,7 +4,7 @@ import { ListRow } from "@/components/list/list-row.tsx";
 import { kindLook } from "@/lib/notes/kinds.ts";
 import { todoTitle } from "@/lib/notes/todo-title.ts";
 import { EDITOR_WORDS, type EditorSample, type SheetDraft } from "./editor-data.ts";
-import { editSheet } from "./editor-edit-sheet.tsx";
+import { editSample } from "./editor-edit-sheet.tsx";
 import styles from "./editor-mock.module.css";
 
 export function EditorSheetE2({ sample }: { sample: EditorSample }) {
@@ -23,7 +23,7 @@ export function EditorSheetE2({ sample }: { sample: EditorSample }) {
           title={todoTitle(saved.title)}
           sub={sample.kindLabel}
           chevron
-          onClick={() => void editSheet(sample, saved, setSaved)}
+          onClick={() => void editSample(sample, saved, setSaved)}
         />
       </List>
     </>

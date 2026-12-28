@@ -116,7 +116,7 @@ export function backUp(parent: string) {
 }
 
 export function goTab(url: string) {
-  closeAllLayers();
+  if (!closeAllLayers()) return;
   whenSettled(() => {
     const steps = depth();
     if (steps === 0) {

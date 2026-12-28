@@ -1,53 +1,17 @@
-import { Calendar } from "@/components/calendar/calendar.tsx";
+import { DayStep } from "@/components/calendar/day-step.tsx";
 import { oneFieldSheet } from "@/components/one-field-sheet/one-field-sheet.tsx";
-import { noteItemsOf } from "@/components/picker-sheet/picker-sheet.tsx";
-import { SubjectPickerBody } from "@/components/picker-sheet/subject-picker-sheet.tsx";
+import { LinkStep } from "@/components/picker-sheet/link-step.tsx";
 import { openSheet } from "@/components/sheet/open-sheet.tsx";
-import { SheetHead } from "@/components/sheet/sheet-head.tsx";
 import { copy } from "@/content/index.ts";
+import { linkTo } from "@/lib/notes/link-choices.ts";
 import { todayIso } from "@/lib/notes/model.ts";
 import { GoalDayStep } from "@/screens/goal/goal-day-step.tsx";
 import type { EditorSample, EditorValues, FieldId } from "./editor-data.ts";
-import { SAMPLE_NOTES } from "./editor-fields.ts";
+import { sampleLinks } from "./editor-sheet-step.tsx";
 
 interface PickerProps {
   values: EditorValues;
   onPick: (change: EditorValues) => void;
-  onBack?: () => void;
-}
-
-export function LinkStep({ own, onPick, onBack }: PickerProps & { own: string }) {
-  return (
-    <SubjectPickerBody
-      title={copy.line.pickSubject}
-      placeholder={copy.line.searchSubject}
-      items={noteItemsOf(SAMPLE_NOTES, (note) => note.title !== own)}
-      existingOnly
-      onBack={onBack}
-      onPick={(pick) => "note" in pick && onPick({ link: pick.note })}
-    />
-  );
-}
-
-export function DayStep({
-  title,
-  value = todayIso(),
-  max,
-  onPick,
-  onBack,
-}: {
-  title: string;
-  value?: string;
-  max?: string;
-  onPick: (day: string) => void;
-  onBack?: () => void;
-}) {
-  return (
-    <>
-      <SheetHead title={title} onBack={onBack} />
-      <Calendar today={todayIso()} max={max} value={value} onPick={onPick} />
-    </>
-  );
 }
 
 function PageWhenStep({ sample, values, onPick }: PickerProps & { sample: EditorSample }) {
@@ -79,8 +43,13 @@ export function pickOnPage(
 ): Promise<EditorValues | null> {
   if (id === "why") return pickWhy(values.why);
   return openSheet<EditorValues>(sample.title, (finish) => {
-    const props = { values, onPick: finish };
-    if (id === "link") return <LinkStep {...props} own={sample.title} />;
-    return <PageWhenStep {...props} sample={sample} />;
+    if (id === "link")
+      return (
+        <LinkStep
+          notes={sampleLinks(sample.title)}
+          onPick={(note) => finish({ link: linkTo(note) })}
+        />
+      );
+    return <PageWhenStep values={values} onPick={finish} sample={sample} />;
   });
 }

@@ -1,0 +1,44 @@
+.context {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.editForm {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.title {
+  border-bottom: 0.0625rem solid var(--border-primary);
+}
+
+.title:focus-within {
+  border-color: var(--border-focus);
+}
+
+.text {
+  display: grid;
+  min-height: calc(var(--size-control) * 2);
+}
+
+.needsName {
+  margin: 0;
+  padding-block-start: var(--space-xs);
+  font-size: var(--font-size-body-sm);
+  color: var(--text-danger);
+}
+
+.bar {
+  --drawer-max: calc(var(--vvh, 100dvh) * 0.3);
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-block-start: auto;
+}
+
+[role="dialog"] > :has(> .editForm) {
+  scroll-padding-block-end: calc(var(--layout-tabbar) + var(--space-xl));
+}

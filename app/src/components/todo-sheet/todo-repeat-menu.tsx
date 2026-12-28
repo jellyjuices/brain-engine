@@ -37,7 +37,7 @@ export function TodoRepeatMenu({ todo, now, finish, show }: TodoStepProps) {
               icon: PencilSimpleIcon,
               title: copy.common.edit,
               chevron: true,
-              onClick: () => show("edit"),
+              onClick: () => finish({ kind: "openEdit" }),
             },
             {
               id: "stop",

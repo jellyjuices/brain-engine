@@ -13,6 +13,7 @@ export interface AddInputProps {
   full?: boolean;
   hidden?: boolean;
   size?: "md" | "lg";
+  enterHint?: "next" | "done";
   onEnter?: () => void;
   onInput: (e: FormEvent) => void;
   onPaste: (e: ClipboardEvent) => void;
@@ -36,6 +37,7 @@ export function AddInput({
   full = false,
   hidden = false,
   size = "md",
+  enterHint,
   onEnter,
   onInput,
   onPaste,
@@ -61,7 +63,7 @@ export function AddInput({
       role="textbox"
       tabIndex={0}
       aria-multiline={!onEnter}
-      enterKeyHint={onEnter && "next"}
+      enterKeyHint={enterHint}
       aria-label={words.label}
       data-placeholder={hint}
       contentEditable="plaintext-only"
