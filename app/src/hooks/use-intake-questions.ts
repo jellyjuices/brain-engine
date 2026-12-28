@@ -1,37 +1,56 @@
-import { useEffect, useState } from "react";
-import { fetchIntakeQuestions, type IntakeResult } from "@/lib/sync/intake.ts";
+import { useState } from "react";
+import { startIntakeTrack } from "@/lib/flows/intake/intake-flow.ts";
+import { findSpot, otherTrack, trackAtOpen } from "@/lib/flows/intake/intake-phases.ts";
+import type { IntakeNext, IntakeTrack } from "@/lib/sync/intake.ts";
+import { useIntakeNext } from "./use-intake-next.ts";
 
 type Passed = "saved" | "skipped" | "waiting";
 
+const NOTHING: IntakeNext = { threads: [] };
+
 export function useIntakeQuestions() {
-  const [result, setResult] = useState<IntakeResult | null>(null);
+  const { result, retry } = useIntakeNext();
   const [passed, setPassed] = useState<Record<string, Passed>>({});
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let live = true;
-    void fetchIntakeQuestions().then((r) => live && setResult(r));
-    return () => {
-      live = false;
-    };
-  }, [attempt]);
-  const questions = result?.kind === "ready" ? result.questions : [];
+  const [started, setStarted] = useState<IntakeTrack | null>(null);
+
+  const next = result?.kind === "ready" ? result.next : NOTHING;
+  const { tracks } = next;
+  const track = started ?? trackAtOpen(next);
+  const other = otherTrack(track);
+  const phases = tracks?.[track] ?? [{ key: "", name: "", questions: next.threads }];
+  const otherPhases = tracks?.[other] ?? [];
   const states = Object.values(passed);
-  function pass(question: string, state: Passed) {
-    setPassed((old) => ({ ...old, [question]: state }));
+  const moves = states.length;
+
+  function isNew(question: string) {
+    return !passed[question];
   }
-  function retry() {
-    setResult(null);
-    setAttempt((n) => n + 1);
+
+  function comesBack(question: string) {
+    return (passed[question] ?? "waiting") === "waiting";
   }
+
+  const spot = findSpot(phases, isNew);
+  const phaseAt = spot?.at ?? phases.length;
+
   return {
     result,
-    current: questions.find((q) => !passed[q.question]),
-    startsAt: questions.find((q) => (passed[q.question] ?? "waiting") === "waiting")?.question,
+    retry,
+    current: spot?.question,
+    progress: tracks && { phase: spot?.phase.name, at: phaseAt, total: phases.length },
+    covered: tracks && !spot ? { track, hasOther: !!findSpot(otherPhases, isNew) } : undefined,
+    light: tracks ? phaseAt / phases.length : moves / (next.threads.length || 1),
+    turn: moves + (started ? 1 : 0),
+    startsAt: findSpot([...phases, ...otherPhases], comesBack),
     hasWaiting: states.includes("waiting"),
     saved: states.filter((state) => state === "saved").length,
-    moves: states.length,
-    total: questions.length,
-    pass,
-    retry,
+    moves,
+    pass(question: string, state: Passed) {
+      setPassed((old) => ({ ...old, [question]: state }));
+    },
+    startOther() {
+      setStarted(other);
+      void startIntakeTrack(other);
+    },
   };
 }

@@ -85,7 +85,8 @@ export interface BirthdayPayload {
 }
 
 export interface IntakeSavePayload {
-  lens: string;
+  lens?: string;
+  stage?: string;
   question: string;
   line: string;
   raw: string;
@@ -93,6 +94,10 @@ export interface IntakeSavePayload {
 }
 export interface IntakeSkipPayload {
   question: string;
+  stage?: string;
+}
+export interface IntakeTrackPayload {
+  track: "self" | "work";
 }
 export interface UndoPayload {
   id: string;

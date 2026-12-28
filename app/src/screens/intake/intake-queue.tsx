@@ -2,9 +2,9 @@ import { useState } from "react";
 import type { EmptyStateProps } from "@/components/empty-state/empty-state.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import {
+  draftAnswer,
   laterIntakeQuestion,
   saveIntakeAnswer,
-  shortenAnswer,
 } from "@/lib/flows/intake/intake-flow.ts";
 import { useGuarded } from "@/hooks/use-guarded.ts";
 import { useIntakeQuestions } from "@/hooks/use-intake-questions.ts";
@@ -13,13 +13,19 @@ import { storeDraft } from "@/lib/storage/drafts.ts";
 import type { IntakeQuestion as Asked, IntakeResult } from "@/lib/sync/intake.ts";
 import { copy } from "@/content/index.ts";
 import { IntakeClosing } from "./intake-closing.tsx";
+import { IntakeCovered } from "./intake-covered.tsx";
 import { IntakeEmpty } from "./intake-empty.tsx";
+import { IntakeProgress } from "./intake-progress.tsx";
 import { IntakeQuestion } from "./intake-question.tsx";
 import { IntakeRoom } from "./intake-room.tsx";
 import { useAnswerDraft } from "./use-answer-draft.ts";
 
 function draftOf(question: string) {
   return `intake:${question}`;
+}
+
+function answerPath({ lens }: Asked) {
+  return lens ? `me/${lens}.md` : "inbox/intake.md";
 }
 
 function emptyState(result: IntakeResult | null, onRetry: () => void): EmptyStateProps {
@@ -36,7 +42,7 @@ function close() {
 
 export function IntakeQueue() {
   const session = useIntakeQuestions();
-  const { result, current, moves, total, pass } = session;
+  const { current, covered, progress, startsAt, turn, pass } = session;
   const draft = useAnswerDraft(current && draftOf(current.question));
   const [closing, setClosing] = useState(false);
   const [ending, setEnding] = useState(false);
@@ -44,7 +50,7 @@ export function IntakeQueue() {
   const { answer } = draft;
 
   async function save(asked: Asked, text: string) {
-    const outcome = await saveIntakeAnswer(asked, await shortenAnswer(text), async () => {
+    const outcome = await saveIntakeAnswer(asked, await draftAnswer(asked, text), async () => {
       await storeDraft(draftOf(asked.question), text);
       pass(asked.question, "waiting");
     });
@@ -53,24 +59,33 @@ export function IntakeQueue() {
     pass(asked.question, "saved");
   }
 
-  async function skip(question: string, text: string) {
+  async function skip(asked: Asked, text: string) {
     if (text.trim()) {
       draft.leave();
       toast(copy.intake.skippedKept);
-      pass(question, "waiting");
-    } else if (await laterIntakeQuestion(question)) {
+      pass(asked.question, "waiting");
+    } else if (await laterIntakeQuestion(asked)) {
       draft.forget();
-      pass(question, "skipped");
+      pass(asked.question, "skipped");
     }
+  }
+
+  function done() {
+    if (current) return setEnding(true);
+    if (covered?.hasOther) session.startOther();
+    else if (!session.moves) return close();
+    setClosing(true);
   }
 
   if (closing)
     return (
-      <IntakeRoom turn={moves}>
+      <IntakeRoom turn={turn}>
         <IntakeClosing
           saved={session.saved}
           wordsKept={!!answer?.trim() || session.hasWaiting}
-          startsAt={session.startsAt}
+          startsAt={
+            startsAt && { phase: startsAt.phase.name, question: startsAt.question.question }
+          }
           onKeepGoing={current && (() => setClosing(false))}
           onClose={close}
         />
@@ -79,26 +94,28 @@ export function IntakeQueue() {
 
   return (
     <IntakeRoom
-      light={total ? moves / total : 0}
-      turn={moves}
-      onDone={current ? () => setEnding(true) : moves ? () => setClosing(true) : close}
+      light={session.light}
+      turn={turn}
+      top={progress && <IntakeProgress {...progress} />}
+      onDone={done}
     >
-      {!current && <IntakeEmpty {...emptyState(result, session.retry)} />}
+      {covered && <IntakeCovered {...covered} onStartOther={session.startOther} />}
+      {!current && !covered && <IntakeEmpty {...emptyState(session.result, session.retry)} />}
       {current && answer !== null && (
         <IntakeQuestion
           key={current.question}
           question={current.question}
-          from={`me/${current.lens}.md`}
+          from={answerPath(current)}
           typed={answer}
           doing={doing}
-          busyLabel={copy.intake.shortening}
+          busyLabel={current.lens && copy.intake.shortening}
           ending={ending}
           onEnded={() => {
             setEnding(false);
             setClosing(true);
           }}
           onType={draft.type}
-          onSkip={() => void run(() => skip(current.question, answer), { key: "skip" })}
+          onSkip={() => void run(() => skip(current, answer), { key: "skip" })}
           onNext={() => void run(() => save(current, answer), { key: "next" })}
         />
       )}

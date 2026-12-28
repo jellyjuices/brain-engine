@@ -30,6 +30,7 @@ import type {
   BirthdayPayload,
   IntakeSavePayload,
   IntakeSkipPayload,
+  IntakeTrackPayload,
   UndoPayload,
 } from "./write-payloads.ts";
 
@@ -89,10 +90,15 @@ export function registerWrites() {
     api("/api/birthday", { body: item.payload as BirthdayPayload }),
   );
   registerHandler("intake-save", (item) =>
-    api("/api/intake/save", { body: item.payload as IntakeSavePayload }),
+    api("/api/intake/save", {
+      body: { ...(item.payload as IntakeSavePayload), client_id: item.id },
+    }),
   );
   registerHandler("intake-skip", (item) =>
     api("/api/intake/skip", { body: item.payload as IntakeSkipPayload }),
+  );
+  registerHandler("intake-track", (item) =>
+    api("/api/intake/track", { body: item.payload as IntakeTrackPayload }),
   );
   registerHandler("undo", (item) => api("/api/undo", { body: item.payload as UndoPayload }));
   registerHandler("edit", (item) => sendEdit(item.payload as EditPayload));
@@ -183,8 +189,12 @@ export function queueIntakeSave(p: IntakeSavePayload) {
   return enqueue<IntakeSavePayload>("intake-save", p);
 }
 
-export function queueIntakeSkip(question: string) {
-  return enqueue<IntakeSkipPayload>("intake-skip", { question });
+export function queueIntakeSkip(question: string, stage?: string) {
+  return enqueue<IntakeSkipPayload>("intake-skip", { question, ...(stage && { stage }) });
+}
+
+export function queueIntakeTrack(track: IntakeTrackPayload["track"]) {
+  return enqueue<IntakeTrackPayload>("intake-track", { track });
 }
 
 export function queueUndo(id: string) {

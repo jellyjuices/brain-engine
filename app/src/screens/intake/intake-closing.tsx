@@ -7,6 +7,10 @@ function closingTitle(saved: number, wordsKept: boolean) {
   return wordsKept ? copy.intake.onlyKept : copy.intake.noneSaved;
 }
 
+function startsLabel(phase: string | undefined) {
+  return phase ? copy.intake.startsHereAt(phase) : copy.intake.startsHere;
+}
+
 export function IntakeClosing({
   saved,
   wordsKept,
@@ -16,7 +20,7 @@ export function IntakeClosing({
 }: {
   saved: number;
   wordsKept: boolean;
-  startsAt?: string;
+  startsAt?: { phase?: string; question: string };
   onKeepGoing?: () => void;
   onClose: () => void;
 }) {
@@ -24,7 +28,7 @@ export function IntakeClosing({
     <IntakeMoment
       title={closingTitle(saved, wordsKept)}
       line={wordsKept ? copy.intake.kept : undefined}
-      again={startsAt ? { label: copy.intake.startsHere, question: startsAt } : undefined}
+      again={startsAt && { label: startsLabel(startsAt.phase), question: startsAt.question }}
     >
       {onKeepGoing && (
         <Button variant="outlined" onClick={onKeepGoing}>

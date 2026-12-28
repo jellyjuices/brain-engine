@@ -28,6 +28,13 @@
   clip-path: var(--shape-kind-intake);
 }
 
+.progress {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
 .top {
   position: relative;
   margin: 0;
