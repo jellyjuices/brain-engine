@@ -32,7 +32,7 @@ export function dayList(root: string): Item[] {
   }
   for (const note of notes) {
     const due = eventDue(note);
-    if (!due || note.path.startsWith(DIRS.archive)) continue;
+    if (!due || due < now || note.path.startsWith(DIRS.archive)) continue;
     const group = groupOf(due, undefined, now);
     if (group) raw.push({ group, kind: "event", text: titleOf(note), path: note.path, subject: titleOf(note), due });
   }

@@ -10,7 +10,7 @@ import { useNotes } from "@/hooks/use-notes.ts";
 import { longDate, type StoredNote } from "@/lib/notes/model.ts";
 import type { ViewTodo } from "@/lib/notes/todo-views.ts";
 
-function DecisionActions({ note }: { note: StoredNote }) {
+function DatedActions({ note }: { note: StoredNote }) {
   return (
     <>
       <Button size="sm" variant="outlined" onClick={() => openEditor(note.path)}>
@@ -30,12 +30,12 @@ function dayWords({ kind, due }: ViewTodo): string | undefined {
   return kind === "event" ? longDate(due) : copy.todos.decideBy(longDate(due));
 }
 
-export interface OpenDecisionProps {
+export interface OpenDatedProps {
   todo: ViewTodo;
   onBack?: () => void;
 }
 
-export function OpenDecision({ todo, onBack }: OpenDecisionProps) {
+export function OpenDated({ todo, onBack }: OpenDatedProps) {
   const note = useNotes()?.find((one) => one.path === todo.path);
   return (
     <>
@@ -43,7 +43,7 @@ export function OpenDecision({ todo, onBack }: OpenDecisionProps) {
         title={todo.noteTitle}
         sub={dayWords(todo)}
         onBack={onBack}
-        action={note && <DecisionActions note={note} />}
+        action={note && <DatedActions note={note} />}
       />
       {note && <Markdown src={note.body} path={note.path} />}
     </>
