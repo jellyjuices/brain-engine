@@ -41,8 +41,8 @@ Before step 2, get `cloudflared` (`brew install cloudflared`), `wrangler` (`npm 
 
 `worker/write-config.sh` turns `worker/wrangler.example.toml` into `worker/wrangler.toml` (gitignored) from these values. `npm run worker:dev` and `npm run deploy` run it first.
 
-- With `APP_HOST`, the app is on your domain.
-- With no `APP_HOST`, the app is on its free address, `brain.<account>.workers.dev`.
+- The app is always on its free address, `brain.<account>.workers.dev`.
+- With `APP_HOST`, the app is on your domain too.
 - With `VPC_SERVICE_ID`, the app reaches your home server through that private service.
 - With no `VPC_SERVICE_ID`, it uses `MAC_HOST`.
 

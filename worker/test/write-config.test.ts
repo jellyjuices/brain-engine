@@ -31,14 +31,15 @@ test("with no APP_HOST the app runs on workers.dev with no route", (t) => {
   assert.doesNotMatch(toml, /^routes|custom_domain|MAC_ORIGIN|__[A-Z0-9_]+__/m);
 });
 
-test("with APP_HOST the app runs on the custom domain only", (t) => {
+test("with APP_HOST the app runs on the custom domain and on workers.dev", (t) => {
   const toml = writeConfig(t, [
     "APP_HOST=app.example.com",
     "MAC_HOST=home.example.com",
     "D1_ID=db-1",
   ]);
   assert.match(toml, /^routes = \[\{ pattern = "app\.example\.com", custom_domain = true \}\]$/m);
-  assert.doesNotMatch(toml, /workers_dev|__[A-Z0-9_]+__/);
+  assert.match(toml, /^workers_dev = true$/m);
+  assert.doesNotMatch(toml, /__[A-Z0-9_]+__/);
 });
 
 test("with VPC_SERVICE_ID the HOME binding is written and MAC_ORIGIN stays", (t) => {

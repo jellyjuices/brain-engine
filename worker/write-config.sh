@@ -9,9 +9,9 @@ ENV_FILE="${BRAIN_WEB_ENV:-$(brain_config_dir)/web.env}"
 # The Worker needs one way to the home server.
 [ -n "${VPC_SERVICE_ID:-}" ] || : "${MAC_HOST:?MAC_HOST is missing in $ENV_FILE}"
 
-# With no APP_HOST the app runs on its workers.dev address, not on a domain.
+# The app always answers on its workers.dev address. A domain is an extra, only with APP_HOST.
 if [ -n "${APP_HOST:-}" ]; then app=(-e "s|__APP_HOST__|$APP_HOST|g")
-else app=(-e "s|^routes = .*__APP_HOST__.*|workers_dev = true|"); fi
+else app=(-e "/__APP_HOST__/d"); fi
 if [ -n "${MAC_HOST:-}" ]; then mac=(-e "s|__MAC_HOST__|$MAC_HOST|g")
 else mac=(-e "/__MAC_HOST__/d"); fi
 if [ -n "${VPC_SERVICE_ID:-}" ]; then vpc=(-e "s|__VPC_SERVICE_ID__|$VPC_SERVICE_ID|g")
