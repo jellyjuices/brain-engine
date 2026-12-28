@@ -7,6 +7,7 @@ import {
   type PluginManifest,
   type PluginSaved,
   readPluginSaved,
+  writePluginSaved,
 } from "./plugins.ts";
 
 type Values = Record<string, string | undefined>;
@@ -65,6 +66,16 @@ export function savedPlugins(): Record<string, PluginSaved> {
     if (start) result[manifest.name] = start;
   }
   return { ...result, ...readPluginSaved() };
+}
+
+export function savePlugin(name: string, change: Partial<PluginSaved>): PluginSaved {
+  const before = savedPlugins()[name];
+  const entry: PluginSaved = {
+    on: change.on ?? before?.on ?? false,
+    setup: { ...before?.setup, ...change.setup },
+  };
+  writePluginSaved({ ...readPluginSaved(), [name]: entry });
+  return entry;
 }
 
 export function pluginValues(manifest: PluginManifest, saved: PluginSaved | undefined): Values {

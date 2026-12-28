@@ -1,14 +1,8 @@
 import { HttpError } from "../server-auth.ts";
 import type { Ctx } from "../server-context.ts";
-import {
-  loadPlugins,
-  readPluginSaved,
-  writePluginSaved,
-  type PluginManifest,
-  type PluginSaved,
-} from "../../plugins/plugins.ts";
+import { loadPlugins, type PluginManifest, type PluginSaved } from "../../plugins/plugins.ts";
 import { pluginOn, pluginState } from "../../plugins/plugin-state.ts";
-import { pluginValues, savedPlugins } from "../../plugins/plugin-values.ts";
+import { pluginValues, savedPlugins, savePlugin } from "../../plugins/plugin-values.ts";
 
 type Handler = (c: Ctx, rest: string) => unknown;
 
@@ -99,13 +93,10 @@ export function putPlugin(c: Ctx): { plugins: PluginEntry[] } {
   const { on, setup } = c.body;
   if (on !== undefined && typeof on !== "boolean")
     throw new HttpError(400, `"on" must be a boolean.`);
-  const saved = savedPlugins();
-  const entry: PluginSaved = saved[manifest.name] ?? { on: false, setup: {} };
-  if (typeof on === "boolean") entry.on = on;
-  for (const [key, value] of Object.entries((setup ?? {}) as Record<string, unknown>)) {
-    entry.setup[key] = setupValue(manifest, key, value);
-  }
-  const all = { ...readPluginSaved(), [manifest.name]: entry };
-  writePluginSaved(all);
+  const values = Object.entries((setup ?? {}) as Record<string, unknown>).map(([key, value]) => [
+    key,
+    setupValue(manifest, key, value),
+  ]);
+  const entry = savePlugin(manifest.name, { on, setup: Object.fromEntries(values) });
   return { plugins: [buildEntry(manifest, entry, c.caller)] };
 }

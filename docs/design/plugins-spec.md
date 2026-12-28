@@ -96,7 +96,7 @@ A plugin may only call `brain serve` routes, with the agent token. It never writ
 
 `PUT /api/plugins` takes `{ name, on?, setup? }`. Only the owner can call it. It refuses a value for a `secret` or `copy` field.
 
-`ops/setup.sh` and `brain doctor` read the same state as the app.
+`ops/setup.sh` and `brain doctor` read the same state as the app. `setup.sh` does it through `ops/scripts/plugin.mjs`, which runs the engine's own code: `state`, `value`, `on` and `off` for one plugin. A yes in `setup.sh` turns the same switch in `plugins.json`. It works with `brain serve` stopped.
 
 ## The calendar
 

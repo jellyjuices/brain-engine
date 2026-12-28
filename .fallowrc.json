@@ -1,5 +1,5 @@
 {
-  "entry": ["ops/hooks/*.mjs"],
+  "entry": ["ops/hooks/*.mjs", "ops/scripts/plugin.mjs"],
   "ignoreBinaries": ["(cd", "for", "do", "done"],
   "ignorePatterns": [
     "!app/src/screens/build/**",
