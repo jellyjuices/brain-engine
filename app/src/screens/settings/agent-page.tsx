@@ -1,6 +1,5 @@
 import { ShieldCheckIcon } from "@phosphor-icons/react";
 import { List } from "@/components/list/list.tsx";
-import { ListRow } from "@/components/list/list-row.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { copy } from "@/content/index.ts";
 import type { AgentView, LinkedAgent } from "@/lib/sync/agent-api.ts";
@@ -8,6 +7,7 @@ import { AgentApps } from "./agent-apps.tsx";
 import { AgentGate } from "./agent-gate.tsx";
 import { AgentModels } from "./agent-models.tsx";
 import { AgentSilent } from "./agent-silent.tsx";
+import { OpenRow } from "./open-row.tsx";
 import { useAgentPick } from "./use-agent-pick.ts";
 import type { SettingsState } from "./use-settings.ts";
 
@@ -25,7 +25,12 @@ function AgentChoices({ agent, onLinked }: AgentChoicesProps) {
     <>
       {agent.aiOff && (
         <List>
-          <ListRow icon={ShieldCheckIcon} title={words.aiOff} sub={words.aiOffHint} />
+          <OpenRow
+            page="privacy"
+            icon={ShieldCheckIcon}
+            title={words.aiOff}
+            sub={words.aiOffHint}
+          />
         </List>
       )}
       {silent && (

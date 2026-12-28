@@ -157,6 +157,16 @@ is_agent_file() {
   case "$1" in AGENTS.md|.claude/*) return 0 ;; *) return 1 ;; esac
 }
 
+open_first_setup() {
+  local rel file="$BRAIN_HOME/.brain/settings.json"
+  for rel in AGENTS.md .brain/settings.json me/settings.yaml; do
+    [ ! -e "$BRAIN_HOME/$rel" ] || return 0
+  done
+  if [ "$DRY" = 1 ]; then would "write $file, so the app opens the first setup"; return; fi
+  mkdir -p "$(dirname "$file")"
+  printf '{\n  "setup": { "state": "open" }\n}\n' > "$file"
+}
+
 copy_starter() {
   local added=0 replaced=0 rel target
   [ "$DRY" = 1 ] || mkdir -p "$BRAIN_HOME"
@@ -377,6 +387,7 @@ use_current
 check_tools
 check_node
 install_packages
+open_first_setup
 copy_starter
 write_config
 write_updates_from

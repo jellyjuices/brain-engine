@@ -119,6 +119,10 @@ describe("Linked agent in Settings", () => {
     await userEvent.click(await screen.findByText(`${LARGE.name} · ${words.aiOff}`));
 
     expect(await screen.findByText(words.aiOffHint)).toBeVisible();
+    expect(screen.getByRole("link", { name: new RegExp(words.aiOffHint) })).toHaveAttribute(
+      "href",
+      "/settings/privacy",
+    );
   });
 
   it("a linked model that is gone stays in the list and says so", async () => {

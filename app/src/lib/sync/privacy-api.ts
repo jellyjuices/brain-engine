@@ -1,6 +1,6 @@
 import type { copy } from "@/content/index.ts";
 import { keepAiChoice } from "@/lib/platform/ai-choice.ts";
-import { fetchAgent, type LinkedAgent } from "./agent-api.ts";
+import { fetchAgent, type AgentView, type LinkedAgent } from "./agent-api.ts";
 import { api, type ApiResult } from "./api.ts";
 import { failed, type Loaded } from "./loaded.ts";
 
@@ -53,6 +53,13 @@ export async function fetchPrivacyView(): Promise<Loaded<PrivacyView>> {
   if (agent.kind !== "ready") return agent;
   const linked = agent.data.kind === "none" ? null : agent.data;
   return { kind: "ready", data: { ai: privacy.data.ai, agent: linked } };
+}
+
+export async function fetchAgentView(): Promise<Loaded<AgentView>> {
+  const [agent, privacy] = await Promise.all([fetchAgent(), fetchPrivacy()]);
+  if (agent.kind !== "ready") return agent;
+  const aiOff = privacy.kind === "ready" && !privacy.data.ai;
+  return { kind: "ready", data: { ...agent.data, aiOff } };
 }
 
 export async function saveAi(ai: boolean): Promise<ApiResult<Privacy>> {

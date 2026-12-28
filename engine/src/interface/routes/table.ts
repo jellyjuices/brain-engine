@@ -36,6 +36,7 @@ import { getPrivacy, putPrivacy } from "./privacy.ts";
 import { getIntakePrivacy, putIntakePrivacy } from "./intake-privacy.ts";
 import { onlineRoute, signInRoute } from "./online.ts";
 import { deleteDeviceRoute, devicesRoute, pairCodeRoute, renameDeviceRoute } from "./devices.ts";
+import { getSetup, putSetup } from "./setup.ts";
 export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 export type Handler = (c: Ctx, rest: string) => unknown;
 
@@ -165,6 +166,8 @@ export const ROUTES: Route[] = [
   r("POST", "/api/pair/code", "pair_code", "A new code that pairs one device, from the Worker. Home server only.", "", pairCodeRoute, { local: true, raw: true, ...HIDDEN }),
   r("GET", "/api/agent", "linked_agent", "Which agent is linked, whether there is an agent token, and the time of its last call.", "", linkedAgentRoute, HIDDEN),
   r("GET", "/api/agent/claude-file", "claude_file", "The file that links Claude's desktop app. It holds no token. Home server only.", "", claudeFileRoute, { local: true, ...HIDDEN }),
+  r("GET", "/api/setup", "get_setup", "Whether the first setup is open, and the parts the owner skipped. Home server only.", "", getSetup, { local: true, ...HIDDEN }),
+  r("PUT", "/api/setup", "set_setup", "Save the state of the first setup and the skipped parts. Home server only.", "", putSetup, { local: true, ...HIDDEN }),
   r("POST", "/api/helper/warm", "warm_helper", "Load the home helper's model. Owner only.", "", warmHelper, { owner: true }),
 ];
 
