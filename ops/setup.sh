@@ -197,6 +197,29 @@ write_config() {
   ok "Paths in $POINTER/env, keys in $CONFIG"
 }
 
+git_repo() {
+  local url
+  url="$(git --git-dir="$ENGINE/.git" remote get-url origin 2>/dev/null)" || return 0
+  case "$url" in *github*) ;; *) return 0 ;; esac
+  url="${url%/}"
+  printf '%s\n' "${url%.git}" | sed -E 's#^.*[:/]([^/:]+/[^/:]+)$#\1#'
+}
+
+release_repo() {
+  "$NODE_BIN" -e 'try{process.stdout.write(String(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).repo??""))}catch{}' "$ENGINE/release.json"
+}
+
+write_updates_from() {
+  local repo
+  if grep -qs '^BRAIN_UPDATES_FROM=' "$CONFIG/env" "$POINTER/env"; then ok "Update address is already set"; return; fi
+  if [ -e "$ENGINE/.git" ]; then repo="$(git_repo)"; else repo="$(release_repo)"; fi
+  if ! [[ "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then say "No update address found. To check for updates, add BRAIN_UPDATES_FROM=<owner>/<repo> to $CONFIG/env"; return; fi
+  if [ "$DRY" = 1 ]; then would "check for updates from $repo"; return; fi
+  if [ -s "$CONFIG/env" ] && [ -n "$(tail -c 1 "$CONFIG/env")" ]; then printf '\n' >> "$CONFIG/env"; fi
+  printf 'BRAIN_UPDATES_FROM=%s\n' "$repo" >> "$CONFIG/env"
+  ok "Updates come from $repo"
+}
+
 ask_helper() {
   if [ -n "$(config_value BRAIN_HELPER_URL)" ] && [ -n "$(config_value BRAIN_HELPER_MODEL)" ]; then ok "Home helper is already set"; return; fi
   if [ "$DRY" = 1 ]; then would "ask about the home helper"; return; fi
@@ -345,6 +368,7 @@ point_current
 install_packages
 copy_starter
 write_config
+write_updates_from
 ask_helper
 . "$ENGINE/ops/scripts/setup-voice.sh"
 ask_voice

@@ -25,7 +25,7 @@
 
 - A release is a GitHub release with a tag such as `v0.141.0`. Its files: `brain-engine-<version>.tar.gz`, `SHA256SUMS` and the notes ("What's new", in owner words).
 - The owner makes one with `ops/release.sh`, after the merge into `main` that bumps the version. It runs `npm run gates:full`, builds, packs and calls `gh release create`. An agent never runs it.
-- The feed address is `BRAIN_UPDATES_FROM=<owner>/<repo>` in `<brain>/.config/env`. Setup writes it from the git remote, or from `release.json` inside a release. The repo holds no address. A fork points at itself.
+- The feed address is `BRAIN_UPDATES_FROM=<owner>/<repo>` in `<brain>/.config/env`. Setup writes it from the git remote, or from `release.json` inside a release. It keeps a line that is already there, also an empty one, which turns the check off. A remote that is not on GitHub writes nothing. The repo holds no address. A fork points at itself.
 
 ## The update: one tap
 
