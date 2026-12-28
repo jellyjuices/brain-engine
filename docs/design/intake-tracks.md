@@ -259,7 +259,7 @@ A reframe in the mindset lens comes back as: "On <date> you wrote '<reframe>'. H
 
 - **The growth exercises read the past first.** "Recent change" and "Recent growth" (story stage, and W7 in the work track) start from the owner's own older and newer answers. They ask only about what those answers do not cover.
 - **A note in Me shows an older answer under its newer one,** so the owner reads the two together.
-- **The Timeline in Me** lists all the answers from all the notes in Me, newest first. An older answer sits under its newer one. The one way in is "View timeline" at the top of Me. It is a view. The brain writes no report about the owner.
+- **The Timeline in Me** lists all the answers from all the notes in Me, newest first. An older answer sits under its newer one. The one way in is "Open timeline" at the top of Me. It is a view. The brain writes no report about the owner.
 
 **The mock is the spec for the look and the texts:** K1, "Approved/Timeline in Me" in Storybook, `app/src/mocks/growth.stories.tsx`. The owner said yes with the name Timeline on 2026-12-26, and wants it to match the other Timelines. The rest of this section holds what the mock cannot show.
 

@@ -20,9 +20,7 @@
 | U2b | **Order and Decisions.** The two lists of B1, with a Decisions folder                                                                                       | Small  | none                   |
 | U2c | **Keep a win with no goal.** No file or route holds one today. Engine only                                                                                  | Small  | none                   |
 | U2d | **Wins page.** The Wins row, its page and "Add a win" of B1                                                                                                 | Small  | U2b, U2c               |
-| U2e | **Settings pages** (C1). The groups, "Needs you", Home server and App settings                                                                              | Medium | none                   |
-| U2o | **Restart with the owner's own service script.** `POST /api/restart` gives 409 when `BRAIN_JOB_CONTROL` runs the server, not launchd. Engine only           | Small  | none                   |
-| U2h | **Privacy page** (C1), with the AI row                                                                                                                      | Small  | U2e                    |
+| U2h | **Privacy page** (C1), with the AI row                                                                                                                      | Small  | none                   |
 | U2i | **Which notes are locked.** The private word list and one word check for the engine and the app                                                             | Medium | none                   |
 | U2j | **No AI reads a locked note.** The helper, meaning and agents. Engine only                                                                                  | Medium | U2i                    |
 | U2k | **A locked note in the app** (C1). Lists, Search and the lock on the note page                                                                              | Medium | U2i                    |
@@ -30,7 +28,7 @@
 | U2m | **Intake summarization** (C1), with its route                                                                                                               | Small  | U2h                    |
 | U2n | **Claude Code in the notes folder** obeys AI off and locked notes, with a hook                                                                              | Small  | U2i                    |
 | U3  | Saved own views and the Edit view sheet                                                                                                                     | Medium | an API for saved views |
-| U5  | Delete old screens: `today`, `report`. Settle first: [reports.md](../intent/reports.md) keeps reports in the Brain tab. `inbox` stays: it is the live Inbox | Small  | U1, U2d                |
+| U5  | Delete the old screen `report`. Settle first:       [reports.md](../intent/reports.md) keeps reports in the Brain tab. `inbox` stays: it is the live Inbox | Small  | U1, U2d                |
 | U7c | **Date and "Linked to" on a note.** No route changes them today. Engine only                                                                                | Medium | none                   |
 | U7d | **Edit page for subjects and journals** (E1), with Recording and Transcript                                                                                 | Medium | U7c                    |
 | U7e | **One save for a to-do.** Text, date, priority and home note change in one write with one Undo. Engine only                                                 | Medium | none                   |

@@ -22,7 +22,6 @@
 | #   | Step                                                                                                                                   | Size   | Needs          |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------- |
 | R1  | Tunnel check from outside, the MCP door too ([M](door.md)): 401 with no token, 403 with no Access login, a revoked token stops at once | Small  | owner go G     |
-| R7  | The app says "busy" when the helper is busy, not "not running" (`app/src/content/found.ts`)                                            | Small  | none           |
 | R4  | Intake in the app, on server steps. Steps 7 and 8 of [jobs-spec.md](../design/jobs-spec.md).                                           | Large  | owner task B   |
 | R5  | Remove `brain intake` and `brain thread`. Update `AGENTS.md`, `brain-cli.md`, CLI help; run `brain migrate`                            | Small  | R4             |
 | R6  | Start the server on demand (optional)                                                                                                  | Medium | owner wants it |

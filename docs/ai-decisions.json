@@ -3027,6 +3027,65 @@
         "app/src/lib/platform/router.ts",
         "app/src/shell/screen-host.tsx"
       ]
+    },
+    {
+      "id": 260,
+      "date": "2026-12-27",
+      "by": "Claude Fable 5.2, project-cycle lead",
+      "area": "polish",
+      "decision": "The old /today screen and its day list code are deleted. GET /api/todos items can have kind event, only with view=today, with the note path as ref. One rule, eventDayOf in engine/shared/todos, gives an event's day to the engine and the app. A past event does not show on Today",
+      "why": "Nothing opened the old screen, the roadmap step allowed the delete, and the app and the engine must give the same events",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "engine/shared/todos/event-day.ts",
+        "engine/src/todos/event-loops.ts",
+        "docs/roadmap/polish.md"
+      ]
+    },
+    {
+      "id": 261,
+      "date": "2026-12-27",
+      "by": "Claude Fable 5.2, project-cycle lead",
+      "area": "intake-tracks",
+      "decision": "POST /api/intake/track is an MCP tool, intake_track. The intake save takes an optional stage and client_id. A save to Inbox replies { paths } and has no Undo. In intake_save the lens is now optional",
+      "why": "The spec names the tool, and a second send of a Brain dump must not make the Inbox items twice",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/intake/first-question.ts", "engine/src/interface/server-reads.ts"]
+    },
+    {
+      "id": 262,
+      "date": "2026-12-27",
+      "by": "Claude Fable 5.2, project-cycle lead",
+      "area": "no-domain",
+      "decision": "setup.sh has a new flag --start that only start.sh uses. Only it installs the job com.brain.awake and leaves a job that already runs as it is. start.sh installs Homebrew, Node and cloudflared after one yes. The print helpers moved to ops/scripts/say.sh",
+      "why": "Owners of today must not get a new job from a plain setup or an update, and the spec lists the three tools",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["ops/start.sh", "ops/setup.sh", "ops/scripts/say.sh"]
+    },
+    {
+      "id": 263,
+      "date": "2026-12-27",
+      "by": "Claude Fable 5.2, project-cycle lead",
+      "area": "remote",
+      "decision": "The helper state in GET /api/jobs and GET /api/groups can be busy. A helper that takes too long counts as busy, and only a failed connection reads as not running. POST /api/restart gives 409 when the owner's script lists the serve job or its jobs call fails",
+      "why": "The engine did not tell busy from not running, and a script may run only the tunnel",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/helper/runner.ts", "engine/src/interface/routes/home-server.ts"]
+    },
+    {
+      "id": 264,
+      "date": "2026-12-27",
+      "by": "Claude Fable 5.2, project-cycle lead",
+      "area": "intake-tracks",
+      "decision": "AnswerEntry is a shared part in app/src/components/answer-entry. A note of the type Lens and a Search result in Me show no Open timeline row. The Timeline in Me keeps no copy of the answers on the device",
+      "why": "N8c needs the part on the note page, and the spec wants one way in",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/components/answer-entry", "app/src/screens/timeline/me-timeline.tsx"]
     }
   ]
 }

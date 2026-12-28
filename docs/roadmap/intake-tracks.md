@@ -19,7 +19,7 @@
 
 **Limits:** no new lens for work. Old settings files read unchanged. Owner words only.
 
-**Now:** both tracks, the check at the end of a track, the look back and the yearly look back work in a chat and in the `brain intake` command. The app asks one saved question at a time on the dark page of J1, with no track and no phase yet. `GET /api/intake/next` gives both tracks with their phases, and `GET /api/intake/answers` ties an old answer to its new one. No page of the app uses those two yet. The link "raw" of an answer opens the talk, read only.
+**Now:** both tracks, the check at the end of a track, the look back and the yearly look back work in a chat and in the `brain intake` command. The app asks one saved question at a time on the dark page of J1, with no track and no phase yet. `GET /api/intake/next` gives both tracks with their phases, and `GET /api/intake/answers` ties an old answer to its new one. The Timeline in Me (`/timeline/me`) uses the second. The save and skip routes take the stage of a first question, and `POST /api/intake/track` changes the track. No page of the app uses `next` or the stage yet. The link "raw" of an answer opens the talk, read only.
 
 **Mocks.** The owner approved both on 2026-12-26. A mock is the spec for the look and the texts. The spec in [intake-tracks.md](../design/intake-tracks.md) holds the rest, with the "Done when" lines of each step.
 
@@ -28,8 +28,6 @@
 
 | #    | Step                                                                                                                                                                | Size   | Needs            |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------- |
-| N6b2 | **Save and skip by phase.** The save and skip routes take the stage of a first question. A new route changes the track. Engine only                                 | Medium | none             |
 | N6b4 | **Speak an answer.** The mic of J1 in the answer box                                                                                                                | Small  | none             |
-| N6b5 | **Phases and tracks.** The bar, the phase name, the covered pages and the Add row of J1. Then delete the J1 mock                                                    | Medium | N6b2, N6b4       |
-| N8b  | **Timeline page in Me.** The row in Me and the page `/timeline/me` of K1. It lists all the answers                                                                  | Medium | none             |
-| N8c  | **Old and new in a note.** A note in Me shows an older answer under its newer one, as in K1, with the quote and the link "raw". Then delete the K1 mock             | Small  | N8b              |
+| N6b5 | **Phases and tracks.** The bar, the phase name, the covered pages and the Add row of J1. It sends a `client_id` with each save. Then delete the J1 mock             | Medium | N6b4             |
+| N8c  | **Old and new in a note.** A note in Me shows an older answer under its newer one, as in K1, with `AnswerEntry`, the quote and the link "raw". Then delete the K1 mock | Small  | none             |
