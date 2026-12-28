@@ -21,6 +21,11 @@ not_found_handling = "single-page-application"
 [vars]
 MAC_ORIGIN = "https://__MAC_HOST__"
 
+# VPC: the private path to the home server. W1 confirms this binding shape.
+[[vpc_services]]
+binding = "HOME"
+service_id = "__VPC_SERVICE_ID__"
+
 # wrangler dev keeps localhost as the request host, so dev-only switches can tell they are local.
 [dev]
 port = 8788

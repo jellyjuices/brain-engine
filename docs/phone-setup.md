@@ -31,14 +31,22 @@ Before step 2, get `cloudflared` (`brew install cloudflared`), `wrangler` (`npm 
 
 `web.env` holds these keys. The engine never holds them.
 
-| Key              | What it is                                                                |
-| ---------------- | ------------------------------------------------------------------------- |
-| `APP_HOST`       | The name your devices open, for example `brain.example.com`               |
-| `MAC_HOST`       | The tunnel name for the home server, for example `brain-home.example.com` |
-| `SESSION_SECRET` | The secret that signs the app session. `ops/phone.sh` makes it            |
-| `D1_ID`          | The id of the D1 database `brain_inbox`. `ops/phone.sh` makes it          |
+| Key              | What it is                                                                                                     |
+| ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| `APP_HOST`       | Only with your own domain: the name your devices open, for example `brain.example.com`                         |
+| `MAC_HOST`       | The tunnel name for the home server, for example `brain-home.example.com`. Not needed with `VPC_SERVICE_ID`    |
+| `VPC_SERVICE_ID` | The id of the Workers VPC service that reaches your home server privately, for example `<your-vpc-service-id>` |
+| `SESSION_SECRET` | The secret that signs the app session. `ops/phone.sh` makes it                                                 |
+| `D1_ID`          | The id of the D1 database `brain_inbox`. `ops/phone.sh` makes it                                               |
 
 `worker/write-config.sh` turns `worker/wrangler.example.toml` into `worker/wrangler.toml` (gitignored) from these values. `npm run worker:dev` and `npm run deploy` run it first.
+
+- With `APP_HOST`, the app is on your domain.
+- With no `APP_HOST`, the app is on its free address, `brain.<account>.workers.dev`.
+- With `VPC_SERVICE_ID`, the app reaches your home server through that private service.
+- With no `VPC_SERVICE_ID`, it uses `MAC_HOST`.
+
+`ops/phone.sh` and `ops/go-live.sh` still ask for a domain. They do not set up the path with no domain yet.
 
 ## Worker secrets
 
