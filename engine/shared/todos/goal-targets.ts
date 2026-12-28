@@ -1,8 +1,10 @@
 import { fieldsOf, type PlacedLine, sectionRange, targetLinesIn, type TodoFields } from "../line/index.ts";
 import type { GoalHistoryEntry, GoalRow, GoalTarget } from "./goals.ts";
 
-const WINS_HEADING = "# Wins";
+export const WINS_HEADING = "# Wins";
 const DATED_LINE = /^- (\d{4}-\d{2}-\d{2}) · (.+)$/;
+
+export const winLine = (date: string, text: string) => `- ${date} · ${text}`;
 
 function keptFields(line: PlacedLine): TodoFields | undefined {
   const fields = fieldsOf(line.todo);
