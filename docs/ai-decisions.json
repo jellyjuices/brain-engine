@@ -1586,6 +1586,22 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/roadmap.md", ".claude/CLAUDE.md"]
+    },
+    {
+      "id": 135,
+      "date": "2026-12-28",
+      "by": "Claude, lead",
+      "area": "Y",
+      "decision": "plugin.json gains an optional config list (key, file, min, starts), and a setup field gains an optional value template and a shell flag. Only env and web.env can be read. The copy values (feed link, Hex line) come from each manifest, and the engine has no check on the names calendar or hex. GET /api/plugins returns states and no values. PUT refuses secret and copy values. New files ops/scripts/plugin.mjs (runs the plugin code with brain serve stopped) and ops/scripts/setup-plugins.sh. setup.sh saves the Hex address in plugins.json; an old BRAIN_URL still works. A calendar that is on with no link to copy reads as not set up.",
+      "why": "One plugin interface with no special case, as the track asks. Setup and Settings must read the same switch.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "docs/design/plugins-spec.md",
+        "engine/src/plugins/plugin-values.ts",
+        "ops/scripts/plugin.mjs",
+        "ops/scripts/setup-plugins.sh"
+      ]
     }
   ]
 }
