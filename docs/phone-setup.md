@@ -56,12 +56,15 @@ Before step 2, get `cloudflared` (`brew install cloudflared`), `wrangler` (`npm 
 
 The calendar plugin lets the Worker serve your to-dos with a due date, and your events, as a calendar feed. Each one shows as an all-day entry.
 
-1. Make a long random secret: `openssl rand -hex 32`.
-2. Set it: `npx wrangler secret put CAL_TOKEN` in `worker`. It must be 32 characters or more, or the feed stays off.
-3. Run `worker/write-config.sh` again, so `wrangler.toml` sends `/cal/*` to the Worker. Then run `ops/go-live.sh` yourself.
-4. In Google Calendar, open Other calendars, then From URL. Paste `https://<your app host>/cal/<secret>.ics`.
+1. Run `ops/phone.sh` first, so the Worker has its values.
+2. Run `ops/setup.sh`. At the end it asks "Turn on the calendar?" On a yes, it makes a long random token, saves it as `CAL_TOKEN` in `web.env` and sets the same Worker secret. You copy no token by hand.
+3. It asks if it should show the link. In Google Calendar, open Other calendars, then From URL, and paste the link.
 
-Anyone with the URL can read your to-do titles. Keep it private. To turn it off, change or delete `CAL_TOKEN`. Google checks the feed only every few hours, and the home server must be on when it does. The feed is read only: marking an entry done in Google does not change your brain.
+If the app was not online yet, run `ops/go-live.sh` yourself. The link works after that.
+
+If you set `CAL_TOKEN` on the Worker by hand before, the home server must know it too. Add the same value as `CAL_TOKEN` in `web.env`, or the feed answers 404. If you no longer have the value, let `ops/setup.sh` make a new link.
+
+Anyone with the URL can read your to-do titles. Keep it private. When the calendar plugin is off, the feed answers 404. To stop an old link for good, delete `CAL_TOKEN` in `web.env` and run `ops/setup.sh` again. It makes a new link. Google checks the feed only every few hours, and the home server must be on when it does. The feed is read only: marking an entry done in Google does not change your brain.
 
 ## Home helper (optional)
 

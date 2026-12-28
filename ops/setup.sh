@@ -332,6 +332,8 @@ if [ "$DRY" != 1 ] && [ -t 0 ]; then
       ;;
   esac
 fi
+if [ "$DRY" = 1 ]; then would "ask about the calendar plugin"
+elif [ -t 0 ]; then ask_calendar; fi
 echo
 if [ "$DRY" = 1 ]; then
   ok "Dry run finished."

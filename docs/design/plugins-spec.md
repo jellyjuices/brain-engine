@@ -106,6 +106,8 @@ The engine serves the feed at `GET /api/cal.ics`. The Worker proxies it at `/cal
 
 When the calendar is off, `GET /api/cal.ics` answers 404, and so does the Worker. The route is wrapped in `whenOn` in `routes/table.ts`. An owner with `CAL_TOKEN` and no `APP_HOST` keeps the feed: the switch is on, and the state is `not set up` because there is no link to copy.
 
+`ops/setup.sh` asks "Turn on the calendar?" after the device setup. On a yes, it makes the token, saves it in `web.env`, sets the Worker secret with wrangler and turns the switch on. If wrangler fails, the calendar stays off and the next run sends the same token. It asks before it replaces a token that only the Worker knows. Under an AI helper it stops before it makes a token, and no wrangler call runs. The link shows only after a second yes.
+
 ## Hex
 
 Its manifest:

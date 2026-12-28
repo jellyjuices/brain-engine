@@ -52,3 +52,61 @@ ask_hex() {
   printf '  %s\n' "$(plugin_tool value hex script_line)"
   send_hex_test "$(plugin_tool value hex brain_url)"
 }
+
+owner_runs_this() {
+  "$NODE_BIN" "$ENGINE/ops/scripts/refuse-under-agent.mjs" >/dev/null 2>&1
+}
+
+owner_wrangler() {
+  owner_runs_this || return 1
+  PATH="$NODE_DIR:$PATH" wrangler "$@"
+}
+
+has_calendar_token() { [ -f "$1" ] && grep -q -E '^CAL_TOKEN=.{32,}' "$1"; }
+
+may_replace_worker_token() {
+  case "$(owner_wrangler secret list --name brain </dev/null 2>/dev/null || true)" in
+    *'"CAL_TOKEN"'*) says_yes "The Worker has a calendar link that this home server does not know. A new link stops the old one. Make a new link?" ;;
+  esac
+}
+
+make_calendar_token() {
+  local web="$1" token
+  if has_calendar_token "$web"; then return 0; fi
+  may_replace_worker_token || return 1
+  token="$(openssl rand -hex 32 2>/dev/null || true)"
+  if ! [[ "$token" =~ ^[0-9a-f]{64}$ ]]; then say "openssl did not make the calendar token. Run setup again to retry."; return 1; fi
+  plugin_tool off calendar
+  save_key "$web" CAL_TOKEN "$token"
+}
+
+send_calendar_token() {
+  (. "$1"; printf '%s' "$CAL_TOKEN") | owner_wrangler secret put CAL_TOKEN --name brain >/dev/null 2>&1
+}
+
+show_calendar_link() {
+  local link
+  link="$(plugin_tool value calendar feed_url)"
+  if [ -z "$link" ]; then say "There is no link to copy yet. Set APP_HOST, the address of your app, in $1."; return 0; fi
+  says_yes "Show the calendar link now, so you can copy it? Anyone with it can read your to-do titles." || return 0
+  say "Paste this into your calendar app, where it adds a calendar from a URL:"
+  printf '  %s\n' "$link"
+}
+
+ask_calendar() {
+  local web="${BRAIN_WEB_ENV:-$CONFIG/web.env}"
+  if has_calendar_token "$web" && [ "$(plugin_tool state calendar)" != off ]; then ok "The calendar plugin is on"; return 0; fi
+  if ! key_is_set "$web" D1_ID; then say "The calendar plugin needs the app on your devices first. Run ops/phone.sh, then run setup again."; return 0; fi
+  says_yes "Turn on the calendar? It shows your dated to-dos and events in your calendar app." || return 0
+  if ! owner_runs_this; then say "An AI helper is running this. Only the owner can turn on the calendar here."; return 0; fi
+  if ! command -v wrangler >/dev/null 2>&1; then say "wrangler is missing. Get it with: npm i -g wrangler   Then run setup again."; return 0; fi
+  make_calendar_token "$web" || return 0
+  if ! send_calendar_token "$web"; then
+    plugin_tool off calendar
+    say "wrangler could not set the Worker secret CAL_TOKEN. The calendar stays off. Run wrangler login, then run setup again."
+    return 0
+  fi
+  plugin_tool on calendar >/dev/null
+  ok "The calendar plugin is on"
+  show_calendar_link "$web"
+}

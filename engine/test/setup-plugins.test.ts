@@ -22,7 +22,7 @@ function sandbox(files: Record<string, string> = {}): Sandbox {
 function ask(s: Sandbox, question: string, input: string): string {
   const vars = `BRAIN_HOME='${s.brain}'; CONFIG='${s.config}'; ENGINE='${ENGINE}'; NODE_BIN='${process.execPath}'; NODE_DIR='${dirname(process.execPath)}'`;
   const words = `ok() { echo "ok: $1"; }; say() { echo "say: $1"; }`;
-  const script = `${vars}; ${words}; . "$ENGINE/ops/scripts/setup-plugins.sh"; ${question}`;
+  const script = `${vars}; ${words}; . "$ENGINE/ops/scripts/setup-keys.sh"; . "$ENGINE/ops/scripts/setup-plugins.sh"; ${question}`;
   const run = spawnSync("bash", ["-c", script], { env: s.env, input, encoding: "utf8" });
   assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
   return run.stdout;
@@ -73,5 +73,6 @@ test("a dry run asks nothing and says it would ask about Hex", () => {
   const run = spawnSync("bash", args, { env: { ...s.env, NODE: process.execPath }, input: "", encoding: "utf8" });
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /would: ask about the Hex plugin/);
+  assert.match(run.stdout, /would: ask about the calendar plugin/);
   assert.equal(existsSync(join(s.config, "plugins.json")), false);
 });
