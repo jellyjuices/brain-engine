@@ -7,15 +7,30 @@ import { ListRow } from "@/components/list/list-row.tsx";
 import { inboxDay } from "@/lib/notes/capture.ts";
 import { longDate, noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
+import { inboxHref } from "./use-open-capture.ts";
 
-interface CaptureRowProps {
+export interface CaptureRowProps {
   note: StoredNote;
   notes: StoredNote[];
   guesses: ReadonlyMap<string, string>;
+  openPath?: string;
+  linked?: boolean;
+  onOpen?: (note: StoredNote) => void;
 }
 
-export function CaptureRow({ note, notes, guesses }: CaptureRowProps) {
+export function CaptureRow(props: CaptureRowProps) {
+  const { note, notes, guesses, openPath, linked, onOpen } = props;
   const { text, day } = inboxDay(note);
+  const row = (
+    <ListRow
+      href={linked ? inboxHref(note.path) : noteHref(note.path)}
+      current={note.path === openPath}
+      title={text}
+      sub={day && longDate(day)}
+      mark={bestHome(notes, text, guesses.get(note.path)) ? copy.sort.hasGuess : undefined}
+    />
+  );
+  if (linked) return row;
   return (
     <SwipeActions
       right={{
@@ -29,14 +44,9 @@ export function CaptureRow({ note, notes, guesses }: CaptureRowProps) {
         away: true,
         onSwipe: (collapse) => archiveInboxItem(note, collapse),
       }}
-      onTap={() => void sortInbox(note, notes, guesses)}
+      onTap={() => (onOpen ? onOpen(note) : void sortInbox(note, notes, guesses))}
     >
-      <ListRow
-        href={noteHref(note.path)}
-        title={text}
-        sub={day && longDate(day)}
-        mark={bestHome(notes, text, guesses.get(note.path)) ? copy.sort.hasGuess : undefined}
-      />
+      {row}
     </SwipeActions>
   );
 }

@@ -57,7 +57,8 @@ function shownTarget(
 }
 
 export function SortRunBody({ rows, notes, subjects, actions, finish, page }: SortRunBodyProps) {
-  const [index, setIndex] = useState(page?.start ?? 0);
+  const [counted, setIndex] = useState(0);
+  const index = page?.start ?? counted;
   const [step, setStep] = useState<"menu" | "pick">("menu");
   const [target, setTarget] = useState<SortTarget | null>(null);
   const liveNotes = useNotes() ?? notes;
