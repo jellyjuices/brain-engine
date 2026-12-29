@@ -13,7 +13,7 @@ export async function noteAfterSync(match: (n: StoredNote) => boolean): Promise<
   return (await allNotes()).find(match) ?? null;
 }
 
-export function addRelations(pairs: [string, string][], placeName: string): Promise<boolean> {
+function addRelations(pairs: [string, string][], placeName: string): Promise<boolean> {
   if (pairs.length === 0) return Promise.resolve(true);
   return saveFlow(
     () =>
