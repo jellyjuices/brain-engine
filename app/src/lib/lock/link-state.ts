@@ -1,7 +1,19 @@
+import type { PairSymbol } from "@shared/pairing/symbols.ts";
+
+export interface WaitingStep {
+  at: "waiting";
+  id: string;
+  symbols: PairSymbol[];
+  ends: number;
+}
+
 export type LinkStep =
   | { at: "asking" }
   | { at: "code"; code?: string }
-  | { at: "name"; id: string; sent?: string }
+  | WaitingStep
+  | { at: "refused" }
+  | { at: "timedOut" }
+  | { at: "name"; id: string }
   | { at: "done"; name: string };
 
 const listeners = new Set<() => void>();

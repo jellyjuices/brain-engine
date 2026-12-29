@@ -6,13 +6,13 @@ import { DeviceHero } from "./device-hero.tsx";
 import styles from "./devices.module.css";
 
 export interface NewDeviceProps {
-  device?: LinkedDevice;
+  device?: Pick<LinkedDevice, "type" | "name" | "run">;
   onDone: () => void;
   onAnother: () => void;
   children: ReactNode;
 }
 
-function NewDeviceHero({ type, name, run }: LinkedDevice) {
+function NewDeviceHero({ type, name, run }: NonNullable<NewDeviceProps["device"]>) {
   const words = copy.devices;
   if (run === "linking")
     return (

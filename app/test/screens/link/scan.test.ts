@@ -56,10 +56,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("a QR of this app links the device and stops the camera", async () => {
+it("a QR of this app asks for the approval and stops the camera", async () => {
   camera.sees(ownQr());
   await openScan();
-  expect(await screen.findByRole("main", { name: words.nameTitle })).toBeVisible();
+  expect(await screen.findByText(words.waiting.title)).toBeVisible();
   expect(camera.isOn()).toBe(false);
 });
 

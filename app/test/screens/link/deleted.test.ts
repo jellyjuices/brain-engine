@@ -6,6 +6,7 @@ import { copy } from "@/content/index.ts";
 import { LOCAL, STORE } from "@/lib/storage/keys.ts";
 import { fastPasswordKeys, note } from "../../helpers.ts";
 import { FakeWorker, GOOD_CODE, PASSWORD } from "./fake-worker.ts";
+import { comeBackAfterApproval } from "./wait-for-approval.ts";
 
 vi.mock("@/shell/app.tsx", () => ({ mountApp: () => () => {} }));
 
@@ -26,6 +27,7 @@ async function finish(password: string) {
 }
 async function link(password = PASSWORD) {
   await openAppAt(`/pair#${GOOD_CODE}`);
+  await comeBackAfterApproval();
   await finish(password);
   await screen.findByText(words.doneTitle("Laptop"));
 }
