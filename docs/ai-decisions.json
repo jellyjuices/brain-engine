@@ -3612,6 +3612,17 @@
       "rank": "low",
       "told_owner": false,
       "links": ["worker/test/sqlite-d1.ts"]
+    },
+    {
+      "id": 308,
+      "date": "2026-12-29",
+      "by": "Owner, written down by Claude Fable (lead)",
+      "area": "W",
+      "decision": "The owner turned on PAIRING in worker/wrangler.example.toml on 2026-12-29 and said to merge staging into main. Each device needs a link after the next deploy.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["worker/wrangler.example.toml", "docs/roadmap.md", "docs/design/no-domain-spec.md"]
     }
   ]
 }

@@ -57,16 +57,22 @@ export class FakeDevices {
 
   fetch = async (path: string, init: RequestInit = {}): Promise<Response> => {
     const method = init.method ?? "GET";
-    if (path === "/api/inbox") return reply(200, { path: "inbox/2026-11-05-call-the-vet.md" });
-    if (path === "/api/pair/code") return reply(200, { code: "7KQM4TXB", expires_in: 600 });
-    if (path === "/api/pair/claims") return reply(200, { claims: this.claims });
-    if (path.startsWith("/api/pair/claims/")) return this.answerClaim(method, path);
-    if (!path.startsWith("/api/devices")) return reply(404);
+    const other = this.answerOtherRoute(method, path);
+    if (other) return other;
     if (method !== "GET") this.sent.push(`${method} ${path} ${String(init.body ?? "")}`.trim());
     if (this.fault === "offline") throw new TypeError("offline");
     if (this.fault) return reply(this.fault, { error: "No answer" });
     return this.answer(method, path.split("/")[3], init.body);
   };
+
+  private answerOtherRoute(method: string, path: string): Response | null {
+    if (path === "/api/inbox") return reply(200, { path: "inbox/2026-11-05-call-the-vet.md" });
+    if (path === "/api/pair/code") return reply(200, { code: "7KQM4TXB", expires_in: 600 });
+    if (path === "/api/pair/claims") return reply(200, { claims: this.claims });
+    if (path.startsWith("/api/pair/claims/")) return this.answerClaim(method, path);
+    if (!path.startsWith("/api/devices")) return reply(404);
+    return null;
+  }
 
   private answerClaim(method: string, path: string): Response {
     const claim = this.claims.find(({ id }) => path.endsWith(`/${id}`));

@@ -45,6 +45,10 @@ export class FakeWorker {
     if (call === "POST /api/pair") return this.pair(body);
     if (call === "GET /api/pair/claim") return this.claimStatus();
     if (this.pairing && !this.linked) return NOT_LINKED;
+    return this.answerLinked(call, body);
+  }
+
+  private answerLinked(call: string, body: Record<string, string>): Answer {
     if (call === "GET /api/unlock") return { status: 200, body: { unlocked: this.unlocked } };
     if (call === "POST /api/unlock") return this.unlock(body);
     if (call === `PATCH /api/devices/${DEVICE_ID}`) return this.rename(body.name!);
