@@ -19,7 +19,7 @@ export interface OneFieldWords {
   label: string;
   button: string;
   secret?: boolean;
-  help?: (typed: string) => FieldHelp;
+  help?: (typed: string) => FieldHelp | undefined;
 }
 
 interface OneFieldFormProps {

@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts } from "@/components/toast/toast-store.ts";
 import { Toasts } from "@/components/toast/toasts.tsx";
-import { saveFlow } from "@/flows/save-flow.ts";
+import { saveFlow } from "@/lib/flows/save/save-flow.ts";
 import { list } from "@/lib/sync/outbox.ts";
 import { resetSyncState } from "@/lib/sync/sync.ts";
 import { queueInbox, registerWrites } from "@/lib/sync/writes.ts";

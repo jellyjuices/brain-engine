@@ -9,7 +9,7 @@ import { loadAll, readNote, writeAtomic, writeNote } from "../core/files.ts";
 import { changeFiles } from "../core/log.ts";
 import { findNote } from "../reports/find.ts";
 import { addNoteLine } from "../todos/todos.ts";
-import { ensureLens, lensPath, lensPrivacy, needLens } from "./lenses.ts";
+import { ensureLens, lensPath, lensPrivacy, needOpenLens } from "./lenses.ts";
 import { lensLines, recordLook } from "./look-back.ts";
 import { closeInNote, findQuestion } from "./open-questions.ts";
 import { addThread, isKept, matchThread, updateThread, waitingThread } from "./threads.ts";
@@ -66,7 +66,7 @@ function saveRaw(root: string, slug: string, raw: string, opts: { session?: numb
 
 function checkedQuote(root: string, slug: string, opts: SaveOptions): string | undefined {
   if (opts.frame !== undefined && opts.frame !== "work") throw new Error("frame must be work.");
-  needLens(slug);
+  needOpenLens(root, slug);
   const privacy = lensPrivacy(root, slug);
   if (privacy === "skip") throw new Error(`You set the ${slug} lens to skip. Nothing was saved.`);
   if (privacy === "headline" && (opts.raw || opts.quote)) throw new Error(`The ${slug} lens is set to headline: save one short line only, with no quote or raw answer.`);

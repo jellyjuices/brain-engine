@@ -1,4 +1,5 @@
 import { tagLine, tagNote } from "../../capture/tags.ts";
+import { hiddenJson } from "../../core/ai-view.ts";
 import { openIndex } from "../../core/search.ts";
 import type { TagCount, TagListResponse, TagsResponse } from "../api-types.ts";
 import { HttpError } from "../server-auth.ts";
@@ -26,7 +27,7 @@ function existsOrNull(root: string, path: string): boolean {
 export function tagListRoute(c: Ctx): TagListResponse {
   const db = openIndex(c.root);
   try {
-    const rows = db.prepare("SELECT slug, MIN(word) AS word, COUNT(*) AS count FROM tags GROUP BY slug ORDER BY count DESC, slug").all() as unknown as TagCount[];
+    const rows = db.prepare("SELECT slug, MIN(word) AS word, COUNT(*) AS count FROM tags WHERE path NOT IN (SELECT value FROM json_each(?)) GROUP BY slug ORDER BY count DESC, slug").all(hiddenJson()) as unknown as TagCount[];
     return { tags: rows.map((r) => ({ slug: r.slug, word: r.word, count: Number(r.count) })) };
   } finally {
     db.close();

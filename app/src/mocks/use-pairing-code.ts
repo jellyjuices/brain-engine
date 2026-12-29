@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { CodeProblem } from "@/flows/link-flow.ts";
+import type { CodeProblem } from "@/lib/flows/link/link-flow.ts";
 import { asCode, isFullCode } from "@/lib/lock/link-code.ts";
 import { EXPIRED_CODE, type LinkScene } from "./pairing-words.ts";
 

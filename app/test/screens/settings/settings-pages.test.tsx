@@ -84,7 +84,9 @@ describe("each Settings page by its address", () => {
     open(path);
     const found = await Promise.all(rows.map((row) => screen.findByText(row)));
     expect(title()).toBe(heading);
-    expect(found.map((row) => row.closest("[hidden]"))).toEqual(rows.map(() => null));
+    await vi.waitFor(() =>
+      expect(found.map((row) => row.closest("[hidden]"))).toEqual(rows.map(() => null)),
+    );
   });
 
   it("back goes up one level at a time from a shared address", async () => {

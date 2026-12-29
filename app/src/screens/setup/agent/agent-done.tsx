@@ -24,14 +24,20 @@ const FACTS: Record<LinkedAgent["kind"], SetupPoint[]> = {
   ],
 };
 
-export function AgentDone({ agent, onNext }: { agent: LinkedAgent; onNext: () => void }) {
+export interface AgentDoneProps {
+  agent: LinkedAgent;
+  nextLabel?: string;
+  onNext: () => void;
+}
+
+export function AgentDone({ agent, nextLabel = copy.common.done, onNext }: AgentDoneProps) {
   const waits = agent.kind === "other";
   return (
     <SetupMoment
       title={waits ? words.waits : words.linked(agent.name)}
       text={waits ? words.waitsText : undefined}
       later={words.change}
-      nextLabel={copy.common.done}
+      nextLabel={nextLabel}
       onNext={onNext}
     >
       <SetupPoints label={words.facts} points={FACTS[agent.kind]} />

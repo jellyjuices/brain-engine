@@ -1,4 +1,5 @@
 import { type SortSubject, subjectsNamed } from "../../shared/sort/index.ts";
+import { isLockedPath } from "../core/locked.ts";
 import type { Note } from "../core/notes.ts";
 import { isSubject } from "../reports/card.ts";
 import { sortSubjects } from "../sort/guess.ts";
@@ -9,6 +10,8 @@ const GENERAL = "areas/general.md";
 const BROAD = ["Area", "Topic", "Project", "Thing", "Group", "Lens"];
 
 export const isPrivate = (path: string) => path.startsWith("me/");
+
+export const isShut = (root: string, path: string) => isPrivate(path) || isLockedPath(root, path);
 
 const NOT_FILED_INTO = ["profile"];
 

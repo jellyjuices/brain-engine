@@ -27,20 +27,26 @@ export interface DropPayload {
 export interface RefPayload {
   ref: string;
 }
-export interface TodoTextPayload {
+export interface TodoEditPayload {
   ref: string;
-  text: string;
+  text?: string;
+  priority?: PriorityPick;
+  when?: string;
+  toward?: string;
+  into?: string;
+  client_id?: string;
 }
-export interface TodoPriorityPayload {
-  ref: string;
-  priority: PriorityPick;
-}
-export interface EditPayload {
-  path: string;
+export interface NoteFields {
   body: string;
-  base: string;
   tags?: string[];
   title?: string;
+  date?: string;
+  related?: string;
+}
+export interface EditPayload extends NoteFields {
+  path: string;
+  base: string;
+  client_id?: string;
 }
 
 export interface PersonPayload {
@@ -85,7 +91,8 @@ export interface BirthdayPayload {
 }
 
 export interface IntakeSavePayload {
-  lens: string;
+  lens?: string;
+  stage?: string;
   question: string;
   line: string;
   raw: string;
@@ -93,6 +100,10 @@ export interface IntakeSavePayload {
 }
 export interface IntakeSkipPayload {
   question: string;
+  stage?: string;
+}
+export interface IntakeTrackPayload {
+  track: "self" | "work";
 }
 export interface UndoPayload {
   id: string;

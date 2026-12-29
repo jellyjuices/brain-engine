@@ -1,10 +1,8 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { type Note, type Summary, today } from "../core/notes.ts";
-import { readNote, writeNote } from "../core/files.ts";
+import { hasNote, readNote, writeNote } from "../core/files.ts";
 import { log } from "../core/log.ts";
 import { byToken } from "../helper/mark.ts";
-import { ensureLens, LENSES, lensPath, lensPrivacy, needLens, PRIVACY, THREAD_STATUS, THREADS_HEADING, type ThreadStatus } from "./lenses.ts";
+import { ensureLens, LENSES, lensPath, lensPrivacy, needOpenLens, PRIVACY, THREAD_STATUS, THREADS_HEADING, type ThreadStatus } from "./lenses.ts";
 
 const TSEP = " · ";
 
@@ -78,7 +76,7 @@ function formatThread(t: ThreadFields): string {
 
 function threadsInLens(root: string, slug: string): { note?: Note; items: (ThreadSummary & { line: number })[] } {
   const rel = lensPath(slug);
-  if (!existsSync(join(root, rel))) return { items: [] };
+  if (!hasNote(root, rel)) return { items: [] };
   const note = readNote(root, rel);
   const lines = note.body.split("\n");
   const range = threadRange(lines);
@@ -95,7 +93,7 @@ function threadsInLens(root: string, slug: string): { note?: Note; items: (Threa
 export function addThread(root: string, t: ThreadInput): ThreadSummary {
   const question = t.question.trim().replace(/\s*\n\s*/g, " ");
   if (!question) throw new Error("A thread needs a question.");
-  needLens(t.lens);
+  needOpenLens(root, t.lens);
   const privacy = t.privacy ?? lensPrivacy(root, t.lens);
   if (!(PRIVACY as readonly string[]).includes(privacy)) throw new Error(`privacy must be one of: ${PRIVACY.join(", ")}`);
   if (privacy === "skip" || lensPrivacy(root, t.lens) === "skip") throw new Error(`You set the ${t.lens} lens to skip. No thread was saved.`);

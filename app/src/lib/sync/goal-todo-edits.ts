@@ -11,16 +11,11 @@ import {
 } from "@shared/line/index.ts";
 import { datedTodo, isDay, splitPrefix } from "@shared/todos/index.ts";
 import type { GoalStep } from "@shared/todos/index.ts";
-import { hasPriorityMark } from "@/lib/notes/priority.ts";
 import { swapFirst } from "@/lib/notes/swap-first.ts";
 import { todoRef } from "@/lib/notes/todos.ts";
 import type { GoalTodoPayload } from "./goal-writes.ts";
-import type {
-  MovePayload,
-  RefPayload,
-  TodoPriorityPayload,
-  TodoTextPayload,
-} from "./write-payloads.ts";
+import { todoPatch } from "./todo-edit.ts";
+import type { MovePayload, RefPayload, TodoEditPayload } from "./write-payloads.ts";
 
 type LineChange = (line: TodoLine) => TodoLine;
 type TodoEdit = (steps: GoalStep[], payload: never, day: string) => GoalStep[];
@@ -73,18 +68,16 @@ function stopRepeat(steps: GoalStep[], { ref }: RefPayload) {
   return changeStep(steps, ref, (line) => updateTodo(line, { every: undefined }));
 }
 
-function retext(steps: GoalStep[], { ref, text }: TodoTextPayload) {
-  function change(line: TodoLine) {
-    const next = updateTodo(line, { text });
-    return next.text ? next : line;
+function edit(steps: GoalStep[], payload: TodoEditPayload, day: string) {
+  const { ref, text, into } = payload;
+  const done = text !== undefined && !steps.some(isAt(ref, false));
+  function change(step: GoalStep) {
+    if (into && step.path === step.goal && into !== step.goal) return [];
+    const line = lineOf(step);
+    const next = updateTodo(line, todoPatch(payload, day));
+    return [stepOf(next.text ? next : line, { ...step, path: into ?? step.path })];
   }
-  return changeStep(steps, ref, change, !steps.some(isAt(ref, false)));
-}
-
-function edit(steps: GoalStep[], payload: TodoTextPayload | TodoPriorityPayload) {
-  if ("text" in payload) return retext(steps, payload);
-  const priority = hasPriorityMark(payload.priority) ? payload.priority : undefined;
-  return changeStep(steps, payload.ref, (line) => updateTodo(line, { priority }));
+  return swapFirst(steps, isAt(ref, done), change);
 }
 
 export const TODO_EDITS: Record<string, TodoEdit> = {

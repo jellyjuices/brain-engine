@@ -3,7 +3,7 @@ import { openLinesIn } from "@shared/line/index.ts";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { List } from "@/components/list/list.tsx";
 import { TimelineEntry } from "@/components/timeline-entry/timeline-entry.tsx";
-import { openQuestionMenu } from "@/flows/open-question-flow.ts";
+import { openQuestionMenu } from "@/lib/flows/intake/open-question-flow.ts";
 import { copy } from "@/content/index.ts";
 
 export function OpenQuestions({ note }: { note: StoredNote }) {

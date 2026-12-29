@@ -60,6 +60,7 @@ One `package.json` at the root holds every dependency and every script. `npm ins
 
 - Delete a superseded doc. Do not archive it. Git keeps the history.
 - No backup tarballs and no backup folders. Git is the backup.
+- Delete a tracked file with `git rm`, never with `rm` (owner, 2026-12-28). A builder does not delete a mock or a replaced file: it takes every import away and lists the file in its report. The lead deletes it at the merge.
 - For who imports what, use fallow, the code map. Do not use code-review-graph.
 
 ## When the owner says yes

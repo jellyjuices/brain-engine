@@ -4,19 +4,15 @@ import { copy } from "@/content/index.ts";
 import {
   failureText,
   fetchModels,
+  isSameModel,
   linkModel,
+  modelIsSilent,
   type FoundModel,
   type LinkedAgent,
 } from "@/lib/sync/agent-api.ts";
 
 export type SearchStatus =
   "looking" | "none" | "found" | "checking" | "stopped" | "offline" | "error";
-
-const AI_OFF = "aiOff";
-
-export function isSameModel(one: FoundModel, other?: FoundModel): boolean {
-  return one.name === other?.name && one.url === other.url;
-}
 
 export function useModelSearch(linked: string | undefined, onLinked: (agent: LinkedAgent) => void) {
   const [status, setStatus] = useState<SearchStatus>("looking");
@@ -61,8 +57,7 @@ export function useModelSearch(linked: string | undefined, onLinked: (agent: Lin
       setStatus("found");
       return onLinked(res.data);
     }
-    const reason = res.offline ? undefined : res.data?.reason;
-    if (reason && reason !== AI_OFF) return setStatus("stopped");
+    if (modelIsSilent(res)) return setStatus("stopped");
     setStatus("found");
     toast(failureText(res), { tone: "error" });
   }

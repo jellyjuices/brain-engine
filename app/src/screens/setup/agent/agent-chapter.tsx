@@ -1,5 +1,5 @@
 import { BookOpenTextIcon, ChatCircleDotsIcon, CheckCircleIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { copy } from "@/content/index.ts";
 import type { LinkedAgent } from "@/lib/sync/agent-api.ts";
 import { SetupMoment } from "../setup-moment.tsx";
@@ -21,14 +21,19 @@ const WHAT_IT_DOES: SetupPoint[] = [
 
 export interface AgentChapterProps {
   agent: LinkedAgent | null;
+  start: AgentBeat;
+  rail?: ReactNode;
+  nextLabel?: string;
+  onLinked?: (agent: LinkedAgent) => void;
   onClose: () => void;
 }
 
-export function AgentChapter({ agent: before, onClose }: AgentChapterProps) {
+export function AgentChapter(props: AgentChapterProps) {
+  const { agent: before, start, rail, nextLabel, onLinked, onClose } = props;
   const [agent, setAgent] = useState(before);
-  const [beat, setBeat] = useState<AgentBeat>(before ? "pick" : "intro");
+  const [beat, setBeat] = useState(start);
   const search = useModelSearch(before?.name, link);
-  const claude = useClaudeDoor();
+  const claude = useClaudeDoor(start === "claude");
   const { status } = search;
   const isSetUp = beat === "setUp" && (status === "none" || status === "looking");
   const shown = beat === "setUp" && !isSetUp ? "pick" : beat;
@@ -36,6 +41,7 @@ export function AgentChapter({ agent: before, onClose }: AgentChapterProps) {
   function link(next: LinkedAgent) {
     setAgent(next);
     setBeat("done");
+    onLinked?.(next);
   }
 
   function step() {
@@ -51,24 +57,26 @@ export function AgentChapter({ agent: before, onClose }: AgentChapterProps) {
           <SetupPoints label={words.introPoints} points={WHAT_IT_DOES} />
         </SetupMoment>
       );
-    if (shown === "done" && agent) return <AgentDone agent={agent} onNext={onClose} />;
+    if (shown === "done" && agent)
+      return <AgentDone agent={agent} nextLabel={nextLabel} onNext={onClose} />;
     return (
       <AgentSteps
         beat={shown}
         search={search}
         claude={claude}
-        isLinked={!!agent}
+        agent={agent}
         onBeat={setBeat}
         onLinked={link}
         onSkip={before ? undefined : onClose}
-        onClose={before ? onClose : () => setBeat("intro")}
+        onClose={start === "intro" ? () => setBeat("intro") : onClose}
       />
     );
   }
 
   return (
     <SetupPage
-      moment={agentMoment(shown, status, agent)}
+      look={{ moment: agentMoment(shown, status, agent) }}
+      rail={rail}
       step={shown === "pick" ? `${shown} ${status === "stopped"}` : shown}
       working={shown !== "intro" && shown !== "done"}
     >

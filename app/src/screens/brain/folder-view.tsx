@@ -3,30 +3,57 @@ import { PlusIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { TimelineIllustration } from "@/components/illustration/timeline-illustration.tsx";
 import { TimelineLink } from "@/components/timeline-link/timeline-link.tsx";
-import { List } from "@/components/list/list.tsx";
-import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { useNotesState } from "@/hooks/use-notes-state.ts";
 import { NotesEmptyState } from "@/components/empty-state/notes-empty-state.tsx";
+import { decisionsIn } from "@/lib/notes/decisions.ts";
 import { folderRows } from "@/lib/notes/folders.ts";
-import { noteHref } from "@/lib/notes/model.ts";
+import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
 import { folderLook } from "@/lib/notes/kinds.ts";
 import { ADD_IN, type Folder } from "./folders.ts";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
-import { canDeleteNote, holdNote } from "@/flows/delete-note-flow.ts";
-import { OpenCountChip } from "./open-count-chip.tsx";
+import { canDeleteNote, holdNote } from "@/lib/flows/notes/delete-note-flow.ts";
+import { BrainItems, DecisionItems } from "./brain-items.tsx";
+
+function FolderItems({ folder, notes }: { folder: Folder; notes: StoredNote[] }) {
+  const look = folderLook(folder);
+  const isMe = folder === "me";
+
+  function target({ path = "" }: { path?: string }) {
+    const note = notes.find((n) => n.path === path);
+    const hold = note && canDeleteNote(note) ? () => void holdNote(note) : undefined;
+    return { href: noteHref(path), onLongPress: hold };
+  }
+
+  if (folder === "decisions") {
+    const { open, decided } = decisionsIn(notes);
+    return <DecisionItems items={open} decided={decided} look={look} target={target} />;
+  }
+  const rows = folderRows(notes, folder).map((row) => ({ ...row, sub: row.description }));
+  if (!rows.length)
+    return (
+      <EmptyState
+        title={copy.notes.emptyFolder}
+        illustration={isMe ? <TimelineIllustration /> : undefined}
+      />
+    );
+  return (
+    <>
+      {isMe && (
+        <div className={styles.timeline}>
+          <TimelineLink path={folder} sub={copy.ask.answersAbout} />
+        </div>
+      )}
+      <BrainItems items={rows} look={look} target={target} />
+    </>
+  );
+}
 
 export function FolderView({ folder }: { folder: Folder }) {
   const { notes, state, retry } = useNotesState();
-  const rows = notes ? folderRows(notes, folder) : [];
-  const isMe = folder === "me";
   const add = ADD_IN[folder];
   const addLabel = copy.notes.addIn[folder as keyof typeof copy.notes.addIn];
-  function holdOf(path: string) {
-    const note = notes?.find((n) => n.path === path);
-    return note && canDeleteNote(note) ? () => void holdNote(note) : undefined;
-  }
   return (
     <>
       <PageHeader
@@ -42,33 +69,8 @@ export function FolderView({ folder }: { folder: Folder }) {
       />
       {state !== "ready" ? (
         <NotesEmptyState state={state} onRetry={retry} />
-      ) : !rows.length ? (
-        <EmptyState
-          title={copy.notes.emptyFolder}
-          illustration={isMe ? <TimelineIllustration /> : undefined}
-        />
       ) : (
-        <>
-          {isMe && (
-            <div className={styles.timeline}>
-              <TimelineLink path={folder} sub={copy.ask.answersAbout} />
-            </div>
-          )}
-          <List>
-            {rows.map((n) => (
-              <ListRow
-                key={n.path}
-                {...folderLook(folder)}
-                href={noteHref(n.path)}
-                title={n.title}
-                sub={n.description}
-                end={<OpenCountChip open={n.open} />}
-                onLongPress={holdOf(n.path)}
-                chevron
-              />
-            ))}
-          </List>
-        </>
+        <FolderItems folder={folder} notes={notes ?? []} />
       )}
     </>
   );

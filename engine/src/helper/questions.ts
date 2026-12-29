@@ -8,12 +8,12 @@ import { byToken, oneLine } from "./mark.ts";
 import type { Plan } from "./plan.ts";
 import { MAX_QUESTIONS, questionLenses, type QuestionsReply, questionsSchema, questionsSystem, questionsUser } from "./questions-ask.ts";
 import { ask } from "./runner.ts";
-import { isPrivate } from "./subjects.ts";
+import { isShut } from "./subjects.ts";
 
 const INTAKE_HEADING = "# Intake";
 
 export async function runQuestions(root: string, job: Job, signal: AbortSignal): Promise<Plan> {
-  if (isPrivate(job.note)) throw new Error("Questions do not read private notes.");
+  if (isShut(root, job.note)) throw new Error("Questions do not read private notes.");
   const file = readNote(root, job.note);
   const open = LENSES.filter((l) => questionLenses().includes(l.slug) && lensPrivacy(root, l.slug) !== "skip");
   const schema = questionsSchema(open.map((l) => l.slug));

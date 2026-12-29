@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Button } from "@/components/button/button.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
-import { askForTodo } from "@/flows/add-flow.ts";
+import { askForTodo } from "@/lib/flows/add/add-flow.ts";
 import { go } from "@/lib/platform/router.ts";
 import type { NotesState } from "@/lib/sync/notes-state.ts";
 import type { SyncResult } from "@/lib/sync/sync.ts";

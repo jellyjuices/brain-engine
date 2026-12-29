@@ -16,7 +16,7 @@ const SAM = note(PATH, "# Notes\n", { type: "Person", title: "Sam Okafor" });
 const saveFlow = vi.hoisted(() => vi.fn(async (_run: unknown, _message?: string) => true));
 const state = vi.hoisted(() => ({ notes: [] as unknown[] }));
 
-vi.mock("@/flows/save-flow.ts", () => ({ saveFlow }));
+vi.mock("@/lib/flows/save/save-flow.ts", () => ({ saveFlow }));
 vi.mock("@/lib/sync/api.ts", () => ({
   api: vi.fn(async () => ({
     ok: true,

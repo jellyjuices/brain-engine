@@ -11,7 +11,12 @@ import { useLiveText } from "@/components/live-input/use-live-text.ts";
 import { MentionDrawer } from "@/components/mention-suggestions/mention-drawer.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { ToolbarButton } from "@/components/toolbar/toolbar-button.tsx";
-import { addResourceText, fileTitle, readTextFile, resourceName } from "@/flows/create-flow.ts";
+import {
+  addResourceText,
+  fileTitle,
+  readTextFile,
+  resourceName,
+} from "@/lib/flows/add/create-flow.ts";
 import { useGuarded } from "@/hooks/use-guarded.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { namesAsLinks } from "@/lib/notes/link-names.ts";

@@ -4,7 +4,7 @@ import type { TodoStepProps } from "./todo-menu.tsx";
 import { TodoSheetHeader } from "./todo-sheet-header.tsx";
 import { copy } from "@/content/index.ts";
 
-export function TodoDoneMenu({ todo, now, finish, show }: TodoStepProps) {
+export function TodoDoneMenu({ todo, now, finish }: TodoStepProps) {
   return (
     <>
       <TodoSheetHeader todo={todo} now={now} />
@@ -23,7 +23,7 @@ export function TodoDoneMenu({ todo, now, finish, show }: TodoStepProps) {
               icon: PencilSimpleIcon,
               title: copy.common.edit,
               chevron: true,
-              onClick: () => show("edit"),
+              onClick: () => finish({ kind: "openEdit" }),
             },
           ],
           [

@@ -3,7 +3,7 @@ import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { InboxScreen } from "@/screens/inbox/inbox.tsx";
 import { InboxBanner } from "@/shell/inbox-banner/inbox-banner.tsx";
-import { addTodo } from "@/flows/add-flow.ts";
+import { addTodo } from "@/lib/flows/add/add-flow.ts";
 import { list } from "@/lib/sync/outbox.ts";
 import { resetSyncState, syncNow } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";

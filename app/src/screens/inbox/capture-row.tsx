@@ -1,6 +1,6 @@
 import { ArrowRightIcon, TrashIcon } from "@phosphor-icons/react";
-import { archiveInboxItem, openInboxItem } from "@/flows/inbox-flow.ts";
-import { sortInbox } from "@/flows/sort-run-flow.ts";
+import { archiveInboxItem, openInboxItem } from "@/lib/flows/inbox/inbox-flow.ts";
+import { sortInbox } from "@/lib/flows/inbox/sort-run-flow.ts";
 import { bestHome } from "@/lib/notes/home-guess.ts";
 import { SwipeActions } from "@/components/swipe-actions/swipe-actions.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";

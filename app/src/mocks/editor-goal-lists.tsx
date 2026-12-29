@@ -7,7 +7,7 @@ import { copy } from "@/content/index.ts";
 import type { TargetDraft } from "@/lib/notes/target-draft.ts";
 import { todoTitle } from "@/lib/notes/todo-title.ts";
 import { EDITOR_WORDS, SAMPLES, type SheetDraft } from "./editor-data.ts";
-import { editSheet } from "./editor-edit-sheet.tsx";
+import { editSample } from "./editor-edit-sheet.tsx";
 import { todoSub } from "./editor-fields.ts";
 import styles from "./editor-mock.module.css";
 
@@ -66,7 +66,7 @@ export function EditorTodos({
     <EditRows
       title={copy.goals.todos}
       rows={todos.map(({ title, values }) => ({ title: todoTitle(title), sub: todoSub(values) }))}
-      onEdit={(place) => void editSheet(SAMPLES.todo, todos[place]!, (next) => keep(place, next))}
+      onEdit={(place) => void editSample(SAMPLES.todo, todos[place]!, (next) => keep(place, next))}
     />
   );
 }

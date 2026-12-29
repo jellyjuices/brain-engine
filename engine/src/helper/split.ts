@@ -8,10 +8,10 @@ import { reuseSubjects } from "./reuse.ts";
 import { ask } from "./runner.ts";
 import { goalsFor } from "./goal-lookup.ts";
 import { SPLIT_SCHEMA, SPLIT_SYSTEM, type SplitItem, type SplitReply, splitUser } from "./split-ask.ts";
-import { isPrivate, subjectsFor } from "./subjects.ts";
+import { isShut,subjectsFor } from "./subjects.ts";
 
 export async function runSplit(root: string, job: Job, signal: AbortSignal): Promise<Proposal> {
-  if (isPrivate(job.note)) throw new Error("Split does not read private notes.");
+  if (isShut(root, job.note)) throw new Error("Split does not read private notes.");
   const notes = loadAll(root);
   const file = readNote(root, job.note);
   const subjects = subjectsFor(notes, file.body, file.path);

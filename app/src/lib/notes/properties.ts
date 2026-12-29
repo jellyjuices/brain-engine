@@ -1,9 +1,11 @@
 import { CalendarBlankIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { linkLabel } from "@shared/todos/index.ts";
 import { copy } from "@/content/index.ts";
 import { typeLook } from "./kinds.ts";
-import type { StoredNote } from "./model.ts";
+import type { EditField, EditValues } from "./edit-draft.ts";
+import { extractLinks, longDate, type StoredNote } from "./model.ts";
 import { PRIORITY_ICON, type PriorityPick } from "./priority.ts";
-import { goalOf, type ViewTodo } from "./todo-views.ts";
+import type { ViewTodo } from "./todo-views.ts";
 import { whenLabel } from "./when-label.ts";
 
 const GENERAL = "areas/general.md";
@@ -16,15 +18,27 @@ export interface Property<Id extends string> {
 }
 
 export interface LinkedNote {
+  path?: string;
   title: string;
   type?: string;
 }
 
-export function whenProperty(value: string = copy.common.noDate): Property<"when"> {
+const WHEN_WORDS: Record<string, string> = {
+  today: copy.common.today,
+  someday: copy.common.someday,
+  waiting: copy.common.onHold,
+};
+
+export function whenWords(when: string | undefined): string {
+  if (!when) return copy.common.noDate;
+  return WHEN_WORDS[when] ?? longDate(when);
+}
+
+function whenProperty(value: string = copy.common.noDate): Property<"when"> {
   return { id: "when", label: copy.notes.when, value, icon: CalendarBlankIcon };
 }
 
-export function linkProperty(link: LinkedNote | undefined): Property<"link"> {
+function linkProperty(link: LinkedNote | undefined): Property<"link"> {
   return {
     id: "link",
     label: copy.notes.linkedTo,
@@ -33,7 +47,7 @@ export function linkProperty(link: LinkedNote | undefined): Property<"link"> {
   };
 }
 
-export function priorityProperty(priority: PriorityPick = "normal"): Property<"priority"> {
+function priorityProperty(priority: PriorityPick = "normal"): Property<"priority"> {
   return {
     id: "priority",
     label: copy.priority.title,
@@ -42,9 +56,23 @@ export function priorityProperty(priority: PriorityPick = "normal"): Property<"p
   };
 }
 
-function linkOfTodo(todo: ViewTodo, home: StoredNote | undefined): LinkedNote {
-  const goal = todo.path === GENERAL ? goalOf(todo) : undefined;
-  return goal ? { title: goal, type: "Goal" } : { title: todo.noteTitle, type: home?.type };
+const EDIT_PROPERTIES: Record<EditField, (values: EditValues) => Property<EditField>> = {
+  when: ({ when }) => whenProperty(whenWords(when)),
+  link: ({ link }) => linkProperty(link),
+  priority: ({ priority }) => priorityProperty(priority),
+};
+
+export function editProperty(id: EditField, values: EditValues): Property<EditField> {
+  return EDIT_PROPERTIES[id](values);
+}
+
+export function linkOfTodo(
+  todo: Pick<ViewTodo, "path" | "noteTitle" | "toward">,
+  home: StoredNote | undefined,
+): LinkedNote {
+  const goal = todo.path === GENERAL ? todo.toward?.[0] : undefined;
+  if (!goal) return { path: todo.path, title: todo.noteTitle, type: home?.type };
+  return { path: extractLinks(todo.path, goal)[0], title: linkLabel(goal), type: "Goal" };
 }
 
 export function todoProperties(todo: ViewTodo, home: StoredNote | undefined, now: string) {

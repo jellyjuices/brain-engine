@@ -16,7 +16,7 @@ import { withRelated } from "../todos/related.ts";
 import { jobsForAsks } from "../helper/worker.ts";
 import { doneWith, dropWith } from "../todos/wrapup.ts";
 import { HttpError, MAX_FILE } from "./server-auth.ts";
-import { afterWrite, asUserError, type Ctx, existingNote, fileText, fullNoteJson, hash, safeNotePath, text, textList } from "./server-context.ts";
+import { afterWrite, asUserError, type Ctx, existingNote, fullNoteJson, noteHash, safeNotePath, text, textList } from "./server-context.ts";
 
 const BIRTHDAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -160,7 +160,7 @@ export function editNote(c: Ctx, rawPath: string) {
   const date = editDate(c.body.date, current);
   const related = editRelated(c.root, c.body.related, current);
   const body = related === undefined ? typed : withRelated(path, typed, related);
-  if (hash(fileText(c.root, path)) !== base) throw new HttpError(409, "This note changed since you read it.", { current: fullNoteJson(c.root, loadAll(c.root), current) });
+  if (noteHash(c.root, path) !== base) throw new HttpError(409, "This note changed since you read it.", { current: fullNoteJson(c.root, loadAll(c.root), current) });
   const meta = withStatus({ ...withDate(withTags(current.meta as Meta, tags), date), ...(title && { title }) }, status);
   const msg = `edit: ${path}${clientId ? ` ${phoneMark(clientId)}` : ""}`;
   const check = parse(dump(meta, body));

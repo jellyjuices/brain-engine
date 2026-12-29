@@ -1,3 +1,4 @@
+import { aiView } from "../../core/ai-view.ts";
 import { helperConfig } from "../../helper/config.ts";
 import { helperState, REASONS, warm, whyOff } from "../../helper/runner.ts";
 import { ASK_KIND, askOf, findJob, listJobs, noteAsks, queueJob } from "../../helper/store.ts";
@@ -26,7 +27,13 @@ export function jobsRoute(c: Ctx): JobsResponse {
     .filter((j) => !note || j.note === note)
     .sort((a, b) => b.made.localeCompare(a.made))
     .map((j) => ({ ...j, items: undefined, goal_ideas: undefined }));
-  return { helper: helperState(), jobs };
+  return { helper: helperState(), jobs: jobs.flatMap(shownJob) };
+}
+
+function shownJob(job: Job): Job[] {
+  const view = aiView();
+  if (!view?.hasCuts) return [job];
+  return view.hidden.has(job.note) ? [] : [JSON.parse(view.hide(job.note, JSON.stringify(job))) as Job];
 }
 
 export function startJob(c: Ctx): JobResponse {

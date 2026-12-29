@@ -22,7 +22,7 @@
     "unused-export:app/src/components/field/field.module.css:controlLabel",
     "unused-export:app/src/components/field/field.module.css:controlTrigger",
     "unused-export:app/src/components/field/field.module.css:inputBase",
-    "unused-export:app/src/flows/build-flow.ts:addRelations",
+    "unused-export:app/src/lib/flows/add/build-flow.ts:addRelations",
     "unused-export:app/src/lib/notes/build-kinds.ts:BUILD_KINDS",
     "unused-export:app/src/stories/area-parts.tsx:name",
     "unused-export:engine/shared/outside.ts:OUTSIDE_HOSTS"

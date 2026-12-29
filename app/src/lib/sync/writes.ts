@@ -11,15 +11,15 @@ import { registerGroupWrites } from "./group-writes.ts";
 import { registerNoteDeleteWrite } from "./note-delete-write.ts";
 import { registerVoiceWrite } from "./voice.ts";
 import { registerDraftWrites } from "./draft-writes.ts";
+import { registerWinWrites } from "./win-writes.ts";
+import { sendTodoEdit } from "./todo-edit-send.ts";
 import type {
   InboxPayload,
   DonePayload,
   MovePayload,
   DropPayload,
   RefPayload,
-  TodoTextPayload,
-  TodoPriorityPayload,
-  EditPayload,
+  TodoEditPayload,
   PersonPayload,
   JournalPayload,
   NoteEntryPayload,
@@ -30,6 +30,7 @@ import type {
   BirthdayPayload,
   IntakeSavePayload,
   IntakeSkipPayload,
+  IntakeTrackPayload,
   UndoPayload,
 } from "./write-payloads.ts";
 
@@ -42,6 +43,7 @@ export function registerWrites() {
   registerNoteDeleteWrite();
   registerVoiceWrite();
   registerDraftWrites();
+  registerWinWrites();
   registerHandler("inbox", (item) => {
     const { text, into, tags, priority, from, toward } = item.payload as InboxPayload;
     return api("/api/inbox", {
@@ -65,9 +67,7 @@ export function registerWrites() {
   registerHandler("stop-repeat", (item) =>
     api("/api/stop-repeat", { body: item.payload as RefPayload }),
   );
-  registerHandler("edit-todo", (item) =>
-    api("/api/edit-todo", { body: item.payload as TodoTextPayload | TodoPriorityPayload }),
-  );
+  registerHandler("edit-todo", sendTodoEdit);
   registerHandler("person", (item) => api("/api/people", { body: item.payload as PersonPayload }));
   registerHandler("journal", (item) =>
     api("/api/journal", {
@@ -89,13 +89,18 @@ export function registerWrites() {
     api("/api/birthday", { body: item.payload as BirthdayPayload }),
   );
   registerHandler("intake-save", (item) =>
-    api("/api/intake/save", { body: item.payload as IntakeSavePayload }),
+    api("/api/intake/save", {
+      body: { ...(item.payload as IntakeSavePayload), client_id: item.id },
+    }),
   );
   registerHandler("intake-skip", (item) =>
     api("/api/intake/skip", { body: item.payload as IntakeSkipPayload }),
   );
+  registerHandler("intake-track", (item) =>
+    api("/api/intake/track", { body: item.payload as IntakeTrackPayload }),
+  );
   registerHandler("undo", (item) => api("/api/undo", { body: item.payload as UndoPayload }));
-  registerHandler("edit", (item) => sendEdit(item.payload as EditPayload));
+  registerHandler("edit", sendEdit);
 }
 
 export function queueInbox(
@@ -140,9 +145,9 @@ export async function queueDecision(ref: string, d: Decision): Promise<string> {
     return (await enqueue<RefPayload>(d.kind, { ref })).id;
   if (d.kind === "stopRepeat") return (await enqueue<RefPayload>("stop-repeat", { ref })).id;
   if (d.kind === "edit")
-    return (await enqueue<TodoTextPayload>("edit-todo", { ref, text: d.text.trim() })).id;
+    return (await enqueue<TodoEditPayload>("edit-todo", { ref, text: d.text.trim() })).id;
   if (d.kind === "priority")
-    return (await enqueue<TodoPriorityPayload>("edit-todo", { ref, priority: d.level })).id;
+    return (await enqueue<TodoEditPayload>("edit-todo", { ref, priority: d.level })).id;
   return (await enqueue<DropPayload>("drop", clean({ ref, why: d.why?.trim() }))).id;
 }
 
@@ -183,8 +188,12 @@ export function queueIntakeSave(p: IntakeSavePayload) {
   return enqueue<IntakeSavePayload>("intake-save", p);
 }
 
-export function queueIntakeSkip(question: string) {
-  return enqueue<IntakeSkipPayload>("intake-skip", { question });
+export function queueIntakeSkip(question: string, stage?: string) {
+  return enqueue<IntakeSkipPayload>("intake-skip", { question, ...(stage && { stage }) });
+}
+
+export function queueIntakeTrack(track: IntakeTrackPayload["track"]) {
+  return enqueue<IntakeTrackPayload>("intake-track", { track });
 }
 
 export function queueUndo(id: string) {

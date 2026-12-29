@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { splitsByNote } from "../../shared/groups/index.ts";
 import { readNote } from "../core/files.ts";
+import { isLockedPath } from "../core/locked.ts";
 import { titleOf } from "../core/notes.ts";
 import type { UnsortedItem } from "../interface/api-types.ts";
 import type { Group, GroupSource, GroupState, Job } from "../interface/api-types-jobs.ts";
@@ -18,7 +19,7 @@ const stillAsked = (root: string, job: Job) => {
 };
 
 const isOpen = (root: string, job: Job, undone: ReadonlySet<string>) =>
-  isGroupJob(job) && !isClosed(job, undone) && (job.state !== "done" || !!job.items) && stillAsked(root, job);
+  isGroupJob(job) && !isClosed(job, undone) && (job.state === "done" ? !!job.items : !isLockedPath(root, job.note)) && stillAsked(root, job);
 
 const stateOf = (job: Job): GroupState => (job.state === "done" ? "ready" : job.state);
 

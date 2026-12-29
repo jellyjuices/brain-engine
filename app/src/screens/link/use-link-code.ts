@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { sendLinkCode, type CodeProblem } from "@/flows/link-flow.ts";
+import { sendLinkCode, type CodeProblem } from "@/lib/flows/link/link-flow.ts";
 import { asCode, isFullCode } from "@/lib/lock/link-code.ts";
 
 type CodeState = "typing" | "checking" | CodeProblem;

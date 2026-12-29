@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
-import { readNote, writeAtomic } from "../core/files.ts";
+import { hasNote, readNote, writeAtomic } from "../core/files.ts";
+import { isLockedPath } from "../core/locked.ts";
 import { readLog } from "../core/log.ts";
 import { type Note, nowStamp } from "../core/notes.ts";
 import type { Job, JobKind } from "../interface/api-types-jobs.ts";
@@ -30,7 +31,7 @@ export function noteAsks(note: Note): string[] {
 }
 
 export function asksAt(root: string, path: string): string[] {
-  return existsSync(join(root, path)) ? noteAsks(readNote(root, path)) : [];
+  return hasNote(root, path) ? noteAsks(readNote(root, path)) : [];
 }
 
 function jobsDir(root: string): string {
@@ -90,7 +91,8 @@ export function nextJob(root: string): Job | undefined {
   const rank = (j: Job) => (j.kind === "intake_summary" ? 0 : 1);
   return listJobs(root)
     .filter((j) => j.state === "waiting")
-    .sort((a, b) => rank(a) - rank(b) || a.made.localeCompare(b.made))[0];
+    .sort((a, b) => rank(a) - rank(b) || a.made.localeCompare(b.made))
+    .find((j) => !isLockedPath(root, j.note));
 }
 
 export function recoverJobs(root: string): void {

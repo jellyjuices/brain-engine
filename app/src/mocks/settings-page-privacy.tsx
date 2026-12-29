@@ -9,10 +9,10 @@ import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { Switch } from "@/components/switch/switch.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
+import { levelSummary } from "@/screens/settings/write-levels.ts";
 import { turnOffAiSheet } from "./settings-page-ai-sheet.tsx";
 import { SERVER_WORDS, type Agent } from "./settings-page-data.ts";
 import { OpenRow, type PageTree } from "./settings-page-nest.tsx";
-import { levelSummary } from "./settings-page-privacy-data.ts";
 import {
   AI_WORDS,
   PRIVACY_WORDS,

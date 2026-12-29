@@ -1,8 +1,9 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { lockedNotes } from "./locked.ts";
 import { aiOn } from "./privacy.ts";
 import { openIndex } from "./search/schema.ts";
-import { hasVectors, pendingEntries, storeVectors } from "./search/vectors.ts";
+import { hasVectors, type Pending, pendingEntries, storeVectors } from "./search/vectors.ts";
 import { MODEL, QUERY_PREFIX } from "../../shared/search/embed-prefix.ts";
 
 export { MODEL };
@@ -64,10 +65,15 @@ export async function loadEmbedder(
   }
 }
 
+function openEntries(root: string, entries: Pending[]): Pending[] {
+  const locked = lockedNotes(root);
+  return entries.filter((entry) => !locked.has(entry.path));
+}
+
 export function pendingCount(root: string, model = MODEL): number {
   const db = openIndex(root);
   try {
-    return pendingEntries(db, model).length;
+    return openEntries(root, pendingEntries(db, model)).length;
   } finally {
     db.close();
   }
@@ -89,16 +95,18 @@ export async function embedPending(
 ): Promise<number> {
   const db = openIndex(root);
   try {
-    const pending = pendingEntries(db, embedder.model);
+    const pending = openEntries(root, pendingEntries(db, embedder.model));
     for (let start = 0; start < pending.length; start += batch) {
       if (!aiOn()) return start;
-      const items = pending.slice(start, start + batch);
+      const items = openEntries(root, pending.slice(start, start + batch));
+      if (!items.length) continue;
       const vectors = await embedder.embed(
         items.map((item) => item.embed),
         "document",
       );
+      const stillOpen = new Set(openEntries(root, items));
       db.exec("BEGIN");
-      storeVectors(db, embedder.model, items, vectors);
+      storeVectors(db, embedder.model, items, vectors.map((vector, i) => (stillOpen.has(items[i]!) ? vector : undefined)));
       db.exec("COMMIT");
     }
     return pending.length;

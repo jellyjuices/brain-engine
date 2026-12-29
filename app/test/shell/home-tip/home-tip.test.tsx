@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { copy } from "@/content/index.ts";
-import { finishLink } from "@/flows/link-flow.ts";
+import { finishLink } from "@/lib/flows/link/link-flow.ts";
 import { setLinkStep } from "@/lib/lock/link-state.ts";
 import { resetVault } from "@/lib/lock/vault.ts";
 import { HomeTip } from "@/shell/home-tip/home-tip.tsx";

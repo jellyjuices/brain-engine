@@ -6,12 +6,12 @@ import { groupItems, type Proposal } from "./group.ts";
 import { flat, keepQuoted } from "./guard.ts";
 import { oneLine } from "./mark.ts";
 import { ask } from "./runner.ts";
-import { isPrivate, namedSubjects } from "./subjects.ts";
+import { isShut,namedSubjects } from "./subjects.ts";
 
 const MAX_NOTES = 10;
 
 export async function runEnrich(root: string, job: Job, signal: AbortSignal): Promise<Proposal> {
-  if (isPrivate(job.note)) throw new Error("Enrich does not read private notes.");
+  if (isShut(root, job.note)) throw new Error("Enrich does not read private notes.");
   const notes = loadAll(root);
   const file = readNote(root, job.note);
   const named = namedSubjects(notes, file.body, file.path, MAX_NOTES);

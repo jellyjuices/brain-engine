@@ -1,10 +1,6 @@
-import {
-  ArticleIcon,
-  ListBulletsIcon,
-  ProhibitIcon,
-  type Icon as PhosphorIcon,
-} from "@phosphor-icons/react";
 import { escapeRegex } from "@shared/regex/index.ts";
+import { copy } from "@/content/index.ts";
+import type { WriteLevel } from "@/lib/sync/privacy-api.ts";
 import { LOCKED_WORDS } from "./settings-page-privacy-words.ts";
 
 export interface PrivateNote {
@@ -14,8 +10,6 @@ export interface PrivateNote {
   body: string;
 }
 
-export type WriteLevel = "full" | "headline" | "skip";
-
 export interface IntakePart {
   slug: string;
   title: string;
@@ -23,60 +17,15 @@ export interface IntakePart {
   level: WriteLevel;
 }
 
-export interface WriteOption {
-  id: WriteLevel;
-  icon: PhosphorIcon;
-  title: string;
-  sub: string;
-}
+const SUMMARY_PARTS = ["wellbeing", "identity", "mindset"];
 
-export const WRITE_LEVELS: WriteOption[] = [
-  { id: "full", icon: ArticleIcon, title: "Full", sub: "Saves each answer in your own words" },
-  {
-    id: "headline",
-    icon: ListBulletsIcon,
-    title: "Summary",
-    sub: "Saves one short line for each answer",
-  },
-  { id: "skip", icon: ProhibitIcon, title: "Ignore", sub: "Saves nothing about this part" },
-];
-
-export function levelSummary(parts: IntakePart[]): string {
-  return WRITE_LEVELS.map(({ id, title }) => ({
-    title,
-    count: parts.filter(({ level }) => level === id).length,
-  }))
-    .filter(({ count }) => count > 0)
-    .map(({ title, count }) => `${title} ${count}`)
-    .join(" · ");
-}
-
-export const INTAKE_PARTS: IntakePart[] = [
-  { slug: "now", title: "Now", about: "What takes up room in your head", level: "full" },
-  { slug: "day", title: "A real day", about: "Where you are, and with whom", level: "full" },
-  { slug: "people", title: "People", about: "Who gives and who takes energy", level: "full" },
-  {
-    slug: "values",
-    title: "Values and strengths",
-    about: "What matters most to you",
-    level: "full",
-  },
-  {
-    slug: "wellbeing",
-    title: "Wellbeing",
-    about: "Sleep, energy, stress and moods",
-    level: "headline",
-  },
-  { slug: "story", title: "Story", about: "The chapters of your life", level: "full" },
-  { slug: "identity", title: "Identity", about: "The parts of who you are", level: "headline" },
-  {
-    slug: "mindset",
-    title: "Mindset",
-    about: "The thoughts that come up most",
-    level: "headline",
-  },
-  { slug: "future", title: "Future", about: "Your life in 1 and 5 years", level: "full" },
-];
+export const INTAKE_PARTS: IntakePart[] = Object.entries(copy.privacy.intake.parts).map(
+  ([slug, words]) => ({
+    slug,
+    ...words,
+    level: SUMMARY_PARTS.includes(slug) ? "headline" : "full",
+  }),
+);
 
 export const FIRST_WORDS = ["therapy", "Dr. Osei", "salary"];
 

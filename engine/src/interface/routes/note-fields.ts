@@ -1,7 +1,5 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { isDay } from "../../../shared/todos/index.ts";
-import { readNote } from "../../core/files.ts";
+import { hasNote, readNote } from "../../core/files.ts";
 import { type Meta, type Note, str, today, typeOf } from "../../core/notes.ts";
 import { HttpError } from "../server-auth.ts";
 import { safeNotePath } from "../server-context.ts";
@@ -28,6 +26,6 @@ export function editRelated(root: string, raw: unknown, current: Note): Note | n
   if (!raw) return null;
   const path = safeNotePath(raw, true);
   if (path === current.path) throw new HttpError(400, "A note cannot link to itself.");
-  if (!existsSync(join(root, path))) throw new HttpError(400, `No note at ${path}.`);
+  if (!hasNote(root, path)) throw new HttpError(400, `No note at ${path}.`);
   return readNote(root, path);
 }

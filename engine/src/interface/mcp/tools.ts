@@ -2,7 +2,7 @@ import { ROUTES, type Route } from "../routes/table.ts";
 import { HttpError } from "../server-auth.ts";
 import { snapshot, withCheck, withUndoId } from "../server-check.ts";
 import { logMark } from "../../core/log.ts";
-import { runAs } from "../../core/agent-writes.ts";
+import { asCaller } from "../as-caller.ts";
 import { TextBody } from "../server-send.ts";
 import { INPUTS } from "./inputs.ts";
 import type { Input, Json } from "./schema.ts";
@@ -48,10 +48,12 @@ export async function runTool(tool: Tool, args: Json, root: string, agentFile: s
   const url = new URL(route.path + rest, "http://localhost");
   if (route.method === "GET") for (const [k, v] of Object.entries(fields)) if (v !== undefined && v !== null) url.searchParams.set(k, String(v));
   const body = route.method === "POST" || route.method === "PUT" ? fields : {};
-  const before = route.method === "GET" ? undefined : snapshot(root);
-  const mark = logMark(root);
-  const result = await runAs("agent", root, () => route.handler({ root, url, body, caller: "agent", agentFile }, rest));
-  return before ? withUndoId(root, mark, withCheck(root, before, result)) : result;
+  return asCaller("agent", root, async () => {
+    const before = route.method === "GET" ? undefined : snapshot(root);
+    const mark = logMark(root);
+    const result = await route.handler({ root, url, body, caller: "agent", agentFile }, rest);
+    return before ? withUndoId(root, mark, withCheck(root, before, result)) : result;
+  });
 }
 
 export function capText(result: unknown): string {

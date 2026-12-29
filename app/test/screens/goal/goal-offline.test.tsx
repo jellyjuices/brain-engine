@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { copy } from "@/content/index.ts";
 import { list } from "@/lib/sync/outbox.ts";
 import { tapWhenReady, unlockTestVault } from "../../helpers.ts";
+import { typeInto } from "../../live-box.ts";
 import { SAMPLE_GOAL } from "../goals/goal-fixture.ts";
 import { endGoalTest, GOAL, openGoal, openSheetWith, startGoalServer } from "./goal-setup.tsx";
 
@@ -69,9 +70,8 @@ describe("a tick on a row that waits on this device", () => {
     const user = await openOffline();
     await openSheetWith(user, "Pack a sample bag");
     await tapWhenReady(user, copy.common.edit);
-    const field = await screen.findByRole("textbox", { name: copy.todo.words });
-    await user.clear(field);
-    await user.type(field, "Pack a small bag");
+    const field = await screen.findByRole("textbox", { name: copy.notes.editTitle });
+    typeInto(field, "Pack a small bag");
     await tapWhenReady(user, copy.common.save);
     await tick(user, "Pack a small bag");
     expect(await lastWrite("done")).toEqual({ ref: `${GOAL}::Pack a small bag` });

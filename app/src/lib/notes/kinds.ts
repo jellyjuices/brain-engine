@@ -88,6 +88,7 @@ const FOLDER_KIND: Record<string, KindName> = {
   journal: "journal",
   resources: "note",
   me: "lens",
+  decisions: "decision",
 };
 
 export interface KindLook {

@@ -13,6 +13,7 @@ import { outside } from "./outside.ts";
 import { pairing } from "./pairing.ts";
 import { plugins } from "./plugins.ts";
 import { priority } from "./priority.ts";
+import { privacy } from "./privacy.ts";
 import { report } from "./report.ts";
 import { toast } from "./toast.ts";
 import { settings } from "./settings.ts";
@@ -44,6 +45,7 @@ export const copy = {
   pairing,
   plugins,
   priority,
+  privacy,
   report,
   toast,
   settings,

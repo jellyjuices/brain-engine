@@ -4,11 +4,12 @@ import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearToasts } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
-import { todoHref } from "@/flows/todo-address.ts";
+import { todoHref } from "@/lib/flows/todos/todo-address.ts";
 import { longDate } from "@/lib/notes/model.ts";
 import { clearStore, getNote, putNotes } from "@/lib/storage/store.ts";
 import { closeSheets } from "../../close-sheets.ts";
 import { endScreenTest, note, NOW, unlockTestVault } from "../../helpers.ts";
+import { typeInto, typeMore } from "../../live-box.ts";
 import { resetShell } from "../../shell/shell-setup.tsx";
 import {
   ONE_PART,
@@ -142,9 +143,8 @@ describe("To-dos in two parts", () => {
     const part = await openPart(ITEM);
     await user.click(within(part).getByRole("button", { name: copy.notes.options }));
     await user.click(await screen.findByRole("button", { name: copy.common.edit }));
-    const words = await screen.findByRole("textbox", { name: copy.todo.words });
-    await user.clear(words);
-    await user.type(words, "Buy two items{Enter}");
+    typeInto(await screen.findByRole("textbox", { name: copy.notes.editTitle }), "Buy two items");
+    await user.keyboard("{Enter}");
     await waitFor(() => expect(opened()).toBe(refOf("Buy two items")));
     await waitFor(async () => expect(await openPart("Buy two items")).toHaveFocus());
     await tapUndo(user);
@@ -232,10 +232,11 @@ describe("To-dos in one part", () => {
     const part = await openPart(ITEM);
     await user.click(within(part).getByRole("button", { name: copy.notes.options }));
     await user.click(await screen.findByRole("button", { name: copy.common.edit }));
-    const words = await screen.findByRole("textbox", { name: copy.todo.words });
-    await user.type(words, " today");
+    typeMore(await screen.findByRole("textbox", { name: copy.notes.editTitle }), " today");
     resizeTo(SMALL);
-    expect(screen.getByRole("textbox", { name: copy.todo.words })).toHaveValue(`${ITEM} today`);
+    expect(screen.getByRole("textbox", { name: copy.notes.editTitle })).toHaveTextContent(
+      `${ITEM} today`,
+    );
     expect([opened(), part.isConnected]).toEqual([refOf(ITEM), true]);
   });
 

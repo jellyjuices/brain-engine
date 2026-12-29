@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { answerCard, rank, type AnswerCard, type Hit as RankHit } from "../../../shared/search/index.ts";
+import { aiView } from "../ai-view.ts";
 import type { Summary } from "../notes.ts";
 import { aiOn } from "../privacy.ts";
 import { cardRows, entriesById, toEntry, type EntryRow } from "./entries.ts";
@@ -76,6 +77,6 @@ export function findIn(db: DatabaseSync, q: string, f: StatusFilters, opts: Find
   const keep = (list: string[]) => list.filter((id) => rows.has(id));
   const lists = [keep(words.map((w) => w.id)), keep(strings), vector ? keep(meant) : null];
   const hits = rank(q, [...rows.values()].map(toEntry), lists);
-  const snippets = new Map(words.map((w) => [w.id, w.snippet]));
+  const snippets = new Map(aiView()?.hasCuts ? [] : words.map((w) => [w.id, w.snippet]));
   return { hits, answer: answerCard(hits), notes: toNotes(hits, notes, snippets, f.limit ?? 20), meaning };
 }

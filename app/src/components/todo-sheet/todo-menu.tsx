@@ -66,7 +66,7 @@ export function TodoMenu({ todo, now, finish, show }: TodoStepProps) {
               icon: PencilSimpleIcon,
               title: copy.common.edit,
               chevron: true,
-              onClick: () => show("edit"),
+              onClick: () => finish({ kind: "openEdit" }),
             },
             isTodo && {
               id: "hold",

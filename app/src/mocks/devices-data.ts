@@ -1,15 +1,7 @@
-import type { DeviceType } from "@/lib/notes/kinds.ts";
+import type { LinkedDevice } from "@/lib/sync/devices-api.ts";
 import { CODE_SECONDS } from "./pairing-data.ts";
 
-export interface LinkedDevice {
-  id: string;
-  name: string;
-  type: DeviceType;
-  linked: string;
-  seen: string;
-  current?: boolean;
-  run?: "linking" | "deleting" | "notDeleted";
-}
+export type { LinkedDevice };
 
 export type NewDevice = Pick<LinkedDevice, "name" | "type">;
 

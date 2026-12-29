@@ -6,7 +6,6 @@ import type { GroupItem, JobKind } from "../interface/api-types-jobs.ts";
 import { byToken, oneLine } from "./mark.ts";
 import type { PlanFile } from "./plan.ts";
 import { isWaitingJournal, noteAsks } from "./store.ts";
-import { isPrivate } from "./subjects.ts";
 
 function whenPatch(word: string | undefined): TodoPatch {
   const when = word ? whenFrom(word) : undefined;
@@ -44,7 +43,7 @@ export function filedItems(notes: readonly Note[], items: readonly GroupItem[], 
   const bodies = new Map<string, string>();
   for (const item of items) {
     const into = item.into!;
-    const from = source && !isPrivate(source.path) ? linkBack(into, source) : undefined;
+    const from = source && linkBack(into, source);
     const body = bodies.get(into) ?? byPath.get(into)!.body;
     const added = item.kind === "todo" ? appendToSection(body, LOOPS_HEADING, todoLine(item, oneLine(by), from, item.toward ? byPath.get(item.toward) : undefined)) : appendToSection(body, NOTES_HEADING, noteLine(item, by, from));
     bodies.set(into, added);

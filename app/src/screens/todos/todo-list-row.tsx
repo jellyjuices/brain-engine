@@ -1,6 +1,6 @@
 import { DatedRow } from "@/components/todo-row/dated-row.tsx";
 import { TodoRefRow } from "@/components/todo-row/todo-ref-row.tsx";
-import { todoHref } from "@/flows/todo-address.ts";
+import { todoHref } from "@/lib/flows/todos/todo-address.ts";
 import { kindLook } from "@/lib/notes/kinds.ts";
 import { noteHref } from "@/lib/notes/model.ts";
 import { goalOf, refOfTodo, type ViewTodo } from "@/lib/notes/todo-views.ts";

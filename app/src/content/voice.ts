@@ -16,5 +16,6 @@ export const voice = {
   pausePlay: "Pause",
   recordingOf: (time: string) => `Recording, ${time}`,
   deleteAudio: "Delete the recording",
-  transcript: "What you said",
+  transcript: "Transcript",
+  spokenKind: (kind: string) => `${kind} · Spoken`,
 };

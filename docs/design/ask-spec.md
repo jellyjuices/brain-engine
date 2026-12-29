@@ -37,7 +37,7 @@ Built from the Mocks/Ask stories after the owner's last feedback round (2026-12-
 - D1: a subject's note page shows an "Open timeline" row under the subject card, the same row as D2.
 - D3: `PageHeader` with the subject title as kicker, "Timeline" as title, a back arrow, and a secondary `IconButton` with `PlusIcon` (label "Add to Today and <subject>") in the action slot. Under it a chip: `Chip accent` "N new since you last wrote", or `Chip check` with `CheckIcon` "Nothing new since you last wrote". No chip when there are no lines.
 - Lines group by month ("November 2026"), each month a `SectionHeader` with a count and a `List`. Each `ListRow`: line text (clamped), `longDate` as sub, origin word as end (You, Helper, File). A line above the owner's newest own line has the mark "New since you last wrote".
-- D5: the plus opens the add sheet in its note mode, with About what set to the subject and When set to today. Sent as today (`saveNote` in `flows/create-flow.ts`, `POST /api/note-entry`). No new route.
+- D5: the plus opens the add sheet in its note mode, with About what set to the subject and When set to today. Sent as today (`saveNote` in `lib/flows/add/create-flow.ts`, `POST /api/note-entry`). No new route.
 - D6: the toast says "Added to Today and <subject>" with Undo. The new line shows at the top as a You line, so the chip reads "Nothing new since you last wrote".
 - D7: no lines: `EmptyState` "No notes or to-dos name Sam Okafor yet."
 - The view reads the changes again each time the notes change, so a new line shows after sync.

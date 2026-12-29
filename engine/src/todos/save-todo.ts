@@ -1,7 +1,8 @@
 import { moveLine } from "../capture/sorted.ts";
 import { readNote, writeNote } from "../core/files.ts";
 import { goalAt } from "../core/goal-note.ts";
-import { changeFiles, readLog } from "../core/log.ts";
+import { shownText } from "../core/ai-view.ts";
+import { changeFiles, shownLog } from "../core/log.ts";
 import { formatTodoLine, parseTodoLine, tidyText, type TodoLine, type TodoPatch, todoSectionRange, updateTodo } from "../../shared/line/index.ts";
 import { towardWith } from "./goal-targets.ts";
 import type { PriorityLevel } from "./priority.ts";
@@ -68,8 +69,8 @@ export function saveTodo(root: string, ref: string, edit: TodoEdit, tag?: string
 }
 
 export function savedBefore(root: string, tag: string): SavedTodo | undefined {
-  const steps = readLog(root).find((entry) => entry.msg.endsWith(tag))?.undo ?? [];
-  const written = steps.flatMap(({ path, added, removed }) => added.filter((line) => !removed.includes(line)).map((line) => ({ path, todo: parseTodoLine(line) })));
+  const steps = shownLog(root).find((entry) => entry.msg.endsWith(tag))?.undo ?? [];
+  const written = steps.flatMap(({ path, added, removed }) => added.filter((line) => !removed.includes(line)).map((line) => ({ path, todo: parseTodoLine(shownText(path, line)) })));
   const hit = written.find(({ todo }) => todo !== null);
   return hit && { path: hit.path, text: hit.todo!.text, line: `Changed: ${hit.todo!.text} · undo` };
 }

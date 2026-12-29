@@ -46,7 +46,8 @@ The mock C1 is the spec for the look and the texts: "Approved/Settings" in Story
 
 ## Which notes are locked (step U2i, engine and shared code)
 
-- One function in `engine/shared/` says if a note holds a word. It looks at the title and the text, for the whole word, in any case and in any alphabet. `holdsAny` in `settings-page-privacy-data.ts` is the start.
+- One function in `engine/shared/` says if a note holds a word. It looks at the title, the text, the description, the tags and the aliases, for the whole word, in any case and in any alphabet. `holdsAny` in `settings-page-privacy-data.ts` is the start.
+- A Korean word with an attached particle does not match the word alone. The owner adds that form as its own word.
 - "Locked" is computed on each read. It is never written in the note, so nothing in the file shows it. `GET /api/notes` gives it with each note.
 - `PUT /api/privacy` takes the full word list. A word has 2 to 60 letters. A word that is there already changes nothing.
 - The app counts the notes for a new word in its own copy, with the same function. So no word goes in an address, and the count shows while the owner types.
@@ -58,7 +59,8 @@ The mock C1 is the spec for the look and the texts: "Approved/Settings" in Story
 - **The helper.** `isPrivate()` in `helper/subjects.ts` guards split, questions and enrich today. Make one gate there for private and locked notes. Use it also in answers, groups, changes and the pull job.
 - **Meaning.** Delete the vectors of a note when it locks, and make them again when it opens. The app deletes its copy at the next sync.
 - **Agents.** For the agent token and `/mcp`, a locked note is not there: not in a list, a search, a link or a to-do, and a read gives 404. Filter in `loadAll()` and `readNote()` (`core/files.ts`) by the caller, with an `AsyncLocalStorage` as `runAs()` has in `core/agent-writes.ts`. `loadAll()` has about 75 uses, so do not add the filter to each one.
-- An agent write to a locked note gives 404 too. Upkeep such as `brain index` and `brain check` still reads all notes, because no AI reads there.
+- A link to a locked note shows as "Locked note" in an open note. Only links are hidden. The name of a locked note in plain words stays visible to AI. To hide it, the owner adds the name as a private word.
+- An agent write to a locked note answers as a write to a missing note does: the same code and the same words. So an agent cannot tell the two apart. One exception: an intake answer for a locked part gives 404, because a missing part would be made. Upkeep such as `brain index` and `brain check` still reads all notes, because no AI reads there.
 - A locked journal is not split. It waits in Inbox, and the owner sorts it by hand.
 - Done when: engine tests take one locked note and call each helper job, each agent tool and the vector route. None gives its title or a line of its text. The owner's own calls still give it.
 

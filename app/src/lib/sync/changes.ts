@@ -7,8 +7,6 @@ import { syncNow } from "./sync.ts";
 import { queueDecision, queueUndo } from "./writes.ts";
 import { takeUndoId } from "./undo-ids.ts";
 import { nextDue } from "@shared/line/index.ts";
-import { loopsIn } from "@shared/todos/index.ts";
-import { todoRef } from "@/lib/notes/todos.ts";
 import { dayLabel } from "@/lib/notes/when-label.ts";
 import { copy } from "@/content/index.ts";
 
@@ -17,7 +15,6 @@ export interface Change {
   label: string;
   before: StoredNote | undefined;
   next?: string;
-  renamed?: { was: string; now: string };
 }
 
 let last: Change | null = null;
@@ -40,13 +37,6 @@ function labelFor(d: Decision, now: string, next: string | undefined) {
   return d.kind === "skip" ? copy.todos.skippedBack(day) : copy.todos.doneBack(day);
 }
 
-function renamedBy(todo: TodoRef, before: StoredNote, after: StoredNote): Change["renamed"] {
-  const line = loopsIn(before).find((l) => !l.done && l.text === todo.text)?.line;
-  const text = loopsIn(after).find((l) => l.line === line)?.text;
-  if (text === undefined || text === todo.text) return undefined;
-  return { was: todo.ref, now: todoRef(todo.path, text) };
-}
-
 export function settle(): void {
   void flush()
     .then(() => syncNow())
@@ -59,14 +49,7 @@ export async function applyChange(todo: TodoRef, d: Decision, now: string): Prom
   if (after) await putNotes([after]);
   const id = await queueDecision(todo.ref, d);
   const next = rolledTo(todo, d, now);
-  const renamed = after && d.kind === "edit" ? renamedBy(todo, before, after) : undefined;
-  last = {
-    id,
-    label: labelFor(d, now, next),
-    before,
-    ...(next && { next }),
-    ...(renamed && { renamed }),
-  };
+  last = { id, label: labelFor(d, now, next), before, ...(next && { next }) };
   settle();
   return last;
 }

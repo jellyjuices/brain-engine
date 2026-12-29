@@ -1,7 +1,7 @@
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { copy } from "@/content/index.ts";
-import type { CodeProblem } from "@/flows/link-flow.ts";
+import type { CodeProblem } from "@/lib/flows/link/link-flow.ts";
 import { thisDevice } from "@/lib/platform/this-device.ts";
 import { LinkPage } from "./link-page.tsx";
 import { LinkState } from "./link-state.tsx";

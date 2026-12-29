@@ -11,6 +11,7 @@ import { doneHistoryLine, parseTodoLine } from "@shared/line/index.ts";
 import { noteHref } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
 import { NOW, note, unlockTestVault } from "../../helpers.ts";
+import { typeInto } from "../../live-box.ts";
 
 const PATH = "projects/garden-shed.md";
 const SHED = note(
@@ -91,13 +92,14 @@ describe("to-dos on a note page", () => {
     const [row] = await screen.findAllByRole("button", { name: "Call the roofer" });
     await user.click(row!);
     await user.click(screen.getByRole("button", { name: copy.common.edit }));
-    const field = screen.getByRole("textbox", { name: copy.todo.words });
-    await user.clear(field);
-    await user.type(field, "Call the roofer about tiles");
-    await user.click(screen.getByRole("button", { name: copy.common.save }));
+    const save = await screen.findByRole("button", { name: copy.common.save });
+    const field = screen.getByRole("textbox", { name: copy.notes.editTitle });
+    typeInto(field, "Call the roofer about tiles");
+    await user.click(save);
     await waitFor(async () =>
       expect(await bodyNow()).toContain("- [ ] Call the roofer about tiles · due 2026-11-20\n"),
     );
+    expect(await screen.findByRole("button", { name: /^Undo: /u })).toBeVisible();
   });
 
   it("a repeat history line draws its re, with and toward as links", async () => {

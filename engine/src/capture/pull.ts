@@ -11,6 +11,7 @@ import { guessFor, sortSubjects } from "../sort/guess.ts";
 import type { Embedder } from "../core/embed.ts";
 import { DIRS, extractLinks, folderOf, localStamp, type Note, typeOf } from "../core/notes.ts";
 import { personNamed } from "../todos/when-words.ts";
+import { aiView, isHiddenPath, seeingAll } from "../core/ai-view.ts";
 import { loadAll } from "../core/files.ts";
 import { readLog } from "../core/log.ts";
 import { change } from "../todos/undo.ts";
@@ -155,8 +156,9 @@ export function hasWhenAndRef(notes: Note[], item: PendingItem): boolean {
 export function saveItem(root: string, raw: PendingItem, guess?: SortGuess, hold = false): { saved: "filed" | "inbox" | "skipped"; path?: string } {
   const item = { ...raw, text: withPickedTags(raw.text, raw.tags), tags: undefined };
   const notes = loadAll(root);
-  const existing = notes.find((n) => n.meta.client_id === item.client_id);
-  if (existing) return { saved: "skipped", path: existing.path };
+  const everyNote = aiView() ? seeingAll(() => loadAll(root)) : notes;
+  const existing = everyNote.find((n) => n.meta.client_id === item.client_id);
+  if (existing) return { saved: "skipped", ...(!isHiddenPath(existing.path) && { path: existing.path }) };
   if (alreadyFiled(root, item.client_id)) return { saved: "skipped" };
   const picked = pickedHome(notes, item);
   const ready = hasTagAndWhen(raw);

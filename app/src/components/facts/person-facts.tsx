@@ -2,7 +2,7 @@ import styles from "./facts.module.css";
 import { CakeIcon, HeartIcon } from "@phosphor-icons/react";
 import { AddFact, Fact } from "./fact.tsx";
 import { birthdayFact, findPartner, sentence } from "@/lib/notes/facts.ts";
-import { addBirthday, addPartner } from "@/flows/person-flow.ts";
+import { addBirthday, addPartner } from "@/lib/flows/add/person-flow.ts";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
 

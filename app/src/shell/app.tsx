@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { clearToasts, toast } from "@/components/toast/toast-store.ts";
 import { Toasts } from "@/components/toast/toasts.tsx";
 import { useRoute } from "@/hooks/use-route.ts";
+import { openSetupFirst } from "@/lib/flows/setup/setup-flow.ts";
 import { startRouter, stopRouter } from "@/lib/platform/router.ts";
 import { autoFlush } from "@/lib/sync/outbox.ts";
 import { onRefusal, wasTold } from "@/lib/sync/refusal-words.ts";
@@ -23,6 +24,7 @@ function App() {
 
   useEffect(() => {
     startRouter();
+    void openSetupFirst();
     const stopRefusals = onRefusal((text) => toast(text, { tone: "error" }));
     const stopFlush = autoFlush((r) => {
       const untold = r.dropped.filter((id) => !wasTold(id));

@@ -9,12 +9,16 @@ import { relationsIn } from "../../shared/relations/index.ts";
 import { areasOf, descOf, hasTag, type Note, summary, type Summary, tagsOf, tagWords, titleOf, typeOf } from "./notes.ts";
 import { loadAll, notePaths, readNote, statMtime } from "./files.ts";
 import { type Embedder, MODEL, queryVector } from "./embed.ts";
+import { isHiddenPath, seeingAll } from "./ai-view.ts";
+import { lockedNotes } from "./locked.ts";
 import { aiOn } from "./privacy.ts";
 import { dropEntries, syncEntries, type EntryChanges } from "./search/entries.ts";
 import { feedVectors, type FeedVector, markVectorsNew } from "./search/feed.ts";
 import { recentNotes, type Filters, type StatusFilters } from "./search/filters.ts";
 import { findIn, type FindOptions, type FindResult, type NoteHit } from "./search/fused.ts";
 import { openIndex, prepareIndex } from "./search/schema.ts";
+import { inShownIndex } from "./search/shown-index.ts";
+import { dropVectors } from "./search/vectors.ts";
 
 export { openIndex } from "./search/schema.ts";
 export { ftsQuery } from "./search/lists.ts";
@@ -40,15 +44,23 @@ function forget(db: DatabaseSync, path: string) {
   for (const sql of ["DELETE FROM notes WHERE path = ?", 'DELETE FROM relations WHERE "from" = ?', "DELETE FROM todo_subjects WHERE path = ?", "DELETE FROM tags WHERE path = ?"]) db.prepare(sql).run(path);
 }
 
-function put(db: DatabaseSync, root: string, n: Note): EntryChanges {
-  const noteSummary = summary(n);
-  forget(db, n.path);
+function putRelations(db: DatabaseSync, n: Note) {
   for (const rel of relationsIn(n)) {
     db.prepare('INSERT INTO relations ("from", "to", role, heading, time) VALUES (?,?,?,?,?)').run(rel.from, rel.to, rel.role ?? null, rel.heading, rel.time ?? null);
   }
+}
+
+function putTodoSubjects(db: DatabaseSync, n: Note) {
   for (const todo of loopsIn(n)) {
     for (const subject of todo.subjects ?? []) db.prepare("INSERT INTO todo_subjects (path, text, done, subject) VALUES (?,?,?,?)").run(n.path, todo.text, todo.done ? 1 : 0, subject);
   }
+}
+
+function put(db: DatabaseSync, root: string, n: Note): EntryChanges {
+  const noteSummary = summary(n);
+  forget(db, n.path);
+  putRelations(db, n);
+  putTodoSubjects(db, n);
   for (const use of tagUses(n.body, tagsOf(n))) db.prepare("INSERT INTO tags (path, slug, word, line) VALUES (?,?,?,?)").run(n.path, use.slug, use.word, use.line);
   db.prepare(
     "INSERT INTO notes (path, mtime, type, title, description, tags, area, status, folder, summary) VALUES (?,?,?,?,?,?,?,?,?,?)",
@@ -62,7 +74,9 @@ function addChanges(total: EntryChanges, more: EntryChanges) {
   total.removed += more.removed;
 }
 
-export function updateIndex(root: string, full = false): IndexResult {
+export const updateIndex = (root: string, full = false): IndexResult => seeingAll(() => indexAll(root, full));
+
+function indexAll(root: string, full: boolean): IndexResult {
   const db = openIndex(root);
   try {
     prepareIndex(db, full);
@@ -86,6 +100,7 @@ export function updateIndex(root: string, full = false): IndexResult {
       entries.removed += dropEntries(db, gone);
       removed++;
     }
+    dropVectors(db, lockedNotes(root).keys());
     db.exec("COMMIT");
     return { added, updated, removed, total: paths.length, entries };
   } finally {
@@ -96,7 +111,7 @@ export function updateIndex(root: string, full = false): IndexResult {
 function goalsWithStatus(db: DatabaseSync, root: string, status: string | undefined): string[] {
   if (!status) return [];
   const goals = db.prepare("SELECT path FROM notes WHERE type = 'Goal'").all() as { path: string }[];
-  return goals.map((row) => row.path).filter((path) => hasStatus(readNote(root, path), status));
+  return goals.map((row) => row.path).filter((path) => !isHiddenPath(path) && hasStatus(readNote(root, path), status));
 }
 
 export function findEntries(root: string, q: string, filters: Filters = {}, opts: Partial<FindOptions> = {}): FindResult {
@@ -108,7 +123,7 @@ export function findEntries(root: string, q: string, filters: Filters = {}, opts
       const notes = recentNotes(db, f, f.limit ?? 20).map((r) => ({ ...(JSON.parse(r.summary) as Summary), snippet: "", score: 0 }));
       return { hits: [], answer: null, notes, meaning: "off" };
     }
-    return findIn(db, q, f, { model: opts.model ?? MODEL, queryVector: opts.queryVector ?? null });
+    return inShownIndex(db, () => findIn(db, q, f, { model: opts.model ?? MODEL, queryVector: opts.queryVector ?? null }));
   } finally {
     db.close();
   }

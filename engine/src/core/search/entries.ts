@@ -79,8 +79,11 @@ export function entriesById(db: DatabaseSync, ids: readonly string[]): EntryRow[
   return rows;
 }
 
-export function cardRows(db: DatabaseSync): EntryRow[] {
-  return db.prepare("SELECT * FROM entries WHERE kind = 'card'").all() as unknown as EntryRow[];
+export const cardRows = (db: DatabaseSync): EntryRow[] => db.prepare("SELECT * FROM entries WHERE kind = 'card'").all() as unknown as EntryRow[];
+
+export function clearEntries(db: DatabaseSync, paths: readonly string[]): void {
+  const ids = "SELECT id FROM entries WHERE path IN (SELECT value FROM json_each(?))";
+  for (const table of ["words", "strings", "entries"]) db.prepare(`DELETE FROM ${table} WHERE id IN (${ids})`).run(JSON.stringify(paths));
 }
 
 export function toEntry(row: EntryRow): Entry {

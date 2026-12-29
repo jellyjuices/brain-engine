@@ -35,6 +35,7 @@ export const OTHER_COUNTS: Record<Exclude<Folder, "me">, number> = {
   events: 3,
   journal: 41,
   resources: 7,
+  decisions: 2,
 };
 
 export const LENSES: GrowthLens[] = [

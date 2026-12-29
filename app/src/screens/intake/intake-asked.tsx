@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { parseOpenLine } from "@shared/line/index.ts";
 import { Button } from "@/components/button/button.tsx";
-import { answerOpenQuestion } from "@/flows/open-question-flow.ts";
+import { answerOpenQuestion } from "@/lib/flows/intake/open-question-flow.ts";
 import { useGuarded } from "@/hooks/use-guarded.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { namesAsLinks, namesTyped } from "@/lib/notes/link-names.ts";

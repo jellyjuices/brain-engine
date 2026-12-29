@@ -6,7 +6,7 @@ import { todayIso, type StoredNote } from "@/lib/notes/model.ts";
 import { cardWithout, type GoalChip } from "@/lib/notes/goals.ts";
 import { buildCard, cardHasContent, isSubject } from "@/lib/notes/subject-card.ts";
 import { back } from "@/lib/platform/router.ts";
-import { canRename, renameNote } from "@/flows/note-edit-flow.ts";
+import { canRename, renameNote } from "@/lib/flows/notes/note-edit-flow.ts";
 import { NoteEdit } from "./note-edit.tsx";
 import { NoteActions } from "./note-actions.tsx";
 import { NoteContent } from "./note-content.tsx";
@@ -34,32 +34,22 @@ export function NoteView({
   editing: boolean;
   onBack?: () => void;
 }) {
+  if (editing && !isFileNote(note)) return <NoteEdit key={note.path} note={note} />;
+
   const goalPaths = new Set(goals.map((g) => g.path));
   const card = isSubject(note)
     ? cardWithout(buildCard(notes, note, todayIso()), goalPaths)
     : undefined;
   const cardPart = card && cardHasContent(card) && <SubjectCard card={card} />;
-  const intro = (
-    <NoteIntro
-      note={note}
-      notes={notes}
-      onRename={canRename(note) ? (title) => void renameNote(note, title) : undefined}
-    />
-  );
-
-  if (editing && !isFileNote(note))
-    return (
-      <NoteEdit key={note.path} note={note}>
-        {intro}
-        <RelatedGoals goals={goals} />
-        {cardPart}
-      </NoteEdit>
-    );
 
   return (
     <>
       <PageHeader onBack={onBack} action={<NoteActions note={note} />} />
-      {intro}
+      <NoteIntro
+        note={note}
+        notes={notes}
+        onRename={canRename(note) ? (title) => void renameNote(note, title) : undefined}
+      />
       <NoteTags note={note} />
       <RelatedGoals goals={goals} />
       {waiting && <p className={styles.pending}>{copy.common.syncing}</p>}

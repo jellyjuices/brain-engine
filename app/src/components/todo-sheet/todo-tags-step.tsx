@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { TagPicker } from "@/components/tag-picker/tag-picker.tsx";
 import { copy } from "@/content/index.ts";
-import { rawLineOf } from "@/flows/line-flow.ts";
+import { rawLineOf } from "@/lib/flows/todos/line-flow.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { knownTags } from "@/lib/notes/tag-order.ts";
 import { tagsInLine } from "@shared/tags/index.ts";

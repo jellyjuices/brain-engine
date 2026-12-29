@@ -1,41 +1,23 @@
 import { captureText } from "../../todos/absorb.ts";
 import { BIT_KINDS, type SortBit, sortBits, whenFrom } from "../../capture/file.ts";
 import { GENERAL } from "../../capture/picked.ts";
-import { isTagWord } from "../../../shared/tags/index.ts";
-import { isPriority, type Priority } from "../../../shared/line/index.ts";
 import { guessItem, hasTagAndWhen, hasWhenAndRef, type PendingItem, saveItem } from "../../capture/pull.ts";
 import { routeEmbedder } from "../../core/search.ts";
 import { loadAll } from "../../core/files.ts";
+import { holdsPrivateWord, lockedCheck } from "../../core/locked.ts";
 import { cachedGuess } from "../../sort/guess-cache.ts";
 import { helperConfig } from "../../helper/config.ts";
 import { withGroups } from "../../helper/groups.ts";
 import { jobsForLinks } from "../../helper/queue.ts";
 import type { Embedder } from "../../core/embed.ts";
 import { folderOf, type Note, str } from "../../core/notes.ts";
-import { isOwnerWriter } from "../../core/owner.ts";
 import type { AddResponse, SortResponse, UnsortedItem, UnsortedResponse } from "../api-types.ts";
+import { addItem, addKind, addText, noteList, writer } from "./add-item.ts";
 import { addJournalEntry, isJournalPath, sortJournalRoute, waitingItems } from "./journal.ts";
-import { HttpError, MAX_CAPTURE } from "../server-auth.ts";
-import { afterWrite, asUserError, type Ctx, existingNote, safeNotePath, text, textList } from "../server-context.ts";
+import { HttpError } from "../server-auth.ts";
+import { afterWrite, asUserError, type Ctx, existingNote, safeNotePath, text } from "../server-context.ts";
 import { clearDraft } from "./drafts.ts";
 import { newSubjectOf } from "./sort-new.ts";
-
-const AGENT_BY = "agent";
-const ADD_KINDS = ["todo", "journal", "fact", "feeling"];
-
-function writer(c: Ctx): string | undefined {
-  if (c.caller !== "agent") return undefined;
-  const by = text(c.body.by, "by", false)?.trim();
-  return by && !isOwnerWriter(by) ? by : AGENT_BY;
-}
-
-const notePaths = (v: unknown, name: string) => textList(v, name)?.map((p) => safeNotePath(p, true));
-
-function priorityOf(raw: unknown): Priority | undefined {
-  const value = text(raw, "priority", false);
-  if (value === undefined || isPriority(value)) return value;
-  throw new HttpError(400, `"priority" must be high or low.`);
-}
 
 export const addRoute = (c: Ctx) => add(c, false);
 
@@ -47,52 +29,18 @@ function addJournalKind(c: Ctx, t: string, clientId: string): AddResponse {
   return { ...r, client_id: clientId };
 }
 
-function fromNote(c: Ctx): string | undefined {
-  const from = text(c.body.from, "from", false);
-  if (from) existingNote(c.root, safeNotePath(from, false));
-  return from;
-}
-
 const waits = (c: Ctx, item: PendingItem) => !hasTagAndWhen(item) && !hasWhenAndRef(loadAll(c.root), item);
 
+const embedderFor = async (root: string, said: string): Promise<Embedder | null> => (holdsPrivateWord(said) ? null : routeEmbedder(root));
+
 async function add(c: Ctx, hold: boolean): Promise<AddResponse> {
-  const t =text(c.body.text, "text")!.trim();
-  if (!t) throw new HttpError(400, `Missing "text".`);
-  if (Buffer.byteLength(t) > MAX_CAPTURE) throw new HttpError(413, "An add can be 64 KB at most.");
+  const t = addText(c);
   const clientId = text(c.body.client_id, "client_id")!;
-  const kind = text(c.body.kind, "kind", false);
-  if (kind && !ADD_KINDS.includes(kind)) throw new HttpError(400, `"kind" must be one of: ${ADD_KINDS.join(", ")}.`);
+  const kind = addKind(c);
   if (kind === "journal") return addJournalKind(c, t, clientId);
-  const when = text(c.body.when, "when", false);
-  if (when && !whenFrom(when)) throw new HttpError(400, `"when" is not a day I know.`);
-  const into = text(c.body.into, "into", false);
-  const priority = priorityOf(c.body.priority);
-  if (kind === "fact" || kind === "feeling") {
-    if (!into) throw new HttpError(400, `A ${kind} needs "into".`);
-    existingNote(c.root, safeNotePath(into, true));
-  }
-  const from = fromNote(c);
-  const bad = textList(c.body.tags, "tags")?.find((t) => !isTagWord(t));
-  if (bad !== undefined) throw new HttpError(400, `"${bad}" is not a tag. Use letters, numbers and dashes.`);
-  const side = typeof c.body.about === "string" ? c.body.about.trim() || undefined : undefined;
-  const item = {
-    client_id: clientId,
-    text: t,
-    tags: textList(c.body.tags, "tags"),
-    created_at: text(c.body.created_at, "created_at", false),
-    into,
-    kind: kind as "todo" | "fact" | "feeling" | undefined,
-    when,
-    side,
-    about: side ? undefined : notePaths(c.body.about, "about"),
-    people: notePaths(c.body.people, "people"),
-    by: writer(c),
-    priority,
-    from,
-    toward: text(c.body.toward, "toward", false),
-  };
+  const item = addItem(c, t, clientId, kind);
   const holdIt = hold && !kind && waits(c, item);
-  const guess = holdIt ? undefined : await guessItem(c.root, item, await routeEmbedder(c.root));
+  const guess = holdIt ? undefined : await guessItem(c.root, item, await embedderFor(c.root, t));
   const { saved, path } = afterWrite(c.root, () => saveItem(c.root, item, guess, holdIt));
   jobsForLinks(c.root, path, t);
   clearDraft(c.root, c.body.draft_id);
@@ -121,7 +69,7 @@ function bitsOf(c: Ctx): SortBit[] {
   if (!Array.isArray(raw) || !raw.length) throw new HttpError(400, `"bits" must be a list with at least one line.`);
   return raw.map((b: Record<string, unknown>, i) => {
     if (!b || typeof b !== "object") throw new HttpError(400, `"bits" ${i + 1} must be an object.`);
-    return { into: safeNotePath(text(b.into, "into")!, true), when: whenOf(b.when, "when"), text: text(b.text, "text", false), with: notePaths(b.with, "with"), re: notePaths(b.re, "re"), kind: kindOf(b.kind), about: text(b.about, "about", false) };
+    return { into: safeNotePath(text(b.into, "into")!, true), when: whenOf(b.when, "when"), text: text(b.text, "text", false), with: noteList(b.with, "with"), re: noteList(b.re, "re"), kind: kindOf(b.kind), about: text(b.about, "about", false) };
   });
 }
 
@@ -166,8 +114,9 @@ async function guessed(c: Ctx, notes: Note[], embedder: Embedder | null, note: N
 
 async function captureRows(c: Ctx, notes: Note[]): Promise<UnsortedItem[]> {
   const embedder = c.caller === "agent" ? null : await routeEmbedder(c.root).catch(() => null);
+  const isLocked = lockedCheck();
   const rows: UnsortedItem[] = [];
-  for (const note of notes.filter((n) => folderOf(n) === "inbox")) rows.push(await guessed(c, notes, embedder, note));
+  for (const note of notes.filter((n) => folderOf(n) === "inbox")) rows.push(await guessed(c, notes, isLocked(note) ? null : embedder, note));
   return rows;
 }
 

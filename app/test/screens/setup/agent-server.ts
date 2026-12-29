@@ -1,5 +1,6 @@
 import { vi } from "vitest";
 import type { AgentRead, FoundModel } from "@/lib/sync/agent-api.ts";
+import type { SetupChoice } from "@/lib/sync/setup-api.ts";
 import { reply } from "../../shell/shell-setup.tsx";
 
 export const LARGE: FoundModel = {
@@ -30,9 +31,24 @@ export function fakeAgentServer(first: Partial<AgentRead> = {}, found: FoundMode
     models: found,
     refusal: undefined as { status: number; body: object } | undefined,
     away: false,
+    ai: true,
     tokens: 0,
     links: [] as unknown[],
+    setup: undefined as SetupChoice | undefined,
+    answers: 0,
+    address: undefined as string | undefined,
   };
+
+  function saveSetup(choice: SetupChoice) {
+    server.setup = choice;
+    return reply(200, choice);
+  }
+
+  function answerNotes() {
+    const line = { id: "a1", date: "2026-11-05", text: "I sleep best with the window open." };
+    const answers = Array.from({ length: server.answers }, () => ({ newest: line, older: [] }));
+    return reply(200, { notes: [{ path: "me/health.md", title: "Health", answers }] });
+  }
 
   function link(body: { kind: string; model?: string }) {
     server.links.push(body);
@@ -50,9 +66,15 @@ export function fakeAgentServer(first: Partial<AgentRead> = {}, found: FoundMode
 
   const routes: Record<string, (init?: RequestInit) => Response> = {
     "GET /api/agent": () => reply(200, server.agent),
+    "GET /api/privacy": () => reply(200, { ai: server.ai, words: [] }),
     "GET /api/models": () => reply(200, { models: server.models }),
     "PUT /api/agent": (init) => link(JSON.parse(String(init?.body))),
     "POST /api/agent-token": makeToken,
+    "GET /api/setup": () => (server.setup ? reply(200, server.setup) : reply(404)),
+    "PUT /api/setup": (init) => saveSetup(JSON.parse(String(init?.body))),
+    "GET /api/intake/answers": answerNotes,
+    "GET /api/online": () => reply(200, { step: "signIn", parts: [], address: server.address }),
+    "GET /api/look": () => reply(200, { look: { brand: { name: "Ottilie" } } }),
     "GET /api/agent/claude-file": () => reply(200, CLAUDE_FILE),
   };
 

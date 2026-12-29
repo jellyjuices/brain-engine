@@ -48,6 +48,7 @@ function sectionIssues(n: Note, type: string): Issue[] {
 function decisionIssues(n: Note): Issue[] {
   const out = sectionIssues(n, "Decision");
   if (n.meta.decide_by && !isDate(n.meta.decide_by)) out.push(error("`decide_by` is not a date (use YYYY-MM-DD)"));
+  if (n.meta.decided && !isDate(n.meta.decided)) out.push(error("`decided` is not a date (use YYYY-MM-DD)"));
   if (n.meta.subjects !== undefined && !Array.isArray(n.meta.subjects)) out.push(warn("`subjects` should be a list of links"));
   return out;
 }

@@ -2,6 +2,7 @@ import { api } from "./api.ts";
 import { ARCHIVE, toStored, type StoredNote } from "@/lib/notes/model.ts";
 import { beginPull, endPull, resetLanding } from "./landing.ts";
 import { flush } from "./outbox.ts";
+import { fetchPrivacy } from "./privacy-api.ts";
 import { allNotes, getMeta, putNotes, replaceAll, setMeta } from "@/lib/storage/store.ts";
 import { META } from "@/lib/storage/keys.ts";
 import { applyVectorFeed, type VectorFeed } from "./vector-feed.ts";
@@ -121,6 +122,7 @@ function start(opts: { full?: boolean }): Promise<SyncResult> {
 export function startSync(): () => void {
   function go() {
     void syncNow();
+    void fetchPrivacy();
   }
   function onVisible() {
     return document.visibilityState === "visible" && go();

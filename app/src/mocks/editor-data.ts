@@ -1,6 +1,7 @@
 import type { KindName } from "@/lib/notes/kinds.ts";
 import { addDays, todayIso } from "@/lib/notes/model.ts";
 import type { PriorityPick } from "@/lib/notes/priority.ts";
+import type { LinkedNote } from "@/lib/notes/properties.ts";
 import type { TargetDraft } from "@/lib/notes/target-draft.ts";
 
 export type EditorKind = "person" | "journal" | "recording" | "goal" | "todo" | "note";
@@ -8,7 +9,7 @@ export type FieldId = "when" | "link" | "priority" | "why";
 
 export interface EditorValues {
   when?: string;
-  link?: { title: string; type?: string };
+  link?: LinkedNote;
   priority?: PriorityPick;
   why?: string;
 }
@@ -38,12 +39,9 @@ export const EDITOR_WORDS = {
   scenario: "Kind",
   page: "E1 · Page editor for people, journals and goals",
   sheet: "E2 · Edit sheet for to-dos and notes",
-  transcript: "Transcript",
   opensFrom: "Tap the row to open the editor.",
   edit: (title: string) => `Edit ${title}`,
-  needsName: "Add a name to save.",
   saved: (title: string) => `Saved to ${title}`,
-  the: (kind: string) => `the ${kind.toLowerCase()}`,
 };
 
 export const KINDS = [

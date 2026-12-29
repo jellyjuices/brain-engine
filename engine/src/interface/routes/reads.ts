@@ -2,7 +2,7 @@ import { referencesTo, type ReferencesResult } from "../../core/references.ts";
 import { today } from "../../core/notes.ts";
 import { TODO_VIEWS, todosInView, type TodoView } from "../../../shared/todos/index.ts";
 import { loadAll } from "../../core/files.ts";
-import { readLog } from "../../core/log.ts";
+import { readLog, shownLog } from "../../core/log.ts";
 import { find, findHits, type Filters, routeEmbedder, shortAnswer } from "../../core/search.ts";
 import { buildCard, matchSubject } from "../../reports/card.ts";
 import { rowRef } from "../../todos/day-list.ts";
@@ -58,7 +58,7 @@ export function todosRoute(c: Ctx): TodosResponse {
 export function logRoute(c: Ctx): LogResponse {
   const n = Math.min(Number(c.url.searchParams.get("n") ?? 20) || 20, MAX_LOG);
   const undone = new Set(readLog(c.root).flatMap((e) => (e.undoes ? [e.undoes] : [])));
-  const entries = readLog(c.root, n).map((e) => ({
+  const entries = shownLog(c.root, n).map((e) => ({
     at: e.at,
     msg: e.msg,
     ...(e.id && { id: e.id }),

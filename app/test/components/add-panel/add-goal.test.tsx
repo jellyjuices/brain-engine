@@ -5,7 +5,7 @@ import { note, unlockTestVault } from "../../helpers.ts";
 
 const queueInbox = vi.fn(async (..._args: unknown[]) => ({ id: "c0ffee02" }));
 vi.mock("@/lib/platform/router.ts", () => ({ go: vi.fn() }));
-vi.mock("@/flows/save-flow.ts", () => ({
+vi.mock("@/lib/flows/save/save-flow.ts", () => ({
   saveFlow: async (write: () => Promise<unknown>) => {
     await write();
     return true;

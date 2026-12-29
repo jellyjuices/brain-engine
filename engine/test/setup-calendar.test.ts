@@ -37,13 +37,17 @@ function sandbox(): Sandbox {
   return { home, config, log, env };
 }
 
-function askCalendar(s: Sandbox, input: string, dry = 0) {
+function askCalendar(s: Sandbox, input: string, dry = 0, doctor = "set      plugin calendar") {
   const say = `ok() { echo "ok: $1"; }; say() { echo "say: $1"; }; would() { echo "would: $1"; }; stop() { echo "stop: $1"; exit 1; }`;
-  const sources = ["setup-keys.sh", "worker-secrets.sh", "setup-calendar.sh"]
+  const sources = ["setup-keys.sh", "worker-secrets.sh", "setup-plugins.sh", "setup-calendar.sh"]
     .map((name) => `. "${join(SCRIPTS, name)}"`)
     .join("; ");
-  const script = `set -euo pipefail; ${say}; DRY=${dry} CONFIG="$BRAIN_CONFIG"; ${sources}; ask_calendar; echo done`;
-  const run = spawnSync("bash", ["-c", script], { env: s.env, input, encoding: "utf8" });
+  const script = `set -euo pipefail; ${say}; DRY=${dry} CONFIG="$BRAIN_CONFIG"; ${sources}; doctor_text() { printf '%s\n' "$DOCTOR"; }; ask_calendar; echo done`;
+  const run = spawnSync("bash", ["-c", script], {
+    env: { ...s.env, DOCTOR: doctor },
+    input,
+    encoding: "utf8",
+  });
   assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
   assert.match(run.stdout, /done\n$/);
   assert.doesNotMatch(run.stdout + run.stderr, new RegExp(TOKEN));
@@ -79,6 +83,19 @@ test("a second run asks nothing and keeps the token", () => {
   assert.match(out, /already set up/);
   assert.equal(web(s), "CAL_TOKEN=mine\n");
   assert.equal(calls(s), "");
+});
+
+test("a second run says that the feed link changed", () => {
+  const s = sandbox();
+  seed(s, "CAL_TOKEN=mine\n");
+  const out = askCalendar(
+    s,
+    "y\n",
+    0,
+    "broken   plugin calendar (optional)\n         Fix: Feed URL changed. Copy it again.",
+  );
+  assert.match(out, /calendar feed link changed\. Copy the new link/);
+  assert.doesNotMatch(out, /already set up/);
 });
 
 test("no, or no answer, changes nothing", () => {

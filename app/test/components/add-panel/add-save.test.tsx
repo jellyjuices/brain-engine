@@ -9,7 +9,7 @@ import { note, unlockTestVault } from "../../helpers.ts";
 
 const saveFlow = vi.hoisted(() => vi.fn(async () => true));
 vi.mock("@/lib/platform/router.ts", () => ({ go: vi.fn() }));
-vi.mock("@/flows/save-flow.ts", () => ({ saveFlow }));
+vi.mock("@/lib/flows/save/save-flow.ts", () => ({ saveFlow }));
 
 const PATH = "people/alex-sample.md";
 const ALEX = note(PATH, "# Notes\n", { type: "Person", title: "Alex Sample" });

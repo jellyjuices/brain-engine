@@ -15,7 +15,7 @@ const queueInbox = vi.fn(async (..._args: unknown[]) => ({
   created_at: "2026-11-19T10:00:00",
 }));
 vi.mock("@/lib/platform/router.ts", () => ({ go: vi.fn() }));
-vi.mock("@/flows/save-flow.ts", () => ({
+vi.mock("@/lib/flows/save/save-flow.ts", () => ({
   saveFlow: async (write: () => unknown) => {
     write();
     return true;

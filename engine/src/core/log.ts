@@ -4,6 +4,9 @@ import { join } from "node:path";
 import { LOG_FILE, nowStamp, parse } from "./notes.ts";
 import { writeAtomic } from "./files.ts";
 import { refuseAgentWrite } from "./agent-writes.ts";
+import { aiView, shownText } from "./ai-view.ts";
+import { lockedMark, maskLog } from "./locked-log.ts";
+import type { LogEntry, UndoStep } from "./log-entry.ts";
 
 export function diffLines(path: string, before: string, after: string): UndoStep {
   const beforeLines = before.split("\n");
@@ -15,24 +18,9 @@ export function diffLines(path: string, before: string, after: string): UndoStep
   return { path, line: start, removed: beforeLines.slice(start, endA), added: afterLines.slice(start, endB) };
 }
 
-export interface UndoStep {
-  path: string;
-  line: number;
-  removed: string[];
-  added: string[];
-  file?: "made" | "gone";
-}
-
-export interface LogEntry {
-  at: string;
-  msg: string;
-  id?: string;
-  undo?: UndoStep[];
-  undoes?: string;
-}
-
-export function log(root: string, message: string, extra: Omit<LogEntry, "at" | "msg"> = {}): void {
-  appendFileSync(join(root, LOG_FILE), JSON.stringify({ at: nowStamp(), msg: message, ...extra } satisfies LogEntry) + "\n", "utf8");
+export function log(root: string, message: string, extra: Omit<LogEntry, "at" | "msg" | "locked"> = {}): void {
+  const entry: LogEntry = { at: nowStamp(), msg: aiView()?.restore(LOG_FILE, message) ?? message, ...extra };
+  appendFileSync(join(root, LOG_FILE), JSON.stringify({ ...entry, ...lockedMark(root, entry) } satisfies LogEntry) + "\n", "utf8");
 }
 
 export function readLog(root: string, n = Infinity): LogEntry[] {
@@ -45,6 +33,16 @@ export function readLog(root: string, n = Infinity): LogEntry[] {
     } catch {}
   }
   return out.slice(-n).reverse();
+}
+
+function masked(entries: LogEntry[]): (LogEntry | undefined)[] {
+  const view = aiView();
+  return view ? maskLog(view, entries) : entries;
+}
+
+export function shownLog(root: string, n = Infinity): LogEntry[] {
+  if (!aiView()) return readLog(root, n);
+  return masked(readLog(root)).filter((e) => e !== undefined).slice(0, n);
 }
 
 const readOrNull = (root: string, path: string) => (existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : null);
@@ -67,7 +65,8 @@ export function changeFiles<T>(root: string, paths: string[], msg: string, fn: (
 }
 
 function changedSince(step: UndoStep): string {
-  return `${step.path} changed since. Undo it by hand:\n  now: ${step.added.join("\n       ")}\n  was: ${step.removed.join("\n       ")}`;
+  const quote = (lines: string[]) => shownText(step.path, lines.join("\n")).replaceAll("\n", "\n       ");
+  return `${step.path} changed since. Undo it by hand:\n  now: ${quote(step.added)}\n  was: ${quote(step.removed)}`;
 }
 
 function textBefore(step: UndoStep, now: string): string | null {
@@ -136,14 +135,15 @@ export function pastTexts(root: string, path: string): string[] {
 }
 
 function pickEntry(entries: LogEntry[], undone: Set<string>, id?: string): LogEntry {
+  const shown = masked(entries);
   if (id) {
-    const hit = entries.find((e) => e.id === id);
+    const hit = shown.find((e) => e?.id === id);
     if (!hit) throw new Error(`No change with id ${id}. Nothing changed.`);
     if (undone.has(id)) throw new Error(`${hit.msg} is undone already. Nothing changed.`);
     if (!isUndoable(hit, undone)) throw new Error(`${hit.msg} cannot be undone. Nothing changed.`);
     return hit;
   }
-  const last = entries.find((e) => !e.undoes && !(e.id && undone.has(e.id)));
+  const last = shown[entries.findIndex((e) => !e.undoes && !(e.id && undone.has(e.id)))];
   if (!last) throw new Error("Nothing to undo.");
   if (!isUndoable(last, undone)) throw new Error(`The last change cannot be undone: ${last.msg}. Nothing changed.`);
   return last;

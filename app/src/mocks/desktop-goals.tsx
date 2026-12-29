@@ -6,7 +6,7 @@ import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { copy } from "@/content/index.ts";
-import { addGoal } from "@/flows/add-goal-flow.ts";
+import { addGoal } from "@/lib/flows/goals/add-goal-flow.ts";
 import { useGoals } from "@/hooks/use-goals.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { useRoute } from "@/hooks/use-route.ts";

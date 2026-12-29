@@ -1,10 +1,10 @@
 import { useState } from "react";
+import type { WriteLevel } from "@/lib/sync/privacy-api.ts";
 import {
   FIRST_WORDS,
   INTAKE_PARTS,
   notesHolding,
   PRIVATE_NOTES,
-  type WriteLevel,
 } from "./settings-page-privacy-data.ts";
 
 export function usePrivacySample(fresh: boolean) {

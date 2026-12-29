@@ -167,15 +167,96 @@ The mock F1 is the spec for the look and the texts: "Approved/Devices" in Storyb
 
 **Desktop.** Any computer opens the app address in a browser and pairs with the typed code or the QR link. Chrome and Edge can install it as an app. Safari on macOS can add it to the Dock. Each of these is a paired device like a phone.
 
-**Menu bar.** The intent asks for a menu bar popover on macOS ([system.md](../intent/system.md) aim 3). Today SwiftBar does this, and only on the home server, because it reads the brain folder.
+**Menu bar.** The intent asks for a menu bar popover on macOS ([system.md](../intent/system.md) aim 3). A small Tauri app gives this popover on any Mac, home server or not.
 
-- A small Tauri app gives a menu bar popover on any Mac, home server or not. It shows the same web app from the app address in its webview. It is one more paired device, with its cookie kept by the webview.
-- It holds no app code of its own beyond the tray icon, the popover window and a global shortcut. So there is still one app to build and test.
-- Setup builds it on the owner's own Mac from this repo. A local build needs no Apple signing fee. It does need the Rust tools.
-- SwiftBar stays until the Tauri app does all it does.
+- The popover shows the same web app. The menu bar app has no screens of its own, except the one for an address that does not answer. So there is still one app to build and test.
+- The Mac builds the menu bar app from this repo. A local build needs no Apple signing fee. It does need the Rust tools.
+- SwiftBar stays until the menu bar app does all that SwiftBar does.
 - Windows and Linux trays can come later from the same Tauri app.
 
-The menu bar app gets its own short spec before it is built: the popover size, the shortcut, and what SwiftBar shows that the app must too.
+### What SwiftBar shows today
+
+SwiftBar runs only on the home server, because it reads the brain folder. The source is `ops/swiftbar/brain.5m.sh` and `engine/src/interface/swiftbar.ts`.
+
+| SwiftBar today                                                                                | Menu bar app                                                              |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| The `scribble` icon in the menu bar                                                           | Keep. Draw it as a template image, so it follows a light or dark menu bar |
+| The number of items to sort in the Inbox, next to the icon. No number at 0                    | Keep                                                                      |
+| The number changes after each change on the home server, and each 5 minutes                   | Keep the 5 minutes. A change in the popover changes the number at once    |
+| A click opens a popover, 400 wide and 680 high, on the To-dos page of `http://127.0.0.1:8787` | Keep the size. For the page, see open question 2                          |
+| A warning icon and one line of text when there is no brain folder or no Node                  | Keep the warning icon. Use it when the address does not answer            |
+| The menu items of SwiftBar are hidden                                                         | A right click shows three items: "Reload", "Open in browser" and "Quit"   |
+
+### The popover
+
+- **Size:** 400 wide and 680 high, as today. On a screen with less height, it takes the height that there is. It cannot be resized. The app shows its small screen layout.
+- **Place:** below the menu bar icon. There is no window frame and no Dock icon.
+- **Open and close:** a click on the icon or the keyboard shortcut opens it. The same action closes it. Escape and a click outside also close it. When the app has a use for Escape, such as a panel that is open, the app gets it first.
+- **State:** a closed popover keeps its page and the text that the owner typed.
+- **Links:** a link to another site opens in the default browser.
+- **No answer:** the popover shows "Cannot reach the brain" and a "Try again" button.
+
+### The keyboard shortcut
+
+One global shortcut opens and closes the popover from any app. The keys are open question 1. If another app holds the keys, the menu bar app starts with no shortcut and the right click menu says so.
+
+### Which address, and how it pairs
+
+The menu bar app keeps one address in its own folder in `~/Library/Application Support/`.
+
+- **On the home server:** the local address, `http://127.0.0.1:8787`. It needs no Cloudflare and no pairing, as SwiftBar today.
+- **On another Mac:** the app address. The menu bar app is one more paired device. The popover shows the pages in "The first pages on a new device". The owner gets a code from Settings, "Add a device", and types it. The device has its own row in Devices, apart from a browser on the same Mac.
+- The webview keeps the device key and the session cookies. The menu bar app never reads them.
+- A delete in Devices works as for each other device.
+
+### The number next to the icon
+
+The web app knows the number: it uses the same `toSort` code as the engine. Inside the menu bar app, the web app sends the number to the menu bar app through one Tauri command. The command takes a number and nothing else. Only the saved address may call it. The menu bar app asks for a new number each 5 minutes. With a locked app or no link, the icon shows no number.
+
+### Not checked yet
+
+Step W10a checks these in the Tauri webview, on a real Mac:
+
+- The device key cookie stays after a restart (open question 5 of the W1 check).
+- The service worker runs, so the app opens with no network.
+- The microphone works for voice. It needs a use text in `Info.plist`.
+- The unlock with a fingerprint. If it does not work, the popover uses the password only.
+
+### Step W10 in four steps
+
+**W10a, the popover (Medium).** Needs W5c, which gives a code in Settings.
+
+- Put the Tauri project in `ops/menubar/`. Add its tool to the root `package.json`.
+- Show the icon and the popover with the size and the behaviour above, at a saved address.
+- Done when: a build on the owner's Mac shows the icon and no Dock icon. The popover opens and closes by each way above. On another Mac, the owner links it with a typed code, and it is still linked after a restart. Each item in "Not checked yet" has a result in this spec.
+
+**W10b, shortcut, menu and start (Small).** Needs W10a and open questions 1 to 3.
+
+- Add the global shortcut, the right click menu, the start at login and the warning state.
+- Done when: the shortcut opens and closes the popover from another app. Each of the three menu items works. With the home server off on a first load, the icon shows the warning and "Try again" loads the app when the home server is back.
+
+**W10c, the number (Medium).** Needs W10a.
+
+- Add the command in the menu bar app and the call in the web app.
+- Done when: a test covers the call inside the menu bar app, no call in a browser, a locked app and a count of 0. On the Mac, the number matches SwiftBar. With the popover closed, an add from another device changes the number in 5 minutes or less.
+
+**W10d, setup builds it, and SwiftBar goes (Medium).** Needs W10b and W10c.
+
+- `ops/menubar.sh` builds and installs the app, on the home server or another Mac. It asks for the address on another Mac. `setup.sh` calls it on the home server. It is optional. With no Rust tools, it says how to get them and goes on.
+- After a good install, setup removes the SwiftBar link. Then delete `ops/swiftbar/`, `brain swiftbar`, the SwiftBar check in `brain doctor` and the menu bar refresh in `brain serve`.
+- Done when: tests with fakes cover a yes, a no, no Rust tools, a failed build that keeps SwiftBar, and a second run. `--dry-run` changes nothing. No file names `brain swiftbar`.
+
+### Open questions for the owner
+
+1. **Which keyboard shortcut?**
+   - Pick: Control + Option + B. "B" is for brain, and few apps use these keys.
+   - Option + Space. It is faster to press, but other launcher and AI apps often use it.
+2. **Which page does the popover open on?**
+   - Pick: the page that the owner left, and To-dos the first time. A half typed add is never lost.
+   - To-dos each time, as SwiftBar today.
+3. **Does the menu bar app start at login?**
+   - Pick: yes. The number is always there.
+   - No. The owner starts it by hand.
 
 ## The MCP door
 

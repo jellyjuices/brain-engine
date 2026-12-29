@@ -2,11 +2,11 @@ import { ChatCircleDotsIcon, HouseLineIcon } from "@phosphor-icons/react";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { copy } from "@/content/index.ts";
+import { isSameModel } from "@/lib/sync/agent-api.ts";
 import { SetupLoadState } from "../setup-load-state.tsx";
 import { SetupProblem } from "../setup-problem.tsx";
 import { SetupStep } from "../setup-step.tsx";
 import { AgentFound, type AgentFoundProps } from "./agent-found.tsx";
-import { isSameModel } from "./use-model-search.ts";
 
 const words = copy.setup.agent;
 

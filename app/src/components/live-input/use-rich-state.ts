@@ -55,6 +55,13 @@ export function useRichState(initial: string, names: string[]) {
     return true;
   }
 
+  function replace(markdown: string, names: string[]) {
+    steps.current = recordChange(steps.current, { rich: rich.current, caret: caret.current });
+    picked.current.names.push(...names);
+    rich.current = parseRich(markdown, picked.current.names);
+    typing.current = null;
+  }
+
   function moveCaret(at: number) {
     caret.current = at;
   }
@@ -72,5 +79,17 @@ export function useRichState(initial: string, names: string[]) {
     return hop.step.caret;
   }
 
-  return { first, rich, picked, typing, caret, take, toggle, moveCaret, leaveTyping, jump };
+  return {
+    first,
+    rich,
+    picked,
+    typing,
+    caret,
+    take,
+    toggle,
+    replace,
+    moveCaret,
+    leaveTyping,
+    jump,
+  };
 }
