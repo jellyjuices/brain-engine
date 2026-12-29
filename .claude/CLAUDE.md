@@ -58,7 +58,7 @@ The npm scripts already run at low priority (`nice -n 10`) with few workers: eng
 Facts for the `roadmap` skill:
 
 - The map also has a "V2" section in place of "Later".
-- After a server change, restart it: `launchctl kickstart -k gui/$(id -u)/com.brain.serve`.
+- After a server change, restart it: `pitchfork restart brain-serve`. Pitchfork runs the brain server on the owner's home server. On a home server that `ops/setup.sh` set up with launchd: `launchctl kickstart -k gui/$(id -u)/com.brain.serve`.
 
 ## Reading code: small outputs only
 

@@ -17,7 +17,7 @@ A bug is fixed when a test fails before the fix, passes after, and every action 
 6. Run the test. It passes.
 7. Sweep: list every action with the same shape (routes, sheets or flows built the same way). Check each one has a test for this case. Add the missing ones.
 8. Run your changed test files, `npm run typecheck` and `npm run lint`.
-9. If the server code changed, tell the owner to restart it: `launchctl kickstart -k gui/$(id -u)/com.brain.serve`.
+9. If the server code changed, tell the owner to restart it: `pitchfork restart brain-serve` (with launchd: `launchctl kickstart -k gui/$(id -u)/com.brain.serve`).
 10. Report: the cause in one line, the fix in one line, the sweep as a short list (checked, added a test, or also broken and fixed).
 
 ## Rules
