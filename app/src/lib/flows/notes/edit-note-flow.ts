@@ -34,11 +34,7 @@ async function showConflict(path: string) {
   if ((await getConflict(path)) && location.pathname !== noteHref(path)) go(noteHref(path));
 }
 
-async function saveNote(note: StoredNote, edit: SheetEdit): Promise<void> {
-  const before = (await getNote(note.path)) ?? note;
-  const fields = await fieldsOf(note, edit);
-  if (!fields) return;
-
+async function saveFields(before: StoredNote, base: string, fields: NoteFields): Promise<void> {
   function restore() {
     return putNotes([before]);
   }
@@ -46,15 +42,33 @@ async function saveNote(note: StoredNote, edit: SheetEdit): Promise<void> {
   const outcome = await saveOutcome(
     async () => {
       await putNotes([editedNote(before, fields)]);
-      return queueNoteSave(note.path, edit.base, fields);
+      return queueNoteSave(before.path, base, fields);
     },
-    copy.toast.savedTo(fields.title ?? note.title),
+    copy.toast.savedTo(fields.title ?? before.title),
     false,
     restore,
   );
   if (outcome === "saved") return;
   await restore();
-  await showConflict(note.path);
+  await showConflict(before.path);
+}
+
+async function saveNote(note: StoredNote, edit: SheetEdit): Promise<void> {
+  const before = (await getNote(note.path)) ?? note;
+  const fields = await fieldsOf(note, edit);
+  if (fields) await saveFields(before, edit.base, fields);
+}
+
+export async function setNoteDate(path: string, date: string): Promise<void> {
+  const before = await getNote(path);
+  if (before) await saveFields(before, before.hash, { body: before.body, tags: before.tags, date });
+}
+
+export async function linkNote(path: string, target: StoredNote): Promise<void> {
+  const before = await getNote(path);
+  if (!before) return;
+  const body = withRelated(before, target);
+  await saveFields(before, before.hash, { body, tags: before.tags, related: target.path });
 }
 
 export async function editNoteSheet(note: StoredNote): Promise<void> {
