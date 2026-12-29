@@ -149,7 +149,8 @@ describe("Update", () => {
       { "/api/update/app": status({ ...ON_NEW, run: run({ step: "app" }) }) },
     );
 
-    await user.click(await screen.findByRole("button", { name: copy.common.tryAgain }));
+    await screen.findByText(words.appFailed);
+    await user.click(screen.getByRole("button", { name: copy.common.tryAgain }));
 
     expect(await screen.findByText(words.updating(NEW))).toBeInTheDocument();
     expect(server.sent).toEqual([{ path: "/api/update/app" }]);
