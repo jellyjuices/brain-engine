@@ -44,15 +44,23 @@ function forget(db: DatabaseSync, path: string) {
   for (const sql of ["DELETE FROM notes WHERE path = ?", 'DELETE FROM relations WHERE "from" = ?', "DELETE FROM todo_subjects WHERE path = ?", "DELETE FROM tags WHERE path = ?"]) db.prepare(sql).run(path);
 }
 
-function put(db: DatabaseSync, root: string, n: Note): EntryChanges {
-  const noteSummary = summary(n);
-  forget(db, n.path);
+function putRelations(db: DatabaseSync, n: Note) {
   for (const rel of relationsIn(n)) {
     db.prepare('INSERT INTO relations ("from", "to", role, heading, time) VALUES (?,?,?,?,?)').run(rel.from, rel.to, rel.role ?? null, rel.heading, rel.time ?? null);
   }
+}
+
+function putTodoSubjects(db: DatabaseSync, n: Note) {
   for (const todo of loopsIn(n)) {
     for (const subject of todo.subjects ?? []) db.prepare("INSERT INTO todo_subjects (path, text, done, subject) VALUES (?,?,?,?)").run(n.path, todo.text, todo.done ? 1 : 0, subject);
   }
+}
+
+function put(db: DatabaseSync, root: string, n: Note): EntryChanges {
+  const noteSummary = summary(n);
+  forget(db, n.path);
+  putRelations(db, n);
+  putTodoSubjects(db, n);
   for (const use of tagUses(n.body, tagsOf(n))) db.prepare("INSERT INTO tags (path, slug, word, line) VALUES (?,?,?,?)").run(n.path, use.slug, use.word, use.line);
   db.prepare(
     "INSERT INTO notes (path, mtime, type, title, description, tags, area, status, folder, summary) VALUES (?,?,?,?,?,?,?,?,?,?)",
