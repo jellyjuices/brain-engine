@@ -22,7 +22,6 @@ export function isPasswordOff(env: Env, request: Request): boolean {
 const SESSION_COOKIE = "brain_session";
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 const WINDOW_SECONDS = 15 * 60;
-const MAX_FAILURES = 5;
 
 const encoder = new TextEncoder();
 
@@ -112,12 +111,26 @@ function clientKey(request: Request): string {
   return request.headers.get("CF-Connecting-IP") || "unknown";
 }
 
-const MAX_ALL_CLIENTS = 200;
+const IPV6_GROUPS = 8;
+const NETWORK_GROUPS = 4;
 
-export type TryKind = "unlock" | "pair";
+function homeNetwork(ip: string): string {
+  if (!ip.includes(":")) return ip;
+  const [head = "", tail = ""] = ip.split("::");
+  const before = head.split(":").filter(Boolean);
+  const after = tail.split(":").filter(Boolean);
+  const zeros = Array<string>(Math.max(0, IPV6_GROUPS - before.length - after.length)).fill("0");
+  return [...before, ...zeros, ...after].slice(0, NETWORK_GROUPS).join(":");
+}
+
+const MAX_ALL_CLIENTS = 200;
+const MAX_PER_CLIENT = { unlock: 5, pair: 20 };
+
+export type TryKind = keyof typeof MAX_PER_CLIENT;
 
 function tryKeys(kind: TryKind, request: Request): { client: string; all: string } {
-  return { client: `${kind}:${clientKey(request)}`, all: `${kind}:*` };
+  const ip = clientKey(request);
+  return { client: `${kind}:${kind === "pair" ? homeNetwork(ip) : ip}`, all: `${kind}:*` };
 }
 
 export const TAKE_TRY = `INSERT INTO login_attempts (ip, count, first_at) VALUES (?1, 1, ?2)
@@ -141,7 +154,7 @@ async function waitBeforeTry(
   nowSeconds = Math.floor(Date.now() / 1000),
 ): Promise<number> {
   const keys = tryKeys(kind, request);
-  const client = kind === "unlock" ? await takeTry(env, keys.client, MAX_FAILURES, nowSeconds) : 0;
+  const client = await takeTry(env, keys.client, MAX_PER_CLIENT[kind], nowSeconds);
   return client || takeTry(env, keys.all, MAX_ALL_CLIENTS, nowSeconds);
 }
 

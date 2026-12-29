@@ -3,6 +3,7 @@ import { HttpError } from "../server-auth.ts";
 import { type Ctx, readBody } from "../server-context.ts";
 
 const DEVICES = "/relay/devices";
+const CLAIMS = "/relay/claims";
 const ANSWER_LIMIT_MS = 8_000;
 const NOT_ONLINE = "This brain is not online yet.";
 const NO_ANSWER = "Your brain did not answer online. Try again.";
@@ -39,5 +40,11 @@ export const devicesRoute = (): Promise<Answer> => askWorker("GET", DEVICES);
 export const renameDeviceRoute = async (c: Ctx, id: string): Promise<Answer> => askWorker("PATCH", `${DEVICES}/${encodeURIComponent(id)}`, await readBody(c.req!));
 
 export const deleteDeviceRoute = (_: Ctx, id: string): Promise<Answer> => askWorker("DELETE", `${DEVICES}/${encodeURIComponent(id)}`);
+
+export const pairClaimsRoute = (): Promise<Answer> => askWorker("GET", CLAIMS);
+
+export const approveClaimRoute = (_: Ctx, id: string): Promise<Answer> => askWorker("POST", `${CLAIMS}/${encodeURIComponent(id)}`);
+
+export const refuseClaimRoute = (_: Ctx, id: string): Promise<Answer> => askWorker("DELETE", `${CLAIMS}/${encodeURIComponent(id)}`);
 
 export const pairCodeRoute = (): Promise<Answer> => askWorker("POST", "/api/pair/code");

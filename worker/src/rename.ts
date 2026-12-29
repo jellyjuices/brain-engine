@@ -3,9 +3,12 @@ import { findDevice, missingDatabase, noSuchDevice } from "./devices.ts";
 import { json, jsonError } from "./headers.ts";
 
 const MAX_NAME_LETTERS = 60;
-const BAD_NAME = `A name needs 1 to ${MAX_NAME_LETTERS} letters`;
 
-function cleanName(raw: unknown): string | null {
+export function badName(): Response {
+  return jsonError(`A name needs 1 to ${MAX_NAME_LETTERS} letters`, 400);
+}
+
+export function cleanName(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const name = [...raw]
     .filter((c) => c.charCodeAt(0) >= 32)
@@ -27,7 +30,7 @@ export async function renameDevice(
   if (!unlocked && (await findDevice(env, request))?.id !== id) return brainLocked();
   const body = (await request.json().catch(() => null)) as { name?: unknown } | null;
   const name = cleanName(body?.name);
-  if (!name) return jsonError(BAD_NAME, 400);
+  if (!name) return badName();
   const done = await env.DB.prepare(
     "UPDATE devices SET name = ?1 WHERE id = ?2 AND revoked_at IS NULL AND (?3 = 1 OR name = '') RETURNING id",
   )

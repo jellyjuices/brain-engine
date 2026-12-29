@@ -114,7 +114,7 @@ The mocks S1, H1 and G1 are the spec for the look and the texts: "Approved/Onboa
 The home server has no device key, so it cannot ask the Worker for the devices today. But the last page of G1 sends the owner to Settings, Devices.
 
 - The Worker gets `GET /relay/devices`, `PATCH` and `DELETE /relay/devices/<id>`, with the relay token. `POST /api/pair/code` takes that token today.
-- `brain serve` answers `/api/devices`, `/api/devices/<id>` and `/api/pair/code` for the app on the home server, and passes each call to the Worker with `RELAY_URL` and `RELAY_TOKEN`. So the code part (W5b) and the Devices pages (W5c) work there with no change.
+- `brain serve` answers `/api/devices`, `/api/devices/<id>`, `/api/pair/code` and `/api/pair/claims` for the app on the home server, and passes each call to the Worker with `RELAY_URL` and `RELAY_TOKEN`. So the code part (W5b) and the Devices pages (W5c) work there with no change.
 - When the brain is not online, the routes give 409, and the row "Devices" does not show.
 - Done when: Worker and engine tests cover each route, a wrong relay token, a brain that is not online, a Worker that does not answer, and 403 for the agent token.
 

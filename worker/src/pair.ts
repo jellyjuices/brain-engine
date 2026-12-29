@@ -1,29 +1,25 @@
-import {
-  clearTries,
-  hasValidSession,
-  requireRelayToken,
-  sha256,
-  tooManyTries,
-  type Env,
-} from "./auth.ts";
+import { clearTries, requireRelayToken, sha256, tooManyTries, type Env } from "./auth.ts";
+import { makeClaim, requireTrustedDevice } from "./claims.ts";
 import {
   clearDeviceCookie,
-  deviceCookie,
   findDevice,
   knownType,
   missingDatabase,
-  newDeviceKey,
   noSuchDevice,
-  notPaired,
   nowSeconds,
   type DeviceRow,
 } from "./devices.ts";
 import { json } from "./headers.ts";
+import { badName, cleanName } from "./rename.ts";
 
 const CODE_LIFE_SECONDS = 10 * 60;
 const CODE_LENGTH = 8;
 const CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const EXPIRED_CODE_KEPT_SECONDS = 24 * 60 * 60;
+const MAX_LIVE_CODES = 5;
+const REMOVE_OLDEST_CODES = `DELETE FROM pair_codes WHERE code_hash IN (
+  SELECT code_hash FROM pair_codes WHERE expires_at > ?1
+  ORDER BY created_at DESC, rowid DESC LIMIT -1 OFFSET ?2)`;
 const BAD_CODES = { wrong: "That code is wrong", expired: "That code has expired" };
 
 function newCode(): string {
@@ -42,12 +38,10 @@ function badCode(code: keyof typeof BAD_CODES): Response {
 export async function mintCode(env: Env, request: Request): Promise<Response> {
   const noDb = missingDatabase(env);
   if (noDb) return noDb;
-  if (request.headers.has("X-Relay-Token")) {
-    const denied = await requireRelayToken(env, request);
-    if (denied) return denied;
-  } else if (!(await findDevice(env, request)) || !(await hasValidSession(env, request))) {
-    return notPaired();
-  }
+  const denied = request.headers.has("X-Relay-Token")
+    ? await requireRelayToken(env, request)
+    : await requireTrustedDevice(env, request);
+  if (denied) return denied;
   const code = newCode();
   const now = nowSeconds();
   await env.DB.prepare("DELETE FROM pair_codes WHERE expires_at <= ?")
@@ -58,6 +52,7 @@ export async function mintCode(env: Env, request: Request): Promise<Response> {
   )
     .bind(await sha256(code), now, now + CODE_LIFE_SECONDS)
     .run();
+  await env.DB.prepare(REMOVE_OLDEST_CODES).bind(now, MAX_LIVE_CODES).run();
   return json({ code, expires_at: now + CODE_LIFE_SECONDS, expires_in: CODE_LIFE_SECONDS });
 }
 
@@ -75,10 +70,13 @@ export async function pair(env: Env, request: Request): Promise<Response> {
   if (tooMany) return tooMany;
   const body = (await request.json().catch(() => null)) as {
     code?: unknown;
+    name?: unknown;
     type?: unknown;
   } | null;
   const code = normalCode(body?.code);
   if (code.length !== CODE_LENGTH) return badCode("wrong");
+  const name = cleanName(body?.name);
+  if (!name) return badName();
   const now = nowSeconds();
   const codeHash = await sha256(code);
   const used = await env.DB.prepare(
@@ -88,14 +86,7 @@ export async function pair(env: Env, request: Request): Promise<Response> {
     .first<{ code_hash: string }>();
   if (!used) return badCode((await isKeptCode(env, codeHash)) ? "expired" : "wrong");
   await clearTries(env, "pair", request);
-  const deviceKey = newDeviceKey();
-  const id = crypto.randomUUID();
-  await env.DB.prepare(
-    "INSERT INTO devices (id, key_hash, name, created_at, last_seen, type) VALUES (?, ?, '', ?, ?, ?)",
-  )
-    .bind(id, await sha256(deviceKey), now, now, knownType(body?.type))
-    .run();
-  return json({ paired: true, id }, 200, { "Set-Cookie": deviceCookie(deviceKey) });
+  return makeClaim(env, { name, type: knownType(body?.type) });
 }
 
 export async function listDevices(env: Env, request: Request): Promise<Response> {

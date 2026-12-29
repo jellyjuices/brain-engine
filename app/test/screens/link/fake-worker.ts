@@ -11,6 +11,8 @@ interface Answer {
   body: Record<string, unknown>;
 }
 
+const CLAIM = { id: DEVICE_ID, symbols: ["boat", "cat", "key", "sun"], expires_in: 120 };
+
 const NOT_LINKED: Answer = { status: 401, body: { error: "Pair this device first" } };
 const LOCKED: Answer = { status: 401, body: { error: "This brain is locked" } };
 
@@ -21,6 +23,7 @@ export class FakeWorker {
   offline = false;
   password = PASSWORD;
   nameFault: Fault | null = null;
+  approval: "waiting" | "approved" | "gone" = "approved";
   device = { type: "", name: "" };
   calls: string[] = [];
 
@@ -40,7 +43,12 @@ export class FakeWorker {
 
   private answer(call: string, body: Record<string, string>): Answer {
     if (call === "POST /api/pair") return this.pair(body);
+    if (call === "GET /api/pair/claim") return this.claimStatus();
     if (this.pairing && !this.linked) return NOT_LINKED;
+    return this.answerLinked(call, body);
+  }
+
+  private answerLinked(call: string, body: Record<string, string>): Answer {
     if (call === "GET /api/unlock") return { status: 200, body: { unlocked: this.unlocked } };
     if (call === "POST /api/unlock") return this.unlock(body);
     if (call === `PATCH /api/devices/${DEVICE_ID}`) return this.rename(body.name!);
@@ -50,14 +58,20 @@ export class FakeWorker {
     return { status: 200, body: { look: { brand: { name: "Ottilie" } } } };
   }
 
-  private pair({ code = "", type = "" }): Answer {
+  private claimStatus(): Answer {
+    if (this.approval === "waiting") return { status: 200, body: { state: "waiting", ...CLAIM } };
+    if (this.approval === "gone") return { status: 200, body: { state: "gone" } };
+    this.linked = true;
+    return { status: 200, body: { state: "approved", id: DEVICE_ID } };
+  }
+
+  private pair({ code = "", type = "", name = "" }): Answer {
     const letters = code.replace(" ", "");
     if (letters === BUSY_CODE) return { status: 429, body: { error: "Too many tries" } };
     if (letters !== GOOD_CODE)
       return { status: 400, body: { code: letters === OLD_CODE ? "expired" : "wrong" } };
-    this.linked = true;
-    this.device = { type, name: "" };
-    return { status: 200, body: { paired: true, id: DEVICE_ID } };
+    this.device = { type, name };
+    return { status: 200, body: CLAIM };
   }
 
   private unlock({ password }: Record<string, string>): Answer {
@@ -71,7 +85,7 @@ export class FakeWorker {
     const fault = this.nameFault;
     this.nameFault = null;
     if (fault === "offline") throw new TypeError("offline");
-    if (this.device.name && !this.unlocked) return LOCKED;
+    if (!this.unlocked) return LOCKED;
     this.device.name = name;
     if (fault === "lost") throw new TypeError("offline");
     return { status: 200, body: { renamed: true } };

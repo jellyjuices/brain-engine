@@ -74,11 +74,22 @@ A device must be paired once before it can unlock. The app password stays separa
 - The first one shows at the end of "Link a device" (step W11f). The home server asks the Worker with `RELAY_TOKEN`, which only it holds.
 - Settings, "Add a device", on any paired and unlocked device. It shows a QR and the typed code. See "The Devices pages" below.
 
-**The trade.** The app posts the code to `POST /api/pair`. The Worker checks it, deletes it, and makes a device key. It stores only a hash of the key in D1, with the device type, the date and the last time it was seen. The name comes after the code.
+**The claim.** The app posts the code, the suggested name and the device type to `POST /api/pair`. The Worker checks the code, deletes it, and makes a device key. It stores only a hash of the key in D1, in `pair_claims`. A claim is not a device yet: its key opens nothing but `GET /api/pair/claim`, which says `waiting`, `approved` or `gone`. The new device asks every 2 seconds.
+
+**The 4 symbols.** The Worker draws 4 symbols from a list of 32 (`engine/shared/pairing/symbols.ts`) and keeps them with the claim. The new device and the trusted device both show them, with their names. The owner approves only if they match, so a stranger who took the code first is seen.
+
+**The approval.** A trusted device is a paired and unlocked device, or the home server with `RELAY_TOKEN`. "Add a device" asks for the claims every 3 seconds and shows the name, the type and the symbols, with Refuse and Approve.
+
+- `GET /api/pair/claims` lists the claims. `POST /api/pair/claims/<id>` approves one and `DELETE /api/pair/claims/<id>` refuses one. The home server uses the same three under `/relay/claims`. Each answer names one id, so a tap never approves a newer claim.
+- These three routes need a row in `devices` and a session, or the relay token, with `PAIRING` on or off. A claim cannot approve itself.
+- A claim ends after 2 minutes. The next pairing call then deletes its row. Approve moves it to `devices`, and refuse deletes it.
+- The new device says "refused" or "the time is over", and "Start again" asks for a new code. The app keeps the claim in `LOCAL.approvalWait`, so a reload shows the same symbols.
+- After the approval, the new device asks for the name and the app password. It unlocks first, then sends the name.
+- The approval step and the 401 for a pending device hold only with `PAIRING` on. With it off, the Worker checks no device key, and the app never sends a code.
 
 **Where the key lives.** The Worker sets it as a cookie: `HttpOnly`, `Secure`, `SameSite=Strict`, one year, renewed on use. The app code never reads it, so a script on the page cannot steal it. Browsers, the installed PWA and a desktop webview all keep cookies.
 
-**The check.** With no valid device key, every `/api/*` route answers 401 "Pair this device first". The exceptions are `/api/pair` and `/api/health`. The app then shows the pairing screen, not the unlock screen. `/relay/*` keeps `RELAY_TOKEN`. `/cal/*` keeps its own secret, because Google cannot pair.
+**The check.** With no valid device key, every `/api/*` route answers 401 "Pair this device first". The exceptions are `/api/pair`, `/api/pair/claim` and `/api/health`. The app then shows the pairing screen, not the unlock screen. `/relay/*` keeps `RELAY_TOKEN`. `/cal/*` keeps its own secret, because Google cannot pair.
 
 **Remove a device.** Settings lists the paired devices by name and last seen. Delete marks the key revoked in D1, and its next call gets 401 at once. The device then clears its notes. Changes that did not sync stay on it until the owner links it again ([lock.md](../intent/lock.md) aim 7).
 
@@ -94,15 +105,16 @@ A device must be paired once before it can unlock. The app password stays separa
 
 ### The Worker for devices (step W5a)
 
-Today `worker/src/pair.ts` makes a code, pairs, lists the devices and deletes one. No app code calls these routes. The check is off (`PAIRING`) until W8a, W8c and W5c are on the owner's devices.
+`worker/src/pair.ts` makes a code, takes a claim, lists the devices and deletes one. `worker/src/claims.ts` holds the claims. The check (`PAIRING`) is on in `worker/wrangler.example.toml` since 2026-12-29, and it starts at the next deploy.
 
 - `PATCH /api/devices/<id>` takes `{ name }`, 1 to 60 letters. It needs a device key and a session, as the delete does. A device can rename each device.
 - `devices` gets a column `type`: `phone`, `tablet`, `laptop` or `desktop`, for the icon. The new device sends it with the code. No type gives the laptop icon.
-- `POST /api/pair` takes the code with no name, because D1 asks for the name after the code. Today an empty name becomes "This device". The name stays empty until the new device sends it to the rename route. While the name is empty, that call needs the device key only. An empty name means "linking", and the list says so.
+- `POST /api/pair` needs a name of 1 to 60 letters. A bad name is 400 and does not use the code. A device from before the claims can have an empty name: the list shows it as "linking", and its first rename needs the device key only.
 - A wrong code and an expired code give two answers: `wrong` and `expired`. Today both give one text with 400. The Worker deletes expired codes when it makes a new one. Keep each one for a day, so it can tell them apart.
-- The owner never sees "too many tries" for a code (owner, 2026-12-26). Take the limit of 5 tries for each client off `pair`. Keep the limit of 200 tries in one window for all clients: a code has 32^8 forms, so 200 guesses are no risk. The limits on the app password (`unlock`) stay.
+- The owner never sees "too many tries" for a code (owner, 2026-12-26): the app shows a 429 as a wrong code. `pair` takes 20 tries in 15 minutes from one client, and 200 from all clients. One IPv6 home network (/64) counts as one client. So one caller cannot lock out the owner. A caller with 10 or more networks still can. The limits on the app password (`unlock`) stay.
+- At most 5 codes live at one time. A new code past that removes the oldest.
 - `ops/phone.sh` adds the column to a database that is there already, as `add_from_column` does. `worker/schema.sql` and a new file in `worker/migrations/` get it too.
-- Done when: Worker tests cover a rename, a name that is empty or too long, a pair with no name and then a name, a second name with no session (401), both code answers, a sixth wrong code that still answers `wrong`, the limit for all clients, and a rename with no device key (401).
+- Done when: Worker tests cover a rename, a name that is empty or too long, a second name with no session (401), both code answers, 20 wrong codes that answer `wrong` and then a 429 for that client only, the limit for all clients, and a rename with no device key (401).
 
 ### The first pages on a new device (steps W8a to W8d)
 
@@ -111,8 +123,8 @@ The mock D1 is the spec for the look and the texts: "Approved/Devices" in Storyb
 **Step W8a, link with a code.** The app shows these pages, not the unlock page, when a route answers 401 "Pair this device first".
 
 - `/pair#<code>`, from the phone's camera app, skips the two choices and checks the code at once. Take the code out of the address after the read (`history.replaceState`).
-- The code goes to `POST /api/pair` with the device type. Then the name goes to `PATCH /api/devices/<id>` and the app password to `POST /api/unlock`. Send the name once. A wrong password keeps the page open with the name in it.
-- If the app closes after the code and before the name, the device has a key and no name. Keep the `id` from the pair answer on the device until the name is sent. While it is there, the next open shows the name page. `GET /api/devices` cannot tell the app this, because it needs a session.
+- The code goes to `POST /api/pair` with the suggested name and the device type. After the approval, the app password goes to `POST /api/unlock`, then the name to `PATCH /api/devices/<id>`. A wrong password keeps the page open with the name in it.
+- If the app closes after the approval and before the password is right, the app keeps the `id` on the device. While it is there, the next open shows the name page. `GET /api/devices` cannot tell the app this, because it needs a session.
 - One error page holds `wrong`, `expired` and no network. With no network, "Try again" sends the same code again. For the other two, it goes back to the page that the owner came from, with an empty code. There is no page for too many tries. A 429 shows the `wrong` page.
 - Until W8b, "Scan QR code" does not show, and the first page is the code page.
 - The name of the brain shows only after the link, so a stranger with the address does not see it. It comes from `/api/look`, which is behind the lock. After step L8, the web manifest is public and holds the name, because the Home Screen needs it there.
@@ -156,13 +168,13 @@ The mock F1 is the spec for the look and the texts: "Approved/Devices" in Storyb
 **Step W5c, the pages in Settings.** `/settings/devices`, `/settings/devices/add` and `/settings/devices/<id>`. Until the Settings of C1 are built, a row "Devices" in the Settings of today opens the first one.
 
 - The list comes from `GET /api/devices`. The app keeps no copy, so offline and a list that did not load show the pages with a drawing, as in step U2a, with "Try again" (`copy.common.tryAgain`). "Still syncing" shows only for this device, from `useOutboxCount`. The Worker does not know the count of another device.
-- "Add a device" asks for the list again every 3 seconds while it is open. A new row with no name is "linking". It is "linked" when the name comes.
+- "Add a device" asks for the claims and the list every 3 seconds while it is open. A claim takes the place of the code until the owner answers. After Approve, the page says the device is linked. After Refuse, it shows a new code.
 - Delete another device: the Worker stops its key at once. That device clears its notes when it next opens and keeps the changes that still sync (step W8c).
 - Delete this device: it asks first, and names the count of changes that still sync. "Sync now" calls `flush()`. After the yes, it calls `DELETE`, then does the same clear as step W8c, and shows the "deleted" page of D1. If `DELETE` fails, it clears nothing.
 - The Worker holds the list, not the home server. So no error here names the home server.
 - With `PAIRING` off, there is no device to list, and the row "Devices" does not show. On the home server it does not show until step W11e. The list there has no "this device".
 - Words go to a new `app/src/content/devices.ts`.
-- Done when: tests cover the list with this device first, a rename, a delete of each kind, a delete that fails, changes that still sync, offline, and a new device from "linking" to "linked". The owner links a real phone with the QR and deletes it. Then delete the F1 mock, but keep each file that D1 or C1 imports.
+- Done when: tests cover the list with this device first, a rename, a delete of each kind, a delete that fails, changes that still sync, offline, and a claim that is approved, refused, too late and not sent. The owner links a real phone with the QR and deletes it. Then delete the F1 mock, but keep each file that D1 or C1 imports.
 
 ## Desktop and menu bar
 

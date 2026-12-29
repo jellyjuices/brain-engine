@@ -2,7 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Env } from "../src/auth.ts";
 import { call } from "./helpers.ts";
-import { RELAY, pairDevice, pairWithNoName, pairedEnv, withCookies } from "./pair-helpers.ts";
+import {
+  RELAY,
+  pairDevice,
+  pairWithNoName,
+  pairedEnv,
+  rowsOf,
+  withCookies,
+} from "./pair-helpers.ts";
 
 const NO_DEVICE = { error: "No such device" };
 
@@ -43,7 +50,7 @@ test("the relay token lists, renames and deletes devices with no device key and 
 test("a wrong relay token is 401 on each device route and changes nothing", async () => {
   const { env, db } = pairedEnv();
   await pairDevice(env, "Phone");
-  const [device] = db.devices.values();
+  const [device] = rowsOf(db, "devices");
   const wrong = { "X-Relay-Token": "nope" };
   const seen = await Promise.all([
     ask(env, "GET", "", undefined, wrong),
@@ -54,7 +61,7 @@ test("a wrong relay token is 401 on each device route and changes nothing", asyn
     seen.map((res) => res.status),
     [401, 401, 401],
   );
-  assert.deepEqual([device.name, device.revoked_at], ["Phone", null]);
+  assert.deepEqual(rowsOf(db, "devices"), [{ ...device, name: "Phone", revoked_at: null }]);
 });
 
 const REFUSED: [string, string, string, unknown, number, unknown][] = [

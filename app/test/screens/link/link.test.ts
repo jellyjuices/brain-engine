@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   afterEach,
@@ -15,6 +15,7 @@ import { copy } from "@/content/index.ts";
 import { LOCAL } from "@/lib/storage/keys.ts";
 import { fastPasswordKeys } from "../../helpers.ts";
 import { BUSY_CODE, DEVICE_ID, FakeWorker, GOOD_CODE, OLD_CODE, PASSWORD } from "./fake-worker.ts";
+import { comeBackAfterApproval } from "./wait-for-approval.ts";
 
 vi.mock("@/shell/app.tsx", () => ({
   mountApp: (root: HTMLElement) => {
@@ -39,6 +40,12 @@ function codeField() {
 }
 function namePage() {
   return screen.findByRole("main", { name: words.nameTitle });
+}
+async function symbolsShown() {
+  const symbols = await screen.findByRole("list", { name: words.symbols });
+  return within(symbols)
+    .getAllByRole("listitem")
+    .map((symbol) => symbol.textContent);
 }
 function lockPage() {
   return screen.findByRole("dialog", { name: copy.lock.dialog });
@@ -78,6 +85,7 @@ describe("link with a code", () => {
   it("a typed code, then the name and the password, links the device and opens the app", async () => {
     await openAppAt("/");
     await user.type(await codeField(), "7kqm-4txb");
+    await comeBackAfterApproval();
     const name = await screen.findByLabelText(words.name);
     expect(name).toHaveValue(words.deviceNames.laptop);
     await user.clear(name);
@@ -90,10 +98,34 @@ describe("link with a code", () => {
     expect(worker.device).toEqual({ type: "laptop", name: "Work laptop" });
   });
 
-  it("a code in the address goes to the name page and leaves the address", async () => {
+  it("a code in the address leaves the address, sends the name and type, and shows the 4 symbols", async () => {
+    worker.approval = "waiting";
     await openAppAt(`/pair#${GOOD_CODE}`);
     expect(location.pathname + location.hash).toBe("/");
-    expect(await namePage()).toBeVisible();
+    expect(await symbolsShown()).toEqual(["Boat", "Cat", "Key", "Sun"]);
+    expect(worker.device).toEqual({ type: "laptop", name: words.deviceNames.laptop });
+  });
+
+  it("an app that opens again while it waits shows the same symbols", async () => {
+    worker.approval = "waiting";
+    await openAppAt(`/pair#${GOOD_CODE}`);
+    await symbolsShown();
+    await openAppAt("/");
+    expect(await symbolsShown()).toEqual(["Boat", "Cat", "Key", "Sun"]);
+  });
+
+  it.each([
+    { how: "refused", later: 30_000, title: words.refused.title },
+    { how: "over in time", later: 121_000, title: words.timedOut.title },
+  ])("a claim that is $how says so, and Start again asks for a code", async ({ later, title }) => {
+    worker.approval = "gone";
+    await openAppAt(`/pair#${GOOD_CODE}`);
+    await symbolsShown();
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + later);
+    await comeBackAfterApproval();
+    expect(await screen.findByText(title)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: words.startAgain }));
+    expect(await codeField()).toHaveValue("");
   });
 
   it.each([
@@ -113,11 +145,13 @@ describe("link with a code", () => {
     expect(await screen.findByText(words.problems.offline.title)).toBeVisible();
     worker.offline = false;
     await user.click(screen.getByRole("button", { name: copy.common.tryAgain }));
+    await comeBackAfterApproval();
     expect(await namePage()).toBeVisible();
   });
 
   it("a wrong password keeps the name, and the name goes out once", async () => {
     await openAppAt(`/pair#${GOOD_CODE}`);
+    await comeBackAfterApproval();
     await user.type(await screen.findByLabelText(words.name), " 2");
     await finish("wrong river 1");
     expect(await screen.findByText(copy.lock.wrong)).toBeVisible();
@@ -133,16 +167,18 @@ describe("link with a code", () => {
   ])("a name that $what says so, and a second try links the device", async ({ fault }) => {
     worker.nameFault = fault;
     await openAppAt(`/pair#${GOOD_CODE}`);
+    await comeBackAfterApproval();
     await finish(PASSWORD);
     expect(await screen.findByText(words.nameOffline)).toBeVisible();
-    expect(worker.unlocked).toBe(false);
+    expect(screen.queryByText("Garden plan")).toBeNull();
     await finish(PASSWORD);
     expect(await screen.findByText(words.doneTitle("Laptop"))).toBeVisible();
     expect(worker.device.name).toBe("Laptop");
   });
 
-  it("an app that closed after the code opens on the name page, until the name is sent", async () => {
+  it("an app that closed after the approval opens on the name page, until the password is right", async () => {
     await openAppAt(`/pair#${GOOD_CODE}`);
+    await comeBackAfterApproval();
     await namePage();
     await openAppAt("/");
     await namePage();
@@ -150,7 +186,10 @@ describe("link with a code", () => {
     await finish("wrong river 1");
     await screen.findByText(copy.lock.wrong);
     await openAppAt("/");
-    expect(await lockPage()).toBeVisible();
+    expect(await namePage()).toBeVisible();
+    await finish(PASSWORD);
+    await screen.findByText(words.doneTitle("Laptop"));
+    expect(localStorage.getItem(LOCAL.unnamedDevice)).toBeNull();
   });
 });
 

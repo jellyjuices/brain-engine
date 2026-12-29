@@ -38,7 +38,7 @@ test("with APP_HOST and MAC_HOST the routes, D1 binding and vars are as before",
   assert.match(toml, /database_id = "d1"/);
   assert.match(toml, /migrations_dir = "migrations"/);
   assert.match(toml, /^MAC_ORIGIN = "https:\/\/home\.example\.com"$/m);
-  assert.match(toml, /^# PAIRING = "1"$/m);
+  assert.match(toml, /^PAIRING = "1"$/m);
   assert.doesNotMatch(toml, /vpc_services/);
 });
 

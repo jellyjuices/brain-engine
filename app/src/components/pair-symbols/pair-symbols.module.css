@@ -1,0 +1,35 @@
+.symbols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+  width: 100%;
+  max-width: 22rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.symbol {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-xs);
+  font-size: var(--font-size-body-md);
+  line-height: var(--font-leading-tight);
+  text-align: center;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 4.5rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  background: var(--background-accent-soft);
+  color: var(--text-primary);
+}
+
+.tile svg {
+  width: 2.5rem;
+  height: 2.5rem;
+}
