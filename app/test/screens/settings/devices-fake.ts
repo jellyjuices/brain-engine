@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { reply } from "../../shell/shell-setup.tsx";
 
-export const NOW = new Date("2026-11-05T15:00:00Z");
+export const DEVICES_NOW = new Date("2026-11-05T15:00:00Z");
 
 interface StoredDevice {
   id: string;

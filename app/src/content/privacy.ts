@@ -28,7 +28,7 @@ export const privacy = {
     ],
     stays: "Still works",
     staying: [
-      "Adds find their place by name and word",
+      "Adds go to their place by name and word",
       "Search finds your notes by their words",
       "Voice turns into text on your home server",
     ],

@@ -15,7 +15,7 @@ import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { LINK_POLL_MS } from "@/screens/settings/devices/use-devices.ts";
 import { note, tapWhenReady, unlockTestVault } from "../../helpers.ts";
-import { FakeDevices, LAPTOP, NOW, PHONE, stored } from "./devices-fake.ts";
+import { DEVICES_NOW, FakeDevices, LAPTOP, PHONE, stored } from "./devices-fake.ts";
 import { renderSettings } from "./render-settings.tsx";
 
 const words = copy.devices;
@@ -33,7 +33,7 @@ beforeEach(async () => {
   resetSyncState();
   await clearStore();
   await runStore(STORE.outbox, "readwrite", (store) => store.clear());
-  vi.useFakeTimers({ toFake: ["Date"], now: NOW });
+  vi.useFakeTimers({ toFake: ["Date"], now: DEVICES_NOW });
 });
 
 afterEach(() => {
@@ -198,7 +198,7 @@ it.each([
 });
 
 it("Add a device goes from the code to linking to linked, and Add another shows a code", async () => {
-  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"], now: NOW });
+  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"], now: DEVICES_NOW });
   const server = new FakeDevices();
   renderSettings(`${LIST}/add`);
   expect(await screen.findByRole("img", { name: words.qr })).toBeInTheDocument();
