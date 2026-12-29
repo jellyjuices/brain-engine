@@ -5,7 +5,7 @@ import { configDir } from "../core/home.ts";
 
 export type SetupKind = "text" | "secret" | "copy" | "choice" | "oauth";
 
-const FIELD_TEXT = ["to", "caution", "server", "start"] as const;
+const FIELD_TEXT = ["to", "caution", "server", "start", "line"] as const;
 const PLUGIN_WORDS = ["reads", "changes", "needs", "now", "stops", "safe"] as const;
 const ICON_LIMIT = 10 * 1024;
 
@@ -27,6 +27,7 @@ export interface PluginManifest extends PluginWords {
   version: number;
   icon?: string;
   svg?: string;
+  folder?: string;
 }
 
 const VALID_KINDS = new Set(["text", "secret", "copy", "choice", "oauth"]);
@@ -121,8 +122,9 @@ function tryLoadOne(dir: string, seen: Map<string, PluginManifest>): void {
     try {
       const manifest = checkManifest(JSON.parse(readFileSync(pj, "utf8")));
       if (manifest.name !== entry.name || seen.has(manifest.name)) continue;
-      const svg = manifest.icon ? iconText(join(dir, entry.name), manifest.icon) : undefined;
-      seen.set(manifest.name, { ...manifest, svg });
+      const folder = join(dir, entry.name);
+      const svg = manifest.icon ? iconText(folder, manifest.icon) : undefined;
+      seen.set(manifest.name, { ...manifest, svg, folder });
     } catch {
       continue;
     }

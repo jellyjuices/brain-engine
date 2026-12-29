@@ -54,10 +54,13 @@ Each setup field has a `key`, `label`, `kind` and `help`.
 | `caution` | Optional, for a `copy` field: hides the value on screen and says why. Owner words. |
 | `server`  | Optional, for an `oauth` field: the address of the MCP server of the tool.         |
 | `start`   | Optional, for a `text` field: the value `GET` sends until the owner saves one.     |
+| `line`    | Optional, for a `copy` field: the value to copy, with `{slots}` (see below).       |
 
 In the answer of `GET /api/plugins`, a `copy` field whose value cannot be made yet has `"unavailable": true`.
 
 A `copy` field is a value the engine makes and the owner copies. The calendar feed link and the Hex script line are `copy` fields.
+
+The engine makes a copy value from the field's `line` (step Y5g). Each `{key}` slot takes the saved value of the text field `key`, `{engine}` the engine folder and `{folder}` the plugin's own folder. A slot with no value makes the field `unavailable`. A secret never fills a slot. Hex uses `BRAIN_URL={brain_url} bash {engine}/ops/scripts/hex-to-brain.sh`. Only the calendar feed link is made in code, because it reads `web.env`.
 
 A `secret` field is never sent to the app. A `copy` field value is also a secret until the owner copies it.
 

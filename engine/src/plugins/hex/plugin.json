@@ -21,6 +21,7 @@
       "key": "script_line",
       "label": "Line for Hex",
       "kind": "copy",
+      "line": "BRAIN_URL={brain_url} bash {engine}/ops/scripts/hex-to-brain.sh",
       "to": "Hex",
       "help": "In Hex, paste the line in the command that runs after you speak."
     }
