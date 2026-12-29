@@ -37,6 +37,7 @@ export const LOCAL = {
   voiceReady: "brain:voice-ready",
   updateRun: "brain:update-run",
   unnamedDevice: "brain:unnamed-device",
+  approvalWait: "brain:approval-wait",
   deviceLink: "brain:device-link",
   homeTip: "brain:home-tip",
   legacyRecent: "brain.recent",

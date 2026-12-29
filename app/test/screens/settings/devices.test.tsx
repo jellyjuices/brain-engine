@@ -15,7 +15,7 @@ import { resetSyncState } from "@/lib/sync/sync.ts";
 import { registerWrites } from "@/lib/sync/writes.ts";
 import { LINK_POLL_MS } from "@/screens/settings/devices/use-devices.ts";
 import { note, tapWhenReady, unlockTestVault } from "../../helpers.ts";
-import { DEVICES_NOW, FakeDevices, LAPTOP, PHONE, stored } from "./devices-fake.ts";
+import { DEVICES_NOW, FakeDevices, LAPTOP, PHONE, TABLET_CLAIM, stored } from "./devices-fake.ts";
 import { renderSettings } from "./render-settings.tsx";
 
 const words = copy.devices;
@@ -197,22 +197,72 @@ it.each([
   expect((await rows())[0]).toBe(`${PHONE.name}${words.thisDevice}`);
 });
 
-it("Add a device goes from the code to linking to linked, and Add another shows a code", async () => {
+async function openWithClaim() {
   vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"], now: DEVICES_NOW });
   const server = new FakeDevices();
   renderSettings(`${LIST}/add`);
-  expect(await screen.findByRole("img", { name: words.qr })).toBeInTheDocument();
-
-  const added = stored("c41d2e90-tablet", "", { type: "tablet" });
-  server.devices = [LAPTOP, PHONE, added];
+  await screen.findByRole("img", { name: words.qr });
+  server.claims = [TABLET_CLAIM];
   await nextPoll();
-  expect(await screen.findByText(words.linkingTitle)).toBeInTheDocument();
+  await screen.findByText(words.approveTitle(TABLET_CLAIM.name));
+  return server;
+}
+
+it("a device that waits shows its name, type and symbols in place of the code", async () => {
+  await openWithClaim();
+  const symbols = within(screen.getByRole("list", { name: copy.pairing.symbols }));
+  expect(symbols.getAllByRole("listitem").map((symbol) => symbol.textContent)).toEqual([
+    "Boat",
+    "Cat",
+    "Key",
+    "Sun",
+  ]);
+  expect(screen.getByText(words.typeLine(words.types.tablet))).toBeInTheDocument();
+  expect(screen.getByText(words.matchFirst(TABLET_CLAIM.name))).toBeInTheDocument();
   expect(screen.queryByRole("img", { name: words.qr })).toBeNull();
+});
 
-  server.devices = [LAPTOP, PHONE, { ...added, name: "Kitchen tablet" }];
-  await nextPoll();
-  expect(await screen.findByText(words.linkedTitle("Kitchen tablet"))).toBeInTheDocument();
+it("Approve links the device, and Add another shows a new code", async () => {
+  await openWithClaim();
+  await user.click(screen.getByRole("button", { name: words.approve }));
+  expect(await screen.findByText(words.linkedTitle(TABLET_CLAIM.name))).toBeInTheDocument();
 
   await user.click(screen.getByRole("button", { name: words.another }));
   expect(await screen.findByRole("img", { name: words.qr })).toBeInTheDocument();
+  await nextPoll();
+  expect(screen.queryByText(words.linkedTitle(TABLET_CLAIM.name))).toBeNull();
+});
+
+it("Refuse links nothing, says so and shows a new code", async () => {
+  const server = await openWithClaim();
+  await user.click(screen.getByRole("button", { name: words.refuse }));
+  expect(await screen.findByRole("img", { name: words.qr })).toBeInTheDocument();
+  expect(messages()).toEqual([words.refused(TABLET_CLAIM.name)]);
+  expect(server.devices).toEqual([LAPTOP, PHONE]);
+});
+
+it("an approval after the 2 minutes says the time is over and shows a new code", async () => {
+  const server = await openWithClaim();
+  server.claims = [];
+  await user.click(screen.getByRole("button", { name: words.approve }));
+  expect(await screen.findByRole("img", { name: words.qr })).toBeInTheDocument();
+  expect(messages()).toEqual([words.claimOver(TABLET_CLAIM.name)]);
+});
+
+it("an approval that fails says so, and the same device can still be approved", async () => {
+  const server = await openWithClaim();
+  server.fault = 500;
+  await user.click(screen.getByRole("button", { name: words.approve }));
+  await waitFor(() => expect(messages()).toEqual([words.notApproved(TABLET_CLAIM.name)]));
+  server.fault = null;
+  await user.click(screen.getByRole("button", { name: words.approve }));
+  expect(await screen.findByText(words.linkedTitle(TABLET_CLAIM.name))).toBeInTheDocument();
+});
+
+it("a device approved on another device shows as linked here too", async () => {
+  const server = await openWithClaim();
+  server.claims = [];
+  server.devices = [LAPTOP, PHONE, stored(TABLET_CLAIM.id, TABLET_CLAIM.name)];
+  await nextPoll();
+  expect(await screen.findByText(words.linkedTitle(TABLET_CLAIM.name))).toBeInTheDocument();
 });

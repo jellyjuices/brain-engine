@@ -21,6 +21,9 @@ const CALLS: [string, string, object?][] = [
   ["PATCH", `/api/devices/${ID}`, { name: "Kitchen tablet" }],
   ["DELETE", `/api/devices/${ID}`],
   ["POST", "/api/pair/code"],
+  ["GET", "/api/pair/claims"],
+  ["POST", `/api/pair/claims/${ID}`],
+  ["DELETE", `/api/pair/claims/${ID}`],
 ];
 
 process.env.BRAIN_RELAY_ENV = RELAY_ENV;
@@ -55,10 +58,13 @@ test("each device route passes the call to the Worker with the relay token and g
   const { seen } = await fakeWorker(t, 200, `{"devices":[]}`);
   assert.deepEqual(await askAll(api), CALLS.map(() => [200, { devices: [] }]));
   assert.deepEqual(seen.sort(), [
+    ["DELETE", `/relay/claims/${ID}`, RELAY_TOKEN, ""],
     ["DELETE", `/relay/devices/${ID}`, RELAY_TOKEN, ""],
+    ["GET", "/relay/claims", RELAY_TOKEN, ""],
     ["GET", "/relay/devices", RELAY_TOKEN, ""],
     ["PATCH", `/relay/devices/${ID}`, RELAY_TOKEN, `{"name":"Kitchen tablet"}`],
     ["POST", "/api/pair/code", RELAY_TOKEN, ""],
+    ["POST", `/relay/claims/${ID}`, RELAY_TOKEN, ""],
   ]);
 });
 
@@ -67,7 +73,7 @@ test("the agent token and a call from the Worker get 403, and nothing goes to th
   const { seen } = await fakeWorker(t, 200, "{}");
   const agent = await askAll(api, { Authorization: `Bearer ${issueAgentToken(api.agentFile)}` });
   const worker = await askAll(api, { Authorization: `Bearer ${TOKEN}` });
-  assert.deepEqual([...agent, ...worker].map(([status]) => status), Array(8).fill(403));
+  assert.deepEqual([...agent, ...worker].map(([status]) => status), Array(CALLS.length * 2).fill(403));
   assert.deepEqual(seen, []);
 });
 

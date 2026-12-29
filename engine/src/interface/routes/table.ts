@@ -36,7 +36,7 @@ import { restartRoute, storageRoute } from "./home-server.ts";
 import { getPrivacy, putPrivacy } from "./privacy.ts";
 import { getIntakePrivacy, putIntakePrivacy } from "./intake-privacy.ts";
 import { onlineRoute, signInRoute } from "./online.ts";
-import { deleteDeviceRoute, devicesRoute, pairCodeRoute, renameDeviceRoute } from "./devices.ts";
+import { approveClaimRoute, deleteDeviceRoute, devicesRoute, pairClaimsRoute, pairCodeRoute, refuseClaimRoute, renameDeviceRoute } from "./devices.ts";
 import { getSetup, putSetup } from "./setup.ts";
 import { toolCheckRoute } from "./tool-check.ts";
 export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -168,6 +168,9 @@ export const ROUTES: Route[] = [
   r("PATCH", "/api/devices/", "rename_device", "Rename a paired device. Home server only.", "", renameDeviceRoute, { prefix: true, local: true, raw: true, ...HIDDEN }),
   r("DELETE", "/api/devices/", "delete_device", "Delete a paired device. Its key stops at once. Home server only.", "", deleteDeviceRoute, { prefix: true, local: true, raw: true, ...HIDDEN }),
   r("POST", "/api/pair/code", "pair_code", "A new code that pairs one device, from the Worker. Home server only.", "", pairCodeRoute, { local: true, raw: true, ...HIDDEN }),
+  r("GET", "/api/pair/claims", "pair_claims", "The devices that wait for an approval, from the Worker. Home server only.", "", pairClaimsRoute, { local: true, ...HIDDEN }),
+  r("POST", "/api/pair/claims/", "approve_claim", "Approve one device that waits. Home server only.", "", approveClaimRoute, { prefix: true, local: true, raw: true, ...HIDDEN }),
+  r("DELETE", "/api/pair/claims/", "refuse_claim", "Refuse one device that waits. Home server only.", "", refuseClaimRoute, { prefix: true, local: true, raw: true, ...HIDDEN }),
   r("GET", "/api/agent", "linked_agent", "Which agent is linked, whether there is an agent token, and the time of its last call.", "", linkedAgentRoute, HIDDEN),
   r("GET", "/api/agent/claude-file", "claude_file", "The file that links Claude's desktop app. It holds no token. Home server only.", "", claudeFileRoute, { local: true, ...HIDDEN }),
   r("GET", "/api/setup", "get_setup", "Whether the first setup is open, and the parts the owner skipped. Home server only.", "", getSetup, { local: true, ...HIDDEN }),

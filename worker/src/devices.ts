@@ -53,8 +53,12 @@ export interface PairedDevice {
   renewCookie?: string;
 }
 
+export function deviceKeyIn(request: Request): string {
+  return readCookie(request, DEVICE_COOKIE) ?? "";
+}
+
 export async function findDevice(env: Env, request: Request): Promise<PairedDevice | null> {
-  const key = readCookie(request, DEVICE_COOKIE);
+  const key = deviceKeyIn(request);
   if (!key || !env.DB) return null;
   const row = await env.DB.prepare(
     "SELECT id, last_seen FROM devices WHERE key_hash = ? AND revoked_at IS NULL",

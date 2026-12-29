@@ -6,22 +6,29 @@ import { thisDevice } from "@/lib/platform/this-device.ts";
 import { LinkPage } from "./link-page.tsx";
 import { LinkState } from "./link-state.tsx";
 
+const PROBLEMS = {
+  ...copy.pairing.problems,
+  refused: copy.pairing.refused,
+  timedOut: copy.pairing.timedOut,
+};
+
 export interface LinkProblemPageProps {
-  problem: CodeProblem;
+  problem: CodeProblem | "refused" | "timedOut";
   onRetry: () => void;
 }
 
 export function LinkProblemPage({ problem, onRetry }: LinkProblemPageProps) {
+  const isOver = problem === "refused" || problem === "timedOut";
   return (
     <LinkPage view="problem" title={copy.pairing.link}>
       <LinkState
-        {...copy.pairing.problems[problem]}
+        {...PROBLEMS[problem]}
         drawing={{ pose: "apart", mood: "sad", laptop: thisDevice().type === "laptop" }}
         failed
         offline={problem === "offline"}
         action={
           <Button icon={ArrowClockwiseIcon} onClick={onRetry}>
-            {copy.common.tryAgain}
+            {isOver ? copy.pairing.startAgain : copy.common.tryAgain}
           </Button>
         }
       />

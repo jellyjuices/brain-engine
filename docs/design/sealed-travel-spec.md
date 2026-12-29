@@ -22,6 +22,9 @@ The owner asked for this on 2026-12-29: exchange the key in the pairing QR, and 
 
 **A typed code.** The 8 letters go to the Worker, so they cannot also be the secret. A device with no camera types 16 more letters, which are the secret. The mock (W14a) shows how.
 
+**The 4 symbols.** Today the Worker draws the symbols that both devices show before the approval, so it could show a false pair.
+When W14d lands, the symbols must come from the transcript of the key exchange, worked out on each device, so the Worker cannot forge them.
+
 **Crypto.** Only what browsers and Node have built in (WebCrypto), with no new package: ECDH P-256, HKDF-SHA-256, HMAC-SHA-256 and AES-256-GCM. Each direction has its own key.
 
 ## Locked requests

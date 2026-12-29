@@ -3564,6 +3564,54 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/roadmap.md"]
+    },
+    {
+      "id": 304,
+      "date": "2026-12-29",
+      "by": "Claude Opus, pairing builder",
+      "area": "W",
+      "decision": "Pairing has a limit for each client again: 20 tries in 15 minutes, and one IPv6 /64 network counts as one client. The limit of 200 for all clients stays, and at most 5 codes live at one time",
+      "why": "This changes the owner line of 2026-12-26 that took the client limit off. With only the limit for all, one caller could lock out the owner. The app still shows a 429 as a wrong code, so the owner never sees too many tries",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["docs/design/no-domain-spec.md", "worker/src/auth.ts", "worker/src/pair.ts"]
+    },
+    {
+      "id": 305,
+      "date": "2026-12-29",
+      "by": "Claude Opus, pairing builder",
+      "area": "W",
+      "decision": "A pairing code makes a pending claim in a new D1 table, pair_claims, and a trusted device or the home server approves or refuses it by id. A claim ends after 2 minutes. The name now comes with the claim",
+      "why": "The owner asked for an approval with matching symbols. A table of its own keeps a pending key out of every check on devices, and schema.sql adds it at the next deploy with no change to a table that is there",
+      "rank": "high",
+      "told_owner": false,
+      "links": [
+        "docs/design/no-domain-spec.md",
+        "worker/src/claims.ts",
+        "worker/migrations/0003_pair_claims.sql"
+      ]
+    },
+    {
+      "id": 306,
+      "date": "2026-12-29",
+      "by": "Claude Opus, pairing builder",
+      "area": "W",
+      "decision": "The Worker imports the list of 32 symbols from engine/shared, the first shared module it uses",
+      "why": "The Worker draws the symbols and the app shows them, so one list keeps them the same",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/shared/pairing/symbols.ts"]
+    },
+    {
+      "id": 307,
+      "date": "2026-12-29",
+      "by": "Claude Opus, pairing builder",
+      "area": "W",
+      "decision": "Worker pairing tests run on real SQLite from schema.sql, not on the fake D1",
+      "why": "The new SQL uses a batch, a subquery and an insert from a select, which a fake that matches text cannot check",
+      "rank": "low",
+      "told_owner": false,
+      "links": ["worker/test/sqlite-d1.ts"]
     }
   ]
 }

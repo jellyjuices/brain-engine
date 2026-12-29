@@ -1,3 +1,4 @@
+import type { PairSymbol } from "@shared/pairing/symbols.ts";
 import { copy } from "@/content/index.ts";
 import {
   clearIfDeleted,
@@ -5,7 +6,7 @@ import {
   isDeletedDevice,
   noteLinked,
 } from "@/lib/lock/device-link.ts";
-import { linkStep, setLinkStep } from "@/lib/lock/link-state.ts";
+import { linkStep, setLinkStep, type WaitingStep } from "@/lib/lock/link-state.ts";
 import { clearUnlocked } from "@/lib/lock/session.ts";
 import { unlock } from "@/lib/lock/unlock.ts";
 import { hasVault } from "@/lib/lock/vault.ts";
@@ -13,8 +14,10 @@ import { offerHomeTip } from "@/lib/platform/home-tip.ts";
 import { thisDevice } from "@/lib/platform/this-device.ts";
 import { LOCAL } from "@/lib/storage/keys.ts";
 import { api, type ApiResult } from "@/lib/sync/api.ts";
+import { renameDevice } from "@/lib/sync/devices-api.ts";
 
 const ASK_MS = 2000;
+const CLOCK_SLACK_MS = 2000;
 
 export type CodeProblem = keyof typeof copy.pairing.problems;
 
@@ -23,12 +26,23 @@ export interface LinkFailure {
   wrong?: boolean;
 }
 
-export function showLinkPages() {
+interface ClaimMade {
+  id: string;
+  symbols: PairSymbol[];
+  expires_in: number;
+}
+
+interface ClaimAnswer {
+  state: "waiting" | "approved" | "gone";
+}
+
+export async function showLinkPages() {
+  if (linkStep()?.at === "waiting") return;
   localStorage.removeItem(LOCAL.unnamedDevice);
   const cleared = clearIfDeleted();
   setLinkStep({ at: "code" });
   clearUnlocked();
-  return cleared;
+  await cleared;
 }
 
 function askLinked() {
@@ -40,8 +54,37 @@ function resumeLink() {
   setLinkStep(id ? { at: "name", id } : null);
 }
 
+function waitForApproval({ id, symbols, expires_in }: ClaimMade, sent: number) {
+  const step: WaitingStep = { at: "waiting", id, symbols, ends: sent + expires_in * 1000 };
+  localStorage.setItem(LOCAL.approvalWait, JSON.stringify(step));
+  setLinkStep(step);
+}
+
+function approvalStateOf(res: ApiResult<ClaimAnswer>, ends: number): ClaimAnswer["state"] {
+  if (res.ok) return res.data.state;
+  return Date.now() > ends ? "gone" : "waiting";
+}
+
+export async function checkApproval() {
+  const step = linkStep();
+  if (step?.at !== "waiting") return;
+  const res = await api<ClaimAnswer>("/api/pair/claim", { quiet401: true });
+  const state = approvalStateOf(res, step.ends);
+  if (state === "waiting" || linkStep() !== step) return;
+  localStorage.removeItem(LOCAL.approvalWait);
+  if (state === "gone") {
+    const isEarly = Date.now() < step.ends - CLOCK_SLACK_MS;
+    return setLinkStep({ at: isEarly ? "refused" : "timedOut" });
+  }
+  localStorage.setItem(LOCAL.unnamedDevice, step.id);
+  noteLinked();
+  resumeLink();
+}
+
 export async function openLink(code: string | null) {
   if (code) return setLinkStep({ at: "code", code });
+  const kept = localStorage.getItem(LOCAL.approvalWait);
+  if (kept) return setLinkStep(JSON.parse(kept) as WaitingStep);
   if (isDeletedDevice()) return showLinkPages();
   resumeLink();
   if (linkStep()) return;
@@ -67,19 +110,14 @@ export async function sendLinkCode(code: string): Promise<CodeProblem | null> {
     return null;
   }
   if (asked.offline || asked.status !== 401) return codeProblem(asked);
-  const res = await api<{ id: string }>("/api/pair", {
-    body: { code, type: thisDevice().type },
+  const sent = Date.now();
+  const res = await api<ClaimMade>("/api/pair", {
+    body: { code, ...thisDevice() },
     quiet401: true,
   });
   if (!res.ok) return codeProblem(res);
-  noteLinked();
-  localStorage.setItem(LOCAL.unnamedDevice, res.data.id);
-  resumeLink();
+  waitForApproval(res.data, sent);
   return null;
-}
-
-function sendName(id: string, name: string) {
-  return api(`/api/devices/${id}`, { method: "PATCH", body: { name }, quiet401: true });
 }
 
 export function nameProblem(res: ApiResult & { ok: false }): string {
@@ -87,25 +125,15 @@ export function nameProblem(res: ApiResult & { ok: false }): string {
   return res.status === 400 ? copy.pairing.nameTooLong : copy.pairing.nameNotSaved;
 }
 
-async function sendFirstName(id: string, name: string): Promise<LinkFailure | null> {
-  const res = await sendName(id, name);
-  const hasNameAlready = !res.ok && !res.offline && res.status === 401;
-  if (!res.ok && !hasNameAlready) return { message: nameProblem(res) };
-  if (linkStep()?.at !== "name") return { message: copy.pairing.nameNotSaved };
-  localStorage.removeItem(LOCAL.unnamedDevice);
-  setLinkStep({ at: "name", id, sent: res.ok ? name : "" });
-  return null;
-}
-
 export async function finishLink(name: string, password: string): Promise<LinkFailure | null> {
   const step = linkStep();
   if (step?.at !== "name") return null;
-  const failure = step.sent === undefined ? await sendFirstName(step.id, name) : null;
-  if (failure) return failure;
   const result = await unlock(password);
   if (!result.ok) return result;
-  const now = linkStep();
-  if (now?.at === "name" && now.sent !== name) await sendName(now.id, name);
+  const named = await renameDevice(step.id, name);
+  if (!named.ok) return { message: nameProblem(named) };
+  if (linkStep()?.at !== "name") return { message: copy.pairing.nameNotSaved };
+  localStorage.removeItem(LOCAL.unnamedDevice);
   offerHomeTip();
   setLinkStep({ at: "done", name });
   return null;

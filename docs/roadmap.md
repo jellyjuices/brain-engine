@@ -37,6 +37,7 @@ Updated 2026-12-29. The map of what is left to build. Each track has one file in
 | R   | Make the first two releases with `ops/release.sh`, and say which spare machine can test an update                                                                                                                                                                              | UP7        |
 | T   | Menu bar app: pick the shortcut (agent pick: Control + Option + B), the page the popover opens on (agent pick: the page you left), and start at login (agent pick: yes). The choices are at the end of "Desktop and menu bar" in [no-domain-spec.md](design/no-domain-spec.md) | W10        |
 | U   | Read the new words that no mock holds, in the app after a deploy: Link an agent, the first setup, the Privacy page, the Plugins pages, a locked note in the app. Each track file names them                                                                                    | none       |
+| B   | Turn on `PAIRING = "1"` at the next deploy. Today the app password alone opens the brain. Then, on the home server, open Settings, Devices, Add a device, and link each device. Each device stops until it is linked                                                           | none       |
 
 ## V2
 

@@ -30,6 +30,16 @@
   text-wrap: balance;
 }
 
+.match {
+  max-width: 22rem;
+  margin: 0 auto;
+  font-size: var(--font-size-body-lg);
+  font-weight: 600;
+  line-height: var(--font-leading-normal);
+  text-align: center;
+  text-wrap: balance;
+}
+
 .next {
   display: grid;
   gap: var(--space-md);
