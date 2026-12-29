@@ -19,13 +19,12 @@
 
 **Limits:** no new lens for work. Old settings files read unchanged. Owner words only.
 
-**Now:** both tracks, the check at the end of a track, the look back and the yearly look back work in a chat and in the `brain intake` command. The app asks one saved question at a time on the dark page of J1, with no track and no phase yet. `GET /api/intake/next` gives both tracks with their phases, and `GET /api/intake/answers` ties an old answer to its new one. The Timeline in Me (`/timeline/me`) uses the second. The save and skip routes take the stage of a first question, and `POST /api/intake/track` changes the track. No page of the app uses `next` or the stage yet. The link "raw" of an answer opens the talk, read only. The answer box has a mic (N6b4). A note in Me shows an older answer under its newer one (N8c).
+**Now:** both tracks, the check at the end of a track, the look back and the yearly look back work in a chat and in the `brain intake` command. The app asks one saved question at a time on the dark page of J1, with the phase bar, the phase name, both tracks and a `client_id` on each save (N6b5). `GET /api/intake/next` gives both tracks with their phases, and `GET /api/intake/answers` ties an old answer to its new one. The Timeline in Me (`/timeline/me`) uses the second. The save and skip routes take the stage of a first question, and `POST /api/intake/track` changes the track. The link "raw" of an answer opens the talk, read only. The answer box has a mic (N6b4). A note in Me shows an older answer under its newer one (N8c).
 
 **Mocks.** The owner approved both on 2026-12-26. A mock is the spec for the look and the texts. The spec in [intake-tracks.md](../design/intake-tracks.md) holds the rest, with the "Done when" lines of each step.
 
-- J1, one question at a time: "Approved/Intake track" in Storybook, `app/src/mocks/intake-track.stories.tsx`. Spec: "The intake screen".
+- J1, one question at a time: "Approved/Intake track" in Storybook, `app/src/mocks/intake-track.stories.tsx`. Spec: "The intake screen". J1 is built. Its mock files wait for a delete.
 - K1, the Timeline in Me: "Approved/Timeline in Me" in Storybook, `app/src/mocks/growth.stories.tsx`. Spec: "Seeing growth". K1 is built. Its mock files wait for a delete.
 
-| #    | Step                                                                                                                                                    | Size   | Needs |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----- |
-| N6b5 | **Phases and tracks.** The bar, the phase name, the covered pages and the Add row of J1. It sends a `client_id` with each save. Then delete the J1 mock | Medium | none  |
+No open steps.
+Next idea, not a step yet: `GET /api/intake/answers` counts only answers in Me, so an answer that goes to Inbox (a brain dump) does not count.
