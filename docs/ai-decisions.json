@@ -3459,6 +3459,28 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["engine/migrations/2026-12-29-tags.ts", "engine/src/interface/server-writes.ts"]
+    },
+    {
+      "id": 295,
+      "date": "2026-12-29",
+      "by": "Claude Sonnet, P28 builder",
+      "area": "polish",
+      "decision": "Wide Brain and notes: below 70rem they keep the one-part screens. A deleted note goes back to its folder. A note under no Brain folder opens on the full page. Edit shows on a note in the Search side part too",
+      "why": "Smallest change that matches the T1 mock and keeps small screens as before",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/screens/brain/brain-split.tsx", "app/src/shell/screen-host.tsx"]
+    },
+    {
+      "id": 296,
+      "date": "2026-12-29",
+      "by": "Claude Opus, lead",
+      "area": "polish",
+      "decision": "Deleted the T1, B1 and E1/E2 mock files (36 files in app/src/mocks) after P28i. Kept the mock files that other mocks import",
+      "why": "The wide-screen spec said to delete them once P28i is built; git keeps them at 52070e08",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["docs/design/wide-screen-spec.md", "docs/roadmap/polish.md"]
     }
   ]
 }

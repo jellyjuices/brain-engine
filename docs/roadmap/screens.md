@@ -10,8 +10,8 @@
 
 **Mocks.** The owner approved all three with small fixes on 2026-12-26. A mock is the spec for the look and the texts.
 
-- B1, the Brain tab: "Approved/Brain tab" in Storybook, `app/src/mocks/brain-tab.stories.tsx`. The rest is in "Brain tab" below.
-- E1 and E2, the editor: "Approved/Editor pages" in Storybook, `app/src/mocks/editor.stories.tsx`. The rest is in [one-editor-spec.md](../design/one-editor-spec.md), "Left to build". The edit sheet and the edit page for subjects and journals are built (U7f, U7d). Goals and a new journal entry are on the edit page too (U7g, U7h). The old journal screen is deleted.
+- B1, the Brain tab: `app/src/mocks/brain-tab.stories.tsx`, deleted on 2026-12-29 (git keeps it at `52070e08`). The rest is in "Brain tab" below.
+- E1 and E2, the editor: `app/src/mocks/editor.stories.tsx`, deleted on 2026-12-29 (git keeps it at `52070e08`). The rest is in [one-editor-spec.md](../design/one-editor-spec.md), "Left to build". The edit sheet and the edit page for subjects and journals are built (U7f, U7d). Goals and a new journal entry are on the edit page too (U7g, U7h). The old journal screen is deleted.
 - C1, Settings: "Approved/Settings" in Storybook, `app/src/mocks/settings-page.stories.tsx`. The rest is in [settings-spec.md](../design/settings-spec.md). Built so far: the Privacy page, Intake summarization, Linked agent and the Devices row. A locked note shows its lock in lists, Search and on its page (U2k).
 
 | #   | Step                                                                                                                                                                                                                                             | Size   | Needs                  |
