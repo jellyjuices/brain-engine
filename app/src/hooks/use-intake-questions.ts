@@ -4,14 +4,23 @@ import { findSpot, otherTrack, trackAtOpen } from "@/lib/flows/intake/intake-pha
 import type { IntakeNext, IntakeTrack } from "@/lib/sync/intake.ts";
 import { useIntakeNext } from "./use-intake-next.ts";
 
-type Passed = "saved" | "skipped" | "waiting";
+export type Passed = "saved" | "skipped" | "waiting";
 
 const NOTHING: IntakeNext = { threads: [] };
 
-export function useIntakeQuestions() {
+export interface IntakeStart {
+  track?: IntakeTrack;
+  saved: string[];
+}
+
+function savedBefore(questions: string[]): Record<string, Passed> {
+  return Object.fromEntries(questions.map((question) => [question, "saved"]));
+}
+
+export function useIntakeQuestions(start: IntakeStart = { saved: [] }) {
   const { result, retry } = useIntakeNext();
-  const [passed, setPassed] = useState<Record<string, Passed>>({});
-  const [started, setStarted] = useState<IntakeTrack | null>(null);
+  const [passed, setPassed] = useState(() => savedBefore(start.saved));
+  const [started, setStarted] = useState(start.track);
 
   const next = result?.kind === "ready" ? result.next : NOTHING;
   const { tracks } = next;

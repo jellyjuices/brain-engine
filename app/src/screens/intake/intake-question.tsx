@@ -17,6 +17,19 @@ import { IntakeRecording } from "./intake-recording.tsx";
 import { useIntakeVoice } from "./use-intake-voice.ts";
 import styles from "./intake.module.css";
 
+export interface IntakeQuestionProps {
+  question: string;
+  from: string;
+  typed: string;
+  doing: "skip" | "next" | null;
+  busyLabel?: string;
+  ending: boolean;
+  onEnded: () => void;
+  onType: (text: string) => void;
+  onSkip: () => void;
+  onNext: () => void;
+}
+
 export function IntakeQuestion({
   question,
   from,
@@ -28,18 +41,7 @@ export function IntakeQuestion({
   onType,
   onSkip,
   onNext,
-}: {
-  question: string;
-  from: string;
-  typed: string;
-  doing: "skip" | "next" | null;
-  busyLabel?: string;
-  ending: boolean;
-  onEnded: () => void;
-  onType: (text: string) => void;
-  onSkip: () => void;
-  onNext: () => void;
-}) {
+}: IntakeQuestionProps) {
   const box = useRef<HTMLDivElement>(null);
   const notes = useNotes();
   const [names] = useState(() => namesTyped(typed, notes ?? []));
