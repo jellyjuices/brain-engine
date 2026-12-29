@@ -24,10 +24,6 @@
   --screen-pad-top: 0rem;
 }
 
-.corner {
-  composes: pageCorner from "../../components/page-header/page-header.module.css";
-}
-
 .side {
   position: sticky;
   top: 0;

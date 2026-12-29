@@ -13,10 +13,6 @@
   --row-current: transparent;
 }
 
-.corner {
-  composes: pageCorner from "../../components/page-header/page-header.module.css";
-}
-
 .split header::before,
 .split header::after {
   display: none;

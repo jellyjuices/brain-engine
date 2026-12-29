@@ -32,6 +32,8 @@ describe("Settings on a wide screen", () => {
     renderSettings("/settings", "wide");
     const user = userEvent.setup({ delay: null });
     await user.click(await screen.findByRole("link", { name: new RegExp(words.appSettings, "u") }));
+    expect(await screen.findByRole("heading", { name: words.appSettings })).toBeVisible();
+    await waitFor(() => expect(location.pathname).toBe("/settings/app"));
     await user.click(await screen.findByRole("link", { name: new RegExp(`^${words.lock}`, "u") }));
     expect(await screen.findByRole("heading", { name: words.lock })).toBeVisible();
     expect(screen.getByRole("heading", { name: words.title })).toBeVisible();

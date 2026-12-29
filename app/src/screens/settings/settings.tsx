@@ -1,5 +1,6 @@
 import { AskButton } from "@/components/ask-button/ask-button.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
+import header from "@/components/page-header/page-header.module.css";
 import { copy } from "@/content/index.ts";
 import { backUp, HOME } from "@/lib/platform/router.ts";
 import { useShellLayout } from "@/shell/use-shell-layout.ts";
@@ -54,7 +55,7 @@ export function SettingsScreen() {
   const page = usePageFocus(shown);
   return (
     <div className={wide ? styles.wide : undefined}>
-      {wide && <div className={styles.corner} aria-hidden />}
+      {wide && <div className={header.pageCorner} aria-hidden />}
       {wide && (
         <div className={styles.side}>
           <RootView settings={settings} wide />
