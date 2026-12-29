@@ -10,7 +10,7 @@ import { InboxScreen } from "@/screens/inbox/inbox.tsx";
 import { IntakeScreen } from "@/screens/intake/intake.tsx";
 import { ReportScreen } from "@/screens/report/report.tsx";
 import { AddScreen } from "@/screens/add/add.tsx";
-import { JournalScreen } from "@/screens/journal/journal.tsx";
+import { NewEntryScreen } from "@/screens/note/new-entry.tsx";
 import { NoteScreen } from "@/screens/note/note.tsx";
 import { SettingsScreen } from "@/screens/settings/settings.tsx";
 import { SetupScreen } from "@/screens/setup/setup.tsx";
@@ -28,7 +28,7 @@ export const SCREENS: Record<ScreenName, { title: string; Component: ComponentTy
   goal: { title: copy.goals.kicker, Component: GoalScreen },
   find: { title: copy.nav.search, Component: FindScreen },
   add: { title: copy.nav.add, Component: AddScreen },
-  journal: { title: copy.nav.journal, Component: JournalScreen },
+  journal: { title: copy.nav.journal, Component: NewEntryScreen },
   brain: { title: copy.nav.brain, Component: BrainScreen },
   note: { title: copy.nav.note, Component: NoteScreen },
   settings: { title: copy.nav.settings, Component: SettingsScreen },
