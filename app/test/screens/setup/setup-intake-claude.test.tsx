@@ -29,10 +29,10 @@ async function openChat() {
 }
 
 describe("the first intake with Claude", () => {
-  it("an answer from the chat ends the part, and the last page points to the chat", async () => {
+  it.each(["answers", "inbox"] as const)("a chat answer in %s ends the part", async (place) => {
     const { server, tap } = await openChat();
     expect(screen.getByText(words.chatLine)).toBeVisible();
-    server.answers = 2;
+    server[place] = 2;
 
     await tap(words.chatNext);
 

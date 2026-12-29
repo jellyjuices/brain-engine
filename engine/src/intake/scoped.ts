@@ -45,7 +45,7 @@ function projectsLine(notes: Note[]): ScopedLine {
   };
 }
 
-function isIntakeCapture(n: Note): boolean {
+export function isIntakeCapture(n: Note): boolean {
   return n.meta.type === "Capture" && Array.isArray(n.meta.tags) && n.meta.tags.includes("intake");
 }
 

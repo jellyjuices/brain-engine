@@ -268,6 +268,7 @@ A reframe in the mindset lens comes back as: "On <date> you wrote '<reframe>'. H
 ```ts
 interface AnswersReply {
   notes: { path: string; title: string; answers: Answer[] }[];
+  inbox: number;
 }
 interface AnswerLine {
   id: string;
@@ -282,6 +283,7 @@ interface Answer {
 }
 ```
 
+- `inbox` counts the brain dump lines: each capture with the tag `intake`, not dropped. They are not in `notes`, so the Timeline does not list them. The first setup counts both.
 - `text` has no marks: no `revisits`, `changed`, `held`, `work`, `hard` or `by`, and no `[raw]` link. `quote` is the "In their words" line. `raw` is the path of the raw talk.
 - Lines tied by `revisits` are one `Answer`, also when a later answer has its own later answer. `newest` is the last of them. `older` holds the others, from the newest to the oldest. A line with no tie has an empty `older`.
 - `answers` goes from the newest to the oldest, by the date of `newest`. For two lines of one day, the lower line in the file is the newer one.

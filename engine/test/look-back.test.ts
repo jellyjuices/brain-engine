@@ -122,3 +122,10 @@ test("answers tie revisits into one, newest first, and drop the marks", () => wi
   const agent = (await a.call("POST", "/api/agent-token", {})).data.token as string;
   assert.equal((await a.call("GET", "/api/intake/answers", undefined, agent)).status, 403);
 }));
+
+test("answers count a brain dump in Inbox beside an answer in Me, each one once", () => withApi(async (a) => {
+  saveLensAnswer(a.root, "values", "Family comes first");
+  await a.call("POST", "/api/intake/save", { stage: "dump", question: "What is on your mind?", line: "Call the bank" });
+  const { data } = await a.call("GET", "/api/intake/answers");
+  assert.deepEqual([data.notes[0].answers.length, data.inbox], [1, 1]);
+}));

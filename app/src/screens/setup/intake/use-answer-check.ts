@@ -1,4 +1,4 @@
-import { countAnswers, fetchAnswers, type AnswerNote } from "@/lib/sync/answers-api.ts";
+import { fetchAnswerCount } from "@/lib/sync/answers-api.ts";
 import { waitFor } from "@/lib/sync/wait-for.ts";
 import { useWait } from "../use-wait.ts";
 
@@ -7,12 +7,12 @@ export function useAnswerCheck(before: number, onAnswered: (answers: number) => 
 
   function check() {
     let found = before;
-    function hasNew(notes: AnswerNote[]) {
-      found = countAnswers(notes);
+    function hasNew(count: number) {
+      found = count;
       return found > before;
     }
     void run(
-      (signal) => waitFor(fetchAnswers, hasNew, signal),
+      (signal) => waitFor(fetchAnswerCount, hasNew, signal),
       () => onAnswered(found),
     );
   }

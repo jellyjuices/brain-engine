@@ -36,6 +36,7 @@ export function fakeAgentServer(first: Partial<AgentRead> = {}, found: FoundMode
     links: [] as unknown[],
     setup: undefined as SetupChoice | undefined,
     answers: 0,
+    inbox: 0,
     address: undefined as string | undefined,
   };
 
@@ -47,7 +48,10 @@ export function fakeAgentServer(first: Partial<AgentRead> = {}, found: FoundMode
   function answerNotes() {
     const line = { id: "a1", date: "2026-11-05", text: "I sleep best with the window open." };
     const answers = Array.from({ length: server.answers }, () => ({ newest: line, older: [] }));
-    return reply(200, { notes: [{ path: "me/health.md", title: "Health", answers }] });
+    return reply(200, {
+      notes: [{ path: "me/health.md", title: "Health", answers }],
+      inbox: server.inbox,
+    });
   }
 
   function link(body: { kind: string; model?: string }) {
