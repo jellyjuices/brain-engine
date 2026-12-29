@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fakeHelper, good, helperOn } from "./helper-fake.ts";
-import { FIGMA_TOKEN, fakeMcp, type McpMode, setOutside } from "./pull-fake.ts";
+import { connectFigma, fakeMcp, type McpMode } from "./pull-fake.ts";
 import { apiBrain } from "./api-helpers.ts";
 import { idleJobs, retryJob, startJobs } from "../src/helper/worker.ts";
 import { jobsForLinks } from "../src/helper/queue.ts";
@@ -29,7 +29,7 @@ async function pulled(t: { after: (fn: () => void) => void }, mode: McpMode = "j
   helperOn(helper.url);
   mcp.text = "Frame Checkout flow. Step 1 cart. Step 2 pay.";
   mcp.mode = mode;
-  setOutside({ FIGMA_TOKEN, FIGMA_MCP_URL: mcp.url });
+  connectFigma(mcp.url);
   helper.replies.push(good(FIRST));
   const root = apiBrain();
   jobsForLinks(root, SHED, LINE);

@@ -7,7 +7,7 @@ const FAULT_STATES = new Set(["broken", "not set up"]);
 export interface PluginField {
   key: string;
   label: string;
-  kind: "text" | "secret" | "copy" | "choice";
+  kind: "text" | "secret" | "copy" | "choice" | "oauth";
   help: string;
   to?: string;
   caution?: string;
@@ -24,6 +24,7 @@ export interface Plugin {
   reads?: string;
   changes?: string;
   needs?: string;
+  connect?: string;
   now?: string;
   stops?: string;
   safe?: string;
@@ -51,6 +52,10 @@ export async function fetchPlugins(): Promise<Loaded<Plugin[]>> {
 
 export function savePlugin(name: string, change: PluginChange): Promise<ApiResult<PluginsRead>> {
   return api(PLUGINS, { method: "PUT", body: { name, ...change } });
+}
+
+export function startSignIn(name: string): Promise<ApiResult<{ url?: string }>> {
+  return api(`${PLUGINS}/connect/${encodeURIComponent(name)}`, { method: "POST" });
 }
 
 export function faultsOf(plugins: Plugin[]): Plugin[] {

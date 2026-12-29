@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { configDir, configValue, envFileValue } from "../core/home.ts";
 import { stableEngine } from "../core/engine.ts";
 import { writePrivate } from "../core/private-file.ts";
-import { loadPlugins, type PluginSaved, readPluginSaved } from "./plugins.ts";
+import { loadPlugins, type PluginManifest, type PluginSaved, readPluginSaved } from "./plugins.ts";
 
 function startSaved(): Record<string, PluginSaved> {
   const result: Record<string, PluginSaved> = {};
@@ -63,12 +63,23 @@ export function copyValue(
     }
     return undefined;
   }
-  if (name === "hex" && key === "script_line") {
-    const brainUrl = saved?.setup?.brain_url;
-    if (brainUrl) {
-      return `BRAIN_URL=${brainUrl} bash ${stableEngine()}/ops/scripts/hex-to-brain.sh`;
-    }
-    return undefined;
-  }
-  return undefined;
+  const manifest = loadPlugins().find((m) => m.name === name);
+  const line = manifest?.setup.find((f) => f.key === key && f.kind === "copy")?.line;
+  return manifest && line ? filledLine(manifest, line, saved) : undefined;
+}
+
+const SLOT = /\{([\w-]+)\}/g;
+
+function filledLine(
+  manifest: PluginManifest,
+  line: string,
+  saved: PluginSaved | undefined,
+): string | undefined {
+  const values: Record<string, string | undefined> = {
+    ...saved?.setup,
+    engine: stableEngine(),
+    folder: manifest.folder,
+  };
+  const missing = [...line.matchAll(SLOT)].some(([, slot]) => !values[slot!]?.trim());
+  return missing ? undefined : line.replace(SLOT, (_, slot: string) => values[slot]!.trim());
 }

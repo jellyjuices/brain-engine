@@ -33,7 +33,7 @@ export function badField({ state, setup }: Plugin): PluginField | undefined {
 
 export function setupSteps({ setup }: Plugin): SetupStep[] {
   return setup.flatMap((field): SetupStep[] => {
-    if (field.kind === "choice") return [];
+    if (field.kind === "choice" || field.kind === "oauth") return [];
     if (field.kind !== "copy") return [{ title: field.label, kind: "type", field }];
     return [
       { title: copy.plugins.copyField(field.label), kind: "copy", field },
@@ -54,7 +54,12 @@ export function firstStep(plugin: Plugin): number {
   return Math.max(toType < 0 ? toCopy : toType, 0);
 }
 
+export function signInField({ setup }: Plugin): PluginField | undefined {
+  return setup.find(({ kind }) => kind === "oauth");
+}
+
 export function canConnect(plugin: Plugin): boolean {
   const [first] = setupSteps(plugin);
-  return plugin.state !== "planned" && !(first?.kind === "copy" && first.field.unavailable);
+  const waits = first?.kind === "copy" && first.field.unavailable;
+  return plugin.state !== "planned" && !waits && !signInField(plugin)?.unavailable;
 }

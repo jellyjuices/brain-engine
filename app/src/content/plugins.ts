@@ -17,6 +17,7 @@ export const plugins = {
   reads: "What it reads",
   changes: "What it changes in your brain",
   needs: "What you need",
+  howYouConnect: "How you connect",
   connect: (title: string) => `Connect ${title}`,
   connecting: (title: string) => `Connecting ${title}`,
   steps: (title: string) => `Steps to connect ${title}`,

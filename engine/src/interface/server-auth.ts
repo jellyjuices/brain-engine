@@ -51,7 +51,7 @@ const PROXY_HEADERS = ["cf-connecting-ip", "cf-ray", "cdn-loop", "x-forwarded-fo
 
 export const localSecret = (token: string) => createHmac("sha256", token).update("brain-local-app").digest("base64url");
 
-function isDirectLocal(req: IncomingMessage): boolean {
+export function isDirectLocal(req: IncomingMessage): boolean {
   if (PROXY_HEADERS.some((h) => req.headers[h] !== undefined)) return false;
   try {
     return LOOPBACK_NAMES.has(new URL(`http://${req.headers.host ?? ""}`).hostname);

@@ -3,13 +3,13 @@ import { basename, join } from "node:path";
 import { writeAtomic } from "../core/files.ts";
 import { configDir } from "../core/home.ts";
 
-export type SetupKind = "text" | "secret" | "copy" | "choice";
+export type SetupKind = "text" | "secret" | "copy" | "choice" | "oauth";
 
-const FIELD_WORDS = ["to", "caution"] as const;
-const PLUGIN_WORDS = ["reads", "changes", "needs", "now", "stops", "safe"] as const;
+const FIELD_TEXT = ["to", "caution", "server", "start", "line"] as const;
+const PLUGIN_WORDS = ["reads", "changes", "needs", "connect", "now", "stops", "safe"] as const;
 const ICON_LIMIT = 10 * 1024;
 
-export interface SetupField extends Partial<Record<(typeof FIELD_WORDS)[number], string>> {
+export interface SetupField extends Partial<Record<(typeof FIELD_TEXT)[number], string>> {
   key: string;
   label: string;
   kind: SetupKind;
@@ -27,9 +27,10 @@ export interface PluginManifest extends PluginWords {
   version: number;
   icon?: string;
   svg?: string;
+  folder?: string;
 }
 
-const VALID_KINDS = new Set(["text", "secret", "copy", "choice"]);
+const VALID_KINDS = new Set(["text", "secret", "copy", "choice", "oauth"]);
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 function isObject(v: unknown): v is Record<string, unknown> {
@@ -58,9 +59,9 @@ function checkSetupField(field: unknown): void {
   }
   const kind = field.kind as SetupKind;
   if (!VALID_KINDS.has(kind)) {
-    throw new Error(`plugin.json "setup" kind must be text, secret, copy or choice.`);
+    throw new Error(`plugin.json "setup" kind must be text, secret, copy, choice or oauth.`);
   }
-  optionalText(field, FIELD_WORDS);
+  optionalText(field, FIELD_TEXT);
 }
 
 export function checkManifest(raw: unknown): PluginManifest {
@@ -121,8 +122,9 @@ function tryLoadOne(dir: string, seen: Map<string, PluginManifest>): void {
     try {
       const manifest = checkManifest(JSON.parse(readFileSync(pj, "utf8")));
       if (manifest.name !== entry.name || seen.has(manifest.name)) continue;
-      const svg = manifest.icon ? iconText(join(dir, entry.name), manifest.icon) : undefined;
-      seen.set(manifest.name, { ...manifest, svg });
+      const folder = join(dir, entry.name);
+      const svg = manifest.icon ? iconText(folder, manifest.icon) : undefined;
+      seen.set(manifest.name, { ...manifest, svg, folder });
     } catch {
       continue;
     }

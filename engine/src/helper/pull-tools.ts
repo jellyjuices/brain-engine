@@ -1,5 +1,6 @@
-import { join } from "node:path";
-import { configDir, envFileValue } from "../core/home.ts";
+import { mcpServer, oauthField } from "../plugins/plugin-server.ts";
+import { pluginOn } from "../plugins/plugin-state.ts";
+import { loadPlugins } from "../plugins/plugins.ts";
 
 export interface McpCall {
   name: string;
@@ -8,25 +9,25 @@ export interface McpCall {
 
 export interface Reach {
   label: string;
+  plugin: string;
   server: string;
-  token: string;
   call: McpCall;
 }
 
 interface OutsideTool {
   label: string;
-  tokenKey: string;
-  serverKey: string;
-  server?: string;
+  plugin: string;
   call: (url: URL) => McpCall | undefined;
 }
 
-const LOOPBACK = new Set(["127.0.0.1", "localhost", "[::1]"]);
+const FIGMA_PATH = /^\/(design|file|board|proto)\/([A-Za-z0-9]+)(?:\/branch\/([A-Za-z0-9]+))?/;
 
 function figmaCall(url: URL): McpCall | undefined {
-  const fileKey = url.pathname.match(/^\/(?:design|file|board|proto)\/([A-Za-z0-9]+)/)?.[1];
-  const nodeId = url.searchParams.get("node-id")?.replace("-", ":");
-  return fileKey ? { name: "get_metadata", arguments: { fileKey, ...(nodeId && { nodeId }) } } : undefined;
+  const m = url.pathname.match(FIGMA_PATH);
+  if (!m) return undefined;
+  const nodeId = url.searchParams.get("node-id")?.replaceAll("-", ":");
+  const name = m[1] === "board" ? "get_figjam" : "get_metadata";
+  return { name, arguments: { fileKey: m[3] ?? m[2], ...(nodeId && { nodeId }) } };
 }
 
 function slackCall(url: URL): McpCall | undefined {
@@ -48,24 +49,11 @@ function meetCall(url: URL): McpCall | undefined {
 }
 
 const TOOLS: Record<string, OutsideTool> = {
-  figma: { label: "Figma", tokenKey: "FIGMA_TOKEN", serverKey: "FIGMA_MCP_URL", server: "https://mcp.figma.com/mcp", call: figmaCall },
-  slack: { label: "Slack", tokenKey: "SLACK_TOKEN", serverKey: "SLACK_MCP_URL", server: "https://mcp.slack.com/mcp", call: slackCall },
-  calendar: { label: "Calendar", tokenKey: "GOOGLE_TOKEN", serverKey: "GOOGLE_MCP_URL", call: calendarCall },
-  meet: { label: "Meet", tokenKey: "GOOGLE_TOKEN", serverKey: "GOOGLE_MCP_URL", call: meetCall },
+  figma: { label: "Figma", plugin: "figma", call: figmaCall },
+  slack: { label: "Slack", plugin: "slack", call: slackCall },
+  calendar: { label: "Calendar", plugin: "google", call: calendarCall },
+  meet: { label: "Meet", plugin: "google", call: meetCall },
 };
-
-function outsideEnvPath(): string {
-  return process.env.BRAIN_OUTSIDE_ENV || join(configDir(), "outside.env");
-}
-
-function safeServer(raw: string | undefined): string | undefined {
-  try {
-    const url = new URL(raw ?? "");
-    return url.protocol === "https:" || (url.protocol === "http:" && LOOPBACK.has(url.hostname)) ? url.href : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 function parsed(link: string): URL | undefined {
   try {
@@ -75,13 +63,16 @@ function parsed(link: string): URL | undefined {
   }
 }
 
+function serverOf(plugin: string): string | undefined {
+  const manifest = loadPlugins().find((m) => m.name === plugin);
+  return manifest && pluginOn(plugin) ? mcpServer(plugin, oauthField(manifest)) : undefined;
+}
+
 export function reachFor(tool: string, link: string): Reach | undefined {
   const t = TOOLS[tool];
   const url = parsed(link);
   if (!t || !url) return undefined;
-  const file = outsideEnvPath();
-  const token = envFileValue(file, t.tokenKey)?.trim();
-  const server = safeServer(envFileValue(file, t.serverKey)?.trim() || t.server);
   const call = t.call(url);
-  return token && server && call ? { label: t.label, server, token, call } : undefined;
+  const server = call && serverOf(t.plugin);
+  return call && server ? { label: t.label, plugin: t.plugin, server, call } : undefined;
 }
