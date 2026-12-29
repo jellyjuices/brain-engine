@@ -238,8 +238,9 @@ Timeline tab: one section per year, newest first. `ListRow` with the entry text 
 
 | Row                            | Shows when   | Does                                                                                                                   |
 | ------------------------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| "Edit"                         | always       | The edit page (`goal-edit.tsx`), at `/goal/<path>?edit=1`                                                              |
 | "Add a why" or "Edit the why"  | always       | Why sheet                                                                                                              |
-| "Name" (**pick**)              | always       | Today's `goalFieldSheet` for `title`                                                                                   |
+| "Name" (**pick**)              | always       | `oneFieldSheet()` for `title`                                                                                          |
 | "Areas" (**pick**)             | always       | Step with `GoalAreas` and "Save". No area is fine. Sends `goal-fields` `areas`                                         |
 | "Add a target"                 | always       | Target sheet                                                                                                           |
 | "Set a date" / "Edit the date" | always       | Date step                                                                                                              |

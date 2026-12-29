@@ -45,7 +45,10 @@ export function showsTabBar(route: Route): boolean {
   return TAB_BAR_RULES[route.name] === "show" && !isInnerPage(route);
 }
 
+export function isEditPage({ name, params }: Route): boolean {
+  return (name === "note" || name === "goal") && params.has("edit");
+}
+
 export function hasBottomBar(route: Route): boolean {
-  const editing = route.name === "note" && route.params.has("edit");
-  return showsTabBar(route) || editing || PINNED_BOTTOM.has(route.name);
+  return showsTabBar(route) || isEditPage(route) || PINNED_BOTTOM.has(route.name);
 }

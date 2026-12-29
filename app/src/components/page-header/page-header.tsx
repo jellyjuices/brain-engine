@@ -19,7 +19,9 @@ export type PageHeaderProps = {
   onBack?: () => void;
   backLabel?: string;
   onRename?: (title: string) => void;
+  onTitleInput?: (title: string) => void;
   titleLabel?: string;
+  titleHint?: string;
 };
 
 function glowStyle(areas?: string[]): CSSProperties | undefined {

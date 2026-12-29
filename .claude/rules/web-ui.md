@@ -32,7 +32,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Kind of thing (to-do, journal, person, place): `KindIcon` or `ListRow shape`. Get the shape and icon from `typeLook()`, `folderLook()` or `kindLook()` in `lib/notes/kinds.ts` and spread it into the part. Add a new kind there, and give it a shape in `kindShapes` in `app/tokens/shape-roles.ts`. One shape per kind. Two kinds never share a shape. The `add` shape is only for the add button. A device of the owner: `deviceLook("phone")`, one shape for all device types. A wait or an error takes the place of the shape: `state="busy"` or `state="failed"` on `KindIcon` or `ListRow`, and the sub line says it in words.
 - Time that runs out: `ProgressBar countdown`, with the time left in words under it. `tone="alert"` for the last part.
 - Add button and its quick add: `AddPanel` in `TabBar` (hidden on a subpage) and in `Rail` on a wide screen. Open it from a page with `requestAdd()`.
-- Text you format as you type (bold, italic, list, names, undo): `AddInput` with `useLiveText()` from `components/live-input/`. On a page, `AddInput variant="secondary"`. Its tool bar is `AddToolbar`, with `variant="secondary"` on a page. The journal screen still uses `Toolbar` and `TextArea`.
+- Text you format as you type (bold, italic, list, names, undo): `AddInput` with `useLiveText()` from `components/live-input/`. On a page, `AddInput variant="secondary"`. Its tool bar is `AddToolbar`, with `variant="secondary"` on a page.
 - A value to copy, such as an address or a token: `CopyRow`. The address and token of the linked agent: `AgentTokenList` with `NewTokenButton`, in `components/agent-token/`.
 - Tappable line: `ListRow`. Its one state mark, the accent dot: `ListRow mark` with the mark's label. A row that shows its life area colours in the kind's shape: `ListRow shape areas`.
 - The "N to sort" banner on To-dos: `InboxBanner` in `shell/inbox-banner/`. It opens the Inbox screen. Words on screen say Inbox, never Unsorted. The engine route keeps the name `/api/unsorted`.
@@ -61,10 +61,15 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - A list and the open thing side by side from 70rem, one at a time below: `DesktopSplit` in `shell/split/`, with `useOpenItem()` for which row is open and `useDesktopLayout()` for the width. The open row is `open` in the address, which `screenKey` leaves out.
 - An intake answer with its older answers under it: `AnswerEntry`.
 - Properties of a to-do or a note (date, "Linked to", priority): `PropertyList`, with the rows from `lib/notes/properties.ts`.
+- Edit a to-do or a note in a sheet: `editSheet()` in `components/edit-sheet/`, through `editTodo()` or `editNoteSheet()`.
+- Edit a subject, journal or goal on its page: `EditPage` in `screens/note/`. Open it with `openEditor()`, close it with `leaveEditor()`, and send while the owner types with `useAutosave()`. A new journal entry at `/journal` is the same page: `NewEntryScreen`. A tool of its own goes in `ownTool`, and a page with no title yet has a `titleHint`.
+- Text with names and tags in an editor: `useNoteText()` with `AddInput` and `TextToolbar`, all from `components/live-input/` but `AddInput`.
+- Pick what a thing links to: `LinkStep` in `components/picker-sheet/`, with `linkChoices()`. Pick one day in a sheet: `DayStep` in `components/calendar/`.
+- Targets or to-dos on the edit page of a goal, where a tap edits the line: `EditRows` in `screens/goal/`. Its date, areas and why: `pickGoalDay()`, `pickAreas()` and `pickWhy()`.
 - A filed fact or feeling line on a note page: `FiledLineRow`, with a Delete row action. It calls `deleteFiledLine()` in `lib/flows/todos/line-flow.ts`.
 - When a to-do is due: `WhenChip`. Build its label with `whenLabel()` from `lib/notes/when-label.ts`.
 - Add or change a target of a goal, with its rows: `targetSheet()` through `editTarget()` in `lib/flows/goals/target-flow.ts`.
-- Ask for one line of text in a sheet (a new to-do, a new goal): `oneFieldSheet()`. For a key: `secret: true` in its words. A line that answers as the owner types, and can refuse the words: `help`. Ask before typed words are lost: `leaveUnsaved()`.
+- Ask for one line of text in a sheet (a new to-do, a new goal): `oneFieldSheet()`. For a key: `secret: true` in its words. Long text: `multiline`. Text that can be empty: `optional`. A line that answers as the owner types, and can refuse the words: `help`. Ask before typed words are lost: `leaveUnsaved()`.
 - Goal ideas the helper kept: one `Banner` on Goals, "See" opens `goalIdeasSheet()` (rows, then Make a goal or Decline in the same sheet) through `seeGoalIdeas()` in `lib/flows/goals/goal-ideas-flow.ts`. Make a goal calls `addGoal(idea)`, which opens the "Add a goal" sheet with the words of the idea.
 - Nothing to show: `EmptyState`. A drawing on top: `illustration`, with a part from `components/illustration/`. What to do, in order: `steps`.
 - Rows that still load, when the page shape is known: `SkeletonList` with one kind per row. Give `label` to the first list on the page only. The header and section titles stay real.

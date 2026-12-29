@@ -75,7 +75,7 @@ export function timelineHref(path: string) {
 }
 
 export function noteEditHref(path: string) {
-  return `/note/${segments(path)}?edit=1`;
+  return `${noteHref(path)}?edit=1`;
 }
 
 export function todayIso() {

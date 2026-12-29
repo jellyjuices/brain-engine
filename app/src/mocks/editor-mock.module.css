@@ -41,12 +41,6 @@
   color: var(--text-secondary);
 }
 
-.group {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-xs);
-}
-
 .transcript {
   padding-top: var(--space-lg);
 }
