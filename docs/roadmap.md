@@ -18,7 +18,7 @@ Updated 2026-12-29. The map of what is left to build. Each track has one file in
 
 ## Next, in order
 
-1. 0.171.0 is on `main` (2026-12-29), with Wave 1 and Wave 2. The home server runs it after a restart (`brain kill`, then `brain serve`). The owner's devices get the app after a deploy. Then the owner runs `brain migrate tags --write` once: until then, old tags do not show.
+1. 0.171.0 is on `main` (2026-12-29), with Wave 1 and Wave 2. The home server runs it after a restart (`brain kill`, then `brain serve`). The owner's devices get the app after a deploy. The owner restarted it and ran `brain migrate tags --write` (2026-12-29, 21 notes).
 2. Close whole tracks, one wave at a time (owner, 2026-12-29). No step from a later wave starts before the wave in front is done.
 3. Wave 1 and Wave 2 are done (2026-12-29): Goals, Sorting, Intake tracks, Resources, Tags and Plugins are closed, and Engine upkeep has no open step. Left: the real check of the sign-in (X12, after owner task P) and Move a note (P22, after D and a mock).
 4. Wave 3, one track at a time: W (the lock W14a to W14g first; H unblocks W1, W11b to W11d and W4b), then UP, M, U (U2l first; delete the K1 and J1 mocks with `git rm`, owner yes 2026-12-28), R (split R4 first), L. Then V2.
