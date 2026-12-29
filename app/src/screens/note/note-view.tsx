@@ -15,6 +15,7 @@ import { NoteEdit } from "./note-edit.tsx";
 import { NoteActions } from "./note-actions.tsx";
 import { NoteContent } from "./note-content.tsx";
 import { NoteTags } from "./note-tags.tsx";
+import { NoteProperties } from "./note-properties.tsx";
 import { RelatedGoals } from "./related-goals.tsx";
 import { isFileNote } from "@/lib/notes/file-results.ts";
 import type { Answer } from "@/lib/sync/answers-api.ts";
@@ -49,6 +50,7 @@ export function NoteView({
   const isBeside = roomy && !isFileNote(note);
   const side = (
     <>
+      {split && !isFileNote(note) && <NoteProperties note={note} notes={notes} />}
       <NoteTags note={note} />
       <RelatedGoals goals={goals} />
     </>
