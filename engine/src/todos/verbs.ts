@@ -69,6 +69,32 @@ export function done(root: string, ref: string, extra: Extra = {}): { item: Item
   return { item, next, line: `Done: ${item.text}${where(item)}${next ? ` · next due ${next}` : ""} · undo` };
 }
 
+interface Waiting {
+  field: "with" | "re";
+  subject: Note;
+}
+
+const WAITING_WORDS: Record<Waiting["field"], string> = { with: "waiting on", re: "waiting for" };
+
+const newWaitingNote = (root: string, type: string, title: string, description: string): Note =>
+  newNote(root, type, title, { description: description.slice(0, 150), generated: { by: "brain", at: new Date().toISOString() } });
+
+function waitingFor(root: string, item: Item, who: string | undefined, what: string | undefined): Waiting | undefined {
+  if (who) return { field: "with", subject: personNamed(loadAll(root), who) ?? newWaitingNote(root, "Person", who, `Someone the owner is waiting on for: ${item.text}`) };
+  if (what) return { field: "re", subject: subjectTitled(loadAll(root), what) ?? newWaitingNote(root, "Thing", what, `Something the owner is waiting for, for: ${item.text}`) };
+  return undefined;
+}
+
+function linkFields(l: TodoLine, item: Item, waiting: Waiting | undefined): { with?: string[]; re?: string[] } {
+  const fields = fieldsOf(l);
+  const links = { with: fields.with, re: fields.re };
+  if (!waiting) return links;
+  const { field, subject } = waiting;
+  const link = `[${titleOf(subject)}](${posix.relative(posix.dirname(item.path), subject.path)})`;
+  const now = links[field] ?? [];
+  return now.includes(link) ? links : { ...links, [field]: [...now, link] };
+}
+
 export function move(root: string, ref: string, when: string, opts: { who?: string; what?: string } = {}): { item: Item; line: string } {
   const item = resolve(root, ref);
   const w = parseWhen(when);
@@ -81,22 +107,9 @@ export function move(root: string, ref: string, when: string, opts: { who?: stri
       if (!w.due) throw new Error("An event needs a date. Use today, tomorrow, a weekday or YYYY-MM-DD.");
       return editEvent(root, item, { date: w.due });
     }
-    let subject: Note | undefined;
-    if (who || what) {
-      const notes = loadAll(root);
-      subject = who ? personNamed(notes, who) : subjectTitled(notes, what!);
-      subject ??= newNote(root, who ? "Person" : "Thing", (who ?? what)!, {
-        description: who ? `Someone the owner is waiting on for: ${item.text}`.slice(0, 150) : `Something the owner is waiting for, for: ${item.text}`.slice(0, 150),
-        generated: { by: "brain", at: new Date().toISOString() },
-      });
-      label = `${who ? "waiting on" : "waiting for"} ${titleOf(subject)}`;
-    }
-    editTodo(root, item, (l) => {
-      const link = subject && `[${titleOf(subject)}](${posix.relative(posix.dirname(item.path), subject.path)})`;
-      const add = (xs: string[] | undefined) => (link && !(xs ?? []).includes(link) ? [...(xs ?? []), link] : xs);
-      const fields = fieldsOf(l);
-      return [formatTodoLine(updateTodo(l, { due: w.due, outcome: w.outcome, with: who ? add(fields.with) : fields.with, re: what ? add(fields.re) : fields.re }))];
-    });
+    const waiting = waitingFor(root, item, who, what);
+    if (waiting) label = `${WAITING_WORDS[waiting.field]} ${titleOf(waiting.subject)}`;
+    editTodo(root, item, (l) => [formatTodoLine(updateTodo(l, { due: w.due, outcome: w.outcome, ...linkFields(l, item, waiting) }))]);
   });
   return { item, line: `Moved: ${item.text}${where(item)} → ${label} · undo` };
 }

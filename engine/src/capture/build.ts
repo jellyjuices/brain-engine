@@ -96,23 +96,36 @@ function todoPatch(t: TodoInput, rel: string, root: string): TodoPatch & { text:
   return { text: t.text.trim(), ...whenPatch(parsedWhen(t.when)), ...toward };
 }
 
+function withSections(start: string, sections: BuildSpec["sections"]): string {
+  let body = start;
+  for (const [heading, lines] of Object.entries(sections ?? {}))for (const line of lines) body = appendToSection(body, heading.startsWith("#") ? heading : `# ${heading}`, line);
+  return body;
+}
+
+function withRelations(root: string, rel: string, start: string, relations: BuildSpec["relations"]): string {
+  let body = start;
+  const seen = new Set<string>([rel]);
+  for (const r of relations ?? []) {
+    if (seen.has(r.to)) continue;
+    seen.add(r.to);
+    const note = target(root, r.to);
+    const line = [`- ${linkTo(rel, note)}`, clean(r.role), clean(r.time)].filter(Boolean).join(" · ");
+    body = appendToSection(body, headingForType(typeOf(note)), line);
+  }
+  return body;
+}
+
+const withTodos = (root: string, rel: string, start: string, todos: BuildSpec["todos"]): string =>
+  (todos ?? []).reduce((body, t) => appendToSection(body, LOOPS_HEADING, newTodoLine(todoPatch(t, rel, root))), start);
+
 export function buildNote(root: string, spec: BuildSpec): Note {
   const fields = fieldMeta(spec.fields, spec.type, root);
   const color = spec.type === "Area" ? nextAreaColor(root) : undefined;
   const extra: Meta = { ...(color && { color }), ...fields, ...areaMeta(root, spec.type, spec.areas), description: spec.description ?? "", ...spec.extra };
   const draft = draftNote(root, spec.type, spec.title, extra);
   if (spec.areas) delete draft.meta.area;
-  let body = draft.body;
-  for (const [heading, lines] of Object.entries(spec.sections ?? {})) for (const line of lines) body = appendToSection(body, heading.startsWith("#") ? heading : `# ${heading}`, line);
-  const seen = new Set<string>();
-  for (const r of spec.relations ?? []) {
-    if (seen.has(r.to) || r.to === draft.rel) continue;
-    seen.add(r.to);
-    const note = target(root, r.to);
-    const line = [`- ${linkTo(draft.rel, note)}`, clean(r.role), clean(r.time)].filter(Boolean).join(" · ");
-    body = appendToSection(body, headingForType(typeOf(note)), line);
-  }
-  for (const t of spec.todos ?? []) body = appendToSection(body, LOOPS_HEADING, newTodoLine(todoPatch(t, draft.rel, root)));
+  const sectioned = withSections(draft.body, spec.sections);
+  const related = withRelations(root, draft.rel, sectioned, spec.relations);
+  const body = withTodos(root, draft.rel, related, spec.todos);
   return writeDraft(root, { ...draft, body }, spec.alongside);
 }
-
