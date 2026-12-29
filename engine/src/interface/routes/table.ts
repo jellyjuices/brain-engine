@@ -26,6 +26,7 @@ import { declineIdeaRoute, goalIdeasRoute } from "./ideas.ts";
 
 import { getLook, putLook } from "./look.ts";
 import { calendarRoute, getPlugins, putPlugin } from "./plugins.ts";
+import { connectRoute } from "./plugin-sign-in.ts";
 import { voiceRoute, voiceStatusRoute } from "./voice.ts";
 import { checkUpdateRoute, startAppRoute, startUpdateRoute, updateRoute } from "./update.ts";
 import { readAudioRoute, saveAudioRoute } from "./journal-audio.ts";
@@ -73,6 +74,7 @@ export const ROUTES: Route[] = [
   r("PUT", "/api/look", "set_look", "Save a look pack. Writes me/look.json.", "", putLook, HIDDEN),
   r("GET", "/api/plugins", "list_plugins", "Every plugin with its state and setup fields, without secret values.", "Use to see all plugins.", getPlugins, HIDDEN),
   r("PUT", "/api/plugins", "set_plugin", "Turn a plugin on or off, or set its fields. Owner only.", "", putPlugin, { owner: true, ...HIDDEN }),
+  r("POST", "/api/plugins/connect/", "connect_plugin", "Start the sign-in of a plugin in the browser of the home server. Home server only.", "", connectRoute, { prefix: true, owner: true, local: true, raw: true, ...HIDDEN }),
   r("GET", "/api/find", "find", "Find notes by words and meaning, with a short answer line and the subject card.", "Use first to look anything up; filter by type, tag, area or status.", findRoute),
   r("GET", "/api/ask", "ask", "A short dated digest of what the brain holds on a question.", "Use to see the latest notes on a topic.", askRoute),
   r("POST", "/api/ask/answer", "start_answer", "Start a home helper answer to a question from the lines it found. Owner only.", "", startAnswer, { owner: true, ...HIDDEN }),

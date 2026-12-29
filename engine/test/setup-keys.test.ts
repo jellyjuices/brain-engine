@@ -44,7 +44,7 @@ test("each key lands in its own file with mode 600", () => {
   const run = askKeys(s, "figma-secret\nslack-secret\n\ncf-secret\n");
   assert.equal(
     readFileSync(outsideFile(s), "utf8"),
-    "FIGMA_TOKEN=figma-secret\nSLACK_TOKEN=slack-secret\n",
+    "SLACK_CLIENT_ID=figma-secret\nSLACK_CLIENT_SECRET=slack-secret\n",
   );
   assert.equal(readFileSync(webFile(s), "utf8"), "CF_API_TOKEN=cf-secret\n");
   assert.deepEqual([mode(outsideFile(s)), mode(webFile(s))], [0o600, 0o600]);
@@ -81,13 +81,13 @@ test("other keys in the files stay", () => {
   assert.equal(mode(webFile(s)), 0o600);
   appendFileSync(outsideFile(s), "EXTRA=keep\n");
   askKeys(s, "figma-secret\n\n\n");
-  assert.equal(readFileSync(outsideFile(s), "utf8"), "EXTRA=keep\nFIGMA_TOKEN=figma-secret\n");
+  assert.equal(readFileSync(outsideFile(s), "utf8"), "EXTRA=keep\nSLACK_CLIENT_ID=figma-secret\n");
 });
 
 test("a token with spaces and quotes survives a source of the file", () => {
   const s = sandbox();
   askKeys(s, "a b'c\"d\n\n\n\n");
-  const run = spawnSync("bash", ["-c", `. "${outsideFile(s)}"; printf '%s' "$FIGMA_TOKEN"`], {
+  const run = spawnSync("bash", ["-c", `. "${outsideFile(s)}"; printf '%s' "$SLACK_CLIENT_ID"`], {
     encoding: "utf8",
   });
   assert.equal(run.stdout, "a b'c\"d");

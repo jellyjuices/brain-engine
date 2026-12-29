@@ -1,5 +1,8 @@
 import { createServer, type Server } from "node:http";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { configDir } from "../src/core/home.ts";
+import type { Tokens } from "../src/plugins/oauth-token.ts";
+import { readPluginSaved, writePluginSaved } from "../src/plugins/plugins.ts";
 import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -55,4 +58,12 @@ export function setOutside(lines: Record<string, string>): string {
   writeFileSync(file, Object.entries(lines).map(([k, v]) => `${k}=${v}\n`).join(""));
   process.env.BRAIN_OUTSIDE_ENV = file;
   return file;
+}
+
+export function connectFigma(server: string, token = FIGMA_TOKEN, more: Partial<Tokens> = {}): void {
+  setOutside({ FIGMA_MCP_URL: server });
+  const signIn = join(configDir(), "plugin-figma-account");
+  rmSync(signIn, { force: true });
+  if (token) writeFileSync(signIn, JSON.stringify({ token_url: `${server}/token`, client_id: "brain-sample", resource: server, access_token: token, ...more }));
+  writePluginSaved({ ...readPluginSaved(), figma: { on: true, setup: {} } });
 }

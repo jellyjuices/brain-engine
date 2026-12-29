@@ -11,7 +11,7 @@ Use: setup.sh [--update] [--helper] [--brain PATH] [--no-jobs] [--no-install] [-
   --brain PATH         the brain folder (default: BRAIN_HOME, then the one in your config, then ~/brain)
   --no-jobs             skip the launchd jobs and the SwiftBar plugin
   --no-install          skip npm install and the app build
-  --no-keys             skip the optional keys (outside tool tokens and the Cloudflare token)
+  --no-keys             skip the optional keys (outside tool sign-in values and the Cloudflare token)
   --force-agent-files   replace the agent files (AGENTS.md, .claude/) in the brain folder with the starter ones
   --start               what ops/start.sh runs: ask only for the notes folder, keep the home server awake, and
                         leave each job that already runs as it is

@@ -5,8 +5,17 @@
   "does": "Reads the Meet calls and Calendar events you link in a to-do or a note.",
   "reads": "Only the Meet calls and Calendar events you link",
   "changes": "Puts the to-dos and notes it finds in Inbox for you to check",
-  "needs": "A Google account, and the helper on your home server",
-  "setup": [],
-  "state": "planned",
+  "needs": "A Google account, the helper on your home server, and the Google address that the setup of your home server asks for",
+  "now": "Your home server reads each Meet call and Calendar event you link and puts what it finds in Inbox.",
+  "stops": "Your home server stops reading Meet calls and Calendar events and deletes its Google sign-in. The notes it made stay in your brain.",
+  "setup": [
+    {
+      "key": "account",
+      "label": "Google account",
+      "kind": "oauth",
+      "help": "Sign in on the Google site in the browser of your home server."
+    }
+  ],
+  "state": "check",
   "version": 1
 }

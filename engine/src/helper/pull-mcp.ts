@@ -1,3 +1,4 @@
+import { accessToken } from "../plugins/oauth-token.ts";
 import type { Reach } from "./pull-tools.ts";
 
 const OUTSIDE_MS = 30_000;
@@ -19,7 +20,9 @@ interface Reply {
 
 const unreadable = (reach: Reach) => new PullError(`${reach.label} could not read that link.`);
 
-function headers(reach: Reach, session?: string): Record<string, string> {
+type Signed = Reach & { token: string };
+
+function headers(reach: Signed, session?: string): Record<string, string> {
   return {
     "Content-Type": "application/json",
     Accept: "application/json, text/event-stream",
@@ -52,7 +55,7 @@ async function messageOf(res: Response, id: number): Promise<RpcMessage | undefi
   }
 }
 
-async function rpc(reach: Reach, body: { method: string; id?: number; params?: object }, signal: AbortSignal, session?: string): Promise<Reply> {
+async function rpc(reach: Signed, body: { method: string; id?: number; params?: object }, signal: AbortSignal, session?: string): Promise<Reply> {
   const res = await fetch(reach.server, { method: "POST", headers: headers(reach, session), body: JSON.stringify({ jsonrpc: "2.0", ...body }), redirect: "error", signal });
   if (res.status === 401 || res.status === 403) throw new PullError(`${reach.label} did not take the token.`);
   if (!res.ok) throw unreadable(reach);
@@ -82,13 +85,20 @@ function failure(reach: Reach, e: unknown, timeout: AbortSignal): PullError {
 
 const INIT = { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: "brain-helper", version: "1" } };
 
+async function signed(reach: Reach): Promise<Signed> {
+  const token = await accessToken(reach.plugin);
+  if (!token) throw new PullError(`Connect ${reach.label} again in Settings.`);
+  return { ...reach, token };
+}
+
 export async function readLink(reach: Reach, signal?: AbortSignal, ms = OUTSIDE_MS): Promise<string> {
   const timeout = AbortSignal.timeout(ms);
   const both = signal ? AbortSignal.any([signal, timeout]) : timeout;
   try {
-    const { session } = await rpc(reach, { id: 1, method: "initialize", params: INIT }, both);
-    await rpc(reach, { method: "notifications/initialized" }, both, session);
-    const { message } = await rpc(reach, { id: 2, method: "tools/call", params: reach.call }, both, session);
+    const to = await signed(reach);
+    const { session } = await rpc(to, { id: 1, method: "initialize", params: INIT }, both);
+    await rpc(to, { method: "notifications/initialized" }, both, session);
+    const { message } = await rpc(to, { id: 2, method: "tools/call", params: reach.call }, both, session);
     return textOf(reach, message);
   } catch (e) {
     throw failure(reach, e, timeout);

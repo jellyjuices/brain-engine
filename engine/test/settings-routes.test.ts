@@ -96,10 +96,10 @@ test("PUT on hex with setup returns on, and GET shows the same", async (t) => {
   const first = (await api.call("GET", "/api/plugins")).data.plugins;
   assert.deepEqual(first.map((p: { name: string; state: string; on: boolean }) => [p.name, p.state, p.on]), [
     ["calendar", "off", false],
-    ["figma", "planned", false],
-    ["google", "planned", false],
+    ["figma", "off", false],
+    ["google", "off", false],
     ["hex", "off", false],
-    ["slack", "planned", false],
+    ["slack", "off", false],
   ]);
 
   const put = await api.call("PUT", "/api/plugins", {

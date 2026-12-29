@@ -35,7 +35,7 @@ function savedValue({ kind, saved, value }: PluginField): string | undefined {
 
 export function PluginSettings({ plugin, box }: { plugin: Plugin; box: PluginBox }) {
   const { name, setup } = plugin;
-  const fields = setup.filter(({ kind }) => kind !== "choice");
+  const fields = setup.filter(({ kind }) => kind !== "choice" && kind !== "oauth");
 
   async function edit(field: PluginField) {
     const typed = await oneFieldSheet(sheetWords(field), field.value);
