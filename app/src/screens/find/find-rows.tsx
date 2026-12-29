@@ -18,12 +18,13 @@ export function FindRows({ q, rows, openPath, hrefOf }: FindRowsProps) {
   if (!rows.length) return <EmptyState size="sm" title={copy.common.nothingFound} />;
   return (
     <List>
-      {rows.map(({ path, title, type, sub }) => (
+      {rows.map(({ path, title, type, sub, locked }) => (
         <ListRow
           key={path}
           {...typeLook(type)}
           href={hrefOf(path)}
           title={title}
+          locked={locked}
           sub={sub || undefined}
           clamp
           end={typeWord(type)}

@@ -17,6 +17,7 @@ export const META = {
   checkDraft: "check:",
   goals: "goals",
   goal: "goal:",
+  privateWords: "privateWords",
 } as const;
 
 export const VECTORS = {

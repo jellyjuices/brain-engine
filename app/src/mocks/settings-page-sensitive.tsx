@@ -1,14 +1,13 @@
-import { LockKeyIcon, PlusIcon } from "@phosphor-icons/react";
+import { PlusIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
-import { Icon } from "@/components/icon/icon.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { oneFieldSheet, type FieldHelp } from "@/components/one-field-sheet/one-field-sheet.tsx";
 import { confirmSheet } from "@/components/sheet/confirm-sheet.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { typeLook } from "@/lib/notes/kinds.ts";
-import { LockedNotePage, LockGate } from "./settings-page-locked.tsx";
+import { LockedNotePage, SampleGate } from "./settings-page-locked.tsx";
 import { OpenRow, usePageNav, type PageTree } from "./settings-page-nest.tsx";
 import { closedTitle, notesHolding } from "./settings-page-privacy-data.ts";
 import type { PrivacySample } from "./settings-page-privacy-state.ts";
@@ -45,7 +44,7 @@ function SensitivePage({ sample }: { sample: SettingsSample }) {
   const { notes, words, wordsOpen, openWords } = privacy;
   if (!wordsOpen)
     return (
-      <LockGate
+      <SampleGate
         title={LOCKED_WORDS.listTitle}
         body={LOCKED_WORDS.listBody(finger)}
         finger={finger}
@@ -125,8 +124,7 @@ function WordPage({ word, privacy }: { word: string; privacy: PrivacySample }) {
               page={`locked-${word}-${note.id}`}
               {...typeLook(note.type)}
               title={closedTitle(note, words)}
-              sub={LOCKED_WORDS.locked}
-              end={<Icon icon={LockKeyIcon} />}
+              locked
             />
           ))}
         </List>

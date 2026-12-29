@@ -11,6 +11,7 @@ export interface BrainItemRow {
   sub: string;
   open?: number;
   path?: string;
+  locked?: true;
 }
 
 interface ItemTarget {
@@ -34,6 +35,7 @@ function ItemRows<T extends BrainItemRow>({ items, look, target }: ItemListProps
           {...look}
           {...target(item)}
           title={item.title}
+          locked={item.locked}
           sub={item.sub || undefined}
           end={<OpenCountChip open={item.open ?? 0} />}
           chevron

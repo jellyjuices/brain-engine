@@ -1,8 +1,10 @@
 import { api } from "./api.ts";
+import { hasNoFields, privateWords } from "@/lib/notes/locks.ts";
 import { ARCHIVE, toStored, type StoredNote } from "@/lib/notes/model.ts";
 import { beginPull, endPull, resetLanding } from "./landing.ts";
 import { flush } from "./outbox.ts";
 import { fetchPrivacy } from "./privacy-api.ts";
+import { dropLockedVectors } from "./private-words.ts";
 import { allNotes, getMeta, putNotes, replaceAll, setMeta } from "@/lib/storage/store.ts";
 import { META } from "@/lib/storage/keys.ts";
 import { applyVectorFeed, type VectorFeed } from "./vector-feed.ts";
@@ -74,6 +76,7 @@ async function pull(full: boolean): Promise<SyncResult> {
   if (useFull) await replaceAll(notes);
   else await putNotes(notes, archivedAway(notes, await allNotes()));
   if ((await applyVectorFeed(res.data, useFull)) === "refetch") return pull(true);
+  await dropLockedVectors(notes);
   state.offline = false;
   state.lastSync = res.data.now;
   await setMeta(META.lastSync, res.data.now);
@@ -119,10 +122,18 @@ function start(opts: { full?: boolean }): Promise<SyncResult> {
   return running;
 }
 
+async function readPrivacy(): Promise<void> {
+  const before = privateWords();
+  await fetchPrivacy();
+  if (!before || privateWords() === before) return;
+  const notes = await allNotes().catch(() => []);
+  if (notes.some(hasNoFields)) await syncNow({ full: true });
+}
+
 export function startSync(): () => void {
   function go() {
     void syncNow();
-    void fetchPrivacy();
+    void readPrivacy();
   }
   function onVisible() {
     return document.visibilityState === "visible" && go();

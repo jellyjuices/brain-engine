@@ -1,14 +1,17 @@
 import { useEffect } from "react";
 import clsx from "clsx";
 import styles from "./screen-host.module.css";
+import { NoteLock } from "@/components/note-lock/note-lock.tsx";
 import { useRoute } from "@/hooks/use-route.ts";
-import { DEFAULT_ROUTE, type Route } from "@/lib/platform/router.ts";
+import { back, DEFAULT_ROUTE, type Route } from "@/lib/platform/router.ts";
 import { SCREENS } from "./screens.ts";
 import { isEditPage, showsTabBar } from "./tab-bar/tab-bar-screens.ts";
 import { copy } from "@/content/index.ts";
 
 const PADDED = new Set(["find"]);
 const FLUSH = new Set(["journal", "build", "check", "resource", "ask", "intake"]);
+
+const LOCKS_WITH_NOTE = new Set(["goal", "timeline"]);
 
 const KEEPS_STATE = new Set(["find", "goals", "settings"]);
 
@@ -31,7 +34,13 @@ function ScreenFrame({ route }: { route: Route }) {
       )}
       aria-label={title}
     >
-      <Component />
+      {LOCKS_WITH_NOTE.has(route.name) ? (
+        <NoteLock path={route.rest} onBack={() => back()}>
+          <Component />
+        </NoteLock>
+      ) : (
+        <Component />
+      )}
     </main>
   );
 }

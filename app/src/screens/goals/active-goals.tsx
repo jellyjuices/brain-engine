@@ -5,6 +5,7 @@ import { List } from "@/components/list/list.tsx";
 import { ReorderList } from "@/components/reorder-list/reorder-list.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { copy } from "@/content/index.ts";
+import { shownTitle } from "@/lib/notes/locks.ts";
 import { GoalListRow } from "./goal-list-row.tsx";
 import styles from "./goals.module.css";
 
@@ -36,7 +37,7 @@ export function ActiveGoals({ goals, openPath, linked, onReorder }: ActiveGoalsP
           className={styles.ordering}
           items={goals}
           keyOf={(goal) => goal.path}
-          labelOf={(goal) => goal.title}
+          labelOf={(goal) => shownTitle(goal.title)}
           onReorder={onReorder}
         >
           {(goal) => <GoalListRow goal={goal} ordering />}

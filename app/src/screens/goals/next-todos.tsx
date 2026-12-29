@@ -8,6 +8,7 @@ import { copy } from "@/content/index.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { nextSteps } from "@/lib/notes/goal-next.ts";
 import { titleAt } from "@/lib/notes/goals.ts";
+import { shownTitle } from "@/lib/notes/locks.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
 import styles from "./goals.module.css";
 
@@ -32,7 +33,7 @@ export function NextTodos({ goals, ownPage = false }: NextTodosProps) {
           <TodoRefRow
             key={goal.path}
             todo={makeTodo({ ...step, subject: titleAt(notes, step.path) })}
-            goal={goal.title}
+            goal={shownTitle(goal.title)}
             goalAreas={goal.areas}
             tickNow
             showSubject={false}

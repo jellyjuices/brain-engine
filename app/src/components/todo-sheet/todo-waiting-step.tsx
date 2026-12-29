@@ -1,6 +1,7 @@
 import { typeLook } from "@/lib/notes/kinds.ts";
 import { SearchList } from "@/components/search-list/search-list.tsx";
 import { useNotes } from "@/hooks/use-notes.ts";
+import { shownName } from "@/lib/notes/locks.ts";
 import { WAIT_ON_TYPES } from "@/lib/notes/types.ts";
 import type { TodoStepProps } from "./todo-menu.tsx";
 import { TodoSheetHeader } from "./todo-sheet-header.tsx";
@@ -20,7 +21,7 @@ export function TodoWaitingStep({ todo, now, finish, show, kind }: TodoWaitingSt
       key: n.path,
       value: n.title,
       match: n.title,
-      row: { ...typeLook(n.type), title: n.title, sub: n.type },
+      row: { ...typeLook(n.type), ...shownName(n), sub: n.type },
     }));
 
   function save(name: string) {

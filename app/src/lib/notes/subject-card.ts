@@ -1,6 +1,7 @@
 import type { Card, CardSummary } from "./card-types.ts";
 import { cardHistory, cardTodos, nextDated } from "@shared/card/index.ts";
 import { cardRelated, cardRelations, cardSummary, type CardScope } from "./card-parts.ts";
+import { shownAs, type ShownName } from "./locks.ts";
 import { todoRef } from "./todos.ts";
 import { eventDue, extractLinks, isArchived, isLive, slugOf, type StoredNote } from "./model.ts";
 
@@ -83,11 +84,11 @@ export function buildCard(notes: StoredNote[], n: StoredNote, now: string): Card
   };
 }
 
-export function backlinksOf(notes: StoredNote[], path: string): CardSummary[] {
+export function backlinksOf(notes: StoredNote[], path: string): (CardSummary & ShownName)[] {
   return notes
     .filter((x) => x.path !== path && !isArchived(x) && extractLinks(x.path, x.body).includes(path))
     .sort((a, b) => a.title.localeCompare(b.title))
-    .map(cardSummary);
+    .map((x) => ({ ...cardSummary(x), ...shownAs(x) }));
 }
 
 export function cardHasContent(c: Card) {

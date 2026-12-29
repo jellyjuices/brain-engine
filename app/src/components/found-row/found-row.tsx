@@ -35,7 +35,13 @@ export function FoundRow({ found }: { found: Found }) {
     );
   if (found.state === "waits")
     return (
-      <ListRow {...look} title={found.title} sub={copy.found.waits} href={noteHref(found.path)} />
+      <ListRow
+        {...look}
+        title={found.title}
+        locked={found.locked}
+        sub={copy.found.waits}
+        href={noteHref(found.path)}
+      />
     );
   return <ListRow {...look} title={found.title} sub={copy.found.reading} busy />;
 }

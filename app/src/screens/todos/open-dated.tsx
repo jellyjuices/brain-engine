@@ -2,6 +2,7 @@ import { DotsThreeIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/button/button.tsx";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { Markdown } from "@/components/markdown/markdown.tsx";
+import { NoteLock } from "@/components/note-lock/note-lock.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { copy } from "@/content/index.ts";
 import { openEditor } from "@/lib/flows/notes/edit-flow.ts";
@@ -35,12 +36,20 @@ export interface OpenDatedProps {
   onBack?: () => void;
 }
 
-export function OpenDated({ todo, onBack }: OpenDatedProps) {
+export function OpenDated(props: OpenDatedProps) {
+  return (
+    <NoteLock path={props.todo.path} onBack={props.onBack}>
+      <OpenDatedNote {...props} />
+    </NoteLock>
+  );
+}
+
+function OpenDatedNote({ todo, onBack }: OpenDatedProps) {
   const note = useNotes()?.find((one) => one.path === todo.path);
   return (
     <>
       <PageHeader
-        title={todo.noteTitle}
+        title={note?.title ?? todo.noteTitle}
         sub={dayWords(todo)}
         onBack={onBack}
         action={note && <DatedActions note={note} />}

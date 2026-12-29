@@ -3,7 +3,7 @@ import { useNotes } from "@/hooks/use-notes.ts";
 import { useOutboxCount } from "@/hooks/use-outbox-count.ts";
 import { todayIso, type StoredNote } from "@/lib/notes/model.ts";
 import type { TodoView } from "@shared/todos/index.ts";
-import { fromTodosResponse, localView, type ViewTodo } from "@/lib/notes/todo-views.ts";
+import { closedTodo, fromTodosResponse, localView, type ViewTodo } from "@/lib/notes/todo-views.ts";
 import { api } from "@/lib/sync/api.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
 
@@ -47,7 +47,7 @@ export function useTodoView(view: TodoView): TodoViewState {
     remote?.view === view && remote.date === now && remote.basis === notes && pending === 0;
   return {
     now,
-    items: fresh ? remote.items : localView(notes, view, now),
+    items: fresh ? remote.items.map(closedTodo) : localView(notes, view, now),
     noDate: view === "today" ? localView(notes, "no-date", now).length : 0,
   };
 }

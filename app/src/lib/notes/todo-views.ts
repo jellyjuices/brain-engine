@@ -9,6 +9,7 @@ import {
 import { isActiveGoal } from "./active-goals.ts";
 import type { TodoRef } from "@/lib/sync/local-edit.ts";
 import { allLoops, makeTodo, todoRef } from "./todos.ts";
+import { shownTitle } from "./locks.ts";
 import { eventDue, isLive, longDate, type StoredNote } from "./model.ts";
 import { copy } from "@/content/index.ts";
 
@@ -59,16 +60,25 @@ function eventRows(notes: StoredNote[]): Omit<ViewTodo, "ref">[] {
   });
 }
 
+export function closedTodo(todo: ViewTodo): ViewTodo {
+  const { kind, text, noteTitle, goals } = todo;
+  return {
+    ...todo,
+    text: kind ? shownTitle(text) : text,
+    noteTitle: shownTitle(noteTitle),
+    ...(goals && { goals: goals.map(shownTitle) }),
+  };
+}
+
 export function localView(notes: StoredNote[], view: TodoView, now: string): ViewTodo[] {
   const todos: Omit<ViewTodo, "ref">[] = [
     ...allLoops(notes, { done: false }),
     ...decisionTodos(notes),
     ...eventRows(notes),
   ];
-  return todosInView(view, todos, goalNotes(notes), now).map((l) => ({
-    ...l,
-    ref: l.kind === "event" ? l.path : todoRef(l.path, l.text),
-  }));
+  return todosInView(view, todos, goalNotes(notes), now).map((l) =>
+    closedTodo({ ...l, ref: l.kind === "event" ? l.path : todoRef(l.path, l.text) }),
+  );
 }
 
 export function refOfTodo(todo: ViewTodo): TodoRef {
@@ -94,7 +104,7 @@ export function fromTodosResponse(data: unknown): { date: string; items: ViewTod
 
 export function goalOf(todo: ReadLoop): string | undefined {
   const first = todo.toward?.[0];
-  return first ? linkLabel(first) : undefined;
+  return first ? shownTitle(linkLabel(first)) : undefined;
 }
 
 function heldBy(todo: ReadLoop): string {

@@ -1,9 +1,9 @@
 import { loopsIn } from "@shared/todos/index.ts";
+import { shownAs, type ShownName } from "./locks.ts";
 import { isArchived, slugOf, type StoredNote } from "./model.ts";
 
-export interface FolderRow {
+export interface FolderRow extends ShownName {
   path: string;
-  title: string;
   description: string;
   type?: string;
   open: number;
@@ -52,8 +52,7 @@ export function folderRows(notes: StoredNote[], folder: string): FolderRow[] {
           : openIn(n);
       return {
         path: n.path,
-        title: n.title,
-        description: n.description,
+        ...shownAs(n),
         ...(n.type && { type: n.type }),
         open,
       };
@@ -77,8 +76,7 @@ export function archiveRows(notes: StoredNote[]): FolderRow[] {
     .filter(isArchived)
     .map((n) => ({
       path: n.path,
-      title: n.title,
-      description: n.description,
+      ...shownAs(n),
       ...(n.type && { type: n.type }),
       open: 0,
     }))
