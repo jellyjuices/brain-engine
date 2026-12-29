@@ -16,19 +16,32 @@ import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { canDeleteNote, holdNote } from "@/lib/flows/notes/delete-note-flow.ts";
 import { BrainItems, DecisionItems } from "./brain-items.tsx";
 
-function FolderItems({ folder, notes }: { folder: Folder; notes: StoredNote[] }) {
+interface FolderItemsProps {
+  folder: Folder;
+  notes: StoredNote[];
+  open?: string;
+}
+
+function FolderItems({ folder, notes, open }: FolderItemsProps) {
   const look = folderLook(folder);
   const isMe = folder === "me";
 
   function target({ path = "" }: { path?: string }) {
     const note = notes.find((n) => n.path === path);
     const hold = note && canDeleteNote(note) ? () => void holdNote(note) : undefined;
-    return { href: noteHref(path), onLongPress: hold };
+    return { href: noteHref(path), onLongPress: hold, current: path === open };
   }
 
   if (folder === "decisions") {
-    const { open, decided } = decisionsIn(notes);
-    return <DecisionItems items={open} decided={decided} look={look} target={target} />;
+    const decisions = decisionsIn(notes);
+    return (
+      <DecisionItems
+        items={decisions.open}
+        decided={decisions.decided}
+        look={look}
+        target={target}
+      />
+    );
   }
   const rows = folderRows(notes, folder).map((row) => ({ ...row, sub: row.description }));
   if (!rows.length)
@@ -50,7 +63,13 @@ function FolderItems({ folder, notes }: { folder: Folder; notes: StoredNote[] })
   );
 }
 
-export function FolderView({ folder }: { folder: Folder }) {
+interface FolderViewProps {
+  folder: Folder;
+  open?: string;
+  beside?: boolean;
+}
+
+export function FolderView({ folder, open, beside }: FolderViewProps) {
   const { notes, state, retry } = useNotesState();
   const add = ADD_IN[folder];
   const addLabel = copy.notes.addIn[folder as keyof typeof copy.notes.addIn];
@@ -58,7 +77,7 @@ export function FolderView({ folder }: { folder: Folder }) {
     <>
       <PageHeader
         title={copy.notes.folders[folder]}
-        fallback="/brain"
+        fallback={beside ? undefined : "/brain"}
         action={
           add && (
             <Button variant="secondary" icon={PlusIcon} onClick={() => void add()}>
@@ -70,7 +89,7 @@ export function FolderView({ folder }: { folder: Folder }) {
       {state !== "ready" ? (
         <NotesEmptyState state={state} onRetry={retry} />
       ) : (
-        <FolderItems folder={folder} notes={notes ?? []} />
+        <FolderItems folder={folder} notes={notes ?? []} open={open} />
       )}
     </>
   );

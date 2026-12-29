@@ -21,3 +21,15 @@ export const ADD_IN: Partial<Record<Folder, () => Promise<void>>> = {
 export function isFolder(name: string): name is Folder {
   return (FOLDERS as string[]).includes(name);
 }
+
+export type BrainView = Folder | "wins" | "archive";
+
+export function isBrainView(name: string): name is BrainView {
+  return name === "wins" || name === "archive" || isFolder(name);
+}
+
+export function folderOfNote(path: string): BrainView | undefined {
+  const top = path.split("/")[0] ?? "";
+  if (top === ".archive") return "archive";
+  return isFolder(top) ? top : undefined;
+}

@@ -1,13 +1,14 @@
 import { useRoute } from "@/hooks/use-route.ts";
-import { WinsScreen } from "@/screens/wins/wins.tsx";
+import { useDesktopLayout } from "@/shell/split/desktop-layout.ts";
+import { BrainSplit } from "./brain-split.tsx";
 import { FolderList } from "./folder-list.tsx";
-import { ArchiveView } from "./archive-view.tsx";
-import { FolderView } from "./folder-view.tsx";
-import { isFolder } from "./folders.ts";
+import { FolderPane } from "./folder-pane.tsx";
+import { isBrainView } from "./folders.ts";
 
 export function BrainScreen() {
   const { rest } = useRoute();
-  if (rest === "archive") return <ArchiveView />;
-  if (rest === "wins") return <WinsScreen />;
-  return isFolder(rest) ? <FolderView folder={rest} /> : <FolderList />;
+  const { split } = useDesktopLayout();
+  const view = isBrainView(rest) ? rest : undefined;
+  if (split) return <BrainSplit view={view} />;
+  return view ? <FolderPane view={view} /> : <FolderList />;
 }
