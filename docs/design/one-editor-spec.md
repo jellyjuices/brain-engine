@@ -9,7 +9,7 @@ The note page editor is the body of a person or subject page, edited in place (`
 - One set of tools in one order: Bold, Italic, List, Tag, Date, Mention. A box's own tool goes last: Full screen in the journal and Note boxes, To-do on the note page.
 - One live box. Marks show while the owner types in every box. The file keeps plain markdown.
 - The note page keeps its own look: each tool shows its icon and its label, on the page background.
-- One page. A tap on the body text opens the editor in the same place. The title, facts, goals and card stay above it. A tap on a link or a row does its own job. `?edit=1` opens the page with the editor open.
+- One page. A tap on the body text opens the editor in the same place. While it is open, the page shows the title, the properties, the recording and the text. The facts, goals and card show again after Done. A tap on a link or a row does its own job. `?edit=1` opens the page with the editor open.
 - The title is text you type into on every page except an Inbox add and a person with a full name. Enter saves the new title in the file. The file name stays.
 - Save while you type. After a 3 second pause the edit goes to the home server, with no toast. Done (top right), the back arrow, Cmd+Enter and a second Escape send the rest and close the editor. There is no Save button.
 - The header says the save state: Edit, Saving… while the owner types, Saved on this device once the draft is kept, then Saved once the home server has it.

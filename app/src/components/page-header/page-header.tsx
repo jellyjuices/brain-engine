@@ -5,12 +5,14 @@ import { mixGlow } from "@/lib/design/area-mix.ts";
 import { back } from "@/lib/platform/router.ts";
 import { copy } from "@/content/index.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
+import { PageKicker } from "./page-kicker.tsx";
 import { PageTitle } from "./page-title.tsx";
 import styles from "./page-header.module.css";
 
 export type PageHeaderProps = {
   title?: string;
   kicker?: string;
+  saveState?: string;
   sub?: string;
   action?: ReactNode;
   glow?: boolean;
@@ -27,6 +29,7 @@ export type PageHeaderProps = {
 export function PageHeader({
   title,
   kicker,
+  saveState,
   sub,
   action,
   glow = true,
@@ -55,7 +58,7 @@ export function PageHeader({
           />
         )}
         <div className={styles.main}>
-          {kicker && <p className={styles.kicker}>{kicker}</p>}
+          <PageKicker kicker={kicker} saveState={saveState} />
           {title && <PageTitle title={title} label={titleLabel} onRename={onRename} />}
           {sub && <p className={styles.sub}>{sub}</p>}
         </div>

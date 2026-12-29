@@ -131,6 +131,13 @@ export function useLiveText(options: LiveTextOptions) {
     place(at, at);
   }
 
+  function replace(markdown: string, names: string[]) {
+    state.replace(markdown, names);
+    paint();
+    setText(rich.current.text);
+    emit();
+  }
+
   function insertFrom(ask: () => Promise<Insertion | null>) {
     const at = selection();
     void ask().then((add) => {
@@ -193,6 +200,7 @@ export function useLiveText(options: LiveTextOptions) {
     events: { onInput, onPaste, onSelect, onKeyDown },
     read,
     names: () => picked.current.names,
+    replace,
     insertFrom,
     insert: (add: Insertion) => apply((v, s, e) => insertEdit(v, s, e, add)),
     bold: () => style(BOLD),

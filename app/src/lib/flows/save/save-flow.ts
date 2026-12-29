@@ -49,12 +49,13 @@ async function send(write: () => Promise<OutboxItem>, full: boolean) {
   return { item, refused: dropped || !!refusal };
 }
 
-export type QuietSave = { state: "sent" | "kept"; item: OutboxItem } | { state: "failed" };
+export type QuietSave =
+  { state: "sent" | "kept"; item: OutboxItem } | { state: "failed"; item?: OutboxItem };
 
 export async function quietSave(write: () => Promise<OutboxItem>): Promise<QuietSave> {
   try {
     const { item, refused } = await send(write, false);
-    if (refused) return { state: "failed" };
+    if (refused) return { state: "failed", item };
     return { state: (await has(item.id)) ? "kept" : "sent", item };
   } catch {
     toast(copy.toast.failed, { tone: "error" });

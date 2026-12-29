@@ -34,7 +34,7 @@ export function useNoteText({
   askDate = pickDate,
   onText,
   onSubmit,
-}: NoteTextOptions): TextBox {
+}: NoteTextOptions): TextBox & { replace: (text: string) => void } {
   const box = useRef<HTMLDivElement>(null);
   const [seed] = useState(() => linksAsNames(initial, from, notes));
   const words = useLiveText({
@@ -51,5 +51,11 @@ export function useNoteText({
     onSubmit,
   });
   const actions = { ...words, date: () => words.insertFrom(askDate) };
-  return { box, words, actions, pressed: toolPressed(words) };
+
+  function replace(text: string) {
+    const named = linksAsNames(text, from, notes);
+    words.replace(named.text, named.names);
+  }
+
+  return { box, words, actions, pressed: toolPressed(words), replace };
 }

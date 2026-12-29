@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { expect, vi } from "vitest";
 import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
@@ -61,6 +61,7 @@ async function dropSheet() {
 
 export async function endEditTest() {
   goOffline();
+  cleanup();
   await dropSheet();
   await settleSync();
   await closeSheets();

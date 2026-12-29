@@ -47,24 +47,6 @@
   gap: var(--space-xs);
 }
 
-.body {
-  display: flex;
-  flex: 1 0 auto;
-  flex-direction: column;
-  padding-block-end: var(--space-xl);
-}
-
-.body > [role="textbox"] {
-  flex: 1 0 auto;
-}
-
 .transcript {
   padding-top: var(--space-lg);
-}
-
-.bar {
-  --drawer-max: calc(var(--vvh, 100dvh) * 0.3);
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
 }
