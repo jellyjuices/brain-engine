@@ -1,5 +1,6 @@
 import { PuzzlePieceIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import clsx from "clsx";
+import type { CSSProperties } from "react";
 import { Icon } from "@/components/icon/icon.tsx";
 import styles from "./plugin-icon.module.css";
 
@@ -7,7 +8,7 @@ export type PluginState = "available" | "connected" | "broken" | "planned";
 
 export interface PluginIconProps {
   state: PluginState;
-  icon?: PhosphorIcon | null;
+  icon?: PhosphorIcon | string | null;
   size?: "md" | "lg";
 }
 
@@ -18,13 +19,23 @@ const STATE_CLASS: Record<PluginState, string | undefined> = {
   planned: styles.isPlanned,
 };
 
+function maskOf(svg: string) {
+  return {
+    "--plugin-mask": `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
+  } as CSSProperties;
+}
+
 export function PluginIcon({ state, icon = PuzzlePieceIcon, size = "md" }: PluginIconProps) {
   return (
     <span
       className={clsx(styles.pluginIcon, size === "lg" && styles.lg, STATE_CLASS[state])}
       aria-hidden="true"
     >
-      {icon && <Icon icon={icon} />}
+      {typeof icon === "string" ? (
+        <span className={styles.mask} style={maskOf(icon)} />
+      ) : (
+        icon && <Icon icon={icon} />
+      )}
     </span>
   );
 }

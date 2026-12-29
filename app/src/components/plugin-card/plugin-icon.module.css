@@ -14,9 +14,15 @@
     color var(--motion-pop) var(--motion-easing);
 }
 
-.pluginIcon svg {
+.pluginIcon svg,
+.mask {
   width: calc(var(--tile-size) * 0.54);
   height: calc(var(--tile-size) * 0.54);
+}
+
+.mask {
+  background: currentcolor;
+  mask: var(--plugin-mask) center / contain no-repeat;
 }
 
 .lg {

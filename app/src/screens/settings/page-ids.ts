@@ -14,14 +14,36 @@ const PAGE_IDS = [
   "app/unsent",
   "privacy",
   "privacy/intake",
+  "plugins",
 ] as const;
 const ONE_DEVICE = "devices/device";
 const DEVICE_PREFIX = "devices/";
-export type PageId = (typeof PAGE_IDS)[number] | typeof ONE_DEVICE;
+const ONE_PLUGIN = "plugins/plugin";
+const PLUGIN_SETUP = "plugins/plugin/setup";
+export type PageId =
+  (typeof PAGE_IDS)[number] | typeof ONE_DEVICE | typeof ONE_PLUGIN | typeof PLUGIN_SETUP;
+
+function pluginPageAt(rest: string): PageId | undefined {
+  const [group, name, step] = rest.split("/");
+  if (group !== "plugins" || !name) return undefined;
+  return step === "setup" ? PLUGIN_SETUP : ONE_PLUGIN;
+}
 
 function pageAt(rest: string): PageId | undefined {
-  const page = PAGE_IDS.find((id) => id === rest);
+  const page = PAGE_IDS.find((id) => id === rest) ?? pluginPageAt(rest);
   return page ?? (rest.startsWith(DEVICE_PREFIX) ? ONE_DEVICE : undefined);
+}
+
+export function pluginPath(name: string): string {
+  return `${ROOT}/plugins/${encodeURIComponent(name)}`;
+}
+
+export function pluginSetupPath(name: string): string {
+  return `${pluginPath(name)}/setup`;
+}
+
+export function useShownPlugin(): string {
+  return useRoute().rest.split("/")[1] ?? "";
 }
 
 export function devicePath(id: string): string {
