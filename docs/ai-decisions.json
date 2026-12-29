@@ -3481,6 +3481,20 @@
       "rank": "high",
       "told_owner": true,
       "links": ["docs/design/wide-screen-spec.md", "docs/roadmap/polish.md"]
+    },
+    {
+      "id": 297,
+      "date": "2026-12-29",
+      "by": "Claude Sonnet, P28j builder",
+      "area": "polish",
+      "decision": "The wide note property list shows When for a journal entry and Linked to for the first Related line, and saves through PUT /api/notes/ with no new route. A note with no link shows no Linked to row",
+      "why": "Reuse the editor's save path and value",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "app/src/screens/note/note-properties.tsx",
+        "app/src/lib/flows/notes/edit-note-flow.ts"
+      ]
     }
   ]
 }

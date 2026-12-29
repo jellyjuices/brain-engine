@@ -17,9 +17,8 @@
 
 **Now:** every "Done when" line is true in code. Writes go through `saveFlow` (toast names the place, Undo, offline queue). Part 1 of the layout choices (P28) and the toast above Skip (P28c) are on `main`.
 
-**The wide screen.** Every page is built on `staging` (P28g and P28i, 2026-12-29), with the shared part `DesktopSplit` in `app/src/shell/split/`. Below 70rem, Brain and notes keep the one-part screens. The T1 mock is deleted (git keeps it at `52070e08`). The rest is in [wide-screen-spec.md](../design/wide-screen-spec.md).
+**The wide screen.** Every page is built on `staging` (P28g, P28i and P28j, 2026-12-29), with the shared part `DesktopSplit` in `app/src/shell/split/`. Below 70rem, Brain and notes keep the one-part screens. The note property list ("When" for a journal entry, "Linked to" for the first Related line) saves through `PUT /api/notes/`. The T1 mock is deleted (git keeps it at `52070e08`). The rest is in [wide-screen-spec.md](../design/wide-screen-spec.md).
 
-| #    | Step                                                                                                                                                                  | Size   | Needs          |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------- |
-| P28j | **The note property list.** The T1 mock showed a property list (date, "Linked to") on the note page on a wide screen. It needs a save path outside the editor         | Medium | none           |
-| P22  | Move a note: a "Move" row in the note options menu (after Add note). No route moves a whole note today, so it needs an engine route and a mock of where a note can go | Medium | owner choice D |
+| #   | Step                                                                                                                                                                  | Size   | Needs          |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------- |
+| P22 | Move a note: a "Move" row in the note options menu (after Add note). No route moves a whole note today, so it needs an engine route and a mock of where a note can go | Medium | owner choice D |
