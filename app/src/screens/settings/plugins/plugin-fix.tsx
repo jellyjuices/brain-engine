@@ -6,7 +6,8 @@ import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
 import { useGuarded } from "@/hooks/use-guarded.ts";
 import type { Plugin, PluginField } from "@/lib/sync/plugins-api.ts";
-import { badField } from "./plugin-steps.ts";
+import { signIn } from "@/lib/flows/plugins/plugins-flow.ts";
+import { badField, signInField } from "./plugin-steps.ts";
 import type { PluginBox } from "./use-plugins.ts";
 import styles from "./plugins.module.css";
 
@@ -56,6 +57,10 @@ export function PluginFix({ plugin, box, onSetup }: PluginFixProps) {
           onClick={() => void run(() => saveAddress(bad, withHttp(bad)))}
         >
           {words.fixAddress(withHttp(bad))}
+        </Button>
+      ) : signInField(plugin) ? (
+        <Button block busy={busy} disabled={busy} onClick={() => void run(() => signIn(name))}>
+          {words.connect(title)}
         </Button>
       ) : (
         <Button block onClick={onSetup}>

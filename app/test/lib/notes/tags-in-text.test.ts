@@ -65,18 +65,11 @@ const cases = [
     want: { text: "#garden", tags: [] },
   },
   {
-    name: "a note in Me hides intake and keeps it in the frontmatter",
-    path: "me/energy.md",
-    body: "Mornings are best.",
-    tags: ["intake", "health"],
-    want: { text: "Mornings are best.\n\n#health\n", tags: ["intake"] },
-  },
-  {
-    name: "a note outside Me shows intake as each other tag",
+    name: "intake and reference stay in the frontmatter, and other tags go to the text",
     path: SHED,
     body: "Cedar lasts.",
-    tags: ["intake"],
-    want: { text: "Cedar lasts.\n\n#intake\n", tags: [] },
+    tags: ["intake", "reference", "health"],
+    want: { text: "Cedar lasts.\n\n#health\n", tags: ["intake", "reference"] },
   },
 ];
 

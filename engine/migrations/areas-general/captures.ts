@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 import { fileURLToPath } from "node:url";
-import { areasOf, folderOf, str, tagsOf, titleOf, typeOf, type Note } from "../../src/core/notes.ts";
+import { areasOf, folderOf, str, frontTags, titleOf, typeOf, type Note } from "../../src/core/notes.ts";
 import { subjectsNamed } from "../../src/capture/file.ts";
 import { captureText } from "../../src/todos/absorb.ts";
 import { newTodoLine, toOutcome } from "../../shared/line/index.ts";
@@ -18,12 +18,19 @@ export interface CaptureMove {
   undated: boolean;
 }
 
-function peopleIn(notes: Note[], cap: Note): Note[] | undefined {
-  if (folderOf(cap) !== "inbox" || typeOf(cap) !== "Capture") return undefined;
+function isOpenCapture(cap: Note): boolean {
+  if (folderOf(cap) !== "inbox" || typeOf(cap) !== "Capture") return false;
   const outcome = str(cap.meta.outcome);
-  if (outcome === "keep" || outcome === "drop") return undefined;
-  if (areasOf(cap).length || tagsOf(cap).length) return undefined;
-  if (cap.links.some((l) => !l.startsWith("people/"))) return undefined;
+  return outcome !== "keep" && outcome !== "drop";
+}
+
+function isUnsorted(cap: Note): boolean {
+  if (areasOf(cap).length || frontTags(cap).length) return false;
+  return cap.links.every((l) => l.startsWith("people/"));
+}
+
+function peopleIn(notes: Note[], cap: Note): Note[] | undefined {
+  if (!isOpenCapture(cap) || !isUnsorted(cap)) return undefined;
   const linked = notes.filter((n) => cap.links.includes(n.path));
   const named = subjectsNamed(notes, captureText(cap));
   const all = [...new Set([...linked, ...named])];

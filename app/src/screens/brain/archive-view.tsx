@@ -9,12 +9,12 @@ import { noteHref } from "@/lib/notes/model.ts";
 import { typeLook } from "@/lib/notes/kinds.ts";
 import { copy } from "@/content/index.ts";
 
-export function ArchiveView() {
+export function ArchiveView({ open, beside }: { open?: string; beside?: boolean }) {
   const { notes, state, retry } = useNotesState();
   const rows = notes ? archiveRows(notes) : [];
   return (
     <>
-      <PageHeader title={copy.notes.archive} fallback="/brain" />
+      <PageHeader title={copy.notes.archive} fallback={beside ? undefined : "/brain"} />
       {state !== "ready" ? (
         <NotesEmptyState state={state} onRetry={retry} />
       ) : !rows.length ? (
@@ -26,6 +26,7 @@ export function ArchiveView() {
               key={n.path}
               {...typeLook(n.type)}
               href={noteHref(n.path)}
+              current={n.path === open}
               title={n.title}
               locked={n.locked}
               sub={n.description}

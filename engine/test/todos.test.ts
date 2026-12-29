@@ -29,9 +29,9 @@ test("appendToSection adds under the heading, or makes the heading", () => {
 test("capture keeps labels short, and dump writes lists on one line", () => {
   const root = fixture();
   const n = capture(root, { text: "Book a dentist", tags: ["health"] });
-  assert.deepEqual(Object.keys(n.meta), ["type", "created", "tags"]);
+  assert.deepEqual(Object.keys(n.meta), ["type", "created"]);
   assert.match(n.path, /^inbox\/\d{4}-\d{2}-\d{2}-\d{4}-book-a-dentist\.md$/);
-  assert.match(readFileSync(join(root, n.path), "utf8"), /^tags: \[health\]$/m);
+  assert.match(readFileSync(join(root, n.path), "utf8"), /^Book a dentist #health$/m);
   assert.equal(dump({ type: "X", generated: { by: "claude", at: "t" } }, "b"), "---\ntype: X\ngenerated: {by: claude, at: t}\n---\n\nb\n");
 });
 

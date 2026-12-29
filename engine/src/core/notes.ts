@@ -1,6 +1,6 @@
 import { join, posix } from "node:path";
 import YAML from "yaml";
-import { noteTags, tagSlug } from "../../shared/tags/index.ts";
+import { isSystemTag, noteTags, tagSlug } from "../../shared/tags/index.ts";
 
 export const DIRS = {
   archive: ".archive",
@@ -100,11 +100,12 @@ export function titleOf(n: Note): string {
 }
 export const descOf = (n: Note) => String(n.meta.description ?? "");
 export const str = (v: unknown) => (v === undefined || v === null || v === "" ? undefined : String(v));
-export function tagsOf(n: Note): string[] {
+export function frontTags(n: Note): string[] {
   const tags = n.meta.tags;
   if (Array.isArray(tags)) return tags.map(String);
   return tags ? [String(tags)] : [];
 }
+export const tagsOf = (n: Note) => frontTags(n).filter(isSystemTag);
 export const tagWords = (n: Note) => noteTags(n.body, tagsOf(n)).map((tag) => tag.word);
 export const hasTag = (n: Note, tag: string) => noteTags(n.body, tagsOf(n)).some((own) => own.slug === tagSlug(tag));
 export function areasOf(n: Note): string[] {

@@ -2,9 +2,10 @@
 type: Area
 title: Money
 description: The money area.
-tags: [money]
 status: stable
 ---
+
+#money
 
 # What this covers
 

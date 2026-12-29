@@ -6,6 +6,7 @@ import { clearToasts, toastSnapshot } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
 import { stopRouter } from "@/lib/platform/router.ts";
 import type { AgentRead } from "@/lib/sync/agent-api.ts";
+import { resetSyncState } from "@/lib/sync/sync.ts";
 import { tapWhenReady } from "../../helpers.ts";
 import { fakeAgentServer, LARGE, SMALL } from "../setup/agent-server.ts";
 import { renderSettings } from "./render-settings.tsx";
@@ -16,6 +17,7 @@ const LINKED = { kind: "local", name: LARGE.name } as const;
 const NO_ANSWER = { status: 400, body: { error: "The helper is not running.", reason: "down" } };
 
 beforeEach(() => {
+  resetSyncState();
   const mark = document.createElement("meta");
   mark.name = "brain-local";
   document.head.append(mark);
@@ -135,9 +137,10 @@ describe("Linked agent in Settings", () => {
 describe("with no agent", () => {
   it("Needs you opens Link an agent", async () => {
     const { user } = open({}, "/settings");
-    const needs = await screen.findByRole("list", { name: copy.settings.needsYou });
+    const link = await screen.findByRole("link", { name: new RegExp(words.intro) });
+    expect(screen.getByRole("list", { name: copy.settings.needsYou })).toContainElement(link);
 
-    await user.click(await within(needs).findByRole("link", { name: new RegExp(words.intro) }));
+    await user.click(link);
 
     expect(location.pathname).toBe("/setup/agent");
   });

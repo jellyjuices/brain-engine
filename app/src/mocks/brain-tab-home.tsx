@@ -9,8 +9,8 @@ import {
   HomeLinks,
   type HomeTarget,
 } from "@/screens/brain/brain-home.tsx";
-import { FOLDERS } from "@/screens/brain/folders.ts";
-import { BRAIN_WORDS, type BrainSample, type BrainView } from "./brain-tab-data.ts";
+import { FOLDERS, type BrainView } from "@/screens/brain/folders.ts";
+import { BRAIN_WORDS, type BrainSample } from "./brain-tab-data.ts";
 import { STATE_WORDS } from "./brain-tab-states-data.ts";
 
 type OpenView = (view: BrainView) => void;
@@ -28,7 +28,7 @@ function summariesOf({ folders }: BrainSample): FolderSummary[] {
   }));
 }
 
-export function BrainHeader({ offline }: { offline?: boolean }) {
+function BrainHeader({ offline }: { offline?: boolean }) {
   return (
     <PageHeader
       title={copy.nav.brain}

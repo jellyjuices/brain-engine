@@ -4,12 +4,10 @@ import type { Win } from "@/lib/notes/wins.ts";
 import type { BrainItemRow } from "@/screens/brain/brain-items.tsx";
 import type { Folder } from "@/screens/brain/folders.ts";
 
-export { FIRST_FOLDERS, OTHER_FOLDERS } from "@/screens/brain/folders.ts";
 export type { Win };
 
 export type BrainItem = BrainItemRow;
 export type BrainFolder = Folder;
-export type BrainView = BrainFolder | "wins" | "archive";
 
 export interface BrainSample {
   folders: Record<BrainFolder, BrainItem[]>;

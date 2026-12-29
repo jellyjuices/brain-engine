@@ -2,7 +2,6 @@
 type: Area
 title: "{{title}}"
 description: ""
-tags: []
 status: stable
 ---
 

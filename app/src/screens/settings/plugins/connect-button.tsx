@@ -2,7 +2,8 @@ import { Button } from "@/components/button/button.tsx";
 import { copy } from "@/content/index.ts";
 import { useGuarded } from "@/hooks/use-guarded.ts";
 import type { Plugin } from "@/lib/sync/plugins-api.ts";
-import { canConnect, setupSteps } from "./plugin-steps.ts";
+import { signIn } from "@/lib/flows/plugins/plugins-flow.ts";
+import { canConnect, setupSteps, signInField } from "./plugin-steps.ts";
 import type { PluginBox } from "./use-plugins.ts";
 
 const words = copy.plugins;
@@ -19,6 +20,7 @@ export function ConnectButton({ plugin, box, onSetup }: ConnectButtonProps) {
   const isBegun = box.begun[name] !== undefined;
 
   async function connect() {
+    if (signInField(plugin)) return signIn(name);
     if (setupSteps(plugin).length === 0) {
       if (await box.save(name, { on: true })) onSetup();
       return;

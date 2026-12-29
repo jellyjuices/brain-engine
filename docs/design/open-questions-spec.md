@@ -1,6 +1,6 @@
 # Open questions spec
 
-Screens for step N10 in [intake-tracks.md](../roadmap/intake-tracks.md). The owner approved the mock. It was deleted on 2026-12-11; git keeps `app/src/mocks/open-questions.stories.tsx`. The engine side is N9: an intake answer gives open questions and to-dos toward a goal.
+Screens for step N10 of the intake tracks. The owner approved the mock. It was deleted on 2026-12-11; git keeps `app/src/mocks/open-questions.stories.tsx`. The engine side is N9: an intake answer gives open questions and to-dos toward a goal.
 
 ## The line
 
@@ -49,12 +49,12 @@ From the approved mock: `git show c16a6bb5~1:app/src/mocks/open-questions-subjec
 
 ## Words
 
-| Key           | Words                  |
-| ------------- | ---------------------- |
-| section       | Open questions         |
-| kind          | open question          |
-| answer choice | Answer in intake       |
+| Key           | Words                     |
+| ------------- | ------------------------- |
+| section       | Open questions            |
+| kind          | open question             |
+| answer choice | Answer in intake          |
 | answer title  | Open question · <subject> |
-| done choice   | Done, no answer needed |
-| delete choice | Delete                 |
-| done toast    | Marked done            |
+| done choice   | Done, no answer needed    |
+| delete choice | Delete                    |
+| done toast    | Marked done               |

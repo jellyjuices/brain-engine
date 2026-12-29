@@ -2,7 +2,6 @@
 type: Person
 title: "{{title}}"
 description: ""
-tags: []
 status: stable
 ---
 

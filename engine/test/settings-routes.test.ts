@@ -71,7 +71,7 @@ test("GET with no APP_HOST says the calendar link cannot be made and sends no to
 
 test("GET gives each new manifest field, and a manifest with none answers as before", async (t) => {
   const svg = "<svg/>";
-  const words = { reads: "R", changes: "C", needs: "N", now: "W", stops: "S", safe: "F" };
+  const words = { reads: "R", changes: "C", needs: "N", connect: "K", now: "W", stops: "S", safe: "F" };
   const field = { key: "line", label: "Line", kind: "copy", help: "H." };
   const base = { does: "Test.", state: "check", version: 1 };
   const full = { ...base, ...words, name: "full", title: "Full", icon: "i.svg", setup: [{ ...field, to: "T", caution: "A" }] };
@@ -91,15 +91,43 @@ test("GET gives each new manifest field, and a manifest with none answers as bef
   assert.deepEqual(answer("bare"), { ...off, name: "bare", title: "Bare", setup: [] });
 });
 
+test("a custom plugin's line to copy is made from its typed value and its folder, and waits for that value", async (t) => {
+  config(t, {});
+  const dir = join(process.env.BRAIN_CONFIG!, "plugins", "saved-articles");
+  mkdirSync(dir, { recursive: true });
+  const setup = [
+    { key: "list_url", label: "Reading list address", kind: "text", help: "It starts with https://." },
+    { key: "run_line", label: "Line for your reading app", kind: "copy", line: "LIST={list_url} bash {folder}/pull.sh", help: "Paste it." },
+  ];
+  writeFileSync(join(dir, "plugin.json"), JSON.stringify({ name: "saved-articles", title: "Saved articles", does: "Adds articles.", state: "check", version: 1, setup }));
+  const api = await apiFor(t);
+  const line = async () => (await api.call("GET", "/api/plugins")).data.plugins.find((p: { name: string }) => p.name === "saved-articles").setup[1];
+  const before = await line();
+
+  await api.call("PUT", "/api/plugins", { name: "saved-articles", setup: { list_url: "https://read.example.com/list" } });
+
+  assert.deepEqual([before.unavailable, (await line()).value], [true, `LIST=https://read.example.com/list bash ${dir}/pull.sh`]);
+});
+
+test("the Hex address starts as the home server address until the owner saves another", async (t) => {
+  const api = await apiFor(t);
+  const address = async () => (await api.call("GET", "/api/plugins")).data.plugins.find((p: { name: string }) => p.name === "hex").setup[0].value;
+  const before = await address();
+
+  await api.call("PUT", "/api/plugins", { name: "hex", setup: { brain_url: "http://192.168.1.20:8787" } });
+
+  assert.deepEqual([before, await address()], ["http://127.0.0.1:8787", "http://192.168.1.20:8787"]);
+});
+
 test("PUT on hex with setup returns on, and GET shows the same", async (t) => {
   const api = await apiFor(t);
   const first = (await api.call("GET", "/api/plugins")).data.plugins;
   assert.deepEqual(first.map((p: { name: string; state: string; on: boolean }) => [p.name, p.state, p.on]), [
     ["calendar", "off", false],
-    ["figma", "planned", false],
-    ["google", "planned", false],
+    ["figma", "off", false],
+    ["google", "off", false],
     ["hex", "off", false],
-    ["slack", "planned", false],
+    ["slack", "off", false],
   ]);
 
   const put = await api.call("PUT", "/api/plugins", {

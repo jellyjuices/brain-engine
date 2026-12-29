@@ -13,6 +13,7 @@ import { matchRoute, type Route } from "./routes/table.ts";
 import { asCaller } from "./as-caller.ts";
 import { handleMcp, isMcp } from "./mcp/http.ts";
 import { startJobs } from "../helper/worker.ts";
+import { SIGN_IN_BACK, signInBack } from "./routes/plugin-sign-in.ts";
 
 export interface ServerOptions {
   agentTokenFile?: string;
@@ -96,6 +97,7 @@ export function createServer(root: string, token: string, opts: ServerOptions = 
   async function respond(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = requestUrl(req);
     if (isMcp(req.url)) return handleMcp(req, res, { root, agentFile, limit });
+    if (url.pathname === SIGN_IN_BACK) return signInBack(req, res);
     if (!(req.url ?? "/").startsWith("/api/")) return serveApp(req, res, token);
     const stopAfterAnswer = startsAgain() ? () => void res.once("close", () => stopServer(server)) : undefined;
     send(res, 200, await handle({ root, token, agentFile, limit }, url, req, stopAfterAnswer));

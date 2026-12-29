@@ -1,7 +1,4 @@
-import { whyProperty } from "@/lib/notes/goal-edit.ts";
 import { toStored } from "@/lib/notes/model.ts";
-import { editProperty, type Property } from "@/lib/notes/properties.ts";
-import type { EditorValues, FieldId } from "./editor-data.ts";
 
 export const SAMPLE_NOTES = [
   { path: "people/mika-laine.md", type: "Person", title: "Mika Laine" },
@@ -13,7 +10,3 @@ export const SAMPLE_NOTES = [
   { path: "events/piano-recital.md", type: "Event", title: "Piano recital" },
   { path: "things/road-bike.md", type: "Thing", title: "Road bike" },
 ].map(toStored);
-
-export function fieldView(id: FieldId, values: EditorValues): Property<FieldId> {
-  return id === "why" ? whyProperty(values.why) : editProperty(id, values);
-}

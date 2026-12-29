@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import header from "@/components/page-header/page-header.module.css";
 import { mixGlow } from "@/lib/design/area-mix.ts";
 import { go, plainLink } from "@/lib/platform/router.ts";
 import { useDesktopLayout } from "./desktop-layout.ts";
@@ -32,7 +33,7 @@ function replaceInPlace(event: MouseEvent, list: HTMLElement | null) {
 
 function Glow({ areas }: { areas?: string[] }) {
   const glow = areas?.length ? ({ "--page-glow": mixGlow(areas) } as CSSProperties) : undefined;
-  return <div className={styles.corner} style={glow} aria-hidden />;
+  return <div className={header.pageCorner} style={glow} aria-hidden />;
 }
 
 export function DesktopSplit(props: DesktopSplitProps) {

@@ -17,11 +17,13 @@ export function NoteContent({
   notes,
   answers,
   goalPaths,
+  linkedBeside,
 }: {
   note: StoredNote;
   notes: StoredNote[];
   answers?: Answer[];
   goalPaths: Set<string>;
+  linkedBeside?: boolean;
 }) {
   if (isFileNote(note))
     return (
@@ -40,7 +42,7 @@ export function NoteContent({
       )}
       <NoteBody note={note} answers={answers} onEdit={() => void openEditor(note.path)} />
       <NoteOutsideLinks note={note} />
-      <NoteLinkedFrom notes={notes} path={note.path} skip={goalPaths} />
+      {!linkedBeside && <NoteLinkedFrom notes={notes} path={note.path} skip={goalPaths} />}
     </>
   );
 }

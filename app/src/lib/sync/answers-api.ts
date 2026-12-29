@@ -20,14 +20,26 @@ export interface AnswerNote {
   answers: Answer[];
 }
 
-export function countAnswers(notes: AnswerNote[]): number {
-  return notes.reduce((sum, { answers }) => sum + answers.length, 0);
+interface AnswersReply {
+  notes: AnswerNote[];
+  inbox?: number;
+}
+
+async function fetchReply(): Promise<Loaded<AnswersReply>> {
+  const res = await api<Partial<AnswersReply>>("/api/intake/answers");
+  if (!res.ok) return failed(res);
+  const { notes, inbox } = res.data;
+  return Array.isArray(notes) ? { kind: "ready", data: { notes, inbox } } : { kind: "error" };
 }
 
 export async function fetchAnswers(): Promise<Loaded<AnswerNote[]>> {
-  const res = await api<{ notes?: AnswerNote[] }>("/api/intake/answers");
-  if (!res.ok) return failed(res);
-  return Array.isArray(res.data.notes)
-    ? { kind: "ready", data: res.data.notes }
-    : { kind: "error" };
+  const read = await fetchReply();
+  return read.kind === "ready" ? { kind: "ready", data: read.data.notes } : read;
+}
+
+export async function fetchAnswerCount(): Promise<Loaded<number>> {
+  const read = await fetchReply();
+  if (read.kind !== "ready") return read;
+  const { notes, inbox = 0 } = read.data;
+  return { kind: "ready", data: notes.reduce((sum, { answers }) => sum + answers.length, inbox) };
 }

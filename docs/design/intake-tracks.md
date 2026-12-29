@@ -22,7 +22,7 @@ Stage 0 stays shared. After the three-line explanation, privacy and the stop wor
 
 ## The intake screen
 
-**The mock is the spec for the look and the texts:** J1, "Approved/Intake track" in Storybook, `app/src/mocks/intake-track.stories.tsx` (owner said yes, 2026-12-26). This section holds only what the mock cannot show. The steps are N6b1 to N6b5 in [roadmap/intake-tracks.md](../roadmap/intake-tracks.md).
+**The mock is the spec for the look and the texts:** J1, "Approved/Intake track" in Storybook, `app/src/mocks/intake-track.stories.tsx` (owner said yes, 2026-12-26). This section holds only what the mock cannot show. The steps were N6b1 to N6b5, all built.
 
 A **phase** is a stage that the app shows. The self track has 7 phases (stages 1 to 7). The work track has 10 (stages W1 to W10). The name of a phase is the `name` in `STAGES` (`engine/src/intake/stages.ts`).
 
@@ -268,6 +268,7 @@ A reframe in the mindset lens comes back as: "On <date> you wrote '<reframe>'. H
 ```ts
 interface AnswersReply {
   notes: { path: string; title: string; answers: Answer[] }[];
+  inbox: number;
 }
 interface AnswerLine {
   id: string;
@@ -282,6 +283,7 @@ interface Answer {
 }
 ```
 
+- `inbox` counts the brain dump lines: each capture with the tag `intake`, not dropped. They are not in `notes`, so the Timeline does not list them. The first setup counts both.
 - `text` has no marks: no `revisits`, `changed`, `held`, `work`, `hard` or `by`, and no `[raw]` link. `quote` is the "In their words" line. `raw` is the path of the raw talk.
 - Lines tied by `revisits` are one `Answer`, also when a later answer has its own later answer. `newest` is the last of them. `older` holds the others, from the newest to the oldest. A line with no tie has an empty `older`.
 - `answers` goes from the newest to the oldest, by the date of `newest`. For two lines of one day, the lower line in the file is the newer one.
@@ -371,4 +373,4 @@ Work answers go in the same lenses with a `· work` mark (one fact, one home). W
 
 ## Engine changes
 
-Steps are in [roadmap/intake-tracks.md](../roadmap/intake-tracks.md).
+Every step of the intake tracks is built (track N closed on 2026-12-29).

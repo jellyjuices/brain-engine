@@ -96,7 +96,7 @@ export function clashText(clash: Partial<GoalValues>, areas: AreaChoice[]): stri
     .join(" · ");
 }
 
-export function whyProperty(why = ""): Property<"why"> {
+function whyProperty(why = ""): Property<"why"> {
   return { id: "why", label: copy.goals.why, value: why, icon: LightbulbIcon };
 }
 

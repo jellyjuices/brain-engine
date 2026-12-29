@@ -2,9 +2,10 @@
 type: Area
 title: Business admin
 description: The business-admin area.
-tags: [business-admin]
 status: stable
 ---
+
+#business-admin
 
 # What this covers
 

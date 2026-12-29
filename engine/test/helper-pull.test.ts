@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fakeHelper, good, HOLD, helperOff, helperOn } from "./helper-fake.ts";
-import { FIGMA_TOKEN, type FakeMcp, fakeMcp, type McpMode, setOutside } from "./pull-fake.ts";
+import { connectFigma, FIGMA_TOKEN, type FakeMcp, fakeMcp, type McpMode } from "./pull-fake.ts";
 import { apiBrain, apiFor } from "./api-helpers.ts";
 import { idleJobs, startJobs, stopJob } from "../src/helper/worker.ts";
 import { jobsForLinks } from "../src/helper/queue.ts";
@@ -41,7 +41,7 @@ async function servers(t: { after: (fn: () => void) => void }, mode: McpMode = "
   helper.replies.push(good(SAID));
   mcp.text = PAGE;
   mcp.mode = mode;
-  setOutside({ ...(token && { FIGMA_TOKEN: token }), FIGMA_MCP_URL: mcp.url });
+  connectFigma(mcp.url, token);
   return mcp;
 }
 
@@ -170,7 +170,7 @@ test("a pull stopped before its write leaves no split job behind", async (t) => 
   helperOn(helper.url);
   helper.replies.push(HOLD);
   mcp.text = PAGE;
-  setOutside({ FIGMA_TOKEN, FIGMA_MCP_URL: mcp.url });
+  connectFigma(mcp.url);
   const root = apiBrain();
   jobsForLinks(root, SHED, LINE);
   startJobs(root);

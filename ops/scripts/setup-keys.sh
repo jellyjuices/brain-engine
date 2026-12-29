@@ -25,8 +25,9 @@ ask_key() {
 ask_keys() {
   local outside="${BRAIN_OUTSIDE_ENV:-$CONFIG/outside.env}" web="${BRAIN_WEB_ENV:-$CONFIG/web.env}"
   say "Optional keys. Nothing you type is shown. Press Enter to skip any of them."
-  ask_key "$outside" FIGMA_TOKEN "Figma token" "lets the home helper read Figma links"
-  ask_key "$outside" SLACK_TOKEN "Slack token" "lets the home helper read Slack threads"
-  ask_key "$outside" GOOGLE_TOKEN "Google token" "lets the home helper read Google calls and calendar events"
+  say "Figma, Slack and Google need no key here. Connect each one in Settings, Plugins, on this home server."
+  ask_key "$outside" SLACK_CLIENT_ID "Slack app client id" "lets this home server sign in to Slack"
+  ask_key "$outside" SLACK_CLIENT_SECRET "Slack app client secret" "goes with the Slack app client id"
+  ask_key "$outside" GOOGLE_MCP_URL "Google MCP server address" "lets the home helper read Google calls and calendar events"
   ask_key "$web" CF_API_TOKEN "Cloudflare token with only Access and DNS rights" "lets ops/door-access.sh set up the private door for your agents"
 }

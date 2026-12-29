@@ -59,7 +59,7 @@ async function doctor(runner: Runner): Promise<{ code: number; text: string }> {
 test("a good setup shows every part set and exits 0", async () => {
   const parts = await runDoctor(fakeRunner());
   const notReady = parts.filter((part) => part.state !== "set").map((part) => part.name);
-  assert.deepEqual(notReady, ["voice", "plugin calendar", "plugin hex"]);
+  assert.deepEqual(notReady, ["voice", "plugin calendar", "plugin figma", "plugin google", "plugin hex", "plugin slack"]);
   assert.equal((await doctor(fakeRunner())).code, 0);
 });
 
@@ -102,7 +102,10 @@ test("missing optional parts are not set but never fail the exit code", async ()
     "web.env",
     "voice",
     "plugin calendar",
+    "plugin figma",
+    "plugin google",
     "plugin hex",
+    "plugin slack",
   ]);
   const { code, text } = await doctor(runner);
   assert.equal(code, 0);

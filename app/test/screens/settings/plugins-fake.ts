@@ -71,6 +71,20 @@ export const SLACK: Plugin = {
   setup: [],
 };
 
+export const SIGN_IN = "https://www.figma.com/oauth?client_id=client-sample";
+
+export const FIGMA: Plugin = {
+  name: "figma",
+  title: "Figma",
+  does: "Reads the Figma pages you link.",
+  connect: "You sign in on the Figma site and copy no key",
+  state: "off",
+  on: false,
+  setup: [
+    { key: "account", label: "Figma account", kind: "oauth", help: "Sign in on the Figma site." },
+  ],
+};
+
 export function hexLine(address: string): string {
   return `BRAIN_URL=${address} bash /engine/hex-to-brain.sh`;
 }
@@ -116,6 +130,7 @@ export class FakePlugins {
   fetch = async (path: string, init: RequestInit = {}): Promise<Response> => {
     if (this.fault === "offline") throw new TypeError("offline");
     if (path === "/api/update") return reply(200, status());
+    if (path === "/api/plugins/connect/figma") return reply(200, { url: SIGN_IN });
     if (path !== "/api/plugins") return reply(404);
     if (this.fault) return reply(this.fault, { error: "No answer" });
     if (init.method !== "PUT") return reply(200, { plugins: this.plugins });

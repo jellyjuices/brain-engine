@@ -72,6 +72,8 @@ describe("Search in two parts", () => {
     await search("cedar");
     expect(await opened("Cedar")).toBeVisible();
     expect(await row("Cedar")).toHaveAttribute("aria-current", "page");
+    const part = within(screen.getByRole("region", { name: copy.notes.findResult }));
+    expect(part.queryByRole("button", { name: copy.common.back })).toBeNull();
     expect(address()).toEqual(["cedar", null]);
     expect(await recentSearches()).toEqual([]);
   });

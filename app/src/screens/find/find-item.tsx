@@ -15,8 +15,8 @@ function FoundItem({ path }: { path: string }) {
   const { split } = useDesktopLayout();
   const onBack = split ? undefined : () => back("/find");
   if (isGoalPath(path)) return <GoalItem key={path} path={path} onBack={onBack} />;
-  if (path.startsWith("sources/intake/")) return <RawTalk key={path} path={path} />;
-  return <NoteRead key={path} path={path} />;
+  if (path.startsWith("sources/intake/")) return <RawTalk key={path} path={path} onBack={onBack} />;
+  return <NoteRead key={path} path={path} onBack={onBack} />;
 }
 
 export function findItem({ q, open, isQuestion, remote }: FindResultsState, split: boolean) {

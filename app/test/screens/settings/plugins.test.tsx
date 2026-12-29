@@ -14,9 +14,11 @@ import {
   CALENDAR,
   FakePlugins,
   FEED,
+  FIGMA,
   HEX,
   hexLine,
   hexWith,
+  SIGN_IN,
   SLACK,
 } from "./plugins-fake.ts";
 import { renderSettings } from "./render-settings.tsx";
@@ -41,6 +43,7 @@ afterEach(() => {
   clearToasts();
   document.body.removeAttribute("style");
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 function tap(name: string) {
@@ -128,6 +131,17 @@ describe("connect", () => {
     expect(document.body.innerHTML).not.toContain(KEY);
     expect(screen.queryByText("Article size")).toBeNull();
     expect(server.sent).toEqual([{ setup: { app_key: KEY }, on: true }]);
+  });
+
+  it("Figma: the page says how you connect, and Connect opens the Figma sign-in", async () => {
+    const server = new FakePlugins(FIGMA);
+    const assign = vi.spyOn(window.location, "assign").mockImplementation(() => {});
+    renderSettings(`${LIST}/figma`);
+    expect(await screen.findByText(FIGMA.connect!)).toBeVisible();
+    await tap(words.connect(FIGMA.title));
+
+    await waitFor(() => expect(assign).toHaveBeenCalledWith(SIGN_IN));
+    expect(server.sent).toEqual([]);
   });
 
   it("is off for a calendar with no feed link yet", async () => {

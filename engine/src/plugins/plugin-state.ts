@@ -25,7 +25,7 @@ export function pluginState(
 }
 
 function filled(name: string, field: SetupField, saved: PluginSaved): boolean {
-  if (field.kind === "secret") return keySaved(name, field.key);
+  if (field.kind === "secret" || field.kind === "oauth") return keySaved(name, field.key);
   return !!saved.setup?.[field.key]?.trim();
 }
 
@@ -44,7 +44,8 @@ function setupState(manifest: PluginManifest, saved: PluginSaved | undefined): P
   const missing = fields.find((f) => !filled(manifest.name, f, saved));
 
   if (missing) {
-    return { name: manifest.name, state: "not set up", fix: `Fill in ${missing.label}.` };
+    const fix = missing.kind === "oauth" ? `Connect ${manifest.title} again.` : `Fill in ${missing.label}.`;
+    return { name: manifest.name, state: "not set up", fix };
   }
 
   const url = manifest.setup.find((f) => badAddress(f, saved));

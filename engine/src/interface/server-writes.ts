@@ -1,7 +1,8 @@
 import { applyTriage, newNote } from "../capture/actions.ts";
-import { dump, type Meta, type Note, parse, typeOf } from "../core/notes.ts";
+import { dump, frontTags, type Meta, type Note, parse, typeOf } from "../core/notes.ts";
+import { bodyWithTag, isSystemTag } from "../../shared/tags/index.ts";
 import { loadAll, readNote, writeNote } from "../core/files.ts";
-import { pastTexts, undoLast } from "../core/log.ts";
+import { undoLast } from "../core/log.ts";
 import { loadSchema } from "../core/schema.ts";
 import { withGoalStatus } from "../core/goal-state.ts";
 import { statusChoices } from "../core/schema-kinds.ts";
@@ -105,26 +106,22 @@ export const stopRepeatRoute = (c: Ctx) => afterWrite(c.root, () => asUserError(
 
 export const undoRoute = (c: Ctx) => afterWrite(c.root, () => asUserError(() => undoLast(c.root, text(c.body.id, "id", false))));
 
-function putsBack(root: string, path: string, body: unknown, tags: string[]): boolean {
-  if (typeof body !== "string") return false;
-  return pastTexts(root, path).map((past) => parse(past)).some((past) => past.body.trim() === body.trim() && String(past.meta.tags) === String(tags));
-}
-
-function editTags(root: string, path: string, { tags: raw, body }: Ctx["body"]): string[] | undefined {
+function editTags({ tags: raw }: Ctx["body"]): string[] | undefined {
   if (raw === undefined) return undefined;
   if (!Array.isArray(raw) || !raw.every((x) => typeof x === "string")) throw new HttpError(400, `"tags" must be a list of text.`);
-  const allowed = loadSchema(root).tags;
-  const unknown = raw.find((t) => !allowed.has(t));
-  if (unknown !== undefined && !putsBack(root, path, body, raw)) throw new HttpError(400, `Unknown tag "${unknown}". Add it to .schema/tags.yaml first.`);
   return [...new Set(raw)];
 }
 
-function withTags(meta: Meta, tags: string[] | undefined): Meta {
-  if (tags === undefined) return meta;
-  const next: Meta = { ...meta, tags };
-  if (!tags.length) delete next.tags;
+function withTags(current: Note, tags: string[] | undefined): Meta {
+  if (tags === undefined) return current.meta;
+  const system = tags.filter(isSystemTag);
+  const kept = frontTags(current).filter((t) => !isSystemTag(t) || system.includes(t));
+  const next: Meta = { ...current.meta, tags: [...kept, ...system.filter((t) => !kept.includes(t))] };
+  if (!(next.tags as string[]).length) delete next.tags;
   return next;
 }
+
+const withTagWords = (body: string, tags: string[] = []) => asUserError(() => tags.filter((t) => !isSystemTag(t)).reduce(bodyWithTag, body));
 
 function editTitle(raw: unknown, current: Note): string | undefined {
   const title = text(raw, "title", false)?.trim().replace(/\s+/g, " ");
@@ -150,7 +147,7 @@ function withStatus(meta: Meta, status: string | undefined): Meta {
 export function editNote(c: Ctx, rawPath: string) {
   const path = safeNotePath(rawPath, true);
   const base = text(c.body.base, "base")!;
-  const tags = editTags(c.root, path, c.body);
+  const tags = editTags(c.body);
   const current = existingNote(c.root, path);
   const clientId = text(c.body.client_id, "client_id", false);
   if (clientId && alreadyFiled(c.root, clientId)) return fullNoteJson(c.root, loadAll(c.root), current);
@@ -159,9 +156,9 @@ export function editNote(c: Ctx, rawPath: string) {
   const status = editStatus(c.root, c.body.status, current);
   const date = editDate(c.body.date, current);
   const related = editRelated(c.root, c.body.related, current);
-  const body = related === undefined ? typed : withRelated(path, typed, related);
+  const body = withTagWords(related === undefined ? typed : withRelated(path, typed, related), tags);
   if (noteHash(c.root, path) !== base) throw new HttpError(409, "This note changed since you read it.", { current: fullNoteJson(c.root, loadAll(c.root), current) });
-  const meta = withStatus({ ...withDate(withTags(current.meta as Meta, tags), date), ...(title && { title }) }, status);
+  const meta = withStatus({ ...withDate(withTags(current, tags), date), ...(title && { title }) }, status);
   const msg = `edit: ${path}${clientId ? ` ${phoneMark(clientId)}` : ""}`;
   const check = parse(dump(meta, body));
   if (check.error) throw new HttpError(400, check.error);

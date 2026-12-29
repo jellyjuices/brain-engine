@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { toStored } from "@/lib/notes/model.ts";
-import { back } from "@/lib/platform/router.ts";
 import { putNotes } from "@/lib/storage/store.ts";
 import { api } from "@/lib/sync/api.ts";
 import { failed } from "@/lib/sync/loaded.ts";
@@ -19,7 +18,7 @@ function keep(data: Data) {
 export function NoteMissing({
   path,
   onFound = keep,
-  onBack = () => back(),
+  onBack,
 }: {
   path: string;
   onFound?: (data: Data) => void;

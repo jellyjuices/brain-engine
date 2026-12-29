@@ -18,6 +18,7 @@ interface ItemTarget {
   href?: string;
   onClick?: () => void;
   onLongPress?: () => void;
+  current?: boolean;
 }
 
 interface ItemListProps<T extends BrainItemRow> {

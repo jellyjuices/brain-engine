@@ -3422,6 +3422,148 @@
       "rank": "high",
       "told_owner": true,
       "links": ["docs/roadmap.md"]
+    },
+    {
+      "id": 292,
+      "date": "2026-12-29",
+      "by": "Claude Opus, lead",
+      "area": "roadmap",
+      "decision": "Closed the Intake tracks (N) and Resources (I) tracks and deleted their track files. Kept docs/roadmap/engine.md with no open step, because the tidy and build-ui skills add upkeep steps there",
+      "why": "Wave 1 is done on staging; the engine file is a standing upkeep list",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", "docs/roadmap/engine.md"]
+    },
+    {
+      "id": 293,
+      "date": "2026-12-29",
+      "by": "Claude Sonnet, T4 builder",
+      "area": "tags",
+      "decision": "The engine reads only the system tags reference and intake from frontmatter tags:. Normal tags come only from #word in the text, and no writer adds them to frontmatter. Starter templates ship no tags:",
+      "why": "Owner choice C: rewrite old tags once, do not read the old forms. Unmigrated tags do not show until brain migrate tags --write runs",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "engine/src/core/notes.ts",
+        "engine/shared/tags/read.ts",
+        "engine/migrations/2026-12-29-tags.ts"
+      ]
+    },
+    {
+      "id": 294,
+      "date": "2026-12-29",
+      "by": "Claude Sonnet, T4 builder",
+      "area": "tags",
+      "decision": "brain migrate tags runs by hand only (in BY_HAND), not from an update or migrate --all. A note edit turns a normal tag into #word and accepts tags not in tags.yaml",
+      "why": "The owner runs it once on the one brain",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/migrations/2026-12-29-tags.ts", "engine/src/interface/server-writes.ts"]
+    },
+    {
+      "id": 295,
+      "date": "2026-12-29",
+      "by": "Claude Sonnet, P28 builder",
+      "area": "polish",
+      "decision": "Wide Brain and notes: below 70rem they keep the one-part screens. A deleted note goes back to its folder. A note under no Brain folder opens on the full page. Edit shows on a note in the Search side part too",
+      "why": "Smallest change that matches the T1 mock and keeps small screens as before",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/screens/brain/brain-split.tsx", "app/src/shell/screen-host.tsx"]
+    },
+    {
+      "id": 296,
+      "date": "2026-12-29",
+      "by": "Claude Opus, lead",
+      "area": "polish",
+      "decision": "Deleted the T1, B1 and E1/E2 mock files (36 files in app/src/mocks) after P28i. Kept the mock files that other mocks import",
+      "why": "The wide-screen spec said to delete them once P28i is built; git keeps them at 52070e08",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/design/wide-screen-spec.md", "docs/roadmap/polish.md"]
+    },
+    {
+      "id": 297,
+      "date": "2026-12-29",
+      "by": "Claude Sonnet, P28j builder",
+      "area": "polish",
+      "decision": "The wide note property list shows When for a journal entry and Linked to for the first Related line, and saves through PUT /api/notes/ with no new route. A note with no link shows no Linked to row",
+      "why": "Reuse the editor's save path and value",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "app/src/screens/note/note-properties.tsx",
+        "app/src/lib/flows/notes/edit-note-flow.ts"
+      ]
+    },
+    {
+      "id": 298,
+      "date": "2026-12-29",
+      "by": "Claude Opus, X12 builder",
+      "area": "outside",
+      "decision": "Plugin OAuth tokens live in <brain>/.config/plugin-<name>-account as JSON, mode 600, through writePrivate. GET says only saved: true. Disconnect deletes the file",
+      "why": "One folder for keys; the app never sees a token",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["engine/src/plugins/oauth-token.ts"]
+    },
+    {
+      "id": 299,
+      "date": "2026-12-29",
+      "by": "Claude Opus, X12 builder",
+      "area": "outside",
+      "decision": "The OAuth sign-in returns to http://<loopback host>/oauth/callback, outside /api/, with no bearer token, and answers only a direct loopback request. State and PKCE verifier live in memory for 10 minutes. So the owner connects from the home server's own browser only",
+      "why": "No token in a URL that passes the relay; the redirect must be a fixed local address",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "engine/src/interface/routes/plugin-sign-in.ts",
+        "engine/src/plugins/oauth-sign-in.ts"
+      ]
+    },
+    {
+      "id": 300,
+      "date": "2026-12-29",
+      "by": "Claude Opus, X12 builder",
+      "area": "outside",
+      "decision": "Removed the pasted keys FIGMA_TOKEN, SLACK_TOKEN and GOOGLE_TOKEN. setup-keys.sh now asks for SLACK_CLIENT_ID, SLACK_CLIENT_SECRET and GOOGLE_MCP_URL",
+      "why": "X12: every tool signs in with OAuth 2",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["ops/scripts/setup-keys.sh", "engine/src/helper/pull-tools.ts"]
+    },
+    {
+      "id": 301,
+      "date": "2026-12-29",
+      "by": "Claude Opus, X12 builder",
+      "area": "plugins",
+      "decision": "New route POST /api/plugins/connect/<name> (owner, home server only, not an MCP tool) answers { url }. New manifest fields: setup kind oauth; server, start and line on a setup field; connect on a plugin",
+      "why": "X12 and Y5f to Y5h extend the one plugin manifest",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/plugins/plugins.ts", "docs/design/plugins-spec.md"]
+    },
+    {
+      "id": 302,
+      "date": "2026-12-29",
+      "by": "Claude Opus, lead",
+      "area": "roadmap",
+      "decision": "Closed the Tags (T) and Plugins (Y) tracks and deleted their track files. X stays open for the real sign-in check (owner task P)",
+      "why": "Wave 2 is built on staging",
+      "rank": "high",
+      "told_owner": true,
+      "links": ["docs/roadmap.md"]
+    },
+    {
+      "id": 303,
+      "date": "2026-12-29",
+      "by": "Owner, written down by Claude Opus, lead",
+      "area": "roadmap",
+      "decision": "The owner approved to merge staging into main as 0.171.0, with Wave 1 and Wave 2 (E31, N9, T4, P28g, P28i, P28j, X12 sign-in, Y5f to Y5h)",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md"]
     }
   ]
 }

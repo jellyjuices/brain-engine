@@ -14,12 +14,14 @@
       "key": "brain_url",
       "label": "Home server address",
       "kind": "text",
+      "start": "http://127.0.0.1:8787",
       "help": "This address is correct when Hex runs on your home server."
     },
     {
       "key": "script_line",
       "label": "Line for Hex",
       "kind": "copy",
+      "line": "BRAIN_URL={brain_url} bash {engine}/ops/scripts/hex-to-brain.sh",
       "to": "Hex",
       "help": "In Hex, paste the line in the command that runs after you speak."
     }

@@ -6,7 +6,18 @@
   "reads": "Only the Slack threads you link",
   "changes": "Puts the to-dos and notes it finds in Inbox for you to check",
   "needs": "A Slack account, and the helper on your home server",
-  "setup": [],
-  "state": "planned",
+  "connect": "You sign in on the Slack site and copy no key",
+  "now": "Your home server reads each Slack thread you link and puts what it finds in Inbox.",
+  "stops": "Your home server stops reading Slack threads and deletes its Slack sign-in. The notes it made stay in your brain.",
+  "setup": [
+    {
+      "key": "account",
+      "label": "Slack account",
+      "kind": "oauth",
+      "server": "https://mcp.slack.com/mcp",
+      "help": "Sign in on the Slack site in the browser of your home server."
+    }
+  ],
+  "state": "check",
   "version": 1
 }

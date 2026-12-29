@@ -1,6 +1,6 @@
 # Editor audit (U7)
 
-The owner said the editor pages are a mess. This doc lists every place in `app/src` where the owner writes or changes a thing. It then says why the experience is poor, and which editor replaces each one. The mocks E1 and E2 are in `app/src/mocks/editor.stories.tsx` ("Approved/Editor pages" in Storybook).
+The owner said the editor pages are a mess. This doc lists every place in `app/src` where the owner writes or changes a thing. It then says why the experience is poor, and which editor replaces each one. The mocks E1 and E2 were in `app/src/mocks/editor.stories.tsx`, deleted on 2026-12-29 (git keeps it at `52070e08`).
 
 The rules and the build steps: [one-editor-spec.md](one-editor-spec.md). The Add panel: [add-panel-behaviours.md](add-panel-behaviours.md).
 

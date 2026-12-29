@@ -9,8 +9,8 @@
 - No intent doc names a command that `brain` does not have.
 - Each parser that the app and the engine both need lives once in `engine/shared`: links, relation lines, to-do lists, card parts, When words, typed dates and @names (owner said, 2026-12-15).
 
-**Now:** one open step. The app flows live in `app/src/lib/flows/<subject>/` (E30, owner, 2026-12-28).
+**Now:** no open step. Every "Done when" line is true (E31 closed on 2026-12-29). The app flows live in `app/src/lib/flows/<subject>/` (E30, owner, 2026-12-28). This file stays as the place for new upkeep steps: the `tidy` and `build-ui` skills add them here.
 
-| #   | Step                                                                                                                                                                                                                                                            | Size  | Needs |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----- |
-| E31 | **Two tests fail now and then in a full run.** `settings-update.test.tsx` ("Try again after a failed app step") and `add-date.test.tsx` ("a date picked with @"). Each passes alone. Find the cause: the last two such tests each showed a real race in the app | Small | none  |
+| #    | Step                  | Size | Needs |
+| ---- | --------------------- | ---- | ----- |
+| none | No open upkeep steps. |      |       |

@@ -1,6 +1,6 @@
 # Spec: the wide screen
 
-On a wide screen, a list and the thing that is open show side by side. The mock T1 is the spec for the look and the texts: "Approved/Wide screen" in Storybook, `app/src/mocks/desktop.stories.tsx`. The owner approved it with small fixes on 2026-12-26. Steps: P28e to P28i in [polish.md](../roadmap/polish.md). A small screen changes nothing.
+On a wide screen, a list and the thing that is open show side by side. The mock T1 is the spec for the look and the texts: `app/src/mocks/desktop.stories.tsx`, deleted on 2026-12-29 (git keeps it at `52070e08`). The owner approved it with small fixes on 2026-12-26. P28e to P28i are built. The note property list is P28j in [polish.md](../roadmap/polish.md). A small screen changes nothing.
 
 ## Rules for each page
 

@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadAll, writeAtomic } from "../src/core/files.ts";
+import { loadAll } from "../src/core/files.ts";
 import { isGoalOrArchived } from "../src/core/goal-note.ts";
-import { changeFiles } from "../src/core/log.ts";
 import { DIRS, folderOf, slugOf, type Note } from "../src/core/notes.ts";
 import { stepSources } from "../src/todos/goal-steps.ts";
 import { withTie } from "../src/todos/goal-ties.ts";
@@ -10,7 +9,7 @@ import { editedText } from "./goals/front-matter.ts";
 import { parentSlug } from "./goals/old-form.ts";
 import { settingEdits, type Edit } from "./goals/settings.ts";
 import { parentOf, stepsFor, type Step } from "./goals/steps.ts";
-import { sayResult } from "./report.ts";
+import { applyEdits, sayResult } from "./report.ts";
 
 export interface GoalChange {
   path: string;
@@ -63,14 +62,8 @@ function plan(root: string): Edit[] {
 const linesOf = (edits: Edit[]): GoalChange[] => edits.flatMap(({ path, what }) => what.map((words) => ({ path, what: words })));
 
 export function migrateGoals(root: string, opts: { write?: boolean } = {}): GoalsResult {
-  const edits = plan(root);
-  const ready = edits.flatMap(({ path, what, text }) => (text === undefined ? [] : [{ path, what, text }]));
-  const result = { changes: linesOf(ready), kept: linesOf(edits.filter((edit) => edit.text === undefined)) };
-  if (!opts.write || !ready.length) return { ...result, wrote: false };
-  changeFiles(root, ready.map((edit) => edit.path), `migrate goals (${ready.length} files)`, () => {
-    for (const { path, text } of ready) writeAtomic(join(root, path), text);
-  });
-  return { ...result, wrote: true };
+  const { ready, kept, wrote } = applyEdits(root, "goals", plan(root), opts.write);
+  return { changes: linesOf(ready), kept: linesOf(kept), wrote };
 }
 
 export function runGoals(root: string, write: boolean, say: (s: string) => void): number {

@@ -91,3 +91,15 @@
   bottom: 0;
   z-index: 1;
 }
+
+.beside {
+  composes: beside from "../goals/goals.module.css";
+}
+
+.beside:has(> aside:empty) {
+  display: block;
+}
+
+.column {
+  composes: column from "../goals/goals.module.css";
+}

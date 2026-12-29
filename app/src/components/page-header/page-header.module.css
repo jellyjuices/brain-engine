@@ -42,6 +42,15 @@
   mask-image: radial-gradient(circle at 100% 0%, var(--color-neutral-900), transparent 70%);
 }
 
+.pageCorner {
+  composes: glow;
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  isolation: isolate;
+  pointer-events: none;
+}
+
 .top {
   display: flex;
   align-items: flex-start;

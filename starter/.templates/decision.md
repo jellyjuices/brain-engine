@@ -7,7 +7,6 @@ decide_by: ""
 decided: ""
 subjects: []
 areas: [general]
-tags: []
 ---
 
 # Rants

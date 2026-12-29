@@ -20,7 +20,7 @@ The note page editor is the body of a person or subject page, edited in place (`
 
 ## Left to build
 
-The mocks E1 and E2 are the spec for the look and the texts: "Approved/Editor pages" in Storybook, `app/src/mocks/editor.stories.tsx`. The owner approved them with small fixes on 2026-12-26. The steps are in [track U](../roadmap/screens.md). The variants that they replace are in [editor-audit.md](editor-audit.md).
+The mocks E1 and E2 are the spec for the look and the texts: `app/src/mocks/editor.stories.tsx`, deleted on 2026-12-29 (git keeps it at `52070e08`). The owner approved them with small fixes on 2026-12-26. The steps are in [track U](../roadmap/screens.md). The variants that they replace are in [editor-audit.md](editor-audit.md).
 
 People, other subjects, journals and goals edit on the page (E1). It saves while the owner types, by the rules above. To-dos and notes edit in the sheet (E2). It saves with the checkmark, and also when the owner leaves it. Only the X asks (`leaveUnsaved`), and only after a change. The Add panel, the Resource page and the subject builder stay as they are.
 

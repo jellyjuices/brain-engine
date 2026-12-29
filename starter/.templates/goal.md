@@ -6,7 +6,6 @@ why: ""
 when: ""
 status: active
 areas: []
-tags: []
 ---
 
 # Targets

@@ -20,7 +20,7 @@ paths:
 
 ## Frontmatter
 
-- `type` on every note. Allowed types, folders and fields: `.schema/types.yaml`. Allowed tags: `.schema/tags.yaml`. Add a tag there before you use it, or `brain check` fails.
+- `type` on every note. Allowed types, folders and fields: `.schema/types.yaml`. A tag is a `#word` in the text, never a `tags:` field.
 - A filed note needs `title` and `description` (one line, 150 characters at most). Reason: search and lists show only these. A goal can leave `description` empty.
 - `area` is the slug of a note in `areas/`. Link notes with relative Markdown links.
 - File names are lowercase slugs: `projects/new-website.md`. A Person file holds first and last name: `people/sam-lee.md`.

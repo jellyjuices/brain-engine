@@ -2,9 +2,10 @@
 type: Area
 title: Rest and fun
 description: The rest-and-fun area.
-tags: [rest-and-fun]
 status: stable
 ---
+
+#rest-and-fun
 
 # What this covers
 

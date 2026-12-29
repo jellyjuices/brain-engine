@@ -2,6 +2,7 @@ import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
 import {
   savePlugin,
+  startSignIn,
   type Plugin,
   type PluginChange,
   type PluginField,
@@ -18,6 +19,14 @@ export async function sendPlugin(name: string, change: PluginChange): Promise<Pl
   const refusal = res.ok ? copy.sync.error : res.offline ? words.stillOffline : res.error;
   toast(refusal, { tone: "error", detail: words.notSaved });
   return undefined;
+}
+
+export async function signIn(name: string): Promise<void> {
+  const res = await startSignIn(name);
+  const url = res.ok ? res.data.url : undefined;
+  if (url) return window.location.assign(url);
+  const refusal = res.ok ? copy.sync.error : res.offline ? words.stillOffline : res.error;
+  toast(refusal, { tone: "error" });
 }
 
 export async function copyLine(

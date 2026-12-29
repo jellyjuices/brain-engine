@@ -1,6 +1,6 @@
 # Plugins spec
 
-A plugin is an optional tool with one standard shape. Anyone can add their own. The calendar feed and Hex are the first two. See [docs/roadmap/plugins.md](../roadmap/plugins.md).
+A plugin is an optional tool with one standard shape. Anyone can add their own. The calendar feed and Hex are the first two. Every step of the plugins track is built (track Y closed on 2026-12-29).
 
 ## Manifest
 
@@ -36,6 +36,7 @@ Each plugin has a `plugin.json` file in its folder. The engine reads it to know 
 | `reads`   | no       | What the plugin reads. Owner words.                                                                                                                                  |
 | `changes` | no       | What the plugin changes. Owner words.                                                                                                                                |
 | `needs`   | no       | What the owner needs before the setup. Owner words.                                                                                                                  |
+| `connect` | no       | How the owner connects, such as a sign-in on the site of the tool. The row "How you connect". Owner words.                                                           |
 | `now`     | no       | What is true after the owner connects. Owner words.                                                                                                                  |
 | `stops`   | no       | What stops and what stays after a disconnect. Owner words.                                                                                                           |
 | `safe`    | no       | What is safe while the plugin needs a fix. Owner words.                                                                                                              |
@@ -48,16 +49,30 @@ Each setup field has a `key`, `label`, `kind` and `help`.
 | --------- | ---------------------------------------------------------------------------------- |
 | `key`     | The field name in the setup object.                                                |
 | `label`   | Owner words for the label in Settings.                                             |
-| `kind`    | `text`, `secret`, `copy` or `choice`.                                              |
+| `kind`    | `text`, `secret`, `copy`, `choice` or `oauth`.                                     |
 | `help`    | Owner words for the help text.                                                     |
 | `to`      | Optional, for a `copy` field: where the owner pastes the value.                    |
 | `caution` | Optional, for a `copy` field: hides the value on screen and says why. Owner words. |
+| `server`  | Optional, for an `oauth` field: the address of the MCP server of the tool.         |
+| `start`   | Optional, for a `text` field: the value `GET` sends until the owner saves one.     |
+| `line`    | Optional, for a `copy` field: the value to copy, with `{slots}` (see below).       |
 
 In the answer of `GET /api/plugins`, a `copy` field whose value cannot be made yet has `"unavailable": true`.
 
 A `copy` field is a value the engine makes and the owner copies. The calendar feed link and the Hex script line are `copy` fields.
 
+The engine makes a copy value from the field's `line` (step Y5g). Each `{key}` slot takes the saved value of the text field `key`, `{engine}` the engine folder and `{folder}` the plugin's own folder. A slot with no value makes the field `unavailable`. A secret never fills a slot. Hex uses `BRAIN_URL={brain_url} bash {engine}/ops/scripts/hex-to-brain.sh`. Only the calendar feed link is made in code, because it reads `web.env`.
+
 A `secret` field is never sent to the app. A `copy` field value is also a secret until the owner copies it.
+
+An `oauth` field is a sign-in with OAuth 2 to the MCP server of a tool (step X12). Figma, Slack and Google use it.
+
+- The address is `<NAME>_MCP_URL` in `<brain>/.config/outside.env`, else the field's `server`. With neither (Google today), the field has `"unavailable": true` and Connect is off.
+- "Connect <title>" on the home server sends `POST /api/plugins/connect/<name>` (owner, home server only). The engine finds the sign-in server (RFC 9728, then RFC 8414 or OpenID metadata), registers Brain as a client when the server has a registration endpoint, and answers `{ url }`. The app opens that address.
+- The sign-in uses PKCE (S256), a random `state` and the `resource` of the MCP server. It comes back to `http://<home server address>/oauth/callback`, which only answers a request straight to loopback. A `state` lives 10 minutes in the memory of `brain serve`.
+- A server with no registration reads `<NAME>_CLIENT_ID` and `<NAME>_CLIENT_SECRET` from `outside.env`. `ops/setup.sh` asks for the Slack pair.
+- The tokens live in `<brain>/.config/plugin-<name>-<key>` as JSON, mode 600. `GET /api/plugins` says only `saved`. The helper refreshes the access token a minute before it runs out.
+- `PUT` with `on: true` or a setup value for the field is refused (400). Disconnect deletes the token file.
 
 ## State check
 
@@ -156,7 +171,7 @@ The `script_line` is `BRAIN_URL=<url> bash <path>/ops/scripts/hex-to-brain.sh`. 
 
 ## The plugin pages
 
-The mock A1 is the spec for the look and the texts: "Approved/Plugins" in Storybook, `app/src/mocks/plugins.stories.tsx`. The owner approved it with small fixes on 2026-12-26. Steps: Y5a to Y5d in [track Y](../roadmap/plugins.md).
+The mock A1 is the spec for the look and the texts: "Approved/Plugins" in Storybook, `app/src/mocks/plugins.stories.tsx`. The owner approved it with small fixes on 2026-12-26. Steps Y5a to Y5h are built.
 
 ### What the manifest says (step Y5a, engine only)
 

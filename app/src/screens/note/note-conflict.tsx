@@ -5,7 +5,6 @@ import { confirmSheet } from "@/components/sheet/confirm-sheet.tsx";
 import { toast } from "@/components/toast/toast-store.ts";
 import { typeWord } from "@/lib/notes/kinds.ts";
 import { longDate, type StoredNote } from "@/lib/notes/model.ts";
-import { back } from "@/lib/platform/router.ts";
 import { keepMacCopy, keepMine, type Conflict } from "@/lib/sync/conflict.ts";
 import { flush } from "@/lib/sync/outbox.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
@@ -16,7 +15,7 @@ import { copy } from "@/content/index.ts";
 export function NoteConflict({
   note,
   conflict,
-  onBack = () => back(),
+  onBack,
 }: {
   note: StoredNote;
   conflict: Conflict;
