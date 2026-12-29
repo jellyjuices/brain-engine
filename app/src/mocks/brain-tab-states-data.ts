@@ -1,5 +1,3 @@
-export type BrainPhase = "loading" | "offline" | "offlineEmpty" | "error";
-
 export const STATE_WORDS = {
   loading: "Loading your notes",
   addTodo: "Add a to-do",
@@ -33,18 +31,11 @@ export const STATE_WORDS = {
   opensSettings: "Opens Settings",
 };
 
-let answers = true;
-
-export function setHomeServer(on: boolean) {
-  answers = on;
-}
-
 export function mockHomeServer() {
   const real = window.fetch;
-  answers = true;
   window.fetch = async (input, init) =>
     String(input).startsWith("/api/")
-      ? new Response(JSON.stringify({ helper: answers ? "on" : "not answering" }), { status: 200 })
+      ? new Response(JSON.stringify({ helper: "on" }), { status: 200 })
       : real(input, init);
   return () => {
     window.fetch = real;

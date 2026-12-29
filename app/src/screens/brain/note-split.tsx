@@ -7,7 +7,7 @@ import { DesktopSplit } from "@/shell/split/desktop-split.tsx";
 import { FolderPane } from "./folder-pane.tsx";
 import type { BrainView } from "./folders.ts";
 
-export interface NoteSplitProps {
+interface NoteSplitProps {
   folder: BrainView;
   path: string;
   editing: boolean;

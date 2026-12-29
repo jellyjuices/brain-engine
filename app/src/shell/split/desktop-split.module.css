@@ -14,12 +14,7 @@
 }
 
 .corner {
-  composes: glow from "../../components/page-header/page-header.module.css";
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
-  isolation: isolate;
-  pointer-events: none;
+  composes: pageCorner from "../../components/page-header/page-header.module.css";
 }
 
 .split header::before,

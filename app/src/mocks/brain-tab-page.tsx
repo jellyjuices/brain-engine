@@ -13,9 +13,9 @@ import {
   type BrainFolder,
   type BrainItem,
   type BrainSample,
-  type BrainView,
   type Win,
 } from "./brain-tab-data.ts";
+import type { BrainView } from "@/screens/brain/folders.ts";
 import { BrainHome } from "./brain-tab-home.tsx";
 
 function target(item: BrainItem) {
@@ -49,7 +49,7 @@ function FolderPage({
   );
 }
 
-export function WinsPage({
+function WinsPage({
   wins,
   onAdd,
   onBack,

@@ -9,7 +9,7 @@ export function viewTitle(view: BrainView): string {
   return view === "archive" ? copy.notes.archive : copy.notes.folders[view];
 }
 
-export interface FolderPaneProps {
+interface FolderPaneProps {
   view: BrainView;
   open?: string;
   beside?: boolean;
