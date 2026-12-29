@@ -1,7 +1,13 @@
+import type { PullResult } from "../capture/pull.ts";
 import { type CliContext, fail, out } from "./cli-shared.ts";
 
+function sayPulled({ flags, json }: CliContext, result: PullResult): void {
+  if (flags.json) json(result);
+  else if (result.pulled) out(`Pulled ${result.pulled} from your devices${result.filed ? ` (${result.filed} added straight to a note)` : ""}.`);
+}
+
 export async function pullCommand(c: CliContext): Promise<number> {
-  const { root, flags, json, report } = c;
+  const { root, report } = c;
   const { pull, readRelayConfig, relayEnvPath } = await import("../capture/pull.ts");
   const cfg = readRelayConfig();
   if (!cfg) {
@@ -9,9 +15,7 @@ export async function pullCommand(c: CliContext): Promise<number> {
     return 0;
   }
   try {
-    const result = await pull(root, cfg);
-    if (flags.json) json(result);
-    else if (result.pulled) out(`Pulled ${result.pulled} from your devices${result.filed ? ` (${result.filed} added straight to a note)` : ""}.`);
+    sayPulled(c, await pull(root, cfg));
     return 0;
   } catch (err) {
     return fail((err as Error).message);

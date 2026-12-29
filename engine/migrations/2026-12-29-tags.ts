@@ -1,18 +1,17 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { bodyWithTag, isSystemTag, isTagWord, noteTags, tagSlug } from "../shared/tags/index.ts";
-import { loadAll, writeAtomic } from "../src/core/files.ts";
-import { changeFiles } from "../src/core/log.ts";
+import { loadAll } from "../src/core/files.ts";
 import { frontTags, parse, type Meta, type Note } from "../src/core/notes.ts";
 import { editedText } from "./goals/front-matter.ts";
-import { sayResult } from "./report.ts";
+import { applyEdits, sayResult } from "./report.ts";
 
-export interface TagsChange {
+interface TagsChange {
   path: string;
   what: string;
 }
 
-export interface TagsResult {
+interface TagsResult {
   changes: TagsChange[];
   kept: TagsChange[];
   wrote: boolean;
@@ -95,22 +94,9 @@ function plan(root: string): Edit[] {
 }
 
 export function migrateTags(root: string, opts: { write?: boolean } = {}): TagsResult {
-  const edits = plan(root);
-  const ready = edits.flatMap(({ path, what, text }) =>
-    text === undefined ? [] : [{ path, what, text }],
-  );
-  const changes = ready.map(({ path, what }) => ({ path, what }));
-  const kept = edits.filter((e) => e.text === undefined).map(({ path, what }) => ({ path, what }));
-  if (!opts.write || !ready.length) return { changes, kept, wrote: false };
-  changeFiles(
-    root,
-    ready.map((e) => e.path),
-    `migrate tags (${ready.length} files)`,
-    () => {
-      for (const { path, text } of ready) writeAtomic(join(root, path), text);
-    },
-  );
-  return { changes, kept, wrote: true };
+  const { ready, kept, wrote } = applyEdits(root, "tags", plan(root), opts.write);
+  const line = ({ path, what }: Edit): TagsChange => ({ path, what });
+  return { changes: ready.map(line), kept: kept.map(line), wrote };
 }
 
 export function runTags(root: string, write: boolean, say: (s: string) => void): number {
