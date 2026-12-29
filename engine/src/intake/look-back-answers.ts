@@ -7,6 +7,7 @@ import { loadAll } from "../core/files.ts";
 import { type Note, slugOf, titleOf } from "../core/notes.ts";
 import { lensPath } from "./lenses.ts";
 import { lensLines } from "./look-back.ts";
+import { isIntakeCapture } from "./scoped.ts";
 
 interface AnswerLine {
   id: string;
@@ -23,6 +24,7 @@ interface Answer {
 
 interface AnswersReply {
   notes: { path: string; title: string; answers: Answer[] }[];
+  inbox: number;
 }
 
 interface Entry {
@@ -77,9 +79,11 @@ function tied(lines: Entry[]): Answer[] {
 }
 
 export function intakeAnswers(root: string): AnswersReply {
-  const notes = loadAll(root)
+  const all = loadAll(root);
+  const notes = all
     .filter((n) => n.path === lensPath(slugOf(n)))
     .sort((a, b) => a.path.localeCompare(b.path))
     .map((n) => ({ path: n.path, title: titleOf(n), answers: tied(entries(root, n)) }));
-  return { notes: notes.filter((n) => n.answers.length) };
+  const inbox = all.filter((n) => isIntakeCapture(n) && n.meta.outcome !== "drop").length;
+  return { notes: notes.filter((n) => n.answers.length), inbox };
 }
