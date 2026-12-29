@@ -3495,6 +3495,64 @@
         "app/src/screens/note/note-properties.tsx",
         "app/src/lib/flows/notes/edit-note-flow.ts"
       ]
+    },
+    {
+      "id": 298,
+      "date": "2026-12-29",
+      "by": "Claude Opus, X12 builder",
+      "area": "outside",
+      "decision": "Plugin OAuth tokens live in <brain>/.config/plugin-<name>-account as JSON, mode 600, through writePrivate. GET says only saved: true. Disconnect deletes the file",
+      "why": "One folder for keys; the app never sees a token",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["engine/src/plugins/oauth-token.ts"]
+    },
+    {
+      "id": 299,
+      "date": "2026-12-29",
+      "by": "Claude Opus, X12 builder",
+      "area": "outside",
+      "decision": "The OAuth sign-in returns to http://<loopback host>/oauth/callback, outside /api/, with no bearer token, and answers only a direct loopback request. State and PKCE verifier live in memory for 10 minutes. So the owner connects from the home server's own browser only",
+      "why": "No token in a URL that passes the relay; the redirect must be a fixed local address",
+      "rank": "high",
+      "told_owner": false,
+      "links": [
+        "engine/src/interface/routes/plugin-sign-in.ts",
+        "engine/src/plugins/oauth-sign-in.ts"
+      ]
+    },
+    {
+      "id": 300,
+      "date": "2026-12-29",
+      "by": "Claude Opus, X12 builder",
+      "area": "outside",
+      "decision": "Removed the pasted keys FIGMA_TOKEN, SLACK_TOKEN and GOOGLE_TOKEN. setup-keys.sh now asks for SLACK_CLIENT_ID, SLACK_CLIENT_SECRET and GOOGLE_MCP_URL",
+      "why": "X12: every tool signs in with OAuth 2",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["ops/scripts/setup-keys.sh", "engine/src/helper/pull-tools.ts"]
+    },
+    {
+      "id": 301,
+      "date": "2026-12-29",
+      "by": "Claude Opus, X12 builder",
+      "area": "plugins",
+      "decision": "New route POST /api/plugins/connect/<name> (owner, home server only, not an MCP tool) answers { url }. New manifest fields: setup kind oauth; server, start and line on a setup field; connect on a plugin",
+      "why": "X12 and Y5f to Y5h extend the one plugin manifest",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/plugins/plugins.ts", "docs/design/plugins-spec.md"]
+    },
+    {
+      "id": 302,
+      "date": "2026-12-29",
+      "by": "Claude Opus, lead",
+      "area": "roadmap",
+      "decision": "Closed the Tags (T) and Plugins (Y) tracks and deleted their track files. X stays open for the real sign-in check (owner task P)",
+      "why": "Wave 2 is built on staging",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["docs/roadmap.md"]
     }
   ]
 }

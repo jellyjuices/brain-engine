@@ -1,6 +1,6 @@
 # Plugins spec
 
-A plugin is an optional tool with one standard shape. Anyone can add their own. The calendar feed and Hex are the first two. See [docs/roadmap/plugins.md](../roadmap/plugins.md).
+A plugin is an optional tool with one standard shape. Anyone can add their own. The calendar feed and Hex are the first two. Every step of the plugins track is built (track Y closed on 2026-12-29).
 
 ## Manifest
 
@@ -171,7 +171,7 @@ The `script_line` is `BRAIN_URL=<url> bash <path>/ops/scripts/hex-to-brain.sh`. 
 
 ## The plugin pages
 
-The mock A1 is the spec for the look and the texts: "Approved/Plugins" in Storybook, `app/src/mocks/plugins.stories.tsx`. The owner approved it with small fixes on 2026-12-26. Steps: Y5a to Y5d in [track Y](../roadmap/plugins.md).
+The mock A1 is the spec for the look and the texts: "Approved/Plugins" in Storybook, `app/src/mocks/plugins.stories.tsx`. The owner approved it with small fixes on 2026-12-26. Steps Y5a to Y5h are built.
 
 ### What the manifest says (step Y5a, engine only)
 
