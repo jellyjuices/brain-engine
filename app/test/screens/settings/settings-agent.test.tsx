@@ -137,7 +137,7 @@ describe("with no agent", () => {
     const { user } = open({}, "/settings");
     const needs = await screen.findByRole("list", { name: copy.settings.needsYou });
 
-    await user.click(within(needs).getByRole("link", { name: new RegExp(words.intro) }));
+    await user.click(await within(needs).findByRole("link", { name: new RegExp(words.intro) }));
 
     expect(location.pathname).toBe("/setup/agent");
   });
