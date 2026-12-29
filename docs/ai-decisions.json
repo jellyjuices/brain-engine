@@ -3185,6 +3185,117 @@
       "rank": "low",
       "told_owner": false,
       "links": ["app/vite.config.ts"]
+    },
+    {
+      "id": 273,
+      "date": "2026-12-28",
+      "by": "Opus builder, E30",
+      "area": "engine",
+      "decision": "The 30 app flows are in app/src/lib/flows/<subject>/ in 8 folders: save, add, todos, goals, notes, inbox, intake, link. lib/flows is the one place in lib that may import components. The tests moved to app/test/lib/flows/.",
+      "why": "The owner asked for the move. The rest of lib stays logic with no React.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/lib/flows", ".claude/rules/web.md"]
+    },
+    {
+      "id": 274,
+      "date": "2026-12-28",
+      "by": "Opus builder, U2i and U2j",
+      "area": "screens",
+      "decision": "Private words live in <brain>/.config/privacy.json. A word in the title, the text, the description, the tags or the aliases locks a note. Nothing is written in the note: GET /api/notes adds locked: true. Agents and helper jobs run in a view with no locked notes (asCaller, withoutLocked). In an open note an AI sees a link to a locked note as [Locked note](locked:<id>). A locked note answers an agent as a missing note does.",
+      "why": "The lead chose five places and not only title and text, the safer side for privacy. One view for every AI door is easier to keep correct than a check in each route.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "engine/shared/locked/index.ts",
+        "engine/src/core/locked.ts",
+        "engine/src/interface/as-caller.ts",
+        "docs/design/settings-spec.md"
+      ]
+    },
+    {
+      "id": 275,
+      "date": "2026-12-28",
+      "by": "Opus builder, locked notes review fix",
+      "area": "screens",
+      "decision": "A line in .log.jsonl can hold a new field locked: the paths in that entry that were locked when it was written. An agent does not see such an entry and cannot undo it. Find for an agent runs on an index with locked notes out and linking notes cut. An agent gets the hash of the text it sees. A new note of an agent that clashes with a locked note gets the date in its name.",
+      "why": "A review found that the log, Undo, Find, the hash and a name clash still told an agent about a locked note.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "engine/src/core/locked-log.ts",
+        "engine/src/core/search/shown-index.ts",
+        "engine/test/locked-leaks.test.ts"
+      ]
+    },
+    {
+      "id": 276,
+      "date": "2026-12-28",
+      "by": "Sonnet builder, W13a",
+      "area": "no-domain",
+      "decision": "GET and PUT /api/setup keep the state of the first setup as setup: { state, skipped } in <brain>/.brain/settings.json. Home server only, hidden from agents, no log entry. A brain with no value reads as done. ops/setup.sh writes open only for a new brain.",
+      "why": "An old brain must never open the first setup by itself.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/interface/routes/setup.ts", "ops/setup.sh"]
+    },
+    {
+      "id": 277,
+      "date": "2026-12-28",
+      "by": "Sonnet builder, U2m",
+      "area": "screens",
+      "decision": "GET and PUT /api/intake/privacy read and set the level of each of 9 intake parts: full, headline or skip. Owner only, not a tool. A write is logged. The app keeps the last AI choice in localStorage (brain:ai) and reads /api/privacy at start, on return and on reconnect.",
+      "why": "Search on this device must know that AI is off, offline too.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/src/interface/routes/intake-privacy.ts",
+        "app/src/lib/platform/ai-choice.ts"
+      ]
+    },
+    {
+      "id": 278,
+      "date": "2026-12-28",
+      "by": "Sonnet builder, U2b",
+      "area": "screens",
+      "decision": "A decision note has a new optional date decided, in the starter template and the schema check. A decision with status dropped shows in no list of the Decisions folder.",
+      "why": "The approved mock shows the day of a decision and no field held it.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["starter/.templates/decision.md", "engine/src/core/schema-kinds.ts"]
+    },
+    {
+      "id": 279,
+      "date": "2026-12-28",
+      "by": "Opus builder, U7f",
+      "area": "screens",
+      "decision": "One save of a to-do in the app is in app/src/lib/sync/todo-edit.ts and sends a client_id. The old text-only edit kind stays for built tests, and no screen calls it. The edit sheet keeps its draft on the device.",
+      "why": "local-edit.ts was near the 200 line limit.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/lib/sync/todo-edit.ts", "app/src/components/edit-sheet"]
+    },
+    {
+      "id": 280,
+      "date": "2026-12-28",
+      "by": "Claude lead, project-cycle",
+      "area": "engine",
+      "decision": "Briefs for builders now hold four standing rules: the mock imports the built part, no function over the complexity limit in a touched file, each text passes the never list test, and no test longer than 5 s. A large privacy change gets a reviewer agent before it merges.",
+      "why": "Each one failed a gate or leaked in this cycle.",
+      "rank": "low",
+      "told_owner": false,
+      "links": ["docs/roadmap.md"]
+    },
+    {
+      "id": 281,
+      "date": "2026-12-28",
+      "by": "Owner, written down by Claude lead, project-cycle",
+      "area": "roadmap",
+      "decision": "The owner approved on 2026-12-28 that the lead deletes a tracked file with git rm after its page is built. First use: two unused mock files (device-hero.tsx, device-status.ts), the old journal screen with its style file, and goal-field-sheet.tsx. Owner row S is closed.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["AGENTS.md", "docs/roadmap.md"]
     }
   ]
 }
