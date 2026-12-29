@@ -11,6 +11,7 @@ import { GoalLinkStep } from "./goal-link-step.tsx";
 import { GoalOptionsMenu } from "./goal-options-menu.tsx";
 
 export type GoalOption =
+  | { kind: "edit" }
   | { kind: "why" | "title" | "target" | "done" | "archived" | "delete" }
   | { kind: "date" | "pause"; day: string }
   | { kind: "areas"; areas: string[] }
@@ -32,7 +33,14 @@ function GoalOptions({ goal, finish }: GoalOptionsProps) {
     setStep("menu");
   }
 
-  if (step === "areas") return <GoalAreasStep goal={goal} finish={finish} onBack={toMenu} />;
+  if (step === "areas")
+    return (
+      <GoalAreasStep
+        areas={goal.areas}
+        onPick={(areas) => finish({ kind: "areas", areas })}
+        onBack={toMenu}
+      />
+    );
   if (step === "link") return <GoalLinkStep goal={goal} finish={finish} onBack={toMenu} />;
   if (step === "date")
     return (

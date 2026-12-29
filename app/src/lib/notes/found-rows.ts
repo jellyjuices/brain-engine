@@ -3,16 +3,16 @@ import { toSort, type InboxFacts, type ToSort } from "@shared/inbox/index.ts";
 import type { GroupsSnapshot } from "@/lib/sync/groups.ts";
 import type { Counts, Section } from "@/content/found.ts";
 import { addedAt, inboxItems } from "./capture.ts";
+import { isLocked, shownName, shownTitle, type ShownName } from "./locks.ts";
 import type { StoredNote } from "./model.ts";
 
 export const READ_POLL_MS = 5000;
 
 export type FoundState = "reading" | "ready" | "failed" | "waits";
 
-export interface Found {
+export interface Found extends ShownName {
   key: string;
   source: "journal" | "answer" | "resource";
-  title: string;
   path: string;
   at: string;
   state: FoundState;
@@ -64,12 +64,12 @@ function noteRow(
   helperOn: boolean,
   source: "journal" | "resource",
 ): Found {
-  const state = journalState(g, helperOn);
+  const state = journalState(g, helperOn && !isLocked(n));
   const at = typeof n.meta.date === "string" ? n.meta.date : n.modified;
   return {
     key: n.path,
     source,
-    title: n.title,
+    ...shownName(n),
     path: n.path,
     at,
     state,
@@ -82,7 +82,7 @@ function groupRow(g: Group, source: "answer" | "resource"): Found {
   return {
     key: g.id,
     source,
-    title,
+    title: shownTitle(title),
     path: g.source.note,
     at: g.made,
     state: stateOf(g),

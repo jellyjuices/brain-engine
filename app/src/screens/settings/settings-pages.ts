@@ -9,6 +9,9 @@ import { DevicesPage } from "./devices/devices-page.tsx";
 import { IntakePrivacyPage } from "./intake-privacy-page.tsx";
 import { LockPage } from "./lock-page.tsx";
 import type { PageId } from "./page-ids.ts";
+import { PluginPage } from "./plugins/plugin-page.tsx";
+import { PluginSetupPage } from "./plugins/plugin-setup-page.tsx";
+import { PluginsPage } from "./plugins/plugins-page.tsx";
 import { PrivacyPage } from "./privacy-page.tsx";
 import { ServerPage } from "./server-page.tsx";
 import { StoragePage } from "./storage-page.tsx";
@@ -51,6 +54,9 @@ export const SETTINGS_PAGES: Record<PageId, SettingsPage> = {
   },
   "devices/add": { title: copy.devices.add, Body: AddDevicePage },
   "devices/device": { title: copy.devices.title, ownHeader: true, Body: DevicePage },
+  plugins: { title: copy.plugins.title, sub: copy.plugins.hint, Body: PluginsPage },
+  "plugins/plugin": { title: copy.plugins.title, ownHeader: true, Body: PluginPage },
+  "plugins/plugin/setup": { title: copy.plugins.title, ownHeader: true, Body: PluginSetupPage },
   app: { title: copy.settings.appSettings, sub: copy.settings.appSettingsHint, Body: AppPage },
   "app/lock": { title: copy.settings.lock, sub: copy.settings.lockHint, Body: LockPage },
   "app/unsent": {

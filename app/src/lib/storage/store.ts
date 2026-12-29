@@ -1,5 +1,6 @@
 import { runStore as run } from "./db.ts";
 import { hasKey, LockedError, onLock, open, seal, type Sealed } from "@/lib/lock/vault.ts";
+import { setPrivateWords } from "@/lib/notes/locks.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { STORE } from "./keys.ts";
 import { clearVectors } from "./vectors.ts";
@@ -10,6 +11,7 @@ let epoch = 0;
 export function forgetCache(): void {
   cache = null;
   epoch += 1;
+  setPrivateWords(null);
 }
 onLock(forgetCache);
 
@@ -29,7 +31,7 @@ export function onStoreChange(fn: () => void) {
     listeners.delete(fn);
   };
 }
-function changed() {
+export function announceNotes() {
   return listeners.forEach((fn) => fn());
 }
 
@@ -75,7 +77,7 @@ export async function putNotes(
   });
   for (const p of remove) map.delete(p);
   for (const n of notes) map.set(n.path, n);
-  if (!quiet) changed();
+  if (!quiet) announceNotes();
 }
 
 export async function replaceAll(notes: StoredNote[]): Promise<void> {
@@ -85,7 +87,7 @@ export async function replaceAll(notes: StoredNote[]): Promise<void> {
     for (const r of rows) s.put(r);
   });
   cache = new Map(notes.map((n) => [n.path, n]));
-  changed();
+  announceNotes();
 }
 
 export async function getMeta<T>(key: string): Promise<T | undefined> {

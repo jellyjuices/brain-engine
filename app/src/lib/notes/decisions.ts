@@ -3,6 +3,7 @@ import { copy } from "@/content/index.ts";
 import { sentence, str } from "./facts.ts";
 import { folderRows, type FolderRow } from "./folders.ts";
 import { areasOf } from "./goals.ts";
+import { shownName } from "./locks.ts";
 import { slugOf, type StoredNote } from "./model.ts";
 
 export interface DecisionRow extends FolderRow {
@@ -36,7 +37,7 @@ function areaNames(note: StoredNote, notes: StoredNote[]): string {
   return areasOf(note)
     .map((slug) => {
       const area = notes.find((n) => n.path.startsWith("areas/") && slugOf(n.path) === slug);
-      return area?.title ?? sentence(slug);
+      return area ? shownName(area).title : sentence(slug);
     })
     .join(", ");
 }

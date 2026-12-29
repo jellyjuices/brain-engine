@@ -1,43 +1,25 @@
-import {
-  CalendarDotsIcon,
-  FigmaLogoIcon,
-  GoogleLogoIcon,
-  MicrophoneIcon,
-  SlackLogoIcon,
-  type Icon as PhosphorIcon,
-} from "@phosphor-icons/react";
+import calendarIcon from "../../../engine/src/plugins/calendar/icon.svg?raw";
+import figmaIcon from "../../../engine/src/plugins/figma/icon.svg?raw";
+import googleIcon from "../../../engine/src/plugins/google/icon.svg?raw";
+import hexIcon from "../../../engine/src/plugins/hex/icon.svg?raw";
+import slackIcon from "../../../engine/src/plugins/slack/icon.svg?raw";
+import type { Plugin } from "@/lib/sync/plugins-api.ts";
 
-export interface PluginField {
-  key: string;
-  label: string;
-  kind: "text" | "secret" | "copy";
-  help: string;
-  to?: string;
-  caution?: string;
-  value?: string;
+export interface MockPlugin extends Plugin {
+  oldLine?: boolean;
 }
 
-export interface MockPlugin {
-  name: string;
-  title: string;
-  icon?: PhosphorIcon;
-  does: string;
-  reads: string;
-  changes: string;
-  needs: string;
-  now: string;
-  stops: string;
-  safe?: string;
-  setup: PluginField[];
-  on: boolean;
-  staleCopy?: boolean;
-  signIn?: string;
-}
+export const LINES: Record<string, (address?: string) => string> = {
+  feed_url: () => "https://brain.example.com/cal/made-up-link.ics",
+  script_line: (address = "") =>
+    `BRAIN_URL=${address} bash ~/brain-engine/ops/scripts/hex-to-brain.sh`,
+};
 
 const CALENDAR: MockPlugin = {
   name: "calendar",
   title: "Calendar feed",
-  icon: CalendarDotsIcon,
+  icon: calendarIcon,
+  state: "off",
   does: "Shows your dated to-dos and events in your calendar app.",
   reads: "The words and dates of your open to-dos and events",
   changes: "Nothing. A change in your calendar app does not reach your brain.",
@@ -54,7 +36,6 @@ const CALENDAR: MockPlugin = {
       to: "your calendar app",
       caution: "Anyone with this link can read your to-dos and their dates.",
       help: "In your calendar app, add a calendar from a link. In Google Calendar, open Other calendars, then From URL.",
-      value: "https://brain.example.com/cal/made-up-link.ics",
     },
   ],
 };
@@ -62,7 +43,8 @@ const CALENDAR: MockPlugin = {
 const HEX: MockPlugin = {
   name: "hex",
   title: "Hex voice input",
-  icon: MicrophoneIcon,
+  icon: hexIcon,
+  state: "off",
   does: 'Adds what you say after the word "brain" to your journal.',
   reads: 'Only what you say after the word "brain"',
   changes: 'Adds a journal entry each time you start with "brain"',
@@ -86,7 +68,6 @@ const HEX: MockPlugin = {
       kind: "copy",
       to: "Hex",
       help: "In Hex, paste the line in the command that runs after you speak.",
-      value: "BRAIN_URL={brain_url} bash ~/brain-engine/ops/scripts/hex-to-brain.sh",
     },
   ],
 };
@@ -94,6 +75,7 @@ const HEX: MockPlugin = {
 const ARTICLES: MockPlugin = {
   name: "saved-articles",
   title: "Saved articles",
+  state: "off",
   does: "Adds each article you save in your reading app as a resource.",
   reads: "The articles you save in your reading app",
   changes: "Adds a resource for each article",
@@ -119,27 +101,25 @@ const ARTICLES: MockPlugin = {
   ],
 };
 
-function signInPlugin(name: string, icon: PhosphorIcon, reads: string): MockPlugin {
+function signInPlugin(name: string, icon: string, reads: string): MockPlugin {
   return {
     name: name.toLowerCase(),
     title: name,
     icon,
+    state: "planned",
     does: `Reads ${reads} you link in a to-do or a note.`,
     reads: `Only ${reads} you link`,
     changes: "Puts the to-dos and notes it finds in Inbox for you to check",
     needs: `A ${name} account, and the helper on your home server`,
-    now: "",
-    stops: "",
-    signIn: `You sign in on the ${name} site and copy no key`,
     setup: [],
     on: false,
   };
 }
 
 const PLANNED = [
-  signInPlugin("Google", GoogleLogoIcon, "the Meet calls and Calendar events"),
-  signInPlugin("Slack", SlackLogoIcon, "the Slack threads"),
-  signInPlugin("Figma", FigmaLogoIcon, "the Figma pages"),
+  signInPlugin("Google", googleIcon, "the Meet calls and Calendar events"),
+  signInPlugin("Slack", slackIcon, "the Slack threads"),
+  signInPlugin("Figma", figmaIcon, "the Figma pages"),
 ];
 
 const CONNECTED_CALENDAR = { ...CALENDAR, on: true };

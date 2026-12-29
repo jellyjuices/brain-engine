@@ -27,6 +27,7 @@ export function ArchiveView() {
               {...typeLook(n.type)}
               href={noteHref(n.path)}
               title={n.title}
+              locked={n.locked}
               sub={n.description}
               chevron
             />

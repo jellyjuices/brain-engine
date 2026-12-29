@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { SubjectCard } from "@/components/subject-card/subject-card.tsx";
 import { NoteIntro } from "@/components/facts/note-intro.tsx";
 import { todayIso, type StoredNote } from "@/lib/notes/model.ts";
+import { closedCard } from "@/lib/notes/closed-card.ts";
 import { cardWithout, type GoalChip } from "@/lib/notes/goals.ts";
 import { buildCard, cardHasContent, isSubject } from "@/lib/notes/subject-card.ts";
 import { back } from "@/lib/platform/router.ts";
@@ -38,7 +39,7 @@ export function NoteView({
 
   const goalPaths = new Set(goals.map((g) => g.path));
   const card = isSubject(note)
-    ? cardWithout(buildCard(notes, note, todayIso()), goalPaths)
+    ? closedCard(cardWithout(buildCard(notes, note, todayIso()), goalPaths), notes)
     : undefined;
   const cardPart = card && cardHasContent(card) && <SubjectCard card={card} />;
 

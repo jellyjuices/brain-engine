@@ -83,6 +83,13 @@ export async function saveVectors(
   for (const item of vectors) cache?.set(item.id, { hash: item.hash, vec: decodeVector(item.vec) });
 }
 
+export async function deleteVectors(ids: readonly string[]): Promise<void> {
+  await runStore(STORE.vectors, "readwrite", (s) => {
+    for (const id of ids) s.delete(id);
+  });
+  for (const id of ids) cache?.delete(id);
+}
+
 export async function clearVectors(): Promise<void> {
   await runStore(STORE.vectors, "readwrite", (s) => s.clear());
   forgetVectors();

@@ -101,7 +101,7 @@ export function ruleTags(text: string, schema: Schema): string[] {
 export function tagInbox(root: string, dryRun = false): { path: string; added: string[] }[] {
   const schema = loadSchema(root);
   const out: { path: string; added: string[] }[] = [];
-  for (const note of loadAll(root).filter((n) => folderOf(n) === "inbox")) {
+  for (const note of loadAll(root).filter((n) => folderOf(n) === "inbox" && !n.error)) {
     const have = tagsOf(note);
     const added = ruleTags(`${note.meta.title ?? ""} ${note.body}`, schema).filter((t) => !have.includes(t));
     if (!added.length) continue;
@@ -163,7 +163,7 @@ export function applyTriage(root: string, path: string, d: TriageDecision): Sort
   if (d.due) meta.due = d.due;
   if (d.outcome === "drop") {
     const to = uniquePath(root, DIRS.archive, slugify(String(meta.title ?? note.path.split("/").pop()!.replace(/\.md$/, ""))));
-    moveNote(root, note.path, to, meta, note.body);
+    moveNote(root, note.path, to, note.error ? note.meta : meta, note.body);
     log(root, `dropped ${note.path} → ${to}`);
     return { path, to };
   }

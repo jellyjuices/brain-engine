@@ -18,7 +18,12 @@ export interface OneFieldWords {
   title: string;
   label: string;
   button: string;
+  context?: string;
+  hideLabel?: boolean;
+  multiline?: boolean;
+  optional?: boolean;
   secret?: boolean;
+  password?: boolean;
   help?: (typed: string) => FieldHelp | undefined;
 }
 
@@ -31,9 +36,9 @@ interface OneFieldFormProps {
 
 function OneFieldForm({ words, start, onChange, onSave }: OneFieldFormProps) {
   const [text, setText] = useState(start);
-  const typed = text.trim();
+  const typed = words.password ? text : text.trim();
   const help = words.help?.(typed);
-  const canSave = !!typed && !help?.refuses;
+  const canSave = (words.optional || !!typed) && !help?.refuses;
 
   function change(next: string) {
     setText(next);
@@ -46,10 +51,12 @@ function OneFieldForm({ words, start, onChange, onSave }: OneFieldFormProps) {
 
   return (
     <>
-      <SheetHead title={words.title} />
+      <SheetHead title={words.title} context={words.context} />
       <TextField
         label={words.label}
-        secret={words.secret}
+        hideLabel={words.hideLabel}
+        multiline={words.multiline}
+        secret={words.secret || words.password}
         autoFocus
         value={text}
         onChange={change}
@@ -83,6 +90,7 @@ export async function oneFieldSheet(
       onSave={finish}
     />
   ));
-  if (answer !== null || live.text.trim() === start.trim()) return answer;
+  const isUnchanged = words.password || live.text.trim() === start.trim();
+  if (answer !== null || isUnchanged) return answer;
   return (await leaveUnsaved(words.label)) ? null : oneFieldSheet(words, start, live.text);
 }

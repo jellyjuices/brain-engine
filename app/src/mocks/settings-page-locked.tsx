@@ -1,12 +1,8 @@
 import { useState } from "react";
-import { FingerprintIcon, LockKeyIcon } from "@phosphor-icons/react";
-import { Button } from "@/components/button/button.tsx";
-import { EmptyState } from "@/components/empty-state/empty-state.tsx";
-import { KindIcon } from "@/components/kind-icon/kind-icon.tsx";
+import { LockGate } from "@/components/lock-gate/lock-gate.tsx";
 import { Markdown } from "@/components/markdown/markdown.tsx";
 import { oneFieldSheet } from "@/components/one-field-sheet/one-field-sheet.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
-import { copy } from "@/content/index.ts";
 import { useShellLayout } from "@/shell/use-shell-layout.ts";
 import { usePageNav } from "./settings-page-nest.tsx";
 import type { PrivateNote } from "./settings-page-privacy-data.ts";
@@ -14,14 +10,14 @@ import { LOCKED_WORDS } from "./settings-page-privacy-words.ts";
 import { useWait } from "./use-wait.ts";
 import styles from "./settings-page.module.css";
 
-export interface LockGateProps {
+export interface SampleGateProps {
   title: string;
   body: string;
   finger: boolean;
   onOpen: () => void;
 }
 
-export function LockGate({ title, body, finger, onOpen }: LockGateProps) {
+export function SampleGate({ title, body, finger, onOpen }: SampleGateProps) {
   const { waiting, wait } = useWait();
 
   async function typePassword() {
@@ -35,32 +31,12 @@ export function LockGate({ title, body, finger, onOpen }: LockGateProps) {
   }
 
   return (
-    <EmptyState
-      illustration={<KindIcon name="note" icon={LockKeyIcon} size="xl" />}
+    <LockGate
       title={title}
       body={body}
-      action={
-        <>
-          {finger && (
-            <Button
-              icon={FingerprintIcon}
-              busy={waiting}
-              busyLabel={copy.lock.fpWaiting}
-              disabled={waiting}
-              onClick={() => wait(onOpen)}
-            >
-              {copy.lock.useFingerprint}
-            </Button>
-          )}
-          <Button
-            variant={finger ? "outlined" : "primary"}
-            disabled={waiting}
-            onClick={() => void typePassword()}
-          >
-            {LOCKED_WORDS.usePassword}
-          </Button>
-        </>
-      }
+      waiting={waiting}
+      onFingerprint={finger ? () => wait(onOpen) : undefined}
+      onPassword={() => void typePassword()}
     />
   );
 }
@@ -86,9 +62,9 @@ export function LockedNotePage({ note, closedTitle, finger }: LockedNotePageProp
           </p>
         </div>
       ) : (
-        <LockGate
+        <SampleGate
           title={LOCKED_WORDS.title}
-          body={LOCKED_WORDS.body(finger)}
+          body={`${LOCKED_WORDS.holdsWord} ${LOCKED_WORDS.openWith(finger)}`}
           finger={finger}
           onOpen={() => setOpen(true)}
         />

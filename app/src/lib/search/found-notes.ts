@@ -1,13 +1,13 @@
 import type { Hit } from "@shared/search/index.ts";
+import { isLocked, shownName, type ShownName } from "@/lib/notes/locks.ts";
 import { isArchived } from "@/lib/notes/model.ts";
 import type { WordIndex } from "./word-index.ts";
 
 const NOTE_LIMIT = 30;
 const EXCERPT_LENGTH = 140;
 
-export interface FoundNote {
+export interface FoundNote extends ShownName {
   path: string;
-  title: string;
   type?: string;
   sub: string;
 }
@@ -29,9 +29,9 @@ export function foundNotes(hits: readonly Hit[], index: WordIndex): FoundNote[] 
     if (byPath.has(path) || !note) continue;
     byPath.set(path, {
       path,
-      title: note.title,
+      ...shownName(note),
       ...(note.type && { type: note.type }),
-      sub: subOf(hit, note.description),
+      sub: isLocked(note) ? "" : subOf(hit, note.description),
     });
   }
   const notes = [...byPath.values()];

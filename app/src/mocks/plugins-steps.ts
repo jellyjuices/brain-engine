@@ -1,42 +1,32 @@
-import type { PluginState } from "@/components/plugin-card/plugin-icon.tsx";
-import type { MockPlugin, PluginField } from "./plugins-data.ts";
-import { PLUGIN_WORDS } from "./plugins-words.ts";
+import type { PluginChange } from "@/lib/sync/plugins-api.ts";
+import { isBadAddress } from "@/screens/settings/plugins/plugin-steps.ts";
+import { LINES, type MockPlugin } from "./plugins-data.ts";
 
-export interface SetupStep {
-  title: string;
-  kind: "type" | "copy" | "paste";
-  field: PluginField;
+function stateOf({ state, on, setup, oldLine }: MockPlugin): MockPlugin["state"] {
+  if (state === "planned") return state;
+  if (!on) return "off";
+  const isBad = setup.some(
+    ({ key, kind, value = "" }) => kind === "text" && isBadAddress(key, value),
+  );
+  return oldLine || isBad ? "broken" : "on";
 }
 
-export function isBadAddress(key: string, value: string): boolean {
-  return key.endsWith("_url") && !/^https?:\/\//.test(value);
-}
-
-export function badField({ on, setup }: MockPlugin): PluginField | undefined {
-  if (!on) return undefined;
-  return setup.find(({ key, value = "" }) => isBadAddress(key, value));
-}
-
-export function pluginState(plugin: MockPlugin): PluginState {
-  if (plugin.signIn) return "planned";
-  if (!plugin.on) return "available";
-  return plugin.staleCopy || badField(plugin) ? "broken" : "connected";
-}
-
-export function isCopied({ setup }: MockPlugin, key: string): boolean {
-  return setup.some(({ kind, value }) => kind === "copy" && !!value?.includes(`{${key}}`));
-}
-
-export function setupSteps({ setup }: MockPlugin): SetupStep[] {
-  return setup.flatMap((field): SetupStep[] => {
-    if (field.kind !== "copy") return [{ title: field.label, kind: "type", field }];
-    return [
-      { title: PLUGIN_WORDS.copyField(field.label), kind: "copy", field },
-      { title: PLUGIN_WORDS.paste(field.to ?? ""), kind: "paste", field },
-    ];
+export function settled(plugin: MockPlugin): MockPlugin {
+  const address = plugin.setup.find(({ key }) => key === "brain_url")?.value;
+  const setup = plugin.setup.map((field) => {
+    const line = LINES[field.key];
+    return line ? { ...field, value: line(address) } : field;
   });
+  return { ...plugin, setup, state: stateOf(plugin) };
 }
 
-export function copyText({ setup }: MockPlugin, { value = "" }: PluginField): string {
-  return setup.reduce((text, field) => text.replace(`{${field.key}}`, field.value ?? ""), value);
+export function changed(plugin: MockPlugin, change: PluginChange): MockPlugin {
+  const { on = plugin.on, setup: typed = {}, copied } = change;
+  const setup = plugin.setup.map((field) => {
+    const value = typed[field.key];
+    if (value === undefined) return field;
+    return field.kind === "secret" ? { ...field, saved: true } : { ...field, value };
+  });
+  const movesLine = plugin.on && "brain_url" in typed;
+  return settled({ ...plugin, on, setup, oldLine: !copied && (movesLine || plugin.oldLine) });
 }

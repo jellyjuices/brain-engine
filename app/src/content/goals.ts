@@ -29,6 +29,8 @@ export const goals = {
   },
   edited: "Edited",
   changedElsewhere: "This goal changed on your home server. Check it and try again.",
+  serverHas: (fields: string) => `Home server version: ${fields}`,
+  writeAbout: "Write about this goal",
   by: (day: string) => `By ${day}`,
   stops: {
     paused: { name: "Paused", on: (day: string) => `Back on ${day}` },

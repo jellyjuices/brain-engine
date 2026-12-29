@@ -3,6 +3,7 @@ import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { typeLook } from "@/lib/notes/kinds.ts";
+import { shownName } from "@/lib/notes/locks.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { subjectChoices } from "@/lib/notes/build-links.ts";
 import { toggled } from "@/lib/notes/toggled.ts";
@@ -25,9 +26,9 @@ export function BuildKnow({
       <ListRow
         key={n.path}
         {...typeLook(n.type)}
-        title={n.title}
+        title={shownName(n).title}
         sub={n.type}
-        end={picked.has(n.path) && <CheckIcon aria-label={copy.sort.picked(n.title)} />}
+        end={picked.has(n.path) && <CheckIcon aria-label={copy.sort.picked(shownName(n).title)} />}
         onClick={() => onChange(toggled(picked, n.path))}
       />
     ));

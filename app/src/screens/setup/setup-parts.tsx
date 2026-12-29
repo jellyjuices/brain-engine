@@ -1,7 +1,7 @@
 import { Stepper } from "@/components/stepper/stepper.tsx";
 import { copy } from "@/content/index.ts";
 import { useBrainName } from "@/hooks/use-brain-name.ts";
-import type { SetupRead } from "@/lib/sync/setup-api.ts";
+import type { SetupStart } from "@/lib/flows/setup/setup-intake-flow.ts";
 import { AgentChapter } from "./agent/agent-chapter.tsx";
 import { SetupEnd } from "./setup-end.tsx";
 import { SetupIntake } from "./setup-intake.tsx";
@@ -13,11 +13,13 @@ import { useStepFocus } from "./use-step-focus.ts";
 
 const words = copy.setup;
 
-export function SetupParts({ first }: { first: SetupRead }) {
-  const { read, place, start, open, leave, linkAgent, finish } = useFirstSetup(first);
+export function SetupParts({ first }: { first: SetupStart }) {
+  const setup = useFirstSetup(first);
+  const { read, place, intake, start, open, leave, linkAgent, finish } = setup;
   const name = useBrainName();
-  const area = useStepFocus(place);
-  const rail = <Stepper direction="row" label={words.rail} steps={railSteps(place, read)} />;
+  const area = useStepFocus(intake.track ?? place);
+  const shown = intake.track ? { ...read, answers: 0 } : read;
+  const rail = <Stepper direction="row" label={words.rail} steps={railSteps(place, shown)} />;
 
   function page() {
     switch (place) {
@@ -39,7 +41,17 @@ export function SetupParts({ first }: { first: SetupRead }) {
           />
         );
       case "intake":
-        return <SetupIntake name={name} rail={rail} onSkip={() => leave("intake")} />;
+        return (
+          <SetupIntake
+            name={name}
+            agent={first.aiOff ? null : read.agent}
+            answers={read.answers}
+            intake={intake}
+            rail={rail}
+            onAnswered={setup.saveAnswers}
+            onNext={() => leave("intake")}
+          />
+        );
       case "devices":
         return (
           <SetupPage look={{ moment: "linkDevices" }} step={place} rail={rail}>

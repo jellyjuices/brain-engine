@@ -18,6 +18,7 @@ import {
   type FileAsk,
 } from "@/lib/notes/file-results.ts";
 import { READ_POLL_MS } from "@/lib/notes/found-rows.ts";
+import { shownName } from "@/lib/notes/locks.ts";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { makeTodo } from "@/lib/notes/todos.ts";
 import { go } from "@/lib/platform/router.ts";
@@ -74,7 +75,7 @@ export function FileResults({ note, notes }: { note: StoredNote; notes: StoredNo
                     every: t.every,
                     priority: t.priority,
                     path: t.note.path,
-                    subject: t.note.title,
+                    subject: shownName(t.note).title,
                   })}
                 />
               ))}
@@ -96,7 +97,7 @@ export function FileResults({ note, notes }: { note: StoredNote; notes: StoredNo
                 <ListRow
                   key={n.path}
                   {...typeLook(n.type)}
-                  title={n.title}
+                  {...shownName(n)}
                   sub={copy.sort.newNotes(lines)}
                   href={noteHref(n.path)}
                   chevron

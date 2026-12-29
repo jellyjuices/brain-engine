@@ -1,49 +1,12 @@
 import { useEffect, useRef } from "react";
-import { List } from "@/components/list/list.tsx";
-import { ListRow } from "@/components/list/list-row.tsx";
-import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { targetSheet } from "@/components/target-sheet/target-sheet.tsx";
 import { copy } from "@/content/index.ts";
+import { todoSub } from "@/lib/notes/properties.ts";
 import type { TargetDraft } from "@/lib/notes/target-draft.ts";
 import { todoTitle } from "@/lib/notes/todo-title.ts";
-import { EDITOR_WORDS, SAMPLES, type SheetDraft } from "./editor-data.ts";
+import { EditRows } from "@/screens/goal/edit-rows.tsx";
+import { SAMPLES, type SheetDraft } from "./editor-data.ts";
 import { editSample } from "./editor-edit-sheet.tsx";
-import { todoSub } from "./editor-fields.ts";
-import styles from "./editor-mock.module.css";
-
-interface EditRow {
-  title: string;
-  sub?: string;
-}
-
-function EditRows({
-  title,
-  rows,
-  onEdit,
-}: {
-  title: string;
-  rows: EditRow[];
-  onEdit: (place: number) => void;
-}) {
-  if (rows.length === 0) return null;
-  return (
-    <section className={styles.group}>
-      <SectionHeader size="sm" title={title} count={rows.length} />
-      <List label={title}>
-        {rows.map((row, place) => (
-          <ListRow
-            key={`${place} ${row.title}`}
-            size="sm"
-            title={row.title}
-            sub={row.sub}
-            label={EDITOR_WORDS.edit(row.title)}
-            onClick={() => onEdit(place)}
-          />
-        ))}
-      </List>
-    </section>
-  );
-}
 
 export function EditorTodos({
   todos,

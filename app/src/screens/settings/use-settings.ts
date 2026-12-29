@@ -6,9 +6,10 @@ import { useOutboxCount } from "@/hooks/use-outbox-count.ts";
 import { useSyncState } from "@/hooks/use-sync-state.ts";
 import { isEnrolled } from "@/lib/lock/fingerprint.ts";
 import { lockAfter } from "@/lib/lock/lock-after.ts";
-import { fetchPluginFaults, fetchStorage } from "@/lib/sync/home-server-api.ts";
+import { fetchStorage } from "@/lib/sync/home-server-api.ts";
 import { syncNow } from "@/lib/sync/sync.ts";
 import { useDevices } from "./devices/use-devices.ts";
+import { usePlugins } from "./plugins/use-plugins.ts";
 import { useAgent } from "./use-agent.ts";
 import { usePrivacy } from "./use-privacy.ts";
 import { useRestart } from "./use-restart.ts";
@@ -33,7 +34,7 @@ export function useSettings() {
 
   const connection = `${away} ${restart.busy}`;
   const storage = useLoaded(fetchStorage, connection);
-  const plugins = useLoaded(fetchPluginFaults, connection);
+  const plugins = usePlugins(connection);
   const privacy = usePrivacy(connection);
   const agent = useAgent(connection);
 
@@ -53,7 +54,8 @@ export function useSettings() {
     storage,
     privacy,
     agent,
-    faults: plugins.loaded.kind === "ready" ? plugins.loaded.data : [],
+    plugins,
+    faults: away ? [] : plugins.faults,
     lock,
     checkAgain,
     onLockChange: () => setLock(readLock()),

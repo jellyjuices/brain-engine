@@ -1,4 +1,5 @@
 import type { GoalView } from "@shared/todos/index.ts";
+import { NoteLock } from "@/components/note-lock/note-lock.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { copy } from "@/content/index.ts";
@@ -26,7 +27,20 @@ function GoalColumns({ goal }: { goal: GoalView }) {
   );
 }
 
-export function GoalItem({ path, onBack }: { path: string; onBack?: () => void }) {
+interface GoalItemProps {
+  path: string;
+  onBack?: () => void;
+}
+
+export function GoalItem(props: GoalItemProps) {
+  return (
+    <NoteLock {...props}>
+      <OpenGoalItem {...props} />
+    </NoteLock>
+  );
+}
+
+function OpenGoalItem({ path, onBack }: GoalItemProps) {
   const { goal, retry } = useGoal(path);
   const ready = goal.kind === "ready" ? goal.data : undefined;
   return (

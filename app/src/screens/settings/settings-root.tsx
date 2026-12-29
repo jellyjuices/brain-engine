@@ -8,6 +8,7 @@ import { BrainStatus } from "./brain-status.tsx";
 import type { DevicesState } from "./devices/use-devices.ts";
 import { needsOf } from "./needs.ts";
 import { OpenRow } from "./open-row.tsx";
+import { PluginsRow } from "./plugins/plugins-row.tsx";
 import { PrivacyRow } from "./privacy-row.tsx";
 import { lastReachedText, lockText } from "./settings-text.ts";
 import type { SettingsState } from "./use-settings.ts";
@@ -69,6 +70,7 @@ export function SettingsRoot({ settings }: { settings: SettingsState }) {
         />
       </List>
       <List>
+        <PluginsRow settings={settings} />
         <PrivacyRow settings={settings} />
       </List>
     </>

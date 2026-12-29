@@ -3,10 +3,10 @@ import { editedNote } from "@/lib/notes/edited-note.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { getNote, putNotes } from "@/lib/storage/store.ts";
 import { getConflict } from "@/lib/sync/conflict.ts";
-import { has, remove } from "@/lib/sync/outbox.ts";
-import { queuedText } from "@/lib/sync/queued-text.ts";
+import { remove } from "@/lib/sync/outbox.ts";
 import { queueEdit, queueNoteSave } from "@/lib/sync/edit-send.ts";
 import type { NoteFields } from "@/lib/sync/write-payloads.ts";
+import { showEditDone } from "@/lib/flows/save/edit-done.ts";
 import { quietSave, saveFlow } from "@/lib/flows/save/save-flow.ts";
 import { undoSaved } from "@/lib/flows/save/undo-flow.ts";
 import { copy } from "@/content/index.ts";
@@ -103,10 +103,9 @@ export async function renameNote(note: StoredNote, title: string) {
 export async function finishNoteEdit(note: StoredNote, session: EditSession) {
   if (!session.lastId) return;
   if (await getConflict(note.path)) return toast(copy.toast.conflict);
-  const waiting = await has(session.lastId);
-  const undo = { label: copy.common.undo, onClick: () => void revertNoteEdit(note.path, session) };
-  toast(waiting ? queuedText() : copy.toast.savedTo(session.last?.title ?? note.title), {
-    ...(waiting && { tone: "offline" as const, ms: 5000 }),
-    actions: [undo],
-  });
+  await showEditDone(
+    session.lastId,
+    session.last?.title ?? note.title,
+    () => void revertNoteEdit(note.path, session),
+  );
 }

@@ -1,17 +1,20 @@
 import { ShieldCheckIcon } from "@phosphor-icons/react";
 import { copy } from "@/content/index.ts";
+import { useNotes } from "@/hooks/use-notes.ts";
 import { OpenRow } from "./open-row.tsx";
-import { privacyLine } from "./settings-text.ts";
+import { locksLine, privacyLine } from "./settings-text.ts";
 import type { SettingsState } from "./use-settings.ts";
 
 export function PrivacyRow({ settings }: { settings: SettingsState }) {
   const { away, privacy } = settings;
+  const notes = useNotes();
+  const facts = [privacyLine(away, privacy.loaded), notes && locksLine(notes)];
   return (
     <OpenRow
       page="privacy"
       icon={ShieldCheckIcon}
       title={copy.privacy.title}
-      sub={privacyLine(away, privacy.loaded)}
+      sub={facts.filter(Boolean).join(" · ") || undefined}
     />
   );
 }

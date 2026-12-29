@@ -81,14 +81,34 @@ export function writeAtomic(path: string, given: string): void {
   }
 }
 
-export function writeNote(root: string, rel: string, meta: Meta, body: string): Note {
-  writeAtomic(join(root, rel), dump(meta, body));
-  return readNote(root, rel);
+const TOP_PART = /^---\r?\n[\s\S]*?\r?\n---[^\n]*(?:\r?\n)*/;
+
+export const brokenTop = (path: string): HttpError => new HttpError(400, `The top part of ${path} has an error, so nothing changed. Fix it on the home server first.`);
+
+function underBrokenTop(raw: string, body: string): string {
+  const top = raw.match(TOP_PART)![0];
+  const eol = raw.includes("\r\n") ? "\r\n" : "\n";
+  const gap = top.endsWith("\n") ? "" : eol + eol;
+  return `${top}${gap}${body.trim()}\n`.replace(/\r?\n/g, eol);
 }
+
+function textOver(root: string, rel: string, meta: Meta, body: string): string {
+  const old = hasNote(root, rel) ? readNote(root, rel) : undefined;
+  if (old?.raw === undefined) return dump(meta, body);
+  if (Object.keys(meta).length) throw brokenTop(rel);
+  return body === old.body ? old.raw : underBrokenTop(old.raw, body);
+}
+
+function save(root: string, from: string, to: string, meta: Meta, body: string): Note {
+  writeAtomic(join(root, to), textOver(root, from, meta, body));
+  return readNote(root, to);
+}
+
+export const writeNote = (root: string, rel: string, meta: Meta, body: string): Note => save(root, rel, rel, meta, body);
 
 export function moveNote(root: string, from: string, to: string, meta: Meta, body: string): Note {
   refuseAgentWrite(from);
-  const note = writeNote(root, to, meta, body);
+  const note = save(root, from, to, meta, body);
   if (from !== to) unlinkSync(join(root, from));
   return note;
 }

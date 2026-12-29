@@ -1,0 +1,35 @@
+.stage {
+  container: setup / size;
+  position: absolute;
+  inset: 0;
+}
+
+.room {
+  --screen-pad-x: var(--layout-gutter);
+  --screen-pad-top: calc(var(--space-xl) + env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 42rem);
+  height: 100%;
+  margin-inline: auto;
+  padding: var(--screen-pad-top) var(--screen-pad-x) 0;
+  overflow: hidden;
+  transform: translateZ(0);
+}
+
+.top {
+  composes: progress from "../../intake/intake.module.css";
+}
+
+.phase {
+  color: var(--text-accent);
+  font-family: var(--font-display);
+  font-size: var(--font-size-display-md);
+  line-height: var(--font-leading-snug);
+}
+
+@container setup (min-width: 48rem) {
+  .room {
+    --screen-pad-x: 7rem;
+  }
+}

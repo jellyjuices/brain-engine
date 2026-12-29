@@ -17,6 +17,7 @@ export interface StoredNote {
   meta: Record<string, unknown>;
   body: string;
   hash: string;
+  locked?: true;
 }
 
 export const ARCHIVE = ".archive";
@@ -49,6 +50,7 @@ export function toStored(raw: Record<string, unknown>): StoredNote {
     meta: r.meta ?? {},
     body: r.body ?? "",
     hash: r.hash ?? "",
+    ...(r.locked && { locked: true }),
   };
 }
 
@@ -75,7 +77,7 @@ export function timelineHref(path: string) {
 }
 
 export function noteEditHref(path: string) {
-  return `/note/${segments(path)}?edit=1`;
+  return `${noteHref(path)}?edit=1`;
 }
 
 export function todayIso() {
