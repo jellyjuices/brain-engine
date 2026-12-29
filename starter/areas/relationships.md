@@ -2,9 +2,10 @@
 type: Area
 title: Relationships
 description: The relationships area.
-tags: [relationships]
 status: stable
 ---
+
+#relationships
 
 # What this covers
 

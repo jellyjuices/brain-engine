@@ -122,20 +122,6 @@ export function undoIdSince(root: string, mark: number): string | undefined {
 const isUndoable = (e: LogEntry, undone: Set<string>) => !!(e.id && e.undo && !undone.has(e.id));
 const undoneIds = (entries: LogEntry[]) => new Set(entries.flatMap((e) => (e.undoes ? [e.undoes] : [])));
 
-export function pastTexts(root: string, path: string): string[] {
-  const entries = readLog(root);
-  const undone = undoneIds(entries);
-  const steps = entries.filter((e) => isUndoable(e, undone)).flatMap((e) => e.undo!.filter((step) => step.path === path));
-  const texts: string[] = [];
-  let now = readOrNull(root, path);
-  for (const step of steps) {
-    if (now === null || step.file) break;
-    now = textBefore(step, now);
-    if (now !== null) texts.push(now);
-  }
-  return texts;
-}
-
 function pickEntry(entries: LogEntry[], undone: Set<string>, id?: string): LogEntry {
   const shown = masked(entries);
   if (id) {

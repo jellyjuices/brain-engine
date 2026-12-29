@@ -2,9 +2,10 @@
 type: Area
 title: Love life
 description: The love-life area.
-tags: [love-life]
 status: stable
 ---
+
+#love-life
 
 # What this covers
 

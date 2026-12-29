@@ -2,9 +2,10 @@
 type: Area
 title: Client work
 description: The client-work area.
-tags: [client-work]
 status: stable
 ---
+
+#client-work
 
 # What this covers
 

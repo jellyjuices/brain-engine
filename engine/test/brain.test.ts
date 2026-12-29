@@ -18,7 +18,7 @@ function write(root: string, rel: string, text: string) {
   writeFileSync(join(root, rel), text);
 }
 
-const proj = (title: string, extra = "") => `---\ntype: Project\ntitle: ${title}\ndescription: About ${title}.\ntags: [client-work]\n${extra}---\n\nBody of ${title}.\n`;
+const proj = (title: string, extra = "") => `---\ntype: Project\ntitle: ${title}\ndescription: About ${title}.\n${extra}---\n\n#client-work\n\nBody of ${title}.\n`;
 
 
 test("parse and dump round-trip, with dates as strings", () => {
@@ -93,7 +93,7 @@ test("tag rules match whole words and only add known tags", () => {
   capture(root, { text: "Send the HST form" });
   const r = tagInbox(root);
   assert.equal(r.length, 1);
-  assert.deepEqual(readNote(root, r[0].path).meta.tags, ["money"]);
+  assert.match(readNote(root, r[0].path).body, /^#money$/m);
 });
 
 test("sort files complete notes and leaves the rest", () => {

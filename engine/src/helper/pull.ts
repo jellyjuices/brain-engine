@@ -71,7 +71,7 @@ function fromLine(root: string, job: Job, into: string): string | undefined {
 function resourceFile(root: string, job: Job, link: OutsideLink, reach: Reach, said: Said): Plan["files"][number] {
   const title = titleOf(link, said, reach);
   const name = `${reach.label}: ${title}`;
-  const d = draftNote(root, "Note", name, { description: `Read from ${name}`.slice(0, 150), tags: ["reference", link.tool], link: link.url, asks: ["split"], generated: { by: job.by ?? "helper", at: nowStamp() } });
+  const d = draftNote(root, "Note", name, { description: `Read from ${name}`.slice(0, 150), tags: ["reference"], link: link.url, asks: ["split"], generated: { by: job.by ?? "helper", at: nowStamp() } });
   const lines = said.summary.slice(0, MAX_LINES).map((l) => `- ${oneLine(l)}`);
   const from = fromLine(root, job, d.rel);
   const body = [`[${name}](${link.url}) #${link.tool}`, ...(from ? [from] : []), "# Summary", lines.join("\n")].join("\n\n");

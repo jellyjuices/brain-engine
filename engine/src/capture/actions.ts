@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { DIRS, dump, folderOf, localStamp, type Meta, type Note, nowStamp, parse, tagsOf, today, typeOf } from "../core/notes.ts";
+import { DIRS, dump, folderOf, localStamp, type Meta, type Note, nowStamp, hasTag, parse, today, typeOf } from "../core/notes.ts";
 import { loadAll, moveNote, readNote, slugify, uniquePath, writeAtomic, writeNote } from "../core/files.ts";
 import { changeFiles, log } from "../core/log.ts";
 import { loadSchema, type Schema } from "../core/schema.ts";
@@ -8,6 +8,8 @@ import { isOwnerWriter } from "../core/owner.ts";
 import { splitPriorityToken, type Priority } from "../../shared/line/index.ts";
 import { escapeRegex } from "../../shared/regex/index.ts";
 import { splitPrefix } from "./file.ts";
+import { withPickedTags } from "./picked.ts";
+import { bodyWithTag, isSystemTag } from "../../shared/tags/index.ts";
 
 
 export interface CaptureInput {
@@ -38,13 +40,14 @@ export function capture(root: string, input: CaptureInput): Note {
   const rel = uniquePath(root, "inbox", `${stamp}-${slugify(text.split("\n")[0], 40)}`);
   const meta: Meta = { type: "Capture", created };
   if (input.clientId) meta.client_id = input.clientId;
-  if (input.tags?.length) meta.tags = input.tags;
+  const system = input.tags?.filter(isSystemTag) ?? [];
+  if (system.length) meta.tags = system;
   if (input.area) meta.area = input.area;
   if (priority) meta.priority = priority;
   if (due) meta.day = due;
   if (input.by && !isOwnerWriter(input.by)) meta.generated = { by: input.by, at: created };
   Object.assign(meta, filled({ from: input.from, toward: input.toward }));
-  const note = writeNote(root, rel, meta, text);
+  const note = writeNote(root, rel, meta, withPickedTags(text, input.tags?.filter((t) => !isSystemTag(t))));
   log(root, `added ${rel}`);
   return note;
 }
@@ -102,12 +105,11 @@ export function tagInbox(root: string, dryRun = false): { path: string; added: s
   const schema = loadSchema(root);
   const out: { path: string; added: string[] }[] = [];
   for (const note of loadAll(root).filter((n) => folderOf(n) === "inbox" && !n.error)) {
-    const have = tagsOf(note);
-    const added = ruleTags(`${note.meta.title ?? ""} ${note.body}`, schema).filter((t) => !have.includes(t));
+    const added = ruleTags(`${note.meta.title ?? ""} ${note.body}`, schema).filter((t) => !hasTag(note, t));
     if (!added.length) continue;
     out.push({ path: note.path, added });
     if (!dryRun) {
-      writeNote(root, note.path, { ...note.meta, tags: [...have, ...added] }, note.body);
+      writeNote(root, note.path, note.meta, added.reduce(bodyWithTag, note.body));
       log(root, `tagged ${note.path}: ${added.join(", ")}`);
     }
   }

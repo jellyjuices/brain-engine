@@ -1,4 +1,4 @@
-import { DIRS, folderOf, SLUG, tagsOf, type Note } from "./notes.ts";
+import { DIRS, folderOf, SLUG, frontTags, type Note } from "./notes.ts";
 import { statusesFor } from "./schema-kinds.ts";
 import type { Issue, Schema } from "./schema.ts";
 
@@ -21,7 +21,7 @@ function typeCheck({ schema, type }: CheckInput): Issue[] {
   return type in schema.types ? [] : [error(`unknown type \`${type}\` (see .schema/types.yaml)`)];
 }
 
-const tagCheck: Check = ({ note, schema }) => tagsOf(note).filter((t) => !schema.tags.has(t)).map((t) => error(`unknown tag \`${t}\` (add it to .schema/tags.yaml)`));
+const tagCheck: Check = ({ note, schema }) => frontTags(note).filter((t) => !schema.tags.has(t)).map((t) => error(`unknown tag \`${t}\` (add it to .schema/tags.yaml)`));
 
 function placeIssue(type: string | undefined, folder: string, schema: Schema): Issue[] {
   const expected = type ? schema.types[type] : undefined;

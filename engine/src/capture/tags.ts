@@ -1,7 +1,7 @@
-import { bodyWithoutTag, bodyWithTag, lineWithoutTag, lineWithTag, noteTags, tagSlug, taggableLines, tagsInLine, type Tag } from "../../shared/tags/index.ts";
+import { bodyWithoutTag, bodyWithTag, isSystemTag, lineWithoutTag, lineWithTag, noteTags, tagSlug, taggableLines, tagsInLine, type Tag } from "../../shared/tags/index.ts";
 import { readNote, writeNote } from "../core/files.ts";
 import { changeFiles } from "../core/log.ts";
-import { tagsOf } from "../core/notes.ts";
+import { frontTags, tagsOf } from "../core/notes.ts";
 
 export interface TagChange {
   add: string[];
@@ -29,8 +29,8 @@ export function tagLine(root: string, path: string, line: string, c: TagChange):
 export function tagNote(root: string, path: string, c: TagChange): { body: string; tags: Tag[] } {
   const note = readNote(root, path);
   const gone = new Set(c.remove.map(tagSlug));
-  const had = tagsOf(note);
-  const inMeta = new Set(had.map(tagSlug));
+  const had = frontTags(note);
+  const inMeta = new Set(tagsOf(note).map(tagSlug));
   let body = c.remove.reduce(bodyWithoutTag, note.body);
   body = c.add.filter((t) => !inMeta.has(tagSlug(t)) || gone.has(tagSlug(t))).reduce(bodyWithTag, body);
   const kept = had.filter((t) => !gone.has(tagSlug(t)));
@@ -40,5 +40,5 @@ export function tagNote(root: string, path: string, c: TagChange): { body: strin
   if (body !== note.body || kept.length !== had.length) {
     changeFiles(root, [path], `tagged ${path}: ${words(c)}`, () => writeNote(root, path, meta, body));
   }
-  return { body, tags: noteTags(body, kept) };
+  return { body, tags: noteTags(body, kept.filter(isSystemTag)) };
 }

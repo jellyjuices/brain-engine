@@ -1,5 +1,5 @@
-# Allowed tags. Add a tag here before you use it in a note.
-# `brain check` reports any tag that is not on this list.
+# Words that the tag rules in rules.yaml may add to a new add.
+# A tag is a #word in the text of a note. It needs no entry here.
 tags:
   # Life areas (one per note in areas/)
   - client-work
