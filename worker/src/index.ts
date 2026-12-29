@@ -2,6 +2,13 @@ import { brainLocked, hasValidSession, requireRelayToken, type Env } from "./aut
 import { json, jsonError, withHeaders } from "./headers.ts";
 import { calendarFeed } from "./calendar.ts";
 import {
+  approveClaim,
+  claimStatus,
+  listClaims,
+  refuseClaim,
+  requireTrustedDevice,
+} from "./claims.ts";
+import {
   findDevice,
   missingDatabase,
   notPaired,
@@ -59,6 +66,25 @@ function deviceIdIn(pathname: string, prefix = DEVICE_PREFIX): string {
   return id.includes("/") ? "" : id;
 }
 
+const CLAIMS = "/api/pair/claims";
+const RELAY_CLAIMS = "/relay/claims";
+
+function claimMethods(pathname: string, list: string): Methods | undefined {
+  if (pathname === list) return { GET: (_request, env) => listClaims(env) };
+  const id = deviceIdIn(pathname, `${list}/`);
+  return id
+    ? {
+        POST: (_request, env) => approveClaim(env, id),
+        DELETE: (_request, env) => refuseClaim(env, id),
+      }
+    : undefined;
+}
+
+async function trustedClaims(methods: Methods, request: Request, env: Env): Promise<Response> {
+  const denied = missingDatabase(env) ?? (await requireTrustedDevice(env, request));
+  return denied ?? byMethod(methods, request, env);
+}
+
 function byMethod(methods: Methods, request: Request, env: Env): Response | Promise<Response> {
   const handler = Object.hasOwn(methods, request.method) ? methods[request.method] : undefined;
   return handler ? handler(request, env) : methodNotAllowed();
@@ -68,13 +94,16 @@ async function relay(request: Request, env: Env, pathname: string): Promise<Resp
   const denied = await requireRelayToken(env, request);
   if (denied) return denied;
   const deviceId = deviceIdIn(pathname, RELAY_DEVICE_PREFIX);
-  const methods = deviceId ? relayDevice(deviceId) : RELAY[pathname];
+  const methods = deviceId
+    ? relayDevice(deviceId)
+    : (claimMethods(pathname, RELAY_CLAIMS) ?? RELAY[pathname]);
   return methods ? byMethod(methods, request, env) : jsonError("Not found", 404);
 }
 
 const PAIR_API: Record<string, Methods> = {
   "/api/pair": { POST: (request, env) => pair(env, request) },
   "/api/pair/code": { POST: (request, env) => mintCode(env, request) },
+  "/api/pair/claim": { GET: (request, env) => claimStatus(env, request) },
 };
 
 async function pairedApi(request: Request, env: Env, pathname: string): Promise<Response> {
@@ -98,6 +127,8 @@ async function api(request: Request, env: Env, pathname: string): Promise<Respon
     return jsonError("Do this on your home server", 403);
   const open = PAIR_API[pathname];
   if (open) return byMethod(open, request, env);
+  const claims = claimMethods(pathname, CLAIMS);
+  if (claims) return trustedClaims(claims, request, env);
   if (!pairingRequired(env, request)) return pairedApi(request, env, pathname);
   const noDb = missingDatabase(env);
   if (noDb) return noDb;

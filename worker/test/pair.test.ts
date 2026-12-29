@@ -9,6 +9,7 @@ import {
   pairWithNoName,
   pairedEnv,
   rowsOf,
+  sendCode,
   unlockWith,
   withCookies,
 } from "./pair-helpers.ts";
@@ -37,7 +38,7 @@ test("a sixth live code removes the oldest one, and an expired code does not cou
   const next = await mint(env);
   await Promise.all(Array.from({ length: 4 }, () => mint(env)));
   const answers = [expired, oldest, next].map(async (code) => {
-    const res = await call(env, "/api/pair", post({ code }));
+    const res = await sendCode(env, code);
     return ((await res.json()) as { code?: string }).code ?? res.status;
   });
   assert.deepEqual(await Promise.all(answers), ["expired", "wrong", 200]);
@@ -63,17 +64,18 @@ test("a paired and unlocked session can mint a code", async () => {
   assert.equal(locked.status, 401);
 });
 
-test("pair trades a code for a strict device cookie and stores only a hash", async () => {
+test("pair trades a code for a claim with a strict device cookie and stores only a hash", async () => {
   const { env, db } = pairedEnv();
-  const res = await call(env, "/api/pair", post({ code: await mint(env), type: "tablet" }));
+  const res = await sendCode(env, await mint(env), " Kitchen tablet ", "tablet");
   assert.equal(res.status, 200);
   const cookie = res.headers.get("Set-Cookie") ?? "";
   assert.match(cookie, /^brain_device=[0-9a-f]{64};/);
   for (const flag of ["Path=/", "HttpOnly", "Secure", "SameSite=Strict", "Max-Age=31536000"])
     assert.ok(cookie.includes(flag), flag);
   const key = cookie.split(";")[0].split("=")[1];
-  const [row] = rowsOf(db, "devices");
-  assert.deepEqual([row.name, row.type], ["", "tablet"]);
+  const [row] = rowsOf(db, "pair_claims");
+  assert.deepEqual([row.name, row.type], ["Kitchen tablet", "tablet"]);
+  assert.deepEqual(rowsOf(db, "devices"), []);
   assert.equal(row.key_hash, await sha256(key));
   assert.notEqual(row.key_hash, key);
   assert.deepEqual(rowsOf(db, "pair_codes"), []);
@@ -83,16 +85,27 @@ test("pair accepts a typed code in lower case with a dash", async () => {
   const { env } = pairedEnv();
   const code = await mint(env);
   const typed = `${code.slice(0, 4)}-${code.slice(4)}`.toLowerCase();
-  assert.equal((await call(env, "/api/pair", post({ code: typed }))).status, 200);
+  assert.equal((await sendCode(env, typed)).status, 200);
+});
+
+test("a claim with no real name is 400 and does not use the code", async () => {
+  const { env } = pairedEnv();
+  const code = await mint(env);
+  const nameless = await sendCode(env, code, "  ");
+  assert.deepEqual(
+    [nameless.status, await nameless.json()],
+    [400, { error: "A name needs 1 to 60 letters" }],
+  );
+  assert.equal((await sendCode(env, code)).status, 200);
 });
 
 test("a wrong code is 400 and pairs nothing", async () => {
   const { env, db } = pairedEnv();
   await mint(env);
-  const res = await call(env, "/api/pair", post({ code: "AAAAAAAA" }));
+  const res = await sendCode(env, "AAAAAAAA");
   assert.deepEqual([res.status, await res.json()], [400, WRONG]);
   assert.equal(res.headers.get("Set-Cookie"), null);
-  assert.deepEqual(rowsOf(db, "devices"), []);
+  assert.deepEqual(rowsOf(db, "pair_claims"), []);
   assert.equal((await call(env, "/api/pair", post(null))).status, 400);
 });
 
@@ -104,37 +117,34 @@ test("an expired code says so for a day, also after a new code, and then it is w
   const now = Math.floor(Date.now() / 1000);
   endAt.run(now - 23 * HOUR_SECONDS, codeHash);
   await mint(env);
-  const expired = await call(env, "/api/pair", post({ code }));
+  const expired = await sendCode(env, code);
   assert.deepEqual([expired.status, await expired.json()], [400, EXPIRED]);
   endAt.run(now - 25 * HOUR_SECONDS, codeHash);
   await mint(env);
-  const wrong = await call(env, "/api/pair", post({ code }));
+  const wrong = await sendCode(env, code);
   assert.deepEqual([wrong.status, await wrong.json()], [400, WRONG]);
-  assert.deepEqual(rowsOf(db, "devices"), []);
+  assert.deepEqual(rowsOf(db, "pair_claims"), []);
 });
 
 test("a used code is wrong the second time", async () => {
   const { env, db } = pairedEnv();
   const code = await mint(env);
-  assert.equal((await call(env, "/api/pair", post({ code }))).status, 200);
-  const again = await call(env, "/api/pair", post({ code }));
+  assert.equal((await sendCode(env, code)).status, 200);
+  const again = await sendCode(env, code);
   assert.deepEqual([again.status, await again.json()], [400, WRONG]);
-  assert.equal(rowsOf(db, "devices").length, 1);
+  assert.equal(rowsOf(db, "pair_claims").length, 1);
 });
 
-test("two pairs at once with one code make one device", async () => {
+test("two pairs at once with one code make one claim", async () => {
   const { env, db } = pairedEnv();
   const code = await mint(env);
-  const [one, two] = await Promise.all([
-    call(env, "/api/pair", post({ code })),
-    call(env, "/api/pair", post({ code })),
-  ]);
+  const [one, two] = await Promise.all([sendCode(env, code), sendCode(env, code)]);
   assert.deepEqual([one.status, two.status].sort(), [200, 400]);
-  assert.equal(rowsOf(db, "devices").length, 1);
+  assert.equal(rowsOf(db, "pair_claims").length, 1);
 });
 
 function guessFrom(env: Env, ips: string[]) {
-  const guesses = ips.map((ip) => call(env, "/api/pair", { ...post({ code: "AAAAAAAA" }), ip }));
+  const guesses = ips.map((ip) => sendCode(env, "AAAAAAAA", "Hall tablet", "tablet", ip));
   return Promise.all(guesses.map(async (guess) => (await guess).status));
 }
 
@@ -152,7 +162,7 @@ for (const [title, ips, neighbour] of ONE_CLIENT)
     const { env } = pairedEnv();
     const code = await mint(env);
     assert.deepEqual(await guessFrom(env, ips), [...Array<number>(20).fill(400), 429]);
-    const other = await call(env, "/api/pair", { ...post({ code }), ip: neighbour });
+    const other = await sendCode(env, code, "Kitchen tablet", "tablet", neighbour);
     assert.equal(other.status, 200);
   });
 
