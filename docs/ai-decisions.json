@@ -3420,7 +3420,7 @@
       "decision": "Closed the Goals (GO) and Sorting (S) tracks and deleted their track files: every step is on main and the owner asked to close them. Feedback on the goal screens goes to Polish",
       "why": "The owner asked to close whole tracks",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/roadmap.md"]
     }
   ]
