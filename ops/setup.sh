@@ -428,6 +428,7 @@ if [ "$DRY" != 1 ] && [ -t 0 ]; then
   esac
 fi
 echo
+say "Claude Code in your notes folder obeys AI off and locked notes. Other programs on the home server can still read the files."
 if [ "$DRY" = 1 ]; then
   ok "Dry run finished."
 elif [ "$UPDATE" = 1 ]; then

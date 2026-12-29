@@ -3,6 +3,7 @@ import { threadCommand } from "./cli-thread.ts";
 import { checkCommand, indexCommand, swiftbarCommand } from "./cli-reports.ts";
 import { killCommand, migrateCommand, pullCommand, serveCommand } from "./cli-service.ts";
 import { updateCommand } from "./cli-update.ts";
+import { guardCommand } from "./cli-guard.ts";
 import { HELP } from "./cli-help.ts";
 import { brainHome } from "../core/notes.ts";
 import { fail, out, parseCli, type CliContext } from "./cli-shared.ts";
@@ -18,6 +19,7 @@ const COMMANDS: Record<string, (c: CliContext) => Promise<number>> = {
   serve: serveCommand,
   migrate: migrateCommand,
   update: updateCommand,
+  guard: guardCommand,
 };
 
 const HELP_WORDS = new Set(["help", "--help", "-h"]);

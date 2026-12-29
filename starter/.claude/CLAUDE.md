@@ -21,5 +21,6 @@ Reason: big tool output stays in the chat and is read again on every call.
 
 ## Hooks
 
+- Before each tool, a hook asks `brain` if it may run. It refuses while AI is off, while `brain serve` is stopped, and for a read, search or shell command that reaches a locked note. Do not work around a refusal. Tell the owner.
 - After you edit a Markdown file, a hook runs `brain index`. Do not run it yourself after each edit.
 - When you stop, a hook runs `brain check`. If it fails, fix what it reports. Do not work around the hook. If a stop was already forced once by the hook, the next stop goes through, so it never loops.
