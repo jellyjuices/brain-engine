@@ -1,6 +1,6 @@
 # Track U: Screens left
 
-**Intent:** each tab does what its intent doc says. See the areas table in the [README](../intent/README.md). Goals have their own track: [GO](goals.md).
+**Intent:** each tab does what its intent doc says. See the areas table in the [README](../intent/README.md).
 
 **Done when:**
 

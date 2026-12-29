@@ -13,6 +13,6 @@
 
 **Now:** the reader is `@shared/tags`. `POST /api/tags` (`{ path, line?, add?, remove? }`) tags a line or a note, logged and undoable. `GET /api/tags` lists tags with counts. The app has `TagPicker` and `tag-order.ts`. Find shows tag results for a `#word` search (`lib/notes/tag-find.ts`, `screens/find/tag-results.tsx`).
 
-| #   | Step                                                                                                                                            | Size  | Needs          |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----- | -------------- |
-| T4  | Old tags (frontmatter `tags:`, tags picked at add): read as tags, or rewrite once with `brain migrate`                                          | Small | owner choice C |
+| #   | Step                                                                                                                                                                                                    | Size  | Needs |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----- |
+| T4  | Old tags (frontmatter `tags:`, tags picked at add): `brain migrate tags` rewrites them to `#word` once (owner, 2026-12-29). A dry run by default, `--write` to change, and a second run changes nothing | Small | none  |

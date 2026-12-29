@@ -3389,6 +3389,39 @@
         "docs/intent/lock.md",
         "docs/roadmap/no-domain.md"
       ]
+    },
+    {
+      "id": 289,
+      "date": "2026-12-29",
+      "by": "Owner, written down by Claude Opus, lead",
+      "area": "roadmap",
+      "decision": "The owner approved to close whole tracks one wave at a time: wave 1 is GO, S, E, N and I, wave 2 is X, Y, P and T. Builders are Sonnet and Opus subagents, each step merges into staging, and no gate runs until the merge from staging into main",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md"]
+    },
+    {
+      "id": 290,
+      "date": "2026-12-29",
+      "by": "Owner, written down by Claude Opus, lead",
+      "area": "tags",
+      "decision": "The owner approved to rewrite old tags (frontmatter tags: and tags picked at add) to #word once with brain migrate tags, and not to read the old forms (choice C)",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/tags.md", "docs/roadmap/tags.md"]
+    },
+    {
+      "id": 291,
+      "date": "2026-12-29",
+      "by": "Claude Opus, lead",
+      "area": "roadmap",
+      "decision": "Closed the Goals (GO) and Sorting (S) tracks and deleted their track files: every step is on main and the owner asked to close them. Feedback on the goal screens goes to Polish",
+      "why": "The owner asked to close whole tracks",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["docs/roadmap.md"]
     }
   ]
 }

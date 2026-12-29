@@ -29,7 +29,4 @@ The owner, when they file or look back at something that belongs to more than on
 - `#` plus a hex colour with a digit, like `#a1b2c3`, is not a tag.
 - A tag is stored as a `#word` in the text of a line or a note. The owner can add one by typing it. The tag sheet writes the same `#word`. (Owner, 2026-11-28.) Typing `#Beans` in Add or any editor makes the tag `beans` when no tag matches yet, and every place reads `#word` with the same shared rule (owner said, 2026-12-15).
 - At add, a tag only labels the add. Where it lives comes from the subject, a person, or the sort in Inbox. (Owner, 2026-11-28.)
-
-## Open questions
-
-1. The tags already stored today in other forms (a `tags:` list in a note's frontmatter, or a tag picked at add): read them as tags too, or rewrite them to `#word` once with `brain migrate`.
+- Tags stored today in other forms (a `tags:` list in a note's frontmatter, or a tag picked at add) are rewritten to `#word` once with `brain migrate tags`. The engine does not read the old forms. (Owner, 2026-12-29.)
