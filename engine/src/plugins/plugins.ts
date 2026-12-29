@@ -5,11 +5,11 @@ import { configDir } from "../core/home.ts";
 
 export type SetupKind = "text" | "secret" | "copy" | "choice" | "oauth";
 
-const FIELD_WORDS = ["to", "caution", "server"] as const;
+const FIELD_TEXT = ["to", "caution", "server", "start"] as const;
 const PLUGIN_WORDS = ["reads", "changes", "needs", "now", "stops", "safe"] as const;
 const ICON_LIMIT = 10 * 1024;
 
-export interface SetupField extends Partial<Record<(typeof FIELD_WORDS)[number], string>> {
+export interface SetupField extends Partial<Record<(typeof FIELD_TEXT)[number], string>> {
   key: string;
   label: string;
   kind: SetupKind;
@@ -60,7 +60,7 @@ function checkSetupField(field: unknown): void {
   if (!VALID_KINDS.has(kind)) {
     throw new Error(`plugin.json "setup" kind must be text, secret, copy, choice or oauth.`);
   }
-  optionalText(field, FIELD_WORDS);
+  optionalText(field, FIELD_TEXT);
 }
 
 export function checkManifest(raw: unknown): PluginManifest {

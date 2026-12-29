@@ -14,6 +14,7 @@
       "key": "brain_url",
       "label": "Home server address",
       "kind": "text",
+      "start": "http://127.0.0.1:8787",
       "help": "This address is correct when Hex runs on your home server."
     },
     {

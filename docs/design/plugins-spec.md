@@ -53,6 +53,7 @@ Each setup field has a `key`, `label`, `kind` and `help`.
 | `to`      | Optional, for a `copy` field: where the owner pastes the value.                    |
 | `caution` | Optional, for a `copy` field: hides the value on screen and says why. Owner words. |
 | `server`  | Optional, for an `oauth` field: the address of the MCP server of the tool.         |
+| `start`   | Optional, for a `text` field: the value `GET` sends until the owner saves one.     |
 
 In the answer of `GET /api/plugins`, a `copy` field whose value cannot be made yet has `"unavailable": true`.
 

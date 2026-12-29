@@ -36,7 +36,7 @@ function fieldValue(
 ): Pick<PluginSetupView, "value" | "unavailable" | "saved"> {
   if (field.kind === "secret" || field.kind === "oauth") return keptValue(plugin, field);
   if (field.kind === "copy") return shownCopy(plugin, field, saved, caller);
-  const value = saved?.setup?.[field.key];
+  const value = saved?.setup?.[field.key] || field.start;
   return value ? { value } : {};
 }
 

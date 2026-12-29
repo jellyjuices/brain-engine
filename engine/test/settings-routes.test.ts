@@ -91,6 +91,16 @@ test("GET gives each new manifest field, and a manifest with none answers as bef
   assert.deepEqual(answer("bare"), { ...off, name: "bare", title: "Bare", setup: [] });
 });
 
+test("the Hex address starts as the home server address until the owner saves another", async (t) => {
+  const api = await apiFor(t);
+  const address = async () => (await api.call("GET", "/api/plugins")).data.plugins.find((p: { name: string }) => p.name === "hex").setup[0].value;
+  const before = await address();
+
+  await api.call("PUT", "/api/plugins", { name: "hex", setup: { brain_url: "http://192.168.1.20:8787" } });
+
+  assert.deepEqual([before, await address()], ["http://127.0.0.1:8787", "http://192.168.1.20:8787"]);
+});
+
 test("PUT on hex with setup returns on, and GET shows the same", async (t) => {
   const api = await apiFor(t);
   const first = (await api.call("GET", "/api/plugins")).data.plugins;
