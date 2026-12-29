@@ -3,6 +3,7 @@ import { typeLook } from "@/lib/notes/kinds.ts";
 import { SearchList } from "@/components/search-list/search-list.tsx";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { isFiled } from "@/lib/notes/capture.ts";
+import { shownName } from "@/lib/notes/locks.ts";
 import { SUBJECT_TYPES } from "@/lib/notes/types.ts";
 import { InboxSheetHeader } from "./inbox-sheet-header.tsx";
 import type { InboxStepProps } from "./inbox-sheet.tsx";
@@ -21,7 +22,7 @@ export function InboxSubjectStep({ item, show, onPick }: InboxSubjectStepProps) 
       key: n.path,
       value: n.path,
       match: n.title,
-      row: { ...typeLook(n.type), title: n.title, sub: n.type ?? copy.common.note },
+      row: { ...typeLook(n.type), ...shownName(n), sub: n.type ?? copy.common.note },
     }));
   return (
     <>

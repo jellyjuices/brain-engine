@@ -5,9 +5,7 @@ function countOf(count: number, one: string, many: string): string {
   return count === 1 ? `1 ${one}` : `${count} ${many}`;
 }
 
-function notesLocked(count: number): string {
-  return count === 0 ? "No notes locked" : `${countOf(count, "note", "notes")} locked`;
-}
+const notesLocked = copy.privacy.locked.count;
 
 export const PRIVACY_WORDS = copy.privacy;
 
@@ -52,24 +50,11 @@ export const SENSITIVE_WORDS = {
   deleted: (word: string) => `Deleted “${word}”`,
 };
 
-function openWith(finger: boolean): string {
-  return finger
-    ? "Open it with your fingerprint or app password."
-    : "Open it with your app password.";
-}
-
 export const LOCKED_WORDS = {
-  locked: "Locked",
-  hiddenTitle: "Locked note",
-  title: "This note is locked",
-  body: (finger: boolean) => `It holds one of your sensitive words. ${openWith(finger)}`,
+  ...copy.privacy.locked,
   listTitle: "Your sensitive words are locked",
   listBody: (finger: boolean) =>
-    `This page shows what you want to keep private. ${openWith(finger)}`,
-  usePassword: "Type the app password",
-  password: "App password",
-  open: "Open",
-  relocks: "This note locks again when you leave it.",
+    `This page shows what you want to keep private. ${copy.privacy.locked.openWith(finger)}`,
 };
 
 export const WRITES_WORDS = copy.privacy.intake;

@@ -1,5 +1,7 @@
 import { copy } from "@/content/index.ts";
 import type { LockAfterId } from "@/lib/lock/lock-after.ts";
+import { lockedCount, privateWords } from "@/lib/notes/locks.ts";
+import type { StoredNote } from "@/lib/notes/model.ts";
 import { lastAiChoice } from "@/lib/platform/ai-choice.ts";
 import type { Loaded } from "@/lib/sync/loaded.ts";
 import type { PrivacyView } from "@/lib/sync/privacy-api.ts";
@@ -26,6 +28,10 @@ export function aiLine({ ai, agent }: PrivacyView): string {
 function aiState(ai: boolean | undefined): string | undefined {
   if (ai === undefined) return undefined;
   return ai ? copy.privacy.aiOn : copy.privacy.aiOff;
+}
+
+export function locksLine(notes: readonly StoredNote[]): string | undefined {
+  return privateWords()?.length ? copy.privacy.locked.count(lockedCount(notes)) : undefined;
 }
 
 export function privacyLine(away: boolean, loaded: Loaded<PrivacyView>): string | undefined {

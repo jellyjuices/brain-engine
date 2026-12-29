@@ -3,6 +3,7 @@ import { SectionHeader } from "@/components/section-header/section-header.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
+import { shownName } from "@/lib/notes/locks.ts";
 import { rememberSearch } from "@/lib/notes/recent-searches.ts";
 import { typeLook, typeWord } from "@/lib/notes/kinds.ts";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
@@ -38,7 +39,7 @@ export function TagResults({ q, notes, hrefOf = noteHref, openPath }: TagResults
                 {...typeLook(x.type)}
                 href={hrefOf(x.path)}
                 current={x.path === openPath}
-                title={x.title}
+                {...shownName(x)}
                 clamp
                 end={typeWord(x.type)}
                 onClick={() => void rememberSearch(q)}

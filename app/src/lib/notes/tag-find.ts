@@ -1,5 +1,13 @@
+import { isLocked } from "./locks.ts";
 import type { StoredNote } from "./model.ts";
-import { isTagWord, isListItem, noteTags, tagSlug, taggableLines } from "@shared/tags/index.ts";
+import {
+  isTagWord,
+  isListItem,
+  noteTags,
+  tagSlug,
+  taggableLines,
+  tagUses,
+} from "@shared/tags/index.ts";
 
 export interface TagLine {
   path: string;
@@ -23,7 +31,8 @@ export function tagFind(notes: readonly StoredNote[], typed: string): TagFind {
   const slug = tagSlug(typed);
   const matchingNotes: StoredNote[] = [];
   for (const n of notes) {
-    if (noteTags(n.body, n.tags).some((t) => t.slug === slug)) {
+    const tagsOf = isLocked(n) ? tagUses : noteTags;
+    if (tagsOf(n.body, n.tags).some((t) => t.slug === slug)) {
       matchingNotes.push(n);
     }
   }
@@ -31,8 +40,10 @@ export function tagFind(notes: readonly StoredNote[], typed: string): TagFind {
     .slice()
     .sort((a: StoredNote, b: StoredNote) => a.title.localeCompare(b.title));
   const lines: TagLine[] = [];
-  const sortedAllNotes = [...notes].sort((a, b) => a.title.localeCompare(b.title));
-  for (const n of sortedAllNotes) {
+  const openNotes = notes
+    .filter((n) => !isLocked(n))
+    .sort((a, b) => a.title.localeCompare(b.title));
+  for (const n of openNotes) {
     const tagged = taggableLines(n.body);
     for (const l of tagged) {
       if (!isListItem(l.text)) continue;

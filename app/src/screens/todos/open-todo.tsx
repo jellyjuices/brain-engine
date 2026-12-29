@@ -7,6 +7,8 @@ import { SubjectCard } from "@/components/subject-card/subject-card.tsx";
 import { copy } from "@/content/index.ts";
 import { openTodo, tickTodo } from "@/lib/flows/todos/todo-flow.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
+import { closedCard } from "@/lib/notes/closed-card.ts";
+import { isLocked } from "@/lib/notes/locks.ts";
 import { todoProperties } from "@/lib/notes/properties.ts";
 import { cardBesideTodo } from "@/lib/notes/todo-card.ts";
 import { todoTitle } from "@/lib/notes/todo-title.ts";
@@ -26,6 +28,8 @@ export function OpenTodo({ todo, now, picked, onBack }: OpenTodoProps) {
   const ref = refOfTodo(todo);
   const goal = goalOf(todo);
   const home = notes.find((note) => note.path === todo.path);
+  const card =
+    home && !isLocked(home) && closedCard(cardBesideTodo(notes, home, todo.text, now), notes);
   return (
     <>
       <PageHeader
@@ -50,7 +54,7 @@ export function OpenTodo({ todo, now, picked, onBack }: OpenTodoProps) {
         properties={todoProperties(todo, home, now)}
         onOpen={(id) => void openTodo(ref, PICKERS[id])}
       />
-      {home && <SubjectCard card={cardBesideTodo(notes, home, todo.text, now)} heading />}
+      {card && <SubjectCard card={card} heading />}
     </>
   );
 }

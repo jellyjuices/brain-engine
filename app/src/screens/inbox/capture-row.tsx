@@ -5,6 +5,7 @@ import { bestHome } from "@/lib/notes/home-guess.ts";
 import { SwipeActions } from "@/components/swipe-actions/swipe-actions.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { inboxDay } from "@/lib/notes/capture.ts";
+import { isLocked, shownName } from "@/lib/notes/locks.ts";
 import { longDate, noteHref, type StoredNote } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
 import { inboxHref } from "./use-open-capture.ts";
@@ -21,11 +22,12 @@ export interface CaptureRowProps {
 export function CaptureRow(props: CaptureRowProps) {
   const { note, notes, guesses, openPath, linked, onOpen } = props;
   const { text, day } = inboxDay(note);
+  const name = isLocked(note) ? shownName(note) : { title: text };
   const row = (
     <ListRow
       href={linked ? inboxHref(note.path) : noteHref(note.path)}
       current={note.path === openPath}
-      title={text}
+      {...name}
       sub={day && longDate(day)}
       mark={bestHome(notes, text, guesses.get(note.path)) ? copy.sort.hasGuess : undefined}
     />

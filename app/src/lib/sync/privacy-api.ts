@@ -3,10 +3,12 @@ import { keepAiChoice } from "@/lib/platform/ai-choice.ts";
 import { fetchAgent, type AgentView, type LinkedAgent } from "./agent-api.ts";
 import { api, type ApiResult } from "./api.ts";
 import { failed, type Loaded } from "./loaded.ts";
+import { keepPrivateWords } from "./private-words.ts";
 
 export interface Privacy {
   ai: boolean;
   words: string[];
+  broken?: true;
 }
 
 export interface PrivacyView {
@@ -35,16 +37,17 @@ export function saveIntakeLevel({ part, level }: IntakeLevel): Promise<ApiResult
   return api("/api/intake/privacy", { method: "PUT", body: { part, level } });
 }
 
-function keep(data: Partial<Privacy>): boolean {
-  if (typeof data.ai !== "boolean") return false;
-  keepAiChoice(data.ai);
+async function keep({ ai, words, broken }: Partial<Privacy>): Promise<boolean> {
+  if (typeof ai !== "boolean") return false;
+  keepAiChoice(ai);
+  if (Array.isArray(words) && !broken) await keepPrivateWords(words).catch(() => undefined);
   return true;
 }
 
 export async function fetchPrivacy(): Promise<Loaded<Privacy>> {
   const res = await api<Privacy>("/api/privacy");
   if (!res.ok) return failed(res);
-  return keep(res.data) ? { kind: "ready", data: res.data } : { kind: "error" };
+  return (await keep(res.data)) ? { kind: "ready", data: res.data } : { kind: "error" };
 }
 
 export async function fetchPrivacyView(): Promise<Loaded<PrivacyView>> {
@@ -64,6 +67,6 @@ export async function fetchAgentView(): Promise<Loaded<AgentView>> {
 
 export async function saveAi(ai: boolean): Promise<ApiResult<Privacy>> {
   const res = await api<Privacy>("/api/privacy", { method: "PUT", body: { ai } });
-  if (res.ok) keep(res.data);
+  if (res.ok) await keep(res.data);
   return res;
 }

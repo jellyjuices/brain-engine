@@ -25,6 +25,7 @@ export function NoteLinkedFrom({ notes, path, skip }: NoteLinkedFromProps) {
             {...typeLook(l.type)}
             href={noteHref(l.path)}
             title={l.title}
+            locked={l.locked}
             end={typeWord(l.type)}
           />
         ))}

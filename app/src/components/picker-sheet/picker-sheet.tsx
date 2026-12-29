@@ -3,6 +3,7 @@ import { SearchList, type SearchItem } from "@/components/search-list/search-lis
 import { openSheet } from "@/components/sheet/open-sheet.tsx";
 import { SheetHead } from "@/components/sheet/sheet-head.tsx";
 import { isFiled } from "@/lib/notes/capture.ts";
+import { shownName } from "@/lib/notes/locks.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { allNotes } from "@/lib/storage/store.ts";
 import { copy } from "@/content/index.ts";
@@ -33,7 +34,7 @@ export function noteItemsOf(
       key: n.path,
       value: n,
       match: n.title,
-      row: { ...typeLook(n.type), title: n.title, sub: n.type ?? copy.common.note },
+      row: { ...typeLook(n.type), ...shownName(n), sub: n.type ?? copy.common.note },
     }));
 }
 

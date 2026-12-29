@@ -35,6 +35,7 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - Text you format as you type (bold, italic, list, names, undo): `AddInput` with `useLiveText()` from `components/live-input/`. On a page, `AddInput variant="secondary"`. Its tool bar is `AddToolbar`, with `variant="secondary"` on a page. The journal screen still uses `Toolbar` and `TextArea`.
 - A value to copy, such as an address or a token: `CopyRow`. The address and token of the linked agent: `AgentTokenList` with `NewTokenButton`, in `components/agent-token/`.
 - Tappable line: `ListRow`. Its one state mark, the accent dot: `ListRow mark` with the mark's label. A row that shows its life area colours in the kind's shape: `ListRow shape areas`.
+- A locked note in a row: `ListRow locked`, with the title from `shownName(note)` in `lib/notes/locks.ts`. A page that shows a note's text: put `NoteLock` around it. The lock itself, with its ways to open: `LockGate` with `useLockGate()`. Ask for the app password: `askPassword()` in `lib/flows/lock/`.
 - The "N to sort" banner on To-dos: `InboxBanner` in `shell/inbox-banner/`. It opens the Inbox screen. Words on screen say Inbox, never Unsorted. The engine route keeps the name `/api/unsorted`.
 - A journal entry or intake answer the helper reads, in Inbox: `FoundRow`. Checking what it found: the check screen at `/check/<group id>`.
 - Drag to reorder cards or rows, with a handle and arrow keys: `ReorderList`.
