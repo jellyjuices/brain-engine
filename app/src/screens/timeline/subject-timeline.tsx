@@ -12,6 +12,7 @@ import { copy } from "@/content/index.ts";
 import { openTimelineLine } from "@/lib/flows/notes/timeline-flow.ts";
 import { useChanges } from "@/hooks/use-changes.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
+import { isLocked } from "@/lib/notes/locks.ts";
 import { longDate, slugOf } from "@/lib/notes/model.ts";
 import { timelineMonths } from "@/lib/notes/timeline.ts";
 import { back } from "@/lib/platform/router.ts";
@@ -40,7 +41,13 @@ function months(changes: Changes, path: string) {
   ));
 }
 
-function body(changes: Changes | null | undefined, title: string, path: string) {
+interface TimelineSubject {
+  title: string;
+  path: string;
+  locked: boolean;
+}
+
+function body(changes: Changes | null | undefined, { title, path, locked }: TimelineSubject) {
   if (changes === undefined)
     return (
       <List>
@@ -58,7 +65,7 @@ function body(changes: Changes | null | undefined, title: string, path: string) 
   if (changes.lines.length === 0) return <EmptyState title={copy.ask.empty(title)} />;
   return (
     <>
-      <TimelineAnswer path={path} />
+      {!locked && <TimelineAnswer path={path} />}
       {months(changes, path)}
     </>
   );
@@ -95,7 +102,7 @@ export function SubjectTimeline({ path }: { path: string }) {
           </div>
         )}
       </PageHeader>
-      {body(changes, title, path)}
+      {body(changes, { title, path, locked: !!note && isLocked(note) })}
     </>
   );
 }

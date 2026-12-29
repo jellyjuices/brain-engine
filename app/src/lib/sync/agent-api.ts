@@ -1,6 +1,7 @@
 import { copy } from "@/content/index.ts";
 import { api, type ApiResult } from "./api.ts";
 import { failed, type Loaded } from "./loaded.ts";
+import { waitFor, type WaitResult } from "./wait-for.ts";
 
 export type AppKind = "claude" | "other";
 
@@ -29,8 +30,6 @@ interface ClaudeFile {
 }
 
 const AI_OFF = "aiOff";
-const CALL_POLL_MS = 2000;
-const CALL_POLLS = 60;
 
 export async function fetchAgent(): Promise<Loaded<AgentRead>> {
   const res = await api<AgentRead>("/api/agent");
@@ -75,15 +74,6 @@ function isNewer(call: string | null, before: string | null): boolean {
   return call !== null && (before === null || call > before);
 }
 
-export async function waitForCall(
-  before: string | null,
-  signal: AbortSignal,
-): Promise<"called" | "silent" | "offline"> {
-  let answer: Loaded<AgentRead> = { kind: "loading" };
-  for (let left = CALL_POLLS; left > 0 && !signal.aborted; left -= 1) {
-    answer = await fetchAgent();
-    if (answer.kind === "ready" && isNewer(answer.data.last_call, before)) return "called";
-    await new Promise((done) => setTimeout(done, CALL_POLL_MS));
-  }
-  return answer.kind === "offline" ? "offline" : "silent";
+export function waitForCall(before: string | null, signal: AbortSignal): Promise<WaitResult> {
+  return waitFor(fetchAgent, ({ last_call }) => isNewer(last_call, before), signal);
 }

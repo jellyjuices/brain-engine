@@ -1,0 +1,65 @@
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  max-width: 36rem;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.heroWords {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+  font-size: var(--font-size-body-lg);
+  line-height: var(--font-leading-normal);
+}
+
+.help {
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-md);
+  line-height: var(--font-leading-normal);
+}
+
+.notice {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.safe {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: var(--space-sm);
+  color: var(--text-accent);
+  font-size: var(--font-size-body-md);
+}
+
+.safe svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+
+.value {
+  font-family: var(--font-number);
+  font-size: var(--font-size-number-md);
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: var(--text-danger);
+}
+
+.now {
+  font-size: var(--font-size-body-xl);
+  line-height: var(--font-leading-normal);
+}

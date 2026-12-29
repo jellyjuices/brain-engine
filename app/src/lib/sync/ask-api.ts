@@ -1,5 +1,7 @@
 import type { HelperState } from "@shared/groups/index.ts";
+import { isLocked } from "@/lib/notes/locks.ts";
 import { fromAsk, type AskLine } from "@/lib/notes/server-search.ts";
+import { allNotes } from "@/lib/storage/store.ts";
 import { api } from "./api.ts";
 
 export type Started = { id: string; lines?: AskLine[] } | "none" | null;
@@ -23,9 +25,16 @@ export async function loadHelperState(): Promise<HelperState> {
   return res.data.helper;
 }
 
+async function openLines(lines: AskLine[]): Promise<AskLine[]> {
+  const notes = await allNotes().catch(() => []);
+  const locked = new Set(notes.filter(isLocked).map((note) => note.path));
+  return lines.filter((line) => !locked.has(line.path));
+}
+
 export async function startAskAnswer(question: string, lines: AskLine[]): Promise<Started> {
-  if (lines.length === 0) return "none";
-  const sent = lines.slice(0, MAX_LINES);
+  const open = lines.length ? await openLines(lines) : lines;
+  if (open.length === 0) return "none";
+  const sent = open.slice(0, MAX_LINES);
   const res = await api<{ id?: unknown }>("/api/ask/answer", {
     method: "POST",
     body: { question, lines: sent.map(({ path, line }) => ({ path, line })) },

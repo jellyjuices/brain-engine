@@ -22,7 +22,6 @@
 | #    | Step                                                                                                                                                      | Size   | Needs      |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------- |
 | W1   | Check Workers VPC on the owner's account with a test Worker, not the live one. Answer the spec's open questions, first what one `wrangler` sign-in may do | Small  | owner go H |
-| W13b | **The first intake in the first setup** (S1)                                                                                                              | Medium | none       |
 | W11b | **Set up the connection.** The four parts of G1. Engine only                                                                                              | Medium | W1         |
 | W11c | **Brain URL, password, online.** The four parts of G1. Engine and Worker                                                                                  | Medium | W11b       |
 | W11d | **Link a device** (G1). The pages from the sign-in to online, with each problem and "Finish later"                                                        | Medium | W11c       |
@@ -39,8 +38,8 @@
 - S1 with G1 and H1, the first setup: "Approved/Onboarding", `app/src/mocks/onboarding.stories.tsx`. The owner approved it on 2026-12-26, with one change: the field is "Brain URL". Spec: [onboarding-spec.md](../design/onboarding-spec.md).
 - C1, for W12d and the row of W11f: "Approved/Settings", `app/src/mocks/settings-page.stories.tsx`.
 
-**Built:** the engine parts W11a, W12b and W11e, `ops/start.sh` (W4a), the first pages of a new device (W8a to W8d), Link an agent (W12c), Linked agent in Settings (W12d, at `server/agent`), the first setup at `/setup` with `GET` and `PUT /api/setup` (W13a), the Devices pages in Settings (W5c) and the menu bar app spec (W9). The new Worker relay routes work after the next deploy. In the first setup, Intake waits for W13b and Link a device for W11f. G1 has no text for the problem `accounts`: W11d needs one.
+**Built:** the engine parts W11a, W12b and W11e, `ops/start.sh` (W4a), the first pages of a new device (W8a to W8d), Link an agent (W12c), Linked agent in Settings (W12d, at `server/agent`), the first setup at `/setup` with `GET` and `PUT /api/setup` (W13a), the Devices pages in Settings (W5c) and the menu bar app spec (W9). The new Worker relay routes work after the next deploy. The first setup runs the real intake (W13b). Its Link a device part waits for W11f. G1 has no text for the problem `accounts`: W11d needs one.
 
-**Can start now,** with no Cloudflare check: W13b and W5d. Only W11b, W6 and what comes after them wait for W1.
+**Can start now,** with no Cloudflare check: W5d. Only W11b, W6 and what comes after them wait for W1.
 
 Links: the door and the page for another AI app (M5) are in [M](door.md). Moving the owner's own setup is owner task O. The local model intake itself is R4; the Claude intake is [intake-mcp-spec.md](../design/intake-mcp-spec.md). The order of the first run (look, intake, then online) is in the spec.

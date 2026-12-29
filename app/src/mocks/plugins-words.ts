@@ -1,7 +1,3 @@
-function low(label: string): string {
-  return label.charAt(0).toLowerCase() + label.slice(1);
-}
-
 export const PLUGIN_WORDS = {
   a1: "A1 · Plugins in Settings",
   views: [
@@ -12,50 +8,4 @@ export const PLUGIN_WORDS = {
     { value: "offline", label: "Offline" },
   ],
   leave: "Goes back to Settings",
-  what: "your plugins",
-  connected: "Connected",
-  available: "Available",
-  reads: "What it reads",
-  changes: "What it changes in your brain",
-  needs: "What you need",
-  signIn: "How you connect",
-  connect: (title: string) => `Connect ${title}`,
-  connecting: (title: string) => `Connecting ${title}`,
-  steps: (title: string) => `Steps to connect ${title}`,
-  next: "Next",
-  finish: "Finish the setup",
-  copyField: (label: string) => `Copy the ${low(label)}`,
-  copyAgain: (label: string) => `Copy the ${low(label)} again`,
-  copy: "Copy",
-  copied: (label: string) => `Copied the ${low(label)}`,
-  paste: (to: string) => `Paste it into ${to}`,
-  keyKept: "Saved. Type a new key to change it.",
-  badAddress: "Start the address with http:// or https://.",
-  nowConnected: (title: string) => `${title} is connected`,
-  done: "Done",
-  settings: "Settings",
-  hidden: "Hidden",
-  keyOnServer: "Saved on your home server",
-  change: (label: string) => `Change the ${low(label)}`,
-  save: "Save",
-  saved: (label: string) => `Saved the ${low(label)}`,
-  disconnect: (title: string) => `Disconnect ${title}`,
-  disconnectAsk: (title: string) => `Disconnect ${title}?`,
-  keep: "Keep it connected",
-  disconnected: (title: string) => `${title} is disconnected`,
-  broken: (title: string, label: string) =>
-    `${title} does not work, because the ${low(label)} does not start with http:// or https://.`,
-  stale: (title: string) =>
-    `${title} still uses the old setup, because you changed a value. Copy the new line and paste it again.`,
-  fixAddress: (address: string) => `Use ${address}`,
-  fixing: "Checking the address",
-  fixed: (title: string) => `${title} is connected again`,
-  notReady: (title: string) => `You cannot connect ${title} in this version.`,
-  notReadyNow: (title: string) =>
-    `Today your home server reads ${title} links only if you gave it a key in its setup. Each link still opens from your notes and to-dos.`,
-  offlineTitle: "This device cannot reach your home server",
-  offlineBody:
-    "Your plugins run on your home server, so they show here when this device reaches it. Check that the home server is on and that this device has internet.",
-  checking: "Checking the home server",
-  stillOffline: "Your home server did not answer",
 };

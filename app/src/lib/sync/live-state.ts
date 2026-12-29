@@ -4,6 +4,7 @@ import { allNotes, onStoreChange } from "@/lib/storage/store.ts";
 import { forgetLanded, landing, onLandingChange, type Landing } from "./landing.ts";
 import { isDraftItem } from "./draft-writes.ts";
 import { list, onOutboxChange, type OutboxItem } from "./outbox.ts";
+import { loadPrivateWords } from "./private-words.ts";
 
 export interface LiveState {
   notes: StoredNote[] | null;
@@ -44,6 +45,7 @@ function compose(notes: StoredNote[] | null) {
 
 async function readNotes() {
   const ticket = ++reads.notes;
+  await loadPrivateWords().catch(() => undefined);
   const notes = await allNotes().catch(() => null);
   if (ticket === reads.notes && listeners.size) compose(notes);
 }

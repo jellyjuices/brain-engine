@@ -2,6 +2,7 @@ import type { GoalView } from "@shared/todos/index.ts";
 import { toast } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
 import { deleteNote } from "@/lib/flows/notes/delete-note-flow.ts";
+import { openEditor } from "@/lib/flows/notes/edit-flow.ts";
 import {
   dateGoal,
   pauseGoal,
@@ -33,7 +34,9 @@ async function saveDate(goal: GoalView, day: string): Promise<void> {
   if (day !== goal.when) await dateGoal(goal, day);
 }
 
-async function apply(goal: GoalView, option: GoalOption): Promise<unknown> {
+type GoalChange = Exclude<GoalOption, { kind: "edit" }>;
+
+async function apply(goal: GoalView, option: GoalChange): Promise<unknown> {
   switch (option.kind) {
     case "why":
     case "title":
@@ -57,5 +60,6 @@ async function apply(goal: GoalView, option: GoalOption): Promise<unknown> {
 
 export async function openGoalOptions(goal: GoalView): Promise<void> {
   const option = await goalOptionsSheet(goal);
-  if (option) await apply(goal, option);
+  if (option?.kind === "edit") await openEditor(goal.path);
+  else if (option) await apply(goal, option);
 }

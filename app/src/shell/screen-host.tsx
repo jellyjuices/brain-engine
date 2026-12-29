@@ -1,14 +1,17 @@
 import { useEffect } from "react";
 import clsx from "clsx";
 import styles from "./screen-host.module.css";
+import { NoteLock } from "@/components/note-lock/note-lock.tsx";
 import { useRoute } from "@/hooks/use-route.ts";
-import { DEFAULT_ROUTE, type Route } from "@/lib/platform/router.ts";
+import { back, DEFAULT_ROUTE, type Route } from "@/lib/platform/router.ts";
 import { SCREENS } from "./screens.ts";
-import { showsTabBar } from "./tab-bar/tab-bar-screens.ts";
+import { isEditPage, showsTabBar } from "./tab-bar/tab-bar-screens.ts";
 import { copy } from "@/content/index.ts";
 
 const PADDED = new Set(["find"]);
 const FLUSH = new Set(["journal", "build", "check", "resource", "ask", "intake"]);
+
+const LOCKS_WITH_NOTE = new Set(["goal", "timeline"]);
 
 const KEEPS_STATE = new Set(["find", "goals", "settings"]);
 
@@ -21,18 +24,23 @@ function screenKey(route: Route): string {
 
 function ScreenFrame({ route }: { route: Route }) {
   const { title, Component } = SCREENS[route.name];
-  const editing = route.name === "note" && route.params.has("edit");
   return (
     <main
       className={clsx(
         styles.screen,
         !showsTabBar(route) && styles.subpage,
         PADDED.has(route.name) && styles.padded,
-        (FLUSH.has(route.name) || editing) && styles.flush,
+        (FLUSH.has(route.name) || isEditPage(route)) && styles.flush,
       )}
       aria-label={title}
     >
-      <Component />
+      {LOCKS_WITH_NOTE.has(route.name) ? (
+        <NoteLock path={route.rest} onBack={() => back()}>
+          <Component />
+        </NoteLock>
+      ) : (
+        <Component />
+      )}
     </main>
   );
 }

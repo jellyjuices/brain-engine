@@ -1,3 +1,4 @@
+import { copy } from "@/content/index.ts";
 import type { KindName } from "@/lib/notes/kinds.ts";
 import { addDays, todayIso } from "@/lib/notes/model.ts";
 import type { PriorityPick } from "@/lib/notes/priority.ts";
@@ -40,7 +41,6 @@ export const EDITOR_WORDS = {
   page: "E1 · Page editor for people, journals and goals",
   sheet: "E2 · Edit sheet for to-dos and notes",
   opensFrom: "Tap the row to open the editor.",
-  edit: (title: string) => `Edit ${title}`,
   saved: (title: string) => `Saved to ${title}`,
 };
 
@@ -97,7 +97,7 @@ export const SAMPLES: Record<EditorKind, EditorSample> = {
     shape: "goal",
     kindLabel: "Goal",
     title: RACE.title,
-    hint: "Write about this goal",
+    hint: copy.goals.writeAbout,
     body: "Train three times a week. Long run on Sunday with the club. #health",
     fields: ["when", "link", "why"],
     values: {

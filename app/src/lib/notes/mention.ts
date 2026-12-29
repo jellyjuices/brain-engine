@@ -1,5 +1,6 @@
 import { quickChoices } from "./due.ts";
 import { referenceText } from "./insert.ts";
+import { shownTitle } from "./locks.ts";
 import { isLive, type StoredNote } from "./model.ts";
 import { isPickable, SUBJECT_TYPES } from "./types.ts";
 import { isTagWord, tagSlug } from "@shared/tags/index.ts";
@@ -20,6 +21,10 @@ export interface Suggestion {
   title: string;
   sub?: string;
   value: string;
+}
+
+export function suggestionTitle({ kind, title }: Suggestion): string {
+  return kind === "subject" || kind === "goal" ? shownTitle(title) : title;
 }
 
 const REACH = 40;

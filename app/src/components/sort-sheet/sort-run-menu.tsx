@@ -8,6 +8,7 @@ import {
 } from "@phosphor-icons/react";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
 import { SheetHead } from "@/components/sheet/sheet-head.tsx";
+import { shownName } from "@/lib/notes/locks.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { copy } from "@/content/index.ts";
 
@@ -47,7 +48,7 @@ export function SortRunMenu(p: SortRunMenuProps) {
             {
               id: "guess",
               icon: ArrowRightIcon,
-              title: p.guess ? copy.sort.sortTo(p.guess.title) : copy.sort.pickSubject,
+              title: p.guess ? copy.sort.sortTo(shownName(p.guess).title) : copy.sort.pickSubject,
               variant: "primary",
               chevron: !p.guess,
               onClick: p.guess ? p.onGuess : p.onElse,

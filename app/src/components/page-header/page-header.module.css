@@ -109,6 +109,11 @@
   cursor: text;
 }
 
+.titleEdit:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-secondary);
+}
+
 .titleEdit:focus {
   outline: 0.125rem solid var(--border-focus);
 }

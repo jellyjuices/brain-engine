@@ -1,6 +1,7 @@
 import { Chip } from "@/components/chip/chip.tsx";
 import { Chips } from "@/components/chip/chips.tsx";
 import type { GoalChip } from "@/lib/notes/goals.ts";
+import { shownTitle } from "@/lib/notes/locks.ts";
 import { noteHref } from "@/lib/notes/model.ts";
 import { go } from "@/lib/platform/router.ts";
 import styles from "./note.module.css";
@@ -14,7 +15,7 @@ export function RelatedGoals({ goals }: { goals: GoalChip[] }) {
         {goals.map((goal) => (
           <Chip
             key={goal.path}
-            label={goal.title}
+            label={shownTitle(goal.title)}
             areas={goal.areas}
             onClick={() => go(noteHref(goal.path))}
           />

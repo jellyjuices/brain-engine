@@ -20,6 +20,10 @@ export interface AnswerNote {
   answers: Answer[];
 }
 
+export function countAnswers(notes: AnswerNote[]): number {
+  return notes.reduce((sum, { answers }) => sum + answers.length, 0);
+}
+
 export async function fetchAnswers(): Promise<Loaded<AnswerNote[]>> {
   const res = await api<{ notes?: AnswerNote[] }>("/api/intake/answers");
   if (!res.ok) return failed(res);

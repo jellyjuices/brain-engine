@@ -8,6 +8,7 @@ import {
   type GoalView,
 } from "@shared/todos/index.ts";
 import type { Card } from "./card-types.ts";
+import { shownTitle } from "./locks.ts";
 import { slugOf, type StoredNote } from "./model.ts";
 
 const GOALS_HEADING = "# Goals";
@@ -64,7 +65,7 @@ export function decisionLinks(goal: GoalSummary): GoalLink[] {
 }
 
 export function titleAt(notes: StoredNote[] | null, path: string): string {
-  return notes?.find((n) => n.path === path)?.title ?? slugOf(path);
+  return shownTitle(notes?.find((n) => n.path === path)?.title ?? slugOf(path));
 }
 
 export interface GoalChip {

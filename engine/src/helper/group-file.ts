@@ -1,6 +1,7 @@
 import { posix } from "node:path";
 import { appendToSection, LOOPS_HEADING, newTodoLine, NOTES_HEADING, SEP, type TodoPatch } from "../../shared/line/index.ts";
 import { whenFrom } from "../capture/file.ts";
+import { brokenTop } from "../core/files.ts";
 import { dump, type Note, titleOf, today } from "../core/notes.ts";
 import type { GroupItem, JobKind } from "../interface/api-types-jobs.ts";
 import { byToken, oneLine } from "./mark.ts";
@@ -43,6 +44,7 @@ export function filedItems(notes: readonly Note[], items: readonly GroupItem[], 
   const bodies = new Map<string, string>();
   for (const item of items) {
     const into = item.into!;
+    if (byPath.get(into)!.error) throw brokenTop(into);
     const from = source && linkBack(into, source);
     const body = bodies.get(into) ?? byPath.get(into)!.body;
     const added = item.kind === "todo" ? appendToSection(body, LOOPS_HEADING, todoLine(item, oneLine(by), from, item.toward ? byPath.get(item.toward) : undefined)) : appendToSection(body, NOTES_HEADING, noteLine(item, by, from));

@@ -1,27 +1,26 @@
+import { copy } from "@/content/index.ts";
+import { faultsOf } from "@/lib/sync/plugins-api.ts";
+import { setupTitle } from "@/screens/settings/plugins/setup-view.tsx";
 import { PluginGallery } from "./plugins-gallery.tsx";
 import { PluginPage } from "./plugins-page.tsx";
 import { PluginSetup } from "./plugins-setup.tsx";
-import { pluginState } from "./plugins-steps.ts";
-import { PLUGIN_WORDS } from "./plugins-words.ts";
-import { PLUGIN_ROOT } from "./settings-page-data.ts";
 import type { PageTree } from "./settings-page-nest.tsx";
 import { usePlugins } from "./use-plugins.ts";
 
 export function usePluginPages(view: string): PageTree {
   const box = usePlugins(view);
-  const connectedCount = box.plugins.filter((plugin) => pluginState(plugin) === "connected").length;
+  const connectedCount = box.plugins.filter(({ state }) => state === "on").length;
   const pages: PageTree = {
     plugins: {
-      title: PLUGIN_ROOT.title,
-      sub: PLUGIN_ROOT.hint,
-      summary: box.plugins.length > 0 ? PLUGIN_ROOT.used(connectedCount) : undefined,
-      fault: box.plugins.find((plugin) => pluginState(plugin) === "broken")?.title,
+      title: copy.plugins.title,
+      sub: copy.plugins.hint,
+      summary: box.plugins.length > 0 ? copy.plugins.used(connectedCount) : undefined,
+      fault: faultsOf(box.plugins)[0]?.title,
       body: <PluginGallery view={view} plugins={box.plugins} />,
     },
   };
   for (const plugin of box.plugins) {
     const { name, title } = plugin;
-    const connected = pluginState(plugin) === "connected";
     pages[`plugin-${name}`] = {
       parent: "plugins",
       title,
@@ -29,7 +28,7 @@ export function usePluginPages(view: string): PageTree {
     };
     pages[`plugin-${name}-setup`] = {
       parent: `plugin-${name}`,
-      title: connected ? PLUGIN_WORDS.nowConnected(title) : PLUGIN_WORDS.connect(title),
+      title: setupTitle(plugin, box),
       body: <PluginSetup plugin={plugin} box={box} />,
     };
   }

@@ -1,4 +1,22 @@
+function notesLocked(count: number): string {
+  if (count === 0) return "No notes locked";
+  return count === 1 ? "1 note locked" : `${count} notes locked`;
+}
+
 export const privacy = {
+  locked: {
+    mark: "Locked",
+    hiddenTitle: "Locked note",
+    title: "This note is locked",
+    holdsWord: "It holds one of your sensitive words.",
+    openWith: (finger: boolean) =>
+      finger ? "Open it with your fingerprint or app password." : "Open it with your app password.",
+    usePassword: "Type the app password",
+    password: "App password",
+    open: "Open",
+    relocks: "This note locks again when you leave it.",
+    count: notesLocked,
+  },
   title: "Privacy",
   hint: "What AI reads, which notes lock, and how much intake saves.",
   aiOn: "AI on",

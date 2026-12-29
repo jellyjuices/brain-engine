@@ -26,5 +26,6 @@
 - J1, one question at a time: "Approved/Intake track" in Storybook, `app/src/mocks/intake-track.stories.tsx`. Spec: "The intake screen". J1 is built. Its mock files wait for a delete.
 - K1, the Timeline in Me: "Approved/Timeline in Me" in Storybook, `app/src/mocks/growth.stories.tsx`. Spec: "Seeing growth". K1 is built. Its mock files wait for a delete.
 
-No open steps.
-Next idea, not a step yet: `GET /api/intake/answers` counts only answers in Me, so an answer that goes to Inbox (a brain dump) does not count.
+| #   | Step                                                                                                                                                                                                   | Size  | Needs |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- | ----- |
+| N9  | **Count every answer.** `GET /api/intake/answers` counts only answers in Me, so an answer that goes to Inbox (a brain dump) does not count, and "Check for an answer" in the first setup finds nothing | Small | none  |

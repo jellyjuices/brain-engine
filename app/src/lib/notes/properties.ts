@@ -3,8 +3,9 @@ import { linkLabel } from "@shared/todos/index.ts";
 import { copy } from "@/content/index.ts";
 import { typeLook } from "./kinds.ts";
 import type { EditField, EditValues } from "./edit-draft.ts";
+import { shownTitle } from "./locks.ts";
 import { extractLinks, longDate, type StoredNote } from "./model.ts";
-import { PRIORITY_ICON, type PriorityPick } from "./priority.ts";
+import { hasPriorityMark, PRIORITY_ICON, type PriorityPick } from "./priority.ts";
 import type { ViewTodo } from "./todo-views.ts";
 import { whenLabel } from "./when-label.ts";
 
@@ -29,7 +30,7 @@ const WHEN_WORDS: Record<string, string> = {
   waiting: copy.common.onHold,
 };
 
-export function whenWords(when: string | undefined): string {
+export function whenText(when: string | undefined): string {
   if (!when) return copy.common.noDate;
   return WHEN_WORDS[when] ?? longDate(when);
 }
@@ -42,7 +43,7 @@ function linkProperty(link: LinkedNote | undefined): Property<"link"> {
   return {
     id: "link",
     label: copy.notes.linkedTo,
-    value: link?.title ?? copy.goals.noLinks,
+    value: link ? shownTitle(link.title) : copy.goals.noLinks,
     icon: typeLook(link?.type).icon,
   };
 }
@@ -57,13 +58,19 @@ function priorityProperty(priority: PriorityPick = "normal"): Property<"priority
 }
 
 const EDIT_PROPERTIES: Record<EditField, (values: EditValues) => Property<EditField>> = {
-  when: ({ when }) => whenProperty(whenWords(when)),
+  when: ({ when }) => whenProperty(whenText(when)),
   link: ({ link }) => linkProperty(link),
   priority: ({ priority }) => priorityProperty(priority),
 };
 
 export function editProperty(id: EditField, values: EditValues): Property<EditField> {
   return EDIT_PROPERTIES[id](values);
+}
+
+export function todoSub({ when, priority }: EditValues): string {
+  return [whenText(when), hasPriorityMark(priority) && copy.priority[priority]]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export function linkOfTodo(

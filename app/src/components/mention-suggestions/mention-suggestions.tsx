@@ -3,7 +3,7 @@ import { CalendarDotsIcon, HashIcon } from "@phosphor-icons/react";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { typeLook } from "@/lib/notes/kinds.ts";
-import type { Suggestion, TriggerKind } from "@/lib/notes/mention.ts";
+import { suggestionTitle, type Suggestion, type TriggerKind } from "@/lib/notes/mention.ts";
 import { copy } from "@/content/index.ts";
 
 function iconOf(s: Suggestion) {
@@ -34,7 +34,7 @@ export function MentionSuggestions({
           <ListRow
             key={s.key}
             icon={iconOf(s)}
-            title={s.title}
+            title={suggestionTitle(s)}
             clamp
             sub={s.sub}
             onClick={() => onPick(s)}

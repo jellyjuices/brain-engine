@@ -1,5 +1,5 @@
 import { fetchAgent, type LinkedAgent } from "./agent-api.ts";
-import { fetchAnswers } from "./answers-api.ts";
+import { countAnswers, fetchAnswers } from "./answers-api.ts";
 import { api, type ApiResult } from "./api.ts";
 import { failed, type Loaded } from "./loaded.ts";
 
@@ -29,10 +29,9 @@ export async function fetchSetupChoice(): Promise<Loaded<SetupChoice>> {
   return { kind: "ready", data: { state: state === "open" ? "open" : "done", skipped } };
 }
 
-async function countAnswers(): Promise<number> {
+async function savedAnswers(): Promise<number> {
   const read = await fetchAnswers();
-  if (read.kind !== "ready") return 0;
-  return read.data.reduce((sum, { answers }) => sum + answers.length, 0);
+  return read.kind === "ready" ? countAnswers(read.data) : 0;
 }
 
 async function fetchAddress(): Promise<string | undefined> {
@@ -44,7 +43,7 @@ export async function fetchSetup(): Promise<Loaded<SetupRead>> {
   const [choice, agent, answers, address] = await Promise.all([
     fetchSetupChoice(),
     fetchAgent(),
-    countAnswers(),
+    savedAnswers(),
     fetchAddress(),
   ]);
   if (choice.kind !== "ready") return choice;

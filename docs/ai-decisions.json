@@ -3296,6 +3296,69 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["AGENTS.md", "docs/roadmap.md"]
+    },
+    {
+      "id": 282,
+      "date": "2026-12-28",
+      "by": "Sonnet builder, U2n",
+      "area": "screens",
+      "decision": "A new command, brain guard, and a new owner-only route, POST /api/tool-check. The notes folder hook (starter/.claude/hooks/guard-reads.sh) runs brain guard before each tool of Claude Code. It fails closed: with AI off or the brain server down it refuses every tool, not only reads. With any locked note it refuses shell commands but brain index and brain help, other MCP tools, and reads of the log, .brain/ and .reports/. An existing brain gets the hook from ops/setup.sh --update.",
+      "why": "Claude Code in the notes folder reads files itself, so the engine cannot stop it. A hook that lets a read pass when it cannot ask would leak.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "starter/.claude/hooks/guard-reads.sh",
+        "engine/src/core/tool-check.ts",
+        ".claude/rules/brain-cli.md"
+      ]
+    },
+    {
+      "id": 283,
+      "date": "2026-12-28",
+      "by": "Sonnet builder, delete fix",
+      "area": "engine",
+      "decision": "A note with broken frontmatter keeps its top part byte for byte on a delete, a move, a file name fix and a body change. A field edit of such a note is refused in owner words. Before, a delete wrote an empty top part into the archived copy.",
+      "why": "A broken top part must not cost the owner the title, the description and the tags.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/src/core/files.ts"]
+    },
+    {
+      "id": 284,
+      "date": "2026-12-28",
+      "by": "Opus builder, U2k",
+      "area": "screens",
+      "decision": "The app keeps the private word list in its encrypted store and computes locks with the shared check, so locks work offline. For a note with broken frontmatter it trusts the home server's locked mark. Search never ranks a locked note by meaning, and its vectors are deleted from the device.",
+      "why": "One check for the engine and the app, and no AI path for a locked note on the device either.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/lib/notes/locks.ts", "app/src/lib/sync/private-words.ts"]
+    },
+    {
+      "id": 285,
+      "date": "2026-12-28",
+      "by": "Opus builder, W13b and Y5d",
+      "area": "no-domain",
+      "decision": "The first setup keeps the picked track, the answered questions and the go on choice of its intake in the device's encrypted store (setup:intake). Settings reads /api/plugins once for the cards and for Needs you, and fetchPluginFaults is gone. A typed plugin value is saved on the home server at Next, with the plugin still off.",
+      "why": "A reload or the care screen must come back to the same question. The engine needs the address to make the Hex line.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/src/screens/setup", "app/src/screens/settings/plugins"]
+    },
+    {
+      "id": 286,
+      "date": "2026-12-28",
+      "by": "Opus builder, U7g and U7h",
+      "area": "screens",
+      "decision": "Notes and goals share one autosave hook. A goal field changed in two places asks which version to keep. goal-field-sheet.tsx and the old journal screen are deleted: oneFieldSheet and the edit page replace them. The goal page imports EditPage from screens/note, against the rule that no screen imports a screen, until step U7k moves it.",
+      "why": "One editor for every kind of note.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "app/src/hooks/use-autosave.ts",
+        "app/src/screens/goal",
+        "app/src/screens/note/new-entry.tsx"
+      ]
     }
   ]
 }

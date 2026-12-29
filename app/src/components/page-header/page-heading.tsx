@@ -5,7 +5,14 @@ import styles from "./page-header.module.css";
 
 type PageHeadingProps = Pick<
   PageHeaderProps,
-  "title" | "kicker" | "saveState" | "sub" | "onRename" | "titleLabel"
+  | "title"
+  | "kicker"
+  | "saveState"
+  | "sub"
+  | "onRename"
+  | "onTitleInput"
+  | "titleLabel"
+  | "titleHint"
 >;
 
 export function PageHeading({
@@ -14,12 +21,22 @@ export function PageHeading({
   saveState,
   sub,
   onRename,
+  onTitleInput,
   titleLabel,
+  titleHint,
 }: PageHeadingProps) {
   return (
     <div className={styles.main}>
       <PageKicker kicker={kicker} saveState={saveState} />
-      {title && <PageTitle title={title} label={titleLabel} onRename={onRename} />}
+      {(title || titleHint) && (
+        <PageTitle
+          title={title ?? ""}
+          label={titleLabel}
+          hint={titleHint}
+          onRename={onRename}
+          onTitleInput={onTitleInput}
+        />
+      )}
       {sub && <p className={styles.sub}>{sub}</p>}
     </div>
   );

@@ -3,6 +3,7 @@ import { noteMenuSheet } from "@/components/note-menu/note-menu-sheet.tsx";
 import { copy } from "@/content/index.ts";
 import { clearLeaving, markLeaving } from "@/lib/notes/leaving-note.ts";
 import { linkCount } from "@/lib/notes/link-count.ts";
+import { shownName } from "@/lib/notes/locks.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { allNotes, putNotes } from "@/lib/storage/store.ts";
 import { queueNoteDelete } from "@/lib/sync/note-delete-write.ts";
@@ -15,6 +16,7 @@ export function canDeleteNote(note: StoredNote): boolean {
 }
 
 export async function deleteNote(note: StoredNote, leaving = false): Promise<boolean> {
+  const name = leaving ? note.title : shownName(note).title;
   const count = linkCount(await allNotes(), note.path);
   const choices: SheetAction[] = [
     { id: "cancel", label: copy.common.cancel, variant: "outlined" },
@@ -24,7 +26,7 @@ export async function deleteNote(note: StoredNote, leaving = false): Promise<boo
       : []),
   ];
   const choice = await confirmSheet(
-    copy.notes.deleteTitle(note.title),
+    copy.notes.deleteTitle(name),
     copy.notes.deleteBody(count),
     choices,
   );
@@ -35,7 +37,7 @@ export async function deleteNote(note: StoredNote, leaving = false): Promise<boo
       await putNotes([], [note.path]);
       return queueNoteDelete(note.path, choice === "links");
     },
-    { message: copy.notes.deleted(note.title), tone: "deleted" },
+    { message: copy.notes.deleted(name), tone: "deleted" },
     true,
     async () => {
       clearLeaving(note.path);
@@ -48,5 +50,5 @@ export async function deleteNote(note: StoredNote, leaving = false): Promise<boo
 
 export async function holdNote(note: StoredNote): Promise<void> {
   if (!canDeleteNote(note)) return;
-  if ((await noteMenuSheet(note.title)) === "delete") await deleteNote(note);
+  if ((await noteMenuSheet(shownName(note).title)) === "delete") await deleteNote(note);
 }

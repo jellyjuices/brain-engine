@@ -46,10 +46,6 @@ export async function addResourceText(text: string, title: string): Promise<bool
   return true;
 }
 
-export function pickAbout(): Promise<StoredNote | null> {
-  return pickNote(copy.add.aboutWho, (n) => n.type === "Person" || n.type === "Event");
-}
-
 export async function readTextFile(file: File): Promise<string | null> {
   if (file.size > MAX_FILE_BYTES) {
     toast(copy.toast.resourceTooBig, { tone: "error" });

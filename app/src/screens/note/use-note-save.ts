@@ -1,5 +1,5 @@
 import { useRef, useState, type RefObject } from "react";
-import { useDraft } from "@/hooks/use-draft.ts";
+import { SEND_MS, useAutosave } from "@/hooks/use-autosave.ts";
 import { str } from "@/lib/notes/facts.ts";
 import type { StoredNote } from "@/lib/notes/model.ts";
 import { withRelatedOf } from "@/lib/notes/related.ts";
@@ -15,7 +15,7 @@ export interface KeptNote extends EditContent {
   base: string;
 }
 
-export const SEND_MS = 3000;
+export { SEND_MS };
 
 function same(a: EditContent, b: EditContent) {
   const isTagged = a.tags.join("\n") === b.tags.join("\n");
@@ -50,8 +50,6 @@ export function useNoteSave(
   const [session] = useState(() => sessionOf(note, draft));
   const current = useRef(first);
   const sent = useRef(opened);
-  const timer = useRef<number | undefined>(undefined);
-  const queue = useRef(Promise.resolve());
 
   function change(changed: Partial<EditContent>) {
     const next = { ...current.current, ...changed };
@@ -61,8 +59,6 @@ export function useNoteSave(
     saver.keep({ ...next, base: session.base }, () => {
       if (current.current === next) setState("kept");
     });
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => void send(), SEND_MS);
   }
 
   function dropLink(before: EditContent) {
@@ -94,18 +90,10 @@ export function useNoteSave(
     if (result !== "failed") keepSent(next, result);
   }
 
-  function send() {
-    queue.current = queue.current.then(sendNow);
-    return queue.current;
-  }
-
-  async function leave() {
-    window.clearTimeout(timer.current);
-    await send();
-    await finishNoteEdit(note, session);
-  }
-
-  const saver = useDraft<KeptNote>(note.path, () => void leave());
+  const saver = useAutosave<KeptNote>(note.path, {
+    send: sendNow,
+    finish: () => finishNoteEdit(note, session),
+  });
 
   return { first: first.text, content, state, change };
 }

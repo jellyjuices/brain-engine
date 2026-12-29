@@ -18,13 +18,17 @@ export interface EditPageProps<Id extends string> {
   kind: string;
   saveState: keyof typeof copy.notes.saveState;
   title: string;
+  titleHint?: string;
   onRename?: (title: string) => void;
+  onTitleInput?: (title: string) => void;
   onClose: () => void;
   properties: Property<Id>[];
   onOpen: (id: Id) => void;
   recording?: string;
   text: TextBox;
   hint: string;
+  onTodo?: () => void;
+  ownTool?: ReactNode;
   children?: ReactNode;
 }
 
@@ -32,13 +36,17 @@ export function EditPage<Id extends string>({
   kind,
   saveState,
   title,
+  titleHint,
   onRename,
+  onTitleInput,
   onClose,
   properties,
   onOpen,
   recording,
   text,
   hint,
+  onTodo,
+  ownTool,
   children,
 }: EditPageProps<Id>) {
   return (
@@ -48,7 +56,9 @@ export function EditPage<Id extends string>({
         saveState={copy.notes.saveState[saveState]}
         title={title}
         titleLabel={copy.notes.editTitle}
+        titleHint={titleHint}
         onRename={onRename}
+        onTitleInput={onTitleInput}
         onBack={onClose}
         action={
           <Button size="sm" onClick={onClose}>
@@ -81,11 +91,14 @@ export function EditPage<Id extends string>({
         text={text}
         className={styles.editTools}
         end={
-          <ToolbarButton
-            icon={CheckSquareIcon}
-            label={copy.notes.insertTodo}
-            onClick={() => text.words.insert(todoText())}
-          />
+          <>
+            <ToolbarButton
+              icon={CheckSquareIcon}
+              label={copy.notes.insertTodo}
+              onClick={onTodo ?? (() => text.words.insert(todoText()))}
+            />
+            {ownTool}
+          </>
         }
       />
     </>

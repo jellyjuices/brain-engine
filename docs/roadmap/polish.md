@@ -21,6 +21,6 @@
 
 | #    | Step                                                                                                                                                                  | Size   | Needs          |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------- |
-| P28g | **Brain and notes on a wide screen.** The Search side part gets no back button: pass `onBack` to `NoteRead`                                                           | Medium | U2d, U7g       |
+| P28g | **Brain and notes on a wide screen.** The Search side part gets no back button: pass `onBack` to `NoteRead`                                                           | Medium | none           |
 | P28i | **Settings on a wide screen.** Then delete the T1, B1, E1 and E2 mocks                                                                                                | Small  | P28g           |
 | P22  | Move a note: a "Move" row in the note options menu (after Add note). No route moves a whole note today, so it needs an engine route and a mock of where a note can go | Medium | owner choice D |

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { appendFileSync, existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -71,6 +71,21 @@ test("a first setup run, a second run and an update: nothing of the owner's is l
   assert.match(out, /: 0 starter files added, [1-9]\d* agent files replaced/);
   assert.match(out, /Update complete\. Your notes, keys and settings did not change\./);
   assert.doesNotMatch(out, /Press Enter|\[y\/N\]|All set/);
+});
+
+test("an update puts the Claude Code guard in an older brain, and a second update changes nothing", () => {
+  const s = sandbox();
+  runSetup(s);
+  const settings = join(s.brain, ".claude", "settings.json");
+  const hook = join(s.brain, ".claude", "hooks", "guard-reads.sh");
+  writeFileSync(settings, "{}\n");
+  rmSync(hook);
+  runSetup(s, "--update");
+  assert.match(readFileSync(settings, "utf8"), /PreToolUse[\s\S]*guard-reads\.sh/);
+  assert.match(readFileSync(hook, "utf8"), /brain guard \|\| exit 2/);
+  const tree = snapshot(s.brain);
+  runSetup(s, "--update");
+  assert.deepEqual(snapshot(s.brain), tree);
 });
 
 test("an update with no brain set up stops and writes nothing", () => {

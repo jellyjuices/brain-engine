@@ -144,7 +144,7 @@ describe("care screen after a journal entry", () => {
     startRouter();
     const user = userEvent.setup({ delay: null });
     render(<Host />);
-    await user.type(screen.getByRole("textbox", { name: copy.nav.journal }), text);
+    typeInto(await screen.findByRole("textbox", { name: copy.notes.editNote }), text);
     await user.click(screen.getByRole("button", { name: copy.common.back }));
   }
 

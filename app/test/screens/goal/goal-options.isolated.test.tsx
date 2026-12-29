@@ -21,7 +21,15 @@ import {
   tap,
 } from "./options-setup.tsx";
 
-const EDIT_ROWS = ["Edit the why", "Name", "Areas", "Add a target", "Set a date", "Link to a goal"];
+const EDIT_ROWS = [
+  "Edit",
+  "Edit the why",
+  "Name",
+  "Areas",
+  "Add a target",
+  "Set a date",
+  "Link to a goal",
+];
 const TIE = { ...SLEEP, kind: "related" } as const;
 
 vi.setConfig({ testTimeout: 20_000, hookTimeout: 20_000 });
@@ -44,7 +52,16 @@ describe("the options of a goal", () => {
     [
       "a goal with a date and no why",
       { state: "archived", why: "", when: "2027-07-01" },
-      ["Add a why", "Name", "Areas", "Add a target", "Edit the date", "Link to a goal", "Delete"],
+      [
+        "Edit",
+        "Add a why",
+        "Name",
+        "Areas",
+        "Add a target",
+        "Edit the date",
+        "Link to a goal",
+        "Delete",
+      ],
     ],
   ])("are the right rows for %s", async (_name, goal, rows) => {
     await openOptions(goal);

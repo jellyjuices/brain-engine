@@ -1,7 +1,7 @@
 import styles from "./destination-chips.module.css";
 import { AtIcon, CheckIcon, HashIcon, TargetIcon } from "@phosphor-icons/react";
 import { Chip } from "@/components/chip/chip.tsx";
-import type { Suggestion } from "@/lib/notes/mention.ts";
+import { suggestionTitle, type Suggestion } from "@/lib/notes/mention.ts";
 import { keepFocus } from "./keep-focus.ts";
 import { copy } from "@/content/index.ts";
 
@@ -17,6 +17,7 @@ export function DestinationChips({
   return (
     <div className={styles.destinationChips} role="group" aria-label={copy.sort.homeList}>
       {suggestions.map((s, i) => {
+        const title = suggestionTitle(s);
         const on = picked.includes(s.key);
         const goal = s.kind === "goal";
         const offered = goal ? copy.sort.linkGoal : copy.sort.sortTo;
@@ -31,10 +32,10 @@ export function DestinationChips({
             onMouseDown={keepFocus}
           >
             <Chip
-              label={s.title}
+              label={title}
               variant="accent"
               icon={on ? CheckIcon : mark}
-              ariaLabel={on ? chosen(s.title) : offered(s.title)}
+              ariaLabel={on ? chosen(title) : offered(title)}
               onClick={() => onToggle(s)}
             />
           </span>

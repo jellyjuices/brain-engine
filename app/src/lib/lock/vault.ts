@@ -103,6 +103,15 @@ export async function unlockWithPassword(password: string): Promise<"ok" | "wron
   return "ok";
 }
 
+export async function isPassword(password: string): Promise<boolean> {
+  const rec = await readRecord<PasswordRecord>("password");
+  if (!rec) return false;
+  const kek = await passwordKek(password, rec.salt, rec.iterations);
+  const raw = await unwrap(kek, rec.iv, rec.wrapped, "keys/password");
+  raw?.fill(0);
+  return raw !== null;
+}
+
 export async function unlockWithDevice(): Promise<boolean> {
   const rec = await readRecord<FingerprintRecord>("fingerprint");
   if (!rec?.deviceKey) return false;
@@ -127,11 +136,15 @@ export async function unlockOnMac(): Promise<void> {
   await hold(fresh, macKey, iv, wrapped, "keys/mac");
 }
 
-export async function enrollDevice(credentialId: string): Promise<void> {
+async function heldRaw(): Promise<{ h: Held; raw: Uint8Array<ArrayBuffer> }> {
   const h = held;
-  if (!h) throw new LockedError();
-  const raw = await unwrap(h.kek, h.iv, h.wrapped, h.aad);
+  const raw = h && (await unwrap(h.kek, h.iv, h.wrapped, h.aad));
   if (!raw) throw new LockedError();
+  return { h, raw };
+}
+
+export async function enrollDevice(credentialId: string): Promise<void> {
+  const { raw } = await heldRaw();
   try {
     const deviceKey = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, [
       "encrypt",
@@ -154,10 +167,7 @@ export function forgetFingerprint() {
 }
 
 export async function rewrap(password: string): Promise<void> {
-  const h = held;
-  if (!h) throw new LockedError();
-  const raw = await unwrap(h.kek, h.iv, h.wrapped, h.aad);
-  if (!raw) throw new LockedError();
+  const { h, raw } = await heldRaw();
   try {
     const salt = bytes(16);
     const kek = await passwordKek(password, salt, ITERATIONS);

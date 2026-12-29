@@ -1,5 +1,6 @@
 const AGENT_PLACE = "Settings, Home server, Linked agent";
 const AI_APPS = "Claude, ChatGPT, Gemini or Grok";
+const INTAKE_PLACE = "+, Other, Intake";
 
 export const setup = {
   title: "Setup",
@@ -21,7 +22,38 @@ export const setup = {
   intake: "Do your first intake",
   intakeText: (name: string) =>
     `${name} asks one question at a time, and you can stop at any time.`,
-  intakeLater: "To do this later, open +, Other, Intake.",
+  intakeStart: "Pick where to start",
+  work: "Start with your work",
+  workHint: "Your days, your people and what comes next",
+  life: "Start with your life",
+  lifeHint: "Your days, your people and what matters to you",
+  intakeLater: `To do this later, open ${INTAKE_PLACE}.`,
+
+  chat: "Start in Claude",
+  chatHint: "Open a new chat in the Claude desktop app and paste this message.",
+  chatLabel: "First message",
+  chatLine: "Start my intake",
+  chatNext: "Check for an answer",
+  chatBusy: "Waiting for your first answer",
+  chatSilent: "No answer yet",
+  chatSilentWhat: "Your home server has no new answer from Claude.",
+  chatSilentSafe: "Your notes are safe, and your chat in Claude stays open.",
+  chatSilentNext: "Answer one question in Claude, then check again.",
+
+  noneSaved: "No answers saved",
+  enough: "This is enough to start.",
+  noneYet: "The next intake starts at the first question.",
+  finish: "Finish",
+
+  intakeDone: "Your first intake is done",
+  answersAt: (name: string) => `Your answers are saved in ${name}.`,
+  inbox: "To-dos and notes wait in Inbox",
+  inboxHint: (agent: string) => `${agent} reads your answers, and you approve each one.`,
+  readLater: "An agent can read your answers later",
+  readLaterHint: "It adds the to-dos and notes to Inbox.",
+  again: "Go on at any time",
+  againHint: `Open ${INTAKE_PLACE}.`,
+  againClaudeHint: "Use the same chat in Claude.",
 
   devices: "Link a device",
   devicesText: "Read and add from your phone, tablet or laptop.",
