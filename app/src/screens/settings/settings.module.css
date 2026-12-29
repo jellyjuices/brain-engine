@@ -11,6 +11,7 @@
 }
 
 .wide {
+  --row-hover: var(--background-hover);
   display: grid;
   grid-template-columns: minmax(18rem, 22rem) minmax(0, 36rem);
   gap: var(--space-3xl);
@@ -23,6 +24,15 @@
   --screen-pad-top: 0rem;
 }
 
+.corner {
+  composes: glow from "../../components/page-header/page-header.module.css";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  isolation: isolate;
+  pointer-events: none;
+}
+
 .side {
   position: sticky;
   top: 0;
@@ -32,6 +42,7 @@
 }
 
 .wide > .page {
+  position: relative;
   padding-bottom: var(--space-2xl);
 }
 

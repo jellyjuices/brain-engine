@@ -7,14 +7,14 @@ import { addWin } from "@/lib/flows/notes/win-flow.ts";
 import { winsIn } from "@/lib/notes/wins.ts";
 import { AddWinButton, WinList } from "./win-list.tsx";
 
-export function WinsScreen() {
+export function WinsScreen({ beside }: { beside?: boolean }) {
   const { notes, state, retry } = useNotesState();
   const wins = winsIn(notes ?? [], useOutboxItems());
   return (
     <>
       <PageHeader
         title={copy.notes.wins.title}
-        fallback="/brain"
+        fallback={beside ? undefined : "/brain"}
         action={<AddWinButton onAdd={() => void addWin()} />}
       />
       {state !== "ready" && !wins.length ? (

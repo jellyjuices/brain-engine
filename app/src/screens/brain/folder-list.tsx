@@ -8,16 +8,17 @@ import { decisionsIn } from "@/lib/notes/decisions.ts";
 import { folderSummaries } from "@/lib/notes/folders.ts";
 import { copy } from "@/content/index.ts";
 import { FolderLists, FolderSkeleton, HomeLinks, type HomeTarget } from "./brain-home.tsx";
-import { FOLDERS } from "./folders.ts";
+import { FOLDERS, type BrainView } from "./folders.ts";
 
-function linkTo(target: HomeTarget) {
-  return { href: target.startsWith("report/") ? `/${target}` : `/brain/${target}` };
-}
-
-export function FolderList() {
+export function FolderList({ open, headerOnly }: { open?: BrainView; headerOnly?: boolean }) {
   const { notes, state, retry } = useNotesState();
   const waiting = useOutboxItems();
   const header = <PageHeader title={copy.nav.brain} action={<AskButton />} />;
+  function linkTo(target: HomeTarget) {
+    const href = target.startsWith("report/") ? `/${target}` : `/brain/${target}`;
+    return { href, current: target === open };
+  }
+  if (headerOnly) return header;
   if (state === "offline" || state === "error")
     return (
       <>

@@ -1,6 +1,10 @@
 export const notes = {
   editNote: "Edit note",
   findResult: "Result",
+  brainEmpty: {
+    title: "No notes yet",
+    body: "Your people, projects, topics and journal show here after you add them.",
+  },
   findFirst: "The first result opens here",
   findEmpty: {
     title: "No notes to search",

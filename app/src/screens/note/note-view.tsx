@@ -1,4 +1,8 @@
 import styles from "./note.module.css";
+import { Button } from "@/components/button/button.tsx";
+import { openEditor } from "@/lib/flows/notes/edit-flow.ts";
+import { useDesktopLayout } from "@/shell/split/desktop-layout.ts";
+import { NoteLinkedFrom } from "./note-linked-from.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
 import { SubjectCard } from "@/components/subject-card/subject-card.tsx";
 import { NoteIntro } from "@/components/facts/note-intro.tsx";
@@ -6,7 +10,6 @@ import { todayIso, type StoredNote } from "@/lib/notes/model.ts";
 import { closedCard } from "@/lib/notes/closed-card.ts";
 import { cardWithout, type GoalChip } from "@/lib/notes/goals.ts";
 import { buildCard, cardHasContent, isSubject } from "@/lib/notes/subject-card.ts";
-import { back } from "@/lib/platform/router.ts";
 import { canRename, renameNote } from "@/lib/flows/notes/note-edit-flow.ts";
 import { NoteEdit } from "./note-edit.tsx";
 import { NoteActions } from "./note-actions.tsx";
@@ -25,7 +28,7 @@ export function NoteView({
   answers,
   waiting,
   editing,
-  onBack = () => back(),
+  onBack,
 }: {
   note: StoredNote;
   notes: StoredNote[];
@@ -35,6 +38,7 @@ export function NoteView({
   editing: boolean;
   onBack?: () => void;
 }) {
+  const { split, roomy } = useDesktopLayout();
   if (editing && !isFileNote(note)) return <NoteEdit key={note.path} note={note} />;
 
   const goalPaths = new Set(goals.map((g) => g.path));
@@ -42,20 +46,61 @@ export function NoteView({
     ? closedCard(cardWithout(buildCard(notes, note, todayIso()), goalPaths), notes)
     : undefined;
   const cardPart = card && cardHasContent(card) && <SubjectCard card={card} />;
+  const isBeside = roomy && !isFileNote(note);
+  const side = (
+    <>
+      <NoteTags note={note} />
+      <RelatedGoals goals={goals} />
+    </>
+  );
+  const body = (
+    <>
+      {waiting && <p className={styles.pending}>{copy.common.syncing}</p>}
+      <NoteAbout note={note}>{cardPart}</NoteAbout>
+      <NoteContent
+        note={note}
+        notes={notes}
+        answers={answers}
+        goalPaths={goalPaths}
+        linkedBeside={isBeside}
+      />
+    </>
+  );
 
   return (
     <>
-      <PageHeader onBack={onBack} action={<NoteActions note={note} />} />
+      <PageHeader
+        onBack={onBack}
+        action={
+          <>
+            {split && !isFileNote(note) && (
+              <Button size="sm" variant="outlined" onClick={() => void openEditor(note.path)}>
+                {copy.common.edit}
+              </Button>
+            )}
+            <NoteActions note={note} />
+          </>
+        }
+      />
       <NoteIntro
         note={note}
         notes={notes}
         onRename={canRename(note) ? (title) => void renameNote(note, title) : undefined}
       />
-      <NoteTags note={note} />
-      <RelatedGoals goals={goals} />
-      {waiting && <p className={styles.pending}>{copy.common.syncing}</p>}
-      <NoteAbout note={note}>{cardPart}</NoteAbout>
-      <NoteContent note={note} notes={notes} answers={answers} goalPaths={goalPaths} />
+      {isBeside ? (
+        <div className={styles.beside}>
+          <div className={styles.column}>{body}</div>
+          <aside className={styles.column}>
+            {side}
+            <NoteLinkedFrom notes={notes} path={note.path} skip={goalPaths} />
+          </aside>
+        </div>
+      ) : (
+        <>
+          {side}
+          {body}
+        </>
+      )}
     </>
   );
 }

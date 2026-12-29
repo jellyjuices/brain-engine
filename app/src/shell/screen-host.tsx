@@ -5,6 +5,8 @@ import { NoteLock } from "@/components/note-lock/note-lock.tsx";
 import { useRoute } from "@/hooks/use-route.ts";
 import { back, DEFAULT_ROUTE, type Route } from "@/lib/platform/router.ts";
 import { SCREENS } from "./screens.ts";
+import { useDesktopLayout } from "./split/desktop-layout.ts";
+import { folderOfNote } from "@/screens/brain/folders.ts";
 import { isEditPage, showsTabBar } from "./tab-bar/tab-bar-screens.ts";
 import { copy } from "@/content/index.ts";
 
@@ -15,8 +17,12 @@ const LOCKS_WITH_NOTE = new Set(["goal", "timeline"]);
 
 const KEEPS_STATE = new Set(["find", "goals", "settings"]);
 
-function screenKey(route: Route): string {
-  if (KEEPS_STATE.has(route.name)) return route.name;
+function keepsColumns({ name, rest }: Route): boolean {
+  return name === "brain" || (name === "note" && folderOfNote(rest) !== undefined);
+}
+
+function screenKey(route: Route, split: boolean): string {
+  if (KEEPS_STATE.has(route.name) || (split && keepsColumns(route))) return route.name;
   const params = new URLSearchParams(route.params);
   params.delete("open");
   return `${route.name}/${route.rest}?${params}`;
@@ -47,7 +53,8 @@ function ScreenFrame({ route }: { route: Route }) {
 
 export function ScreenHost() {
   const route = useRoute();
-  const key = screenKey(route);
+  const { split } = useDesktopLayout();
+  const key = screenKey(route, split);
 
   useEffect(() => {
     const title = SCREENS[route.name].title;

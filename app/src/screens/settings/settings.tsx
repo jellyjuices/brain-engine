@@ -13,7 +13,7 @@ import { useSettings, type SettingsState } from "./use-settings.ts";
 function RootView({ settings, wide }: { settings: SettingsState; wide: boolean }) {
   return (
     <>
-      <PageHeader title={copy.settings.title} fallback={wide ? undefined : HOME} />
+      <PageHeader title={copy.settings.title} glow={!wide} fallback={wide ? undefined : HOME} />
       <div className={styles.body}>
         <SettingsRoot settings={settings} />
       </div>
@@ -54,6 +54,7 @@ export function SettingsScreen() {
   const page = usePageFocus(shown);
   return (
     <div className={wide ? styles.wide : undefined}>
+      {wide && <div className={styles.corner} aria-hidden />}
       {wide && (
         <div className={styles.side}>
           <RootView settings={settings} wide />
