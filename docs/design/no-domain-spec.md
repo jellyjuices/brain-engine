@@ -105,7 +105,7 @@ A device must be paired once before it can unlock. The app password stays separa
 
 ### The Worker for devices (step W5a)
 
-`worker/src/pair.ts` makes a code, takes a claim, lists the devices and deletes one. `worker/src/claims.ts` holds the claims. The check is off (`PAIRING`) until W8a, W8c and W5c are on the owner's devices.
+`worker/src/pair.ts` makes a code, takes a claim, lists the devices and deletes one. `worker/src/claims.ts` holds the claims. The check (`PAIRING`) is on in `worker/wrangler.example.toml` since 2026-12-29, and it starts at the next deploy.
 
 - `PATCH /api/devices/<id>` takes `{ name }`, 1 to 60 letters. It needs a device key and a session, as the delete does. A device can rename each device.
 - `devices` gets a column `type`: `phone`, `tablet`, `laptop` or `desktop`, for the icon. The new device sends it with the code. No type gives the laptop icon.
