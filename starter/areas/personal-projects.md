@@ -2,9 +2,10 @@
 type: Area
 title: Personal projects
 description: The personal-projects area.
-tags: [personal-projects]
 status: stable
 ---
+
+#personal-projects
 
 # What this covers
 

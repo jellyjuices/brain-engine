@@ -2,7 +2,6 @@
 type: Project
 title: "{{title}}"
 description: ""
-tags: []
 status: active
 areas: [general]
 ---

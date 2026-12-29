@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { bodyWithTag, isTagWord, noteTags, tagSlug } from "../shared/tags/index.ts";
+import { bodyWithTag, isSystemTag, isTagWord, noteTags, tagSlug } from "../shared/tags/index.ts";
 import { loadAll, writeAtomic } from "../src/core/files.ts";
 import { changeFiles } from "../src/core/log.ts";
-import { folderOf, parse, tagsOf, typeOf, type Meta, type Note } from "../src/core/notes.ts";
+import { frontTags, parse, type Meta, type Note } from "../src/core/notes.ts";
 import { editedText } from "./goals/front-matter.ts";
 import { sayResult } from "./report.ts";
 
@@ -23,11 +23,6 @@ interface Edit extends TagsChange {
 }
 
 const ENTRY = /^(["']?)tags\1[ \t]*:(?:[^#\n]*?)([ \t]+#.*)?\n(?:(?:[ \t]+|- )[^#\n]*\n)*/m;
-
-function readByCode(n: Note, tag: string): boolean {
-  if (tagSlug(tag) === "reference") return true;
-  return tagSlug(tag) === "intake" && (typeOf(n) === "Capture" || folderOf(n) === "me");
-}
 
 function withTagsEntry(plain: string, kept: string[]): string {
   const end = plain.indexOf("\n---", 4) + 1;
@@ -53,9 +48,9 @@ const hashed = (tags: string[]) => tags.map((t) => `#${t.replace(/^#+/, "")}`).j
 
 function noteEdits(root: string, note: Note): Edit[] {
   const { path } = note;
-  const all = tagsOf(note);
-  const moved = all.filter((t) => !readByCode(note, t) && isTagWord(t));
-  const odd = all.filter((t) => !readByCode(note, t) && !isTagWord(t));
+  const all = frontTags(note);
+  const moved = all.filter((t) => !isSystemTag(t) && isTagWord(t));
+  const odd = all.filter((t) => !isSystemTag(t) && !isTagWord(t));
   const left = odd.length
     ? [
         {

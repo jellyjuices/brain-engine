@@ -106,11 +106,19 @@ test("POST /api/tags answers 400 for a line inside a code block", async (t) => {
   assert.equal(res.status, 400);
 });
 
-test("POST /api/tags writes no #word on a note whose frontmatter has the tag", async (t) => {
+test("POST /api/tags writes no #word on a note that has the tag already", async (t) => {
   const { root, api } = await shedApi(t);
   const before = readFileSync(join(root, "areas/home.md"), "utf8");
   const res = await api.call("POST", "/api/tags", { path: "areas/home.md", add: ["Home"] });
   assert.deepEqual([res.status, readFileSync(join(root, "areas/home.md"), "utf8")], [200, before]);
+});
+
+test("a frontmatter tag is not read as a tag, and reference still is", async (t) => {
+  const { root, api } = await shedApi(t);
+  writeFileSync(join(root, "resources/list.md"), "---\ntype: Note\ntitle: List\ndescription: A list.\ntags: [foo, reference]\n---\n\nA list\n");
+  const note = await api.call("GET", "/api/notes/resources/list.md");
+  const tags = await api.call("GET", "/api/tags");
+  assert.deepEqual([note.data.tags, tags.data.tags.filter((x: { slug: string }) => ["foo", "reference"].includes(x.slug)).map((x: { slug: string }) => x.slug)], [["reference"], ["reference"]]);
 });
 
 test("add answers 400 for a tag with no letter, and writes nothing", async (t) => {

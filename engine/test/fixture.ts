@@ -15,7 +15,7 @@ function blankAreas(repo: string, root: string): void {
   for (const f of readdirSync(join(repo, "areas")).filter((x) => x.endsWith(".md"))) {
     const title = readFileSync(join(repo, "areas", f), "utf8").match(/^title: (.+)$/m)?.[1].trim() ?? f.slice(0, -3);
     const slug = f.slice(0, -3);
-    writeFileSync(join(root, "areas", f), `---\ntype: Area\ntitle: ${title}\ndescription: The ${slug} area.\ntags: [${slug}]\nstatus: stable\n---\n\n# What this covers\n\n# Now\n\n# To-dos\n`);
+    writeFileSync(join(root, "areas", f), `---\ntype: Area\ntitle: ${title}\ndescription: The ${slug} area.\nstatus: stable\n---\n\n#${slug}\n\n# What this covers\n\n# Now\n\n# To-dos\n`);
   }
 }
 

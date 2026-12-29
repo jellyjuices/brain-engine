@@ -97,30 +97,18 @@ test("edit: success logs and can be undone; stale base gets 409 with the current
   assert.doesNotMatch(readFileSync(join(a.root, "projects/visit.md"), "utf8"), /Hello/);
 }));
 
-test("edit: tags are saved in the front matter; unknown tags are refused", () => withApi(async (a) => {
-  const note = (await a.call("GET", "/api/notes/projects/visit.md")).data;
-  const ok = await a.call("PUT", "/api/notes/projects/visit.md", { body: note.body, base: note.hash, tags: ["money", "home"] });
-  assert.equal(ok.status, 200, JSON.stringify(ok.data));
-  assert.deepEqual(ok.data.tags, ["money", "home"]);
-  assert.match(readFileSync(join(a.root, "projects/visit.md"), "utf8"), /tags: \[money, home\]/);
-  const bad = await a.call("PUT", "/api/notes/projects/visit.md", { body: note.body, base: ok.data.hash, tags: ["not-a-real-tag"] });
-  assert.equal(bad.status, 400);
-  const cleared = await a.call("PUT", "/api/notes/projects/visit.md", { body: note.body, base: ok.data.hash, tags: [] });
-  assert.equal(cleared.status, 200);
-  assert.doesNotMatch(readFileSync(join(a.root, "projects/visit.md"), "utf8"), /tags:/);
-}));
-
-test("edit: an edit that puts back the old text and an unlisted tag is taken, the tag with a new text is refused", () => withApi(async (a) => {
+test("edit: a tag goes to the text as #word, and only reference goes to the front matter", () => withApi(async (a) => {
   const path = "/api/notes/projects/shelf.md";
   const file = join(a.root, "projects/shelf.md");
-  writeFileSync(file, "---\ntype: Project\ntitle: Shelf\ndescription: A shelf.\ntags: [woodwork, home]\n---\n\nCedar lasts.\n");
+  writeFileSync(file, "---\ntype: Project\ntitle: Shelf\ndescription: A shelf.\ntags: [woodwork]\n---\n\nCedar lasts.\n");
   const before = (await a.call("GET", path)).data;
-  const first = await a.call("PUT", path, { body: "Cedar lasts longer.\n\n#woodwork #home\n", base: before.hash, tags: [] });
-  const second = await a.call("PUT", path, { body: "Cedar lasts longest.\n\n#woodwork #home\n", base: first.data.hash, tags: [] });
-  const fresh = await a.call("PUT", path, { body: "Pine lasts.", base: second.data.hash, tags: before.tags });
-  const undo = await a.call("PUT", path, { body: before.body, base: second.data.hash, tags: before.tags });
-  assert.deepEqual([first.status, second.status, fresh.status, undo.status], [200, 200, 400, 200]);
-  assert.match(readFileSync(file, "utf8"), /tags: \[woodwork, home\]\n---\n\nCedar lasts\.\n$/);
+  const ok = await a.call("PUT", path, { base: before.hash, tags: ["money", "reference"] });
+  assert.equal(ok.status, 200, JSON.stringify(ok.data));
+  assert.deepEqual(ok.data.tags, ["reference"]);
+  assert.match(readFileSync(file, "utf8"), /tags: \[woodwork, reference\]\n---\n\nCedar lasts\.\n\n#money\n$/);
+  assert.equal((await a.call("PUT", path, { base: ok.data.hash, tags: ["42"] })).status, 400);
+  await a.call("PUT", path, { base: ok.data.hash, tags: [] });
+  assert.match(readFileSync(file, "utf8"), /tags: \[woodwork\]\n/);
 }));
 
 test("paths: traversal, absolute, sources/, hidden and archive writes are refused", () => withApi(async (a) => {

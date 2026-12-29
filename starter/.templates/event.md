@@ -4,7 +4,6 @@ title: "{{title}}"
 description: ""
 date: ""
 with: ""
-tags: []
 status: upcoming
 ---
 

@@ -2,9 +2,10 @@
 type: Area
 title: Life admin
 description: The life-admin area.
-tags: [life-admin]
 status: stable
 ---
+
+#life-admin
 
 # What this covers
 

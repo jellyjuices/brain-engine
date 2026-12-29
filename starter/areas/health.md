@@ -2,9 +2,10 @@
 type: Area
 title: Health
 description: The health area.
-tags: [health]
 status: stable
 ---
+
+#health
 
 # What this covers
 

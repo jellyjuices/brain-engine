@@ -2,7 +2,6 @@
 type: Place
 title: "{{title}}"
 description: ""
-tags: []
 status: stable
 ---
 

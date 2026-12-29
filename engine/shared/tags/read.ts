@@ -30,6 +30,10 @@ export function tagWord(typed: string): string {
 
 export const tagSlug = (typed: string) => tagWord(typed).toLowerCase();
 
+const SYSTEM = new Set(["intake", "reference"]);
+
+export const isSystemTag = (tag: string) => SYSTEM.has(tagSlug(tag));
+
 const isHexColour = (word: string) => [3, 4, 6, 8].includes(word.length) && /^[0-9a-f]+$/i.test(word) && /\d/.test(word);
 
 export const isTagWord = (typed: string) => WORD.test(tagWord(typed)) && !isHexColour(tagWord(typed));

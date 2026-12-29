@@ -2,7 +2,6 @@
 type: Group
 title: "{{title}}"
 description: ""
-tags: []
 status: stable
 ---
 
