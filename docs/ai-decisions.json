@@ -3433,6 +3433,32 @@
       "rank": "high",
       "told_owner": false,
       "links": ["docs/roadmap.md", "docs/roadmap/engine.md"]
+    },
+    {
+      "id": 293,
+      "date": "2026-12-29",
+      "by": "Claude Sonnet, T4 builder",
+      "area": "tags",
+      "decision": "The engine reads only the system tags reference and intake from frontmatter tags:. Normal tags come only from #word in the text, and no writer adds them to frontmatter. Starter templates ship no tags:",
+      "why": "Owner choice C: rewrite old tags once, do not read the old forms. Unmigrated tags do not show until brain migrate tags --write runs",
+      "rank": "high",
+      "told_owner": false,
+      "links": [
+        "engine/src/core/notes.ts",
+        "engine/shared/tags/read.ts",
+        "engine/migrations/2026-12-29-tags.ts"
+      ]
+    },
+    {
+      "id": 294,
+      "date": "2026-12-29",
+      "by": "Claude Sonnet, T4 builder",
+      "area": "tags",
+      "decision": "brain migrate tags runs by hand only (in BY_HAND), not from an update or migrate --all. A note edit turns a normal tag into #word and accepts tags not in tags.yaml",
+      "why": "The owner runs it once on the one brain",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["engine/migrations/2026-12-29-tags.ts", "engine/src/interface/server-writes.ts"]
     }
   ]
 }
