@@ -3,8 +3,9 @@ import { CheckIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import clsx from "clsx";
 import { KindIcon } from "@/components/kind-icon/kind-icon.tsx";
+import type { Mode } from "./add-mode.ts";
 import { AddSurface } from "./add-surface.tsx";
-import { useAddPanel, type Mode } from "./use-add-panel.ts";
+import { useAddPanel } from "./use-add-panel.ts";
 import { isRecording, type VoiceState } from "./use-voice.ts";
 import { copy } from "@/content/index.ts";
 
