@@ -30,7 +30,7 @@ const WHEN_WORDS: Record<string, string> = {
   waiting: copy.common.onHold,
 };
 
-export function whenWords(when: string | undefined): string {
+export function whenText(when: string | undefined): string {
   if (!when) return copy.common.noDate;
   return WHEN_WORDS[when] ?? longDate(when);
 }
@@ -58,7 +58,7 @@ function priorityProperty(priority: PriorityPick = "normal"): Property<"priority
 }
 
 const EDIT_PROPERTIES: Record<EditField, (values: EditValues) => Property<EditField>> = {
-  when: ({ when }) => whenProperty(whenWords(when)),
+  when: ({ when }) => whenProperty(whenText(when)),
   link: ({ link }) => linkProperty(link),
   priority: ({ priority }) => priorityProperty(priority),
 };
@@ -68,7 +68,7 @@ export function editProperty(id: EditField, values: EditValues): Property<EditFi
 }
 
 export function todoSub({ when, priority }: EditValues): string {
-  return [whenWords(when), hasPriorityMark(priority) && copy.priority[priority]]
+  return [whenText(when), hasPriorityMark(priority) && copy.priority[priority]]
     .filter(Boolean)
     .join(" · ");
 }

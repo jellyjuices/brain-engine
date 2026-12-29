@@ -5,7 +5,7 @@ import { copy } from "@/content/index.ts";
 import type { EditField } from "./edit-draft.ts";
 import type { AreaChoice } from "./goal-draft.ts";
 import { fieldLabel } from "./goal-fields.ts";
-import { editProperty, whenWords, type Property } from "./properties.ts";
+import { editProperty, whenText, type Property } from "./properties.ts";
 
 export interface GoalValues {
   title: string;
@@ -82,7 +82,7 @@ function areaTitles(slugs: string[], areas: AreaChoice[]): string {
 
 function goalWhen(when: string): string {
   const words = when.trim() || copy.common.noDate;
-  return isDay(when) ? whenWords(when) : words;
+  return isDay(when) ? whenText(when) : words;
 }
 
 function valueText(name: string, value: string | string[], areas: AreaChoice[]): string {
