@@ -3504,7 +3504,7 @@
       "decision": "Plugin OAuth tokens live in <brain>/.config/plugin-<name>-account as JSON, mode 600, through writePrivate. GET says only saved: true. Disconnect deletes the file",
       "why": "One folder for keys; the app never sees a token",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["engine/src/plugins/oauth-token.ts"]
     },
     {
@@ -3515,7 +3515,7 @@
       "decision": "The OAuth sign-in returns to http://<loopback host>/oauth/callback, outside /api/, with no bearer token, and answers only a direct loopback request. State and PKCE verifier live in memory for 10 minutes. So the owner connects from the home server's own browser only",
       "why": "No token in a URL that passes the relay; the redirect must be a fixed local address",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": [
         "engine/src/interface/routes/plugin-sign-in.ts",
         "engine/src/plugins/oauth-sign-in.ts"
@@ -3529,7 +3529,7 @@
       "decision": "Removed the pasted keys FIGMA_TOKEN, SLACK_TOKEN and GOOGLE_TOKEN. setup-keys.sh now asks for SLACK_CLIENT_ID, SLACK_CLIENT_SECRET and GOOGLE_MCP_URL",
       "why": "X12: every tool signs in with OAuth 2",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["ops/scripts/setup-keys.sh", "engine/src/helper/pull-tools.ts"]
     },
     {
@@ -3551,7 +3551,7 @@
       "decision": "Closed the Tags (T) and Plugins (Y) tracks and deleted their track files. X stays open for the real sign-in check (owner task P)",
       "why": "Wave 2 is built on staging",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/roadmap.md"]
     }
   ]
