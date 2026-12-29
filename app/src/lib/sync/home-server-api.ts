@@ -11,14 +11,8 @@ export interface PluginFault {
   fix?: string;
 }
 
-interface PluginRead extends PluginFault {
-  state: string;
-}
-
 export const RESTART_POLL_MS = 2000;
 export const RESTART_LIMIT_MS = 60_000;
-
-const FAULT_STATES = new Set(["broken", "not set up"]);
 
 function isStorage(data: unknown): data is Storage {
   const sizes = data as Partial<Storage> | null | undefined;
@@ -29,13 +23,6 @@ export async function fetchStorage(): Promise<Loaded<Storage>> {
   const res = await api("/api/storage");
   if (!res.ok) return failed(res);
   return isStorage(res.data) ? { kind: "ready", data: res.data } : { kind: "error" };
-}
-
-export async function fetchPluginFaults(): Promise<Loaded<PluginFault[]>> {
-  const res = await api<{ plugins?: PluginRead[] }>("/api/plugins");
-  if (!res.ok) return failed(res);
-  const plugins = res.data.plugins ?? [];
-  return { kind: "ready", data: plugins.filter(({ state }) => FAULT_STATES.has(state)) };
 }
 
 export async function restartServer(): Promise<string | undefined> {
