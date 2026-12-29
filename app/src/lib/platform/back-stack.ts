@@ -1,5 +1,6 @@
 interface Layer {
   close: () => void;
+  leave: () => boolean;
   released: boolean;
 }
 
@@ -30,8 +31,12 @@ function pushEntry() {
   history.pushState({ ...(history.state as object | null), layer: true }, "");
 }
 
-export function openLayer(close: () => void): () => void {
-  const layer: Layer = { close, released: false };
+export function openLayer(close: () => void, leave?: () => boolean): () => void {
+  function closeAndGo() {
+    close();
+    return true;
+  }
+  const layer: Layer = { close, leave: leave ?? closeAndGo, released: false };
   pushEntry();
   layers.push(layer);
   return function release() {
@@ -52,10 +57,15 @@ export function moveUnderLayers(move: () => void) {
   });
 }
 
-export function closeAllLayers() {
-  const open = layers.splice(0);
-  popEntries(open.length);
-  open.reverse().forEach((layer) => layer.released || layer.close());
+function leaveLayer(layer: Layer): boolean {
+  if (!layer.released) layer.released = layer.leave();
+  return layer.released;
+}
+
+export function closeAllLayers(): boolean {
+  const allClosed = [...layers].reverse().every(leaveLayer);
+  whenSettled(() => popEntries(releasedOnTop()));
+  return allClosed;
 }
 
 export function isLayerEntry(): boolean {

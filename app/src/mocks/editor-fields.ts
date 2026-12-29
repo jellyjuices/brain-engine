@@ -1,13 +1,8 @@
 import { LightbulbIcon } from "@phosphor-icons/react";
 import { copy } from "@/content/index.ts";
-import { longDate, toStored } from "@/lib/notes/model.ts";
+import { toStored } from "@/lib/notes/model.ts";
 import { hasPriorityMark } from "@/lib/notes/priority.ts";
-import {
-  linkProperty,
-  priorityProperty,
-  whenProperty,
-  type Property,
-} from "@/lib/notes/properties.ts";
+import { editProperty, whenWords, type Property } from "@/lib/notes/properties.ts";
 import type { EditorValues, FieldId } from "./editor-data.ts";
 
 export const SAMPLE_NOTES = [
@@ -21,18 +16,6 @@ export const SAMPLE_NOTES = [
   { path: "things/road-bike.md", type: "Thing", title: "Road bike" },
 ].map(toStored);
 
-function whenWords(when: string | undefined) {
-  if (!when) return copy.common.noDate;
-  return when === "someday" ? copy.common.someday : longDate(when);
-}
-
-const VIEWS: Record<FieldId, (values: EditorValues) => Property<FieldId>> = {
-  when: ({ when }) => whenProperty(whenWords(when)),
-  link: ({ link }) => linkProperty(link),
-  priority: ({ priority }) => priorityProperty(priority),
-  why: ({ why = "" }) => ({ id: "why", label: copy.goals.why, value: why, icon: LightbulbIcon }),
-};
-
 export function todoSub({ when, priority }: EditorValues): string {
   return [whenWords(when), hasPriorityMark(priority) && copy.priority[priority]]
     .filter(Boolean)
@@ -40,5 +23,6 @@ export function todoSub({ when, priority }: EditorValues): string {
 }
 
 export function fieldView(id: FieldId, values: EditorValues): Property<FieldId> {
-  return VIEWS[id](values);
+  if (id !== "why") return editProperty(id, values);
+  return { id, label: copy.goals.why, value: values.why ?? "", icon: LightbulbIcon };
 }

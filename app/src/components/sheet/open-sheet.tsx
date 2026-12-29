@@ -20,7 +20,7 @@ export function openSheet<T>(
     document.body.append(host);
     const root = createRoot(host);
     let closed = false;
-    let release = openLayer(back);
+    let release = openLayer(back, leave);
 
     function away(by: AwayBy) {
       if (onAway) onAway(finish, by);
@@ -28,10 +28,14 @@ export function openSheet<T>(
       return closed;
     }
 
+    function leave() {
+      return away("back");
+    }
+
     function back() {
-      if (away("back")) return;
+      if (leave()) return;
       whenSettled(() => {
-        if (!closed) release = openLayer(back);
+        if (!closed) release = openLayer(back, leave);
       });
     }
 

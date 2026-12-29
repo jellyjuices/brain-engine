@@ -38,7 +38,7 @@ export function NoteContent({
           <SectionHeader title={copy.voice.transcript} />
         </AudioPlayer>
       )}
-      <NoteBody note={note} answers={answers} onEdit={() => openEditor(note.path)} />
+      <NoteBody note={note} answers={answers} onEdit={() => void openEditor(note.path)} />
       <NoteOutsideLinks note={note} />
       <NoteLinkedFrom notes={notes} path={note.path} skip={goalPaths} />
     </>

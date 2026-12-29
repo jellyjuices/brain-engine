@@ -1,6 +1,5 @@
 export const todo = {
   notDone: "Not done",
-  editTitle: "Edit to-do",
   words: "To-do",
   setDate: "Set a date",
   putOnHold: "Put on hold",

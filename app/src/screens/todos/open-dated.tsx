@@ -13,7 +13,7 @@ import type { ViewTodo } from "@/lib/notes/todo-views.ts";
 function DatedActions({ note }: { note: StoredNote }) {
   return (
     <>
-      <Button size="sm" variant="outlined" onClick={() => openEditor(note.path)}>
+      <Button size="sm" variant="outlined" onClick={() => void openEditor(note.path)}>
         {copy.common.edit}
       </Button>
       <IconButton

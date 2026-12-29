@@ -46,7 +46,7 @@ export function EditorPageE1({ sample }: { sample: EditorSample }) {
         <section>
           <AudioPlayer path={sample.audio} title={copy.voice.recording}>
             <div className={styles.transcript}>
-              <SectionHeader size="sm" title={EDITOR_WORDS.transcript} />
+              <SectionHeader size="sm" title={copy.voice.transcript} />
             </div>
           </AudioPlayer>
         </section>

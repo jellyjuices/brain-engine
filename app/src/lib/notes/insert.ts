@@ -6,7 +6,7 @@ export interface Insertion {
   ownLine?: boolean;
 }
 
-function relativePath(from: string, to: string): string {
+export function relativePath(from: string, to: string): string {
   const fromDirs = from.split("/").slice(0, -1);
   const toParts = to.split("/");
   let shared = 0;

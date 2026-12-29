@@ -11,7 +11,8 @@ import { datedTodo, parseWhen, splitPrefix } from "@shared/todos/index.ts";
 import { ARCHIVE, slugOf, todayIso, type StoredNote } from "@/lib/notes/model.ts";
 import { applyDecision, type Decision } from "@/lib/sync/local-edit.ts";
 import type { OutboxItem } from "@/lib/sync/outbox.ts";
-import type { InboxPayload, SortPayload } from "@/lib/sync/write-payloads.ts";
+import { applyTodoEdit } from "@/lib/sync/todo-edit.ts";
+import type { InboxPayload, SortPayload, TodoEditPayload } from "@/lib/sync/write-payloads.ts";
 import { sampleNote } from "./desktop-notes.ts";
 
 export interface StoryData {
@@ -71,6 +72,27 @@ function decide(toDecision: (fields: Fields) => Decision): Write {
     const after = applyDecision(note, todo, toDecision(fields), todayIso());
     return { data: after ? changeNote(data, path, () => after) : data };
   };
+}
+
+function editTodo(data: StoryData, payload: TodoEditPayload): Written {
+  const [path = "", words = ""] = payload.ref.split("::");
+  const { text, priority, when } = payload;
+  function at(one?: string) {
+    return data.notes.find((note) => note.path === one);
+  }
+  const home = at(path);
+  const toward = at(payload.toward);
+  const into = at(payload.into);
+  const edit = {
+    ...(text !== undefined && { text }),
+    ...(priority && { priority }),
+    ...(when && { when }),
+    ...(toward && { toward }),
+    ...(into && { into }),
+  };
+  const after = home && applyTodoEdit(home, words, edit, todayIso());
+  const changed = after?.notes ?? [];
+  return { data: changed.reduce((now, note) => changeNote(now, note.path, () => note), data) };
 }
 
 function addWords(data: StoryData, payload: InboxPayload & { client_id?: string }): Written {
@@ -148,11 +170,7 @@ export const WRITES: Record<string, Write> = {
   "/api/reopen": decide(() => ({ kind: "reopen" })),
   "/api/skip": decide(() => ({ kind: "skip" })),
   "/api/stop-repeat": decide(() => ({ kind: "stopRepeat" })),
-  "/api/edit-todo": decide(({ text, priority }) =>
-    text === undefined
-      ? { kind: "priority", level: priority as "high" | "normal" | "low" }
-      : { kind: "edit", text },
-  ),
+  "/api/edit-todo": editTodo,
   "/api/inbox": addWords,
   "/api/add": addWords,
   "/api/sort": sortWords,

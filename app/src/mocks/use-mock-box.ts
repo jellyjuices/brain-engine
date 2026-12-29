@@ -2,10 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { toolPressed } from "@/components/add-panel/tool-pressed.ts";
 import { pickDate } from "@/components/calendar/pick-date.tsx";
 import { useLiveText } from "@/components/live-input/use-live-text.ts";
-import type { Insertion } from "@/lib/notes/insert.ts";
-import type { Blocks, Picked } from "@/lib/notes/live-marks.ts";
-import type { Suggestion } from "@/lib/notes/mention.ts";
-import { pickLink } from "@/lib/notes/pick-link.ts";
+import type { TextBox } from "@/components/live-input/use-note-text.ts";
+import { pickInText } from "@/lib/notes/pick-link.ts";
 import { SAMPLE_NOTES } from "./editor-fields.ts";
 
 type SaveState = "open" | "saving" | "kept" | "sent";
@@ -27,30 +25,17 @@ export function useMockSave() {
 
 interface MockBox {
   initial: string;
-  blocks?: Blocks;
   tags?: string[];
   onTags?: (tags: string[]) => void;
   onText: (text: string) => void;
-  askDate?: () => Promise<Insertion | null>;
 }
 
-function pickInText(picked: Suggestion, names: Picked) {
-  return picked.kind === "tag" ? `#${picked.value}` : pickLink(picked, names);
-}
-
-export function useMockBox({
-  initial,
-  blocks = "note",
-  tags = [],
-  onTags = () => {},
-  onText,
-  askDate = pickDate,
-}: MockBox) {
+export function useMockBox({ initial, tags, onTags, onText }: MockBox): TextBox {
   const box = useRef<HTMLDivElement>(null);
   const words = useLiveText({
     box,
     from: "mock/editor.md",
-    blocks,
+    blocks: "note",
     initial,
     names: SAMPLE_NOTES.map((note) => note.title),
     notes: SAMPLE_NOTES,
@@ -61,6 +46,6 @@ export function useMockBox({
     kinds: null,
     onChange: onText,
   });
-  const actions = { ...words, date: () => words.insertFrom(askDate) };
+  const actions = { ...words, date: () => words.insertFrom(pickDate) };
   return { box, words, actions, pressed: toolPressed(words) };
 }

@@ -62,9 +62,27 @@
   margin-top: var(--space-lg);
 }
 
+.editPage {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding-block-start: var(--space-sm);
+}
+
 .editBody {
   display: flex;
   flex: 1 0 auto;
+  flex-direction: column;
+  padding-block-end: var(--space-xl);
+}
+
+.editBody > [role="textbox"] {
+  flex: 1 0 auto;
+}
+
+.transcript {
+  padding-top: var(--space-lg);
 }
 
 .editTools {
