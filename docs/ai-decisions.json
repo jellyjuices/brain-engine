@@ -3420,7 +3420,7 @@
       "decision": "Closed the Goals (GO) and Sorting (S) tracks and deleted their track files: every step is on main and the owner asked to close them. Feedback on the goal screens goes to Polish",
       "why": "The owner asked to close whole tracks",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/roadmap.md"]
     },
     {
@@ -3431,7 +3431,7 @@
       "decision": "Closed the Intake tracks (N) and Resources (I) tracks and deleted their track files. Kept docs/roadmap/engine.md with no open step, because the tidy and build-ui skills add upkeep steps there",
       "why": "Wave 1 is done on staging; the engine file is a standing upkeep list",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/roadmap.md", "docs/roadmap/engine.md"]
     },
     {
@@ -3442,7 +3442,7 @@
       "decision": "The engine reads only the system tags reference and intake from frontmatter tags:. Normal tags come only from #word in the text, and no writer adds them to frontmatter. Starter templates ship no tags:",
       "why": "Owner choice C: rewrite old tags once, do not read the old forms. Unmigrated tags do not show until brain migrate tags --write runs",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": [
         "engine/src/core/notes.ts",
         "engine/shared/tags/read.ts",
@@ -3479,7 +3479,7 @@
       "decision": "Deleted the T1, B1 and E1/E2 mock files (36 files in app/src/mocks) after P28i. Kept the mock files that other mocks import",
       "why": "The wide-screen spec said to delete them once P28i is built; git keeps them at 52070e08",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/design/wide-screen-spec.md", "docs/roadmap/polish.md"]
     }
   ]
