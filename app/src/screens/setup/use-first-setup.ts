@@ -15,7 +15,7 @@ async function save(choice: SetupChoice) {
 
 export function useFirstSetup(first: SetupStart) {
   const [known, setKnown] = useState(first.read);
-  const intake = useSetupIntake(first.intake);
+  const intake = useSetupIntake(first.kept);
   const read = { ...known, answers: Math.max(known.answers, intake.saved.length) };
   const [place, setPlace] = useState(() => (intake.track ? "intake" : firstPlace(read)));
 

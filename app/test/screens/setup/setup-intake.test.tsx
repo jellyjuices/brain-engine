@@ -1,6 +1,7 @@
 import "fake-indexeddb/auto";
 import { cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { toastSnapshot } from "@/components/toast/toast-store.ts";
 import { copy } from "@/content/index.ts";
 import { DRAFT_MS } from "@/lib/storage/drafts.ts";
 import type { AgentRead } from "@/lib/sync/agent-api.ts";
@@ -120,6 +121,27 @@ describe("the first intake, when the owner leaves in the middle", () => {
 
     expect(await heading(WORK[1]!)).toBeVisible();
     expect(location.pathname).toBe("/setup");
+    await tap(copy.common.done);
+    expect(await heading(words.saved(1))).toBeVisible();
+  });
+
+  it("a hard answer that lands while the setup opens again counts, and is not asked again", async () => {
+    const server = fakeIntakeServer();
+    const { tap, answer } = openSetup();
+    await tap(new RegExp(words.work));
+    await heading(WORK[0]!);
+    const landSave = server.hold("/api/intake/save");
+    await answer(WORK[0]!, HARD);
+    await heading(copy.care.title);
+    const openAgain = server.hold("/api/setup");
+    await tap(copy.common.back);
+    await screen.findByText(copy.setup.title);
+    landSave();
+    await vi.waitFor(() => expect(toastSnapshot()).toHaveLength(1));
+
+    openAgain();
+
+    expect(await heading(WORK[1]!)).toBeVisible();
     await tap(copy.common.done);
     expect(await heading(words.saved(1))).toBeVisible();
   });

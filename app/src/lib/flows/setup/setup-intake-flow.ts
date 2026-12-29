@@ -13,28 +13,37 @@ export interface SetupIntake {
   saved: string[];
 }
 
+export interface KeptIntake {
+  intake: SetupIntake;
+  asOf?: number;
+}
+
 export interface SetupStart {
   read: SetupRead;
-  intake: SetupIntake;
+  kept: KeptIntake;
   aiOff: boolean;
 }
 
 const listeners = new Set<() => void>();
 let now = NOT_STARTED;
+let changes = 0;
+let unwritten = 0;
 
-export async function loadSetup(): Promise<Loaded<SetupStart>> {
-  const [read, privacy, kept] = await Promise.all([
-    fetchSetup(),
-    fetchPrivacy(),
-    readDraft<SetupIntake>(KEPT),
-  ]);
-  if (read.kind !== "ready") return read;
-  const aiOff = privacy.kind === "ready" && !privacy.data.ai;
-  return { kind: "ready", data: { read: read.data, intake: kept ?? NOT_STARTED, aiOff } };
+async function readKept(): Promise<KeptIntake> {
+  const asOf = unwritten ? undefined : changes;
+  const kept = await readDraft<SetupIntake>(KEPT);
+  return { intake: kept ?? NOT_STARTED, asOf };
 }
 
-export function openSetupIntake(kept: SetupIntake) {
-  now = kept;
+export async function loadSetup(): Promise<Loaded<SetupStart>> {
+  const [read, privacy, kept] = await Promise.all([fetchSetup(), fetchPrivacy(), readKept()]);
+  if (read.kind !== "ready") return read;
+  const aiOff = privacy.kind === "ready" && !privacy.data.ai;
+  return { kind: "ready", data: { read: read.data, kept, aiOff } };
+}
+
+export function openSetupIntake({ intake, asOf }: KeptIntake) {
+  if (asOf === changes) now = intake;
 }
 
 export function setupIntakeSnapshot(): SetupIntake {
@@ -48,7 +57,9 @@ export function subscribeSetupIntake(fn: () => void): () => void {
 
 export function changeSetupIntake(next: Partial<SetupIntake>) {
   now = { ...now, ...next };
-  void storeDraft(KEPT, now);
+  changes += 1;
+  unwritten += 1;
+  void storeDraft(KEPT, now).then(() => (unwritten -= 1));
   listeners.forEach((fn) => fn());
 }
 

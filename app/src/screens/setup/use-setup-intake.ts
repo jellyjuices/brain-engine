@@ -5,7 +5,7 @@ import {
   openSetupIntake,
   setupIntakeSnapshot,
   subscribeSetupIntake,
-  type SetupIntake,
+  type KeptIntake,
 } from "@/lib/flows/setup/setup-intake-flow.ts";
 import type { IntakeTrack } from "@/lib/sync/intake.ts";
 
@@ -14,7 +14,7 @@ function begin(track: IntakeTrack) {
   void startIntakeTrack(track);
 }
 
-export function useSetupIntake(kept: SetupIntake) {
+export function useSetupIntake(kept: KeptIntake) {
   useState(() => openSetupIntake(kept));
   const now = useSyncExternalStore(subscribeSetupIntake, setupIntakeSnapshot);
   return {
