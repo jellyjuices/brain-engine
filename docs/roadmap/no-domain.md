@@ -18,6 +18,7 @@
 - Voice (60 s of audio) works through the VPC path.
 - The MCP door works with no domain, or the docs say plainly that it needs one.
 - `docs/phone-setup.md` describes the one path.
+- Everything but the calendar feed and the MCP door travels locked between a device and the home server, with keys exchanged through the pairing QR. The Worker and D1 never hold note text, and the Worker's token cannot ask for it.
 
 | #    | Step                                                                                                                                                      | Size   | Needs      |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------- |
@@ -30,6 +31,13 @@
 | W5d  | **A device that never got a name.** It stays "Linking…" in the list and cannot be opened or deleted. Let the owner delete it                              | Small  | none       |
 | W6   | MCP door with no domain, as W1 found                                                                                                                      | Small  | W1         |
 | W10  | Tauri menu bar app for macOS, built by setup. Its split into W10a to W10d is in the spec, "Desktop and menu bar". Needs the owner's picks (T) first       | Large  | none       |
+| W14a | **Lock everything: the mock.** Longer typed code, second scan in the Home Screen app, link again. All of W14 is in the spec, "Steps"                      | Small  | none       |
+| W14b | **The shared lock code** in `engine/shared/`: keys, proofs, lock and open                                                                                 | Small  | none       |
+| W14c | **The home server:** its key pair, the link secret, the device keys and `/api/sealed`                                                                     | Medium | W14b       |
+| W14d | **Link with keys:** the QR, the typed code and the exchange                                                                                               | Medium | W14a, W14c |
+| W14e | **Every request** of the app travels locked                                                                                                               | Medium | W14d       |
+| W14f | **The inbox** keeps only a locked blob                                                                                                                    | Medium | W14d       |
+| W14g | **Shut the old way:** a small token for the Worker, no plain requests, a security review                                                                  | Medium | W14e, W14f |
 
 **The mocks** are the spec for the look and the texts. The rest is in [no-domain-spec.md](../design/no-domain-spec.md).
 
@@ -40,6 +48,6 @@
 
 **Built:** the engine parts W11a, W12b and W11e, `ops/start.sh` (W4a), the first pages of a new device (W8a to W8d), Link an agent (W12c), Linked agent in Settings (W12d, at `server/agent`), the first setup at `/setup` with `GET` and `PUT /api/setup` (W13a), the Devices pages in Settings (W5c) and the menu bar app spec (W9). The new Worker relay routes work after the next deploy. The first setup runs the real intake (W13b). Its Link a device part waits for W11f. G1 has no text for the problem `accounts`: W11d needs one.
 
-**Can start now,** with no Cloudflare check: W5d. Only W11b, W6 and what comes after them wait for W1.
+**Can start now,** with no Cloudflare check: W5d, W14a and W14b. The spec for W14 is [sealed-travel-spec.md](../design/sealed-travel-spec.md). Only W11b, W6 and what comes after them wait for W1.
 
 Links: the door and the page for another AI app (M5) are in [M](door.md). Moving the owner's own setup is owner task O. The local model intake itself is R4; the Claude intake is [intake-mcp-spec.md](../design/intake-mcp-spec.md). The order of the first run (look, intake, then online) is in the spec.

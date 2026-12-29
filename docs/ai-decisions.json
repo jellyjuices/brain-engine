@@ -3359,6 +3359,36 @@
         "app/src/screens/goal",
         "app/src/screens/note/new-entry.tsx"
       ]
+    },
+    {
+      "id": 287,
+      "date": "2026-12-29",
+      "by": "Owner, written down by Claude (lead)",
+      "area": "no-domain",
+      "decision": "The owner approved on 2026-12-29 to lock everything that travels between a device and the home server, not only the inbox, with keys exchanged through the pairing QR. Steps W14a to W14g",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": [
+        "docs/design/sealed-travel-spec.md",
+        "docs/intent/lock.md",
+        "docs/roadmap/no-domain.md"
+      ]
+    },
+    {
+      "id": 288,
+      "date": "2026-12-29",
+      "by": "Claude (lead)",
+      "area": "no-domain",
+      "decision": "The design to lock everything on the way: the QR carries a one-time link secret that the Worker never sees, each side makes its own key pair, all requests go through POST /api/sealed, D1 keeps a locked blob, and SERVER_TOKEN leaves the Worker. A Home Screen app on an iPhone scans a second QR",
+      "why": "The Worker holds SERVER_TOKEN today, so a lock on the data alone would not stop it from asking for the notes. Safari copies only cookies to the Home Screen app, and the Worker reads cookies. WebCrypto needs no new package",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "docs/design/sealed-travel-spec.md",
+        "docs/intent/lock.md",
+        "docs/roadmap/no-domain.md"
+      ]
     }
   ]
 }

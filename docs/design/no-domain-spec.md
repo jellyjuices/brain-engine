@@ -67,6 +67,7 @@ A device must be paired once before it can unlock. The app password stays separa
 - A code works once and expires after 10 minutes. A photo of the QR is no use after the first scan.
 - A screen that shows a code makes a new one at once when the time is up. It never shows an expired code (owner, 2026-12-26).
 - The code is 8 letters and digits, shown under the QR, so a device with no camera can type it.
+- Steps W14a to W14g add a link secret to the QR, so the device and the home server exchange keys and lock everything on the way. Spec: [sealed-travel-spec.md](sealed-travel-spec.md).
 
 **Where a code comes from.**
 

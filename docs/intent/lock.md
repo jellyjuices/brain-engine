@@ -17,6 +17,7 @@
 5. When the password changes on the server, the device starts clean. It clears the changes that did not sync and says so.
 6. A new device is paired once before it can unlock. The owner scans a QR or types a code from setup or from Settings on a paired device. Someone with only the address never sees the unlock screen.
 7. The owner sees their paired devices in Settings and deletes a lost one. That device is shut out at once and clears its notes. Changes that did not sync stay on it until the owner links it again.
+8. Everything the owner reads, adds and edits travels locked between a device and the home server. The keys are exchanged when the owner links the device with the QR. Cloudflare carries the data and cannot read it. The calendar feed and the door for an AI app are the exceptions. (Owner, 2026-12-29. Not built yet: steps W14a to W14g, [sealed-travel-spec.md](../design/sealed-travel-spec.md).)
 
 ## User
 
