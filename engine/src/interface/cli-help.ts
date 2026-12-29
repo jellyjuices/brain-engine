@@ -17,6 +17,7 @@ ${pc.bold("Upkeep")}
   brain update                  install the latest release, then restart the server and put the new app online   [--json]
   brain update --check          look once for a new release (the daily job runs it)   [--json]
   brain doctor                  list each part of the setup as set, not set or broken, with the fix
+  brain guard                   the Claude Code hook in the notes folder: say if a tool call may run (AI off, locked notes)
 
 ${pc.bold("Intake")}
   brain intake status           progress per stage, threads and open to-dos; --json also gives the current stage, open threads and the last question

@@ -76,6 +76,8 @@ function textBefore(step: UndoStep, now: string): string | null {
   return lines.join("\n");
 }
 
+const breaks = (now: string, next: string): boolean => !!parse(next).error && !parse(now).error;
+
 function planStep(root: string, step: UndoStep, pending: Map<string, string | null>): () => void {
   refuseAgentWrite(step.path);
   const full = join(root, step.path);
@@ -92,7 +94,7 @@ function planStep(root: string, step: UndoStep, pending: Map<string, string | nu
   }
   const text = now === null ? null : textBefore(step, now);
   if (text === null) throw new Error(changedSince(step));
-  if (parse(text).error && !parse(now!).error) throw new Error(`Undo would break ${step.path}. Nothing changed.`);
+  if (breaks(now!, text)) throw new Error(`Undo would break ${step.path}. Nothing changed.`);
   pending.set(step.path, text);
   return () => writeAtomic(full, text);
 }

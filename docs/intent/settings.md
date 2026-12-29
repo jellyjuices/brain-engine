@@ -13,7 +13,7 @@
 1. The owner sees whether the home server is reachable from where they are.
 2. They see anything that has not synced yet.
 3. They see how much storage the brain uses.
-4. They control what stays private: if AI may read the notes, which words lock a note, and how much intake writes down.
+4. They control what stays private: if AI may read the notes, which words lock a note, and how much intake writes down. AI off and locked notes also hold for Claude Code in the notes folder, but not for another program on the home server: it can still read the files.
 5. They can set the fingerprint lock, and how long the app waits before it locks. See [lock.md](lock.md).
 6. They can see the app version and check for an update.
 7. They can change how their brain looks: its name, mark, colours, type, corners and shapes, or take the setup quiz again. See [looks-spec.md](../design/brand/looks-spec.md).
