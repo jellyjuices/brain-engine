@@ -3573,7 +3573,7 @@
       "decision": "Pairing has a limit for each client again: 20 tries in 15 minutes, and one IPv6 /64 network counts as one client. The limit of 200 for all clients stays, and at most 5 codes live at one time",
       "why": "This changes the owner line of 2026-12-26 that took the client limit off. With only the limit for all, one caller could lock out the owner. The app still shows a 429 as a wrong code, so the owner never sees too many tries",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": ["docs/design/no-domain-spec.md", "worker/src/auth.ts", "worker/src/pair.ts"]
     },
     {
@@ -3584,7 +3584,7 @@
       "decision": "A pairing code makes a pending claim in a new D1 table, pair_claims, and a trusted device or the home server approves or refuses it by id. A claim ends after 2 minutes. The name now comes with the claim",
       "why": "The owner asked for an approval with matching symbols. A table of its own keeps a pending key out of every check on devices, and schema.sql adds it at the next deploy with no change to a table that is there",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": [
         "docs/design/no-domain-spec.md",
         "worker/src/claims.ts",
