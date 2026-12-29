@@ -24,6 +24,7 @@ export interface Plugin {
   reads?: string;
   changes?: string;
   needs?: string;
+  connect?: string;
   now?: string;
   stops?: string;
   safe?: string;

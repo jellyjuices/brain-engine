@@ -36,6 +36,7 @@ Each plugin has a `plugin.json` file in its folder. The engine reads it to know 
 | `reads`   | no       | What the plugin reads. Owner words.                                                                                                                                  |
 | `changes` | no       | What the plugin changes. Owner words.                                                                                                                                |
 | `needs`   | no       | What the owner needs before the setup. Owner words.                                                                                                                  |
+| `connect` | no       | How the owner connects, such as a sign-in on the site of the tool. The row "How you connect". Owner words.                                                           |
 | `now`     | no       | What is true after the owner connects. Owner words.                                                                                                                  |
 | `stops`   | no       | What stops and what stays after a disconnect. Owner words.                                                                                                           |
 | `safe`    | no       | What is safe while the plugin needs a fix. Owner words.                                                                                                              |

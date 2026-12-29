@@ -77,6 +77,7 @@ export const FIGMA: Plugin = {
   name: "figma",
   title: "Figma",
   does: "Reads the Figma pages you link.",
+  connect: "You sign in on the Figma site and copy no key",
   state: "off",
   on: false,
   setup: [

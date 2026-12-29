@@ -74,6 +74,7 @@ function buildEntry(
     reads: manifest.reads,
     changes: manifest.changes,
     needs: manifest.needs,
+    connect: manifest.connect,
     now: manifest.now,
     stops: manifest.stops,
     safe: manifest.safe,

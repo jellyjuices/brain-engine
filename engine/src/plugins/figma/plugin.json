@@ -6,6 +6,7 @@
   "reads": "Only the Figma pages you link",
   "changes": "Puts the to-dos and notes it finds in Inbox for you to check",
   "needs": "A Figma account, and the helper on your home server",
+  "connect": "You sign in on the Figma site and copy no key",
   "now": "Your home server reads each Figma page you link and puts what it finds in Inbox.",
   "stops": "Your home server stops reading Figma pages and deletes its Figma sign-in. The notes it made stay in your brain.",
   "setup": [

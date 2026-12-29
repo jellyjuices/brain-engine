@@ -71,7 +71,7 @@ test("GET with no APP_HOST says the calendar link cannot be made and sends no to
 
 test("GET gives each new manifest field, and a manifest with none answers as before", async (t) => {
   const svg = "<svg/>";
-  const words = { reads: "R", changes: "C", needs: "N", now: "W", stops: "S", safe: "F" };
+  const words = { reads: "R", changes: "C", needs: "N", connect: "K", now: "W", stops: "S", safe: "F" };
   const field = { key: "line", label: "Line", kind: "copy", help: "H." };
   const base = { does: "Test.", state: "check", version: 1 };
   const full = { ...base, ...words, name: "full", title: "Full", icon: "i.svg", setup: [{ ...field, to: "T", caution: "A" }] };

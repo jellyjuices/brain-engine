@@ -6,7 +6,7 @@ import { configDir } from "../core/home.ts";
 export type SetupKind = "text" | "secret" | "copy" | "choice" | "oauth";
 
 const FIELD_TEXT = ["to", "caution", "server", "start", "line"] as const;
-const PLUGIN_WORDS = ["reads", "changes", "needs", "now", "stops", "safe"] as const;
+const PLUGIN_WORDS = ["reads", "changes", "needs", "connect", "now", "stops", "safe"] as const;
 const ICON_LIMIT = 10 * 1024;
 
 export interface SetupField extends Partial<Record<(typeof FIELD_TEXT)[number], string>> {

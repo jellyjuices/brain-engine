@@ -133,10 +133,11 @@ describe("connect", () => {
     expect(server.sent).toEqual([{ setup: { app_key: KEY }, on: true }]);
   });
 
-  it("Figma: Connect opens the Figma sign-in and sends no change from this device", async () => {
+  it("Figma: the page says how you connect, and Connect opens the Figma sign-in", async () => {
     const server = new FakePlugins(FIGMA);
     const assign = vi.spyOn(window.location, "assign").mockImplementation(() => {});
     renderSettings(`${LIST}/figma`);
+    expect(await screen.findByText(FIGMA.connect!)).toBeVisible();
     await tap(words.connect(FIGMA.title));
 
     await waitFor(() => expect(assign).toHaveBeenCalledWith(SIGN_IN));
