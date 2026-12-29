@@ -3285,6 +3285,17 @@
       "rank": "low",
       "told_owner": false,
       "links": ["docs/roadmap.md"]
+    },
+    {
+      "id": 281,
+      "date": "2026-12-28",
+      "by": "Owner, written down by Claude lead, project-cycle",
+      "area": "roadmap",
+      "decision": "The owner approved on 2026-12-28 that the lead deletes a tracked file with git rm after its page is built. First use: two unused mock files (device-hero.tsx, device-status.ts), the old journal screen with its style file, and goal-field-sheet.tsx. Owner row S is closed.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["AGENTS.md", "docs/roadmap.md"]
     }
   ]
 }
