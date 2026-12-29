@@ -18,6 +18,10 @@ export interface OneFieldWords {
   title: string;
   label: string;
   button: string;
+  context?: string;
+  hideLabel?: boolean;
+  multiline?: boolean;
+  optional?: boolean;
   secret?: boolean;
   help?: (typed: string) => FieldHelp | undefined;
 }
@@ -33,7 +37,7 @@ function OneFieldForm({ words, start, onChange, onSave }: OneFieldFormProps) {
   const [text, setText] = useState(start);
   const typed = text.trim();
   const help = words.help?.(typed);
-  const canSave = !!typed && !help?.refuses;
+  const canSave = (words.optional || !!typed) && !help?.refuses;
 
   function change(next: string) {
     setText(next);
@@ -46,9 +50,11 @@ function OneFieldForm({ words, start, onChange, onSave }: OneFieldFormProps) {
 
   return (
     <>
-      <SheetHead title={words.title} />
+      <SheetHead title={words.title} context={words.context} />
       <TextField
         label={words.label}
+        hideLabel={words.hideLabel}
+        multiline={words.multiline}
         secret={words.secret}
         autoFocus
         value={text}

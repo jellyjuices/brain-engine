@@ -61,10 +61,15 @@ Idea: part. Parts live in `components/<part>/` unless a path is given.
 - A list and the open thing side by side from 70rem, one at a time below: `DesktopSplit` in `shell/split/`, with `useOpenItem()` for which row is open and `useDesktopLayout()` for the width. The open row is `open` in the address, which `screenKey` leaves out.
 - An intake answer with its older answers under it: `AnswerEntry`.
 - Properties of a to-do or a note (date, "Linked to", priority): `PropertyList`, with the rows from `lib/notes/properties.ts`.
+- Edit a to-do or a note in a sheet: `editSheet()` in `components/edit-sheet/`, through `editTodo()` or `editNoteSheet()`.
+- Edit a subject, journal or goal on its page: `EditPage` in `screens/note/`. Open it with `openEditor()`, close it with `leaveEditor()`, and send while the owner types with `useAutosave()`.
+- Text with names and tags in an editor: `useNoteText()` with `AddInput` and `TextToolbar`, all from `components/live-input/` but `AddInput`.
+- Pick what a thing links to: `LinkStep` in `components/picker-sheet/`, with `linkChoices()`. Pick one day in a sheet: `DayStep` in `components/calendar/`.
+- Targets or to-dos on the edit page of a goal, where a tap edits the line: `EditRows` in `screens/goal/`. Its date, areas and why: `pickGoalDay()`, `pickAreas()` and `pickWhy()`.
 - A filed fact or feeling line on a note page: `FiledLineRow`, with a Delete row action. It calls `deleteFiledLine()` in `lib/flows/todos/line-flow.ts`.
 - When a to-do is due: `WhenChip`. Build its label with `whenLabel()` from `lib/notes/when-label.ts`.
 - Add or change a target of a goal, with its rows: `targetSheet()` through `editTarget()` in `lib/flows/goals/target-flow.ts`.
-- Ask for one line of text in a sheet (a new to-do, a new goal): `oneFieldSheet()`. For a key: `secret: true` in its words. A line that answers as the owner types, and can refuse the words: `help`. Ask before typed words are lost: `leaveUnsaved()`.
+- Ask for one line of text in a sheet (a new to-do, a new goal): `oneFieldSheet()`. For a key: `secret: true` in its words. Long text: `multiline`. Text that can be empty: `optional`. A line that answers as the owner types, and can refuse the words: `help`. Ask before typed words are lost: `leaveUnsaved()`.
 - Goal ideas the helper kept: one `Banner` on Goals, "See" opens `goalIdeasSheet()` (rows, then Make a goal or Decline in the same sheet) through `seeGoalIdeas()` in `lib/flows/goals/goal-ideas-flow.ts`. Make a goal calls `addGoal(idea)`, which opens the "Add a goal" sheet with the words of the idea.
 - Nothing to show: `EmptyState`. A drawing on top: `illustration`, with a part from `components/illustration/`. What to do, in order: `steps`.
 - Rows that still load, when the page shape is known: `SkeletonList` with one kind per row. Give `label` to the first list on the page only. The header and section titles stay real.

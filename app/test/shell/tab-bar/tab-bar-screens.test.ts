@@ -19,6 +19,7 @@ describe("a toast stays clear of what is at the bottom", () => {
     ["/intake", true],
     ["/resource", true],
     ["/note/people/alex.md?edit=1", true],
+    ["/goal/goals/sample-goal.md?edit=1", true],
     ["/note/people/alex.md", false],
     ["/settings", false],
     ["/brain/people", false],

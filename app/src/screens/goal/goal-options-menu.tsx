@@ -7,6 +7,7 @@ import {
   PauseIcon,
   PencilSimpleIcon,
   TargetIcon,
+  TextTIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
 import type { GoalView } from "@shared/todos/index.ts";
@@ -29,6 +30,12 @@ export function GoalOptionsMenu({ goal, finish, show }: GoalOptionsMenuProps) {
 
   const edits: MenuItem[] = [
     {
+      id: "edit",
+      icon: PencilSimpleIcon,
+      title: copy.common.edit,
+      onClick: () => finish({ kind: "edit" }),
+    },
+    {
       id: "why",
       icon: HeartIcon,
       title: goal.why.trim() ? words.editWhy : copy.goals.addWhy,
@@ -36,7 +43,7 @@ export function GoalOptionsMenu({ goal, finish, show }: GoalOptionsMenuProps) {
     },
     {
       id: "title",
-      icon: PencilSimpleIcon,
+      icon: TextTIcon,
       title: copy.goals.fields.name,
       onClick: () => finish({ kind: "title" }),
     },

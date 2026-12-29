@@ -4,7 +4,7 @@ import { copy } from "@/content/index.ts";
 import { typeLook } from "./kinds.ts";
 import type { EditField, EditValues } from "./edit-draft.ts";
 import { extractLinks, longDate, type StoredNote } from "./model.ts";
-import { PRIORITY_ICON, type PriorityPick } from "./priority.ts";
+import { hasPriorityMark, PRIORITY_ICON, type PriorityPick } from "./priority.ts";
 import type { ViewTodo } from "./todo-views.ts";
 import { whenLabel } from "./when-label.ts";
 
@@ -64,6 +64,12 @@ const EDIT_PROPERTIES: Record<EditField, (values: EditValues) => Property<EditFi
 
 export function editProperty(id: EditField, values: EditValues): Property<EditField> {
   return EDIT_PROPERTIES[id](values);
+}
+
+export function todoSub({ when, priority }: EditValues): string {
+  return [whenWords(when), hasPriorityMark(priority) && copy.priority[priority]]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export function linkOfTodo(

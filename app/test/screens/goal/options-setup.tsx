@@ -18,12 +18,12 @@ import {
   type GoalServer,
 } from "./goal-setup.tsx";
 
-const FIELDS_URL = "/api/goal-fields";
+export const FIELDS_URL = "/api/goal-fields";
 
 export const SLEEP = { path: "goals/sleep-well.md", title: "Sleep well", areas: ["health"] };
 
 const NOTES = [
-  note(GOAL, "", { type: "Goal", title: SAMPLE_GOAL.title }),
+  note(GOAL, "# To-dos\n\n- [ ] Pack a sample bag\n", { type: "Goal", title: SAMPLE_GOAL.title }),
   note(SLEEP.path, "", { type: "Goal", title: SLEEP.title, meta: { areas: SLEEP.areas } }),
   note("goals/cook-more.md", "", {
     type: "Goal",
@@ -51,16 +51,26 @@ function checkHash(server: GoalServer) {
   const state = fields.status ?? server.goal.state;
   const stopped = ["done", "archived"].includes(String(state)) ? "2026-11-05" : undefined;
   server.goal = { ...server.goal, ...fields, state, stopped, hash: hashAfter(server) };
-  return reply(200, { line: "Changed Sample goal", undo_id: UNDO_ID });
+  return reply(200, {
+    line: "Changed Sample goal",
+    undo_id: UNDO_ID,
+    path: GOAL,
+    hash: server.goal.hash,
+  });
 }
 
-export async function openOptions(goal: Partial<GoalView> = {}) {
+export async function serveGoal(goal: Partial<GoalView> = {}): Promise<GoalServer> {
   const server = await startGoalServer({ ...SAMPLE_GOAL, ...goal });
   server.answers["/api/notes"] = () =>
     reply(200, { now: "2026-11-05T09:00:00.000Z", notes: NOTES });
   server.answers[FIELDS_URL] = () => checkHash(server);
   await putNotes(NOTES);
   startRouter();
+  return server;
+}
+
+export async function openOptions(goal: Partial<GoalView> = {}) {
+  const server = await serveGoal(goal);
   const user = userEvent.setup({ delay: null });
   openGoal();
   await openMenu(user);

@@ -25,6 +25,7 @@ export interface EditPageProps<Id extends string> {
   recording?: string;
   text: TextBox;
   hint: string;
+  onTodo?: () => void;
   children?: ReactNode;
 }
 
@@ -39,6 +40,7 @@ export function EditPage<Id extends string>({
   recording,
   text,
   hint,
+  onTodo,
   children,
 }: EditPageProps<Id>) {
   return (
@@ -84,7 +86,7 @@ export function EditPage<Id extends string>({
           <ToolbarButton
             icon={CheckSquareIcon}
             label={copy.notes.insertTodo}
-            onClick={() => text.words.insert(todoText())}
+            onClick={onTodo ?? (() => text.words.insert(todoText()))}
           />
         }
       />
