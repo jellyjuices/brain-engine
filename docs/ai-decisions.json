@@ -3305,7 +3305,7 @@
       "decision": "A new command, brain guard, and a new owner-only route, POST /api/tool-check. The notes folder hook (starter/.claude/hooks/guard-reads.sh) runs brain guard before each tool of Claude Code. It fails closed: with AI off or the brain server down it refuses every tool, not only reads. With any locked note it refuses shell commands but brain index and brain help, other MCP tools, and reads of the log, .brain/ and .reports/. An existing brain gets the hook from ops/setup.sh --update.",
       "why": "Claude Code in the notes folder reads files itself, so the engine cannot stop it. A hook that lets a read pass when it cannot ask would leak.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": [
         "starter/.claude/hooks/guard-reads.sh",
         "engine/src/core/tool-check.ts",
