@@ -19,7 +19,8 @@ function savedBefore(questions: string[]): Record<string, Passed> {
 
 export function useIntakeQuestions(start: IntakeStart = { saved: [] }) {
   const { result, retry } = useIntakeNext();
-  const [passed, setPassed] = useState(() => savedBefore(start.saved));
+  const [passedHere, setPassed] = useState<Record<string, Passed>>({});
+  const passed = { ...savedBefore(start.saved), ...passedHere };
   const [started, setStarted] = useState(start.track);
 
   const next = result?.kind === "ready" ? result.next : NOTHING;

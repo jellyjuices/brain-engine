@@ -27,11 +27,17 @@ function phase(name: string, questions: string[]): IntakePhase {
 }
 
 export function fakeIntakeServer(agent: Partial<AgentRead> = {}) {
+  const held = new Map<string, Promise<void>>();
   const server = Object.assign(fakeAgentServer(agent), {
     setup: { state: "open", skipped: agent.kind ? [] : ["agent"] } as const,
     questionsAway: false,
     saved: [] as string[],
     tracks: [] as string[],
+    hold(path: string) {
+      let release: (() => void) | undefined;
+      held.set(path, new Promise((done) => (release = done)));
+      return () => release?.();
+    },
   });
   const others = globalThis.fetch;
 
@@ -61,6 +67,7 @@ export function fakeIntakeServer(agent: Partial<AgentRead> = {}) {
 
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
     const route = routes[path];
+    await held.get(path);
     return route ? route(JSON.parse(String(init?.body ?? "{}"))) : others(path, init);
   });
   return server;
