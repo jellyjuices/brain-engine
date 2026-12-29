@@ -24,6 +24,10 @@ const CODE_LIFE_SECONDS = 10 * 60;
 const CODE_LENGTH = 8;
 const CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const EXPIRED_CODE_KEPT_SECONDS = 24 * 60 * 60;
+const MAX_LIVE_CODES = 5;
+const REMOVE_OLDEST_CODES = `DELETE FROM pair_codes WHERE code_hash IN (
+  SELECT code_hash FROM pair_codes WHERE expires_at > ?1
+  ORDER BY created_at DESC, rowid DESC LIMIT -1 OFFSET ?2)`;
 const BAD_CODES = { wrong: "That code is wrong", expired: "That code has expired" };
 
 function newCode(): string {
@@ -58,6 +62,7 @@ export async function mintCode(env: Env, request: Request): Promise<Response> {
   )
     .bind(await sha256(code), now, now + CODE_LIFE_SECONDS)
     .run();
+  await env.DB.prepare(REMOVE_OLDEST_CODES).bind(now, MAX_LIVE_CODES).run();
   return json({ code, expires_at: now + CODE_LIFE_SECONDS, expires_in: CODE_LIFE_SECONDS });
 }
 

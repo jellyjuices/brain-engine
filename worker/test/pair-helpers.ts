@@ -1,11 +1,21 @@
 import assert from "node:assert/strict";
+import type { DatabaseSync } from "node:sqlite";
 import type { Env } from "../src/auth.ts";
 import { PASSWORD, call, makeEnv, post } from "./helpers.ts";
+import { sqliteD1 } from "./sqlite-d1.ts";
 
 export const RELAY = { "X-Relay-Token": "relay-tok" };
 
-export function pairedEnv() {
-  return makeEnv({ PAIRING: "1" });
+export function pairedEnv(overrides: Partial<Env> = {}) {
+  const { db, binding } = sqliteD1();
+  return { ...makeEnv({ PAIRING: "1", DB: binding, ...overrides }), db };
+}
+
+export function rowsOf(db: DatabaseSync, table: "devices" | "pair_codes") {
+  return db
+    .prepare(`SELECT * FROM ${table} ORDER BY rowid`)
+    .all()
+    .map((row) => ({ ...row }));
 }
 
 export function withCookies(...cookies: string[]) {

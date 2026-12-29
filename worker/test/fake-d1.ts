@@ -13,19 +13,7 @@ interface InboxRow {
   toward_path: string | null;
 }
 
-interface DeviceRecord {
-  id: string;
-  key_hash: string;
-  name: string;
-  created_at: number;
-  last_seen: number;
-  revoked_at: number | null;
-  type: string | null;
-}
-
 export class FakeD1 {
-  devices = new Map<string, DeviceRecord>();
-  codes = new Map<string, { created_at: number; expires_at: number }>();
   attempts = new Map<string, Attempt>();
   inbox = new Map<string, InboxRow>();
   hasFromPath = true;
@@ -76,70 +64,7 @@ class FakeStatement {
     return next;
   }
 
-  firstDevice<T>(): T | null | undefined {
-    const [a, b] = this.args as [string, string];
-    if (this.sql.startsWith("SELECT id, last_seen FROM devices")) {
-      const row = [...this.db.devices.values()].find((d) => d.key_hash === a && !d.revoked_at);
-      return (row ? { id: row.id, last_seen: row.last_seen } : null) as T | null;
-    }
-    if (this.sql.startsWith("UPDATE devices SET revoked_at")) {
-      const row = this.db.devices.get(b);
-      if (!row || row.revoked_at) return null;
-      row.revoked_at = a as unknown as number;
-      return { id: row.id } as T;
-    }
-    if (this.sql.startsWith("UPDATE devices SET name")) return this.renameDevice() as T | null;
-    return undefined;
-  }
-
-  firstCode(): { code_hash: string } | null | undefined {
-    const [hash, now] = this.args as [string, number];
-    const row = this.db.codes.get(hash);
-    if (this.sql.startsWith("SELECT code_hash FROM pair_codes"))
-      return row ? { code_hash: hash } : null;
-    if (!this.sql.startsWith("DELETE FROM pair_codes WHERE code_hash")) return undefined;
-    if (!row || row.expires_at <= now) return null;
-    this.db.codes.delete(hash);
-    return { code_hash: hash };
-  }
-
-  renameDevice(): { id: string } | null {
-    const [name, id, unlocked] = this.args as [string, string, number];
-    const row = this.db.devices.get(id);
-    if (!row || row.revoked_at || (unlocked !== 1 && row.name !== "")) return null;
-    row.name = name;
-    return { id };
-  }
-
-  runDevice(): boolean {
-    const [a, b, c, d, e] = this.args as [string, string, number, number, string | null];
-    if (this.sql.startsWith("INSERT INTO devices"))
-      this.db.devices.set(a, {
-        id: a,
-        key_hash: b,
-        name: "",
-        created_at: c,
-        last_seen: d,
-        revoked_at: null,
-        type: e,
-      });
-    else if (this.sql.startsWith("INSERT INTO pair_codes"))
-      this.db.codes.set(a, { created_at: b as unknown as number, expires_at: c });
-    else if (this.sql.startsWith("DELETE FROM pair_codes WHERE expires_at")) {
-      for (const [hash, row] of this.db.codes)
-        if (row.expires_at <= (a as unknown as number)) this.db.codes.delete(hash);
-    } else if (this.sql.startsWith("UPDATE devices SET last_seen")) {
-      const row = this.db.devices.get(b);
-      if (row) row.last_seen = a as unknown as number;
-    } else return false;
-    return true;
-  }
-
   async first<T>(): Promise<T | null> {
-    const device = this.firstDevice<T>();
-    if (device !== undefined) return device;
-    const code = this.firstCode();
-    if (code !== undefined) return code as T | null;
     const [a] = this.args as [string];
     if (this.sql.startsWith("INSERT INTO login_attempts")) return this.takeTry() as T;
     if (this.sql.startsWith("SELECT client_id, received_at FROM inbox"))
@@ -148,18 +73,6 @@ class FakeStatement {
   }
 
   async all<T>(): Promise<{ results: T[] }> {
-    if (this.sql.startsWith("SELECT id, name, type, created_at, last_seen FROM devices")) {
-      const rows = [...this.db.devices.values()]
-        .filter((d) => !d.revoked_at)
-        .map(({ id, name, type, created_at, last_seen }) => ({
-          id,
-          name,
-          type,
-          created_at,
-          last_seen,
-        }));
-      return { results: rows as T[] };
-    }
     this.needColumns();
     if (
       this.sql.startsWith(
@@ -209,7 +122,6 @@ class FakeStatement {
   }
 
   async run(): Promise<{ success: true }> {
-    if (this.runDevice()) return { success: true };
     const [a, b] = this.args as [string, string];
     this.needColumns();
     if (this.sql === "ALTER TABLE inbox ADD COLUMN from_path TEXT") {
