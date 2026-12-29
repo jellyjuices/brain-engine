@@ -101,7 +101,7 @@ describe("date button in the add tool bar", () => {
 
   it("a date picked with @ also becomes a chip, not text", async () => {
     const { user, box } = await openAddBox("To-do", "Call mom @tom");
-    await user.click(screen.getByRole("button", { name: /Tomorrow/ }));
+    await user.click(await screen.findByRole("button", { name: /Tomorrow/ }));
     expect(box.textContent).toBe("Call mom ");
     expect(screen.getByText(longDate(tomorrow))).toBeTruthy();
   });
