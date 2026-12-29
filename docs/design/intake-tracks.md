@@ -22,7 +22,7 @@ Stage 0 stays shared. After the three-line explanation, privacy and the stop wor
 
 ## The intake screen
 
-**The mock is the spec for the look and the texts:** J1, "Approved/Intake track" in Storybook, `app/src/mocks/intake-track.stories.tsx` (owner said yes, 2026-12-26). This section holds only what the mock cannot show. The steps are N6b1 to N6b5 in [roadmap/intake-tracks.md](../roadmap/intake-tracks.md).
+**The mock is the spec for the look and the texts:** J1, "Approved/Intake track" in Storybook, `app/src/mocks/intake-track.stories.tsx` (owner said yes, 2026-12-26). This section holds only what the mock cannot show. The steps were N6b1 to N6b5, all built.
 
 A **phase** is a stage that the app shows. The self track has 7 phases (stages 1 to 7). The work track has 10 (stages W1 to W10). The name of a phase is the `name` in `STAGES` (`engine/src/intake/stages.ts`).
 
@@ -373,4 +373,4 @@ Work answers go in the same lenses with a `· work` mark (one fact, one home). W
 
 ## Engine changes
 
-Steps are in [roadmap/intake-tracks.md](../roadmap/intake-tracks.md).
+Every step of the intake tracks is built (track N closed on 2026-12-29).

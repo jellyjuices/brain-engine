@@ -3422,6 +3422,17 @@
       "rank": "high",
       "told_owner": false,
       "links": ["docs/roadmap.md"]
+    },
+    {
+      "id": 292,
+      "date": "2026-12-29",
+      "by": "Claude Opus, lead",
+      "area": "roadmap",
+      "decision": "Closed the Intake tracks (N) and Resources (I) tracks and deleted their track files. Kept docs/roadmap/engine.md with no open step, because the tidy and build-ui skills add upkeep steps there",
+      "why": "Wave 1 is done on staging; the engine file is a standing upkeep list",
+      "rank": "high",
+      "told_owner": false,
+      "links": ["docs/roadmap.md", "docs/roadmap/engine.md"]
     }
   ]
 }

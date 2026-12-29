@@ -34,7 +34,7 @@ The owner is not technical. Nobody puts an empty brain online. So the brain is s
 
 **Part 1, Terminal, once.** The owner pastes one command, `ops/start.sh`. It installs what is missing (Homebrew, Node, `cloudflared`), runs `npm install`, then `setup.sh` with only the notes folder question. It stops the home server from sleeping, starts `brain serve`, and opens the setup helper in the browser. No Cloudflare yet. The helper, voice and Hex are switches in Settings later.
 
-**Part 2, the setup helper, then the first intake.** The helper is designed: [setup-helper-spec.md](brand/setup-helper-spec.md) and its mock. It asks the folder, the look and the name, then opens the app on this computer. There the owner does the first intake ([track N](../roadmap/intake-tracks.md)). The brain works here with no Cloudflare at all.
+**Part 2, the setup helper, then the first intake.** The helper is designed: [setup-helper-spec.md](brand/setup-helper-spec.md) and its mock. It asks the folder, the look and the name, then opens the app on this computer. There the owner does the first intake ([intake-tracks.md](intake-tracks.md)). The brain works here with no Cloudflare at all.
 
 **The order in the app:** welcome, "Link an agent", the first intake, "Link a device", all set. The mocks S1, H1 and G1 show it ("Approved/Onboarding", `app/src/mocks/onboarding.stories.tsx`). What they cannot show is in [onboarding-spec.md](onboarding-spec.md).
 
