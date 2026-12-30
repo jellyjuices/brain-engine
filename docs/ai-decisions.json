@@ -3634,6 +3634,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/intent/brain.md", "docs/roadmap/polish.md"]
+    },
+    {
+      "id": 310,
+      "date": "2026-12-29",
+      "by": "Owner, written down by Claude Opus, lead",
+      "area": "polish",
+      "decision": "The owner corrected choice D: Move is for one note line on a subject (a fact, feeling or note), which moves to another subject, such as from Kevin the person to Kevin the thing. A whole subject note never moves. This replaces entry 309",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/brain.md", "docs/roadmap/polish.md"]
     }
   ]
 }
