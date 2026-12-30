@@ -1,5 +1,5 @@
 import {
-  ArchiveIcon,
+  BoxArrowDownIcon,
   CalendarBlankIcon,
   CheckIcon,
   HeartIcon,
@@ -100,7 +100,7 @@ export function GoalOptionsMenu({ goal, finish, show }: GoalOptionsMenuProps) {
           [
             goal.state !== "archived" && {
               id: "archive",
-              icon: ArchiveIcon,
+              icon: BoxArrowDownIcon,
               title: words.archive,
               variant: "danger",
               onClick: () => finish({ kind: "archived" }),

@@ -1,4 +1,4 @@
-import { ArchiveIcon, CalendarCheckIcon, CalendarDotsIcon } from "@phosphor-icons/react";
+import { BoxArrowDownIcon, CalendarCheckIcon, CalendarDotsIcon } from "@phosphor-icons/react";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";
@@ -116,7 +116,7 @@ export function HomeLinks({ linkTo }: { linkTo: LinkTo }) {
         <List>
           <ListRow
             {...linkTo("archive")}
-            icon={ArchiveIcon}
+            icon={BoxArrowDownIcon}
             title={copy.notes.archive}
             sub={copy.notes.archiveHint}
             chevron

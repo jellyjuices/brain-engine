@@ -1,4 +1,4 @@
-import { ArchiveIcon } from "@phosphor-icons/react";
+import { BoxArrowDownIcon } from "@phosphor-icons/react";
 import type { GoalLists } from "@shared/todos/index.ts";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { List } from "@/components/list/list.tsx";
@@ -29,7 +29,7 @@ export function GoalsBody({ lists, open, linked, showsNext }: GoalsBodyProps) {
       {lists.stopped.length > 0 && (
         <List>
           <ListRow
-            icon={ArchiveIcon}
+            icon={BoxArrowDownIcon}
             title={copy.goals.stopped}
             end={lists.stopped.length}
             chevron
