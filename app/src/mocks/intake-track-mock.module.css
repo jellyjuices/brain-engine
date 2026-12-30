@@ -5,10 +5,6 @@
   height: var(--vvh, 100dvh);
 }
 
-.wide {
-  max-width: none;
-}
-
 .bar {
   display: flex;
   flex-direction: column;
