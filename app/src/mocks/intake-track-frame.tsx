@@ -9,17 +9,19 @@ export function MockFrame({
   scenarioLabel,
   scenarios,
   flush = false,
+  wide = false,
   children,
 }: {
   title: string;
   scenarioLabel: string;
   scenarios: View[];
   flush?: boolean;
+  wide?: boolean;
   children: (scenario: string) => ReactNode;
 }) {
   const [scenario, setScenario] = useState(scenarios[0]?.value ?? "");
   return (
-    <div className={styles.frame}>
+    <div className={clsx(styles.frame, wide && styles.wide)}>
       <div className={styles.bar}>
         <p className={styles.label}>{title}</p>
         <ViewTabs
