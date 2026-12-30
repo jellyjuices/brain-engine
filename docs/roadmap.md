@@ -1,12 +1,12 @@
 # Roadmap
 
-Updated 2026-12-29. The map of what is left to build. Each track has one file in [roadmap/](roadmap/) with its "Done when" checks and its steps. Open a track file only when you work on that track. The intent for every part is in [intent/](intent/README.md). When the roadmap and the intent disagree, the intent wins.
+Updated 2026-12-30. The map of what is left to build. Each track has one file in [roadmap/](roadmap/) with its "Done when" checks and its steps. Open a track file only when you work on that track. The intent for every part is in [intent/](intent/README.md). When the roadmap and the intent disagree, the intent wins.
 
 ## Tracks
 
 | Track                                    | Goal                                                                                                                            | Open steps                                              | State                                                     |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------- |
-| [P: Polish](roadmap/polish.md)           | The owner trusts the app on a low-energy day                                                                                    | P22a, P22b                                              | P22a is ready. P22b waits on P22a                         |
+| [P: Polish](roadmap/polish.md)           | The owner trusts the app on a low-energy day                                                                                    | none                                                    | Done. Move a note line (P22a, P22b) is on `staging`       |
 | [E: Engine upkeep](roadmap/engine.md)    | No dead code, no skipped or flaky tests                                                                                         | none                                                    | Done. The file stays for new upkeep steps                 |
 | [X: Outside sources](roadmap/outside.md) | A link in a line is a reference: the helper pulls it into a stack, then sorts it into to-dos and notes to check                 | X12                                                     | The sign-in is built. X12 waits on owner task P           |
 | [U: Screens](roadmap/screens.md)         | Each tab does what its intent says                                                                                              | U1, U2l, U2q, U3, U5, U7i to U7k                        | U1, U2l, U2q, U7j and U7k are ready. U7i waits on E       |
@@ -20,7 +20,7 @@ Updated 2026-12-29. The map of what is left to build. Each track has one file in
 
 1. 0.171.0 is on `main` (2026-12-29), with Wave 1 and Wave 2. The home server runs it after a restart (`brain kill`, then `brain serve`). The owner's devices get the app after a deploy. The owner restarted it and ran `brain migrate tags --write` (2026-12-29, 21 notes).
 2. Close whole tracks, one wave at a time (owner, 2026-12-29). No step from a later wave starts before the wave in front is done.
-3. Wave 1 and Wave 2 are done (2026-12-29): Goals, Sorting, Intake tracks, Resources, Tags and Plugins are closed, and Engine upkeep has no open step. Left: the real check of the sign-in (X12, after owner task P) and Move a note (P22, after D and a mock).
+3. Wave 1 and Wave 2 are done (2026-12-29): Goals, Sorting, Intake tracks, Resources, Tags and Plugins are closed, and Engine upkeep has no open step. Move a note line (P22a, P22b) is on `staging` (2026-12-30) and waits for the merge into `main`. Left: the real check of the sign-in (X12, after owner task P).
 4. Wave 3, one track at a time: W (the lock W14a to W14g first; H unblocks W1, W11b to W11d and W4b), then UP, M, U (U2l first; delete the K1 and J1 mocks with `git rm`, owner yes 2026-12-28), R (split R4 first), L. Then V2.
 
 ## For the owner

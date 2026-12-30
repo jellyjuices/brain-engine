@@ -5,6 +5,7 @@ export const line = {
   searchTag: "Search or add a tag",
   addTag: (words: string) => `Add ${words} as a tag`,
   moved: (name: string) => `Moved to ${name}`,
+  sameName: (title: string, kind: string) => `${title} (${kind})`,
   noRoom: "That line is not on the page any more.",
   tags: "Manage tags",
   tagsSaved: "Tags saved",
