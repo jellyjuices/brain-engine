@@ -3645,6 +3645,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/intent/brain.md", "docs/roadmap/polish.md"]
+    },
+    {
+      "id": 311,
+      "date": "2026-12-29",
+      "by": "Owner, written down by Claude Opus, lead",
+      "area": "polish",
+      "decision": "The owner approved the mock Q2, Move a note line (Approved/Move a note line): a note line moves to another subject, the picker can also add a new subject, and a tap on the toast opens the subject that got the line",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["app/src/mocks/move-note-line.stories.tsx", "docs/roadmap/polish.md"]
     }
   ]
 }
