@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { List } from "@/components/list/list.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";
@@ -7,7 +7,8 @@ import { copy } from "@/content/index.ts";
 import { clip } from "@/lib/notes/capture.ts";
 import type { FiledLine } from "@/lib/notes/filed-line.ts";
 import { typeLook, typeWord } from "@/lib/notes/kinds.ts";
-import type { StoredNote } from "@/lib/notes/model.ts";
+import { noteHref, type StoredNote } from "@/lib/notes/model.ts";
+import { subscribeRoute } from "@/lib/platform/router.ts";
 import { DesktopSplit } from "@/shell/split/desktop-split.tsx";
 import { useDesktopLayout } from "@/shell/split/desktop-layout.ts";
 import { lineMoved, lineRemoved } from "./move-note-line-change.ts";
@@ -28,12 +29,22 @@ export function MoveNoteLine({ offline, canAdd }: { offline: boolean; canAdd: bo
   const { split } = useDesktopLayout();
   const note = notes.find((one) => one.path === open);
 
-  function change(next: StoredNote[], message: string, tone?: "deleted") {
+  useEffect(
+    () =>
+      subscribeRoute(() => {
+        const hit = notes.find((one) => noteHref(one.path) === location.pathname);
+        if (hit) setOpen(hit.path);
+      }),
+    [notes],
+  );
+
+  function change(next: StoredNote[], message: string, tone?: "deleted", href?: string) {
     const before = notes;
     setNotes(next);
     toast(offline ? copy.toast.changeOffline(message) : message, {
       ms: 6000,
       tone: offline ? "offline" : tone,
+      href,
       action: {
         label: copy.common.undo,
         onClick: () => {
@@ -58,7 +69,12 @@ export function MoveNoteLine({ offline, canAdd }: { offline: boolean; canAdd: bo
     if (choice.kind === "edit") return toast(MOVE_LINE_WORDS.editor);
     if (choice.kind === "delete") return remove(from, line);
     const next = lineMoved(notes, from.path, line.line, choice.into);
-    change(next, copy.line.moved(shownAs(choice.into, next)));
+    change(
+      next,
+      copy.line.moved(shownAs(choice.into, next)),
+      undefined,
+      noteHref(choice.into.path),
+    );
   }
 
   const list = (

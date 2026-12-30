@@ -1,5 +1,4 @@
 export const MOVE_LINE_WORDS = {
-  q1: "Q1 · Move a note line",
   q2: "Q2 · Move a note line, or add the new subject",
   views: [
     { value: "online", label: "Online" },
