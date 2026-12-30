@@ -18,6 +18,7 @@ import { loadAll, readNote, writeNote } from "../core/files.ts";
 import { changeFiles, readLog } from "../core/log.ts";
 import { folderOf, LOG_FILE, today, type Note, titleOf, typeOf } from "../core/notes.ts";
 import { LEARNED_FILE, learnMove } from "../sort/learned.ts";
+import type { Draft } from "./actions.ts";
 import type { SortedLine, SortedSubject } from "../interface/api-types-sorted.ts";
 
 type Filed = { path: string; line: string };
@@ -129,6 +130,7 @@ interface LineMove {
   edited?: string;
   range?: [number, number];
   tag?: string;
+  made?: Draft;
 }
 
 export function moveLine(
@@ -136,13 +138,13 @@ export function moveLine(
   from: string,
   line: string,
   into: string,
-  { edited = line, range, tag }: LineMove = {},
+  { edited = line, range, tag, made }: LineMove = {},
 ): { line: string; into: string } {
   if (from === into) throw new Error("That line is in that subject already.");
   const info = describeLine(edited);
   if (!info) throw new Error("That is not a to-do or a note line.");
   const source = readNote(root, from);
-  const target = readNote(root, into);
+  const target = made?.rel === into ? made : readNote(root, into);
   const body = removeLine(source, line, range);
   const moved = rebased(checked(edited), from, into);
   const heading = info.kind === "to-do" ? LOOPS_HEADING : NOTES_HEADING;

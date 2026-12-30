@@ -3656,6 +3656,32 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["app/src/mocks/move-note-line.stories.tsx", "docs/roadmap/polish.md"]
+    },
+    {
+      "id": 312,
+      "date": "2026-12-30",
+      "by": "Claude Opus 5.5, lead",
+      "area": "polish",
+      "decision": "POST /api/move-line takes new (a type and a name) in place of into. It makes the subject note and moves the line in one logged change. A helper cannot use new, as on the sort route. A new name that matches a subject of the same type moves into that subject.",
+      "why": "One Undo must take back the new note and the move. The rule for helpers matches the add path.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "engine/src/interface/routes/sorted.ts",
+        "engine/src/capture/sorted.ts",
+        "app/src/lib/flows/todos/note-line-move.ts"
+      ]
+    },
+    {
+      "id": 313,
+      "date": "2026-12-30",
+      "by": "Owner, written down by Claude Opus 5.5, lead",
+      "area": "polish",
+      "decision": "The owner approved the merge of staging into main as 0.174.0, with Move a note line (P22a, P22b).",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/roadmap.md", "docs/roadmap/polish.md"]
     }
   ]
 }

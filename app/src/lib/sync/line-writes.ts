@@ -1,11 +1,9 @@
 import { api } from "./api.ts";
 import { enqueue, registerHandler } from "./outbox.ts";
 
-interface LinePayload {
-  path: string;
-  line: string;
-  into: string;
-}
+type LinePayload =
+  | { path: string; line: string; into: string }
+  | { path: string; line: string; new: { type: string; name: string } };
 
 interface DeleteLinePayload {
   path: string;
@@ -43,6 +41,10 @@ export function queueDeleteLine(path: string, line: string) {
 
 export function queueMoveLine(path: string, line: string, into: string) {
   return enqueue<LinePayload>("move-line", { path, line, into });
+}
+
+export function queueMoveLineNew(path: string, line: string, type: string, name: string) {
+  return enqueue<LinePayload>("move-line", { path, line, new: { type, name } });
 }
 
 export function queueTags(path: string, line: string, add: string[], remove: string[]) {

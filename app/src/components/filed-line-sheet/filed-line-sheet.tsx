@@ -2,53 +2,40 @@ import { ArrowsLeftRightIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icon
 import { useState } from "react";
 import { Chip } from "@/components/chip/chip.tsx";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
-import { LinkStep } from "@/components/picker-sheet/link-step.tsx";
 import { noteItemsOf } from "@/components/picker-sheet/picker-sheet.tsx";
-import { SubjectPickerBody } from "@/components/picker-sheet/subject-picker-sheet.tsx";
+import {
+  SubjectPickerBody,
+  type SubjectPick,
+} from "@/components/picker-sheet/subject-picker-sheet.tsx";
 import { openSheet, type Finish } from "@/components/sheet/open-sheet.tsx";
 import { SheetHead } from "@/components/sheet/sheet-head.tsx";
 import { copy } from "@/content/index.ts";
 import type { FiledLine } from "@/lib/notes/filed-line.ts";
-import { niceDate, toStored, type StoredNote } from "@/lib/notes/model.ts";
+import { niceDate, type StoredNote } from "@/lib/notes/model.ts";
 import { isPickable } from "@/lib/notes/types.ts";
 
-export type LineChoice = { kind: "edit" } | { kind: "delete" } | { kind: "move"; into: StoredNote };
+export type LineChoice =
+  { kind: "edit" } | { kind: "delete" } | { kind: "move"; pick: SubjectPick };
 
 interface LineSheetProps {
   note: StoredNote;
   notes: StoredNote[];
   line: FiledLine;
-  canAdd: boolean;
   finish: Finish<LineChoice>;
 }
 
-function added(type: string, title: string): StoredNote {
-  return toStored({ path: `new/${title}.md`, type, title, body: "# Notes" });
-}
-
-function LineSheet({ note, notes, line, canAdd, finish }: LineSheetProps) {
+function LineSheet({ note, notes, line, finish }: LineSheetProps) {
   const [moving, setMoving] = useState(false);
-  const others = notes.filter((one) => isPickable(one) && one.path !== note.path);
-
-  function back() {
-    setMoving(false);
-  }
-
-  function move(into: StoredNote) {
-    finish({ kind: "move", into });
-  }
-
-  if (moving && canAdd)
+  if (moving)
     return (
       <SubjectPickerBody
         title={copy.line.pickSubject}
         placeholder={copy.line.searchSubject}
-        items={noteItemsOf(others)}
-        onBack={back}
-        onPick={(pick) => move("note" in pick ? pick.note : added(pick.type, pick.name))}
+        items={noteItemsOf(notes, (one) => isPickable(one) && one.path !== note.path)}
+        onBack={() => setMoving(false)}
+        onPick={(pick) => finish({ kind: "move", pick })}
       />
     );
-  if (moving) return <LinkStep notes={others} onBack={back} onPick={move} />;
   return (
     <>
       <SheetHead
@@ -93,7 +80,7 @@ function LineSheet({ note, notes, line, canAdd, finish }: LineSheetProps) {
   );
 }
 
-export function lineSheet(props: Omit<LineSheetProps, "finish">): Promise<LineChoice | null> {
+export function filedLineSheet(props: Omit<LineSheetProps, "finish">): Promise<LineChoice | null> {
   return openSheet<LineChoice>(props.line.text, (finish) => (
     <LineSheet {...props} finish={finish} />
   ));
