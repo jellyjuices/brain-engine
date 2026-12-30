@@ -1,4 +1,4 @@
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import type { Icon as PhosphorIcon } from "@/components/icons/phosphor/index.ts";
 import { AreaSwatch } from "@/components/area-swatch/area-swatch.tsx";
 import { Checkbox } from "@/components/checkbox/checkbox.tsx";
 import { Icon } from "@/components/icon/icon.tsx";

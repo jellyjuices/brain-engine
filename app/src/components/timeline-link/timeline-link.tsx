@@ -1,4 +1,4 @@
-import { ClockCounterClockwiseIcon } from "@phosphor-icons/react";
+import { ClockCounterClockwiseIcon } from "@/components/icons/phosphor/index.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { useChanges } from "@/hooks/use-changes.ts";

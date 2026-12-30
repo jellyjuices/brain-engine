@@ -4,7 +4,7 @@ import {
   NotePencilIcon,
   SparkleIcon,
   type Icon as PhosphorIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { Switch } from "@/components/switch/switch.tsx";

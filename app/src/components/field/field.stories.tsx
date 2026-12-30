@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { fn } from "storybook/test";
-import { MapPinIcon } from "@phosphor-icons/react";
+import { MapPinIcon } from "@/components/icons/phosphor/index.ts";
 import { PickField } from "./pick-field.tsx";
 import { SearchInput } from "./search-input.tsx";
 import { TextField } from "./text-field.tsx";

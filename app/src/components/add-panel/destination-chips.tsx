@@ -1,5 +1,5 @@
 import styles from "./destination-chips.module.css";
-import { AtIcon, CheckIcon, HashIcon, TargetIcon } from "@phosphor-icons/react";
+import { AtIcon, CheckIcon, HashIcon, TargetIcon } from "@/components/icons/phosphor/index.ts";
 import { Chip } from "@/components/chip/chip.tsx";
 import { suggestionTitle, type Suggestion } from "@/lib/notes/mention.ts";
 import { keepFocus } from "./keep-focus.ts";

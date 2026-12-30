@@ -1,5 +1,5 @@
 import styles from "./note.module.css";
-import { ChatCircleDotsIcon, PlusIcon } from "@phosphor-icons/react";
+import { ChatCircleDotsIcon, PlusIcon } from "@/components/icons/phosphor/index.ts";
 import { Button } from "@/components/button/button.tsx";
 import { requestAdd } from "@/components/add-panel/add-request.ts";
 import { List } from "@/components/list/list.tsx";

@@ -11,7 +11,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import type { Icon } from "@phosphor-icons/react";
+import type { Icon } from "@/components/icons/phosphor/index.ts";
 import type { WhenChipProps } from "../when-chip/when-chip.tsx";
 import { TodoRowActions, type TodoRowAction } from "./todo-row-actions.tsx";
 import { TodoRowMeta, hasMeta } from "./todo-row-meta.tsx";

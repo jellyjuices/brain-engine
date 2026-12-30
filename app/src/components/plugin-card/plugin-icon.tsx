@@ -1,4 +1,4 @@
-import { PuzzlePieceIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { PuzzlePieceIcon, type Icon as PhosphorIcon } from "@/components/icons/phosphor/index.ts";
 import clsx from "clsx";
 import type { CSSProperties } from "react";
 import { Icon } from "@/components/icon/icon.tsx";

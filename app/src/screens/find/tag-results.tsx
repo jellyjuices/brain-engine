@@ -9,7 +9,7 @@ import { typeLook, typeWord } from "@/lib/notes/kinds.ts";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { tagFind } from "@/lib/notes/tag-find.ts";
 import { copy } from "@/content/index.ts";
-import { HashIcon } from "@phosphor-icons/react";
+import { HashIcon } from "@/components/icons/phosphor/index.ts";
 
 export interface TagResultsProps {
   q: string;

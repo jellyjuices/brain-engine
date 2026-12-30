@@ -12,7 +12,7 @@ import {
   SparkleIcon,
   WarningIcon,
   type Icon as PhosphorIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import { List } from "@/components/list/list.tsx";
 import { copy } from "@/content/index.ts";
 import { lockAfter } from "@/lib/lock/lock-after.ts";

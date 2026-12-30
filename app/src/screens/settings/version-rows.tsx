@@ -1,4 +1,4 @@
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon } from "@/components/icons/phosphor/index.ts";
 import { Button } from "@/components/button/button.tsx";
 import { Icon } from "@/components/icon/icon.tsx";
 import { List } from "@/components/list/list.tsx";

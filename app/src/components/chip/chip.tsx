@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import type { CSSProperties } from "react";
 import { Chip as GooseChip } from "goose-ds";
-import { XIcon, type Icon } from "@phosphor-icons/react";
+import { XIcon, type Icon } from "@/components/icons/phosphor/index.ts";
 import { areaSurface, areaVar, splitAreas } from "@/lib/design/area-mix.ts";
 import { copy } from "@/content/index.ts";
 import hit from "../hit-area/hit-area.module.css";

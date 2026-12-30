@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import type { ComponentProps } from "react";
-import type { Icon } from "@phosphor-icons/react";
+import type { Icon } from "@/components/icons/phosphor/index.ts";
 import {
   IconButton as GooseIconButton,
   type IconButtonProps as GooseIconButtonProps,

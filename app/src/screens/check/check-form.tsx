@@ -1,4 +1,4 @@
-import { ArrowClockwiseIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon } from "@/components/icons/phosphor/index.ts";
 import type { Group } from "@shared/groups/index.ts";
 import { Button } from "@/components/button/button.tsx";
 import { CarePanel } from "@/components/care-panel/care-panel.tsx";

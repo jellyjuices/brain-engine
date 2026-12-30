@@ -7,7 +7,7 @@ import {
   SparkleIcon,
   TextAaIcon,
   TextTIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import { Icon } from "@/components/icon/icon.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow, type ListRowProps } from "@/components/list/list-row.tsx";

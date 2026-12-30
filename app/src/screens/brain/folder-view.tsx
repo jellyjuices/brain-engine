@@ -1,5 +1,5 @@
 import styles from "./brain.module.css";
-import { PlusIcon } from "@phosphor-icons/react";
+import { PlusIcon } from "@/components/icons/phosphor/index.ts";
 import { Button } from "@/components/button/button.tsx";
 import { TimelineIllustration } from "@/components/illustration/timeline-illustration.tsx";
 import { TimelineLink } from "@/components/timeline-link/timeline-link.tsx";

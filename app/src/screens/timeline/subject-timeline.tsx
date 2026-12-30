@@ -1,5 +1,5 @@
 import styles from "./timeline.module.css";
-import { CheckIcon, PlusIcon } from "@phosphor-icons/react";
+import { CheckIcon, PlusIcon } from "@/components/icons/phosphor/index.ts";
 import { requestAdd } from "@/components/add-panel/add-request.ts";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { Chip } from "@/components/chip/chip.tsx";

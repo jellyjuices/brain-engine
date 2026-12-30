@@ -5,7 +5,7 @@ import {
   SlackLogoIcon,
   VideoCameraIcon,
   type Icon as PhosphorIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import { NOT_READ } from "@shared/outside.ts";
 import type { PullJob } from "@/lib/sync/pull-jobs.ts";
 

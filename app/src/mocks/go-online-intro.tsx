@@ -1,4 +1,8 @@
-import { CheckCircleIcon, GlobeSimpleIcon, ShieldCheckIcon } from "@phosphor-icons/react";
+import {
+  CheckCircleIcon,
+  GlobeSimpleIcon,
+  ShieldCheckIcon,
+} from "@/components/icons/phosphor/index.ts";
 import { ONLINE_WORDS } from "./go-online-data.ts";
 import type { OnlinePlace } from "./go-online-place.ts";
 import { OnboardingMoment } from "./onboarding-moment.tsx";

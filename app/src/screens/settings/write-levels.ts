@@ -3,7 +3,7 @@ import {
   ListBulletsIcon,
   ProhibitIcon,
   type Icon as PhosphorIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import { copy } from "@/content/index.ts";
 import type { WriteLevel } from "@/lib/sync/privacy-api.ts";
 

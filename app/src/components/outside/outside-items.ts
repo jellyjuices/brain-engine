@@ -1,4 +1,4 @@
-import { ArrowClockwiseIcon, ArrowSquareOutIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon, ArrowSquareOutIcon } from "@/components/icons/phosphor/index.ts";
 import type { OutsideLink } from "@shared/outside.ts";
 import type { MenuItem } from "@/components/list/menu-groups.tsx";
 import { openOutside, refreshOutside } from "@/lib/flows/add/outside-flow.ts";

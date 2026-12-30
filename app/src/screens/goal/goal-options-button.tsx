@@ -1,4 +1,4 @@
-import { DotsThreeIcon } from "@phosphor-icons/react";
+import { DotsThreeIcon } from "@/components/icons/phosphor/index.ts";
 import type { GoalView } from "@shared/todos/index.ts";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { copy } from "@/content/index.ts";

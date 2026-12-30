@@ -1,5 +1,5 @@
 import styles from "./todo-sheet-header.module.css";
-import { CalendarBlankIcon, ClockCountdownIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, ClockCountdownIcon } from "@/components/icons/phosphor/index.ts";
 import clsx from "clsx";
 import { Chip } from "@/components/chip/chip.tsx";
 import { Icon } from "@/components/icon/icon.tsx";

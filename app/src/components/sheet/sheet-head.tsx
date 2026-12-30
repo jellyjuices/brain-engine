@@ -1,4 +1,4 @@
-import { ArrowLeftIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon } from "@/components/icons/phosphor/index.ts";
 import type { ReactNode } from "react";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { LinkText } from "@/components/link-text/link-text.tsx";

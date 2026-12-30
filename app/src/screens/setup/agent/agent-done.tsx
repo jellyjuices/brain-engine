@@ -4,7 +4,7 @@ import {
   GlobeSimpleIcon,
   KeyIcon,
   ShieldCheckIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import { copy } from "@/content/index.ts";
 import type { LinkedAgent } from "@/lib/sync/agent-api.ts";
 import { SetupMoment } from "../setup-moment.tsx";

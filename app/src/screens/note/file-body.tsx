@@ -1,5 +1,5 @@
 import styles from "./note.module.css";
-import { ArrowsInSimpleIcon, ArrowsOutSimpleIcon } from "@phosphor-icons/react";
+import { ArrowsInSimpleIcon, ArrowsOutSimpleIcon } from "@/components/icons/phosphor/index.ts";
 import { useState } from "react";
 import { Button } from "@/components/button/button.tsx";
 import { Markdown } from "@/components/markdown/markdown.tsx";

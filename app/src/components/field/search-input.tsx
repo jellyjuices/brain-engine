@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import styles from "./field.module.css";
-import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon, XIcon } from "@/components/icons/phosphor/index.ts";
 import type { Ref } from "react";
 import { Icon } from "@/components/icon/icon.tsx";
 import { copy } from "@/content/index.ts";

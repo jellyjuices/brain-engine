@@ -1,4 +1,9 @@
-import { HashIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import {
+  HashIcon,
+  PencilSimpleIcon,
+  PlusIcon,
+  TrashIcon,
+} from "@/components/icons/phosphor/index.ts";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
 import type { Finish } from "@/components/sheet/open-sheet.tsx";
 import { SheetHead } from "@/components/sheet/sheet-head.tsx";

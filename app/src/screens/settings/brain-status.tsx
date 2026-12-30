@@ -1,4 +1,4 @@
-import { BrainIcon } from "@phosphor-icons/react";
+import { BrainIcon } from "@/components/icons/phosphor/index.ts";
 import { KindIcon } from "@/components/kind-icon/kind-icon.tsx";
 import { copy } from "@/content/index.ts";
 import styles from "./settings.module.css";

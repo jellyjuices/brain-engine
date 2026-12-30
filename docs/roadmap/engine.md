@@ -11,6 +11,8 @@
 
 **Now:** no open step. Every "Done when" line is true (E31 closed on 2026-12-29). The app flows live in `app/src/lib/flows/<subject>/` (E30, owner, 2026-12-28). This file stays as the place for new upkeep steps: the `tidy` and `build-ui` skills add them here.
 
+**App bundle and push gate (on `main` in 0.177.0, 2026-12-30, owner yes).** `npm run icons` builds `app/src/components/icons/phosphor/` with only the icon weights the app draws (462 of 954). The three app chunks went from 1457 kB to 1207 kB. The service worker leaves the search-by-meaning library (565 kB) out of its first cache and keeps it on first use. An app test or hook has 20 seconds, so a loaded machine does not stop a push. Two ideas are not steps yet, because the owner has not asked for them: load Settings, Setup and Intake as their own chunks, and take radix out (only `toast.tsx` and `sheet.tsx` import it).
+
 | #    | Step                  | Size | Needs |
 | ---- | --------------------- | ---- | ----- |
 | none | No open upkeep steps. |      |       |

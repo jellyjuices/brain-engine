@@ -1,4 +1,9 @@
-import { ChatCircleDotsIcon, PlusIcon, SparkleIcon, TrayIcon } from "@phosphor-icons/react";
+import {
+  ChatCircleDotsIcon,
+  PlusIcon,
+  SparkleIcon,
+  TrayIcon,
+} from "@/components/icons/phosphor/index.ts";
 import { copy } from "@/content/index.ts";
 import type { LinkedAgent } from "@/lib/sync/agent-api.ts";
 import { SetupMoment } from "../setup-moment.tsx";

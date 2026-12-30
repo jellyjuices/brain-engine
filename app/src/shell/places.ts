@@ -6,7 +6,7 @@ import {
   TargetIcon,
   type IconWeight,
   type Icon as PhosphorIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import { HOME, type ScreenName } from "@/lib/platform/router.ts";
 import { copy } from "@/content/index.ts";
 

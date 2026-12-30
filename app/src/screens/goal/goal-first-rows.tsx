@@ -1,4 +1,4 @@
-import { HeartIcon, TargetIcon } from "@phosphor-icons/react";
+import { HeartIcon, TargetIcon } from "@/components/icons/phosphor/index.ts";
 import type { GoalView } from "@shared/todos/index.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";

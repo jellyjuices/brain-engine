@@ -1,4 +1,9 @@
-import { EyeIcon, ListChecksIcon, PencilSimpleIcon, UserCircleIcon } from "@phosphor-icons/react";
+import {
+  EyeIcon,
+  ListChecksIcon,
+  PencilSimpleIcon,
+  UserCircleIcon,
+} from "@/components/icons/phosphor/index.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { copy } from "@/content/index.ts";

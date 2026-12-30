@@ -1,4 +1,4 @@
-import { MicrophoneIcon, StopIcon } from "@phosphor-icons/react";
+import { MicrophoneIcon, StopIcon } from "@/components/icons/phosphor/index.ts";
 import { ToolbarButton } from "@/components/toolbar/toolbar-button.tsx";
 import { AddToolbarButton } from "./add-toolbar-button.tsx";
 import type { useVoice } from "./use-voice.ts";

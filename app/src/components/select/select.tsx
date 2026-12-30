@@ -1,7 +1,7 @@
 import styles from "./select.module.css";
 import { useId } from "react";
 import { Select as GooseSelect } from "goose-ds";
-import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, CheckIcon } from "@/components/icons/phosphor/index.ts";
 
 export type SelectItem = { value: string; label: string; disabled?: boolean };
 

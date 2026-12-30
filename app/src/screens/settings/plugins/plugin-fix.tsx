@@ -1,4 +1,4 @@
-import { ShieldCheckIcon } from "@phosphor-icons/react";
+import { ShieldCheckIcon } from "@/components/icons/phosphor/index.ts";
 import { Button } from "@/components/button/button.tsx";
 import { Icon } from "@/components/icon/icon.tsx";
 import { Panel } from "@/components/panel/panel.tsx";

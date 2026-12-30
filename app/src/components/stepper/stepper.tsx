@@ -3,7 +3,7 @@ import {
   ExclamationMarkIcon,
   MinusIcon,
   type Icon as PhosphorIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import clsx from "clsx";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icon/icon.tsx";

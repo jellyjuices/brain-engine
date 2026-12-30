@@ -1,4 +1,8 @@
-import { BoxArrowDownIcon, CalendarCheckIcon, CalendarDotsIcon } from "@phosphor-icons/react";
+import {
+  BoxArrowDownIcon,
+  CalendarCheckIcon,
+  CalendarDotsIcon,
+} from "@/components/icons/phosphor/index.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";

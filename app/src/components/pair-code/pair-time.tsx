@@ -1,4 +1,4 @@
-import { TimerIcon } from "@phosphor-icons/react";
+import { TimerIcon } from "@/components/icons/phosphor/index.ts";
 import clsx from "clsx";
 import { Icon } from "@/components/icon/icon.tsx";
 import { ProgressBar } from "@/components/progress-bar/progress-bar.tsx";

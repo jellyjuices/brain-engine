@@ -1,4 +1,4 @@
-import { CalendarBlankIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, type Icon as PhosphorIcon } from "@/components/icons/phosphor/index.ts";
 import { linkLabel } from "@shared/todos/index.ts";
 import { copy } from "@/content/index.ts";
 import { typeLook } from "./kinds.ts";

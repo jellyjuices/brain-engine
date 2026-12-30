@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { Button as GooseButton, type ButtonProps as GooseButtonProps } from "goose-ds";
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import type { Icon as PhosphorIcon } from "@/components/icons/phosphor/index.ts";
 import { CloudflareIcon } from "@/components/icon/cloudflare-icon.tsx";
 import { Icon } from "@/components/icon/icon.tsx";
 import styles from "./button.module.css";

@@ -1,4 +1,4 @@
-import { ChatCircleDotsIcon, CheckIcon, HouseLineIcon } from "@phosphor-icons/react";
+import { ChatCircleDotsIcon, CheckIcon, HouseLineIcon } from "@/components/icons/phosphor/index.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";

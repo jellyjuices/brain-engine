@@ -1,4 +1,8 @@
-import { BookOpenTextIcon, ChatCircleDotsIcon, CheckCircleIcon } from "@phosphor-icons/react";
+import {
+  BookOpenTextIcon,
+  ChatCircleDotsIcon,
+  CheckCircleIcon,
+} from "@/components/icons/phosphor/index.ts";
 import { useState, type ReactNode } from "react";
 import { copy } from "@/content/index.ts";
 import type { LinkedAgent } from "@/lib/sync/agent-api.ts";

@@ -1,4 +1,4 @@
-import { PuzzlePieceIcon } from "@phosphor-icons/react";
+import { PuzzlePieceIcon } from "@/components/icons/phosphor/index.ts";
 import { copy } from "@/content/index.ts";
 import { OpenRow } from "@/screens/settings/open-row.tsx";
 import type { SettingsState } from "@/screens/settings/use-settings.ts";

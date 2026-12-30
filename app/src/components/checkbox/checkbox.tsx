@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { Checkbox as GooseCheckbox } from "goose-ds";
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon } from "@/components/icons/phosphor/index.ts";
 import hit from "../hit-area/hit-area.module.css";
 import styles from "./checkbox.module.css";
 

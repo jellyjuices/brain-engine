@@ -1,4 +1,4 @@
-import { SparkleIcon } from "@phosphor-icons/react";
+import { SparkleIcon } from "@/components/icons/phosphor/index.ts";
 import { AskAnswer } from "@/components/ask-answer/ask-answer.tsx";
 import { useAnswer } from "@/components/ask-answer/use-answer.ts";
 import { Button } from "@/components/button/button.tsx";

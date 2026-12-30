@@ -1,4 +1,4 @@
-import { TrayIcon, WarningIcon } from "@phosphor-icons/react";
+import { TrayIcon, WarningIcon } from "@/components/icons/phosphor/index.ts";
 import clsx from "clsx";
 import { Banner as GooseBanner } from "goose-ds";
 import { Button } from "../button/button.tsx";

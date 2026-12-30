@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
-import { ArrowsLeftRightIcon } from "@phosphor-icons/react";
+import { ArrowsLeftRightIcon } from "@/components/icons/phosphor/index.ts";
 import { Button } from "../button/button.tsx";
 import { Toast, ToastProvider, type ToastProps } from "./toast.tsx";
 

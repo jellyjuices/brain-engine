@@ -1,5 +1,5 @@
 import styles from "./add-toolbar.module.css";
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import type { Icon as PhosphorIcon } from "@/components/icons/phosphor/index.ts";
 import { Icon } from "@/components/icon/icon.tsx";
 import { KindIcon } from "@/components/kind-icon/kind-icon.tsx";
 

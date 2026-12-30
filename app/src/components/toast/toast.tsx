@@ -8,7 +8,7 @@ import {
   WarningIcon,
   XIcon,
   type Icon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import type { ToastAction } from "./toast-store.ts";
 import { copy } from "@/content/index.ts";

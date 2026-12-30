@@ -1,4 +1,4 @@
-import { GearIcon, PlusIcon } from "@phosphor-icons/react";
+import { GearIcon, PlusIcon } from "@/components/icons/phosphor/index.ts";
 import { useState } from "react";
 import { Button } from "@/components/button/button.tsx";
 import { toast } from "@/components/toast/toast-store.ts";

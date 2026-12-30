@@ -1,4 +1,4 @@
-import { ShieldCheckIcon, WrenchIcon } from "@phosphor-icons/react";
+import { ShieldCheckIcon, WrenchIcon } from "@/components/icons/phosphor/index.ts";
 import { SetupPoints } from "./setup-points.tsx";
 import styles from "./setup-problem.module.css";
 

@@ -1,4 +1,4 @@
-import { CaretRightIcon, CircleNotchIcon } from "@phosphor-icons/react";
+import { CaretRightIcon, CircleNotchIcon } from "@/components/icons/phosphor/index.ts";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icon/icon.tsx";
 import styles from "./list-row.module.css";

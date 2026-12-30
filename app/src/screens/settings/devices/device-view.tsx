@@ -1,4 +1,4 @@
-import { PencilSimpleIcon, WarningIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, WarningIcon } from "@/components/icons/phosphor/index.ts";
 import { Banner } from "@/components/banner/banner.tsx";
 import { Button } from "@/components/button/button.tsx";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";

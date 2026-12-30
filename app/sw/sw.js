@@ -40,14 +40,28 @@ function shareRedirect(url) {
   return Response.redirect(`/add?${params}`, 303);
 }
 
-function cachedOrFetched(request) {
-  return caches.match(request).then((hit) => hit || fetch(request));
+function keep(request, response) {
+  return caches.open(CACHE).then((cache) => cache.put(request, response));
+}
+
+function fetchedAndKept(request) {
+  return fetch(request).then((response) => {
+    if (response.ok) keep(request, response.clone()).catch(() => {});
+    return response;
+  });
+}
+
+function cachedOrFetched(request, url) {
+  const lazy = url.pathname.startsWith("/assets/");
+  return caches
+    .match(request)
+    .then((hit) => hit || (lazy ? fetchedAndKept(request) : fetch(request)));
 }
 
 function respond(request, url) {
   if (url.pathname === "/share") return shareRedirect(url);
   if (request.mode === "navigate") return fetch(request).catch(() => caches.match("/"));
-  return cachedOrFetched(request);
+  return cachedOrFetched(request, url);
 }
 
 self.addEventListener("fetch", (event) => {

@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Dialog } from "radix-ui";
 import type { ReactNode } from "react";
-import { XIcon } from "@phosphor-icons/react";
+import { XIcon } from "@/components/icons/phosphor/index.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import visually from "../visually-hidden/visually-hidden.module.css";
 import { useDragClose } from "./use-drag-close.ts";

@@ -1,4 +1,4 @@
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon } from "@/components/icons/phosphor/index.ts";
 import { copy } from "@/content/index.ts";
 import { Icon } from "../icon/icon.tsx";
 import { VisuallyHidden } from "goose-ds";

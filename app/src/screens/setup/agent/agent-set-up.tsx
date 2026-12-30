@@ -2,7 +2,7 @@ import {
   NumberCircleOneIcon,
   NumberCircleThreeIcon,
   NumberCircleTwoIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import { copy } from "@/content/index.ts";
 import { SetupPoints, type SetupPoint } from "../setup-points.tsx";
 import { SetupStep } from "../setup-step.tsx";

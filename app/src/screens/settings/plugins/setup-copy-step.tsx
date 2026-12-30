@@ -1,4 +1,4 @@
-import { CopyIcon } from "@phosphor-icons/react";
+import { CopyIcon } from "@/components/icons/phosphor/index.ts";
 import { Button } from "@/components/button/button.tsx";
 import { copy } from "@/content/index.ts";
 import type { PluginField } from "@/lib/sync/plugins-api.ts";

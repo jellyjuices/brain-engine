@@ -1,4 +1,4 @@
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon } from "@/components/icons/phosphor/index.ts";
 import { useEffect, useState } from "react";
 import { Chips } from "@/components/chip/chips.tsx";
 import { Chip } from "@/components/chip/chip.tsx";

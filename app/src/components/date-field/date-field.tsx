@@ -1,5 +1,5 @@
 import { DatePicker } from "goose-ds";
-import { CalendarBlankIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon } from "@/components/icons/phosphor/index.ts";
 import { CALENDAR_LABELS, FIRST_YEAR_DAY } from "@/components/calendar/calendar-parts.tsx";
 import calendar from "@/components/calendar/calendar.module.css";
 import { longDate } from "@/lib/notes/model.ts";

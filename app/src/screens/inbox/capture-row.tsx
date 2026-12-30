@@ -1,4 +1,4 @@
-import { ArrowRightIcon, TrashIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, TrashIcon } from "@/components/icons/phosphor/index.ts";
 import { archiveInboxItem, openInboxItem } from "@/lib/flows/inbox/inbox-flow.ts";
 import { sortInbox } from "@/lib/flows/inbox/sort-run-flow.ts";
 import { bestHome } from "@/lib/notes/home-guess.ts";

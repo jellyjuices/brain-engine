@@ -14,6 +14,17 @@
       }
     ],
     "func-style": ["error", "declaration"],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@phosphor-icons/react",
+            "message": "Import icons from @/components/icons/phosphor/index.ts and run `npm run icons`. That folder keeps only the icon weights the app draws. A direct Phosphor import ships all six."
+          }
+        ]
+      }
+    ],
     "typescript/no-explicit-any": "error",
     "typescript/ban-ts-comment": "error",
     "import/no-cycle": "error",
@@ -27,6 +38,10 @@
     "jsx-a11y/no-static-element-interactions": "off"
   },
   "overrides": [
+    {
+      "files": ["src/components/icon/make-icon.ts"],
+      "rules": { "no-restricted-imports": "off" }
+    },
     {
       "files": [
         "tokens/**",

@@ -1,4 +1,4 @@
-import { NotePencilIcon } from "@phosphor-icons/react";
+import { NotePencilIcon } from "@/components/icons/phosphor/index.ts";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { copy } from "@/content/index.ts";
 import { OpenRow } from "./open-row.tsx";

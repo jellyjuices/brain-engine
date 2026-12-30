@@ -1,4 +1,4 @@
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon } from "@/components/icons/phosphor/index.ts";
 import { Icon } from "@/components/icon/icon.tsx";
 import { SearchList, type SearchItem } from "@/components/search-list/search-list.tsx";
 import { SheetHead } from "@/components/sheet/sheet-head.tsx";

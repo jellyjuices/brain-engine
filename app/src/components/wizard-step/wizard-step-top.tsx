@@ -1,4 +1,4 @@
-import { ArrowLeftIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon } from "@/components/icons/phosphor/index.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";
 import { PageHeader } from "../page-header/page-header.tsx";
 import { ProgressBar } from "../progress-bar/progress-bar.tsx";

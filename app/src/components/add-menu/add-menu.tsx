@@ -1,6 +1,11 @@
 import styles from "./add-menu.module.css";
 import clsx from "clsx";
-import { BookOpenIcon, CheckSquareIcon, DotsThreeIcon, NoteIcon } from "@phosphor-icons/react";
+import {
+  BookOpenIcon,
+  CheckSquareIcon,
+  DotsThreeIcon,
+  NoteIcon,
+} from "@/components/icons/phosphor/index.ts";
 import { KindIcon } from "@/components/kind-icon/kind-icon.tsx";
 import { copy } from "@/content/index.ts";
 

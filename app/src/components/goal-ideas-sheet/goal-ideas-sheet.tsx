@@ -1,4 +1,4 @@
-import { SparkleIcon } from "@phosphor-icons/react";
+import { SparkleIcon } from "@/components/icons/phosphor/index.ts";
 import { useState } from "react";
 import type { GoalIdea } from "@shared/groups/index.ts";
 import { List } from "@/components/list/list.tsx";

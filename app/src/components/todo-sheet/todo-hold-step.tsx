@@ -1,4 +1,4 @@
-import { TrayIcon, UserIcon } from "@phosphor-icons/react";
+import { TrayIcon, UserIcon } from "@/components/icons/phosphor/index.ts";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
 import type { TodoStepProps } from "./todo-menu.tsx";
 import { TodoSheetHeader } from "./todo-sheet-header.tsx";

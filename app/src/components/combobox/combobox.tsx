@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { useId, useState, type KeyboardEvent } from "react";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon } from "@/components/icons/phosphor/index.ts";
 import visually from "../visually-hidden/visually-hidden.module.css";
 import styles from "./combobox.module.css";
 

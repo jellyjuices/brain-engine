@@ -1,5 +1,5 @@
 import styles from "./search-list.module.css";
-import { PlusIcon } from "@phosphor-icons/react";
+import { PlusIcon } from "@/components/icons/phosphor/index.ts";
 import { useState } from "react";
 import { List } from "@/components/list/list.tsx";
 import { ListRow, type ListRowProps } from "@/components/list/list-row.tsx";

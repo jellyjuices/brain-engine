@@ -5,7 +5,7 @@ import {
   SparkleIcon,
   WarningIcon,
   type Icon as PhosphorIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import { copy } from "@/content/index.ts";
 import type { PluginFault } from "@/lib/sync/home-server-api.ts";
 import type { Loaded } from "@/lib/sync/loaded.ts";

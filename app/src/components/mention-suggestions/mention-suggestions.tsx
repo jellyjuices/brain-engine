@@ -1,5 +1,5 @@
 import styles from "./mention-suggestions.module.css";
-import { CalendarDotsIcon, HashIcon } from "@phosphor-icons/react";
+import { CalendarDotsIcon, HashIcon } from "@/components/icons/phosphor/index.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { typeLook } from "@/lib/notes/kinds.ts";

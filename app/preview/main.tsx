@@ -10,7 +10,7 @@ import {
   HouseIcon,
   PackageIcon,
   UserIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import { createRoot } from "react-dom/client";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";

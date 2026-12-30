@@ -1,4 +1,8 @@
-import { ArrowsLeftRightIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
+import {
+  ArrowsLeftRightIcon,
+  PencilSimpleIcon,
+  TrashIcon,
+} from "@/components/icons/phosphor/index.ts";
 import { useState } from "react";
 import { Chip } from "@/components/chip/chip.tsx";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";

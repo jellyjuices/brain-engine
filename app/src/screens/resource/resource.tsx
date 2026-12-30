@@ -1,6 +1,6 @@
 import styles from "./resource.module.css";
 import { useRef, useState } from "react";
-import { PaperclipIcon } from "@phosphor-icons/react";
+import { PaperclipIcon } from "@/components/icons/phosphor/index.ts";
 import { AddInput } from "@/components/add-input/add-input.tsx";
 import { AddToolbar } from "@/components/add-panel/add-toolbar.tsx";
 import { toolPressed } from "@/components/add-panel/tool-pressed.ts";

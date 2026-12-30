@@ -1,4 +1,4 @@
-import { LinkIcon, SparkleIcon } from "@phosphor-icons/react";
+import { LinkIcon, SparkleIcon } from "@/components/icons/phosphor/index.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { PageHeader } from "@/components/page-header/page-header.tsx";

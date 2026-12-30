@@ -4,6 +4,7 @@
   "ignorePatterns": [
     "!app/src/screens/build/**",
     "!app/test/screens/build/**",
+    "!app/src/components/icons/phosphor/**",
     "docs/design/brand/lab/**"
   ],
   "health": {

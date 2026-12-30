@@ -1,4 +1,4 @@
-import { LightbulbIcon } from "@phosphor-icons/react";
+import { LightbulbIcon } from "@/components/icons/phosphor/index.ts";
 import { tidyText } from "@shared/line/index.ts";
 import { isDay, type GoalView } from "@shared/todos/index.ts";
 import { copy } from "@/content/index.ts";

@@ -1,4 +1,4 @@
-import { CalendarBlankIcon, ClockIcon, UsersIcon } from "@phosphor-icons/react";
+import { CalendarBlankIcon, ClockIcon, UsersIcon } from "@/components/icons/phosphor/index.ts";
 import { Fact } from "./fact.tsx";
 import { FactValue } from "./fact-value.tsx";
 import { daysTo, relative, sentence } from "@/lib/notes/facts.ts";

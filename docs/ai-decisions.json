@@ -3693,6 +3693,44 @@
       "rank": "medium",
       "told_owner": false,
       "links": ["app/vite.config.ts", ".claude/CLAUDE.md"]
+    },
+    {
+      "id": 315,
+      "date": "2026-12-30",
+      "by": "Owner, written down by Claude Fable, lead",
+      "area": "app",
+      "decision": "The owner approved two bundle changes on 2026-12-30: an icon build in the way loon-reader does it (a generated folder that keeps only the icon weights the app draws), and the transformers chunk stays out of the service worker's first cache.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["app/vite.config.ts"]
+    },
+    {
+      "id": 316,
+      "date": "2026-12-30",
+      "by": "Claude Fable, lead",
+      "area": "app",
+      "decision": "The icon build (npm run icons, app/scripts/phosphor-icons.ts) makes the folder app/src/components/icons/phosphor/, which is not in git. An icon drawn as a tag or as <Icon icon={X} weight=...> keeps exactly those weights. An icon passed as a value keeps regular and each weight that a weight prop or a ...Weight value names anywhere in the app. A weight that was not kept throws in dev and tests and draws the first kept weight in the built app. Lint blocks a direct @phosphor-icons/react import. The parser is Vite's parseSync, so there is no new dependency.",
+      "why": "The owner asked for the loon-reader icon build. Loon-reader reads the weight only from an icon drawn as a tag, and this app passes 151 of its 159 icons as values to wrapper parts, so that rule alone kept all 6 weights. TypeScript 7 has no in-process parser.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": [
+        "app/scripts/phosphor-icons.ts",
+        "app/scripts/phosphor-usage.ts",
+        "app/src/components/icon/make-icon.ts",
+        ".claude/rules/web-ui.md"
+      ]
+    },
+    {
+      "id": 317,
+      "date": "2026-12-30",
+      "by": "Claude Fable, lead",
+      "area": "app",
+      "decision": "The service worker leaves assets/transformers.web-* out of its first cache and keeps any /assets/ file it fetches later, so the search-by-meaning library downloads on first use and then works offline. The app tests bundle no dependency ahead of time: the Vitest optimizer entry for Phosphor and the cache folder for each Vitest project (decision 314) are gone, because no test imports the whole Phosphor package now.",
+      "why": "The owner asked to keep the chunk out of the first cache. Without a keep-on-fetch rule the chunk would need the network on each use. The optimizer was the source of the cache fail in the push gate.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/vite.config.ts", "app/sw/sw.js"]
     }
   ]
 }

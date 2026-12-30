@@ -1,4 +1,4 @@
-import { FileTextIcon } from "@phosphor-icons/react";
+import { FileTextIcon } from "@/components/icons/phosphor/index.ts";
 import { useRef } from "react";
 import { FilePicker } from "@/components/file-picker/file-picker.tsx";
 import { useNoteText } from "@/components/live-input/use-note-text.ts";

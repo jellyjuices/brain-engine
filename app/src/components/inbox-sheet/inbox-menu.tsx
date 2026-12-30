@@ -1,4 +1,9 @@
-import { ArrowRightIcon, CheckIcon, InfoIcon, TrashIcon } from "@phosphor-icons/react";
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  InfoIcon,
+  TrashIcon,
+} from "@/components/icons/phosphor/index.ts";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
 import { InboxSheetHeader } from "./inbox-sheet-header.tsx";
 import type { InboxStepProps } from "./inbox-sheet.tsx";

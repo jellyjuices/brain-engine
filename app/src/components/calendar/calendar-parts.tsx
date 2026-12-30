@@ -1,4 +1,4 @@
-import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
+import { CaretLeftIcon, CaretRightIcon } from "@/components/icons/phosphor/index.ts";
 import { copy } from "@/content/index.ts";
 import styles from "./calendar.module.css";
 

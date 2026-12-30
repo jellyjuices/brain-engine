@@ -1,6 +1,6 @@
 import { TextArea } from "@/components/field/text-area.tsx";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
-import { ArrowUpIcon } from "@phosphor-icons/react";
+import { ArrowUpIcon } from "@/components/icons/phosphor/index.ts";
 import { copy } from "@/content/index.ts";
 import type { KeyboardEvent } from "react";
 import styles from "./ask-composer.module.css";

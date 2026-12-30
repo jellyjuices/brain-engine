@@ -1,4 +1,4 @@
-import { CaretDownIcon } from "@phosphor-icons/react";
+import { CaretDownIcon } from "@/components/icons/phosphor/index.ts";
 import { Icon } from "@/components/icon/icon.tsx";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";

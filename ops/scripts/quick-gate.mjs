@@ -102,6 +102,14 @@ function stop() {
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);
 
+const icons = spawnSync("node", ["app/scripts/phosphor-icons.ts"], {
+  stdio: ["ignore", "ignore", "inherit"],
+});
+if (icons.status !== 0) {
+  console.log("FAIL icons\n1 GATE(S) FAIL");
+  process.exit(1);
+}
+
 const steps = planSteps(changedFiles(), { exists: existsSync, list, sources });
 const results = await runAll(steps);
 const order = steps.map((step) => step.name);

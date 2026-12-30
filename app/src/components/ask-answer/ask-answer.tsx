@@ -1,7 +1,7 @@
 import { type AnswerView } from "./use-answer.ts";
 import { copy } from "@/content/index.ts";
 import { Icon } from "@/components/icon/icon.tsx";
-import { SparkleIcon } from "@phosphor-icons/react";
+import { SparkleIcon } from "@/components/icons/phosphor/index.ts";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { Button } from "@/components/button/button.tsx";
 import { List } from "@/components/list/list.tsx";

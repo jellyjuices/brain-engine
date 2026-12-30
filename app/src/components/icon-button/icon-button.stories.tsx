@@ -1,5 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { DotsThreeIcon, GearSixIcon, PencilSimpleIcon, PlusIcon } from "@phosphor-icons/react";
+import {
+  DotsThreeIcon,
+  GearSixIcon,
+  PencilSimpleIcon,
+  PlusIcon,
+} from "@/components/icons/phosphor/index.ts";
 import { fn } from "storybook/test";
 import { IconButton } from "./icon-button.tsx";
 

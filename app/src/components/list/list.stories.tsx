@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { fn } from "storybook/test";
-import { GearIcon, TrashIcon, UserIcon, WarningIcon } from "@phosphor-icons/react";
+import { GearIcon, TrashIcon, UserIcon, WarningIcon } from "@/components/icons/phosphor/index.ts";
 import { List } from "./list.tsx";
 import { ListRow } from "./list-row.tsx";
 import { deviceLook, kindLook } from "@/lib/notes/kinds.ts";

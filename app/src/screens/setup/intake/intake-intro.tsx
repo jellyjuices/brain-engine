@@ -1,4 +1,4 @@
-import { BriefcaseIcon, UserIcon } from "@phosphor-icons/react";
+import { BriefcaseIcon, UserIcon } from "@/components/icons/phosphor/index.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { copy } from "@/content/index.ts";

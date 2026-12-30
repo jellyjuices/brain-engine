@@ -1,6 +1,6 @@
 import bar from "@/components/add-panel/add-toolbar.module.css";
 import styles from "./voice-recorder.module.css";
-import { PauseIcon, PlayIcon, RecordIcon } from "@phosphor-icons/react";
+import { PauseIcon, PlayIcon, RecordIcon } from "@/components/icons/phosphor/index.ts";
 import { Icon } from "@/components/icon/icon.tsx";
 import { copy } from "@/content/index.ts";
 

@@ -1,5 +1,5 @@
 import styles from "./add-panel.module.css";
-import { CheckIcon, PlusIcon } from "@phosphor-icons/react";
+import { CheckIcon, PlusIcon } from "@/components/icons/phosphor/index.ts";
 import { useState } from "react";
 import clsx from "clsx";
 import { KindIcon } from "@/components/kind-icon/kind-icon.tsx";

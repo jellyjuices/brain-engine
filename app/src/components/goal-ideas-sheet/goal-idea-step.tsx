@@ -1,4 +1,4 @@
-import { SparkleIcon, TargetIcon, XIcon } from "@phosphor-icons/react";
+import { SparkleIcon, TargetIcon, XIcon } from "@/components/icons/phosphor/index.ts";
 import type { GoalIdea } from "@shared/groups/index.ts";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
 import { SheetHead } from "@/components/sheet/sheet-head.tsx";

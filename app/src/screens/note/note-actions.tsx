@@ -1,4 +1,4 @@
-import { DotsThreeIcon, PlusIcon } from "@phosphor-icons/react";
+import { DotsThreeIcon, PlusIcon } from "@/components/icons/phosphor/index.ts";
 import { requestAdd } from "@/components/add-panel/add-request.ts";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { copy } from "@/content/index.ts";

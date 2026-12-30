@@ -23,7 +23,7 @@ import {
   UserIcon,
   UsersIcon,
   type Icon as PhosphorIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import { copy } from "@/content/index.ts";
 
 const KIND_ICON = {

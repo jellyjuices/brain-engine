@@ -1,7 +1,11 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
-import type { Icon } from "@phosphor-icons/react";
-import { ArrowBendDownRightIcon, TargetIcon, UsersIcon } from "@phosphor-icons/react";
+import type { Icon } from "@/components/icons/phosphor/index.ts";
+import {
+  ArrowBendDownRightIcon,
+  TargetIcon,
+  UsersIcon,
+} from "@/components/icons/phosphor/index.ts";
 import { AreaIndicator } from "../area-indicator/area-indicator.tsx";
 import { Chip } from "../chip/chip.tsx";
 import { WhenChip } from "../when-chip/when-chip.tsx";

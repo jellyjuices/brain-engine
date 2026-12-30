@@ -1,11 +1,11 @@
 import clsx from "clsx";
-import type { Icon } from "@phosphor-icons/react";
+import type { Icon } from "@/components/icons/phosphor/index.ts";
 import {
   CalendarBlankIcon,
   CircleDashedIcon,
   ClockCountdownIcon,
   HourglassMediumIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import type { WhenStatus } from "@/lib/design/when.ts";
 import { copy } from "@/content/index.ts";
 import { VisuallyHidden } from "goose-ds";

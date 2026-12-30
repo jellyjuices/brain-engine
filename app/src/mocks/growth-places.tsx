@@ -1,4 +1,4 @@
-import { ClockCounterClockwiseIcon, DotsThreeIcon } from "@phosphor-icons/react";
+import { ClockCounterClockwiseIcon, DotsThreeIcon } from "@/components/icons/phosphor/index.ts";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { NoteIntro } from "@/components/facts/note-intro.tsx";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";

@@ -7,7 +7,7 @@ import {
   ListBulletsIcon,
   TextBIcon,
   TextItalicIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import type { ReactNode } from "react";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { Toolbar } from "@/components/toolbar/toolbar.tsx";

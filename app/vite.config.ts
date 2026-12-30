@@ -23,13 +23,18 @@ function dropWasm(): Plugin {
   };
 }
 
+const CACHED_ON_FIRST_USE = /^assets\/transformers\.web-/;
+
 function serviceWorker(): Plugin {
   return {
     name: "brain-sw",
     apply: "build",
     generateBundle(_options, bundle) {
       const files = Object.keys(bundle).filter(
-        (f) => !f.endsWith(".map") && !/fraunces-(?!latin-opsz-normal)/.test(f),
+        (f) =>
+          !f.endsWith(".map") &&
+          !/fraunces-(?!latin-opsz-normal)/.test(f) &&
+          !CACHED_ON_FIRST_USE.test(f),
       );
       const urls = [
         "/",
@@ -94,12 +99,12 @@ const isolatedTests = globSync(allTests, { cwd: new URL(".", import.meta.url) })
 
 const checkoutName = basename(fileURLToPath(new URL("..", import.meta.url)));
 
-const cacheRoot = fileURLToPath(new URL(`../node_modules/.vite/${checkoutName}`, import.meta.url));
-
 const LOADED_MACHINE_TIMEOUT_MS = 20000;
 
+const GENERATED_ICONS = /\/src\/components\/icons\/phosphor\//;
+
 export default defineConfig({
-  cacheDir: cacheRoot,
+  cacheDir: fileURLToPath(new URL(`../node_modules/.vite/${checkoutName}`, import.meta.url)),
   envPrefix: ["VITE_", "SHOW_LOCK"],
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   resolve: {
@@ -120,18 +125,24 @@ export default defineConfig({
       ],
     },
   },
-  build: { outDir: "dist", emptyOutDir: true, target: "es2022", assetsInlineLimit: 0 },
+  build: {
+    outDir: "dist",
+    emptyOutDir: true,
+    target: "es2022",
+    assetsInlineLimit: 0,
+    rolldownOptions: {
+      treeshake: { moduleSideEffects: [{ test: GENERATED_ICONS, sideEffects: false }] },
+    },
+  },
   test: {
     environment: "happy-dom",
     setupFiles: ["test/setup.ts"],
     maxWorkers: 2,
     testTimeout: LOADED_MACHINE_TIMEOUT_MS,
     hookTimeout: LOADED_MACHINE_TIMEOUT_MS,
-    deps: { optimizer: { client: { enabled: true, include: ["@phosphor-icons/react"] } } },
     projects: [
       {
         extends: true,
-        cacheDir: join(cacheRoot, "shared"),
         test: {
           name: "shared",
           isolate: false,
@@ -140,11 +151,7 @@ export default defineConfig({
           exclude: isolatedTests,
         },
       },
-      {
-        extends: true,
-        cacheDir: join(cacheRoot, "isolated"),
-        test: { name: "isolated", include: isolatedTests },
-      },
+      { extends: true, test: { name: "isolated", include: isolatedTests } },
     ],
   },
 });

@@ -1,4 +1,4 @@
-import { ArrowsClockwiseIcon, LockKeyIcon } from "@phosphor-icons/react";
+import { ArrowsClockwiseIcon, LockKeyIcon } from "@/components/icons/phosphor/index.ts";
 import { List } from "@/components/list/list.tsx";
 import { copy } from "@/content/index.ts";
 import { CareRow } from "./care-row.tsx";

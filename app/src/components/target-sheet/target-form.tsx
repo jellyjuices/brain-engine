@@ -1,4 +1,4 @@
-import { PlusIcon, XIcon } from "@phosphor-icons/react";
+import { PlusIcon, XIcon } from "@/components/icons/phosphor/index.ts";
 import { useState } from "react";
 import { Button } from "@/components/button/button.tsx";
 import { TextField } from "@/components/field/text-field.tsx";

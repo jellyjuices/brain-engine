@@ -1,4 +1,4 @@
-import { KeyboardIcon, QrCodeIcon } from "@phosphor-icons/react";
+import { KeyboardIcon, QrCodeIcon } from "@/components/icons/phosphor/index.ts";
 import { Button } from "@/components/button/button.tsx";
 import { copy } from "@/content/index.ts";
 

@@ -9,7 +9,7 @@ import {
   TargetIcon,
   TextTIcon,
   TrashIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import type { GoalView } from "@shared/todos/index.ts";
 import { MenuGroups, type MenuItem } from "@/components/list/menu-groups.tsx";
 import type { Finish } from "@/components/sheet/open-sheet.tsx";

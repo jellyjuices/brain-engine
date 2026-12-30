@@ -2,7 +2,7 @@ import {
   NumberCircleOneIcon,
   NumberCircleThreeIcon,
   NumberCircleTwoIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import { RUNNER_WORDS as WORDS } from "./intake-runner-data.ts";
 import { OnboardingPoints, type Point } from "./onboarding-points.tsx";
 import { OnboardingStep } from "./onboarding-step.tsx";

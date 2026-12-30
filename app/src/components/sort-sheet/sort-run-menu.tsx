@@ -5,7 +5,7 @@ import {
   SkipForwardIcon,
   SparkleIcon,
   TrashIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
 import { SheetHead } from "@/components/sheet/sheet-head.tsx";
 import { shownName } from "@/lib/notes/locks.ts";

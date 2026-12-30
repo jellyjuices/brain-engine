@@ -19,7 +19,8 @@ When to run each, how steps commit and merge, and what waits for the owner: `.cl
 - The lead runs `npm run gates:full` once, right before the merge into `main`. The pre-push hook runs it again on push.
 - When a gate fails, fix it and run only the step that failed. Never run a test in a loop to look for a flake.
 - Run `npm run health:save` only after a cleanup lowers the count.
-- Builder worktrees share `node_modules` by a symlink. Each checkout and each Vitest project has its own Vite cache folder (`node_modules/.vite/<checkout>/<project>`), and the first run after `package-lock.json` changes builds it again. When an app test file fails to load a module from `.vite` (for example `@phosphor-icons_react.js`), a second run in the same checkout was writing the cache. Run that file again alone before you call it a fail.
+- Builder worktrees share `node_modules` by a symlink. Each checkout has its own Vite cache folder (`node_modules/.vite/<checkout>`). The app tests bundle no dependency ahead of time, so no test run writes a shared bundle.
+- The icon folder `app/src/components/icons/phosphor/` is generated and not in git. A new worktree has none until `npm run icons`, `npm run gates:quick`, `npm run typecheck` or `npm run test:app` runs. Run `npm run icons` first when you call `tsc`, `vitest` or `fallow` directly.
 - An app test or hook has 20 seconds (`LOADED_MACHINE_TIMEOUT_MS` in `app/vite.config.ts`). Reason: the gates run at low priority, and a loaded machine made 17 tests pass the old 5 second limit on 2026-12-30. Never lower it to find slow tests.
 
 The playbook and the roadmap, project-cycle and local-qwen skills live in this repo. Qwen runs through jelly on the home server only; a cloud session starts a Remote Control session for it.

@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { ArrowLeftIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon } from "@/components/icons/phosphor/index.ts";
 import { Button } from "../button/button.tsx";
 import type { WizardStepProps } from "./wizard-step.tsx";
 import styles from "./wizard-step.module.css";

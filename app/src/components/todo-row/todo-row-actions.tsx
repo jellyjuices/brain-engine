@@ -1,5 +1,9 @@
 import clsx from "clsx";
-import { CalendarDotsIcon, TrashIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import {
+  CalendarDotsIcon,
+  TrashIcon,
+  type Icon as PhosphorIcon,
+} from "@/components/icons/phosphor/index.ts";
 import type { Ref } from "react";
 import styles from "./todo-row.module.css";
 import { copy } from "@/content/index.ts";

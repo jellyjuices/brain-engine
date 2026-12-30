@@ -1,4 +1,4 @@
-import { ShieldCheckIcon } from "@phosphor-icons/react";
+import { ShieldCheckIcon } from "@/components/icons/phosphor/index.ts";
 import { copy } from "@/content/index.ts";
 import { useNotes } from "@/hooks/use-notes.ts";
 import { OpenRow } from "./open-row.tsx";

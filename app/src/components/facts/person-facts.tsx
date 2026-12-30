@@ -1,5 +1,5 @@
 import styles from "./facts.module.css";
-import { CakeIcon, HeartIcon } from "@phosphor-icons/react";
+import { CakeIcon, HeartIcon } from "@/components/icons/phosphor/index.ts";
 import { AddFact, Fact } from "./fact.tsx";
 import { birthdayFact, findPartner, sentence } from "@/lib/notes/facts.ts";
 import { addBirthday, addPartner } from "@/lib/flows/add/person-flow.ts";

@@ -1,5 +1,9 @@
 import styles from "./kind-icon.module.css";
-import { CircleNotchIcon, WarningIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import {
+  CircleNotchIcon,
+  WarningIcon,
+  type Icon as PhosphorIcon,
+} from "@/components/icons/phosphor/index.ts";
 import clsx from "clsx";
 import { Icon } from "@/components/icon/icon.tsx";
 import { copy } from "@/content/index.ts";

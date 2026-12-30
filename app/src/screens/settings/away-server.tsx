@@ -1,4 +1,4 @@
-import { ChartPieIcon, CloudSlashIcon, SparkleIcon } from "@phosphor-icons/react";
+import { ChartPieIcon, CloudSlashIcon, SparkleIcon } from "@/components/icons/phosphor/index.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { copy } from "@/content/index.ts";

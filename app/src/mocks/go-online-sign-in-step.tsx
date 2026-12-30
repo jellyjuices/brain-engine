@@ -1,4 +1,4 @@
-import { HouseLineIcon, LockKeyIcon, UserCircleIcon } from "@phosphor-icons/react";
+import { HouseLineIcon, LockKeyIcon, UserCircleIcon } from "@/components/icons/phosphor/index.ts";
 import { Stepper, type StepperStep } from "@/components/stepper/stepper.tsx";
 import { WizardStep } from "@/components/wizard-step/wizard-step.tsx";
 import { ONLINE_WORDS, SIGN_IN_PROBLEMS } from "./go-online-data.ts";

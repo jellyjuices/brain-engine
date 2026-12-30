@@ -1,4 +1,4 @@
-import { FingerprintIcon, LockKeyIcon } from "@phosphor-icons/react";
+import { FingerprintIcon, LockKeyIcon } from "@/components/icons/phosphor/index.ts";
 import { Button } from "@/components/button/button.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { KindIcon } from "@/components/kind-icon/kind-icon.tsx";

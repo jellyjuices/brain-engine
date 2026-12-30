@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
+import { CheckIcon, DownloadSimpleIcon } from "@/components/icons/phosphor/index.ts";
 import { Button } from "@/components/button/button.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { toast } from "@/components/toast/toast-store.ts";

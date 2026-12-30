@@ -1,4 +1,4 @@
-import { ArrowLeftIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon } from "@/components/icons/phosphor/index.ts";
 import { back } from "@/lib/platform/router.ts";
 import { copy } from "@/content/index.ts";
 import { IconButton } from "../icon-button/icon-button.tsx";

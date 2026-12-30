@@ -1,5 +1,5 @@
 import styles from "./lock.module.css";
-import { EyeIcon, EyeSlashIcon, FingerprintIcon } from "@phosphor-icons/react";
+import { EyeIcon, EyeSlashIcon, FingerprintIcon } from "@/components/icons/phosphor/index.ts";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import clsx from "clsx";
 import { Button } from "@/components/button/button.tsx";

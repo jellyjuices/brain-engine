@@ -1,4 +1,4 @@
-import { ArrowClockwiseIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon } from "@/components/icons/phosphor/index.ts";
 import type { ReactNode } from "react";
 import { Button, type Size } from "@/components/button/button.tsx";
 import { copy } from "@/content/index.ts";

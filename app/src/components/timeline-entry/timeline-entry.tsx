@@ -1,7 +1,7 @@
 import { LinkText } from "@/components/link-text/link-text.tsx";
 import styles from "./timeline-entry.module.css";
 import clsx from "clsx";
-import { ArrowBendDownRightIcon, type Icon } from "@phosphor-icons/react";
+import { ArrowBendDownRightIcon, type Icon } from "@/components/icons/phosphor/index.ts";
 import { AreaIndicator } from "../area-indicator/area-indicator.tsx";
 import { Chip } from "../chip/chip.tsx";
 

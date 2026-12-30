@@ -4,7 +4,7 @@ import {
   GlobeSimpleIcon,
   KeyIcon,
   ShieldCheckIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import { RUNNER_WORDS as WORDS, type Runner } from "./intake-runner-data.ts";
 import { OnboardingMoment } from "./onboarding-moment.tsx";
 import { OnboardingPoints, type Point } from "./onboarding-points.tsx";

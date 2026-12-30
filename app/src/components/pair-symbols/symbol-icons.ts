@@ -32,7 +32,7 @@ import {
   TreeIcon,
   UmbrellaIcon,
   type Icon as PhosphorIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import type { PairSymbol } from "@shared/pairing/symbols.ts";
 
 export const SYMBOL_ICONS: Record<PairSymbol, PhosphorIcon> = {

@@ -1,4 +1,4 @@
-import { SparkleIcon, WifiSlashIcon } from "@phosphor-icons/react";
+import { SparkleIcon, WifiSlashIcon } from "@/components/icons/phosphor/index.ts";
 import { Button } from "@/components/button/button.tsx";
 import { Icon } from "@/components/icon/icon.tsx";
 import { useHelperState } from "@/hooks/use-helper-state.ts";

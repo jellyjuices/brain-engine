@@ -1,5 +1,5 @@
 import styles from "./date-chip.module.css";
-import { CalendarDotsIcon } from "@phosphor-icons/react";
+import { CalendarDotsIcon } from "@/components/icons/phosphor/index.ts";
 import { Chip } from "@/components/chip/chip.tsx";
 import { longDate } from "@/lib/notes/model.ts";
 import { keepFocus } from "./keep-focus.ts";

@@ -1,6 +1,6 @@
 import { useId } from "react";
 import clsx from "clsx";
-import { ExportIcon, PlusSquareIcon, XIcon } from "@phosphor-icons/react";
+import { ExportIcon, PlusSquareIcon, XIcon } from "@/components/icons/phosphor/index.ts";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { Icon } from "@/components/icon/icon.tsx";
 import { copy } from "@/content/index.ts";

@@ -8,7 +8,7 @@ import {
   MoonStarsIcon,
   PencilSimpleIcon,
   TrashIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import type { Finish } from "@/components/sheet/open-sheet.tsx";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
 import { outsideItems } from "@/components/outside/outside-items.ts";

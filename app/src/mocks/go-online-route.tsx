@@ -1,4 +1,4 @@
-import { DevicesIcon, HouseLineIcon } from "@phosphor-icons/react";
+import { DevicesIcon, HouseLineIcon } from "@/components/icons/phosphor/index.ts";
 import clsx from "clsx";
 import type { ReactNode } from "react";
 import { CloudflareIcon } from "@/components/icon/cloudflare-icon.tsx";

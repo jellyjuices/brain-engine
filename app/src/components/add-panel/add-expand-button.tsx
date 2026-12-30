@@ -1,4 +1,4 @@
-import { ArrowsInSimpleIcon, ArrowsOutSimpleIcon } from "@phosphor-icons/react";
+import { ArrowsInSimpleIcon, ArrowsOutSimpleIcon } from "@/components/icons/phosphor/index.ts";
 import { AddToolbarButton } from "./add-toolbar-button.tsx";
 import { copy } from "@/content/index.ts";
 

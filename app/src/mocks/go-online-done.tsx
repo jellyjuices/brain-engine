@@ -1,4 +1,4 @@
-import { DevicesIcon, GlobeSimpleIcon, HouseLineIcon } from "@phosphor-icons/react";
+import { DevicesIcon, GlobeSimpleIcon, HouseLineIcon } from "@/components/icons/phosphor/index.ts";
 import { ONLINE_WORDS } from "./go-online-data.ts";
 import { OnboardingMoment } from "./onboarding-moment.tsx";
 import { OnboardingPoints, type Point } from "./onboarding-points.tsx";

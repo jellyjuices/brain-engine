@@ -7,6 +7,8 @@
     "tokens",
     "scripts/build-tokens.ts",
     "scripts/check-contrast.ts",
+    "scripts/phosphor-icons.ts",
+    "scripts/phosphor-usage.ts",
     "src/stories",
     ".storybook"
   ],

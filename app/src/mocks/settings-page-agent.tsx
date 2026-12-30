@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckIcon, KeyIcon, ShieldCheckIcon } from "@phosphor-icons/react";
+import { CheckIcon, KeyIcon, ShieldCheckIcon } from "@/components/icons/phosphor/index.ts";
 import { AgentTokenList } from "@/components/agent-token/agent-token-list.tsx";
 import { NewTokenButton } from "@/components/agent-token/new-token-button.tsx";
 import { List } from "@/components/list/list.tsx";

@@ -4,7 +4,7 @@ import {
   FigmaLogoIcon,
   MicrophoneIcon,
   type Icon as PhosphorIcon,
-} from "@phosphor-icons/react";
+} from "@/components/icons/phosphor/index.ts";
 import { fn } from "storybook/test";
 import { List } from "@/components/list/list.tsx";
 import { SkeletonCards } from "@/components/skeleton-list/skeleton-cards.tsx";

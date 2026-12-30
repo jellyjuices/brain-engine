@@ -1,4 +1,4 @@
-import { TagChevronIcon } from "@phosphor-icons/react";
+import { TagChevronIcon } from "@/components/icons/phosphor/index.ts";
 import type { Priority } from "@shared/line/index.ts";
 
 export type PriorityPick = Priority | "normal";

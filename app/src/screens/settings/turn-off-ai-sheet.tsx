@@ -1,4 +1,4 @@
-import { CheckIcon, XIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { CheckIcon, XIcon, type Icon as PhosphorIcon } from "@/components/icons/phosphor/index.ts";
 import { Button } from "@/components/button/button.tsx";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";

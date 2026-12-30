@@ -1,4 +1,4 @@
-import { BoxArrowDownIcon } from "@phosphor-icons/react";
+import { BoxArrowDownIcon } from "@/components/icons/phosphor/index.ts";
 import type { GoalLists } from "@shared/todos/index.ts";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";
 import { List } from "@/components/list/list.tsx";

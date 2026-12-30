@@ -1,4 +1,4 @@
-import { CloudSlashIcon, SparkleIcon } from "@phosphor-icons/react";
+import { CloudSlashIcon, SparkleIcon } from "@/components/icons/phosphor/index.ts";
 import type { ReactNode } from "react";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";

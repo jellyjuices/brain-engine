@@ -1,4 +1,4 @@
-import { SparkleIcon } from "@phosphor-icons/react";
+import { SparkleIcon } from "@/components/icons/phosphor/index.ts";
 import { useId } from "react";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { Switch } from "@/components/switch/switch.tsx";

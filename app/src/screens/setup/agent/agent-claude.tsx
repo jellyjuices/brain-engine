@@ -1,4 +1,4 @@
-import { HouseLineIcon, KeyIcon } from "@phosphor-icons/react";
+import { HouseLineIcon, KeyIcon } from "@/components/icons/phosphor/index.ts";
 import { AgentTokenList } from "@/components/agent-token/agent-token-list.tsx";
 import { NewTokenButton } from "@/components/agent-token/new-token-button.tsx";
 import { copy } from "@/content/index.ts";

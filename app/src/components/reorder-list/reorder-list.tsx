@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { DotsSixVerticalIcon } from "@phosphor-icons/react";
+import { DotsSixVerticalIcon } from "@/components/icons/phosphor/index.ts";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icon/icon.tsx";
 import { useDragOrder } from "./use-drag-order.ts";

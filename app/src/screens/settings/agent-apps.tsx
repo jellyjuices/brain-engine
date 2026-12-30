@@ -1,4 +1,4 @@
-import { CheckIcon, KeyIcon } from "@phosphor-icons/react";
+import { CheckIcon, KeyIcon } from "@/components/icons/phosphor/index.ts";
 import { List } from "@/components/list/list.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";
 import { confirmSheet } from "@/components/sheet/confirm-sheet.tsx";

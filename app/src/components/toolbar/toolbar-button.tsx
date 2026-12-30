@@ -1,7 +1,7 @@
 import styles from "./toolbar.module.css";
 import clsx from "clsx";
 import { Icon } from "@/components/icon/icon.tsx";
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import type { Icon as PhosphorIcon } from "@/components/icons/phosphor/index.ts";
 
 export function ToolbarButton({
   icon,

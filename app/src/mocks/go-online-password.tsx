@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
+import { EyeIcon, EyeSlashIcon } from "@/components/icons/phosphor/index.ts";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { copy } from "@/content/index.ts";
 import lock from "@/screens/lock/lock.module.css";

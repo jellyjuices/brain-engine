@@ -1,6 +1,6 @@
 import styles from "./audio-player.module.css";
 import clsx from "clsx";
-import { PauseIcon, PlayIcon, XIcon } from "@phosphor-icons/react";
+import { PauseIcon, PlayIcon, XIcon } from "@/components/icons/phosphor/index.ts";
 import type { CSSProperties, ReactNode } from "react";
 import { IconButton } from "@/components/icon-button/icon-button.tsx";
 import { SectionHeader } from "@/components/section-header/section-header.tsx";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MicrophoneIcon, StopIcon } from "@phosphor-icons/react";
+import { MicrophoneIcon, StopIcon } from "@/components/icons/phosphor/index.ts";
 import { useSeconds } from "@/components/add-panel/use-voice-parts.ts";
 import { ToolbarButton } from "@/components/toolbar/toolbar-button.tsx";
 import { useLevels, type Heard } from "@/components/voice-recorder/levels.ts";

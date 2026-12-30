@@ -1,5 +1,5 @@
 import styles from "./field.module.css";
-import { XIcon, type Icon as PhosphorIcon } from "@phosphor-icons/react";
+import { XIcon, type Icon as PhosphorIcon } from "@/components/icons/phosphor/index.ts";
 import clsx from "clsx";
 import { Icon } from "@/components/icon/icon.tsx";
 import { copy } from "@/content/index.ts";

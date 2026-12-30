@@ -1,4 +1,4 @@
-import { ArrowClockwiseIcon } from "@phosphor-icons/react";
+import { ArrowClockwiseIcon } from "@/components/icons/phosphor/index.ts";
 import { useState } from "react";
 import { Button } from "@/components/button/button.tsx";
 import { ListRow } from "@/components/list/list-row.tsx";

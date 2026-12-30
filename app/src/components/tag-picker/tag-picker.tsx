@@ -1,4 +1,4 @@
-import { HashIcon, PlusIcon } from "@phosphor-icons/react";
+import { HashIcon, PlusIcon } from "@/components/icons/phosphor/index.ts";
 import { useState } from "react";
 import { Button } from "@/components/button/button.tsx";
 import { EmptyState } from "@/components/empty-state/empty-state.tsx";

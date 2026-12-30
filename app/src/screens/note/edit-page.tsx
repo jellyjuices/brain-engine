@@ -1,4 +1,4 @@
-import { CheckSquareIcon } from "@phosphor-icons/react";
+import { CheckSquareIcon } from "@/components/icons/phosphor/index.ts";
 import type { ReactNode } from "react";
 import { AddInput } from "@/components/add-input/add-input.tsx";
 import { AudioPlayer } from "@/components/audio-player/audio-player.tsx";

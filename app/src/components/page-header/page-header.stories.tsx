@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { GearSixIcon } from "@phosphor-icons/react";
+import { GearSixIcon } from "@/components/icons/phosphor/index.ts";
 import { Button } from "../button/button.tsx";
 import { PageHeader } from "./page-header.tsx";
 

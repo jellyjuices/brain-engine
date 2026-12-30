@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { fn } from "storybook/test";
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon } from "@/components/icons/phosphor/index.ts";
 import { Chip } from "../chip/chip.tsx";
 import { DateField } from "../date-field/date-field.tsx";
 import { TextField } from "../field/text-field.tsx";
