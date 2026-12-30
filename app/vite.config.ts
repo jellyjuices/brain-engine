@@ -94,8 +94,12 @@ const isolatedTests = globSync(allTests, { cwd: new URL(".", import.meta.url) })
 
 const checkoutName = basename(fileURLToPath(new URL("..", import.meta.url)));
 
+const cacheRoot = fileURLToPath(new URL(`../node_modules/.vite/${checkoutName}`, import.meta.url));
+
+const LOADED_MACHINE_TIMEOUT_MS = 20000;
+
 export default defineConfig({
-  cacheDir: fileURLToPath(new URL(`../node_modules/.vite/${checkoutName}`, import.meta.url)),
+  cacheDir: cacheRoot,
   envPrefix: ["VITE_", "SHOW_LOCK"],
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   resolve: {
@@ -121,10 +125,13 @@ export default defineConfig({
     environment: "happy-dom",
     setupFiles: ["test/setup.ts"],
     maxWorkers: 2,
+    testTimeout: LOADED_MACHINE_TIMEOUT_MS,
+    hookTimeout: LOADED_MACHINE_TIMEOUT_MS,
     deps: { optimizer: { client: { enabled: true, include: ["@phosphor-icons/react"] } } },
     projects: [
       {
         extends: true,
+        cacheDir: join(cacheRoot, "shared"),
         test: {
           name: "shared",
           isolate: false,
@@ -133,7 +140,11 @@ export default defineConfig({
           exclude: isolatedTests,
         },
       },
-      { extends: true, test: { name: "isolated", include: isolatedTests } },
+      {
+        extends: true,
+        cacheDir: join(cacheRoot, "isolated"),
+        test: { name: "isolated", include: isolatedTests },
+      },
     ],
   },
 });

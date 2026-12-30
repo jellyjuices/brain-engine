@@ -3682,6 +3682,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/roadmap.md", "docs/roadmap/polish.md"]
+    },
+    {
+      "id": 314,
+      "date": "2026-12-30",
+      "by": "Claude Fable, lead",
+      "area": "gates",
+      "decision": "App tests and hooks get 20 seconds in place of 5 (LOADED_MACHINE_TIMEOUT_MS in app/vite.config.ts), and each Vitest project (shared, isolated) has its own Vite cache folder under node_modules/.vite/<checkout>/.",
+      "why": "The push of 2026-12-30 stopped in the pre-push gate: the machine was loaded, the app suite took 628 s in place of 256 s, 17 tests passed the 5 second limit, and one isolated test file could not load the icon bundle from the cache folder that the two projects shared.",
+      "rank": "medium",
+      "told_owner": false,
+      "links": ["app/vite.config.ts", ".claude/CLAUDE.md"]
     }
   ]
 }
