@@ -1,4 +1,10 @@
-import { HashIcon, PencilSimpleIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import {
+  ArrowsLeftRightIcon,
+  HashIcon,
+  PencilSimpleIcon,
+  PlusIcon,
+  TrashIcon,
+} from "@phosphor-icons/react";
 import { MenuGroups } from "@/components/list/menu-groups.tsx";
 import type { Finish } from "@/components/sheet/open-sheet.tsx";
 import { SheetHead } from "@/components/sheet/sheet-head.tsx";
@@ -11,9 +17,10 @@ export interface NoteOptionsMenuProps {
   note: StoredNote;
   finish: Finish<NoteOptionsResult>;
   showTags: () => void;
+  onMove?: () => void;
 }
 
-export function NoteOptionsMenu({ note, finish, showTags }: NoteOptionsMenuProps) {
+export function NoteOptionsMenu({ note, finish, showTags, onMove }: NoteOptionsMenuProps) {
   return (
     <>
       <SheetHead title={note.title} />
@@ -31,6 +38,13 @@ export function NoteOptionsMenu({ note, finish, showTags }: NoteOptionsMenuProps
               icon: PlusIcon,
               title: copy.notes.addNote,
               onClick: () => finish({ kind: "add" }),
+            },
+            !!onMove && {
+              id: "move",
+              icon: ArrowsLeftRightIcon,
+              title: copy.line.move,
+              chevron: true,
+              onClick: onMove,
             },
             {
               id: "tags",
