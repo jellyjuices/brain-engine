@@ -36,6 +36,7 @@ The owner, before they meet someone, when they weigh a client, when they want th
 - Names only, never raw Markdown links.
 - Edit, Add note, Tags and Delete sit in a ⋯ menu.
 - Delete on a note asks once. If other notes link to it, the sheet offers Delete, and Delete with N links. The second removes relation lines and link parts, never a to-do or fact line. One Undo.
+- Move on a note moves it to another subject folder: people, places, projects, topics, things, groups or areas. A note never moves into goals, decisions, journal or Inbox. Every link to the note follows it. One Undo (owner, 2026-12-29).
 - Feelings about a subject are dated `# Notes` lines marked `feeling`: `- 2026-11-12 · feeling · I think the people are nice but I am concerned about the amount of work and intensity · about the work`
 - A helper groups feeling quotes by what they are about. The owner drags a quote to fix it. A helper never labels their mood.
 - Feelings about the owner themselves live in lenses (see [me-and-intake.md](me-and-intake.md)).

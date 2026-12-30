@@ -3623,6 +3623,17 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["worker/wrangler.example.toml", "docs/roadmap.md", "docs/design/no-domain-spec.md"]
+    },
+    {
+      "id": 309,
+      "date": "2026-12-29",
+      "by": "Owner, written down by Claude Opus, lead",
+      "area": "polish",
+      "decision": "The owner approved that Move on a note moves it only to a subject folder (people, places, projects, topics, things, groups, areas), never into goals, decisions, journal or Inbox, and that its links follow (choice D)",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/brain.md", "docs/roadmap/polish.md"]
     }
   ]
 }
