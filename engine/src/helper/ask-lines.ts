@@ -47,7 +47,7 @@ function bestLines(lines: readonly NoteLine[], words: readonly string[], limit: 
 
 function toDigestLine({ n, line }: Placed): DigestLine {
   const type = typeOf(n);
-  return { path: n.path, line: line.line, date: line.date, origin: type ?? "Note", title: titleOf(n), ...(type && { type }), text: line.text };
+  return { path: n.path, line: line.line, date: line.date, origin: type ?? "Note", title: titleOf(n), ...(type && { type }), ...(line.heading && { heading: line.heading }), text: line.text };
 }
 
 function nearHit(lines: readonly NoteLine[], hit: FindHit): NoteLine[] {

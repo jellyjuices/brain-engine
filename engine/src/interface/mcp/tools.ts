@@ -60,5 +60,7 @@ export function capText(result: unknown): string {
   const full = result instanceof TextBody ? result.text : JSON.stringify(result) ?? "null";
   if (Buffer.byteLength(full) <= MAX_RESULT) return full;
   const room = MAX_RESULT - Buffer.byteLength(CUT_NOTE);
-  return Buffer.from(full).subarray(0, room).toString("utf8").replace(/�+$/, "") + CUT_NOTE;
+  const kept = Buffer.from(full).subarray(0, room).toString("utf8").replace(/�+$/, "");
+  const lastLine = result instanceof TextBody ? kept.lastIndexOf("\n") : -1;
+  return (lastLine > 0 ? kept.slice(0, lastLine) : kept) + CUT_NOTE;
 }

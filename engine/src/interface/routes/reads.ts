@@ -3,8 +3,8 @@ import { today } from "../../core/notes.ts";
 import { TODO_VIEWS, todosInView, type TodoView } from "../../../shared/todos/index.ts";
 import { loadAll } from "../../core/files.ts";
 import { readLog, shownLog } from "../../core/log.ts";
-import { find, findHits, type Filters, routeEmbedder, shortAnswer } from "../../core/search.ts";
-import { buildCard, matchSubject } from "../../reports/card.ts";
+import { type AgentHit, agentHits, type AnswerCard, find, findHits, type Filters, type FindResult, type Meaning, routeEmbedder, shortAnswer } from "../../core/search.ts";
+import { buildCard, type Card, matchSubject } from "../../reports/card.ts";
 import { rowRef } from "../../todos/day-list.ts";
 import { decideByLoops } from "../../todos/decide-by.ts";
 import { eventLoops } from "../../todos/event-loops.ts";
@@ -22,23 +22,45 @@ export const answersRoute = (c: Ctx) => intakeAnswers(c.root);
 
 const FILTERS = ["type", "tag", "area", "status"] as const;
 
-export async function findRoute(c: Ctx): Promise<FindResponse> {
+const AGENT_LIMIT = 8;
+const NO_HITS = "No note matches. The brain may not hold this. Try one or two other words, and never guess what a note says.";
+const HITS_NOTE = "A hit is a note that matches, not an answer. by says why it matched: meaning is a loose match and can be off topic. Call read_note before you state what a note says.";
+
+export interface AgentFindResponse {
+  note: string;
+  top_line: AnswerCard | null;
+  meaning: Meaning;
+  hits: AgentHit[];
+  card?: Card;
+}
+
+function agentFound(result: FindResult): AgentFindResponse {
+  const hits = agentHits(result);
+  return { note: hits.length ? HITS_NOTE : NO_HITS, top_line: shortAnswer(result.answer), meaning: result.meaning, hits };
+}
+
+export async function findRoute(c: Ctx): Promise<FindResponse | AgentFindResponse> {
   const params = c.url.searchParams;
   const q = params.get("q") ?? "";
   if (!q.trim()) throw new HttpError(400, `Missing "q".`);
-  const filters: Filters = { limit: params.get("limit") ? Number(params.get("limit")) : undefined };
+  const isAgent = c.caller === "agent";
+  const filters: Filters = { limit: params.get("limit") ? Number(params.get("limit")) : isAgent ? AGENT_LIMIT : undefined };
   for (const key of FILTERS) filters[key] = params.get(key) ?? undefined;
   const terms = readQuestion(q).terms;
   const result = await find(c.root, terms, filters, await routeEmbedder(c.root));
-  const found = {
-    answer: shortAnswer(result.answer),
-    meaning: result.meaning,
-    hits: findHits(result),
-  };
+  const found = isAgent
+    ? agentFound(result)
+    : {
+        answer: shortAnswer(result.answer),
+        meaning: result.meaning,
+        hits: findHits(result),
+      };
   if (FILTERS.some((key) => filters[key])) return found;
   const notes = loadAll(c.root);
   const subject = matchSubject(notes, terms);
-  return subject ? { card: buildCard(c.root, notes, subject), ...found } : found;
+  if (!subject) return found;
+  const card = buildCard(c.root, notes, subject);
+  return isAgent ? { ...found, card } : { card, ...found };
 }
 
 export function todosRoute(c: Ctx): TodosResponse {

@@ -26,6 +26,7 @@ export { nameTier } from "../../shared/search/index.ts";
 export type { Filters } from "./search/filters.ts";
 export type { FindResult, Meaning } from "./search/fused.ts";
 export { findHits, shortAnswer, type FindHit } from "./search/hits.ts";
+export { agentHits, type AgentHit } from "./search/agent-hits.ts";
 export { feedModel, routeEmbedder, useEmbedder } from "./search/query.ts";
 export type { FeedVector } from "./search/feed.ts";
 export type { AnswerCard } from "../../shared/search/index.ts";

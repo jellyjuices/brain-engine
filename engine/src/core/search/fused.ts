@@ -25,6 +25,7 @@ export interface FindResult {
   answer: AnswerCard | null;
   notes: NoteHit[];
   meaning: Meaning;
+  byWords?: ReadonlySet<string>;
 }
 
 const EXCERPT = 160;
@@ -78,5 +79,5 @@ export function findIn(db: DatabaseSync, q: string, f: StatusFilters, opts: Find
   const lists = [keep(words.map((w) => w.id)), keep(strings), vector ? keep(meant) : null];
   const hits = rank(q, [...rows.values()].map(toEntry), lists);
   const snippets = new Map(aiView()?.hasCuts ? [] : words.map((w) => [w.id, w.snippet]));
-  return { hits, answer: answerCard(hits), notes: toNotes(hits, notes, snippets, f.limit ?? 20), meaning };
+  return { hits, answer: answerCard(hits), notes: toNotes(hits, notes, snippets, f.limit ?? 20), meaning, byWords: new Set([...lists[0]!, ...lists[1]!]) };
 }

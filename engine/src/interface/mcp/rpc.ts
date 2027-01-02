@@ -5,7 +5,7 @@ import { capText, findTool, runTool, TOOLS } from "./tools.ts";
 export const MODERN = "2026-07-28";
 export const LEGACY = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const META = "io.modelcontextprotocol/";
-const INSTRUCTIONS = "The owner's second brain: Markdown notes and to-dos. Find before you add. Every write is logged, and undo reverses the last one.";
+const INSTRUCTIONS = "The owner's second brain: Markdown notes and to-dos. For a question, call ask, then answer only from the lines it gives and name the place of each. When the lines do not answer, say the brain does not hold it. Never guess. Find before you add. Every write is logged, and undo reverses the last one.";
 
 export interface Reply {
   status: number;

@@ -286,12 +286,13 @@
   },
   {
     "name": "find",
-    "description": "Find notes by words and meaning, with a short answer line and the subject card. Use first to look anything up; filter by type, tag, area or status.",
+    "description": "Find notes by words and meaning. Gives notes that match, not answers. Filter by type, tag, area or status. Read a note before you state a fact.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "q": {
-          "type": "string"
+          "type": "string",
+          "description": "One to three words work best."
         },
         "type": {
           "type": "string",
@@ -324,29 +325,13 @@
   },
   {
     "name": "ask",
-    "description": "A short dated digest of what the brain holds on a question. Use to see the latest notes on a topic.",
+    "description": "The note lines that may answer a plain question, each with its place. Use first for a question. Answer only from them, or say the brain lacks it.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "q": {
-          "type": "string"
-        },
-        "type": {
           "type": "string",
-          "description": "A note type."
-        },
-        "tag": {
-          "type": "string"
-        },
-        "area": {
-          "type": "string"
-        },
-        "status": {
-          "type": "string"
-        },
-        "limit": {
-          "type": "integer",
-          "minimum": 1
+          "description": "The whole question, in plain words."
         }
       },
       "required": [

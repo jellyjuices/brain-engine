@@ -37,6 +37,7 @@ The owner, when they need one fact fast, often on a small screen and away from h
 - The app installs to the home screen of a device. It asks the browser for lasting storage, so the browser does not clear it.
 - No AI service is needed for search.
 - A plain question always gets the lines it matched, each linked to its note and line. The local model add-on, when on, adds one short answer when the owner taps "Get an answer", asks on the Ask page, or types a query that ends in "?". Each claim links to a line it used. A plain word search never calls the model. With it off, a Claude chat the owner starts can answer the same question.
+- An agent that asks gets lines, never a ready answer. The reply is plain text. It says which words of the question no line holds, and it sets apart the lines from notes the question does not name. An agent's search says why each note matched: by name, by words or by meaning. Reason: an agent that gets lines near the topic, with no sign that they miss the question, makes an answer up.
 
 ## Not built yet
 

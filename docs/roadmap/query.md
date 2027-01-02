@@ -29,4 +29,8 @@
 
 **Index:** no new index. Vectors for new lines come from `brain index` (daily). Until then a new line is found by words only. A stronger embedding model would force a rebuild and break device parity, so it waits ([local-models.md](../design/local-models.md)). The model loads on a tap and Ollama unloads it after 2 minutes, so the idle cost is zero.
 
-**Steps:** none open. The owner tests Ask on a device (owner, 2026-12-24).
+**Agents (2027-01-02):** on branch `claude/practical-mendel-r8x3us`, not in `main` yet. An agent's `ask` gives plain text from `askText()` in `engine/src/helper/ask-text.ts`: the words of the question that no line holds, then the lines that hold its words, then lines from notes it does not name, then other lines. An agent's `find` gives `note`, `top_line` and a `by` on each hit (name, words or meaning), 8 hits by default. The app's shapes did not change. Tests: `engine/test/ask-text.test.ts`.
+
+**Steps:** none open. The owner tests Ask on a device (owner, 2026-12-24). The owner tests `ask` from a Claude chat and from a local model app after the branch merges.
+
+**Ideas, not picked:** a short tool list for small local models, picked by the address (`/mcp?tools=few`), since the 35 tools cost about 5,000 tokens in each session. The same word check in the home helper's answer prompt (`engine/src/helper/answer.ts`), after a test with a real local model.

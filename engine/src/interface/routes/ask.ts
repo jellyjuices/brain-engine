@@ -4,7 +4,9 @@ import { loadAll } from "../../core/files.ts";
 import { readQuestion } from "../../../shared/ask/question.ts";
 import type { DigestLine } from "../../../shared/ask/digest.ts";
 import { askLines } from "../../helper/ask-lines.ts";
+import { askText } from "../../helper/ask-text.ts";
 import { HttpError } from "../server-auth.ts";
+import { TextBody } from "../server-send.ts";
 import type { Ctx } from "../server-context.ts";
 import type { AnswerCard, FindHit, Meaning } from "../../core/search.ts";
 import type { Card } from "../../reports/card.ts";
@@ -19,7 +21,7 @@ export interface AskResponse {
   model: null;
 }
 
-export async function askRoute(c: Ctx): Promise<AskResponse> {
+export async function askRoute(c: Ctx): Promise<AskResponse | TextBody> {
   const params = c.url.searchParams;
   const q = params.get("q") ?? "";
   if (!q.trim()) throw new HttpError(400, `Missing "q".`);
@@ -31,6 +33,7 @@ export async function askRoute(c: Ctx): Promise<AskResponse> {
     hits: findHits(result),
   };
   const notes = loadAll(c.root);
+  if (c.caller === "agent") return new TextBody(askText(q.trim(), askLines(c.root, notes, q, found.hits)), "text/plain; charset=utf-8");
   const subject = matchSubject(notes, terms);
   const card = subject ? buildCard(c.root, notes, subject) : undefined;
   const lines = askLines(c.root, notes, q, found.hits);

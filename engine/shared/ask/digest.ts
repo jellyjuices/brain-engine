@@ -5,6 +5,7 @@ export interface DigestLine {
   origin: string;
   title: string;
   type?: string;
+  heading?: string;
   text: string;
 }
 
