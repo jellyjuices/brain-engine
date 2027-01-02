@@ -3740,7 +3740,7 @@
       "decision": "For an agent caller, GET /api/ask (the ask tool) answers with plain text in place of JSON: the words of the question that no line holds, then the lines grouped by how they match, each with path:line. GET /api/find (the find tool) answers an agent with note, top_line (was answer) and a by on each hit, 8 hits by default. The ask tool takes only q. The owner and app shapes did not change, and ask lines gain an optional heading.",
       "why": "The owner saw an agent make up an answer from notes near the topic. The old JSON gave up to 60 lines with no sign of what matched, was cut mid-JSON at 4 KB, and named the top search line answer.",
       "rank": "high",
-      "told_owner": false,
+      "told_owner": true,
       "links": [
         "engine/src/helper/ask-text.ts",
         "engine/src/interface/routes/ask.ts",
