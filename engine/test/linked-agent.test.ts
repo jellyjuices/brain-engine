@@ -10,7 +10,7 @@ import { helperOff, helperOn, MODEL } from "./helper-fake.ts";
 import { markCall } from "../src/agent/last-call.ts";
 import { saveApp } from "../src/agent/linked.ts";
 import { writeLook } from "../src/core/look.ts";
-import { TOOLS } from "../src/interface/mcp/tools.ts";
+import { FIRST } from "../src/interface/mcp/groups.ts";
 import { issueAgentToken } from "../src/interface/server-agent.ts";
 import { LOCAL_COOKIE, localSecret } from "../src/interface/server-auth.ts";
 
@@ -79,7 +79,7 @@ test("the script passes each message to /mcp, and says what is wrong with a bad 
   assert.equal(start.result.serverInfo.name, "brain");
   claude.send({ method: "notifications/initialized" });
   const list = await claude.ask({ id: 2, method: "tools/list" });
-  assert.deepEqual([list.id, list.result.tools.length], [2, TOOLS.length]);
+  assert.deepEqual([list.id, list.result.tools.length], [2, FIRST.length + 2]);
   const meta = { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {} };
   const found = await claude.ask({ id: "three", method: "tools/call", params: { name: "find", arguments: { q: "cedar" }, _meta: meta } });
   assert.match(found.result.content[0].text, /garden-shed/);

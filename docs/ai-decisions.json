@@ -3758,6 +3758,21 @@
       "rank": "medium",
       "told_owner": true,
       "links": ["docs/intent/helpers.md", "docs/roadmap/query.md"]
+    },
+    {
+      "id": 320,
+      "date": "2027-01-02",
+      "by": "Claude, lead in a cloud session",
+      "area": "query",
+      "decision": "MCP tools/list gives 8 first tools (ask, find, read_note, add, todos, today, done, undo) plus two tools with no route: more_tools, which shows the 7 groups or one group's tools with their inputs, and use_tool, which runs any tool by name. The address picks other groups to start with (/mcp?tools=intake,goals) or every tool (/mcp?tools=all). A call by name to a tool that is not listed still works.",
+      "why": "The owner asked for a short list and groups. The server keeps no session, so it cannot change the list during a chat; a tool that opens a group works with every agent app.",
+      "rank": "high",
+      "told_owner": true,
+      "links": [
+        "engine/src/interface/mcp/groups.ts",
+        "engine/src/interface/mcp/rpc.ts",
+        ".claude/rules/brain-cli.md"
+      ]
     }
   ]
 }

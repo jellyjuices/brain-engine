@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { issueAgentToken } from "../src/interface/server-agent.ts";
 import { CUT_NOTE, capText, MAX_RESULT, TOOLS } from "../src/interface/mcp/tools.ts";
 import { LEGACY, MODERN } from "../src/interface/mcp/rpc.ts";
+import { FIRST } from "../src/interface/mcp/groups.ts";
 import { type Api, TOKEN, withApi } from "./api-helpers.ts";
 
 const SNAPSHOT = join(import.meta.dirname, "mcp-tools.snapshot.json");
@@ -44,7 +45,7 @@ test("T4: initialize, tools/list, then tools/call, end to end", () => withApi(as
   assert.equal(init.headers.get("mcp-session-id"), null);
   assert.equal((await rpc(a, { method: "notifications/initialized" }, agent)).status, 202);
   const list = await rpc(a, { id: 2, method: "tools/list" }, agent, { "MCP-Protocol-Version": LEGACY[0] });
-  assert.equal(list.data.result.tools.length, TOOLS.length);
+  assert.equal(list.data.result.tools.length, FIRST.length + 2);
   assert.deepEqual(list.data.result.tools.filter((t: { name: string }) => t.name === "agent_token"), []);
   const call = await rpc(a, { id: 3, method: "tools/call", params: { name: "find", arguments: { q: "cedar" } } }, agent);
   assert.equal(call.data.result.isError, false);

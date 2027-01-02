@@ -33,6 +33,6 @@
 
 **Steps:** none open. The owner tests Ask on a device (owner, 2026-12-24). The owner tests `ask` from a Claude chat and from a local model app after the branch merges.
 
-**Tool groups (owner, 2027-01-02):** the owner said yes to a short first tool list with the other tools in groups. In work on the same branch. Intent: [helpers.md](../intent/helpers.md).
+**Tool groups (owner, 2027-01-02):** the owner said yes to a short first tool list with the other tools in groups. Built on the same branch, not in `main` yet. `tools/list` gives 8 first tools (`FIRST` in `engine/src/interface/mcp/groups.ts`) plus `more_tools` and `use_tool`. The 7 groups are search, todos, notes, sort, goals, intake and server. `/mcp?tools=intake,goals` starts with those groups, and `/mcp?tools=all` gives every tool. Tests: `engine/test/mcp-groups.test.ts`. Not built: a place in Settings that shows these addresses. Intent: [helpers.md](../intent/helpers.md).
 
 **Ideas, not picked:** the same word check in the home helper's answer prompt (`engine/src/helper/answer.ts`), after a test with a real local model.

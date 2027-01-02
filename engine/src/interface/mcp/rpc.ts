@@ -1,11 +1,12 @@
 import { HttpError } from "../server-auth.ts";
 import type { Json } from "./schema.ts";
-import { capText, findTool, runTool, TOOLS } from "./tools.ts";
+import { listedTools, MORE_TOOLS, moreTools, USE_TOOL } from "./groups.ts";
+import { capText, findTool, runTool } from "./tools.ts";
 
 export const MODERN = "2026-07-28";
 export const LEGACY = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const META = "io.modelcontextprotocol/";
-const INSTRUCTIONS = "The owner's second brain: Markdown notes and to-dos. For a question, call ask, then answer only from the lines it gives and name the place of each. When the lines do not answer, say the brain does not hold it. Never guess. Find before you add. Every write is logged, and undo reverses the last one.";
+const INSTRUCTIONS = "The owner's second brain: Markdown notes and to-dos. For a question, call ask, then answer only from the lines it gives and name the place of each. When the lines do not answer, say the brain does not hold it. Never guess. When no listed tool fits, call more_tools. Find before you add. Every write is logged, and undo reverses the last one.";
 
 export interface Reply {
   status: number;
@@ -16,6 +17,7 @@ export interface RpcCtx {
   root: string;
   agentFile: string;
   version: string;
+  pick?: string | null;
   header: (name: string) => string | undefined;
 }
 
@@ -38,13 +40,27 @@ function checkModern(c: RpcCtx, id: Id, method: string, params: Json, meta: Json
   return undefined;
 }
 
+async function toolText(c: RpcCtx, name: unknown, args: Json): Promise<string> {
+  if (name === MORE_TOOLS) return moreTools(args);
+  if (name === USE_TOOL) {
+    if (args.name === USE_TOOL || args.name === MORE_TOOLS) throw new HttpError(400, `Pass the name of a tool that ${MORE_TOOLS} showed.`);
+    const inner = args.arguments ?? {};
+    if (!isObj(inner)) throw new HttpError(400, '"arguments" must be an object.');
+    return toolText(c, args.name, inner);
+  }
+  const tool = typeof name === "string" ? findTool(name) : undefined;
+  if (!tool) throw new HttpError(400, `Unknown tool: ${String(name)}. Call ${MORE_TOOLS} to see the tools.`);
+  return capText(await runTool(tool, args, c.root, c.agentFile));
+}
+
+const isKnown = (name: unknown) => name === MORE_TOOLS || name === USE_TOOL || (typeof name === "string" && !!findTool(name));
+
 async function callTool(c: RpcCtx, id: Id, params: Json): Promise<Json | Reply> {
-  const tool = typeof params.name === "string" ? findTool(params.name) : undefined;
-  if (!tool) return fail(200, id, -32602, `Unknown tool: ${String(params.name)}`);
+  if (!isKnown(params.name)) return fail(200, id, -32602, `Unknown tool: ${String(params.name)}`);
   const args = params.arguments ?? {};
   if (!isObj(args)) return fail(200, id, -32602, "arguments must be an object.");
   try {
-    return { content: [{ type: "text", text: capText(await runTool(tool, args, c.root, c.agentFile)) }], isError: false };
+    return { content: [{ type: "text", text: await toolText(c, params.name, args) }], isError: false };
   } catch (e) {
     const err = e instanceof HttpError ? { error: e.message, status: e.status, ...e.extra } : { error: (e as Error).message || "Something went wrong.", status: 500 };
     return { content: [{ type: "text", text: capText(err) }], isError: true };
@@ -69,7 +85,7 @@ type Method = (call: Call) => Json | Reply | Promise<Json | Reply>;
 const METHODS: Record<string, Method> = {
   ping: () => ({}),
   "server/discover": () => ({ supportedVersions: [MODERN, ...LEGACY], capabilities: { tools: {} }, instructions: INSTRUCTIONS }),
-  "tools/list": () => ({ tools: TOOLS.map((t) => t.def) }),
+  "tools/list": ({ c }) => ({ tools: listedTools(c.pick ?? null) }),
   "tools/call": ({ c, id, params }) => callTool(c, id, params),
 };
 

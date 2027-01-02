@@ -63,7 +63,7 @@ export async function handleMcp(req: IncomingMessage, res: ServerResponse, deps:
     const status = e instanceof HttpError ? e.status : 400;
     return reply(res, status, rpcError(-32700, (e as Error).message || "Parse error."));
   }
-  const out = await dispatch({ root: deps.root, agentFile: deps.agentFile, version: VERSION, header: header(req) }, msg);
+  const out = await dispatch({ root: deps.root, agentFile: deps.agentFile, version: VERSION, pick: new URL(req.url ?? "/", "http://localhost").searchParams.get("tools"), header: header(req) }, msg);
   if (out.status < 400) markCall();
   reply(res, out.status, out.body);
 }
