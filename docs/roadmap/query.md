@@ -33,4 +33,6 @@
 
 **Steps:** none open. The owner tests Ask on a device (owner, 2026-12-24). The owner tests `ask` from a Claude chat and from a local model app after the branch merges.
 
-**Ideas, not picked:** a short tool list for small local models, picked by the address (`/mcp?tools=few`), since the 35 tools cost about 5,000 tokens in each session. The same word check in the home helper's answer prompt (`engine/src/helper/answer.ts`), after a test with a real local model.
+**Tool groups (owner, 2027-01-02):** the owner said yes to a short first tool list with the other tools in groups. In work on the same branch. Intent: [helpers.md](../intent/helpers.md).
+
+**Ideas, not picked:** the same word check in the home helper's answer prompt (`engine/src/helper/answer.ts`), after a test with a real local model.

@@ -34,6 +34,7 @@ The owner, a moment after they add something, and when they tap the "N to sort" 
 - The model makes two live calls outside the job list: an answer to a question, and a summary of how one subject changed. Each starts on the owner's tap, reads lines the server picks, and writes nothing.
 - The local model can be any model on any model server that speaks the OpenAI chat format. The brain has no code for one brand of model server, and it sends only fields of that format. The owner gives the address, the model name and, when needed, a token.
 - A local model is an add-on, never a need. When the owner turns it on, it helps sort journal entries and rants. When it is off, they wait for a Claude chat or the owner.
+- An agent that connects starts with a few tools: the ones it needs to look things up, add and tick a to-do. The other tools sit in groups, such as search, to-dos, notes, sort, goals, intake and server. The agent opens a group only when it needs it. The address can name the groups to start with, or all of them. Reason: every tool costs tokens in each session, and a small local model works worse with many tools.
 - The sort runs on the home server, inside the brain server.
 - Never invent a fact. When unsure, file to the best guess and add `· check` to the line.
 - Never decide for the owner, diagnose them, or label them or their mood.

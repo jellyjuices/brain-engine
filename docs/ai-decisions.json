@@ -3747,6 +3747,17 @@
         "engine/src/interface/routes/reads.ts",
         "docs/intent/find.md"
       ]
+    },
+    {
+      "id": 319,
+      "date": "2027-01-02",
+      "by": "Owner, written down by Claude, lead in a cloud session",
+      "area": "query",
+      "decision": "The owner approved a short first tool list for agents, with the other MCP tools in groups (such as search, intake and server) that an agent opens only when it needs them, so a session does not load all 35 tools at once.",
+      "why": "The owner said so.",
+      "rank": "medium",
+      "told_owner": true,
+      "links": ["docs/intent/helpers.md", "docs/roadmap/query.md"]
     }
   ]
 }
